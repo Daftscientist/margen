@@ -337,3 +337,149 @@ fn only_counter_reset_takes_reversed_counters() {
     assert_eq!(parse_value("counter-increment", "chapter none"), None);
     assert_eq!(parse_value("counter-reset", "chapter none"), None);
 }
+
+/// Every pair parses for the property and is written as the second string.
+fn assert_serializes(property: &str, pairs: &[(&str, &str)]) {
+    for (written, serialized) in pairs {
+        assert_eq!(parse_value(property, written).as_deref(), Some(*serialized), "{property}: {written}");
+    }
+}
+
+/// Every value is accepted and written back as it is.
+fn assert_round_trips(property: &str, values: &[&str]) {
+    for value in values {
+        assert_eq!(parse_value(property, value).as_deref(), Some(*value), "{property}: {value}");
+    }
+}
+
+fn assert_rejects(property: &str, values: &[&str]) {
+    for value in values {
+        assert_eq!(parse_value(property, value), None, "{property}: {value}");
+    }
+}
+
+#[test]
+fn sizing_properties_take_fit_content_with_an_argument() {
+    for property in ["width", "height", "min-width", "min-height", "max-width", "max-height", "inline-size", "flex-basis"] {
+        assert_round_trips(property, &["fit-content", "fit-content(10px)", "fit-content(20%)", "fit-content(calc(10% - 0.5em))"]);
+        assert_serializes(property, &[("fit-content( 0 )", "fit-content(0px)")]);
+        assert_rejects(
+            property,
+            &["fit-content()", "fit-content(-10px)", "fit-content(auto)", "fit-content(10px 20px)", "fit-content(10px) 1px"],
+        );
+    }
+}
+
+#[test]
+fn only_flex_basis_takes_stretch_with_an_argument() {
+    assert_round_trips("flex-basis", &["stretch", "stretch(10px)", "stretch(10%)", "stretch(calc(10% - 0.5em))"]);
+    assert_rejects("flex-basis", &["stretch()", "stretch(-10px)", "stretch(auto)"]);
+    assert_rejects("width", &["stretch(10px)"]);
+}
+
+#[test]
+fn flex_shorthand_takes_the_sizing_functions() {
+    assert_serializes("flex", &[("1 fit-content(10px)", "1 1 fit-content(10px)"), ("2 3 stretch(10%)", "2 3 stretch(10%)")]);
+    assert_rejects("flex", &["1 fit-content(-10px)", "1 fit-content()"]);
+}
+
+#[test]
+fn scroll_marker_properties() {
+    assert_round_trips("scroll-marker-group", &["none", "before", "after", "before links", "before tabs", "after links", "after tabs"]);
+    assert_rejects("scroll-marker-group", &["links", "tabs before", "none links", "before after", "auto"]);
+    assert_round_trips("scroll-target-group", &["none", "auto"]);
+    assert_rejects("scroll-target-group", &["links", "none auto"]);
+    assert_round_trips("scroll-axis-lock", &["auto", "none"]);
+    assert_rejects("scroll-axis-lock", &["x", "auto none"]);
+}
+
+#[test]
+fn hyphenate_limits() {
+    // A third value equal to the second, and then a second auto, say nothing.
+    assert_serializes(
+        "hyphenate-limit-chars",
+        &[
+            ("auto", "auto"),
+            ("5", "5"),
+            ("5 2", "5 2"),
+            ("5 2 3", "5 2 3"),
+            ("5 2 2", "5 2"),
+            ("5 auto", "5"),
+            ("auto auto auto", "auto"),
+            ("5 auto 2", "5 auto 2"),
+        ],
+    );
+    assert_rejects("hyphenate-limit-chars", &["none", "0", "-1", "1.5", "5px", "1 2 3 4", "5, 2"]);
+    assert_round_trips("hyphenate-limit-lines", &["no-limit", "0", "2"]);
+    assert_rejects("hyphenate-limit-lines", &["auto", "-1", "1.5", "2 2"]);
+    // The prefixed name is an alias.
+    assert_eq!(parse_declarations("-webkit-hyphenate-limit-lines: 2").as_deref(), Some("hyphenate-limit-lines: 2;"));
+}
+
+#[test]
+fn font_synthesis_has_a_position_longhand() {
+    assert_round_trips("font-synthesis-position", &["auto", "none"]);
+    assert_rejects("font-synthesis-position", &["position", "auto none"]);
+    assert_serializes(
+        "font-synthesis",
+        &[("none", "none"), ("position", "position"), ("position weight", "weight position"), ("small-caps position style weight", "weight style small-caps position")],
+    );
+    assert_rejects("font-synthesis", &["none position", "position position", "auto", "weight none"]);
+}
+
+#[test]
+fn text_fit() {
+    assert_round_trips("text-fit", &["none", "grow", "shrink", "grow per-line", "shrink per-line-all 40%", "grow consistent 300%", "grow 200%"]);
+    assert_rejects("text-fit", &["per-line", "200%", "none grow", "grow shrink", "grow -10%", "grow 10px", "per-line grow"]);
+}
+
+#[test]
+fn multicol_height_and_wrap() {
+    assert_round_trips("column-height", &["auto", "10px", "calc(1em + 10px)"]);
+    assert_serializes("column-height", &[("0", "0px")]);
+    assert_rejects("column-height", &["none", "-1px", "10%", "1px 2px"]);
+    assert_round_trips("column-wrap", &["auto", "nowrap", "wrap"]);
+    assert_rejects("column-wrap", &["none", "wrap nowrap"]);
+}
+
+#[test]
+fn user_select_and_interactivity() {
+    assert_round_trips("user-select", &["auto", "text", "none", "contain", "all"]);
+    assert_rejects("user-select", &["element", "none all"]);
+    // The prefixed name is an alias.
+    assert_eq!(parse_declarations("-webkit-user-select: none").as_deref(), Some("user-select: none;"));
+    assert_round_trips("interactivity", &["auto", "inert"]);
+    assert_rejects("interactivity", &["none", "auto inert"]);
+}
+
+#[test]
+fn text_align_all_writes_text_align() {
+    assert_round_trips("text-align-all", &["start", "end", "left", "right", "center", "justify", "match-parent"]);
+    // justify-all is a value of text-align only.
+    assert_rejects("text-align-all", &["auto", "justify-all", "start end"]);
+    assert_round_trips("text-align", &["justify-all"]);
+    // Both names are written back as text-align.
+    assert_eq!(parse_declarations("text-align-all: center").as_deref(), Some("text-align: center;"));
+    assert_eq!(parse_declarations("text-align: center").as_deref(), Some("text-align: center;"));
+}
+
+#[test]
+fn word_space_transform_keeps_the_written_order() {
+    assert_round_trips("word-space-transform", &["none", "space", "ideographic-space", "space auto-phrase", "auto-phrase ideographic-space"]);
+    assert_rejects("word-space-transform", &["auto", "auto-phrase", "none space", "space ideographic-space", "space space"]);
+}
+
+#[test]
+fn values_added_by_newer_drafts() {
+    assert_round_trips("outline-color", &["auto", "red"]);
+    assert_round_trips("word-break", &["manual"]);
+    // auto in the outline shorthand is still the style.
+    assert_eq!(parse_declarations("outline: auto").as_deref(), Some("outline: auto;"));
+}
+
+#[test]
+fn values_the_newer_drafts_leave_out() {
+    // A cursor takes images with a URL only, and opacity: auto is in a tentative test that opacity-invalid.html contradicts.
+    assert_rejects("cursor", &["radial-gradient(red, blue), pointer", "light-dark(linear-gradient(red), none), pointer"]);
+    assert_rejects("opacity", &["auto"]);
+}

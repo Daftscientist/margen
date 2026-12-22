@@ -1045,6 +1045,8 @@ template<> constexpr Style::TextAlign fromCSSValueID(CSSValueID valueID)
         return Style::TextAlign::Start;
     case CSSValueEnd:
         return Style::TextAlign::End;
+    case CSSValueJustifyAll: // Aligns as justify: text-align does not set text-align-last, which justify-all asks for.
+        return Style::TextAlign::Justify;
     default:
         return static_cast<Style::TextAlign>(valueID - CSSValueLeft);
     }
@@ -1224,37 +1226,17 @@ DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
 #undef TYPE
 #undef FOR_EACH
 
-constexpr CSSValueID toCSSValueID(UserSelect e)
-{
-    switch (e) {
-    case UserSelect::None:
-        return CSSValueNone;
-    case UserSelect::Text:
-        return CSSValueText;
-    case UserSelect::All:
-        return CSSValueAll;
-    }
-    ASSERT_NOT_REACHED_UNDER_CONSTEXPR_CONTEXT();
-    return CSSValueInvalid;
-}
+#define TYPE UserSelect
+#define FOR_EACH(CASE) CASE(Auto) CASE(None) CASE(Text) CASE(Contain) CASE(All)
+DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
+#undef TYPE
+#undef FOR_EACH
 
-template<> constexpr UserSelect fromCSSValueID(CSSValueID valueID)
-{
-    switch (valueID) {
-    case CSSValueAuto:
-        return UserSelect::Text;
-    case CSSValueNone:
-        return UserSelect::None;
-    case CSSValueText:
-        return UserSelect::Text;
-    case CSSValueAll:
-        return UserSelect::All;
-    default:
-        break;
-    }
-    ASSERT_NOT_REACHED_UNDER_CONSTEXPR_CONTEXT();
-    return UserSelect::Text;
-}
+#define TYPE Interactivity
+#define FOR_EACH(CASE) CASE(Auto) CASE(Inert)
+DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
+#undef TYPE
+#undef FOR_EACH
 
 #define TYPE Visibility
 #define FOR_EACH(CASE) CASE(Visible) CASE(Hidden) CASE(Collapse)
@@ -1269,7 +1251,7 @@ DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
 #undef FOR_EACH
 
 #define TYPE WordBreak
-#define FOR_EACH(CASE) CASE(Normal) CASE(BreakAll) CASE(KeepAll) CASE(BreakWord) CASE(AutoPhrase)
+#define FOR_EACH(CASE) CASE(Normal) CASE(BreakAll) CASE(KeepAll) CASE(BreakWord) CASE(AutoPhrase) CASE(Manual)
 DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
 #undef TYPE
 #undef FOR_EACH
@@ -2325,7 +2307,25 @@ DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
 #undef FOR_EACH
 
 #define TYPE OverflowContinue
-#define FOR_EACH(CASE) CASE(Auto) CASE(Discard)
+#define FOR_EACH(CASE) CASE(Normal) CASE(Discard) CASE(Collapse) CASE(WebkitLegacy)
+DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
+#undef TYPE
+#undef FOR_EACH
+
+#define TYPE ColumnWrap
+#define FOR_EACH(CASE) CASE(Auto) CASE(Nowrap) CASE(Wrap)
+DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
+#undef TYPE
+#undef FOR_EACH
+
+#define TYPE ScrollAxisLock
+#define FOR_EACH(CASE) CASE(Auto) CASE(None)
+DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
+#undef TYPE
+#undef FOR_EACH
+
+#define TYPE ScrollTargetGroup
+#define FOR_EACH(CASE) CASE(None) CASE(Auto)
 DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
 #undef TYPE
 #undef FOR_EACH

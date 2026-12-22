@@ -41,5 +41,9 @@ namespace CSSPropertyParserHelpers {
 // https://drafts.csswg.org/css-overflow/#overflow-clip-margin
 RefPtr<CSSValue> consumeOverflowClipMargin(CSSParserTokenRange&, CSS::PropertyParserState&);
 
+// <'max-lines'> = auto || <integer [1,∞]>
+// https://drafts.csswg.org/css-overflow-4/#propdef-max-lines
+RefPtr<CSSValue> consumeMaxLines(CSSParserTokenRange&, CSS::PropertyParserState&);
+
 } // namespace CSSPropertyParserHelpers
 } // namespace WebCore

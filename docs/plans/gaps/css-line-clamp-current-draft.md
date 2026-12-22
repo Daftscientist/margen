@@ -33,3 +33,13 @@ Failure lines with the flag off: `property not set` (the property is unknown). W
 
 - `webkit/Source/WebCore/css/CSSProperties.json`, `webkit/Source/WebCore/css/CSSValueKeywords.in`, `webkit/Source/Margen/Engine.cpp`
 - the files named in the brief, and the generated tables in `crates/cssparse/native/generated/` by regenerating them
+
+### Result (`gap-css-c`, 2026-12-22)
+
+The cause was right. 38 of 38 tests pass in the engine job, the LayoutTest included, and the three cases that regressed with the flag on still pass.
+
+- `block-ellipsis` is `no-ellipsis | ellipsis | <string>`, `max-lines` is `auto || <integer [1,inf]>`, `continue` is `normal | discard | collapse | -webkit-legacy`, and `line-clamp` takes `auto` and `-webkit-legacy`.
+- `line-clamp` serializes to the empty string when the longhands hold a combination it cannot write.
+- `CSSLineClampEnabled` is on in `Engine.cpp`.
+- Layout clamps after a number of lines only; `auto`, `collapse` and `-webkit-legacy` are kept for the computed value ([STUBS.md](../../STUBS.md#css-values-of-part-c-kept-for-the-computed-value-2026-12-22)).
+- The value types, their storage and their conversions are outside the package's paths; they came as the package's needs-outside patch.

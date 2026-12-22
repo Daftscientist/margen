@@ -130,6 +130,7 @@ private:
     String serializePageBreak() const;
     String serializePositionTry() const;
     String serializeLineClamp() const;
+    String serializeTextAlignAll() const;
     String serializeTextBox() const;
     String serializeTextWrap() const;
     String serializeWhiteSpace() const;

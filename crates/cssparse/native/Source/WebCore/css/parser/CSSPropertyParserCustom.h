@@ -89,6 +89,7 @@
 #include "CSSPropertyParserConsumer+Shapes.h"
 #include "CSSPropertyParserConsumer+String.h"
 #include "CSSPropertyParserConsumer+Syntax.h"
+#include "CSSPropertyParserConsumer+Text.h"
 #include "CSSPropertyParserConsumer+TextDecoration.h"
 #include "CSSPropertyParserConsumer+TimeDefinitions.h"
 #include "CSSPropertyParserConsumer+Timeline.h"
@@ -178,6 +179,7 @@ public:
     static bool consumeViewTimelineShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
     static bool consumeLineClampShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
     static bool consumeTextBoxShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
+    static bool consumeTextAlignAllShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
     static bool consumeTextWrapShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
     static bool consumeWhiteSpaceShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
     static bool consumePositionTryShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
@@ -475,50 +477,63 @@ inline bool PropertyParserCustom::consumeFontVariantShorthand(CSSParserTokenRang
 
 inline bool PropertyParserCustom::consumeFontSynthesisShorthand(CSSParserTokenRange& range, PropertyParserState& state, const StylePropertyShorthand&, PropertyParserResult& result)
 {
-    // none | [ weight || style || small-caps ]
+    // <'font-synthesis'> = none | [ weight || [ style | oblique-only ] || small-caps || position ]
+    // https://drafts.csswg.org/css-fonts-4/#font-synthesis
+    // oblique-only sets font-synthesis-style to oblique-only (behind the same setting as that value of the longhand).
     if (range.peek().id() == CSSValueNone) {
-        result.addPropertyForCurrentShorthand(state, CSSPropertyFontSynthesisSmallCaps, consumeIdent(range).releaseNonNull());
-        result.addPropertyForCurrentShorthand(state, CSSPropertyFontSynthesisStyle, CSSKeywordValue::create(CSSValueNone));
+        consumeIdent(range);
+        if (!range.atEnd())
+            return false;
         result.addPropertyForCurrentShorthand(state, CSSPropertyFontSynthesisWeight, CSSKeywordValue::create(CSSValueNone));
-        return range.atEnd();
+        result.addPropertyForCurrentShorthand(state, CSSPropertyFontSynthesisStyle, CSSKeywordValue::create(CSSValueNone));
+        result.addPropertyForCurrentShorthand(state, CSSPropertyFontSynthesisSmallCaps, CSSKeywordValue::create(CSSValueNone));
+        result.addPropertyForCurrentShorthand(state, CSSPropertyFontSynthesisPosition, CSSKeywordValue::create(CSSValueNone));
+        return true;
     }
 
-    bool foundWeight = false;
-    bool foundStyle = false;
-    bool foundSmallCaps = false;
-
-    auto checkAndMarkExistence = [](bool* found) {
-        if (*found)
-            return false;
-        return *found = true;
-    };
+    std::optional<CSSValueID> weight;
+    std::optional<CSSValueID> style;
+    std::optional<CSSValueID> smallCaps;
+    std::optional<CSSValueID> position;
 
     while (!range.atEnd()) {
-        RefPtr ident = consumeIdent<CSSValueWeight, CSSValueStyle, CSSValueSmallCaps>(range);
-        if (!ident)
-            return false;
-        switch (ident->valueID()) {
+        auto keyword = range.peek().id();
+        switch (keyword) {
         case CSSValueWeight:
-            if (!checkAndMarkExistence(&foundWeight))
+            if (weight)
                 return false;
+            weight = CSSValueAuto;
             break;
         case CSSValueStyle:
-            if (!checkAndMarkExistence(&foundStyle))
+            if (style)
                 return false;
+            style = CSSValueAuto;
+            break;
+        case CSSValueObliqueOnly:
+            if (style || !state.context.cssFontSynthesisStyleObliqueOnlyEnabled)
+                return false;
+            style = CSSValueObliqueOnly;
             break;
         case CSSValueSmallCaps:
-            if (!checkAndMarkExistence(&foundSmallCaps))
+            if (smallCaps)
                 return false;
+            smallCaps = CSSValueAuto;
+            break;
+        case CSSValuePosition:
+            if (position)
+                return false;
+            position = CSSValueAuto;
             break;
         default:
-            ASSERT_NOT_REACHED();
             return false;
         }
+        consumeIdent(range);
     }
 
-    result.addPropertyForCurrentShorthand(state, CSSPropertyFontSynthesisWeight, CSSKeywordValue::create(foundWeight ? CSSValueAuto : CSSValueNone));
-    result.addPropertyForCurrentShorthand(state, CSSPropertyFontSynthesisStyle, CSSKeywordValue::create(foundStyle ? CSSValueAuto : CSSValueNone));
-    result.addPropertyForCurrentShorthand(state, CSSPropertyFontSynthesisSmallCaps, CSSKeywordValue::create(foundSmallCaps ? CSSValueAuto : CSSValueNone));
+    result.addPropertyForCurrentShorthand(state, CSSPropertyFontSynthesisWeight, CSSKeywordValue::create(weight.value_or(CSSValueNone)));
+    result.addPropertyForCurrentShorthand(state, CSSPropertyFontSynthesisStyle, CSSKeywordValue::create(style.value_or(CSSValueNone)));
+    result.addPropertyForCurrentShorthand(state, CSSPropertyFontSynthesisSmallCaps, CSSKeywordValue::create(smallCaps.value_or(CSSValueNone)));
+    result.addPropertyForCurrentShorthand(state, CSSPropertyFontSynthesisPosition, CSSKeywordValue::create(position.value_or(CSSValueNone)));
     return true;
 }
 
@@ -640,6 +655,8 @@ inline bool PropertyParserCustom::consumeFlexShorthand(CSSParserTokenRange& rang
             } else if (!flexBasis) {
                 if (isFlexBasisIdent(range.peek().id()))
                     flexBasis = consumeIdent(range);
+                else if (auto function = range.peek().functionId(); function == CSSValueFitContent || function == CSSValueStretch)
+                    flexBasis = CSSPropertyParsing::consumeFlexBasis(range, state);
                 if (!flexBasis)
                     flexBasis = CSSPrimitiveValueResolver<LengthPercentage<NonnegativeUnzoomed>>::consumeAndResolve(range, state);
                 if (index == 2 && !range.atEnd())
@@ -1919,39 +1936,68 @@ inline bool PropertyParserCustom::consumeListStyleShorthand(CSSParserTokenRange&
 
 inline bool PropertyParserCustom::consumeLineClampShorthand(CSSParserTokenRange& range, PropertyParserState& state, const StylePropertyShorthand&, PropertyParserResult& result)
 {
+    // <'line-clamp'> = none | [ <integer [1,∞]> || auto || <'block-ellipsis'> ] -webkit-legacy?
+    // https://drafts.csswg.org/css-overflow-4/#propdef-line-clamp
     ASSERT(state.context.propertySettings.cssLineClampEnabled);
 
     if (range.peek().id() == CSSValueNone) {
-        // Sets max-lines to none, continue to auto, and block-ellipsis to none.
-        result.addPropertyForCurrentShorthand(state, CSSPropertyMaxLines, CSSKeywordValue::create(CSSValueNone));
-        result.addPropertyForCurrentShorthand(state, CSSPropertyContinue, CSSKeywordValue::create(CSSValueAuto));
+        // Sets max-lines to auto, continue to normal and block-ellipsis to no-ellipsis.
+        result.addPropertyForCurrentShorthand(state, CSSPropertyMaxLines, CSSKeywordValue::create(CSSValueAuto));
+        result.addPropertyForCurrentShorthand(state, CSSPropertyContinue, CSSKeywordValue::create(CSSValueNormal));
         result.addPropertyForCurrentShorthand(state, CSSPropertyBlockEllipsis, CSSKeywordValue::create(CSSValueNoEllipsis));
         consumeIdent(range);
         return range.atEnd();
     }
 
-    RefPtr<CSSValue> maxLines;
+    RefPtr<CSSValue> count;
+    RefPtr<CSSValue> autoKeyword;
     RefPtr<CSSValue> blockEllipsis;
-
-    for (unsigned propertiesParsed = 0; propertiesParsed < 2 && !range.atEnd(); ++propertiesParsed) {
-        if (!maxLines && (maxLines = CSSPropertyParsing::consumeMaxLines(range, state)))
+    for (unsigned componentsParsed = 0; componentsParsed < 3 && !range.atEnd(); ++componentsParsed) {
+        if (!count && (count = CSSPrimitiveValueResolver<CSS::Integer<CSS::Range { 1, CSS::Range::infinity }>>::consumeAndResolve(range, state)))
+            continue;
+        if (!autoKeyword && (autoKeyword = consumeIdent<CSSValueAuto>(range)))
             continue;
         if (!blockEllipsis && (blockEllipsis = CSSPropertyParsing::consumeBlockEllipsis(range)))
             continue;
-        // There has to be at least one valid longhand.
-        return false;
+        break;
     }
+    // There has to be at least one of the three before -webkit-legacy.
+    if (!count && !autoKeyword && !blockEllipsis)
+        return false;
+
+    bool isLegacy = !!consumeIdent<CSSValueWebkitLegacy>(range);
+    if (!range.atEnd())
+        return false;
+
+    // The number of lines, with auto after it when both are given; auto alone when neither is.
+    RefPtr<CSSValue> maxLines;
+    if (count && autoKeyword)
+        maxLines = CSSValueList::createSpaceSeparated(count.releaseNonNull(), autoKeyword.releaseNonNull());
+    else if (count)
+        maxLines = WTF::move(count);
+    else
+        maxLines = CSSKeywordValue::create(CSSValueAuto);
 
     if (!blockEllipsis)
-        blockEllipsis = CSSKeywordValue::create(CSSValueAuto);
+        blockEllipsis = CSSKeywordValue::create(CSSValueEllipsis);
 
-    if (!maxLines)
-        maxLines = CSSKeywordValue::create(CSSValueNone);
+    result.addPropertyForCurrentShorthand(state, CSSPropertyMaxLines, maxLines.releaseNonNull());
+    result.addPropertyForCurrentShorthand(state, CSSPropertyContinue, CSSKeywordValue::create(isLegacy ? CSSValueWebkitLegacy : CSSValueCollapse));
+    result.addPropertyForCurrentShorthand(state, CSSPropertyBlockEllipsis, blockEllipsis.releaseNonNull());
+    return true;
+}
 
-    result.addPropertyForCurrentShorthand(state, CSSPropertyMaxLines, WTF::move(maxLines));
-    result.addPropertyForCurrentShorthand(state, CSSPropertyContinue, CSSKeywordValue::create(CSSValueDiscard));
-    result.addPropertyForCurrentShorthand(state, CSSPropertyBlockEllipsis, WTF::move(blockEllipsis));
-    return range.atEnd();
+inline bool PropertyParserCustom::consumeTextAlignAllShorthand(CSSParserTokenRange& range, PropertyParserState& state, const StylePropertyShorthand&, PropertyParserResult& result)
+{
+    // <'text-align-all'> = start | end | left | right | center | justify | match-parent
+    // https://drafts.csswg.org/css-text-4/#propdef-text-align-all
+    // WebKit's text-align longhand already is the alignment of every line but a last one that text-align-last sets,
+    // which is what CSS Text 4 calls text-align-all; so text-align-all writes text-align.
+    auto value = consumeIdent<CSSValueStart, CSSValueEnd, CSSValueLeft, CSSValueRight, CSSValueCenter, CSSValueJustify, CSSValueMatchParent>(range);
+    if (!value || !range.atEnd())
+        return false;
+    result.addPropertyForCurrentShorthand(state, CSSPropertyTextAlign, value.releaseNonNull());
+    return true;
 }
 
 inline bool PropertyParserCustom::consumeTextBoxShorthand(CSSParserTokenRange& range, PropertyParserState& state, const StylePropertyShorthand&, PropertyParserResult& result)

@@ -36,8 +36,10 @@ DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(MultiColumnData);
 MultiColumnData::MultiColumnData()
     : columnWidth(ComputedStyle::initialColumnWidth())
     , columnCount(ComputedStyle::initialColumnCount())
+    , columnHeight(ComputedStyle::initialColumnHeight())
     , columnFill(static_cast<unsigned>(ComputedStyle::initialColumnFill()))
     , columnSpan(static_cast<unsigned>(ComputedStyle::initialColumnSpan()))
+    , columnWrap(static_cast<unsigned>(ComputedStyle::initialColumnWrap()))
     , columnAxis(static_cast<unsigned>(ComputedStyle::initialColumnAxis()))
     , columnProgression(static_cast<unsigned>(ComputedStyle::initialColumnProgression()))
 {
@@ -47,10 +49,12 @@ inline MultiColumnData::MultiColumnData(const MultiColumnData& other)
     : RefCounted<MultiColumnData>()
     , columnWidth(other.columnWidth)
     , columnCount(other.columnCount)
+    , columnHeight(other.columnHeight)
     , columnRule(other.columnRule)
     , visitedLinkColumnRuleColor(other.visitedLinkColumnRuleColor)
     , columnFill(other.columnFill)
     , columnSpan(other.columnSpan)
+    , columnWrap(other.columnWrap)
     , columnAxis(other.columnAxis)
     , columnProgression(other.columnProgression)
 {
@@ -65,10 +69,12 @@ bool MultiColumnData::operator==(const MultiColumnData& other) const
 {
     return columnWidth == other.columnWidth
         && columnCount == other.columnCount
+        && columnHeight == other.columnHeight
         && columnRule == other.columnRule
         && visitedLinkColumnRuleColor == other.visitedLinkColumnRuleColor
         && columnFill == other.columnFill
         && columnSpan == other.columnSpan
+        && columnWrap == other.columnWrap
         && columnAxis == other.columnAxis
         && columnProgression == other.columnProgression;
 }
@@ -78,11 +84,13 @@ void MultiColumnData::dumpDifferences(TextStream& ts, const MultiColumnData& oth
 {
     LOG_IF_DIFFERENT(columnWidth);
     LOG_IF_DIFFERENT(columnCount);
+    LOG_IF_DIFFERENT(columnHeight);
     LOG_IF_DIFFERENT(columnRule);
     LOG_IF_DIFFERENT(visitedLinkColumnRuleColor);
 
     LOG_IF_DIFFERENT_WITH_CAST(ColumnFill, columnFill);
     LOG_IF_DIFFERENT_WITH_CAST(ColumnSpan, columnSpan);
+    LOG_IF_DIFFERENT_WITH_CAST(ColumnWrap, columnWrap);
     LOG_IF_DIFFERENT_WITH_CAST(ColumnAxis, columnAxis);
     LOG_IF_DIFFERENT_WITH_CAST(ColumnProgression, columnProgression);
 }

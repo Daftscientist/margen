@@ -316,6 +316,7 @@ TextBreakIterator::ContentAnalysis mapWordBreakToContentAnalysis(WordBreak wordB
     case WordBreak::BreakAll:
     case WordBreak::KeepAll:
     case WordBreak::BreakWord:
+    case WordBreak::Manual:
         return TextBreakIterator::ContentAnalysis::Mechanical;
     case WordBreak::AutoPhrase:
         return TextBreakIterator::ContentAnalysis::Linguistic;

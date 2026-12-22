@@ -39,3 +39,11 @@ Note: All 20 cases are in web-animations animation-types (interpolation, accumul
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight package `cssom-live` owns part of the same paths; start after it merges or coordinate the paths
+
+### Result (`gap-css-c`, 2026-12-22)
+
+The cause was right. 20 of 20 tests pass in the engine job.
+
+- `column-height` interpolates as a length, `column-wrap` discretely; both are stored with the other multicolumn properties.
+- Multicolumn layout does not read them ([STUBS.md](../../STUBS.md#css-values-of-part-c-kept-for-the-computed-value-2026-12-22)).
+- The value types, their storage and their conversions are outside the package's paths; they came as the package's needs-outside patch.

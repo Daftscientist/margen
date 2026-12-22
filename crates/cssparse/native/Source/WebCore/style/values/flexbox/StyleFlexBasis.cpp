@@ -36,6 +36,11 @@ std::optional<PreferredSize> FlexBasis::tryPreferredSize() const
         [&](const CSS::Keyword::Content&) -> std::optional<PreferredSize> {
             return { };
         },
+        [&]<CSS::SpecificKeyword Keyword>(const Keyword& keyword) -> std::optional<PreferredSize> {
+            if (auto argument = tryFunctionArgument())
+                return PreferredSize { keyword, *argument };
+            return PreferredSize { keyword };
+        },
         [&](const auto& value) -> std::optional<PreferredSize> {
             return PreferredSize { value };
         }

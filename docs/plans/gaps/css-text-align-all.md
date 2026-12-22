@@ -36,3 +36,11 @@ text-align-all is not in the list and text-align does not accept justify-all.
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight package `cssom-live` owns part of the same paths; start after it merges or coordinate the paths
+
+### Result (`gap-css-c`, 2026-12-22)
+
+The cause was right. 8 of 8 tests pass in the engine job.
+
+- WebKit's `text-align` longhand is what CSS Text 4 calls `text-align-all`, so `text-align-all` is a shorthand of it. A declaration of either name serializes as `text-align` in `cssText`.
+- `text-align: justify-all` parses and computes to `justify`; it does not set `text-align-last` ([STUBS.md](../../STUBS.md#css-values-of-part-c-kept-for-the-computed-value-2026-12-22)).
+- The value types, their storage and their conversions are outside the package's paths; they came as the package's needs-outside patch.

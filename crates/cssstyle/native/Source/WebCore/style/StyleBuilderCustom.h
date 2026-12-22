@@ -33,6 +33,7 @@
 #include "CSSPropertyParserConsumer+Font.h"
 #include "CSSRegisteredCustomProperty.h"
 #include "CSSStringValue.h"
+#include "CSSValueList.h"
 #include "CSSValuePair.h"
 #include "CSSValuePool.h"
 #include "DocumentQuirks.h"
@@ -123,6 +124,12 @@ public:
     static void applyValueWebkitTextZoom(BuilderState&, CSSValue&);
     static void applyValueWritingMode(BuilderState&, CSSValue&);
     static void applyValueFontSizeAdjust(BuilderState&, CSSValue&);
+    static void applyValueHyphenateLimitChars(BuilderState&, CSSValue&);
+    static void applyValueMaxLines(BuilderState&, CSSValue&);
+    static void applyValueOutlineColor(BuilderState&, CSSValue&);
+    static void applyValueScrollMarkerGroup(BuilderState&, CSSValue&);
+    static void applyValueTextFit(BuilderState&, CSSValue&);
+    static void applyValueWordSpaceTransform(BuilderState&, CSSValue&);
 
     // An intrinsic auto repetition computes to none outside grid lanes containers (see gridTemplateListForDisplay).
     static void applyInheritGridTemplateColumns(BuilderState&);
@@ -471,6 +478,160 @@ inline void BuilderCustom::applyValueWebkitTextZoom(BuilderState& builderState, 
 {
     builderState.style().setTextZoom(toStyleFromCSSValue<TextZoom>(builderState, value));
     builderState.setFontDirty();
+}
+
+// The components of a value made of several in a row: the items of a list, or the value itself, since the parser writes
+// a single component without a list.
+inline Vector<Ref<const CSSValue>, 3> valueComponents(const CSSValue& value)
+{
+    Vector<Ref<const CSSValue>, 3> components;
+    if (RefPtr list = dynamicDowncast<CSSValueList>(value)) {
+        for (Ref item : *list)
+            components.append(item);
+    } else
+        components.append(value);
+    return components;
+}
+
+inline void BuilderCustom::applyValueHyphenateLimitChars(BuilderState& builderState, CSSValue& value)
+{
+    // [ auto | <integer [1,∞]> ]{1,3}: a missing second value is auto, a missing third is the second.
+    using Value = HyphenateLimitChars::Value;
+
+    auto components = valueComponents(value);
+    auto word = toStyleFromCSSValue<Value>(builderState, components[0]);
+    auto before = components.size() > 1 ? toStyleFromCSSValue<Value>(builderState, components[1]) : Value { CSS::Keyword::Auto { } };
+    auto after = components.size() > 2 ? toStyleFromCSSValue<Value>(builderState, components[2]) : before;
+    builderState.style().setHyphenateLimitChars({ word, before, after });
+}
+
+inline void BuilderCustom::applyValueMaxLines(BuilderState& builderState, CSSValue& value)
+{
+    // auto || <integer [1,∞]>
+    std::optional<MaximumLines::Count> count;
+    bool hasAuto = false;
+    for (Ref component : valueComponents(value)) {
+        if (valueID(component.get()) == CSSValueAuto)
+            hasAuto = true;
+        else
+            count = toStyleFromCSSValue<MaximumLines::Count>(builderState, component);
+    }
+
+    if (!count)
+        builderState.style().setMaxLines(CSS::Keyword::Auto { });
+    else if (hasAuto)
+        builderState.style().setMaxLines({ *count, CSS::Keyword::Auto { } });
+    else
+        builderState.style().setMaxLines({ *count });
+}
+
+inline void BuilderCustom::applyValueOutlineColor(BuilderState& builderState, CSSValue& value)
+{
+    // auto computes to currentcolor. The spec keeps it as auto where outline-style is auto too; this does not.
+    auto color = [&](ForVisitedLink forVisitedLink) {
+        if (valueID(value) == CSSValueAuto)
+            return Color::currentColor();
+        return toStyleFromCSSValue<Color>(builderState, value, forVisitedLink);
+    };
+    if (builderState.applyPropertyToRegularStyle())
+        builderState.style().setOutlineColor(color(ForVisitedLink::No));
+    if (builderState.applyPropertyToVisitedLinkStyle())
+        builderState.style().setVisitedLinkOutlineColor(color(ForVisitedLink::Yes));
+}
+
+inline void BuilderCustom::applyValueScrollMarkerGroup(BuilderState& builderState, CSSValue& value)
+{
+    // none | [ before | after ] [ links | tabs ]?, where links is the default.
+    bool isAfter = false;
+    bool isTabs = false;
+    for (Ref component : valueComponents(value)) {
+        switch (valueID(component.get())) {
+        case CSSValueNone:
+            builderState.style().setScrollMarkerGroup(ScrollMarkerGroup::None);
+            return;
+        case CSSValueBefore:
+        case CSSValueLinks:
+            break;
+        case CSSValueAfter:
+            isAfter = true;
+            break;
+        case CSSValueTabs:
+            isTabs = true;
+            break;
+        default:
+            builderState.setCurrentPropertyInvalidAtComputedValueTime();
+            return;
+        }
+    }
+
+    if (isAfter)
+        builderState.style().setScrollMarkerGroup(isTabs ? ScrollMarkerGroup::AfterTabs : ScrollMarkerGroup::AfterLinks);
+    else
+        builderState.style().setScrollMarkerGroup(isTabs ? ScrollMarkerGroup::BeforeTabs : ScrollMarkerGroup::BeforeLinks);
+}
+
+inline void BuilderCustom::applyValueTextFit(BuilderState& builderState, CSSValue& value)
+{
+    // none | [ [ grow | shrink ] [ consistent | per-line | per-line-all ]? <percentage [0,∞]>? ]
+    auto direction = TextFit::Direction::Grow;
+    auto method = TextFit::Method::Consistent;
+    std::optional<TextFit::Limit> limit;
+    for (Ref component : valueComponents(value)) {
+        switch (valueID(component.get())) {
+        case CSSValueNone:
+            builderState.style().setTextFit(CSS::Keyword::None { });
+            return;
+        case CSSValueGrow:
+            direction = TextFit::Direction::Grow;
+            break;
+        case CSSValueShrink:
+            direction = TextFit::Direction::Shrink;
+            break;
+        case CSSValueConsistent:
+            method = TextFit::Method::Consistent;
+            break;
+        case CSSValuePerLine:
+            method = TextFit::Method::PerLine;
+            break;
+        case CSSValuePerLineAll:
+            method = TextFit::Method::PerLineAll;
+            break;
+        default:
+            limit = toStyleFromCSSValue<TextFit::Limit>(builderState, component);
+            break;
+        }
+    }
+    builderState.style().setTextFit({ direction, method, limit });
+}
+
+inline void BuilderCustom::applyValueWordSpaceTransform(BuilderState& builderState, CSSValue& value)
+{
+    // none | [ space | ideographic-space ] && auto-phrase?
+    bool isIdeographic = false;
+    bool hasAutoPhrase = false;
+    for (Ref component : valueComponents(value)) {
+        switch (valueID(component.get())) {
+        case CSSValueNone:
+            builderState.style().setWordSpaceTransform(WordSpaceTransform::None);
+            return;
+        case CSSValueSpace:
+            break;
+        case CSSValueIdeographicSpace:
+            isIdeographic = true;
+            break;
+        case CSSValueAutoPhrase:
+            hasAutoPhrase = true;
+            break;
+        default:
+            builderState.setCurrentPropertyInvalidAtComputedValueTime();
+            return;
+        }
+    }
+
+    if (isIdeographic)
+        builderState.style().setWordSpaceTransform(hasAutoPhrase ? WordSpaceTransform::IdeographicSpaceAutoPhrase : WordSpaceTransform::IdeographicSpace);
+    else
+        builderState.style().setWordSpaceTransform(hasAutoPhrase ? WordSpaceTransform::SpaceAutoPhrase : WordSpaceTransform::Space);
 }
 
 inline void BuilderCustom::applyInitialFontFamily(BuilderState& builderState)

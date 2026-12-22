@@ -312,6 +312,8 @@ String ShorthandSerializerBase::serialize()
         return serializeLonghandsOmittingTrailingInitialValue();
     case CSSPropertyTextWrap:
         return serializeTextWrap();
+    case CSSPropertyTextAlignAll:
+        return serializeTextAlignAll();
     case CSSPropertyTextBox:
         return serializeTextBox();
     case CSSPropertyWebkitColumnBreakAfter:
@@ -1002,26 +1004,31 @@ String ShorthandSerializerBase::serializeFont() const
 
 String ShorthandSerializerBase::serializeFontSynthesis() const
 {
-    // font-synthesis: none | [ weight || style || small-caps ]
-    ASSERT(length() == 3);
+    // font-synthesis: none | [ weight || [ style | oblique-only ] || small-caps || position ]
+    ASSERT(length() == 4);
 
-    unsigned bits = !isLonghandValueNone(longhandIndex(0, CSSPropertyFontSynthesisWeight)) << 2
-        | !isLonghandValueNone(longhandIndex(1, CSSPropertyFontSynthesisStyle)) << 1
-        | !isLonghandValueNone(longhandIndex(2, CSSPropertyFontSynthesisSmallCaps));
+    StringBuilder result;
+    auto append = [&](ASCIILiteral keyword) {
+        if (!result.isEmpty())
+            result.append(' ');
+        result.append(keyword);
+    };
 
-    switch (bits) {
-    case 0b000: return nameString(CSSValueNone);
-    case 0b001: return nameString(CSSValueSmallCaps);
-    case 0b010: return nameString(CSSValueStyle);
-    case 0b011: return "style small-caps"_s;
-    case 0b100: return nameString(CSSValueWeight);
-    case 0b101: return "weight small-caps"_s;
-    case 0b110: return "weight style"_s;
-    case 0b111: return "weight style small-caps"_s;
-    }
+    if (!isLonghandValueNone(longhandIndex(0, CSSPropertyFontSynthesisWeight)))
+        append("weight"_s);
+    auto style = longhandValueID(longhandIndex(1, CSSPropertyFontSynthesisStyle));
+    if (style == CSSValueObliqueOnly)
+        append("oblique-only"_s);
+    else if (style != CSSValueNone)
+        append("style"_s);
+    if (!isLonghandValueNone(longhandIndex(2, CSSPropertyFontSynthesisSmallCaps)))
+        append("small-caps"_s);
+    if (!isLonghandValueNone(longhandIndex(3, CSSPropertyFontSynthesisPosition)))
+        append("position"_s);
 
-    ASSERT_NOT_REACHED();
-    return String();
+    if (result.isEmpty())
+        return nameString(CSSValueNone);
+    return result.toString();
 }
 
 String ShorthandSerializerBase::serializeFontVariant() const
@@ -1386,20 +1393,74 @@ String ShorthandSerializerBase::serializePositionTry() const
 
 String ShorthandSerializerBase::serializeLineClamp() const
 {
-    auto isMaxLinesInitial = isLonghandInitialValue(0);
-    auto isBlockEllipsisInitial = isLonghandInitialValue(1);
-    if (isMaxLinesInitial && isBlockEllipsisInitial)
-        return nameString(CSSValueNone);
+    // line-clamp: none | [ <integer [1,∞]> || auto || <'block-ellipsis'> ] -webkit-legacy?
+    // https://drafts.csswg.org/css-overflow-4/#propdef-line-clamp
+    Ref maxLines = longhandValue(longhandIndex(0, CSSPropertyMaxLines));
+    Ref blockEllipsis = longhandValue(longhandIndex(1, CSSPropertyBlockEllipsis));
+    auto continueValue = longhandValueID(longhandIndex(2, CSSPropertyContinue));
 
-    if (isMaxLinesInitial != isBlockEllipsisInitial)
+    bool maxLinesIsAuto = isValueID(maxLines, CSSValueAuto);
+    bool blockEllipsisIsNoEllipsis = isValueID(blockEllipsis, CSSValueNoEllipsis);
+
+    if (continueValue == CSSValueNormal) {
+        if (maxLinesIsAuto && blockEllipsisIsNoEllipsis)
+            return nameString(CSSValueNone);
+        return { };
+    }
+    // line-clamp cannot set continue to discard.
+    if (continueValue != CSSValueCollapse && continueValue != CSSValueWebkitLegacy)
         return { };
 
-    auto blockEllipsis = longhandValueID(1);
-    if (isBlockEllipsisInitial || (!isMaxLinesInitial && blockEllipsis == CSSValueAuto))
-        return serializeLonghands(1);
+    // max-lines is auto, a number, or a number and auto (consumeMaxLines).
+    RefPtr<const CSSValue> count;
+    bool hasAuto = maxLinesIsAuto;
+    if (RefPtr list = dynamicDowncast<CSSValueList>(maxLines)) {
+        if (list->size() != 2)
+            return { };
+        count = list->item(0);
+        hasAuto = true;
+    } else if (!maxLinesIsAuto)
+        count = maxLines.ptr();
 
-    // FIXME: Add check for correct order.
-    return serializeLonghands(2);
+    StringBuilder result;
+    auto append = [&](const String& part) {
+        if (!result.isEmpty())
+            result.append(' ');
+        result.append(part);
+    };
+
+    if (count)
+        append(count->cssText(m_serializationContext));
+    // Without a number, auto is what tells line-clamp from none, unless block-ellipsis is given instead.
+    if (hasAuto && (count || !blockEllipsisIsNoEllipsis))
+        append(nameString(CSSValueAuto));
+    // ellipsis is the value line-clamp gives block-ellipsis when it is left out.
+    if (!isValueID(blockEllipsis, CSSValueEllipsis))
+        append(blockEllipsis->cssText(m_serializationContext));
+    if (continueValue == CSSValueWebkitLegacy)
+        append(nameString(CSSValueWebkitLegacy));
+
+    if (result.isEmpty())
+        return nameString(CSSValueAuto);
+    return result.toString();
+}
+
+String ShorthandSerializerBase::serializeTextAlignAll() const
+{
+    // text-align-all: start | end | left | right | center | justify | match-parent
+    // Its one longhand is text-align, whose other values text-align-all cannot write.
+    switch (auto value = longhandValueID(longhandIndex(0, CSSPropertyTextAlign))) {
+    case CSSValueStart:
+    case CSSValueEnd:
+    case CSSValueLeft:
+    case CSSValueRight:
+    case CSSValueCenter:
+    case CSSValueJustify:
+    case CSSValueMatchParent:
+        return nameString(value);
+    default:
+        return { };
+    }
 }
 
 String ShorthandSerializerBase::serializeTextBox() const

@@ -66,6 +66,7 @@
 #include <WebCore/StyleWebKitTextStrokeWidth.h>
 #include <WebCore/StyleWebKitTouchCallout.h>
 #include <WebCore/StyleWidows.h>
+#include <WebCore/TextFlags.h>
 #include <wtf/DataRef.h>
 #include <wtf/OptionSet.h>
 #include <wtf/Ref.h>
@@ -177,6 +178,7 @@ public:
     HyphenateLimitEdge hyphenateLimitBefore;
     HyphenateLimitEdge hyphenateLimitAfter;
     HyphenateLimitLines hyphenateLimitLines;
+    HyphenateLimitChars hyphenateLimitChars;
 
     TouchAction usedTouchAction;
 
@@ -184,11 +186,14 @@ public:
     PREFERRED_TYPE(UserModify) unsigned userModify : 2;
     PREFERRED_TYPE(WordBreak) unsigned wordBreak : 3;
     PREFERRED_TYPE(OverflowWrap) unsigned overflowWrap : 2;
+    PREFERRED_TYPE(WordSpaceTransform) unsigned wordSpaceTransform : 3;
     PREFERRED_TYPE(NBSPMode) unsigned nbspMode : 1;
     PREFERRED_TYPE(LineBreak) unsigned lineBreak : 3;
-    PREFERRED_TYPE(UserSelect) unsigned userSelect : 2;
+    PREFERRED_TYPE(Interactivity) unsigned interactivity : 1;
+    PREFERRED_TYPE(UserSelect) unsigned userSelect : 3;
     PREFERRED_TYPE(SpeakAs) unsigned speakAs : 4;
     PREFERRED_TYPE(Hyphens) unsigned hyphens : 2;
+    PREFERRED_TYPE(FontSynthesisLonghandValue) unsigned fontSynthesisPosition : 1;
     PREFERRED_TYPE(TextCombine) unsigned textCombine : 1;
     PREFERRED_TYPE(TextEmphasisPosition) unsigned textEmphasisPosition : 4;
     PREFERRED_TYPE(TextUnderlinePosition) unsigned textUnderlinePosition : 4;

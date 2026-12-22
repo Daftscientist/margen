@@ -85,16 +85,20 @@ InheritedRareData::InheritedRareData()
     , hyphenateLimitBefore(ComputedStyle::initialHyphenateLimitBefore())
     , hyphenateLimitAfter(ComputedStyle::initialHyphenateLimitAfter())
     , hyphenateLimitLines(ComputedStyle::initialHyphenateLimitLines())
+    , hyphenateLimitChars(ComputedStyle::initialHyphenateLimitChars())
     , usedTouchAction(ComputedStyle::initialTouchAction())
     , textSecurity(static_cast<unsigned>(ComputedStyle::initialTextSecurity()))
     , userModify(static_cast<unsigned>(UserModify::ReadOnly))
     , wordBreak(static_cast<unsigned>(ComputedStyle::initialWordBreak()))
     , overflowWrap(static_cast<unsigned>(ComputedStyle::initialOverflowWrap()))
+    , wordSpaceTransform(static_cast<unsigned>(ComputedStyle::initialWordSpaceTransform()))
     , nbspMode(static_cast<unsigned>(NBSPMode::Normal))
     , lineBreak(static_cast<unsigned>(LineBreak::Auto))
+    , interactivity(static_cast<unsigned>(ComputedStyle::initialInteractivity()))
     , userSelect(static_cast<unsigned>(ComputedStyle::initialUserSelect()))
     , speakAs(ComputedStyle::initialSpeakAs().toRaw())
     , hyphens(static_cast<unsigned>(Hyphens::Manual))
+    , fontSynthesisPosition(static_cast<unsigned>(ComputedStyle::initialFontSynthesisPosition()))
     , textCombine(static_cast<unsigned>(ComputedStyle::initialTextCombine()))
     , textEmphasisPosition(static_cast<unsigned>(ComputedStyle::initialTextEmphasisPosition().toRaw()))
     , textUnderlinePosition(static_cast<unsigned>(ComputedStyle::initialTextUnderlinePosition().toRaw()))
@@ -193,16 +197,20 @@ inline InheritedRareData::InheritedRareData(const InheritedRareData& o)
     , hyphenateLimitBefore(o.hyphenateLimitBefore)
     , hyphenateLimitAfter(o.hyphenateLimitAfter)
     , hyphenateLimitLines(o.hyphenateLimitLines)
+    , hyphenateLimitChars(o.hyphenateLimitChars)
     , usedTouchAction(o.usedTouchAction)
     , textSecurity(o.textSecurity)
     , userModify(o.userModify)
     , wordBreak(o.wordBreak)
     , overflowWrap(o.overflowWrap)
+    , wordSpaceTransform(o.wordSpaceTransform)
     , nbspMode(o.nbspMode)
     , lineBreak(o.lineBreak)
+    , interactivity(o.interactivity)
     , userSelect(o.userSelect)
     , speakAs(o.speakAs)
     , hyphens(o.hyphens)
+    , fontSynthesisPosition(o.fontSynthesisPosition)
     , textCombine(o.textCombine)
     , textEmphasisPosition(o.textEmphasisPosition)
     , textUnderlinePosition(o.textUnderlinePosition)
@@ -289,8 +297,10 @@ bool InheritedRareData::operator==(const InheritedRareData& o) const
         && userModify == o.userModify
         && wordBreak == o.wordBreak
         && overflowWrap == o.overflowWrap
+        && wordSpaceTransform == o.wordSpaceTransform
         && nbspMode == o.nbspMode
         && lineBreak == o.lineBreak
+        && interactivity == o.interactivity
 #if ENABLE(WEBKIT_OVERFLOW_SCROLLING_CSS_PROPERTY)
         && overflowScrolling == o.overflowScrolling
 #endif
@@ -300,9 +310,11 @@ bool InheritedRareData::operator==(const InheritedRareData& o) const
         && userSelect == o.userSelect
         && speakAs == o.speakAs
         && hyphens == o.hyphens
+        && fontSynthesisPosition == o.fontSynthesisPosition
         && hyphenateLimitBefore == o.hyphenateLimitBefore
         && hyphenateLimitAfter == o.hyphenateLimitAfter
         && hyphenateLimitLines == o.hyphenateLimitLines
+        && hyphenateLimitChars == o.hyphenateLimitChars
 #if ENABLE(DARK_MODE_CSS)
         && colorScheme == o.colorScheme
 #endif
@@ -413,13 +425,16 @@ void InheritedRareData::dumpDifferences(TextStream& ts, const InheritedRareData&
 
     LOG_IF_DIFFERENT_WITH_CAST(WordBreak, wordBreak);
     LOG_IF_DIFFERENT_WITH_CAST(OverflowWrap, overflowWrap);
+    LOG_IF_DIFFERENT_WITH_CAST(WordSpaceTransform, wordSpaceTransform);
     LOG_IF_DIFFERENT_WITH_CAST(NBSPMode, nbspMode);
     LOG_IF_DIFFERENT_WITH_CAST(LineBreak, lineBreak);
+    LOG_IF_DIFFERENT_WITH_CAST(Interactivity, interactivity);
     LOG_IF_DIFFERENT_WITH_CAST(UserSelect, userSelect);
 
     LOG_IF_DIFFERENT_WITH_FROM_RAW(SpeakAs, speakAs);
 
     LOG_IF_DIFFERENT_WITH_CAST(Hyphens, hyphens);
+    LOG_IF_DIFFERENT_WITH_CAST(FontSynthesisLonghandValue, fontSynthesisPosition);
     LOG_IF_DIFFERENT_WITH_CAST(TextCombine, textCombine);
     LOG_IF_DIFFERENT_WITH_FROM_RAW(TextEmphasisPosition, textEmphasisPosition);
     LOG_IF_DIFFERENT_WITH_FROM_RAW(TextUnderlinePosition, textUnderlinePosition);
@@ -490,6 +505,7 @@ void InheritedRareData::dumpDifferences(TextStream& ts, const InheritedRareData&
     LOG_IF_DIFFERENT(hyphenateLimitBefore);
     LOG_IF_DIFFERENT(hyphenateLimitAfter);
     LOG_IF_DIFFERENT(hyphenateLimitLines);
+    LOG_IF_DIFFERENT(hyphenateLimitChars);
 
 #if ENABLE(DARK_MODE_CSS)
     LOG_IF_DIFFERENT(colorScheme);

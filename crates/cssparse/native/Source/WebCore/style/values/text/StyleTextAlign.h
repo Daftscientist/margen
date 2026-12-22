@@ -31,7 +31,7 @@ namespace Style {
 
 // <'text-align'> = start | end | left | right | center | justify | match-parent | justify-all | -webkit-left | -webkit-right | -webkit-center
 // NOTE: `match-parent` is computed to a specific alignment during style building.
-// FIXME: Support `justify-all`
+// NOTE: `justify-all` is computed to `justify`; the last line is not justified (docs/STUBS.md).
 // https://drafts.csswg.org/css-text/#propdef-text-align
 
 // The order of this enum must match the order of the text align values in CSSValueKeywords.in.

@@ -316,6 +316,11 @@ inline const Style::GapGutter& ComputedStyleProperties::columnGap() const
     return m_nonInheritedData->rareData->columnGap;
 }
 
+inline Style::ColumnHeight ComputedStyleProperties::columnHeight() const
+{
+    return m_nonInheritedData->miscData->multiCol->columnHeight;
+}
+
 inline const Style::Color& ComputedStyleProperties::columnRuleColor() const
 {
     return m_nonInheritedData->miscData->multiCol->columnRule.color;
@@ -349,6 +354,11 @@ inline ColumnSpan ComputedStyleProperties::columnSpan() const
 inline Style::ColumnWidth ComputedStyleProperties::columnWidth() const
 {
     return m_nonInheritedData->miscData->multiCol->columnWidth;
+}
+
+inline ColumnWrap ComputedStyleProperties::columnWrap() const
+{
+    return static_cast<ColumnWrap>(m_nonInheritedData->miscData->multiCol->columnWrap);
 }
 
 inline Style::Contain ComputedStyleProperties::contain() const
@@ -516,6 +526,11 @@ inline const Style::FontLanguageOverride& ComputedStyleProperties::fontLanguageO
     return m_inheritedRareData->fontLanguageOverride;
 }
 
+inline FontSynthesisLonghandValue ComputedStyleProperties::fontSynthesisPosition() const
+{
+    return static_cast<FontSynthesisLonghandValue>(m_inheritedRareData->fontSynthesisPosition);
+}
+
 inline Style::SVGGlyphOrientationVertical ComputedStyleProperties::glyphOrientationVertical() const
 {
     return static_cast<Style::SVGGlyphOrientationVertical>(m_svgData->inheritedFlags.glyphOrientationVertical);
@@ -581,6 +596,16 @@ inline const Style::HyphenateCharacter& ComputedStyleProperties::hyphenateCharac
     return m_inheritedRareData->hyphenateCharacter;
 }
 
+inline Style::HyphenateLimitChars ComputedStyleProperties::hyphenateLimitChars() const
+{
+    return m_inheritedRareData->hyphenateLimitChars;
+}
+
+inline Style::HyphenateLimitLines ComputedStyleProperties::hyphenateLimitLines() const
+{
+    return m_inheritedRareData->hyphenateLimitLines;
+}
+
 inline Hyphens ComputedStyleProperties::hyphens() const
 {
     return static_cast<Hyphens>(m_inheritedRareData->hyphens);
@@ -599,6 +624,11 @@ inline ImageRendering ComputedStyleProperties::imageRendering() const
 inline InputSecurity ComputedStyleProperties::inputSecurity() const
 {
     return static_cast<InputSecurity>(m_nonInheritedData->rareData->inputSecurity);
+}
+
+inline Interactivity ComputedStyleProperties::interactivity() const
+{
+    return static_cast<Interactivity>(m_inheritedRareData->interactivity);
 }
 
 inline Isolation ComputedStyleProperties::isolation() const
@@ -941,9 +971,19 @@ inline const Style::Scale& ComputedStyleProperties::scale() const
     return m_nonInheritedData->rareData->scale;
 }
 
+inline ScrollAxisLock ComputedStyleProperties::scrollAxisLock() const
+{
+    return static_cast<ScrollAxisLock>(m_nonInheritedData->rareData->scrollAxisLock);
+}
+
 inline Style::ScrollBehavior ComputedStyleProperties::scrollBehavior() const
 {
     return static_cast<Style::ScrollBehavior>(m_nonInheritedData->rareData->scrollBehavior);
+}
+
+inline ScrollMarkerGroup ComputedStyleProperties::scrollMarkerGroup() const
+{
+    return static_cast<ScrollMarkerGroup>(m_nonInheritedData->rareData->scrollMarkerGroup);
 }
 
 inline const Style::ScrollSnapAlign& ComputedStyleProperties::scrollSnapAlign() const
@@ -959,6 +999,11 @@ inline ScrollSnapStop ComputedStyleProperties::scrollSnapStop() const
 inline const Style::ScrollSnapType& ComputedStyleProperties::scrollSnapType() const
 {
     return m_nonInheritedData->rareData->scrollSnapType;
+}
+
+inline ScrollTargetGroup ComputedStyleProperties::scrollTargetGroup() const
+{
+    return static_cast<ScrollTargetGroup>(m_nonInheritedData->rareData->scrollTargetGroup);
 }
 
 inline const Style::ScrollbarColor& ComputedStyleProperties::scrollbarColor() const
@@ -1196,6 +1241,11 @@ inline const Style::TextEmphasisStyle& ComputedStyleProperties::textEmphasisStyl
     return m_inheritedRareData->textEmphasisStyle;
 }
 
+inline Style::TextFit ComputedStyleProperties::textFit() const
+{
+    return m_nonInheritedData->rareData->textFit;
+}
+
 inline TextGroupAlign ComputedStyleProperties::textGroupAlign() const
 {
     return static_cast<TextGroupAlign>(m_nonInheritedData->rareData->textGroupAlign);
@@ -1301,6 +1351,11 @@ inline UnicodeBidi ComputedStyleProperties::unicodeBidi() const
     return static_cast<UnicodeBidi>(m_nonInheritedFlags.unicodeBidi);
 }
 
+inline UserSelect ComputedStyleProperties::userSelect() const
+{
+    return static_cast<UserSelect>(m_inheritedRareData->userSelect);
+}
+
 inline VectorEffect ComputedStyleProperties::vectorEffect() const
 {
     return static_cast<VectorEffect>(m_svgData->nonInheritedFlags.vectorEffect);
@@ -1349,6 +1404,11 @@ inline const Style::WillChange& ComputedStyleProperties::willChange() const
 inline WordBreak ComputedStyleProperties::wordBreak() const
 {
     return static_cast<WordBreak>(m_inheritedRareData->wordBreak);
+}
+
+inline WordSpaceTransform ComputedStyleProperties::wordSpaceTransform() const
+{
+    return static_cast<WordSpaceTransform>(m_inheritedRareData->wordSpaceTransform);
 }
 
 inline WrapInside ComputedStyleProperties::wrapInside() const
@@ -1454,11 +1514,6 @@ inline Style::HyphenateLimitEdge ComputedStyleProperties::hyphenateLimitAfter() 
 inline Style::HyphenateLimitEdge ComputedStyleProperties::hyphenateLimitBefore() const
 {
     return m_inheritedRareData->hyphenateLimitBefore;
-}
-
-inline Style::HyphenateLimitLines ComputedStyleProperties::hyphenateLimitLines() const
-{
-    return m_inheritedRareData->hyphenateLimitLines;
 }
 
 inline const Style::WebkitInitialLetter& ComputedStyleProperties::initialLetter() const
@@ -1589,11 +1644,6 @@ inline UserDrag ComputedStyleProperties::userDrag() const
 inline UserModify ComputedStyleProperties::userModify() const
 {
     return static_cast<UserModify>(m_inheritedRareData->userModify);
-}
-
-inline UserSelect ComputedStyleProperties::userSelect() const
-{
-    return static_cast<UserSelect>(m_inheritedRareData->userSelect);
 }
 
 inline const Style::Color& ComputedStyleProperties::borderBottomColor() const
