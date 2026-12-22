@@ -28,7 +28,6 @@
 
 #include "CSSDropShadowFunction.h"
 #include "CSSFilterFunctionDescriptor.h"
-#include "FEDropShadow.h"
 #include "FilterOperation.h"
 #include "StyleColor.h"
 #include "StyleComputedStyle+GettersInlines.h"
@@ -53,18 +52,6 @@ auto ToPlatform<DropShadow>::operator()(const DropShadow& value, const Style::Co
         },
         Style::roundForImpreciseConversion<int>(evaluate<float>(value.stdDeviation, zoom))
     );
-}
-
-auto Evaluation<DropShadow, Ref<FilterEffect>>::operator()(const DropShadow& value, const Style::ComputedStyle& style) -> Ref<FilterEffect>
-{
-    auto zoom = style.usedZoomForLength();
-
-    // FIXME: Style::roundForImpreciseConversion<int> only being used to match FilterOperation behavior.
-    auto x = Style::roundForImpreciseConversion<int>(evaluate<float>(value.location.x(), zoom));
-    auto y = Style::roundForImpreciseConversion<int>(evaluate<float>(value.location.y(), zoom));
-    auto stdDeviation = Style::roundForImpreciseConversion<int>(evaluate<float>(value.stdDeviation, zoom));
-
-    return FEDropShadow::create(stdDeviation, stdDeviation, x, y, value.color.resolveColor(style.color()), 1);
 }
 
 auto ToCSS<DropShadow>::operator()(const DropShadow& value, const Style::ComputedStyle& style) -> CSS::DropShadow

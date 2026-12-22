@@ -28,7 +28,6 @@
 #include "CSSFilterFunctionDescriptor.h"
 #include "CSSGrayscaleFunction.h"
 #include "ColorMatrix.h"
-#include "FEColorMatrix.h"
 #include "FilterOperation.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
@@ -52,14 +51,6 @@ bool Grayscale::transformColor(SRGBA<float>& color) const
 auto ToCSS<Grayscale>::operator()(const Grayscale& value, const Style::ComputedStyle& style) -> CSS::Grayscale
 {
     return { .value = CSS::Grayscale::Parameter { toCSS(value.value, style) } };
-}
-
-// MARK: - Evaluation
-
-auto Evaluation<Grayscale, Ref<FilterEffect>>::operator()(const Grayscale& value) -> Ref<FilterEffect>
-{
-    ColorMatrix<5, 4> grayscaleMatrix = grayscaleColorMatrix(evaluate<float>(value));
-    return FEColorMatrix::create(ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX, grayscaleMatrix);
 }
 
 // MARK: - Platform

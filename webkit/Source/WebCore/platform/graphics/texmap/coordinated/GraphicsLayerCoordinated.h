@@ -29,6 +29,7 @@
 #include "Damage.h"
 #include "GraphicsLayer.h"
 #include "GraphicsLayerTransform.h"
+#include "Image.h"
 #include "TextureMapperAnimation.h"
 #include <wtf/EnumSet.h>
 #include <wtf/OptionSet.h>

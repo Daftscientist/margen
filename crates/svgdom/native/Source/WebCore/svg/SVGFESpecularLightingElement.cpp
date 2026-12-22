@@ -28,7 +28,6 @@
 #include "RendererHandle.h"
 
 #include "ContainerNodeInlines.h"
-#include "FESpecularLighting.h"
 #include "NodeName.h"
 #include "SVGFELightElement.h"
 #include "SVGNames.h"

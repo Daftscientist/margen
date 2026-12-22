@@ -30,7 +30,6 @@
 #include "CSSFilterFunctionDescriptor.h"
 #include "ColorMatrix.h"
 #include "ColorUtilities.h"
-#include "FEColorMatrix.h"
 #include "FilterOperation.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
@@ -79,14 +78,6 @@ auto Blending<Contrast>::blend(const Contrast& from, const Contrast& to, const B
     }
 
     return { Style::blend(from.value, to.value, context) };
-}
-
-// MARK: - Evaluation
-
-auto Evaluation<Contrast, Ref<FilterEffect>>::operator()(const Contrast& value) -> Ref<FilterEffect>
-{
-    ColorMatrix<5, 4> contrastMatrix = contrastColorMatrix(evaluate<float>(value));
-    return FEColorMatrix::create(ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX, contrastMatrix);
 }
 
 // MARK: - Platform

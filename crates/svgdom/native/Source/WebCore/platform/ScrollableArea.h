@@ -26,6 +26,7 @@
 #pragma once
 
 #include <WebCore/FrameIdentifier.h>
+#include <WebCore/LayoutRect.h>
 #include <WebCore/KeyboardScroll.h>
 #include <WebCore/RectEdges.h>
 #include <WebCore/ScrollAlignment.h>

@@ -27,7 +27,6 @@
 
 #include "CSSBlurFunction.h"
 #include "CSSFilterFunctionDescriptor.h"
-#include "FEGaussianBlur.h"
 #include "FilterOperation.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyleBase+GettersInlines.h"
@@ -42,12 +41,6 @@ namespace Style {
 auto ToPlatform<Blur>::operator()(const Blur& value, const Style::ComputedStyle& style) -> Ref<FilterOperation>
 {
     return BlurFilterOperation::create(Style::evaluate<float>(value, style.usedZoomForLength()));
-}
-
-auto Evaluation<Blur, Ref<FilterEffect>>::operator()(const Blur& value, const Style::ComputedStyle& style) -> Ref<FilterEffect>
-{
-    auto stdDeviation = evaluate<float>(value, style.usedZoomForLength());
-    return FEGaussianBlur::create(stdDeviation, stdDeviation, EdgeModeType::None);
 }
 
 auto ToCSS<Blur>::operator()(const Blur& value, const Style::ComputedStyle& style) -> CSS::Blur

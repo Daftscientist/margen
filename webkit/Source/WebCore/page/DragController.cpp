@@ -83,6 +83,8 @@
 #include "HitTestResult.h"
 #include "HostWindow.h"
 #include "Image.h"
+#include "NativeImage.h"
+#include "TextIndicator.h"
 #include "ImageOrientation.h"
 #include "ImageOverlay.h"
 #include "LocalDOMWindow.h"

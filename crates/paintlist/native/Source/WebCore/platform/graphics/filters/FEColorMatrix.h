@@ -23,19 +23,13 @@
 #pragma once
 
 #include <WebCore/FilterEffect.h>
+// Margen: the primitive's parameter values are in gfxtypes, where the SVG DOM reads them.
+#include <WebCore/FilterEffectValues.h>
 #include <wtf/Vector.h>
 
 namespace WebCore {
 
 template<size_t, size_t> class ColorMatrix;
-
-enum class ColorMatrixType : uint8_t {
-    FECOLORMATRIX_TYPE_UNKNOWN          = 0,
-    FECOLORMATRIX_TYPE_MATRIX           = 1,
-    FECOLORMATRIX_TYPE_SATURATE         = 2,
-    FECOLORMATRIX_TYPE_HUEROTATE        = 3,
-    FECOLORMATRIX_TYPE_LUMINANCETOALPHA = 4
-};
 
 class FEColorMatrix final : public FilterEffect {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(FEColorMatrix);
@@ -52,24 +46,8 @@ public:
     const Vector<float>& values() const LIFETIME_BOUND { return m_values; }
     bool setValues(const Vector<float>&);
 
-    // Defined here, not in FEColorMatrix.cpp: the SVG DOM checks feColorMatrix values with it and links no filter effect code.
-    static bool areValuesValidForType(ColorMatrixType type, const Vector<float>& values)
-    {
-        switch (type) {
-        case ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX:
-            return values.size() == 20;
-        case ColorMatrixType::FECOLORMATRIX_TYPE_SATURATE:
-        case ColorMatrixType::FECOLORMATRIX_TYPE_HUEROTATE:
-            return values.size() == 1;
-        case ColorMatrixType::FECOLORMATRIX_TYPE_LUMINANCETOALPHA:
-            return true;
-        case ColorMatrixType::FECOLORMATRIX_TYPE_UNKNOWN:
-            return false;
-        }
-
-        ASSERT_NOT_REACHED();
-        return false;
-    }
+    // The check itself is areColorMatrixValuesValidForType() (FilterEffectValues.h), which the SVG DOM uses.
+    static bool areValuesValidForType(ColorMatrixType type, const Vector<float>& values) { return areColorMatrixValuesValidForType(type, values); }
     static void NODELETE calculateSaturateComponents(std::span<float, 9> components, float value);
     static void NODELETE calculateHueRotateComponents(std::span<float, 9> components, float value);
     static Vector<float> normalizedFloats(const Vector<float>& values);

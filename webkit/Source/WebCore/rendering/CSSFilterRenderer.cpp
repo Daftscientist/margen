@@ -27,6 +27,7 @@
 #include "config.h"
 #include "CSSFilterRenderer.h"
 
+#include "GraphicsContext.h"
 #include "Logging.h"
 #include "ReferencedSVGResources.h"
 #include "RenderElement.h"
@@ -36,6 +37,7 @@
 #include "SVGFilterRenderer.h"
 #include "SourceGraphic.h"
 #include "StyleFilter.h"
+#include "StyleFilterEffects.h"
 #include "StylePrimitiveNumericTypes+Logging.h"
 #include <wtf/TZoneMallocInlines.h>
 

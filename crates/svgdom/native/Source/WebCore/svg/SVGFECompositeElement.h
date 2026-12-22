@@ -21,7 +21,7 @@
 
 #pragma once
 
-#include "FEComposite.h"
+#include "FilterEffectValues.h"
 #include "SVGAnimatedPropertyImpl.h"
 #include "SVGFilterPrimitiveStandardAttributes.h"
 #include <wtf/SortedArrayMap.h>

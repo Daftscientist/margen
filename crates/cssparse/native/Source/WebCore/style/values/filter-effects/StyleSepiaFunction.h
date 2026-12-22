@@ -29,7 +29,6 @@
 
 namespace WebCore {
 
-class FilterEffect;
 class FilterOperation;
 
 namespace CSS {
@@ -68,7 +67,6 @@ template<> struct ToStyle<CSS::Sepia> { auto operator()(const CSS::Sepia&, const
 
 // MARK: - Evaluation
 
-template<> struct Evaluation<Sepia, Ref<FilterEffect>> { auto operator()(const Sepia&) -> Ref<FilterEffect>; };
 
 // MARK: - Platform
 

@@ -30,7 +30,6 @@
 #include "CSSOpacityFunction.h"
 #include "ColorMatrix.h"
 #include "ColorUtilities.h"
-#include "FEColorMatrix.h"
 #include "FilterOperation.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
@@ -75,14 +74,6 @@ auto Blending<OpacityParameters>::blend(const OpacityParameters& from, const Opa
     }
 
     return { Style::blend(from.value, to.value, context) };
-}
-
-// MARK: - Evaluation
-
-auto Evaluation<OpacityParameters, Ref<FilterEffect>>::operator()(const OpacityParameters& value) -> Ref<FilterEffect>
-{
-    ColorMatrix<5, 4> opacityMatrix = opacityColorMatrix(evaluate<float>(value));
-    return FEColorMatrix::create(ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX, opacityMatrix);
 }
 
 // MARK: - Platform

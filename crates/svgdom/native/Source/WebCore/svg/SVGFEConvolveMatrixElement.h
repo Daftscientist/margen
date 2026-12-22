@@ -21,7 +21,7 @@
 #pragma once
 
 #include "CommonAtomStrings.h"
-#include "FEConvolveMatrix.h"
+#include "FilterEffectValues.h"
 #include "SVGFilterPrimitiveStandardAttributes.h"
 #include <wtf/TZoneMalloc.h>
 

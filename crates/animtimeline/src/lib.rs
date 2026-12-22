@@ -52,7 +52,7 @@ use core::ffi::{c_char, c_int};
 extern crate cssparse;
 extern crate resload;
 extern crate svgdom;
-extern crate textshape;
+extern crate fontcore;
 
 /// The crate's C functions, generated from `include/margen/animtimeline.h` (see `margen_build::Ffi`). The safe API is
 /// built on them; they are public for the crates above, whose generated declarations name the types they share.

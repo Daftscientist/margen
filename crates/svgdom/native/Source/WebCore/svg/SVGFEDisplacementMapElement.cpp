@@ -21,9 +21,7 @@
 #include "config.h"
 #include "SVGFEDisplacementMapElement.h"
 
-#include "FEDisplacementMap.h"
 #include "NodeName.h"
-#include "SVGFilterRenderer.h"
 #include "SVGNames.h"
 #include "SVGPropertyOwnerRegistry.h"
 #include <wtf/TZoneMallocInlines.h>

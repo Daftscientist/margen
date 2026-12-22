@@ -30,7 +30,6 @@
 #include "CSSFilterFunctionDescriptor.h"
 #include "ColorMatrix.h"
 #include "ColorUtilities.h"
-#include "FEColorMatrix.h"
 #include "FilterOperation.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
@@ -77,14 +76,6 @@ auto Blending<Brightness>::blend(const Brightness& from, const Brightness& to, c
     }
 
     return { Style::blend(from.value, to.value, context) };
-}
-
-// MARK: - Evaluation
-
-auto Evaluation<Brightness, Ref<FilterEffect>>::operator()(const Brightness& value) -> Ref<FilterEffect>
-{
-    ColorMatrix<5, 4> brightnessMatrix = brightnessColorMatrix(evaluate<float>(value));
-    return FEColorMatrix::create(ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX, brightnessMatrix);
 }
 
 // MARK: - Platform

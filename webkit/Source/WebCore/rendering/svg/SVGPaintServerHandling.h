@@ -21,6 +21,7 @@
 #pragma once
 
 #include "RenderSVGResourcePaintServer.h"
+#include "GraphicsContext.h"
 #include <wtf/Noncopyable.h>
 
 namespace WebCore {

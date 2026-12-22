@@ -25,6 +25,7 @@
 
 #include "config.h"
 #include "RenderScrollbarTheme.h"
+#include "GraphicsContext.h"
 #include "RenderScrollbar.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/StdLibExtras.h>

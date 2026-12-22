@@ -13,7 +13,7 @@ default = ["std-host"]
 # Links margen-host-std, the ready-made platform host on Rust's std (Linux, macOS, Windows), through margen-wtf.
 # Turn default features off to build with no operating-system host and install one of your own
 # (margen_platform::install); every Margen crate passes the feature on to the crates it uses.
-std-host = ["margen-wtf/std-host", "webnames/std-host", "webdata/std-host", "gfxtypes/std-host", "resload/std-host", "paintlist/std-host", "textshape/std-host"]
+std-host = ["margen-wtf/std-host", "webnames/std-host", "webdata/std-host", "gfxtypes/std-host", "resload/std-host", "fontvalues/std-host"]
 
 [dependencies]
 margen-wtf = { path = "../internal/margen-wtf", default-features = false }
@@ -25,11 +25,8 @@ webdata = { path = "../internal/webdata", default-features = false }
 gfxtypes = { path = "../internal/gfxtypes", default-features = false }
 # Resource loading values: loader options and cache policies that style sheets and CSS URL values carry.
 resload = { path = "../support/resload", default-features = false }
-# The drawing vocabulary: paths, gradients, drawable images and the graphics context (Path in shapes and clip paths,
-# Gradient and Image in style images, ControlPart in the theme).
-paintlist = { path = "../paintlist", default-features = false }
 # The font values: font descriptions, families, font feature settings, text flags and text spacing.
-textshape = { path = "../support/textshape", default-features = false }
+fontvalues = { path = "../internal/fontvalues", default-features = false }
 
 [build-dependencies]
 margen-build = { path = "../internal/margen-build" }

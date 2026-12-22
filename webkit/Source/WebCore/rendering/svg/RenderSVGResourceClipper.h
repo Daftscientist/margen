@@ -22,6 +22,8 @@
 
 #include "Path.h"
 #include "RenderSVGResourceContainer.h"
+#include "GraphicsContext.h"
+#include "PaintInfo.h"
 #include "SVGUnitTypes.h"
 
 namespace WebCore {

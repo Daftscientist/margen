@@ -22,7 +22,7 @@
 
 #pragma once
 
-#include "FESpecularLighting.h"
+#include "FilterEffectValues.h"
 #include "SVGFELightElement.h"
 #include "SVGFilterPrimitiveStandardAttributes.h"
 #include <wtf/TZoneMalloc.h>

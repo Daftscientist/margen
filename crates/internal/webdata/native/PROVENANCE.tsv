@@ -65,3 +65,5 @@ native/Source/WebCore/platform/text/TextResourceDecoder.h	webkit/Source/WebCore/
 native/generated/WebCore/DerivedSources/HTTPHeaderNames.cpp	build:WebCore/DerivedSources/HTTPHeaderNames.cpp	generated	-	-
 native/generated/WebCore/DerivedSources/HTTPHeaderNames.h	build:WebCore/DerivedSources/HTTPHeaderNames.h	generated	-	-
 native/generated/WebCore/DerivedSources/WebCoreLogDefinitions.h	build:WebCore/DerivedSources/WebCoreLogDefinitions.h	generated	-	-
+native/Source/WebCore/platform/graphics/PlatformLayerIdentifier.h	webkit/Source/WebCore/platform/graphics/PlatformLayerIdentifier.h	identical	-	-
+native/Source/WebCore/platform/graphics/LayerHostingContextIdentifier.h	webkit/Source/WebCore/platform/graphics/LayerHostingContextIdentifier.h	identical	-	-

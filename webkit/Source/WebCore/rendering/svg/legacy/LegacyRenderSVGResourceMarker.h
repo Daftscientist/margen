@@ -20,6 +20,9 @@
 #pragma once
 
 #include "LegacyRenderSVGResourceContainer.h"
+#include "AffineTransform.h"
+#include "GraphicsContext.h"
+#include "PaintInfo.h"
 
 namespace WebCore {
 

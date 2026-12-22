@@ -68,7 +68,7 @@ class AnimationTimelinesController;
 class RenderWidget;
 class Page;
 enum class DocumentClass : uint16_t;
-class HostWindow; class LocalFrame; class LocalFrameViewBase; class ResourceResponse; class SVGImageElement; class StyleEnvironment;
+class CachedImage; class HostWindow; class LocalFrame; class LocalFrameViewBase; class ResourceResponse; class SVGImageElement; class StyleEnvironment;
 class RegistrableDomain; class SecurityOrigin; struct CrossOriginOpenerPolicy; struct DocumentLoadFacts; struct ContentSecurityPolicyOverride; class GraphicsClient;
 
 class DocumentHost : public AbstractRefCountedAndCanMakeWeakPtr<DocumentHost> {
@@ -98,7 +98,10 @@ public:
     virtual void scheduleScrollToFocusedElement(SelectionRevealMode) = 0;
     virtual String filterLinkDecoration(const String& value, LinkDecorationFilteringTrigger trigger) const = 0;
     virtual String readPasteboardMarkup(Pasteboard& pasteboard, WebContentReadingPolicy policy) = 0;
-    virtual DragImageRef createDragImageForElement(Ref<Element>&& element) = 0;
+    // The drag image of a DataTransfer, drawn by the host (the DOM has no drawing code): of an element, or of the image of
+    // a disconnected <img> given to setDragImage(), at the document's device scale factor.
+    virtual DragImage createDragImageForElement(Ref<Element>&& element) = 0;
+    virtual DragImage createDragImageForImage(CachedImage&, float deviceScaleFactor) = 0;
     virtual bool isAssociatedWithPage(const Page*) const = 0;
     virtual RefPtr<ImageBuffer> snapshotElementForViewTransition(RenderLayerModelObject&, const LayoutRect&, const LayoutSize&) = 0;
     // --- sibling services (same lifetime as the host; do not store) ---

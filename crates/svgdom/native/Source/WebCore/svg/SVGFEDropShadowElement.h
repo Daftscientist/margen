@@ -20,7 +20,7 @@
 
 #pragma once
 
-#include "FEDropShadow.h"
+#include "FilterEffectValues.h"
 #include <wtf/TZoneMalloc.h>
 #include "SVGFilterPrimitiveStandardAttributes.h"
 

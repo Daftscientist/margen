@@ -22,6 +22,7 @@
 
 #include "AffineTransform.h"
 #include "RadialGradientAttributes.h"
+#include "Gradient.h"
 #include "RenderSVGResourceGradient.h"
 #include "SVGGradientElement.h"
 #include "SVGUnitTypes.h"

@@ -27,6 +27,8 @@
 
 #include "config.h"
 #include "SVGImage.h"
+#include "GraphicsContext.h"
+#include "GraphicsContextStateSaver.h"
 #include "SVGImageCache.h"
 
 #include "Chrome.h"

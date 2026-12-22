@@ -108,7 +108,6 @@ WebCore/EditingBehaviorType.h	Source/WebCore/dom/editing/EditingBehaviorType.h
 WebCore/FontLoadTimingOverride.h	Source/WebCore/dom/FontLoadTimingOverride.h
 WebCore/ForcedAccessibilityValue.h	Source/WebCore/dom/ForcedAccessibilityValue.h
 WebCore/GenericMediaQueryTypes.h	Source/WebCore/css/query/GenericMediaQueryTypes.h
-WebCore/GraphicsLayerContentsDisplayDelegate.h	Source/WebCore/platform/graphics/GraphicsLayerContentsDisplayDelegate.h
 WebCore/GridArea.h	Source/WebCore/style/values/grid/GridArea.h
 WebCore/GridSpan.h	Source/WebCore/style/values/grid/GridSpan.h
 WebCore/HTMLParserScriptingFlagPolicy.h	Source/WebCore/dom/HTMLParserScriptingFlagPolicy.h

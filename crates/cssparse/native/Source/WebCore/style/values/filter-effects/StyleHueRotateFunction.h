@@ -29,7 +29,6 @@
 
 namespace WebCore {
 
-class FilterEffect;
 class FilterOperation;
 
 namespace CSS {
@@ -68,7 +67,6 @@ template<> struct ToStyle<CSS::HueRotate> { auto operator()(const CSS::HueRotate
 
 // MARK: - Evaluation
 
-template<> struct Evaluation<HueRotate, Ref<FilterEffect>> { auto operator()(const HueRotate&) -> Ref<FilterEffect>; };
 
 // MARK: - Platform
 

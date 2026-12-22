@@ -45,7 +45,6 @@ WebCore/MarginTypes.h	Source/WebCore/layout/MarginTypes.h
 WebCore/OverlapTestRequestClient.h	Source/WebCore/rendering/OverlapTestRequestClient.h
 WebCore/Pagination.h	Source/WebCore/rendering/Pagination.h
 WebCore/PaintBehavior.h	Source/WebCore/platform/graphics/PaintBehavior.h
-WebCore/PaintInfo.h	Source/WebCore/rendering/PaintInfo.h
 WebCore/PaintPhase.h	Source/WebCore/rendering/PaintPhase.h
 WebCore/RegionContext.h	Source/WebCore/rendering/RegionContext.h
 WebCore/RenderBlock.h	Source/WebCore/rendering/RenderBlock.h
@@ -78,7 +77,6 @@ WebCore/RenderWidget.h	Source/WebCore/rendering/RenderWidget.h
 WebCore/RepaintRectCalculation.h	Source/WebCore/rendering/RepaintRectCalculation.h
 WebCore/ResolvedScopedName.h	Source/WebCore/style/ResolvedScopedName.h
 WebCore/SVGBoundingBoxComputation.h	Source/WebCore/rendering/svg/SVGBoundingBoxComputation.h
-WebCore/SVGFilterExpression.h	Source/WebCore/svg/graphics/filters/SVGFilterExpression.h
 WebCore/SVGInlineTextBox.h	Source/WebCore/rendering/svg/SVGInlineTextBox.h
 WebCore/SVGReferencePathProvider.h	Source/WebCore/dom/SVGReferencePathProvider.h
 WebCore/SVGRenderSupport.h	Source/WebCore/rendering/svg/SVGRenderSupport.h

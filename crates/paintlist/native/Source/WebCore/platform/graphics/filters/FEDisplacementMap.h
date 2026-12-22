@@ -23,17 +23,11 @@
 #pragma once
 
 #include <WebCore/FilterEffect.h>
+// Margen: the primitive's parameter values are in gfxtypes, where the SVG DOM reads them.
+#include <WebCore/FilterEffectValues.h>
 #include <wtf/text/WTFString.h>
 
 namespace WebCore {
-
-enum class ChannelSelectorType : uint8_t {
-    CHANNEL_UNKNOWN = 0,
-    CHANNEL_R = 1,
-    CHANNEL_G = 2,
-    CHANNEL_B = 3,
-    CHANNEL_A = 4
-};
 
 class FEDisplacementMap final : public FilterEffect {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(FEDisplacementMap);

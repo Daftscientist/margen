@@ -69,6 +69,7 @@
 #include "FETurbulence.h"
 #include "FloatRect.h"
 #include "Image.h"
+#include "ImageBuffer.h"
 #include "NativeImage.h"
 #include "NodeDocument.h"
 #include "NodeName.h"
@@ -148,6 +149,46 @@ template<typename Primitive, typename Function> static decltype(auto) withPrimit
         return function(*element);
     auto& element = downcast<SVGFETurbulenceElement>(primitive);
     return function(element);
+}
+
+// SVGFEImageElement: moved unchanged from the element, which links no image buffer code.
+std::tuple<RefPtr<ImageBuffer>, FloatRect> SVGFEImageElement::imageBufferForEffect(const GraphicsContext& destinationContext) const
+{
+    auto targetElement = dynamicDowncast<SVGElement>(SVGURIReference::targetElementFromIRIString(href(), const_cast<SVGFEImageElement&>(*this).treeScopeForSVGReferences()).element);
+    if (!targetElement)
+        return { };
+
+    if (isShadowIncludingDescendantOf(targetElement.get()))
+        return { };
+
+    std::tuple<RefPtr<ImageBuffer>, FloatRect> result;
+    DOMLayerRegistry::render().svg().renderElementToImageBuffer(*targetElement, destinationContext, [&result](RefPtr<ImageBuffer>&& imageBuffer, const FloatRect& imageRect) {
+        result = { WTF::move(imageBuffer), imageRect };
+    });
+    return result;
+}
+
+// SVGFilterPrimitiveStandardAttributes: moved unchanged from the element, which keeps its effect as a RenderingResource handle.
+RefPtr<FilterEffect> SVGFilterPrimitiveStandardAttributes::filterEffect(const FilterEffectVector& inputs, const GraphicsContext& destinationContext)
+{
+    if (!m_effect)
+        m_effect = DOMLayerRegistry::render().svg().createFilterEffect(*this, inputs, destinationContext);
+    RefPtr effect = SVGFilterEffectBuilder::filterEffect(m_effect.get());
+    if (effect)
+        updateTaintsOrigin(*effect, inputs);
+    return effect;
+}
+
+void SVGFilterPrimitiveStandardAttributes::updateTaintsOrigin(FilterEffect& effect, const FilterEffectVector& inputs) const
+{
+    // §16.3: output is tainted if this primitive or any input is tainted.
+    bool taint = taintsOrigin() || std::ranges::any_of(inputs, [](auto& input) {
+        return input->taintsOrigin();
+    });
+    effect.setTaintsOrigin(taint);
+    // §16.4: feDisplacementMap pass-through when in2 is tainted.
+    if (auto* displacementMap = dynamicDowncast<FEDisplacementMap>(effect))
+        displacementMap->setIn2IsTainted(inputs.size() > 1 && inputs[1]->taintsOrigin());
 }
 
 RefPtr<FilterEffect> SVGFilterEffectBuilder::createFilterEffect(SVGFilterPrimitiveStandardAttributes& primitive, const FilterEffectVector& inputs, const GraphicsContext& destination)

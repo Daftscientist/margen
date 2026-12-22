@@ -26,6 +26,7 @@
 #include "config.h"
 #include "RenderScrollbarPart.h"
 
+#include "GraphicsContext.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderScrollbar.h"

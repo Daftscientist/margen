@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 /// The crates the composer may include headers of: everything below it in the layer table of docs/ARCHITECTURE.md.
 /// `boxlayout` is not among them: the composer asks for layout through the render tree's stage contract, never by
 /// including the layout engine. Neither are the painters, `docshot` or the hosts.
-const BELOW: [&str; 17] = [
+const BELOW: [&str; 19] = [
     "margen-wtf",
     "gfxtypes",
     "webdata",
@@ -26,6 +26,8 @@ const BELOW: [&str; 17] = [
     "margen-skia",
     "paintlist",
     "textshape",
+    "fontcore",
+    "fontvalues",
     "imgcodec",
     "cssparse",
     "htmlparse",

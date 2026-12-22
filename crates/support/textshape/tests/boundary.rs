@@ -1,9 +1,9 @@
-//! The crate's boundary: what its native sources are and what they may include. textshape sits on margen-wtf,
-//! gfxtypes, webnames, resload (with webdata below it) and the drawing vocabulary (paintlist, which its text drawing
-//! code records and draws glyphs through), so every engine header its code includes must be its own or one of
-//! theirs: nothing from the CSS parser, the DOM, style, rendering or a paint backend. Of the system libraries it uses
-//! Skia's fonts (published by margen-skia), HarfBuzz, fontconfig and FreeType, but none of Skia's drawing or GPU
-//! headers: the crate measures and shapes text, and draws it only through a graphics context, never with Skia.
+//! The crate's boundary: what its native sources are and what they may include. textshape sits on the font classes
+//! (fontcore, whose backend interface it implements), margen-wtf, gfxtypes, the font values (fontvalues), webnames and
+//! resload (with webdata below it), so every engine header its code includes must be its own or one of theirs:
+//! nothing from the drawing vocabulary, the CSS parser, the DOM, style, rendering or a paint backend. Of the system
+//! libraries it uses Skia's fonts (published by margen-skia), HarfBuzz, fontconfig and FreeType, but none of Skia's
+//! drawing or GPU headers: the crate measures and shapes text and draws nothing; the paint backend draws its fonts.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -78,7 +78,7 @@ fn header_names(crate_dir: &Path) -> BTreeSet<String> {
 #[test]
 fn includes_stay_inside_the_crate_and_below_it() {
     let mut allowed = header_names(&crate_dir());
-    for below in ["margen-wtf", "gfxtypes", "webnames", "resload", "webdata", "paintlist"] {
+    for below in ["fontcore", "margen-wtf", "gfxtypes", "fontvalues", "webnames", "resload", "webdata"] {
         allowed.extend(header_names(&sibling(below)));
     }
     let mut problems = Vec::new();

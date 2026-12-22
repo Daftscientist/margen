@@ -4,8 +4,8 @@
 //!
 //! Every answer comes from the engine's own C++ (`Path`, `Gradient`, `NativeImage`, `DisplayList::RecorderImpl`,
 //! `DisplayList::DisplayList`, `BifurcatedGraphicsContext`), so a list recorded here is the list WebKit records when it
-//! paints. Turning a list into pixels is a paint backend's job (the Skia one lives in a crate above this one), and fonts
-//! come from the font layer above (textshape), which hands out [`PaintFont`]s.
+//! paints. Turning a list into pixels is a paint backend's job (the Skia one lives in a crate above this one). Fonts come
+//! from `fontcore`, below this crate; [`TextPainting`] draws a font cascade's text and hands out its [`PaintFont`]s.
 //!
 //! ```
 //! use paintlist::{GraphicsContext, Recorder};
@@ -23,13 +23,14 @@
 
 extern crate alloc;
 
-use alloc::{string::String, vec::Vec};
+use alloc::{borrow::ToOwned, string::String, vec::Vec};
 use gfxtypes::{AffineTransform, Point, Rect};
 use margen_wtf::engine::{run, NativePtr};
 use core::ffi::c_void;
 use core::ffi::c_char;
 
 // The native code needs WTF and the WebCore base; make sure their static library is part of the link.
+extern crate fontcore;
 extern crate margen_wtf;
 
 type RawPoint = margen_paintlist_point;
@@ -53,7 +54,7 @@ impl From<RawRect> for Rect {
     }
 }
 
-/// The crate's C functions, generated from `include/margen/paintlist.h` (see `margen_build::Ffi`). The safe API is
+/// The crate's C functions, generated from `include/margen/paintlist.h` and `paintlist_text.h` (see `margen_build::Ffi`). The safe API is
 /// built on them; they are public for the crates above, whose generated declarations name the types they share.
 #[doc(hidden)]
 #[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
@@ -401,6 +402,38 @@ impl Drop for PaintFont {
         let native = self.native;
         // SAFETY: drops the reference this value owns.
         run(move || unsafe { margen_paintlist_font_deref(native.get()) });
+    }
+}
+
+/// Drawing text with the engine's fonts ([`fontcore::FontCascade`]): the font to draw a cascade's glyphs with, and a
+/// run of text drawn as the engine paints text. Which glyphs and metrics there are is the installed font backend's
+/// answer (`textshape::install()` for real fonts); with none, text draws nothing.
+pub trait TextPainting {
+    /// The primary font as a font to draw with: a graphics context draws glyphs of it, and a display list that
+    /// records them keeps it alive.
+    fn primary_paint_font(&self) -> PaintFont;
+
+    /// Draws `text` into `context` as the engine paints a run of text (`FontCascade::drawText`): shaped by the shaper
+    /// the engine picks, laid out right to left when `rtl` is true, its baseline starting at `origin`, in the
+    /// context's fill colour. A recorder records the glyphs; a rasterising context (pixpaint's) draws them. Returns
+    /// the run's width.
+    fn draw_text(&self, context: &mut dyn GraphicsContext, text: &str, rtl: bool, origin: Point) -> f32;
+}
+
+impl TextPainting for fontcore::FontCascade {
+    fn primary_paint_font(&self) -> PaintFont {
+        let cascade = NativePtr::from_const(self.native_cascade());
+        let font = run(move || NativePtr::from_const(unsafe { margen_paintlist_cascade_primary_paint_font(cascade.get()) }));
+        // SAFETY: the shim took a reference for us, which the PaintFont now owns.
+        PaintFont { native: font }
+    }
+
+    fn draw_text(&self, context: &mut dyn GraphicsContext, text: &str, rtl: bool, origin: Point) -> f32 {
+        let cascade = NativePtr::from_const(self.native_cascade());
+        let context = context.native_context();
+        let text = text.to_owned();
+        // SAFETY: the cascade and the context are alive for the call.
+        run(move || unsafe { margen_paintlist_cascade_draw_text(cascade.get(), context.get(), text.as_ptr().cast(), text.len(), rtl, origin.x, origin.y) })
     }
 }
 

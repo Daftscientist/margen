@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2024 Igalia S.L.
+ * Copyright (c) 2026 Margen contributors
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,184 +24,20 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-#include "Font.h"
+// Drawing a font's glyphs with Skia: the Skia port's Font::buildTextBlob and Font::enableAntialiasing
+// (skia/FontSkia.cpp), as functions of the Skia font backend now that Font names no Skia type. The rest of
+// skia/FontSkia.cpp (metrics, advances, bounds) is SkiaFontFace (SkiaFontFace.cpp).
 
-#include "GlyphBuffer.h"
-#include "NotImplemented.h"
-#include "SkiaHarfBuzzFont.h"
-#include <skia/core/SkFont.h>
-#include <skia/core/SkFontMetrics.h>
+#include "config.h"
+#include "FontSkia.h"
+
+#if USE(SKIA)
+
+#include "Font.h"
+#include "SkiaFontBackend.h"
 #include <wtf/StdLibExtras.h>
 
 namespace WebCore {
-
-// A Skia rectangle as a FloatRect. The engine's conversion, floatRect() in SkiaConversions.h, is defined with the Skia
-// painting code (FloatRectSkia.cpp), above the font crate, so glyph bounds are converted here.
-static FloatRect floatRectFromSkia(const SkRect& rect)
-{
-    return FloatRect(FloatPoint(rect.left(), rect.top()), FloatSize(rect.width(), rect.height()));
-}
-
-FloatRect Font::platformBoundsForGlyph(Glyph glyph) const
-{
-    if (!m_platformData.size())
-        return { };
-
-    const auto& font = m_platformData.skFont();
-    SkRect bounds = font.getBounds(glyph, nullptr);
-    if (!font.isSubpixel()) {
-        SkIRect rect;
-        bounds.roundOut(&rect);
-        bounds.set(rect);
-    }
-    return floatRectFromSkia(bounds);
-}
-
-Vector<FloatRect, Font::inlineGlyphRunCapacity> Font::platformBoundsForGlyphs(const Vector<Glyph, inlineGlyphRunCapacity>& glyphs) const
-{
-    if (!m_platformData.size())
-        return { };
-
-    static_assert(sizeof(Glyph) == sizeof(SkGlyphID));
-
-    Vector<SkRect, inlineGlyphRunCapacity> bounds(glyphs.size());
-    const auto& font = m_platformData.skFont();
-    font.getBounds(glyphs.span(), bounds.mutableSpan(), nullptr);
-    return bounds.map<Vector<FloatRect, inlineGlyphRunCapacity>>([&](const auto& boundsRect) -> FloatRect {
-        if (font.isSubpixel())
-            return floatRectFromSkia(boundsRect);
-
-        SkRect returnValue = boundsRect;
-        SkIRect rect;
-        returnValue.roundOut(&rect);
-        returnValue.set(rect);
-        return floatRectFromSkia(returnValue);
-    });
-}
-
-float Font::platformWidthForGlyph(Glyph glyph) const
-{
-    if (!m_platformData.size())
-        return 0;
-
-    const auto& font = m_platformData.skFont();
-    SkScalar width = font.getWidth(glyph);
-
-    if (!font.isSubpixel())
-        width = SkScalarRoundToInt(width);
-
-    return SkScalarToFloat(width);
-}
-
-void Font::platformInit()
-{
-    if (!m_platformData.size())
-        return;
-
-    const auto& font = m_platformData.skFont();
-    SkFontMetrics metrics;
-    font.getMetrics(&metrics);
-
-    auto ascent = SkScalarRoundToScalar(-metrics.fAscent);
-    auto descent = SkScalarRoundToScalar(metrics.fDescent);
-    m_fontMetrics.setAscent(ascent);
-    m_fontMetrics.setDescent(descent);
-
-    auto lineGap = SkScalarToFloat(metrics.fLeading);
-    m_fontMetrics.setLineGap(lineGap);
-    m_fontMetrics.setLineSpacing(lroundf(ascent) + lroundf(descent) + lroundf(lineGap));
-
-    m_fontMetrics.setCapHeight(metrics.fCapHeight);
-
-    float underlinePosition;
-    if (metrics.hasUnderlinePosition(&underlinePosition))
-        m_fontMetrics.setUnderlinePosition(underlinePosition);
-    float underlineThickness;
-    if (metrics.hasUnderlineThickness(&underlineThickness))
-        m_fontMetrics.setUnderlineThickness(underlineThickness);
-
-    if (metrics.fXHeight)
-        m_fontMetrics.setXHeight(metrics.fXHeight);
-
-    m_maxCharWidth = SkScalarRoundToInt(metrics.fXMax - metrics.fXMin);
-    if (metrics.fAvgCharWidth)
-        m_avgCharWidth = SkScalarToFloat(metrics.fAvgCharWidth);
-
-    m_fontMetrics.setUnitsPerEm(font.getTypeface()->getUnitsPerEm());
-
-    // FIXME: add support for SomeEmojiGlyphs once Skia provides API for that.
-    // See https://issues.skia.org/issues/374078818.
-    if (m_platformData.isColorBitmapFont())
-        m_emojiType = AllEmojiGlyphs { };
-    else
-        m_emojiType = NoEmojiGlyphs { };
-
-    SkString familyName;
-    font.getTypeface()->getFamilyName(&familyName);
-    if (equalIgnoringASCIICase(familyName.c_str(), "Ahem"_s))
-        m_allowsAntialiasing = false;
-}
-
-void Font::platformCharWidthInit()
-{
-    m_avgCharWidth = 0.f;
-    m_maxCharWidth = 0.f;
-    initCharWidths();
-}
-
-RefPtr<Font> Font::platformCreateScaledFont(const FontDescription&, float scaleFactor) const
-{
-    return Font::create(FontPlatformData(m_platformData.skFont().refTypeface(), scaleFactor * m_platformData.size(),
-        m_platformData.syntheticBold(),
-        m_platformData.syntheticOblique(),
-        m_platformData.orientation(),
-        m_platformData.widthVariant(),
-        m_platformData.textRenderingMode(),
-        Vector<hb_feature_t> { m_platformData.features() },
-        m_platformData.customPlatformData()),
-        origin(), IsInterstitial::No);
-}
-
-RefPtr<Font> Font::platformCreateHalfWidthFont() const
-{
-    return Font::create(FontPlatformData(m_platformData.skFont().refTypeface(), m_platformData.size(),
-        m_platformData.syntheticBold(),
-        m_platformData.syntheticOblique(),
-        m_platformData.orientation(),
-        FontWidthVariant::HalfWidth,
-        m_platformData.textRenderingMode(),
-        Vector<hb_feature_t> { m_platformData.features() },
-        m_platformData.customPlatformData()),
-        origin(), IsInterstitial::No);
-}
-
-void Font::determinePitch()
-{
-    m_treatAsFixedPitch = m_platformData.isFixedPitch();
-}
-
-bool Font::variantCapsSupportedForSynthesis(FontVariantCaps fontVariantCaps) const
-{
-    switch (fontVariantCaps) {
-    case FontVariantCaps::Small:
-    case FontVariantCaps::Petite:
-    case FontVariantCaps::AllSmall:
-    case FontVariantCaps::AllPetite:
-        return false;
-    default:
-        // Synthesis only supports the variant-caps values listed above.
-        return true;
-    }
-}
-
-bool Font::platformSupportsCodePoint(char32_t character, std::optional<char32_t> variation) const
-{
-    if (auto* skiaHarfBuzzFont = m_platformData.skiaHarfBuzzFont())
-        return !!skiaHarfBuzzFont->glyph(character, variation);
-
-    return m_platformData.skFont().getTypeface()->unicharToGlyph(character);
-}
 
 static inline SkFont::Edging edgingForFontSmoothingMode(const SkFont& font, FontSmoothingMode smoothingMode)
 {
@@ -218,14 +55,21 @@ static inline SkFont::Edging edgingForFontSmoothingMode(const SkFont& font, Font
     RELEASE_ASSERT_NOT_REACHED();
 }
 
-sk_sp<SkTextBlob> Font::buildTextBlob(std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, FontSmoothingMode smoothingMode) const
+const SkFont* skiaFont(const Font& font)
 {
-    if (!m_platformData.size() || !glyphs.size())
+    auto* face = SkiaFontFace::faceIfSkia(font.platformData());
+    return face ? &face->skFont() : nullptr;
+}
+
+sk_sp<SkTextBlob> buildTextBlob(const Font& webFont, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, FontSmoothingMode smoothingMode)
+{
+    auto* skFont = skiaFont(webFont);
+    if (!skFont || !webFont.platformData().size() || !glyphs.size())
         return nullptr;
 
-    const auto& font = m_platformData.skFont();
-    auto edging = allowsAntialiasing() ? edgingForFontSmoothingMode(font, smoothingMode) : SkFont::Edging::kAlias;
-    bool isVertical = m_platformData.orientation() == FontOrientation::Vertical;
+    const auto& font = *skFont;
+    auto edging = webFont.allowsAntialiasing() ? edgingForFontSmoothingMode(font, smoothingMode) : SkFont::Edging::kAlias;
+    bool isVertical = webFont.platformData().orientation() == FontOrientation::Vertical;
 
     SkTextBlobBuilder builder;
     const auto& buffer = [&]() {
@@ -257,9 +101,12 @@ sk_sp<SkTextBlob> Font::buildTextBlob(std::span<const GlyphBufferGlyph> glyphs, 
     return builder.make();
 }
 
-bool Font::enableAntialiasing(FontSmoothingMode smoothingMode) const
+bool enableAntialiasing(const Font& font, FontSmoothingMode smoothingMode)
 {
-    return allowsAntialiasing() && edgingForFontSmoothingMode(m_platformData.skFont(), smoothingMode) != SkFont::Edging::kAlias;
+    auto* skFont = skiaFont(font);
+    return skFont && font.allowsAntialiasing() && edgingForFontSmoothingMode(*skFont, smoothingMode) != SkFont::Edging::kAlias;
 }
 
 } // namespace WebCore
+
+#endif // USE(SKIA)

@@ -51,6 +51,7 @@ Run these before asking for review:
 
 ```bash
 python3 scripts/check-one-owner.py   # every file is in one crate only, and gone from webkit/
+python3 scripts/check-deps.py        # each crate depends only on what docs/ARCHITECTURE.md allows it
 scripts/margen-build <the crates you touched and the crates above them>
 python3 scripts/check-doc-links.py   # if you changed any Markdown: links and anchors resolve
 ```

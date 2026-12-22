@@ -44,12 +44,18 @@ fn only_platform_value_code_lives_here() {
         assert!(file.starts_with("Source/WebCore/platform/"), "{file} is not WebCore platform code");
         assert!(!file.contains("/skia/") && !file.contains("ThirdParty"), "{file}");
         let name = file.rsplit('/').next().unwrap();
-        // The paint vocabulary (paths, contexts, images, fonts) belongs to the crates above.
-        for upper in ["GraphicsContext", "NativeImage", "Font", "Gradient", "DisplayList", "Image."] {
-            assert!(!name.starts_with(upper), "{file} belongs to a paint crate");
+        // The paint vocabulary (graphics contexts, images, gradients, display lists, filter effects) and fonts belong to
+        // the crates above. Paths are values here: their geometry needs no rasteriser, and the platform path a paint
+        // backend makes is installed through PathBackend.h. The filter operation list is the platform form of a CSS
+        // `filter` value; the filter effects that draw it are paintlist's.
+        // The values those are made from are here: a gradient's colour stops, and the parameters, geometry and input
+        // list of a filter effect, which the SVG filter elements parse and keep without the effects.
+        let values = ["GradientColorStop.", "GradientColorStops.", "FilterEffectValues.h", "FilterEffectGeometry.h", "FilterEffectVector.h"];
+        for upper in ["GraphicsContext", "NativeImage", "Font", "Gradient", "DisplayList", "Image.", "FE", "FilterEffect", "PaintBackend"] {
+            assert!(!name.starts_with(upper) || values.iter().any(|v| name.starts_with(v)), "{file} belongs to a paint crate");
         }
         assert!(!name.starts_with("ImageBuffer") || name == "ImageBufferFormat.h", "{file} belongs to a paint crate");
-        assert!(!name.starts_with("Path") || name.starts_with("PathSegment") || name == "PathElement.h", "{file}");
+        assert!(!name.starts_with("Path") || ["PathSegment", "PathElement", "Path.", "PathImpl", "PathStream", "PathTraversalState", "PathBackend"].iter().any(|p| name.starts_with(p)), "{file}");
     }
 }
 

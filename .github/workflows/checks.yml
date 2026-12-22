@@ -63,6 +63,13 @@ jobs:
       - name: The Cargo workspace resolves with the committed lock file
         run: cargo metadata --locked --format-version 1 > /dev/null
 
+      - name: Each crate depends only on the crates docs/ARCHITECTURE.md allows it
+        # Parsing, the DOM, style and layout must not reach Skia, the paint crates or fontconfig;
+        # the table in docs/ARCHITECTURE.md ("Crate dependencies") lists what each crate may use.
+        run: |
+          python3 -I scripts/check-deps.py --self-test
+          python3 scripts/check-deps.py
+
       - name: The checking tools catch what they are meant to catch
         # These self-tests build tiny fixtures and check that each tool fails on
         # them as it should. They need numpy and a C++ compiler, nothing of the engine.

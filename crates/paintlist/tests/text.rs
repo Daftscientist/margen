@@ -1,8 +1,9 @@
-//! Text: the font layer (textshape) shapes a string with the Ahem test font, and drawing the glyphs records them,
-//! with the font, in a display list item. Ahem's glyphs are one em wide, so the advances are exact.
+//! Text: the fonts (fontcore, on the Skia font backend that textshape installs) shape a string with the Ahem test
+//! font, and drawing the glyphs records them, with the font, in a display list item. Ahem's glyphs are one em wide,
+//! so the advances are exact.
 
 use gfxtypes::{Point, Rect};
-use paintlist::{GraphicsContext, Recorder, TextOptions};
+use paintlist::{GraphicsContext, Recorder, TextOptions, TextPainting};
 use std::path::PathBuf;
 use std::sync::OnceLock;
 use textshape::{Family, FontCascade, FontDescription, Shaper};
@@ -10,6 +11,8 @@ use textshape::{Family, FontCascade, FontDescription, Shaper};
 /// Point fontconfig at a configuration that lists only Ahem, before the first font lookup of the test process (the
 /// font cache reads the configuration once, when it is created).
 fn ahem(size: f32) -> FontCascade {
+    // The Skia font backend, which finds fonts through fontconfig.
+    textshape::install();
     static CONFIG: OnceLock<PathBuf> = OnceLock::new();
     CONFIG.get_or_init(|| {
         let fonts = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data");

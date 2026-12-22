@@ -7,7 +7,8 @@ Plumbing. Everything here is modular and tested like any other crate, but nobody
 | [`margen-wtf`](margen-wtf/README.md) | WebKit's C++ standard library (strings, containers, smart pointers), the engine thread and the run loop your program drives |
 | [`webnames`](webnames/README.md) | Tables of HTML, SVG and XML element and attribute names |
 | [`webdata`](webdata/README.md) | URLs, MIME types, origins, HTTP values, text decoding |
-| [`gfxtypes`](gfxtypes/README.md) | Geometry, colours, colour spaces and transforms |
+| [`gfxtypes`](gfxtypes/README.md) | Geometry, colours, colour spaces, transforms, paths and filter operations: the drawing values, without drawing |
+| [`fontvalues`](fontvalues/README.md) | Font values: font descriptions, families, weights, feature settings, text flags. No fonts are loaded here |
 | [`margen-skia`](margen-skia/README.md) | The Skia graphics library (the one Chrome and Android draw with), built once for the crates that draw |
 | [`margen-platform`](margen-platform/README.md) | Everything the engine takes from outside itself, as one `no_std` interface a host implements: clocks, random bytes, memory pages, stack bounds, and optionally threads, locks and fonts. The hosts are in [`crates/hosts/`](../hosts/README.md) |
 | [`margen-build`](margen-build/README.md) | The build helper every crate's `build.rs` uses to compile its C++ |

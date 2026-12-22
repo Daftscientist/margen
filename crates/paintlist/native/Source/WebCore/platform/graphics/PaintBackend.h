@@ -65,12 +65,10 @@ public:
     // releaseBackendMemory below). A backend without caches of its own keeps the default, which does nothing.
     virtual void releaseMemory(WTF::Critical) { }
 };
-// G3 Z2 (L2): paths and filter effect appliers for a consumer that has no rasteriser (the isolated crates' tests, a tool that builds paths). With a backend installed they are
-// its; without one, a path is a PathStream (geometry only: the platform queries answer from the stream or false, exactly what the null backend answers) and a filter
-// effect has no applier. They never abort, unlike paintBackend(), which Path and FilterEffect therefore do not call: a crate that links them runs without installing a
-// backend, and linking them drags no GraphicsContext, ImageBuffer or Skia in (the null backend's implementation does).
-WEBCORE_EXPORT Ref<PathImpl> createBackendPathImpl();
-WEBCORE_EXPORT Ref<PathImpl> createBackendPathImpl(const PathStream&);
+// G3 Z2 (L2): filter effect appliers for a consumer that has no rasteriser (the isolated crates' tests). With a backend installed they are its; without one a
+// filter effect has no applier. It never aborts, unlike paintBackend(), which FilterEffect therefore does not call: a crate that links the filter effects runs
+// without installing a backend, and linking them drags no GraphicsContext, ImageBuffer or Skia in (the null backend's implementation does).
+// Paths work the same way, from gfxtypes (PathBackend.h, where Path lives): installPaintBackend() installs the backend's path factory there.
 WEBCORE_EXPORT std::unique_ptr<FilterEffectApplier> createBackendFilterEffectApplier(const FilterEffect&, FilterRenderingMode);
 // The installed backend's pixel conversion fast path; false when no backend is installed or it has none for these formats.
 WEBCORE_EXPORT bool convertImagePixelsWithBackend(const ConstPixelBufferConversionView& source, const PixelBufferConversionView& destination, const IntSize&);
