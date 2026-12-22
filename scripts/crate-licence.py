@@ -96,6 +96,10 @@ PATH_RULES = [
          'the Ahem test font, which is in the public domain (and what FreeType prints for it)'),
     Rule(['**/Inter*.ttf*', '**/Poppins*.ttf', '**/Noto*.ttf', '**/Noto*.otf*', '**/Rochester.otf*'],
          'OFL-1.1', 'The font\'s authors (see the OFL.txt next to it)', 'third-party', 'fonts under the SIL Open Font License'),
+    Rule(['docs/assets/readme/source/font.css'], 'OFL-1.1', 'The font\'s authors (see the OFL.txt next to it)', 'third-party',
+         'Instrument Sans, embedded in a style sheet'),
+    Rule(['docs/assets/readme/source/logos/**'], 'CC0-1.0', 'Gil Barbara (github.com/gilbarbara/logos)', 'third-party',
+         'logos of the languages'),
     Rule(['**/variabletest_*.ttf*'], 'BSD-3-Clause', 'The Chromium Authors', 'third-party', 'variable-font test fonts from Chromium'),
     # The test data of the webleaf crate, each kind with the licence its PROVENANCE.md names.
     Rule(['crates/support/webleaf/tests/data/wpt/**'], 'BSD-3-Clause', 'web-platform-tests contributors', 'third-party',

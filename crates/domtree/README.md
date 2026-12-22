@@ -53,7 +53,7 @@ cargo test -p domtree
 
 **Planned:**
 
-- The full DOM API. The Rust API is a thin, hand-written test surface over a small C bridge; the complete API comes from the generated bindings described in the [main README](../../README.md#web-apis-in-any-language).
+- The full DOM API. The Rust API is a thin, hand-written test surface over a small C bridge; the complete API comes from the generated bindings described in the [main README](../../docs/CRATES.md#web-apis-in-any-language).
 
 ## Rust API
 

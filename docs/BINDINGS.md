@@ -1,6 +1,6 @@
 # Web APIs as a C ABI: the bindings design
 
-Margen has no JavaScript engine, yet the web APIs (DOM, CSSOM, events, selection, observers, animations; the list is in the [README](../README.md#web-apis-in-any-language)) must be callable from Rust, Python, Go, C#, Swift, Node and anything else that can call C, with the same names and the same behaviour they have in a browser. This document is the design of that layer: how each WebIDL construct becomes a C function, how lifetimes, strings, errors and callbacks work, how the result is split across the crates, and how other languages sit on top.
+Margen has no JavaScript engine, yet the web APIs (DOM, CSSOM, events, selection, observers, animations; the list is in the [README](CRATES.md#web-apis-in-any-language)) must be callable from Rust, Python, Go, C#, Swift, Node and anything else that can call C, with the same names and the same behaviour they have in a browser. This document is the design of that layer: how each WebIDL construct becomes a C function, how lifetimes, strings, errors and callbacks work, how the result is split across the crates, and how other languages sit on top.
 
 The generator that implements this design is [`crates/internal/margen-bindgen`](../crates/internal/margen-bindgen/README.md). What it currently generates, interface by interface, is in its [COVERAGE.md](../crates/internal/margen-bindgen/COVERAGE.md).
 
