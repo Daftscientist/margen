@@ -120,9 +120,18 @@ fn condvar_timeout() {
     let mutex = Mutex::new(());
     let condvar = Condvar::new();
     let start = Instant::now();
-    let (_guard, notified) = condvar.wait_timeout(mutex.lock(), 20_000_000);
-    assert!(!notified);
-    assert!(start.elapsed() >= Duration::from_millis(20));
+    // A wait may end with no notification (`RawCondvar`), so wait again until one reports the timeout. That wait may end
+    // a clock tick early (about 16 ms on Windows).
+    let mut guard = mutex.lock();
+    loop {
+        let (again, notified) = condvar.wait_timeout(guard, 100_000_000);
+        guard = again;
+        if !notified {
+            break;
+        }
+        assert!(start.elapsed() < Duration::from_secs(10), "every wait reported a notification that nobody sent");
+    }
+    assert!(start.elapsed() >= Duration::from_millis(80));
 }
 
 #[test]

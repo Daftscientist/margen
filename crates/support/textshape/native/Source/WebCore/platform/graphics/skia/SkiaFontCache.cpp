@@ -452,10 +452,10 @@ std::optional<FontPlatformData> SkiaFontCache::createFontPlatformData(const Font
     auto skFontStyle = skiaFontStyle(fontDescription);
     bool isGenericSerif = familyName == "serif"_s;
     sk_sp<SkTypeface> typeface;
-#if !defined(MARGEN_FONT_SET) && !OS(ANDROID) && !PLATFORM(WIN)
-    // Ask fontconfig for the default serif by name, as the font set does (SkiaFontSet::match), so that the choice does
-    // not depend on the machine's configuration. Skia's fontconfig manager answers a named family only with that
-    // family, so a machine without it keeps fontconfig's `serif`.
+#if !defined(MARGEN_FONT_SET)
+    // Ask the machine's fonts for the default serif by name, as the font set does (SkiaFontSet::match), so that the choice does
+    // not depend on the machine's configuration. Skia's font managers answer a named family only with that
+    // family, so a machine without it keeps its own `serif`.
     if (isGenericSerif)
         typeface = fontManager().matchFamilyStyle(defaultSerifFamily.characters(), skFontStyle);
 #endif
