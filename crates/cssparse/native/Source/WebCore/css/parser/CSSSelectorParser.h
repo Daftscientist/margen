@@ -110,6 +110,9 @@ private:
     bool m_resistDefaultNamespace { false };
     bool m_ignoreDefaultNamespace { false };
     bool m_disableForgivingParsing { false };
+    // Inside the argument of :host() and ::slotted(), which take a compound selector, the selector lists of :is(),
+    // :where() and :not() may not hold complex selectors either.
+    bool m_restrictToCompoundSelectors { false };
     const MutableCSSSelector* m_precedingPseudoElement { nullptr };
 };
 
