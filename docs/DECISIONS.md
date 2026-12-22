@@ -1998,3 +1998,27 @@ The repository will have no Depot credentials (the owner's decision), so the bin
 - Mixing the colours now. Not done: it needs the palette of the font file when the style is resolved, which `CSSFontSelector` does not have. A font with a mixed palette is painted with its default palette.
 
 **Result.** Measured with `main` at #194 merged. `margen-build cssparse cssstyle svgdom boxlayout animtimeline fontvalues textshape fontcore` is green (48, 78, 5, 70, 29, 28, 18 and 8 tests). The engine job is green with no regression: 17 of 17 plumbing programs, 29 of 29 feature tests, 20,162 of 21,756 web-platform-tests (88 more than `main`: 78 of 78 in the `palette-mix()` group, 8 of 8 in the alignment group, 2 of 6 in the computed-keyword group), 1,440 of 1,682 LayoutTests, and the 1,060 render tree dumps as before. The four that still fail are the `background-position-x` and `-y` cases that contradict their own test file.
+
+## 2026-12-22: second names, second colours and a size that is not the page size (gap-css-e)
+
+**Context.** Nine small groups of the conformance gap list ask for a standard name next to a prefixed one, for values that newer drafts added or removed, or for a property that was not there. Four of them need storage in the style data headers of `svgdom` or code in other crates, so they come as a patch (`gap-css-e.needs-outside.patch`).
+
+**Decision, in the branch.**
+- **`box-decoration-break` and `initial-letter` are the properties, and the prefixed names are aliases of them.** A block that was written with the prefixed name is written out with the standard one.
+- **`margin-trim` reads `none`, `block`, `block-start` and `block-end` only**, as the pinned tests ask. The layout code for the inline edges stays, with its two values of `MarginTrimSide`: it is WebKit's, it is in other crates, and it is needed again if the draft brings the keywords back.
+- **`line-break: after-white-space` is still accepted.** One WPT case forbids it. LayoutTests of WebKit that pass today set it, one of them with the standard name, and WebKit accepts it. The case is in group 101 of the [gap list](plans/conformance-gaps.md).
+- **`border-area text` is one more value of `FillBox`**, not a set of flags. It is the only pair the grammar has.
+- **A computed `caret-color` keeps a second colour and drops a second `auto`**, as `caret-color-computed.html` asks.
+
+**Decision, in the patch.**
+- **The `@page` descriptor `size` has the property ID `CSSPropertyPageSize`.** Its entry in `CSSProperties.json` is named `page-size`, and the parser, the rule object and the serializer translate the name. So `size` can be a shorthand of `width` and `height` in a style rule. An author who writes `page-size` gets nothing.
+- **A block that sets `width` and `height` is not written as `size`.** Engines that do not know the shorthand would lose both.
+- **`path-length` is a length**, and it wins over the `pathLength` attribute. The attribute is a number, so it does not become a presentation attribute of the property.
+- **`text-overflow` takes a string**, with WebKit's later code: commits 2257a2c9dda1 (the value), 24a47dd19793 (input fields) and fbb0ef3287a7 (line breaks in the string).
+- **`ime-mode` has no effect.** It is there for the pages and tests that read it back.
+
+**Alternatives.**
+- A generator that gives a descriptor and a property of one name two IDs. Rejected: one descriptor needs it, and the name tables, the exposure checks and the CSSOM all look a property up by name, so the translation would be needed anyway.
+- Removing `after-white-space` from the standard name only. Rejected: a LayoutTest that passes sets it there.
+
+**Result.** The engine job is green in both states with no regression: 17 of 17 plumbing programs, 29 of 29 feature tests, 1,440 of 1,682 LayoutTests and the 1,060 render tree dumps as before. The branch passes 20,197 of 21,756 web-platform-tests, 35 more than `main`; with the patch it is 20,227. `margen-build cssparse cssstyle svgdom boxlayout animtimeline` is green (53, 83, 5, 70 and 29 tests), and with the patch 57, 88, 5, 70 and 29, with `domtree`, `rendertree`, `paintcompose` and `stylecompose` green too.

@@ -8,6 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | style |
 | Crates | `cssparse`, `cssstyle`, `svgdom` |
 | Effort estimate | 1 days |
+| Status | done (2026-12-22, `gap-css-e`): 6 of 6 pass in the engine job with the package's patch to files outside its paths (`gap-css-e.needs-outside.patch`); without it none changes |
 | How sure the cause is | checked (test, failure line and engine code read) |
 
 ### Cause
@@ -16,9 +17,15 @@ path-length is not a CSS property in this tree (only the pathLength attribute ex
 
 ### Brief
 
-1. Add path-length (&lt;number> | none) as a presentation property that drives the pathLength attribute.
+1. Add path-length (none | &lt;length [0,∞]>) and use it where the pathLength attribute is used. The first version of this step said &lt;number>, which the tests and the draft do not have.
 
 Note: 6 cases, all in web-animations animation-types.
+
+### Result
+
+- The property is `none` or a non-negative length, not a number: the tests animate it from `10px` to `50px`, and the [SVG 2 draft](https://w3c.github.io/svgwg/svg2-draft/paths.html#PathLengthProperty) says the same.
+- A length wins over the `pathLength` attribute; `none` leaves the attribute in charge. The attribute does not set the property, because its value is a number.
+- Dashes and the `startOffset` of a text path are scaled by it. `getTotalLength()` and `getPointAtLength()` do not use it, as they do not use the attribute.
 
 ### Done when
 

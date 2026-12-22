@@ -8,15 +8,22 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | style |
 | Crates | `cssparse`, `cssstyle`, `paintlist` |
 | Effort estimate | 1.5 days |
+| Status | done (2026-12-22, `gap-css-e`): 7 of 7 pass in the engine job |
 | How sure the cause is | checked (test, failure line and engine code read) |
 
 ### Cause
 
-The keyword border-area (a clip to the border ring) is missing, alone and combined with text.
+The keyword border-area (a clip to the border ring) is read alone, and rejected when it is combined with text.
 
 ### Brief
 
 1. Add border-area to the keyword set and the computed value; painting it needs a border-ring clip in the background painter (record in docs/STUBS.md if later).
+
+### Result
+
+`border-area` alone was already read; the pair with `text` was not. `background-clip` and the `background` shorthand now take `border-area text` in either order and write it as `border-area text`. It is one more value of `FillBox`, `BorderAreaText`.
+
+Painting it, through a mask that is the union of the border strokes and the text, comes with the package's patch to files outside its paths (`gap-css-e.needs-outside.patch`). Without the patch such a layer is not clipped to the border and the text; it fills the border box.
 
 ### Done when
 

@@ -852,3 +852,11 @@ Any thread can call any function of the C API, callbacks run on the thread whose
 | Stub | Reason | Removed by / Phase 2 restores |
 |---|---|---|
 | `font-palette: palette-mix(...)` does not change the painted colours | The value is read, computed and inherited (`FontPaletteMix` in `fontvalues`). `CSSFontSelector::lookupFontPaletteValues()` gives a font colours only for a named palette, so text in a colour font with a mixed palette is painted with the font's default palette | The font selector resolves each palette of the mix to the colours of the font file and blends them entry by entry in the interpolation method's colour space |
+
+## Renamed properties and second values (2026-12-22)
+
+| Stub | Reason | Removed by / Phase 2 restores |
+|---|---|---|
+| `initial-letter` has no `drop` and `raise` | The property has its standard name now, with the grammar WebKit has: `normal`, or one or two numbers. Layout has one way to place the letter for a given pair of numbers | A value type with the two keywords, and the sink they stand for in the first-letter layout |
+| The second colour of `caret-color` is not painted | It is the colour of the text under a block caret. It is read, computed, inherited and blended in animations; the engine draws a bar caret only, which covers no text | `caret-shape: block` in the caret painter |
+| `background-clip: border-area text` is not clipped | The value is read and computed. The layer fills the border box, because the background painter clips to the border area or to the text, not to both | The mask of both in `BackgroundPainter.cpp` (`gap-css-e.needs-outside.patch`) |

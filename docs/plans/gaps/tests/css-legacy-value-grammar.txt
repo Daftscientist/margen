@@ -4,4 +4,3 @@ wpt-case	css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "inline
 wpt-case	css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "inline-end" should not set the property value
 wpt-case	css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "inline-start inline-end" should not set the property value
 wpt-case	css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "inline-start" should not set the property value
-wpt-case	css/css-text/parsing/line-break-invalid.html | e.style['line-break'] = "after-white-space" should not set the property value

@@ -8,6 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | style |
 | Crates | `cssparse`, `cssstyle` |
 | Effort estimate | 0.5 days |
+| Status | done (2026-12-22, `gap-css-e`): 7 of 7 pass in the engine job |
 | How sure the cause is | checked (test, failure line and engine code read) |
 
 ### Cause
@@ -19,6 +20,10 @@ The standard name is missing.
 1. Alias initial-letter to the prefixed property; keep animation of the pair "1 2" to "3 4" discrete as the tests expect.
 
 Note: 7 cases, all in web-animations animation-types.
+
+### Result
+
+`initial-letter` is the property and `-webkit-initial-letter` is an alias of it. The grammar is still WebKit's: `normal`, or one or two numbers. The `drop` and `raise` keywords of the draft are not read ([STUBS.md](../../STUBS.md#renamed-properties-and-second-values-2026-12-22)).
 
 ### Done when
 

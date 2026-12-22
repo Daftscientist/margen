@@ -8,6 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | style |
 | Crates | `cssparse`, `cssstyle` |
 | Effort estimate | 0.5 days |
+| Status | done (2026-12-22, `gap-css-e`): 7 of 7 pass in the engine job |
 | How sure the cause is | checked (test, failure line and engine code read) |
 
 ### Cause
@@ -19,6 +20,10 @@ The standard name is missing; WebKit knows only the prefixed property.
 1. Add box-decoration-break as the name of the same property (alias) and accept it in animations.
 
 Note: All 7 cases are in the web-animations animation-types tests.
+
+### Result
+
+`box-decoration-break` is the property and `-webkit-box-decoration-break` is an alias of it: both names set one value, and a block is written out with the standard name. Layout and painting are WebKit's and did not change.
 
 ### Done when
 
