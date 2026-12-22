@@ -6,7 +6,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 |---|---|
 | Tests in this group | 12 (12 WPT cases); the list is [tests/wa-discrete-image.txt](tests/wa-discrete-image.txt) |
 | First goal (stage) | style |
-| Crates | `animtimeline`, `cssstyle` |
+| Crates | `cssstyle` |
 | Effort estimate | 2 days |
 | How sure the cause is | checked (test, failure line and engine code read) |
 

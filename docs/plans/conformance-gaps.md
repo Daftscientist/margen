@@ -63,9 +63,9 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 33 | [CSS Text 4: text-align-all and text-align: justify-all](gaps/css-text-align-all.md) | 8 | 8 |  |  | 1 | 8.0 | style | cssparse, cssstyle | checked |
 | 34 | [Reftest runner: a chain of references that loops back counts as FAIL](gaps/wpt-ref-cyclic-references.md) | 4 |  | 4 |  | 0.5 | 8.0 | harness issue | - | checked |
 | 35 | [Legacy values that are no longer valid: margin-trim keyword pairs and line-break: after-white-space](gaps/css-legacy-value-grammar.md) | 7 | 7 |  |  | 1 | 7.0 | style | cssparse | checked |
-| 36 | [HTML parser: U+0000 and U+FFFD handling and the frameset-ok flag](gaps/html-nul-and-frameset-ok.md) **(done: 13 pass)** | 13 | 13 |  |  | 2 | 6.5 | document | htmlparse, markdom | probable |
+| 36 | [HTML parser: U+0000 and U+FFFD handling and the frameset-ok flag](gaps/html-nul-and-frameset-ok.md) **(done: 13 pass)** | 13 | 13 |  |  | 2 | 6.5 | document | htmlparse, markdom | checked |
 | 37 | [Selectors: :has-slotted](gaps/sel-has-slotted.md) **(done: 19 pass; needs the pseudo-class entry, see the brief)** | 19 | 19 |  |  | 3 | 6.3 | document | cssparse, domtree | checked |
-| 38 | [Web animations: image values animate discretely, not as cross-fades](gaps/wa-discrete-image.md) **(fix written as a patch to `cssstyle`; the 12 fail without it)** | 12 | 12 |  |  | 2 | 6.0 | style | animtimeline, cssstyle | probable |
+| 38 | [Web animations: image values animate discretely, not as cross-fades](gaps/wa-discrete-image.md) **(fix written as a patch to `cssstyle`; the 12 fail without it)** | 12 | 12 |  |  | 2 | 6.0 | style | cssstyle | checked |
 | 39 | [Computed values that keep a keyword or an angle](gaps/css-computed-value-keywords.md) | 6 | 6 |  |  | 1.5 | 4.0 | style | cssstyle, cssparse, fontcore, boxlayout | checked |
 | 40 | [System font keywords (caption, icon, menu, message-box, small-caption, status-bar) and -webkit-*-control](gaps/lt-system-font-keywords.md) | 9 |  |  | 9 | 1.5 | 6.0 | style | textshape, cssstyle | unconfirmed |
 | 41 | [overflow: clip with a scrolling axis stays clip](gaps/css-overflow-clip-keyword.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssstyle | checked |
@@ -73,7 +73,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 43 | [getComputedTiming().startTime and endTime](gaps/wa-computed-timing-start-time.md) **(done: 6 pass)** | 6 | 6 |  |  | 1 | 6.0 | style | animtimeline | probable |
 | 44 | [Text after an inline-block or float is offset by a fraction of a pixel](gaps/wpt-ref-subpixel-text-offset.md) | 14 |  | 14 |  | 2.5 | 5.6 | layout | boxlayout, textshape | probable |
 | 45 | [Selectors: forgiving lists, :is()/:where() edge cases and ::part() followed by pseudo-classes](gaps/sel-grammar-edge-cases.md) **(done: 8 pass)** | 8 | 8 |  |  | 1.5 | 5.3 | document | cssparse | checked |
-| 46 | [stroke-linejoin animates discretely, with miter-clip and arcs](gaps/svg-stroke-linejoin-animation.md) **(done: 5 pass; the cause was the runner)** | 5 | 5 |  |  | 1 | 5.0 | style | animtimeline, cssstyle | probable |
+| 46 | [stroke-linejoin animates discretely, with miter-clip and arcs](gaps/svg-stroke-linejoin-animation.md) **(done: 5 pass; the cause was the runner)** | 5 | 5 |  |  | 1 | 5.0 | style | none (WPT runner) | checked |
 | 47 | [background-clip: border-area](gaps/css-background-clip-border-area.md) | 7 | 7 |  |  | 1.5 | 4.7 | style | cssparse, cssstyle, paintlist | checked |
 | 48 | [caret-color with two colours](gaps/css-caret-color-pair.md) | 7 | 7 |  |  | 1.5 | 4.7 | style | cssparse, cssstyle | checked |
 | 49 | [Four small value additions: opacity: auto, outline-color: auto, word-break: auto-phrase and manual, cursor with gradients](gaps/css-value-additions-misc.md) | 9 | 9 |  |  | 2 | 4.5 | style | cssparse, cssstyle | checked |
@@ -750,7 +750,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-001.html \| border-image-source use...`
   - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-002.html \| list-style-image uses d...`
 - **Cause:** background-image, border-image-source, list-style-image and list-style with url() values do not flip at the halfway point: the tests sample "test-1" and then "test-2" and get "test-2" first, because `crossfadeBlend` returns the second image whatever the progress when either image has no cached resource (nothing loads in these tests).
-- **Crates:** `animtimeline`, `cssstyle`
+- **Crates:** `cssstyle`
 - **Files:** `crates/cssstyle/native/Source/WebCore/style/values/images/StyleImageWrapper.cpp`
 - **Stage:** style. **Effort:** 2 days; 6.0 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
@@ -865,7 +865,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT case: `web-animations/animation-model/animation-types/addition-per-property-002.html \| stroke-linejoin: "round" ont...`
   - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-002.html \| stroke-linejoin uses di...`
 - **Cause:** The WPT runner made SVG-namespace elements for the tags `rect` and `path`, where `createElement` in an HTML document makes an HTML element; an SVG element outside an `<svg>` root takes no part in animations here, so `stroke-linejoin` stayed at miter. The property itself is already discrete.
-- **Crates:** `animtimeline`, `cssstyle`
+- **Crates:** none (the change is in the WPT runner)
 - **Files:** `webkit/Source/Margen/wpt.cpp`
 - **Stage:** style. **Effort:** 1 days; 5.0 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
