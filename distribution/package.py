@@ -164,8 +164,14 @@ def copy_tree(source, destination, ignore=None):
     shutil.copytree(source, destination, ignore=ignore or shutil.ignore_patterns("__pycache__", "*.pyc"), dirs_exist_ok=True)
 
 
+def copy_licence_texts(destination):
+    """Every licence text in LICENSES/, and the notices of the bundled fonts under fonts/."""
+    copy_tree(ROOT / "LICENSES", destination)
+    copy_tree(ROOT / "crates/support/margen-fonts/notices", destination / "fonts")
+
+
 def copy_licences(destination, texts=True):
-    """The project's licence files, and (with `texts`) the text of every licence in LICENSES/ under licenses/."""
+    """The project's licence files, and (with `texts`) the licence texts and font notices under licenses/."""
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=True)
     for name in LICENCE_FILES:
@@ -174,7 +180,7 @@ def copy_licences(destination, texts=True):
             die(f"{name} is missing: every package carries it")
         shutil.copy2(source, destination / name)
     if texts:
-        copy_tree(ROOT / "LICENSES", destination / "licenses")
+        copy_licence_texts(destination / "licenses")
 
 
 # ---- the SDK ----------------------------------------------------------------------------------------------------------
@@ -619,7 +625,7 @@ keywords = ["margen", "dom", "css", "html", "webkit"]
 """)
     shutil.copy2(HERE / "rust/README.abi.md", destination / "README.md")
     copy_licences(destination, texts=False)
-    copy_tree(ROOT / "LICENSES", destination / "licenses")
+    copy_licence_texts(destination / "licenses")
 
 
 def stage_margen(destination, version, ffi):
@@ -677,7 +683,7 @@ serde_json = "1"
 """)
     shutil.copy2(HERE / "rust/README.margen.md", destination / "README.md")
     copy_licences(destination, texts=False)
-    copy_tree(ROOT / "LICENSES", destination / "licenses")
+    copy_licence_texts(destination / "licenses")
     # The tests of the crate in the workspace run on the published one too: they use only its public API and the shared suite.
     (destination / "tests/data").mkdir(parents=True)
     shutil.copy2(ROOT / "bindings/conformance/cases.json", destination / "tests/data/cases.json")
