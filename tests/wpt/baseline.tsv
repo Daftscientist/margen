@@ -2562,21 +2562,21 @@ css/CSS2/visuren/whitespace-present-1a.html	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'baseline'	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'center'	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'end'	PASS
-css/css-align/parsing/align-content-computed.html | Property align-content value 'flex-end'	FAIL
-css/css-align/parsing/align-content-computed.html | Property align-content value 'flex-start'	FAIL
-css/css-align/parsing/align-content-computed.html | Property align-content value 'flow-end'	FAIL
-css/css-align/parsing/align-content-computed.html | Property align-content value 'flow-start'	FAIL
+css/css-align/parsing/align-content-computed.html | Property align-content value 'flex-end'	PASS
+css/css-align/parsing/align-content-computed.html | Property align-content value 'flex-start'	PASS
+css/css-align/parsing/align-content-computed.html | Property align-content value 'flow-end'	PASS
+css/css-align/parsing/align-content-computed.html | Property align-content value 'flow-start'	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'last baseline'	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'normal'	PASS
-css/css-align/parsing/align-content-computed.html | Property align-content value 'safe flex-start'	FAIL
-css/css-align/parsing/align-content-computed.html | Property align-content value 'safe flow-start'	FAIL
+css/css-align/parsing/align-content-computed.html | Property align-content value 'safe flex-start'	PASS
+css/css-align/parsing/align-content-computed.html | Property align-content value 'safe flow-start'	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'space-around'	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'space-between'	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'space-evenly'	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'start'	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'stretch'	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'unsafe end'	PASS
-css/css-align/parsing/align-content-computed.html | Property align-content value 'unsafe flow-end'	FAIL
+css/css-align/parsing/align-content-computed.html | Property align-content value 'unsafe flow-end'	PASS
 css/css-align/parsing/align-content-invalid.html | e.style['align-content'] = "auto" should not set the property value	PASS
 css/css-align/parsing/align-content-invalid.html | e.style['align-content'] = "baseline last" should not set the property value	PASS
 css/css-align/parsing/align-content-invalid.html | e.style['align-content'] = "center baseline" should not set the property value	PASS
@@ -2620,38 +2620,38 @@ css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "end
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "first baseline" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "flex-end" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "flex-start" should set the property value	PASS
-css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "flow-end" should set the property value	FAIL
-css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "flow-start" should set the property value	FAIL
+css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "flow-end" should set the property value	PASS
+css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "flow-start" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "last baseline" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "normal" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "safe flex-start" should set the property value	PASS
-css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "safe flow-start" should set the property value	FAIL
+css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "safe flow-start" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "space-around" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "space-between" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "space-evenly" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "start" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "stretch" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "unsafe end" should set the property value	PASS
-css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "unsafe flow-end" should set the property value	FAIL
+css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "unsafe flow-end" should set the property value	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'baseline'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'center'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'end'	PASS
-css/css-align/parsing/align-items-computed.html | Property align-items value 'flex-end'	FAIL
-css/css-align/parsing/align-items-computed.html | Property align-items value 'flex-start'	FAIL
-css/css-align/parsing/align-items-computed.html | Property align-items value 'flow-end'	FAIL
-css/css-align/parsing/align-items-computed.html | Property align-items value 'flow-start'	FAIL
+css/css-align/parsing/align-items-computed.html | Property align-items value 'flex-end'	PASS
+css/css-align/parsing/align-items-computed.html | Property align-items value 'flex-start'	PASS
+css/css-align/parsing/align-items-computed.html | Property align-items value 'flow-end'	PASS
+css/css-align/parsing/align-items-computed.html | Property align-items value 'flow-start'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'last baseline'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'normal'	PASS
-css/css-align/parsing/align-items-computed.html | Property align-items value 'safe flow-start'	FAIL
-css/css-align/parsing/align-items-computed.html | Property align-items value 'safe normal'	FAIL
+css/css-align/parsing/align-items-computed.html | Property align-items value 'safe flow-start'	PASS
+css/css-align/parsing/align-items-computed.html | Property align-items value 'safe normal'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'safe self-end'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'self-end'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'self-start'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'start'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'stretch'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'unsafe center'	PASS
-css/css-align/parsing/align-items-computed.html | Property align-items value 'unsafe flow-end'	FAIL
-css/css-align/parsing/align-items-computed.html | Property align-items value 'unsafe normal'	FAIL
+css/css-align/parsing/align-items-computed.html | Property align-items value 'unsafe flow-end'	PASS
+css/css-align/parsing/align-items-computed.html | Property align-items value 'unsafe normal'	PASS
 css/css-align/parsing/align-items-invalid.html | e.style['align-items'] = "anchor-center" should not set the property value	FAIL
 css/css-align/parsing/align-items-invalid.html | e.style['align-items'] = "auto" should not set the property value	PASS
 css/css-align/parsing/align-items-invalid.html | e.style['align-items'] = "baseline last" should not set the property value	PASS
@@ -2688,40 +2688,40 @@ css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "end" sh
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "first baseline" should set the property value	PASS
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "flex-end" should set the property value	PASS
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "flex-start" should set the property value	PASS
-css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "flow-end" should set the property value	FAIL
-css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "flow-start" should set the property value	FAIL
+css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "flow-end" should set the property value	PASS
+css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "flow-start" should set the property value	PASS
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "last baseline" should set the property value	PASS
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "normal" should set the property value	PASS
-css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "safe flow-start" should set the property value	FAIL
-css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "safe normal" should set the property value	FAIL
+css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "safe flow-start" should set the property value	PASS
+css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "safe normal" should set the property value	PASS
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "safe self-end" should set the property value	PASS
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "self-end" should set the property value	PASS
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "self-start" should set the property value	PASS
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "start" should set the property value	PASS
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "stretch" should set the property value	PASS
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "unsafe center" should set the property value	PASS
-css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "unsafe flow-end" should set the property value	FAIL
-css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "unsafe normal" should set the property value	FAIL
+css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "unsafe flow-end" should set the property value	PASS
+css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "unsafe normal" should set the property value	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'auto'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'baseline'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'center'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'end'	PASS
-css/css-align/parsing/align-self-computed.html | Property align-self value 'flex-end'	FAIL
-css/css-align/parsing/align-self-computed.html | Property align-self value 'flex-start'	FAIL
-css/css-align/parsing/align-self-computed.html | Property align-self value 'flow-end'	FAIL
-css/css-align/parsing/align-self-computed.html | Property align-self value 'flow-start'	FAIL
+css/css-align/parsing/align-self-computed.html | Property align-self value 'flex-end'	PASS
+css/css-align/parsing/align-self-computed.html | Property align-self value 'flex-start'	PASS
+css/css-align/parsing/align-self-computed.html | Property align-self value 'flow-end'	PASS
+css/css-align/parsing/align-self-computed.html | Property align-self value 'flow-start'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'last baseline'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'normal'	PASS
-css/css-align/parsing/align-self-computed.html | Property align-self value 'safe flow-start'	FAIL
-css/css-align/parsing/align-self-computed.html | Property align-self value 'safe normal'	FAIL
+css/css-align/parsing/align-self-computed.html | Property align-self value 'safe flow-start'	PASS
+css/css-align/parsing/align-self-computed.html | Property align-self value 'safe normal'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'safe self-end'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'self-end'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'self-start'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'start'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'stretch'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'unsafe center'	PASS
-css/css-align/parsing/align-self-computed.html | Property align-self value 'unsafe flow-end'	FAIL
-css/css-align/parsing/align-self-computed.html | Property align-self value 'unsafe normal'	FAIL
+css/css-align/parsing/align-self-computed.html | Property align-self value 'unsafe flow-end'	PASS
+css/css-align/parsing/align-self-computed.html | Property align-self value 'unsafe normal'	PASS
 css/css-align/parsing/align-self-invalid.html | e.style['align-self'] = "baseline last" should not set the property value	PASS
 css/css-align/parsing/align-self-invalid.html | e.style['align-self'] = "center baseline" should not set the property value	PASS
 css/css-align/parsing/align-self-invalid.html | e.style['align-self'] = "end unsafe" should not set the property value	PASS
@@ -2757,20 +2757,20 @@ css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "end" shou
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "first baseline" should set the property value	PASS
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "flex-end" should set the property value	PASS
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "flex-start" should set the property value	PASS
-css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "flow-end" should set the property value	FAIL
-css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "flow-start" should set the property value	FAIL
+css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "flow-end" should set the property value	PASS
+css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "flow-start" should set the property value	PASS
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "last baseline" should set the property value	PASS
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "normal" should set the property value	PASS
-css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "safe flow-start" should set the property value	FAIL
-css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "safe normal" should set the property value	FAIL
+css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "safe flow-start" should set the property value	PASS
+css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "safe normal" should set the property value	PASS
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "safe self-end" should set the property value	PASS
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "self-end" should set the property value	PASS
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "self-start" should set the property value	PASS
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "start" should set the property value	PASS
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "stretch" should set the property value	PASS
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "unsafe center" should set the property value	PASS
-css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "unsafe flow-end" should set the property value	FAIL
-css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "unsafe normal" should set the property value	FAIL
+css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "unsafe flow-end" should set the property value	PASS
+css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "unsafe normal" should set the property value	PASS
 css/css-align/parsing/column-gap-computed.html | Property column-gap value '40%'	PASS
 css/css-align/parsing/column-gap-computed.html | Property column-gap value 'calc(10px + 0.5em)'	PASS
 css/css-align/parsing/column-gap-computed.html | Property column-gap value 'calc(10px - 0.5em)'	PASS
@@ -2868,21 +2868,21 @@ css/css-align/parsing/grid-row-gap-valid.html | e.style['grid-row-gap'] = "calc(
 css/css-align/parsing/grid-row-gap-valid.html | e.style['grid-row-gap'] = "normal" should set the property value	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'center'	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'end'	PASS
-css/css-align/parsing/justify-content-computed.html | Property justify-content value 'flex-end'	FAIL
-css/css-align/parsing/justify-content-computed.html | Property justify-content value 'flex-start'	FAIL
-css/css-align/parsing/justify-content-computed.html | Property justify-content value 'flow-end'	FAIL
-css/css-align/parsing/justify-content-computed.html | Property justify-content value 'flow-start'	FAIL
+css/css-align/parsing/justify-content-computed.html | Property justify-content value 'flex-end'	PASS
+css/css-align/parsing/justify-content-computed.html | Property justify-content value 'flex-start'	PASS
+css/css-align/parsing/justify-content-computed.html | Property justify-content value 'flow-end'	PASS
+css/css-align/parsing/justify-content-computed.html | Property justify-content value 'flow-start'	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'left'	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'normal'	PASS
-css/css-align/parsing/justify-content-computed.html | Property justify-content value 'safe flex-start'	FAIL
-css/css-align/parsing/justify-content-computed.html | Property justify-content value 'safe flow-start'	FAIL
+css/css-align/parsing/justify-content-computed.html | Property justify-content value 'safe flex-start'	PASS
+css/css-align/parsing/justify-content-computed.html | Property justify-content value 'safe flow-start'	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'space-around'	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'space-between'	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'space-evenly'	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'start'	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'stretch'	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'unsafe end'	PASS
-css/css-align/parsing/justify-content-computed.html | Property justify-content value 'unsafe flow-end'	FAIL
+css/css-align/parsing/justify-content-computed.html | Property justify-content value 'unsafe flow-end'	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'unsafe right'	PASS
 css/css-align/parsing/justify-content-invalid.html | e.style['justify-content'] = "auto" should not set the property value	PASS
 css/css-align/parsing/justify-content-invalid.html | e.style['justify-content'] = "baseline last" should not set the property value	PASS
@@ -2924,27 +2924,27 @@ css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = 
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "end" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "flex-end" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "flex-start" should set the property value	PASS
-css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "flow-end" should set the property value	FAIL
-css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "flow-start" should set the property value	FAIL
+css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "flow-end" should set the property value	PASS
+css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "flow-start" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "left" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "normal" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "safe flex-start" should set the property value	PASS
-css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "safe flow-start" should set the property value	FAIL
+css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "safe flow-start" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "space-around" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "space-between" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "space-evenly" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "start" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "stretch" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "unsafe end" should set the property value	PASS
-css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "unsafe flow-end" should set the property value	FAIL
+css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "unsafe flow-end" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "unsafe right" should set the property value	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'baseline'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'center'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'end'	PASS
-css/css-align/parsing/justify-items-computed.html | Property justify-items value 'flex-end'	FAIL
-css/css-align/parsing/justify-items-computed.html | Property justify-items value 'flex-start'	FAIL
-css/css-align/parsing/justify-items-computed.html | Property justify-items value 'flow-end'	FAIL
-css/css-align/parsing/justify-items-computed.html | Property justify-items value 'flow-start'	FAIL
+css/css-align/parsing/justify-items-computed.html | Property justify-items value 'flex-end'	PASS
+css/css-align/parsing/justify-items-computed.html | Property justify-items value 'flex-start'	PASS
+css/css-align/parsing/justify-items-computed.html | Property justify-items value 'flow-end'	PASS
+css/css-align/parsing/justify-items-computed.html | Property justify-items value 'flow-start'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'last baseline'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'legacy center'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'legacy left'	PASS
@@ -2952,17 +2952,17 @@ css/css-align/parsing/justify-items-computed.html | Property justify-items value
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'legacy'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'normal'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'right'	PASS
-css/css-align/parsing/justify-items-computed.html | Property justify-items value 'safe flow-start'	FAIL
+css/css-align/parsing/justify-items-computed.html | Property justify-items value 'safe flow-start'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'safe left'	PASS
-css/css-align/parsing/justify-items-computed.html | Property justify-items value 'safe normal'	FAIL
+css/css-align/parsing/justify-items-computed.html | Property justify-items value 'safe normal'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'safe self-end'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'self-end'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'self-start'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'start'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'stretch'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'unsafe center'	PASS
-css/css-align/parsing/justify-items-computed.html | Property justify-items value 'unsafe flow-end'	FAIL
-css/css-align/parsing/justify-items-computed.html | Property justify-items value 'unsafe normal'	FAIL
+css/css-align/parsing/justify-items-computed.html | Property justify-items value 'unsafe flow-end'	PASS
+css/css-align/parsing/justify-items-computed.html | Property justify-items value 'unsafe normal'	PASS
 css/css-align/parsing/justify-items-invalid.html | e.style['justify-items'] = "anchor-center" should not set the property value	FAIL
 css/css-align/parsing/justify-items-invalid.html | e.style['justify-items'] = "auto" should not set the property value	PASS
 css/css-align/parsing/justify-items-invalid.html | e.style['justify-items'] = "baseline last" should not set the property value	PASS
@@ -2994,46 +2994,46 @@ css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "end
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "first baseline" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "flex-end" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "flex-start" should set the property value	PASS
-css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "flow-end" should set the property value	FAIL
-css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "flow-start" should set the property value	FAIL
+css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "flow-end" should set the property value	PASS
+css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "flow-start" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "last baseline" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "left legacy" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "legacy" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "normal" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "right legacy" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "right" should set the property value	PASS
-css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "safe flow-start" should set the property value	FAIL
+css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "safe flow-start" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "safe left" should set the property value	PASS
-css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "safe normal" should set the property value	FAIL
+css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "safe normal" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "safe self-end" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "self-end" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "self-start" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "start" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "stretch" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "unsafe center" should set the property value	PASS
-css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "unsafe flow-end" should set the property value	FAIL
-css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "unsafe normal" should set the property value	FAIL
+css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "unsafe flow-end" should set the property value	PASS
+css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "unsafe normal" should set the property value	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'auto'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'baseline'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'center'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'end'	PASS
-css/css-align/parsing/justify-self-computed.html | Property justify-self value 'flex-end'	FAIL
-css/css-align/parsing/justify-self-computed.html | Property justify-self value 'flex-start'	FAIL
-css/css-align/parsing/justify-self-computed.html | Property justify-self value 'flow-end'	FAIL
-css/css-align/parsing/justify-self-computed.html | Property justify-self value 'flow-start'	FAIL
+css/css-align/parsing/justify-self-computed.html | Property justify-self value 'flex-end'	PASS
+css/css-align/parsing/justify-self-computed.html | Property justify-self value 'flex-start'	PASS
+css/css-align/parsing/justify-self-computed.html | Property justify-self value 'flow-end'	PASS
+css/css-align/parsing/justify-self-computed.html | Property justify-self value 'flow-start'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'last baseline'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'left'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'normal'	PASS
-css/css-align/parsing/justify-self-computed.html | Property justify-self value 'safe flow-start'	FAIL
-css/css-align/parsing/justify-self-computed.html | Property justify-self value 'safe normal'	FAIL
+css/css-align/parsing/justify-self-computed.html | Property justify-self value 'safe flow-start'	PASS
+css/css-align/parsing/justify-self-computed.html | Property justify-self value 'safe normal'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'safe self-end'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'self-end'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'self-start'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'start'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'stretch'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'unsafe center'	PASS
-css/css-align/parsing/justify-self-computed.html | Property justify-self value 'unsafe flow-end'	FAIL
-css/css-align/parsing/justify-self-computed.html | Property justify-self value 'unsafe normal'	FAIL
+css/css-align/parsing/justify-self-computed.html | Property justify-self value 'unsafe flow-end'	PASS
+css/css-align/parsing/justify-self-computed.html | Property justify-self value 'unsafe normal'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'unsafe right'	PASS
 css/css-align/parsing/justify-self-invalid.html | e.style['justify-self'] = "baseline last" should not set the property value	PASS
 css/css-align/parsing/justify-self-invalid.html | e.style['justify-self'] = "center baseline" should not set the property value	PASS
@@ -3065,21 +3065,21 @@ css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "end" 
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "first baseline" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "flex-end" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "flex-start" should set the property value	PASS
-css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "flow-end" should set the property value	FAIL
-css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "flow-start" should set the property value	FAIL
+css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "flow-end" should set the property value	PASS
+css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "flow-start" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "last baseline" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "left" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "normal" should set the property value	PASS
-css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "safe flow-start" should set the property value	FAIL
-css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "safe normal" should set the property value	FAIL
+css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "safe flow-start" should set the property value	PASS
+css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "safe normal" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "safe self-end" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "self-end" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "self-start" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "start" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "stretch" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "unsafe center" should set the property value	PASS
-css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "unsafe flow-end" should set the property value	FAIL
-css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "unsafe normal" should set the property value	FAIL
+css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "unsafe flow-end" should set the property value	PASS
+css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "unsafe normal" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "unsafe right" should set the property value	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'baseline space-around'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'baseline stretch'	PASS
@@ -3091,15 +3091,15 @@ css/css-align/parsing/place-content-computed.html | Property place-content value
 css/css-align/parsing/place-content-computed.html | Property place-content value 'first baseline start'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'first baseline stretch'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'first baseline'	FAIL
-css/css-align/parsing/place-content-computed.html | Property place-content value 'flex-start flex-start'	FAIL
-css/css-align/parsing/place-content-computed.html | Property place-content value 'flow-start flow-end'	FAIL
-css/css-align/parsing/place-content-computed.html | Property place-content value 'flow-start'	FAIL
-css/css-align/parsing/place-content-computed.html | Property place-content value 'last baseline flex-start'	FAIL
+css/css-align/parsing/place-content-computed.html | Property place-content value 'flex-start flex-start'	PASS
+css/css-align/parsing/place-content-computed.html | Property place-content value 'flow-start flow-end'	PASS
+css/css-align/parsing/place-content-computed.html | Property place-content value 'flow-start'	PASS
+css/css-align/parsing/place-content-computed.html | Property place-content value 'last baseline flex-start'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'last baseline'	FAIL
 css/css-align/parsing/place-content-computed.html | Property place-content value 'normal normal'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'normal right'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'normal stretch'	PASS
-css/css-align/parsing/place-content-computed.html | Property place-content value 'safe flex-start'	FAIL
+css/css-align/parsing/place-content-computed.html | Property place-content value 'safe flex-start'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'space-around'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'space-between'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'space-evenly unsafe end'	PASS
@@ -3127,15 +3127,15 @@ css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "fir
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "first baseline stretch" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "first baseline" should set the property value	FAIL
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "flex-start flex-start" should set the property value	PASS
-css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "flow-start flow-end" should set the property value	FAIL
-css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "flow-start" should set the property value	FAIL
+css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "flow-start flow-end" should set the property value	PASS
+css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "flow-start" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "last baseline flex-start" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "last baseline" should set the property value	FAIL
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "normal normal" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "normal right" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "normal stretch" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "safe flex-start" should set the property value	PASS
-css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "safe flow-end unsafe flow-start" should set the property value	FAIL
+css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "safe flow-end unsafe flow-start" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "space-around" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "space-between" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "space-evenly unsafe end" should set the property value	PASS
@@ -3147,17 +3147,17 @@ css/css-align/parsing/place-items-computed.html | Property place-items value 'ce
 css/css-align/parsing/place-items-computed.html | Property place-items value 'end end'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'first baseline right legacy'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'first baseline'	PASS
-css/css-align/parsing/place-items-computed.html | Property place-items value 'flex-end legacy'	FAIL
-css/css-align/parsing/place-items-computed.html | Property place-items value 'flex-end'	FAIL
-css/css-align/parsing/place-items-computed.html | Property place-items value 'flow-start flow-end'	FAIL
-css/css-align/parsing/place-items-computed.html | Property place-items value 'flow-start'	FAIL
+css/css-align/parsing/place-items-computed.html | Property place-items value 'flex-end legacy'	PASS
+css/css-align/parsing/place-items-computed.html | Property place-items value 'flex-end'	PASS
+css/css-align/parsing/place-items-computed.html | Property place-items value 'flow-start flow-end'	PASS
+css/css-align/parsing/place-items-computed.html | Property place-items value 'flow-start'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'last baseline center'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'last baseline last baseline'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'normal right'	PASS
-css/css-align/parsing/place-items-computed.html | Property place-items value 'normal safe normal'	FAIL
+css/css-align/parsing/place-items-computed.html | Property place-items value 'normal safe normal'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'normal'	PASS
-css/css-align/parsing/place-items-computed.html | Property place-items value 'safe normal safe normal'	FAIL
-css/css-align/parsing/place-items-computed.html | Property place-items value 'safe normal unsafe normal'	FAIL
+css/css-align/parsing/place-items-computed.html | Property place-items value 'safe normal safe normal'	PASS
+css/css-align/parsing/place-items-computed.html | Property place-items value 'safe normal unsafe normal'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'safe self-end normal'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'safe self-end'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'self-start'	PASS
@@ -3165,7 +3165,7 @@ css/css-align/parsing/place-items-computed.html | Property place-items value 'st
 css/css-align/parsing/place-items-computed.html | Property place-items value 'stretch legacy left'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'stretch stretch'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'unsafe center unsafe center'	PASS
-css/css-align/parsing/place-items-computed.html | Property place-items value 'unsafe normal unsafe normal'	FAIL
+css/css-align/parsing/place-items-computed.html | Property place-items value 'unsafe normal unsafe normal'	PASS
 css/css-align/parsing/place-items-invalid.html | e.style['place-items'] = "auto" should not set the property value	PASS
 css/css-align/parsing/place-items-invalid.html | e.style['place-items'] = "baseline safe" should not set the property value	PASS
 css/css-align/parsing/place-items-invalid.html | e.style['place-items'] = "left baseline" should not set the property value	PASS
@@ -3190,15 +3190,15 @@ css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "first b
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "first baseline" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "flex-end legacy" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "flex-end" should set the property value	PASS
-css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "flow-start flow-end" should set the property value	FAIL
-css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "flow-start" should set the property value	FAIL
+css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "flow-start flow-end" should set the property value	PASS
+css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "flow-start" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "last baseline center" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "last baseline last baseline" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "normal right" should set the property value	PASS
-css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "normal safe normal" should set the property value	FAIL
+css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "normal safe normal" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "normal" should set the property value	PASS
-css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "safe normal safe normal" should set the property value	FAIL
-css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "safe normal unsafe normal" should set the property value	FAIL
+css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "safe normal safe normal" should set the property value	PASS
+css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "safe normal unsafe normal" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "safe self-end normal" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "safe self-end" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "self-start" should set the property value	PASS
@@ -3206,30 +3206,30 @@ css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "stretch
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "stretch legacy left" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "stretch stretch" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "unsafe center unsafe center" should set the property value	PASS
-css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "unsafe normal unsafe normal" should set the property value	FAIL
+css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "unsafe normal unsafe normal" should set the property value	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'auto auto'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'auto last baseline'	PASS
-css/css-align/parsing/place-self-computed.html | Property place-self value 'auto safe normal'	FAIL
-css/css-align/parsing/place-self-computed.html | Property place-self value 'baseline flex-end'	FAIL
+css/css-align/parsing/place-self-computed.html | Property place-self value 'auto safe normal'	PASS
+css/css-align/parsing/place-self-computed.html | Property place-self value 'baseline flex-end'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'baseline unsafe left'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'center center'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'first baseline'	PASS
-css/css-align/parsing/place-self-computed.html | Property place-self value 'flex-end'	FAIL
-css/css-align/parsing/place-self-computed.html | Property place-self value 'flow-start flow-end'	FAIL
-css/css-align/parsing/place-self-computed.html | Property place-self value 'flow-start'	FAIL
+css/css-align/parsing/place-self-computed.html | Property place-self value 'flex-end'	PASS
+css/css-align/parsing/place-self-computed.html | Property place-self value 'flow-start flow-end'	PASS
+css/css-align/parsing/place-self-computed.html | Property place-self value 'flow-start'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'last baseline last baseline'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'normal right'	PASS
-css/css-align/parsing/place-self-computed.html | Property place-self value 'normal safe normal'	FAIL
+css/css-align/parsing/place-self-computed.html | Property place-self value 'normal safe normal'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'normal'	PASS
-css/css-align/parsing/place-self-computed.html | Property place-self value 'safe normal safe normal'	FAIL
-css/css-align/parsing/place-self-computed.html | Property place-self value 'safe normal unsafe normal'	FAIL
+css/css-align/parsing/place-self-computed.html | Property place-self value 'safe normal safe normal'	PASS
+css/css-align/parsing/place-self-computed.html | Property place-self value 'safe normal unsafe normal'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'safe self-end safe self-end'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'self-start'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'start'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'stretch'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'unsafe center stretch'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'unsafe center'	PASS
-css/css-align/parsing/place-self-computed.html | Property place-self value 'unsafe normal unsafe normal'	FAIL
+css/css-align/parsing/place-self-computed.html | Property place-self value 'unsafe normal unsafe normal'	PASS
 css/css-align/parsing/place-self-invalid.html | e.style['place-self'] = "baseline safe" should not set the property value	PASS
 css/css-align/parsing/place-self-invalid.html | e.style['place-self'] = "normal flex-start baseline" should not set the property value	PASS
 css/css-align/parsing/place-self-invalid.html | e.style['place-self'] = "normal safe" should not set the property value	PASS
@@ -3243,27 +3243,27 @@ css/css-align/parsing/place-self-invalid.html | e.style['place-self'] = "unsafe 
 css/css-align/parsing/place-self-invalid.html | e.style['place-self'] = "unsafe left" should not set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "auto auto" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "auto last baseline" should set the property value	PASS
-css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "auto safe normal" should set the property value	FAIL
+css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "auto safe normal" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "baseline flex-end" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "baseline unsafe left" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "center center" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "first baseline" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "flex-end" should set the property value	PASS
-css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "flow-start flow-end" should set the property value	FAIL
-css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "flow-start" should set the property value	FAIL
+css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "flow-start flow-end" should set the property value	PASS
+css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "flow-start" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "last baseline last baseline" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "normal right" should set the property value	PASS
-css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "normal safe normal" should set the property value	FAIL
+css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "normal safe normal" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "normal" should set the property value	PASS
-css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "safe normal safe normal" should set the property value	FAIL
-css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "safe normal unsafe normal" should set the property value	FAIL
+css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "safe normal safe normal" should set the property value	PASS
+css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "safe normal unsafe normal" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "safe self-end safe self-end" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "self-start" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "start" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "stretch" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "unsafe center stretch" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "unsafe center" should set the property value	PASS
-css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "unsafe normal unsafe normal" should set the property value	FAIL
+css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "unsafe normal unsafe normal" should set the property value	PASS
 css/css-align/parsing/row-gap-computed.html | Property row-gap value '10px'	PASS
 css/css-align/parsing/row-gap-computed.html | Property row-gap value '20%'	PASS
 css/css-align/parsing/row-gap-computed.html | Property row-gap value 'calc(-0.5em + 10px)'	PASS
@@ -14030,12 +14030,12 @@ html/syntax/parsing/resources/webkit02.dat | <table><tr><td><select><optgroup><h
 html/syntax/parsing/resources/webkit02.dat | <table><tr><td><select><optgroup><option><hr>	PASS
 html/syntax/parsing/resources/webkit02.dat | <table><tr><td><select><option><hr>	PASS
 html/syntax/parsing/resources/webkit02.dat | <table><tr><td><select><option><optgroup><hr>	PASS
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-content: "flex-end" onto "flex-start"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-content: "flex-start" onto "flex-end"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-items: "flex-end" onto "flex-start"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-items: "flex-start" onto "flex-end"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-self: "flex-end" onto "flex-start"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-self: "flex-start" onto "flex-end"	FAIL
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-content: "flex-end" onto "flex-start"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-content: "flex-start" onto "flex-end"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-items: "flex-end" onto "flex-start"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-items: "flex-start" onto "flex-end"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-self: "flex-end" onto "flex-start"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-self: "flex-start" onto "flex-end"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | alignment-baseline: "baseline" onto "middle"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | alignment-baseline: "middle" onto "baseline"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | anchor-name: "--anchor" onto "none"	PASS
@@ -14604,12 +14604,12 @@ web-animations/animation-model/animation-types/accumulation-per-property-002.htm
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | word-spacing: units "px" onto "%"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | word-spacing: units "rem" onto "%"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | word-spacing: units "rem" onto "em"	PASS
-web-animations/animation-model/animation-types/addition-per-property-001.html | align-content: "flex-end" onto "flex-start"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | align-content: "flex-start" onto "flex-end"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | align-items: "flex-end" onto "flex-start"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | align-items: "flex-start" onto "flex-end"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | align-self: "flex-end" onto "flex-start"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | align-self: "flex-start" onto "flex-end"	FAIL
+web-animations/animation-model/animation-types/addition-per-property-001.html | align-content: "flex-end" onto "flex-start"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | align-content: "flex-start" onto "flex-end"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | align-items: "flex-end" onto "flex-start"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | align-items: "flex-start" onto "flex-end"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | align-self: "flex-end" onto "flex-start"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | align-self: "flex-start" onto "flex-end"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | alignment-baseline: "baseline" onto "middle"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | alignment-baseline: "middle" onto "baseline"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | anchor-name: "--anchor" onto "none"	PASS
@@ -15179,15 +15179,15 @@ web-animations/animation-model/animation-types/addition-per-property-002.html | 
 web-animations/animation-model/animation-types/addition-per-property-002.html | word-spacing: units "px" onto "%"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | word-spacing: units "rem" onto "%"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | word-spacing: units "rem" onto "em"	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-content uses discrete animation when animating between "flex-start" and "flex-end" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-content uses discrete animation when animating between "flex-start" and "flex-end" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-content uses discrete animation when animating between "flex-start" and "flex-end" with linear easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-items uses discrete animation when animating between "flex-start" and "flex-end" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-items uses discrete animation when animating between "flex-start" and "flex-end" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-items uses discrete animation when animating between "flex-start" and "flex-end" with linear easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-self uses discrete animation when animating between "flex-start" and "flex-end" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-self uses discrete animation when animating between "flex-start" and "flex-end" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-self uses discrete animation when animating between "flex-start" and "flex-end" with linear easing	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-content uses discrete animation when animating between "flex-start" and "flex-end" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-content uses discrete animation when animating between "flex-start" and "flex-end" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-content uses discrete animation when animating between "flex-start" and "flex-end" with linear easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-items uses discrete animation when animating between "flex-start" and "flex-end" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-items uses discrete animation when animating between "flex-start" and "flex-end" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-items uses discrete animation when animating between "flex-start" and "flex-end" with linear easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-self uses discrete animation when animating between "flex-start" and "flex-end" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-self uses discrete animation when animating between "flex-start" and "flex-end" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-self uses discrete animation when animating between "flex-start" and "flex-end" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | alignment-baseline uses discrete animation when animating between "baseline" and "middle" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | alignment-baseline uses discrete animation when animating between "baseline" and "middle" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | alignment-baseline uses discrete animation when animating between "baseline" and "middle" with linear easing	PASS
