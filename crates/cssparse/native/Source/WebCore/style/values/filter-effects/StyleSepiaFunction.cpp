@@ -28,7 +28,6 @@
 #include "CSSFilterFunctionDescriptor.h"
 #include "CSSSepiaFunction.h"
 #include "ColorMatrix.h"
-#include "FEColorMatrix.h"
 #include "FilterOperation.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
@@ -52,14 +51,6 @@ bool Sepia::transformColor(SRGBA<float>& color) const
 auto ToCSS<Sepia>::operator()(const Sepia& value, const Style::ComputedStyle& style) -> CSS::Sepia
 {
     return { .value = CSS::Sepia::Parameter { toCSS(value.value, style) } };
-}
-
-// MARK: - Evaluation
-
-auto Evaluation<Sepia, Ref<FilterEffect>>::operator()(const Sepia& value) -> Ref<FilterEffect>
-{
-    ColorMatrix<5, 4> sepiaMatrix = sepiaColorMatrix(evaluate<float>(value));
-    return FEColorMatrix::create(ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX, sepiaMatrix);
 }
 
 // MARK: - Platform

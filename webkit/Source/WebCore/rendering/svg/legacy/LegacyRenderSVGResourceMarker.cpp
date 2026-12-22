@@ -28,6 +28,7 @@
 #include "GraphicsContext.h"
 #include "LegacyRenderSVGResourceMarkerInlines.h"
 #include "LegacyRenderSVGRoot.h"
+#include "PaintInfo.h"
 #include <WebCore/SVGResourceStageClients.h>
 #include <WebCore/SVGResourceStageState.h>
 #include <wtf/StackStats.h>

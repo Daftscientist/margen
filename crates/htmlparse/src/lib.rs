@@ -1,8 +1,8 @@
 //! HTML tokenizer from WebKit, usable on its own.
 //!
-//! Implements the HTML Standard's tokenization stage (character references, comments, DOCTYPEs, raw text
-//! elements) without a tree builder or DOM: the crate compiles only the tokenizer, the entity table, the
-//! segmented input string and the WTF support library.
+//! Implements the HTML Standard's tokenization stage (character references, comments, processing
+//! instructions, DOCTYPEs, raw text elements) without a tree builder or DOM: the crate compiles only the
+//! tokenizer, the entity table, the segmented input string and the WTF support library.
 //!
 //! ```
 //! use htmlparse::{tokenize, Token};
@@ -28,6 +28,10 @@ pub enum Token {
     StartTag { name: String, attributes: Vec<(String, String)>, self_closing: bool },
     EndTag { name: String },
     Comment(String),
+    /// A processing instruction, `<?target data>`. The `data` has no leading white space and no `?` at its
+    /// end, so `<?hey   there?>` gives the target `hey` and the data `there`. Markup that does not fit
+    /// (`<?1st>`, `<?a$>`, a target starting with `xml`) is a [`Token::Comment`] instead.
+    ProcessingInstruction { target: String, data: String },
     /// A run of character data (adjacent character tokens are merged).
     Characters(String),
     Eof,
@@ -92,6 +96,10 @@ pub fn tokenize(html: &str) -> Vec<Token> {
                     }
                 }
                 6 => out.push(Token::Eof),
+                7 => out.push(Token::ProcessingInstruction {
+                    target: text(raw.name, raw.name_len),
+                    data: text(raw.data, raw.data_len),
+                }),
                 _ => {}
             }
         }

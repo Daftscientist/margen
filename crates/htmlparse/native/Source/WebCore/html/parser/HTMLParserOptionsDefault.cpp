@@ -26,8 +26,6 @@
 #include "config.h"
 #include "HTMLParserOptions.h"
 
-#include "SettingsBase.h"
-
 namespace WebCore {
 
 // The options a parser uses when it has no Document to read settings from: scripting off, no pre-HTML5 quirks, and the default depth limit.
@@ -38,7 +36,7 @@ HTMLParserOptions::HTMLParserOptions()
     , usePreHTML5ParserQuirks(false)
     , enhancedSelect(false)
     , enhancedSelectQuirk(false)
-    , maximumDOMTreeDepth(SettingsBase::defaultMaximumHTMLParserDOMTreeDepth)
+    , maximumDOMTreeDepth(defaultMaximumDOMTreeDepth)
 {
 }
 

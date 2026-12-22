@@ -25,13 +25,14 @@
 
 #pragma once
 
-#include <WebCore/GraphicsContext.h>
 #include <WebCore/IntRect.h>
 #include <WebCore/ScrollTypes.h>
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
 
+// Margen: declared, not included: the themes paint (in the paint layer), the DOM only names them.
+class GraphicsContext;
 class PlatformMouseEvent;
 class ScrollableArea;
 class Scrollbar;
@@ -87,7 +88,8 @@ public:
     virtual void invalidatePart(Scrollbar&, ScrollbarPart) { }
 
     virtual void paintScrollCorner(ScrollableArea& area, GraphicsContext& context, const IntRect& cornerRect) { defaultPaintScrollCorner(area, context, cornerRect); }
-    static void defaultPaintScrollCorner(ScrollableArea&, GraphicsContext& context, const IntRect& cornerRect) { context.fillRect(cornerRect, Color::white); }
+    // Margen: defined in ScrollbarTheme.cpp, with the drawing code.
+    static void defaultPaintScrollCorner(ScrollableArea&, GraphicsContext&, const IntRect& cornerRect);
 
     virtual void paintTickmarks(GraphicsContext&, Scrollbar&, const IntRect&) { }
     virtual void paintOverhangAreas(ScrollView&, GraphicsContext&, const IntRect&, const IntRect&, const IntRect&) { }

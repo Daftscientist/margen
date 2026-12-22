@@ -23,40 +23,10 @@
 #pragma once
 
 #include <WebCore/FilterEffect.h>
+// Margen: the primitive's parameter values are in gfxtypes, where the SVG DOM reads them.
+#include <WebCore/FilterEffectValues.h>
 #include <wtf/EnumeratedArray.h>
 #include <wtf/Vector.h>
-
-namespace WebCore {
-
-enum class ComponentTransferType : uint8_t {
-    FECOMPONENTTRANSFER_TYPE_UNKNOWN  = 0,
-    FECOMPONENTTRANSFER_TYPE_IDENTITY = 1,
-    FECOMPONENTTRANSFER_TYPE_TABLE    = 2,
-    FECOMPONENTTRANSFER_TYPE_DISCRETE = 3,
-    FECOMPONENTTRANSFER_TYPE_LINEAR   = 4,
-    FECOMPONENTTRANSFER_TYPE_GAMMA    = 5
-};
-
-struct ComponentTransferFunction {
-    ComponentTransferType type { ComponentTransferType::FECOMPONENTTRANSFER_TYPE_UNKNOWN };
-
-    // For linear
-    float slope { 1 };
-    float intercept { 0 };
-
-    // For gamma
-    float amplitude { 1 };
-    float exponent { 1 };
-    float offset { 0 };
-
-    Vector<float> tableValues;
-
-    bool operator==(const ComponentTransferFunction&) const = default;
-};
-
-enum class ComponentTransferChannel : uint8_t { Red, Green, Blue, Alpha };
-
-} // namespace WebCore
 
 namespace WebCore {
 

@@ -4,16 +4,20 @@
 
 #include <WebCore/ImageOrientation.h>
 #include <WebCore/ImageTypes.h>
+#include <optional>
 #include <utility>
+#include <wtf/CompletionHandler.h>
 #include <wtf/Forward.h>
 #include <wtf/RefCounted.h>
 
 namespace WebCore {
 
+class Document;
 class FloatSize;
 class FragmentedSharedBuffer;
 class Image;
 class ImageObserver;
+class SVGDocument;
 
 // What the encoded bytes of a CachedImage become: a drawable image (a bitmap, an SVG document, ...).
 //
@@ -52,6 +56,15 @@ public:
     virtual void computeIntrinsicDimensions(float& intrinsicWidth, float& intrinsicHeight, FloatSize& intrinsicRatio) = 0;
     virtual bool hasHDRContent() const = 0;
     virtual URL sourceURL() const = 0;
+    // Drawing the image would taint a canvas: an SVG image whose document draws a cross-origin image.
+    virtual bool renderingTaintsOrigin() const = 0;
+    // The animation override of this image (the accessibility animation control); unset follows the page's setting.
+    virtual std::optional<bool> allowsAnimation() const = 0;
+    virtual void setAllowsAnimation(std::optional<bool>) = 0;
+    // The document of an SVG image; null for other images.
+    virtual SVGDocument* svgDocument() const = 0;
+    // Calls the handler once an SVG image's own subresources have loaded, and at once for other images.
+    virtual void subresourcesAreFinished(Document*, CompletionHandler<void()>&&) = 0;
 
     virtual void startAnimationAsynchronously() = 0;
     virtual void stopAnimation() = 0;

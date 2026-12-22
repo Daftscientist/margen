@@ -104,7 +104,7 @@ public:
     void setDestinationOperationMask(OptionSet<DragOperation>);
 
     void setDragHasStarted() { m_shouldUpdateDragImage = true; }
-    DragImageRef createDragImage(const Document*, IntPoint& dragLocation) const;
+    DragImage createDragImage(const Document*, IntPoint& dragLocation) const;
     void updateDragImage(const Document*);
     RefPtr<Element> NODELETE dragImageElement() const;
 

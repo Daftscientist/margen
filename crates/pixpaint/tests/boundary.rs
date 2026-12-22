@@ -91,7 +91,7 @@ fn not_compiled(condition: &str) -> bool {
 #[test]
 fn includes_stay_inside_the_crate_and_below_it() {
     let mut allowed = header_names(&crate_dir());
-    for below in ["margen-wtf", "gfxtypes", "webdata", "webnames", "resload", "paintlist", "textshape", "imgcodec"] {
+    for below in ["margen-wtf", "gfxtypes", "webdata", "webnames", "resload", "paintlist", "fontcore", "fontvalues", "textshape", "imgcodec"] {
         allowed.extend(header_names(&sibling(below)));
     }
     let mut problems = Vec::new();

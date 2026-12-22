@@ -28,6 +28,7 @@
 
 #if USE(SKIA)
 #include "FontRenderOptions.h"
+#include "FontRenderOptionsSkia.h"
 #include "GLContext.h"
 
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
@@ -220,7 +221,7 @@ static unsigned initializeMSAASampleCount(GrDirectContext* grContext)
         // knows there are bugs. The only way to know whether our sample count will work is trying to create a
         // surface with that value and check whether it works.
         auto imageInfo = SkImageInfo::Make(512, 512, kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
-        SkSurfaceProps properties = FontRenderOptions::singleton().createSurfaceProps();
+        SkSurfaceProps properties = createSurfaceProps(FontRenderOptions::singleton());
         auto surface = SkSurfaces::RenderTarget(grContext, skgpu::Budgeted::kNo, imageInfo, sampleCount, kTopLeft_GrSurfaceOrigin, &properties);
 
         // If the creation of the surface failed, disable MSAA.

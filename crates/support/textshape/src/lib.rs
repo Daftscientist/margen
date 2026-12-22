@@ -1,13 +1,21 @@
-//! WebKit's font layer, below the CSS parser. It holds the font values (font descriptions, choosing a face within a
-//! family, the generic families an application configures per script, which script a locale uses,
-//! font-size-adjust, font feature settings, the character classes of CSS text spacing, the text run and glyph
-//! buffer types) and the font backend that turns them into fonts: a cascade over an ordered list of fonts,
-//! glyph lookup and the simple and HarfBuzz shapers. Drawing goes through paintlist.
-//! The default list contains only bundled fonts. Use [`FontList`] to assemble sources
-//! and [`FontSet::run`] to select them for a job.
+//! WebKit's font backend on Skia: the implementation of fontcore's font backend interface (`FontBackend.h`) that
+//! finds fonts in a font set, loads them as Skia typefaces, measures their glyphs with Skia, shapes complex text with
+//! HarfBuzz and loads web fonts. A host installs it once with [`install`]; until then fontcore's fonts are empty faces.
+//!
+//! Fonts are deterministic. The default font set is the bundled fonts of [`margen_fonts`] (Noto, Poppins and the Ahem
+//! reference face): no installed font changes how a page measures or shapes, and fontconfig is not used at all. A
+//! program that wants other fonts assembles a [`FontList`] (bytes, files of the host's catalogue, or the host's
+//! installed fonts with `add_system`), opens it as a [`FontSet`] and runs its text jobs with [`FontSet::run`].
+//!
+//! The font classes themselves (fonts, font cascades with their fallback, the font cache, the two shapers) are
+//! fontcore's, and the font values are fontvalues'; both are re-exported here, so that a program that uses fonts
+//! needs one crate. The crate measures and shapes text; it draws nothing itself (text is drawn through `paintlist`'s
+//! graphics context, and the pixels come from a paint backend such as `pixpaint`, which draws this backend's fonts
+//! with Skia).
 //!
 //! ```
 //! use textshape::{select_face, FaceCapabilities, FontRequest};
+//! textshape::install();
 //! let faces = [
 //!     FaceCapabilities::fixed(400.0, 100.0, 0.0),
 //!     FaceCapabilities::fixed(700.0, 100.0, 0.0),
@@ -20,37 +28,41 @@
 
 extern crate alloc;
 
-// The native code needs WTF, the graphics value types, the generic family names, SharedBuffer (resload) and Skia's
-// fonts; naming the crates makes their static libraries, and the system libraries Skia links, part of the link.
+// The native code needs WTF, the font classes (fontcore), the font values, the generic family names, SharedBuffer
+// (resload), the font list (margen-fonts) and Skia's fonts; naming the crates makes their static libraries, and the
+// system libraries Skia links, part of the link.
+extern crate fontcore;
+extern crate fontvalues;
 extern crate gfxtypes;
+extern crate margen_fonts;
 extern crate margen_skia;
 extern crate margen_wtf;
-extern crate paintlist;
 extern crate resload;
 extern crate webnames;
 
-mod description;
-mod engine;
-mod families;
 mod font_set;
-mod fonts;
-mod matching;
-mod script;
-mod text;
 
-/// The crate's C functions, generated from `include/margen/textshape.h` and `src/font_set.h` (see `margen_build::Ffi`). The safe API is
-/// built on them; they are public for the crates above, whose generated declarations name the types they share.
+/// The crate's C functions, generated from `include/margen/textshape.h` (see `margen_build::Ffi`).
 #[doc(hidden)]
 #[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 pub mod sys {
     include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 }
 
-pub use description::{family_name_hash, family_names_equal, Family, FontDescription};
-pub use families::{GenericFamilies, GenericFamily};
-pub use font_set::FontSet;
+/// Installs the Skia font backend for the process: from then on fonts are those of the font set, the bundled fonts
+/// unless a program selects another with [`FontSet::run`]. Call it before the first font is made; calling it again
+/// does nothing.
+pub fn install() {
+    // SAFETY: installing has no preconditions; the native side installs once.
+    unsafe { sys::margen_textshape_install() }
+}
+
+pub use font_set::{FontCascadeExt, FontSet};
+pub use fontcore::{installed_family, FontCascade, FontInfo, GlyphInfo, ShapedGlyph, ShapedRun, Shaper};
+// The font values, from the crate that holds them.
+pub use fontvalues::{
+    bolder_weight, family_name_hash, family_names_equal, feature_settings, feature_settings_equal, lighter_weight, script_for_locale, select_face, size_adjust_aspect,
+    size_adjusted, spacing_class, FaceCapabilities, Family, FontDescription, FontRequest, GenericFamilies, GenericFamily, Script, SizeAdjustMetric, SizeMetrics, SpacingClass,
+    BOLD_WEIGHT, ITALIC_SLOPE, NORMAL_WEIGHT, NORMAL_WIDTH,
+};
 pub use margen_fonts::FontList;
-pub use fonts::{installed_family, FontCascade, FontInfo, GlyphInfo, ShapedGlyph, ShapedRun, Shaper};
-pub use matching::{bolder_weight, lighter_weight, select_face, FaceCapabilities, FontRequest, BOLD_WEIGHT, ITALIC_SLOPE, NORMAL_WEIGHT, NORMAL_WIDTH};
-pub use script::{script_for_locale, Script};
-pub use text::{feature_settings, feature_settings_equal, size_adjust_aspect, size_adjusted, spacing_class, SizeAdjustMetric, SizeMetrics, SpacingClass};

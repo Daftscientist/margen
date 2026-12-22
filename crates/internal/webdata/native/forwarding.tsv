@@ -19,3 +19,5 @@ WebCore/StoredCredentialsPolicy.h	Source/WebCore/platform/network/StoredCredenti
 WebCore/TextResourceDecoder.h	Source/WebCore/platform/text/TextResourceDecoder.h
 WebCore/WebCoreLogDefinitions.h	generated/WebCore/DerivedSources/WebCoreLogDefinitions.h
 pal/text/TextEncodingDetector.h	Source/WebCore/PAL/pal/text/TextEncodingDetector.h
+WebCore/PlatformLayerIdentifier.h	Source/WebCore/platform/graphics/PlatformLayerIdentifier.h
+WebCore/LayerHostingContextIdentifier.h	Source/WebCore/platform/graphics/LayerHostingContextIdentifier.h

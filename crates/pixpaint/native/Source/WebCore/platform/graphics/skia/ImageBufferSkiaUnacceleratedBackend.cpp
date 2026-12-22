@@ -27,7 +27,7 @@
 #include "ImageBufferSkiaUnacceleratedBackend.h"
 
 #if USE(SKIA)
-#include "FontRenderOptions.h"
+#include "FontRenderOptionsSkia.h"
 #include "IntRect.h"
 #include "NativeImage.h"
 #include "SkiaConversions.h"
@@ -48,7 +48,7 @@ std::unique_ptr<ImageBufferSkiaUnacceleratedBackend> ImageBufferSkiaUnaccelerate
         return nullptr;
 
     auto imageInfo = SkImageInfo::MakeN32Premul(backendSize.width(), backendSize.height(), skiaColorSpace(parameters.colorSpace));
-    SkSurfaceProps properties = FontRenderOptions::singleton().createSurfaceProps();
+    SkSurfaceProps properties = createSurfaceProps(FontRenderOptions::singleton());
     auto surface = SkSurfaces::Raster(imageInfo, &properties);
     if (!surface || !surface->getCanvas())
         return nullptr;

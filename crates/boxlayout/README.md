@@ -44,7 +44,7 @@ cargo test -p boxlayout
 | | The pieces of each text node and inline box on each line (with the range of characters for text) |
 | | The line boxes of each block that holds inline content |
 
-Text is measured with the fonts of [`textshape`](../support/textshape/README.md). A `Layout` describes the document as it was when laid out; lay it out again after a change.
+Text is measured with the fonts of [`fontcore`](../support/fontcore/README.md), which read font files through the font backend your program installs: `textshape::install()` for the fonts on the machine. Without a backend every font is empty and text has no width. A `Layout` describes the document as it was when laid out; lay it out again after a change.
 
 ## What works today, and what is planned
 
@@ -82,7 +82,7 @@ Everything is in [src/lib.rs](src/lib.rs).
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`domtree`](../domtree/README.md), [`cssstyle`](../cssstyle/README.md), [`svgdom`](../svgdom/README.md) (the layout box and display geometry headers), [`cssparse`](../cssparse/README.md), [`resload`](../support/resload/README.md), [`textshape`](../support/textshape/README.md), [`markdom`](../markdom/README.md) (its test build only) |
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`domtree`](../domtree/README.md), [`cssstyle`](../cssstyle/README.md), [`svgdom`](../svgdom/README.md) (the layout box and display geometry headers), [`cssparse`](../cssparse/README.md), [`resload`](../support/resload/README.md), [`fontcore`](../support/fontcore/README.md), [`markdom`](../markdom/README.md) and [`textshape`](../support/textshape/README.md) (their test builds only) |
 | Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
 | System libraries | Those of the crates above. |
 

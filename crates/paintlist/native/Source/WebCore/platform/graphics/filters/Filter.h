@@ -21,6 +21,7 @@
 
 #pragma once
 
+#include <WebCore/FilterEffect.h>
 #include <WebCore/FilterEffectVector.h>
 #include <WebCore/FilterFunction.h>
 #include <WebCore/FloatPoint3D.h>

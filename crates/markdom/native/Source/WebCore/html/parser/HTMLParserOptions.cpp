@@ -31,6 +31,9 @@
 
 namespace WebCore {
 
+static_assert(HTMLParserOptions::defaultMaximumDOMTreeDepth == SettingsBase::defaultMaximumHTMLParserDOMTreeDepth,
+    "the tokenizer's default depth limit (htmlparse) is the setting's default");
+
 // The default constructor (no document) is defined by the htmlparse crate, whose tokenizer needs it without a DOM.
 HTMLParserOptions::HTMLParserOptions(Document& document)
 {

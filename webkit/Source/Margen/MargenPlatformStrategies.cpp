@@ -49,6 +49,7 @@
 #include <WebCore/PlatformStrategies.h>
 #include <WebCore/ResourceError.h>
 #include <WebCore/SharedBuffer.h>
+#include <WebCore/SkiaFontBackend.h>
 #include <WebCore/SkiaPaintBackend.h>
 #include <mutex>
 #include <wtf/URL.h>
@@ -99,6 +100,9 @@ void ensurePlatformStrategiesInstalled()
         // G6 O5: process-wide paint backend, before the first ImageBuffer, Path or Gradient. The static
         // initializer in SkiaPaintBackend.cpp installs the same backend; G7's composition root takes this call over.
         installSkiaPaintBackend();
+        // The font backend (fontcore's FontBackend.h) on Skia, HarfBuzz and fontconfig, before the first font is made:
+        // without it every font is an empty face.
+        installSkiaFontBackend();
     });
 }
 

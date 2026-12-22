@@ -27,7 +27,6 @@
 
 #include "CSSFilterFunctionDescriptor.h"
 #include "CSSHueRotateFunction.h"
-#include "FEColorMatrix.h"
 #include "FilterOperation.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"

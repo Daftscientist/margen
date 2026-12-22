@@ -25,6 +25,7 @@
 
 #include "config.h"
 #include "RenderSVGResourceFilterPrimitive.h"
+#include "FilterEffect.h"
 #include "RenderObjectNode.h"
 
 #include "RenderSVGModelObjectInlines.h"

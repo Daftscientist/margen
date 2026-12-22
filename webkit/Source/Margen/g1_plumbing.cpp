@@ -289,6 +289,7 @@
 #include "InlineRunAndOffset.h"
 #include "NullPaintBackend.h"
 #include "PaintBackend.h"
+#include "PathBackend.h"
 #include "Path.h"
 #include "PathSkia.h"
 #include "PositionIterator.h"

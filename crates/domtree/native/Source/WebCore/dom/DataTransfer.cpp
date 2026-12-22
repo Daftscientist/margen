@@ -40,8 +40,6 @@
 #include "DragData.h"
 #include "FileList.h"
 #include "HTMLImageElement.h"
-#include "HostWindow.h"
-#include "Image.h"
 #include "NodeDocument.h"
 #include "Pasteboard.h"
 #include "Settings.h"
@@ -606,14 +604,16 @@ RefPtr<Element> DataTransfer::dragImageElement() const
 }
 
 
-DragImageRef DataTransfer::createDragImage(const Document* document, IntPoint& location) const
+DragImage DataTransfer::createDragImage(const Document* document, IntPoint& location) const
 {
     location = m_dragLocation;
 
+    // Margen: the DOM has no drawing code, so the drag image is drawn by the document's host, from the image of the
+    // element given to setDragImage() or from the element itself. Without a host there is no drag to show it in.
     if (m_dragImage) {
-        HostWindow* hostWindow = document && document->boundHost() ? document->boundHost()->hostWindow() : nullptr;
-        auto deviceScaleFactor = document ? document->deviceScaleFactor() : 1.f;
-        return createDragImageFromImage(protect(protect(m_dragImage)->image()).get(), ImageOrientation::Orientation::None, hostWindow, deviceScaleFactor);
+        if (RefPtr host = document ? document->boundHost() : nullptr)
+            return host->createDragImageForImage(*m_dragImage, document->deviceScaleFactor());
+        return { };
     }
 
     if (m_dragImageElement) {
@@ -622,7 +622,7 @@ DragImageRef DataTransfer::createDragImage(const Document* document, IntPoint& l
     }
 
     // We do not have enough information to create a drag image, use the default icon.
-    return nullptr;
+    return { };
 }
 
 

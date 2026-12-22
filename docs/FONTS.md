@@ -40,29 +40,30 @@ fn measure(style: &FontDescription, bytes: Vec<u8>) -> f32 {
 - `FontList::default()` starts with the bundle. `add_system()` opts into all readable faces from the installed [platform host](../crates/internal/margen-platform/README.md).
 - `add_file(service, locator)` selects an exact host locator. `add_directory(service, directory)` selects descendants in a path-based catalogue. The service implements `margen_platform::Fonts`. A host can supply a private catalogue such as `margen_host_std::fonts::SystemFonts::with_directories`. The core never walks a directory. For an uncatalogued file the host supplies bytes.
 - Within one host source, entries sort by locator and collection index. A missing file adds no faces. Byte sources take OpenType or TrueType data, including collections in file order. Skia ignores unreadable faces. A snapshot holds its own data, so later changes to the list have no effect.
-- `FontSet::run` selects the snapshot on the engine thread and restores the previous one on return or unwind. Use the same set for every job on a document. Rust cascades remember their set for later measurement and drawing.
+- `FontSet::run` selects the snapshot on the engine thread and restores the previous one on return or unwind. Use the same set for every job on a document. Rust cascades remember their set for later measurement and drawing. Call `textshape::install()` before the first font is made; the default set needs nothing else. A cascade over an explicit list is `FontCascade::with_fonts` (from `FontCascadeExt`), or `FontCascade::new` inside `FontSet::run`.
 
 ## C
 
-Use [margen/fonts.h](../crates/support/margen-fonts/include/margen/fonts.h) to build the list and [font_set.h](../crates/support/textshape/src/font_set.h) to select it. C file and directory functions accept UTF-8 paths in the installed host's catalogue. The byte function copies its input. Cargo build scripts can read both header directories from `DEP_MARGEN_TEXTSHAPE_FONT_INCLUDE` with `std::env::split_paths`. Run the following on the engine thread with the name tables initialised.
+Use [margen/fonts.h](../crates/support/margen-fonts/include/margen/fonts.h) to build the list, `margen_textshape_font_set_open` in [margen/textshape.h](../crates/support/textshape/include/margen/textshape.h) to open it, and the font set functions of [margen/fontcore.h](../crates/support/fontcore/include/margen/fontcore.h) to select it. C file and directory functions accept UTF-8 paths in the installed host's catalogue. The byte function copies its input. Install the backend first (`margen_textshape_install`). Run the following on the engine thread with the name tables initialised.
 
 ```c
 #include <margen/fonts.h>
-#include "font_set.h"
+#include <margen/fontcore.h>
+#include <margen/textshape.h>
 
 void with_fonts(const uint8_t* data, size_t length, void (*layout)(void))
 {
     margen_fonts_list* list = margen_fonts_new();
     margen_fonts_add_bytes(list, data, length);
     margen_fonts_add_bundled(list);
-    margen_textshape_font_set* fonts = margen_textshape_font_set_open(list);
+    margen_fontcore_font_set* fonts = margen_textshape_font_set_open(list);
     margen_fonts_free(list);
 
-    margen_textshape_font_set* previous = margen_textshape_font_set_exchange(fonts);
+    margen_fontcore_font_set* previous = margen_fontcore_font_set_exchange(fonts);
     layout();
-    margen_textshape_font_set_free(margen_textshape_font_set_exchange(previous));
-    margen_textshape_font_set_free(previous);
-    margen_textshape_font_set_free(fonts);
+    margen_fontcore_font_set_free(margen_fontcore_font_set_exchange(previous));
+    margen_fontcore_font_set_free(previous);
+    margen_fontcore_font_set_free(fonts);
 }
 ```
 

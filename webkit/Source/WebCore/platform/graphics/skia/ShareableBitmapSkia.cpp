@@ -28,6 +28,7 @@
 
 #include "BitmapImage.h"
 #include "FontRenderOptions.h"
+#include "FontRenderOptionsSkia.h"
 #include "GraphicsContextSkia.h"
 #include "NotImplemented.h"
 #include "SkiaConversions.h"
@@ -61,7 +62,7 @@ CheckedUint32 ShareableBitmapConfiguration::calculateBytesPerRow(const IntSize& 
 sk_sp<SkSurface> ShareableBitmap::createSurface()
 {
     ref();
-    SkSurfaceProps properties = FontRenderOptions::singleton().createSurfaceProps();
+    SkSurfaceProps properties = createSurfaceProps(FontRenderOptions::singleton());
     auto surface = SkSurfaces::WrapPixels(m_configuration.imageInfo(), mutableSpan().data(), bytesPerRow(), [](void*, void* context) {
         static_cast<ShareableBitmap*>(context)->deref();
     }, this, &properties);

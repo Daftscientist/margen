@@ -7,10 +7,12 @@ use domtree::{Document, Node};
 use std::path::PathBuf;
 use std::sync::OnceLock;
 
-/// Point fontconfig at a configuration that lists only the Ahem font of tests/data, before the first font lookup of the
-/// test process (the font cache reads the configuration once, when it is created). Ahem's glyphs are boxes one em wide
-/// with an ascent of 0.8em and a descent of 0.2em, so text widths and line heights are exact.
+/// Install the Skia font backend, as a host does, and point fontconfig at a configuration that lists only the Ahem font
+/// of tests/data, before the first font lookup of the test process (the font cache reads the configuration once, when
+/// it is created). Ahem's glyphs are boxes one em wide with an ascent of 0.8em and a descent of 0.2em, so text widths
+/// and line heights are exact.
 fn private_fonts() {
+    textshape::install();
     static CONFIG: OnceLock<PathBuf> = OnceLock::new();
     CONFIG.get_or_init(|| {
         let fonts = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data");

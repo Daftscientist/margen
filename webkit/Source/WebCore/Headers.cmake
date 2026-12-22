@@ -1456,6 +1456,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/FloatSize.h
     platform/graphics/FloatSizeHash.h
     platform/graphics/Font.h
+    platform/graphics/backend/FontBackend.h
     platform/graphics/FontBaseline.h
     platform/graphics/FontCache.h
     platform/graphics/FontCascade.h
@@ -1713,6 +1714,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/filters/FilterEffect.h
     platform/graphics/filters/FilterEffectApplier.h
     platform/graphics/filters/FilterEffectGeometry.h
+    platform/graphics/filters/FilterEffectValues.h
     platform/graphics/filters/FilterEffectVector.h
     platform/graphics/filters/FilterFunction.h
     platform/graphics/filters/FilterImage.h

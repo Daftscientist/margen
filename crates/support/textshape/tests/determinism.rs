@@ -11,6 +11,7 @@ const PAGE: &str = include_str!("data/page.html");
 #[test]
 fn same_page_on_two_hosts() {
     if let Some(directory) = std::env::var_os(DIRECTORY) {
+        textshape::install();
         static HOST: TestHost = TestHost::new();
         margen_platform::install(&HOST).unwrap();
         for entry in std::fs::read_dir(directory).unwrap() {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use textshape::{installed_family, Family, FontCascade, FontDescription, FontList, FontSet};
+use textshape::{installed_family, Family, FontCascade, FontCascadeExt, FontDescription, FontList, FontSet};
 
 fn description(family: &str) -> FontDescription {
     let mut desc = FontDescription::new();
@@ -10,6 +10,7 @@ fn description(family: &str) -> FontDescription {
 
 #[test]
 fn generics_cover_latin_greek_and_cyrillic() {
+    textshape::install();
     for (generic, family) in [
         ("sans-serif", "Noto Sans"),
         ("serif", "Noto Serif"),
@@ -27,6 +28,7 @@ fn generics_cover_latin_greek_and_cyrillic() {
 
 #[test]
 fn source_order_is_preserved_across_live_cascades() {
+    textshape::install();
     let desc = description("Noto Sans Devanagari");
     let mut before = FontList::empty();
     before.add_bytes(include_bytes!("data/Ahem.ttf"));
@@ -47,6 +49,7 @@ fn source_order_is_preserved_across_live_cascades() {
 
 #[test]
 fn retained_cascades_resolve_new_ranges_after_nested_switches() {
+    textshape::install();
     let mut desc = description("Noto Sans Devanagari");
     desc.set_families(&[
         Family::Named("Noto Sans Devanagari".into()),
@@ -78,6 +81,7 @@ fn retained_cascades_resolve_new_ranges_after_nested_switches() {
 
 #[test]
 fn empty_and_invalid_sources_do_not_leak_the_default_set() {
+    textshape::install();
     let mut list = FontList::empty();
     let empty = FontSet::new(&list);
     list.add_bytes(b"bad font");

@@ -150,6 +150,7 @@
 #include "StyleDocumentScope.h"
 #include "StyleResolver.h"
 #include "SubresourceLoader.h"
+#include "TextIndicator.h"
 #include "TextIterator.h"
 #include "TextRecognitionResult.h"
 #include "TextResourceDecoder.h"

@@ -22,6 +22,8 @@
 
 #include "ImageBuffer.h"
 #include "RenderSVGResourceContainer.h"
+#include "GraphicsContext.h"
+#include "PaintInfo.h"
 #include "SVGUnitTypes.h"
 #include <wtf/HashMap.h>
 

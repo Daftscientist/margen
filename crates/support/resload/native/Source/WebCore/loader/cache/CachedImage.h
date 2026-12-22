@@ -91,6 +91,16 @@ public:
     bool imageHasRelativeWidth() const { return m_content && m_content->hasRelativeWidth(); }
     bool imageHasRelativeHeight() const { return m_content && m_content->hasRelativeHeight(); }
 
+    // What the DOM asks about the image it would draw (image()), answered without the drawing code: by the content while
+    // image() is the content's image, otherwise as for the broken-image icon or the null image, plain bitmaps that taint
+    // nothing, have no source URL, no SVG document, no animation override and no subresources left to load.
+    bool imageRenderingTaintsOrigin() const;
+    URL imageSourceURL() const;
+    std::optional<bool> imageAllowsAnimation() const;
+    void setImageAllowsAnimation(std::optional<bool>);
+    SVGDocument* imageSVGDocument() const;
+    void imageSubresourcesAreFinished(Document*, CompletionHandler<void()>&&);
+
     void updateBuffer(const FragmentedSharedBuffer&) override;
     void finishLoading(const FragmentedSharedBuffer*, const NetworkLoadMetrics&) override;
 
@@ -134,6 +144,8 @@ private:
     void clear();
     // Whether the image is this resource's content (the observer callbacks name the image they are about).
     bool isImage(const Image& image) const { return m_content && &image == &m_content->image(); }
+    // The content whose image image() gives: null after an error that shows the broken-image icon, and while there is none.
+    CachedImageContent* drawnContent() const { return errorOccurred() && m_shouldPaintBrokenImage ? nullptr : m_content.get(); }
 
     void setBodyDataFrom(const CachedResource&) final;
 

@@ -27,6 +27,7 @@
 
 #if USE(THEME_ADWAITA)
 #include "ScrollbarThemeComposite.h"
+#include "GraphicsContext.h"
 
 namespace WebCore {
 class ScrollerImpAdwaita;

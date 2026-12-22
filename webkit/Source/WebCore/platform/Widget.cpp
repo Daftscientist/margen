@@ -27,6 +27,7 @@
 #include "Widget.h"
 
 #include "FrameView.h"
+#include "GraphicsContext.h"
 #include "HostWindow.h"
 #include "IntRect.h"
 #include "NotImplemented.h"

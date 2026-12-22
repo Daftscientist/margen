@@ -666,7 +666,6 @@ native/Source/WebCore/platform/animation/values/shapes/AcceleratedEffectPolygonF
 native/Source/WebCore/platform/animation/values/shapes/AcceleratedEffectRayFunction.h	webkit/Source/WebCore/platform/animation/values/shapes/AcceleratedEffectRayFunction.h	identical	-	-
 native/Source/WebCore/platform/animation/values/shapes/AcceleratedEffectShapeFunction.h	webkit/Source/WebCore/platform/animation/values/shapes/AcceleratedEffectShapeFunction.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontFormatSupport.h	webkit/Source/WebCore/platform/graphics/FontFormatSupport.h	added	-	b81b9458 G2 Z: conversion files complete for the unified and standalone builds; cssparse vendors the css model
-native/Source/WebCore/platform/graphics/GraphicsLayerContentsDisplayDelegate.h	webkit/Source/WebCore/platform/graphics/GraphicsLayerContentsDisplayDelegate.h	modified	webkit/Source/WebCore/platform/graphics/GraphicsLayerContentsDisplayDelegate.h	ffc500f8 build: core profile drops Skia Ganesh, image encoders and compositing (D13)
 native/Source/WebCore/platform/graphics/MediaPlayerEnums.h	webkit/Source/WebCore/platform/graphics/MediaPlayerEnums.h	identical	-	-
 native/Source/WebCore/platform/graphics/WrappedImagePtr.h	webkit/Source/WebCore/platform/graphics/WrappedImagePtr.h	added	-	d5ca5295 WIP: g2 z include cuts (conversion split, path operation, filter reference, image size)
 native/Source/WebCore/platform/text/UnicodeBidi.h	webkit/Source/WebCore/platform/text/UnicodeBidi.h	identical	-	-

@@ -80,7 +80,7 @@ Everything is in [src/lib.rs](src/lib.rs).
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`webnames`](../internal/webnames/README.md), [`webdata`](../internal/webdata/README.md), [`gfxtypes`](../internal/gfxtypes/README.md), [`resload`](../support/resload/README.md) (loader options and cached resources), [`textshape`](../support/textshape/README.md) (font values) |
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`webnames`](../internal/webnames/README.md), [`webdata`](../internal/webdata/README.md), [`gfxtypes`](../internal/gfxtypes/README.md), [`resload`](../support/resload/README.md) (loader options and cached resources), [`fontvalues`](../internal/fontvalues/README.md) (font values). No Skia, paint crate, font backend or fontconfig |
 | Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
 | System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
 
@@ -96,7 +96,7 @@ Everything is in [src/lib.rs](src/lib.rs).
 | `css/parser/` | 60 | The tokenizer and parsers |
 | `css/calc/`, `style/calc/` | 17 | `calc()` |
 | `css/query/` | 7 | Media and container query parsing |
-| `platform/graphics/` | 1 | `FontFeatureValues.cpp`. The colour, geometry and name-table code that used to be here is now in [`gfxtypes`](../internal/gfxtypes/README.md) and [`webnames`](../internal/webnames/README.md); per-thread state, timers and text codecs are in `margen-wtf` |
+| `platform/animation/` | 1 | `TimingFunction.cpp`. The colour, geometry, path, filter operation and name-table code that used to be here is now in [`gfxtypes`](../internal/gfxtypes/README.md) and [`webnames`](../internal/webnames/README.md), the font values in [`fontvalues`](../internal/fontvalues/README.md); per-thread state, timers and text codecs are in `margen-wtf` |
 | generated | 8 | Property and keyword tables WebKit generates at build time (`CSSPropertyNames.cpp`, `CSSValueKeywords.cpp`, ...) |
 
 Plus the bridge between Rust and C++, [shim/cssparse_ffi.cpp](shim/cssparse_ffi.cpp).

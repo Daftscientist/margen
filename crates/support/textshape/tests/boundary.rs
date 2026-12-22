@@ -1,9 +1,10 @@
-//! The crate's boundary: what its native sources are and what they may include. textshape sits on margen-wtf,
-//! gfxtypes, webnames, resload (with webdata below it) and the drawing vocabulary (paintlist, which its text drawing
-//! code records and draws glyphs through), so every engine header its code includes must be its own or one of
-//! theirs: nothing from the CSS parser, the DOM, style, rendering or a paint backend. Of the system libraries it uses
-//! Skia's fonts (published by margen-skia), HarfBuzz, fontconfig and FreeType, but none of Skia's drawing or GPU
-//! headers: the crate measures and shapes text, and draws it only through a graphics context, never with Skia.
+//! The crate's boundary: what its native sources are and what they may include. textshape sits on the font classes
+//! (fontcore, whose backend interface it implements), margen-wtf, gfxtypes, the font values (fontvalues), webnames and
+//! resload (with webdata below it), so every engine header its code includes must be its own or one of theirs:
+//! nothing from the drawing vocabulary, the CSS parser, the DOM, style, rendering or a paint backend. Of the system
+//! libraries it uses Skia's fonts (published by margen-skia), HarfBuzz and FreeType (not fontconfig: the fonts are the
+//! font set's), but none of Skia's drawing or GPU headers: the crate measures and shapes text and draws nothing; the
+//! paint backend draws its fonts.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -78,12 +79,11 @@ fn header_names(crate_dir: &Path) -> BTreeSet<String> {
 #[test]
 fn includes_stay_inside_the_crate_and_below_it() {
     let mut allowed = header_names(&crate_dir());
-    allowed.insert("font_set.h".into());
-    for below in ["margen-wtf", "gfxtypes", "webnames", "resload", "webdata", "paintlist"] {
+    for below in ["fontcore", "margen-wtf", "gfxtypes", "fontvalues", "webnames", "resload", "webdata"] {
         allowed.extend(header_names(&sibling(below)));
     }
     let mut problems = Vec::new();
-    for file in native_files(&crate_dir()).into_iter().chain(["../shim/textshape_ffi.cpp".to_string(), "../shim/fonts_ffi.cpp".to_string(), "../src/MemoryFonts.cpp".to_string()]) {
+    for file in native_files(&crate_dir()).into_iter().chain(["../shim/textshape_ffi.cpp".to_string()]) {
         let text = fs::read_to_string(crate_dir().join("native").join(&file)).unwrap();
         // Conditional blocks for other ports (Core Text, Cocoa, Windows, Cairo, and FreeType's own font code, which
         // the Skia port replaces) are not compiled here; their includes are skipped. Each entry says whether the
@@ -131,7 +131,7 @@ fn includes_stay_inside_the_crate_and_below_it() {
             // base name.
             let engine = close == '"' || name.starts_with("WebCore/") || name.starts_with("wtf/") || name.starts_with("pal/");
             if !engine {
-                // System headers: the C and C++ libraries, ICU, HarfBuzz, fontconfig, zlib, and Skia's fonts, but
+                // System headers: the C and C++ libraries, ICU, HarfBuzz, zlib, and Skia's fonts, but
                 // nothing Skia draws with: no canvas, surface, paint, path, picture or image, and no GPU backend.
                 let drawing = ["skia/gpu/", "skia/core/SkCanvas.h", "skia/core/SkSurface.h", "skia/core/SkPaint.h", "skia/core/SkPath.h", "skia/core/SkPicture.h", "skia/core/SkImage.h"];
                 assert!(!drawing.iter().any(|d| name.starts_with(d)), "{file} includes Skia's drawing header {name}");

@@ -28,7 +28,6 @@
 
 #include "ContainerNodeInlines.h"
 #include "NodeName.h"
-#include "SVGFilterRenderer.h"
 #include "SVGNames.h"
 #include "SVGParserUtilities.h"
 #include "SVGPropertyOwnerRegistry.h"

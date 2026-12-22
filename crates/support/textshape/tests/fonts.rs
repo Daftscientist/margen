@@ -1,7 +1,7 @@
 //! WebCore over a private list of two fonts. Ahem has exact one-em
 //! advances. Noto Sans Devanagari supplies the conjuncts Ahem lacks.
 
-use textshape::{installed_family, Family, FontCascade, FontDescription, FontList, FontSet, Shaper};
+use textshape::{installed_family, Family, FontCascade, FontCascadeExt, FontDescription, FontList, FontSet, Shaper};
 
 const AHEM: &str = "Ahem";
 const DEVANAGARI: &str = "Noto Sans Devanagari";
@@ -9,6 +9,7 @@ const DEVANAGARI: &str = "Noto Sans Devanagari";
 const NAMASTE: &str = "\u{928}\u{92E}\u{938}\u{94D}\u{924}\u{947}";
 
 fn private_fonts() -> FontList {
+    textshape::install();
     let mut list = FontList::empty();
     list.add_bytes(include_bytes!("data/Ahem.ttf"));
     list.add_bytes(include_bytes!("data/NotoSansDevanagari-Regular.ttf"));
@@ -137,7 +138,7 @@ fn a_run_mixing_scripts_uses_both_fonts() {
 
 #[test]
 fn a_text_run_is_drawn_as_glyphs_into_a_graphics_context() {
-    use paintlist::{GraphicsContext, Recorder};
+    use paintlist::{GraphicsContext, Recorder, TextPainting};
     let ahem = cascade(&[AHEM], 20.0);
     // The engine's text painting (FontCascade::drawText) shapes the run and draws its glyphs; a recorder records them
     // with their font, one glyph run per font.

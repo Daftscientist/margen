@@ -29,7 +29,6 @@
 
 namespace WebCore {
 
-class FilterEffect;
 class FilterOperation;
 
 namespace CSS {
@@ -68,7 +67,6 @@ template<> struct ToStyle<CSS::Invert> { auto operator()(const CSS::Invert&, con
 
 // MARK: - Evaluation
 
-template<> struct Evaluation<Invert, Ref<FilterEffect>> { auto operator()(const Invert&) -> Ref<FilterEffect>; };
 
 
 // MARK: - Platform

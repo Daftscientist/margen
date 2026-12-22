@@ -30,8 +30,6 @@
 
 #include "ContainerNodeInlines.h"
 #include "ElementRendererKind.h"
-#include "FEDisplacementMap.h"
-#include "FilterEffect.h"
 #include "NodeName.h"
 #include "SVGElementInlines.h"
 #include "SVGParsingError.h"
@@ -102,33 +100,12 @@ OptionSet<FilterEffectGeometry::Flags> SVGFilterPrimitiveStandardAttributes::eff
     return flags;
 }
 
-RefPtr<FilterEffect> SVGFilterPrimitiveStandardAttributes::filterEffect(const FilterEffectVector& inputs, const GraphicsContext& destinationContext)
-{
-    if (!m_effect)
-        m_effect = DOMLayerRegistry::render().svg().createFilterEffect(*this, inputs, destinationContext);
-    if (RefPtr effect = m_effect)
-        updateTaintsOrigin(*effect, inputs);
-    return m_effect;
-}
-
-void SVGFilterPrimitiveStandardAttributes::updateTaintsOrigin(FilterEffect& effect, const FilterEffectVector& inputs) const
-{
-    // §16.3: output is tainted if this primitive or any input is tainted.
-    bool taint = taintsOrigin() || std::ranges::any_of(inputs, [](auto& input) {
-        return input->taintsOrigin();
-    });
-    effect.setTaintsOrigin(taint);
-    // §16.4: feDisplacementMap pass-through when in2 is tainted.
-    if (auto* displacementMap = dynamicDowncast<FEDisplacementMap>(effect))
-        displacementMap->setIn2IsTainted(inputs.size() > 1 && inputs[1]->taintsOrigin());
-}
-
 void SVGFilterPrimitiveStandardAttributes::primitiveAttributeChanged(const QualifiedName& attribute)
 {
     RefPtr effect = m_effect;
     // §16.3: a self-taint flip (e.g. flood-color toggled to/from currentColor) needs a graph
     // rebuild so downstream taint propagation is redone.
-    if (effect && effect->taintsOrigin() != taintsOrigin()) {
+    if (effect && DOMLayerRegistry::render().svg().filterEffectTaintsOrigin(*effect) != taintsOrigin()) {
         markFilterEffectForRebuild();
         return;
     }

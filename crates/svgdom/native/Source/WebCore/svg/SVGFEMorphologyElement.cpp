@@ -22,9 +22,7 @@
 #include "config.h"
 #include "SVGFEMorphologyElement.h"
 
-#include "FEMorphology.h"
 #include "NodeName.h"
-#include "SVGFilterRenderer.h"
 #include "SVGNames.h"
 #include "SVGParserUtilities.h"
 #include "SVGPropertyOwnerRegistry.h"

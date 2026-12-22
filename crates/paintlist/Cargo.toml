@@ -13,7 +13,7 @@ default = ["std-host"]
 # Links margen-host-std, the ready-made platform host on Rust's std (Linux, macOS, Windows), through margen-wtf.
 # Turn default features off to build with no operating-system host and install one of your own
 # (margen_platform::install); every Margen crate passes the feature on to the crates it uses.
-std-host = ["margen-wtf/std-host", "gfxtypes/std-host", "webdata/std-host", "resload/std-host"]
+std-host = ["margen-wtf/std-host", "gfxtypes/std-host", "webdata/std-host", "resload/std-host", "fontcore/std-host"]
 
 [dependencies]
 margen-wtf = { path = "../internal/margen-wtf", default-features = false }
@@ -23,9 +23,12 @@ gfxtypes = { path = "../internal/gfxtypes", default-features = false }
 webdata = { path = "../internal/webdata", default-features = false }
 # SharedBuffer (image data, filter and display list resources) and ImageObserver, which an Image reports to.
 resload = { path = "../support/resload", default-features = false }
+# The font classes with no font backend: text is drawn from a FontCascade (FontCascadePaint.cpp: drawText, emphasis
+# marks, the glyph display lists), and a Font is the PaintFont a context draws glyphs of.
+fontcore = { path = "../support/fontcore", default-features = false }
 
 [dev-dependencies]
-# The text test shapes a string with the font layer (Ahem) and records its glyphs.
+# The text test shapes a string with the Skia font backend (Ahem) and records its glyphs.
 textshape = { path = "../support/textshape" }
 # The image test decodes a PNG and records a drawing of it.
 imgcodec = { path = "../support/imgcodec" }

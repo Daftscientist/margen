@@ -78,14 +78,14 @@ bool SVGImageElement::renderingTaintsOrigin() const
     if (!cachedImage)
         return false;
 
-    RefPtr image = cachedImage->image();
-    if (!image)
+    // Margen: the cached image answers for the image it draws, so the SVG DOM needs no drawing code.
+    if (!cachedImage->image())
         return false;
 
-    if (image->renderingTaintsOrigin())
+    if (cachedImage->imageRenderingTaintsOrigin())
         return true;
 
-    if (image->sourceURL().protocolIsData())
+    if (cachedImage->imageSourceURL().protocolIsData())
         return false;
 
     return cachedImage->isCORSCrossOrigin();
