@@ -788,3 +788,11 @@ These values parse, compute and serialize as the specifications say, and the web
 | `text-align: justify-all` | Computes to `justify` and aligns as `justify`: the last line is not justified, because `text-align` does not set `text-align-last`. Removed when it does. |
 | `outline-color: auto` | Always computes to `currentcolor`; the specification keeps `auto` where `outline-style` is `auto` too. Removed when the value is kept. |
 | `user-select: contain` | Selects like `text`: a selection that starts in the element can leave it. The property is inherited, as in WebKit, where the specification derives the used value of `auto` from the parent. Removed when selection respects the element. |
+
+## Hyphenation (2026-12-22)
+
+| What | Status |
+|---|---|
+| `hyphens: auto` in English text | Works with `lang="en"` and `lang="en-US"`. The patterns are for American English, so `en-GB` and other regions are not hyphenated. A word breaks after two letters at the earliest and before three at the latest, unless the page sets other limits. |
+| `hyphens: auto` in any other language | Does nothing, as in a browser without a dictionary for the language. `hyphens: manual` and soft hyphens work in every language. Removed when a host can supply patterns, or when more languages are built in ([DECISIONS.md](DECISIONS.md#2026-12-22-hyphenation-with-the-tex-patterns-for-english-built-in)). |
+| Line breaks equal to those of macOS | Not a goal. Four LayoutTests have them written into the reference and still fail ([group 66](plans/gaps/lt-hyphenation.md#result)). |

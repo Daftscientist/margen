@@ -71,6 +71,7 @@ Libraries inside the tree keep their own licences, in their files and in the `LI
 | libpas, simdutf, fast_float, dragonbox, libc++, simde, double-conversion | `webkit/Source/bmalloc`, `webkit/Source/WTF` | Their own: `BSD-2-Clause`, `MIT`, `Apache-2.0`, `Apache-2.0 WITH LLVM-exception`, `BSD-3-Clause` |
 | xdgmime, unifdef | `webkit/Source/ThirdParty` | `LGPL-2.0-or-later` (xdgmime is also offered under the Academic Free License), `BSD-2-Clause` |
 | Fonts in tests and in the brand pack | `**/tests/data`, `docs/assets/brand/fonts` | `OFL-1.1` (Inter, Poppins, Noto, Rochester), `CC0-1.0` (the Ahem test font), `BSD-3-Clause` (Chromium's variable-font test fonts) |
+| Hyphenation patterns for American English (hyph-en-us, Gerard D.C. Kuiken) | `crates/boxlayout/native/Source/WebCore/platform/text/Hyphenation.cpp` | `FSFAP` (the rest of the file is WebKit's, `BSD-2-Clause`) |
 | Standards test data | `crates/support/webleaf/tests/data` | web-platform-tests `BSD-3-Clause`, WHATWG `CC-BY-4.0`, Unicode `Unicode-3.0` |
 
 Nobody has audited these directories for a licence that does not fit (for example a GPL-only file) except through the scan this page describes; see the [open questions](#open-questions-for-the-legal-review).
@@ -95,7 +96,7 @@ Each crate's `Cargo.toml` has a `license` field with the SPDX expression of **al
 | Crate | Licence expression | Files under the project's own licence | Portable with attribution | Copyleft (LGPL and similar) |
 |---|---|---|---|---|
 | `animtimeline` (`crates/animtimeline`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)` | 13 | 120 | 7 |
-| `boxlayout` (`crates/boxlayout`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND CC0-1.0 AND (MIT OR Apache-2.0)` | 18 | 153 | 5 |
+| `boxlayout` (`crates/boxlayout`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND CC0-1.0 AND FSFAP AND (MIT OR Apache-2.0)` | 18 | 153 | 5 |
 | `boxpaint` (`crates/boxpaint`) | `MIT OR Apache-2.0` | 12 | 0 | 0 |
 | `cssparse` (`crates/cssparse`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 11 | 1025 | 111 |
 | `cssstyle` (`crates/cssstyle`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 16 | 349 | 109 |

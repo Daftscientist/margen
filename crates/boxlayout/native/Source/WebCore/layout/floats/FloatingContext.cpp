@@ -351,7 +351,9 @@ std::optional<FloatingContext::BlockAxisPositionWithClearance> FloatingContext::
 
 static bool floatContainsLine(const Rect& floatBoxRect, LayoutUnit candidateTop, LayoutUnit candidateBottom, LayoutUnit candidateHeight)
 {
-    if (floatBoxRect.isEmpty())
+    // A float with no height still makes the line shorter when it is somewhere between the top and the bottom of the line.
+    // e.g. two stacked floats next to a tall inline-block, where the second float has "height: 0".
+    if (floatBoxRect.width() <= 0 || floatBoxRect.height() < 0)
         return false;
     if (!candidateHeight)
         return floatBoxRect.top() <= candidateTop && floatBoxRect.bottom() > candidateTop;

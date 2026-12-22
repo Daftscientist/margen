@@ -1,12 +1,6 @@
 wpt-reftest	css/CSS2/floats/float-nowrap-4.html
-wpt-reftest	css/CSS2/floats/float-nowrap-7.html
-wpt-reftest	css/CSS2/floats/float-nowrap-8.html
-wpt-reftest	css/CSS2/floats/float-nowrap-9.html
-wpt-reftest	css/CSS2/floats/float-wider-than-line-inside-inline-with-block.html
-wpt-reftest	css/CSS2/floats/floats-line-wrap-shifted-001.html
 wpt-reftest	css/CSS2/floats/floats-rule3-outside-left-002.xht
 wpt-reftest	css/CSS2/floats/floats-rule3-outside-right-002.xht
 wpt-reftest	css/CSS2/floats/floats-rule7-outside-left-001.xht
 wpt-reftest	css/CSS2/floats/floats-rule7-outside-right-001.xht
-wpt-reftest	css/CSS2/floats/floats-zero-height-wrap-002.xht
 wpt-reftest	css/CSS2/floats/zero-width-floats-positioning.tentative.html

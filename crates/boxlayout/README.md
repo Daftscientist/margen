@@ -110,7 +110,7 @@ Everything is in [src/lib.rs](src/lib.rs).
 | `layout/formattingContexts/`, `layout/floats/` | 6 | The formatting context base and its geometry and quirks; float placement |
 | `layout/`, `layout/layouttree/`, `layout/integration/` | 11 | The layout state and context, units, phases, the layout box tree, and the integration utilities the inline formatting context calls |
 | `layout/rendererfree/` | 1 | `RendererFreeDocumentLayout`: layout boxes from the DOM and computed style, laid out from the initial containing block, and the geometry elements report to script |
-| `platform/text/`, `rendering/` | 3 | Hyphenation (none in this port), the base text direction of a string, and the breakable positions of text: used only by layout |
+| `platform/text/`, `rendering/` | 3 | Hyphenation (English, with the TeX patterns), the base text direction of a string, and the breakable positions of text: used only by layout |
 
 Plus [shim/boxlayout_ffi.cpp](shim/boxlayout_ffi.cpp), the bridge between Rust and C++.
 

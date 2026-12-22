@@ -1,6 +1,3 @@
-layouttest	fast/inline/hyphenation-when-overflow-wrap-is-break-word.html
-layouttest	fast/inline/min-content-width-with-hypens.html
-layouttest	fast/inline/overflowing-content-with-hypens.html
 layouttest	fast/text/simple-line-hyphens-with-text-align.html
 layouttest	fast/text/simple-line-hyphens-with-word-letter-spacing.html
 layouttest	fast/text/simple-line-layout-hyphen-limit-after.html

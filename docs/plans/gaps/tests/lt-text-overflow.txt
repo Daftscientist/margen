@@ -1,4 +1,2 @@
 layouttest	fast/css/text-overflow-ellipsis-behind-floats.html
 layouttest	fast/css/text-overflow-ellipsis-full-truncate-rtl.html
-layouttest	fast/css/text-overflow-input-focus-placeholder.html
-layouttest	fast/css/text-overflow-input-focus-value.html

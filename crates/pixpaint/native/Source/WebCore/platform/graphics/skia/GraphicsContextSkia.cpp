@@ -194,6 +194,8 @@ void GraphicsContextSkia::drawRect(const FloatRect& rect, float borderThickness)
     region.setRects(rects, 4);
     SkPaint strokePaint = createStrokePaint();
     setupStrokeSource(strokePaint);
+    // The region is the border itself. A stroke style paints a line around its outline, half a pixel outside of the rect.
+    strokePaint.setStyle(SkPaint::kFill_Style);
     m_canvas.drawRegion(region, strokePaint);
 }
 

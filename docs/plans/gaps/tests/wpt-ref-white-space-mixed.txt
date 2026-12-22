@@ -1,2 +1,1 @@
-wpt-reftest	css/CSS2/text/white-space-mixed-001.xht
 wpt-reftest	css/CSS2/text/white-space-processing-048.xht
