@@ -558,3 +558,11 @@ fn text_autospace_and_its_size() {
     assert_round_trips("text-autospace-size", &["0", "0.125", "2", "-1"]);
     assert_rejects("text-autospace-size", &["auto", "1px", "10%", "1 2"]);
 }
+
+#[test]
+fn box_decoration_break_has_its_standard_name() {
+    // The prefixed name is an alias: it parses, and serializes under the standard name.
+    assert_round_trips("box-decoration-break", &["slice", "clone"]);
+    assert_rejects("box-decoration-break", &["none", "slice clone"]);
+    assert_eq!(parse_declarations("-webkit-box-decoration-break: clone").as_deref(), Some("box-decoration-break: clone;"));
+}

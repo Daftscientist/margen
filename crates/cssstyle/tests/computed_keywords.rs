@@ -169,3 +169,8 @@ fn palette_mix_computes_its_percentages() {
     ]);
     assert_eq!(computed_in_child("font-palette: palette-mix(light 30%, dark)", "", "font-palette"), "palette-mix(light 30%, dark 70%)");
 }
+
+#[test]
+fn box_decoration_break_is_one_property_under_two_names() {
+    check(&[("box-decoration-break", "clone", "clone"), ("-webkit-box-decoration-break", "clone", "clone")]);
+}
