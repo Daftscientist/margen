@@ -105,14 +105,24 @@ private:
     {
         auto boxBottom = boxTop + box.logicalHeight();
         CheckedPtr block = dynamicDowncast<RenderBlockFlow>(box);
-        if (!block || !continuesInNextColumn(boxTop, boxBottom) || !isAsTallAsItsContents(*block)) {
+        if (block && !contentsAreSplitBetweenColumns(*block))
+            block = nullptr;
+
+        if (block && continuesInNextColumn(boxTop, boxBottom) && isAsTallAsItsContents(*block)) {
+            addRange(boxTop, boxTop + block->borderAndPaddingBefore());
+            if (auto borderAndPaddingAfter = block->borderAndPaddingAfter(); borderAndPaddingAfter > 0)
+                addRange(boxBottom - borderAndPaddingAfter, boxBottom);
+        } else
             addRange(boxTop, boxBottom);
-            return;
-        }
-        addRange(boxTop, boxTop + block->borderAndPaddingBefore());
-        addContentsOf(*block, boxTop);
-        if (auto borderAndPaddingAfter = block->borderAndPaddingAfter(); borderAndPaddingAfter > 0)
-            addRange(boxBottom - borderAndPaddingAfter, boxBottom);
+
+        // The contents can also be taller than the box.
+        if (block)
+            addContentsOf(*block, boxTop);
+    }
+
+    static bool contentsAreSplitBetweenColumns(const RenderBlockFlow& block)
+    {
+        return !block.isWritingModeRoot() && !block.hasNonVisibleOverflow() && !block.shouldApplySizeContainment() && !block.multiColumnFlow();
     }
 
     // Whether the block ends where its contents end, so that a break in the contents is the only reason for unused space in it.
@@ -122,11 +132,7 @@ private:
         return block.style().logicalHeight().isAuto()
             && (minHeight.isAuto() || minHeight.isPossiblyZero())
             && !block.style().aspectRatio().hasRatio()
-            && !block.shouldApplySizeContainment()
-            && !block.isWritingModeRoot()
-            && !block.hasNonVisibleOverflow()
-            && !block.isFieldset()
-            && !block.multiColumnFlow();
+            && !block.isFieldset();
     }
 
     LayoutUnit logicalTopOfColumnAt(LayoutUnit offset) const
