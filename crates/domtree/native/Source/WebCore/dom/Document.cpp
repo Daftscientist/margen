@@ -8224,6 +8224,13 @@ ViewTransition* Document::activeViewTransition() const
     return m_activeViewTransition.get();
 }
 
+bool Document::activeViewTransitionCapturedDocumentElement() const
+{
+    if (RefPtr activeViewTransition = m_activeViewTransition)
+        return activeViewTransition->documentElementIsCaptured();
+    return false;
+}
+
 bool Document::isObservingContentVisibilityTargets() const
 {
     return m_contentVisibilityDocumentState && m_contentVisibilityDocumentState->hasObservationTargets();

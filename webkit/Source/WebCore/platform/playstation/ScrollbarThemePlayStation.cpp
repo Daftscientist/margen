@@ -34,7 +34,7 @@
 
 namespace WebCore {
 
-ScrollbarTheme& ScrollbarTheme::nativeTheme()
+ScrollbarTheme& nativeScrollbarTheme()
 {
     static ScrollbarThemePlayStation theme;
     return theme;

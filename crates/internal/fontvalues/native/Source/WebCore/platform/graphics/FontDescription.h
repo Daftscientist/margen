@@ -69,6 +69,7 @@ public:
     TextRenderingMode textRenderingMode() const { return static_cast<TextRenderingMode>(m_textRendering); }
     TextSpacingTrim textSpacingTrim() const { return m_textSpacingTrim; }
     TextAutospace textAutospace() const { return m_textAutospace; }
+    float textAutospaceSize() const { return m_textAutospaceSize; }
     UScriptCode script() const { return static_cast<UScriptCode>(m_script); }
     const AtomString& computedLocale() const { return m_locale; } // This is what you should be using for things like text shaping and font fallback
     const AtomString& specifiedLocale() const { return m_specifiedLocale; } // This is what you should be using for web-exposed things like -webkit-locale
@@ -123,6 +124,7 @@ public:
     void setComputedSize(float s, float zoom = 1.0f) { m_computedSize = clampToFloat(s); m_usedZoomFactor = zoom; }
     void setTextSpacingTrim(TextSpacingTrim v) { m_textSpacingTrim = v; }
     void setTextAutospace(TextAutospace v) { m_textAutospace = v; }
+    void setTextAutospaceSize(float size) { m_textAutospaceSize = size; }
     void setFontStyleAxis(FontStyleAxis axis) { m_fontSelectionRequest.slopeAxis = axis; updatePenalizeObliqueFontSelection(); }
     // `isObliqueAngleExplicit` tells `oblique 14deg` from `oblique`. Both have the slope 14 and select the same font, so it is not part of the
     // font selection request; only the computed value of font-style reads it.
@@ -188,6 +190,7 @@ private:
     FontSelectionRequest m_fontSelectionRequest;
     TextSpacingTrim m_textSpacingTrim;
     TextAutospace m_textAutospace;
+    float m_textAutospaceSize { TextAutospace::initialSize }; // A fraction of the ideographic advance, not a length.
     float m_computedSize { 0 }; // Computed size adjusted for the minimum font size and the zoom factor.
     float m_usedZoomFactor { 1.0 };
 

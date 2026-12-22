@@ -328,12 +328,20 @@ const Style::ComputedStyle* StyleDOMServices::resolveComputedStyle(Element& targ
     if (!m_updateDriverProvider)
         Style::documentScope(document.get()).discardStaleRendererFreeComputedStyles();
 
+    // Without an update driver nothing keeps the style of a renderer up to date with the document (a program that builds a
+    // render tree itself updates it when it asks to), so only the styles resolved here count.
+    auto existingStyleOf = [&](const Element& element) -> const Style::ComputedStyle* {
+        if (m_updateDriverProvider)
+            return element.existingComputedStyle();
+        return element.hasRareData() ? element.elementRareData()->computedStyle() : nullptr;
+    };
+
     bool isInDisplayNoneTree = false;
 
     // Traverse the ancestor chain to find the rootmost element that has invalid computed style.
     RefPtr rootmostInvalidElement = [&]() -> RefPtr<const Element> {
         // In ResolveComputedStyleMode::RenderedOnly case we check for display:none ancestors.
-        if (mode != ResolveComputedStyleMode::RenderedOnly && !document->hasPendingStyleRecalc() && target.existingComputedStyle())
+        if (mode != ResolveComputedStyleMode::RenderedOnly && !document->hasPendingStyleRecalc() && existingStyleOf(target))
             return nullptr;
 
         if (document->hasPendingFullStyleRebuild())
@@ -349,7 +357,7 @@ const Style::ComputedStyle* StyleDOMServices::resolveComputedStyle(Element& targ
                 rootmost = element.ptr();
                 continue;
             }
-            CheckedPtr existing = element->existingComputedStyle();
+            CheckedPtr existing = existingStyleOf(element.get());
             if (!existing) {
                 rootmost = element.ptr();
                 continue;
@@ -366,7 +374,7 @@ const Style::ComputedStyle* StyleDOMServices::resolveComputedStyle(Element& targ
     if (!rootmostInvalidElement) {
         if (isInDisplayNoneTree)
             return nullptr;
-        return target.existingComputedStyle();
+        return existingStyleOf(target);
     }
 
     RefPtr ancestorWithValidStyle = rootmostInvalidElement->parentElementInComposedTree();
@@ -376,7 +384,7 @@ const Style::ComputedStyle* StyleDOMServices::resolveComputedStyle(Element& targ
         elementsRequiringComputedStyle.append(toResolve);
 
     // document->updateStyleIfNeeded() may delete computedStyle, but if it does we return early.
-    SUPPRESS_UNCHECKED_LOCAL auto* computedStyle = ancestorWithValidStyle ? ancestorWithValidStyle->existingComputedStyle() : nullptr;
+    SUPPRESS_UNCHECKED_LOCAL auto* computedStyle = ancestorWithValidStyle ? existingStyleOf(*ancestorWithValidStyle) : nullptr;
 
     // On iOS request delegates called during styleForElement may result in re-entering WebKit and killing the style resolver.
     // Post resolution callbacks stay queued while the style is computed (the update driver owns that state).

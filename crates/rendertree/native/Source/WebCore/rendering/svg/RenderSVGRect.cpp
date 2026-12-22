@@ -28,8 +28,6 @@
 
 #include "config.h"
 #include "RenderSVGRect.h"
-#include "GraphicsContext.h"
-#include "GraphicsContextStateSaver.h"
 #include "RenderObjectNode.h"
 
 #include "RenderSVGShapeInlines.h"

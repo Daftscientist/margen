@@ -1,6 +1,6 @@
 [package]
 name = "rendertree"
-description = "WebKit's render tree: the renderer classes, the tree builder and the stage contract through which layout and painting plug in. Its own build compiles the stage contract; the whole engine builds the tree"
+description = "WebKit's render tree: the renderer classes, the tree builder and the contract through which layout and painting plug in. A document's tree can be built, walked and updated without a page or a layout engine"
 version.workspace = true
 edition.workspace = true
 license = "LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)"
@@ -13,15 +13,27 @@ default = ["std-host"]
 # Links margen-host-std, the ready-made platform host on Rust's std (Linux, macOS, Windows), through margen-wtf.
 # Turn default features off to build with no operating-system host and install one of your own
 # (margen_platform::install); every Margen crate passes the feature on to the crates it uses.
-std-host = ["margen-wtf/std-host", "cssparse/std-host", "svgdom/std-host"]
+std-host = ["margen-wtf/std-host", "cssparse/std-host", "domtree/std-host", "svgdom/std-host", "cssstyle/std-host", "animtimeline/std-host", "fontcore/std-host", "resload/std-host"]
 
 [dependencies]
 margen-wtf = { path = "../internal/margen-wtf", default-features = false }
+# The CSS model and the style value types that computed styles hold.
 cssparse = { path = "../cssparse", default-features = false }
-# Headers only: two of the stage contract headers (rendering/stage/LayoutAttachment.h and RenderStageServices.h) are svgdom's files, because
-# svgdom's render-object headers include them and svgdom is the lower crate (one copy per file; docs/cut/README.md). Nothing of svgdom is
-# linked. When svgdom no longer carries render-tree headers, the two headers move here and this dependency goes.
+# The DOM: the documents and nodes that renderers are made for.
+domtree = { path = "../domtree", default-features = false }
+# SVG elements, and the headers of the render objects that DOM and SVG code names.
 svgdom = { path = "../svgdom", default-features = false }
+# Computed style: every renderer has one.
+cssstyle = { path = "../cssstyle", default-features = false }
+# Animations: a renderer that goes away tells the animations that run on its element.
+animtimeline = { path = "../animtimeline", default-features = false }
+# Font cascades of computed styles, and the fonts and images that renderers wait for.
+fontcore = { path = "../support/fontcore", default-features = false }
+resload = { path = "../support/resload", default-features = false }
+
+[dev-dependencies]
+# The tests parse HTML documents into the DOM.
+markdom = { path = "../markdom" }
 
 [build-dependencies]
 margen-build = { path = "../internal/margen-build" }

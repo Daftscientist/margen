@@ -30,6 +30,7 @@
 #include "CSSFilterRenderer.h"
 #include "HitTestRequest.h"
 #include "HitTestResult.h"
+#include "PaintInfo.h"
 #include "ReferencedSVGResources.h"
 #include "RenderAncestorIterator.h"
 #include "RenderBoxInlines.h"

@@ -30,7 +30,6 @@
 #include "RenderSVGPath.h"
 #include "RenderObjectNode.h"
 
-#include "Gradient.h"
 #include "ReferencedSVGResources.h"
 #include "RenderLayer.h"
 #include "RenderSVGResourceMarkerInlines.h"

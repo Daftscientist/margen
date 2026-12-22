@@ -36,7 +36,7 @@
 #include "RenderSVGInlineText.h"
 #include "RenderSVGText.h"
 #include "SVGInlineTextBox.h"
-#include "SVGPaintServerHandlingInlines.h"
+#include "SVGPaintServerHandlingPaint.h"
 #include "SVGResourcesCache.h"
 #include "SVGTextFragment.h"
 #include "Settings.h"
@@ -81,32 +81,6 @@ template<typename TextBoxPath>
 const RenderBoxModelObject& SVGTextBoxPainter<TextBoxPath>::parentRenderer() const
 {
     return textBoxIterator()->parentInlineBox()->renderer();
-}
-
-FloatRect selectionRectForTextFragment(const RenderSVGInlineText& renderer, TextDirection direction, const SVGTextFragment& fragment, unsigned startPosition, unsigned endPosition, const Style::ComputedStyle& style)
-{
-    ASSERT(startPosition < endPosition);
-
-    float scalingFactor = renderer.scalingFactor();
-    ASSERT(scalingFactor);
-
-    const FontCascade& scaledFont = renderer.scaledFont();
-    const FontMetrics& scaledFontMetrics = scaledFont.metricsOfPrimaryFont();
-    FloatPoint textOrigin(fragment.x, fragment.y);
-    if (scalingFactor != 1)
-        textOrigin.scale(scalingFactor);
-
-    textOrigin.move(0, -scaledFontMetrics.ascent());
-
-    LayoutRect selectionRect { textOrigin, LayoutSize(0, LayoutUnit(fragment.height * scalingFactor)) };
-    TextRun run = constructTextRun(renderer.text(), direction, style, fragment);
-    scaledFont.adjustSelectionRectForText(renderer.canUseSimplifiedTextMeasuring().value_or(false), run, selectionRect, startPosition, endPosition);
-    FloatRect snappedSelectionRect = snapRectToDevicePixelsWithWritingDirection(selectionRect, protect(renderer.document())->deviceScaleFactor(), run.ltr());
-    if (scalingFactor == 1)
-        return snappedSelectionRect;
-
-    snappedSelectionRect.scale(1 / scalingFactor);
-    return snappedSelectionRect;
 }
 
 static inline bool NODELETE textShouldBePainted(const RenderSVGInlineText& textRenderer)
@@ -381,24 +355,6 @@ void SVGTextBoxPainter<TextBoxPath>::releaseLegacyPaintingResource(GraphicsConte
     m_legacyPaintingResource = nullptr;
 }
 
-bool mapStartEndPositionsIntoFragmentCoordinates(unsigned textBoxStart, const SVGTextFragment& fragment, unsigned& startPosition, unsigned& endPosition)
-{
-    unsigned startFragment = fragment.characterOffset - textBoxStart;
-    unsigned endFragment = startFragment + fragment.length;
-
-    // Find intersection between the intervals: [startFragment..endFragment) and [startPosition..endPosition)
-    startPosition = std::max(startFragment, startPosition);
-    endPosition = std::min(endFragment, endPosition);
-
-    if (startPosition >= endPosition)
-        return false;
-
-    startPosition -= startFragment;
-    endPosition -= startFragment;
-
-    return true;
-}
-
 static inline float NODELETE positionOffsetForDecoration(Style::TextDecorationLine decoration, const FontMetrics& fontMetrics, float thickness)
 {
     // FIXME: For SVG Fonts we need to use the attributes defined in the <font-face> if specified.
@@ -668,20 +624,6 @@ void SVGTextBoxPainter<TextBoxPath>::paintText(const Style::ComputedStyle& style
     // Eventually draw text using regular style from the end position of the selection to the end of the current chunk part
     if (endPosition < fragment.length && !paintSelectedTextOnly)
         paintTextWithShadows(style, textRun, fragment, endPosition, fragment.length);
-}
-
-TextRun constructTextRun(StringView text, TextDirection direction, const Style::ComputedStyle& style, const SVGTextFragment& fragment)
-{
-    TextRun run(text.substring(fragment.characterOffset, fragment.length),
-        0, /* xPos, only relevant with allowTabs=true */
-        0, /* padding, only relevant for justified text, not relevant for SVG */
-        ExpansionBehavior::allowRightOnly(),
-        direction,
-        style.rtlOrdering() == Order::Visual /* directionalOverride */);
-
-    // We handle letter & word spacing ourselves.
-    run.disableSpacing();
-    return run;
 }
 
 template<typename TextBoxPath>

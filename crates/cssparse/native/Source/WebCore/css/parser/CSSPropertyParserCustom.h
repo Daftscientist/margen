@@ -180,6 +180,7 @@ public:
     static bool consumeLineClampShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
     static bool consumeTextBoxShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
     static bool consumeTextAlignAllShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
+    static bool consumeTextSpacingShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
     static bool consumeTextWrapShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
     static bool consumeWhiteSpaceShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
     static bool consumePositionTryShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
@@ -2049,6 +2050,59 @@ inline bool PropertyParserCustom::consumeTextBoxShorthand(CSSParserTokenRange& r
     result.addPropertyForCurrentShorthand(state, CSSPropertyTextBoxTrim, WTF::move(textBoxTrim));
     result.addPropertyForCurrentShorthand(state, CSSPropertyTextBoxEdge, WTF::move(textBoxEdge));
     return true;
+}
+
+inline bool PropertyParserCustom::consumeTextSpacingShorthand(CSSParserTokenRange& range, PropertyParserState& state, const StylePropertyShorthand&, PropertyParserResult& result)
+{
+    // <'text-spacing'> = none | auto | [ <'text-spacing-trim'> || <'text-autospace'> ]
+    // https://drafts.csswg.org/css-text-4/#text-spacing-property
+    auto finish = [&](Ref<CSSValue>&& trim, Ref<CSSValue>&& autospace) {
+        if (!range.atEnd())
+            return false;
+        result.addPropertyForCurrentShorthand(state, CSSPropertyTextSpacingTrim, WTF::move(trim));
+        result.addPropertyForCurrentShorthand(state, CSSPropertyTextAutospace, WTF::move(autospace));
+        return true;
+    };
+
+    if (consumeIdentRaw<CSSValueNone>(range))
+        return finish(CSSKeywordValue::create(CSSValueSpaceAll), CSSKeywordValue::create(CSSValueNoAutospace));
+    if (consumeIdentRaw<CSSValueAuto>(range))
+        return finish(CSSKeywordValue::create(CSSValueAuto), CSSKeywordValue::create(CSSValueAuto));
+
+    RefPtr<CSSValue> trim;
+    RefPtr<CSSValue> autospace;
+    // Both longhands have a value `normal`, so it is counted and given to the longhands that have no other value.
+    unsigned normalCount = 0;
+    while (!range.atEnd()) {
+        if (consumeIdentRaw<CSSValueNormal>(range)) {
+            ++normalCount;
+            continue;
+        }
+        // `auto` has to stand alone in the shorthand, though each longhand accepts it.
+        if (range.peek().id() == CSSValueAuto)
+            return false;
+        if (!trim) {
+            trim = CSSPropertyParsing::parseStylePropertyLonghand(range, CSSPropertyTextSpacingTrim, state);
+            if (trim)
+                continue;
+        }
+        if (!autospace) {
+            autospace = CSSPropertyParsing::parseStylePropertyLonghand(range, CSSPropertyTextAutospace, state);
+            if (autospace)
+                continue;
+        }
+        return false;
+    }
+
+    unsigned valueCount = normalCount + !!trim + !!autospace;
+    if (!valueCount || valueCount > 2)
+        return false;
+
+    if (!trim)
+        trim = CSSKeywordValue::create(CSSValueNormal);
+    if (!autospace)
+        autospace = CSSKeywordValue::create(CSSValueNormal);
+    return finish(trim.releaseNonNull(), autospace.releaseNonNull());
 }
 
 inline bool PropertyParserCustom::consumeTextWrapShorthand(CSSParserTokenRange& range, PropertyParserState& state, const StylePropertyShorthand&, PropertyParserResult& result)

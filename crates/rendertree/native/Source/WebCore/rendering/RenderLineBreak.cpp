@@ -39,7 +39,6 @@
 #include "SVGElementTypeHelpers.h"
 #include "SVGInlineTextBox.h"
 #include "SelectionGeometry.h"
-#include "VisiblePosition.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

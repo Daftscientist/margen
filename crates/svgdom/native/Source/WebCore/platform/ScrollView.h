@@ -392,6 +392,7 @@ public:
 
     // Widget override. Handles painting of the contents of the view as well as the scrollbars.
     WEBCORE_EXPORT void paint(GraphicsContext&, const IntRect&, Widget::SecurityOriginPaintPolicy = SecurityOriginPaintPolicy::AnyOrigin, RegionContext* = nullptr) final;
+    void paintImplementation(GraphicsContext&, const IntRect&, Widget::SecurityOriginPaintPolicy, RegionContext*); // The paint stage's body of paint().
     void paintScrollbars(GraphicsContext&, const IntRect&);
 
     // Widget overrides to ensure that our children's visibility status is kept up to date when we get shown and hidden.

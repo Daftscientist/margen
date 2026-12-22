@@ -24,7 +24,7 @@
 #include "HTMLProgressElement.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderElementInlines.h"
-#include "RenderTheme.h"
+#include "RenderTreeTheme.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include <WebCore/ControlStageState.h>
 #include <WebCore/NativeControlStageClients.h>
@@ -70,7 +70,7 @@ RenderBox::LogicalExtentComputedValues RenderProgress::computeLogicalHeight(Layo
 
 double RenderProgress::animationProgress() const
 {
-    auto duration = theme().animationDurationForProgressBar();
+    auto duration = RenderTreeTheme::singleton().animationDurationForProgressBar();
     ASSERT(duration > 0_s);
     return m_animating ? (fmod((MonotonicTime::now() - m_animationStartTime).seconds(), duration.seconds()) / duration.seconds()) : 0;
 }
@@ -85,7 +85,7 @@ void RenderProgress::animationTimerFired()
 {
     // FIXME: Ideally obtaining the repeat interval from Page is not RenderTheme-specific, but it
     // currently is as it also determines whether we animate at all.
-    auto repeatInterval = theme().animationRepeatIntervalForProgressBar(*this);
+    auto repeatInterval = RenderTreeTheme::singleton().animationRepeatIntervalForProgressBar(*this);
 
     repaint();
     if (!m_animationTimer.isActive() && m_animating)
@@ -94,7 +94,7 @@ void RenderProgress::animationTimerFired()
 
 void RenderProgress::updateAnimationState()
 {
-    auto repeatInterval = theme().animationRepeatIntervalForProgressBar(*this);
+    auto repeatInterval = RenderTreeTheme::singleton().animationRepeatIntervalForProgressBar(*this);
 
     bool animating = style().hasUsedAppearance() && repeatInterval > 0_s && !isDeterminate();
     if (animating == m_animating)

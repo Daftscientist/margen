@@ -102,7 +102,7 @@ static RefPtr<SVGFilterElement> referenceFilterElement(const Style::FilterRefere
     return filterElement;
 }
 
-static bool isIdentityReferenceFilter(const Style::FilterReference& filterReference, const RenderElement& renderer)
+bool CSSFilterRenderer::isIdentity(const RenderElement& renderer, const Style::FilterReference& filterReference)
 {
     RefPtr filterElement = referenceFilterElement(filterReference, renderer);
     if (!filterElement)
@@ -260,27 +260,6 @@ void CSSFilterRenderer::setFilterRegion(const FloatRect& filterRegion)
 {
     Filter::setFilterRegion(filterRegion);
     clampFilterRegionIfNeeded();
-}
-
-bool CSSFilterRenderer::isIdentity(const RenderElement& renderer, const Style::Filter& filter)
-{
-    if (filter.hasFilterThatShouldBeRestrictedBySecurityOrigin())
-        return false;
-
-    for (auto& value : filter) {
-        auto hasNonIdentityComponent = WTF::switchOn(value,
-            [&](const Style::FilterReference& filterReference) {
-                return !isIdentityReferenceFilter(filterReference, renderer);
-            },
-            [](const auto& filterFunction) {
-                return !filterFunction->isIdentity();
-            }
-        );
-        if (hasNonIdentityComponent)
-            return false;
-    }
-
-    return true;
 }
 
 IntOutsets CSSFilterRenderer::calculateOutsets(const RenderElement& renderer, const Style::Filter& filter, const FloatRect& targetBoundingBox)

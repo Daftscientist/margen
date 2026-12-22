@@ -29,7 +29,6 @@
 #include "CSSCounterStyleRegistry.h"
 #include "DocumentInlines.h"
 #include "FontCascadeInlines.h"
-#include "PaintInfoInlines.h"
 #include "RenderBlockInlines.h"
 #include "RenderBoxInlines.h"
 #include "RenderListItem.h"

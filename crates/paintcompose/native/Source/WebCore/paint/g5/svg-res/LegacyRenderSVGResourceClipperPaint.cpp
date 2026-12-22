@@ -32,8 +32,11 @@
 
 #include "ContainerNodeInlines.h"
 #include "ElementChildIteratorInlines.h"
+#include "GraphicsContext.h"
+#include "GraphicsContextStateSaver.h"
 #include "HitTestRequest.h"
 #include "HitTestResult.h"
+#include "ImageBuffer.h"
 #include "IntRect.h"
 #include "LegacyRenderSVGResourceClipperInlines.h"
 #include "LegacyRenderSVGShape.h"
@@ -198,7 +201,7 @@ auto LegacyRenderSVGResourceClipper::applyClippingToContext(GraphicsContext& con
         if (!clipperData.imageBuffer)
             return { };
 
-        GraphicsContext& maskContext = protect(clipperData.imageBuffer)->context();
+        GraphicsContext& maskContext = protect(*clipperData.imageBuffer)->context();
         maskContext.concatCTM(animatedLocalTransform);
 
         // clipPath can also be clipped by another clipPath.

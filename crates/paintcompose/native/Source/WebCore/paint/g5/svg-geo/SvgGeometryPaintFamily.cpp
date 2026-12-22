@@ -24,6 +24,7 @@
 #include "RenderSVGRect.h"
 #include "RenderSVGRoot.h"
 #include "RenderSVGShape.h"
+#include "SVGRenderSupport.h"
 #include <WebCore/SvgGeometryStageClients.h>
 
 namespace WebCore {
@@ -35,6 +36,8 @@ public:
 
     // The typed handles are shared by the renderers of the context, so a renderer holds no state to release.
     void willDetachRenderer(RenderObject&) final { }
+
+    void applyStrokeStyle(const RenderElement& renderer, GraphicsContext& context) final { SVGRenderSupport::applyStrokeStyleToContext(context, renderer.style(), renderer); }
 
     void paint(RenderSVGContainer& renderer, PaintInfo& paintInfo, const LayoutPoint& paintOffset) final { renderer.paintImplementation(paintInfo, paintOffset); }
 

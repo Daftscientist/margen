@@ -28,6 +28,7 @@
 #include <WebCore/Editing.h>
 #include <WebCore/PlatformLayerIdentifier.h>
 #include <WebCore/Position.h>
+#include <WebCore/RenderTextFragment.h>
 #include <WebCore/TextIteratorBehavior.h>
 #include <wtf/Forward.h>
 #include <wtf/HashSet.h>
@@ -59,8 +60,6 @@ RefPtr<Element> isFirstPositionAfterTable(const VisiblePosition&); // FIXME: Str
 
 int caretMinOffset(const Node&);
 int caretMaxOffset(const Node&);
-unsigned convertOffsetInTextFragmentToNodeOffset(const RenderObject&, unsigned offset);
-unsigned convertNodeOffsetToOffsetInTextFragment(const RenderObject&, unsigned offset);
 
 bool isEmptyTableCell(const Node*);
 

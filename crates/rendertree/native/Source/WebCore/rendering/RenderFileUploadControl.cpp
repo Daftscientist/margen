@@ -30,7 +30,7 @@
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderElementStyleInlines.h"
-#include "RenderTheme.h"
+#include "RenderTreeTheme.h"
 #include "StringTruncator.h"
 #include <WebCore/ControlStageState.h>
 #include <WebCore/NativeControlStageClients.h>
@@ -129,7 +129,7 @@ String RenderFileUploadControl::fileTextValue() const
 
         return StringTruncator::rightTruncate(input->displayString(), maxFilenameLogicalWidth(), style().fontCascade());
     }
-    return theme().fileListNameForWidth(protect(input->files()), style().fontCascade(), maxFilenameLogicalWidth(), input->multiple());
+    return RenderTreeTheme::singleton().fileListNameForWidth(protect(input->files()), style().fontCascade(), maxFilenameLogicalWidth(), input->multiple());
 }
     
 } // namespace WebCore

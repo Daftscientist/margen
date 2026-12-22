@@ -54,6 +54,10 @@ public:
     // Whether the containing block stretches this box in its block axis (flex and grid items): the only layout query the
     // lower content-width invalidation needs.
     virtual bool hasStretchedLogicalHeight(const RenderBox&) = 0;
+    // Whether a percentage height of this box resolves against its containing block.
+    virtual bool percentageLogicalHeightIsResolvable(const RenderBox&) = 0;
+    // Whether the height of a box with a preferred aspect ratio follows from its width.
+    virtual bool shouldComputeLogicalHeightFromAspectRatio(const RenderBox&) = 0;
     // Layout half of the style-change notifications.
     virtual void flexItemWillBeRemoved(RenderBox&) = 0;
     virtual void removePercentHeightDescendant(RenderBox&) = 0;

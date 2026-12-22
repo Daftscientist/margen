@@ -451,6 +451,7 @@ using TransformOriginZ = Length<CSS::AllUnzoomed>;
 using Transitions = CoordinatedValueList<Transition>;
 using ViewTimelines = CoordinatedValueList<ViewTimeline>;
 using WebkitBorderSpacing = Length<CSS::NonnegativeUnzoomed>;
+using TextAutospaceSize = Number<CSS::All, float>;
 using WebkitBoxFlex = Number<CSS::All, float>;
 using WebkitBoxFlexGroup = Integer<CSS::Nonnegative>;
 using WebkitBoxOrdinalGroup = Integer<CSS::Positive>;

@@ -700,11 +700,11 @@ WTF::TextStream& operator<<(WTF::TextStream& ts, const GlyphBuffer& glyphBuffer)
 // are in the textshape crate's value layer. They read a Font, which that layer does not link, so they are defined
 // here with the Font they need. Their declarations stay with their classes.
 
-float TextAutospace::textAutospaceSize(const Font& font)
+float TextAutospace::textAutospaceSize(const Font& font, float size)
 {
-    // https://www.w3.org/TR/css-text-4/#text-autospace-property
-    // The amount of space introduced by these keywords is 1/8 of the CJK advance measure, i.e 0.125ic.
-    return 0.125 * font.fontMetrics().ideogramWidth().value_or(0);
+    // https://drafts.csswg.org/css-text-4/#text-autospace-property
+    // The amount of space introduced by these keywords is a fraction of the CJK advance measure, by default 0.125ic.
+    return size * font.fontMetrics().ideogramWidth().value_or(0);
 }
 
 namespace TextSpacing {

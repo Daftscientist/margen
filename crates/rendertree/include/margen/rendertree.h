@@ -2,9 +2,10 @@
  * SPDX-License-Identifier: MIT OR Apache-2.0
  * Copyright (c) 2026 Margen contributors
  *
- * margen/rendertree.h: the C functions of the . crate.
+ * margen/rendertree.h: the C functions of the rendertree crate, in two parts: the render tree of a document
+ * (margen_render_*, at the end) and the stage contract.
  *
- * WebCore's render stage contract (rendering/stage/RenderStageServices), with small probe clients so the
+ * The stage contract is WebCore's (rendering/stage/RenderStageServices), with small probe clients so the
  * native code can be driven and observed without a document, a renderer, a layout engine or a painter
  * (shim/rendertree_ffi.cpp).
  *
@@ -26,6 +27,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <margen/domtree.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -254,6 +256,169 @@ void margen_stage_attach_integrated(margen_stage_document* document, margen_stag
  * The render tree's destruction hook: unbinds the renderer; the last renderer of an integrated tree shuts it down.
  */
 void margen_stage_detach_integrated(margen_stage_renderer* renderer);
+
+/* ==== The render tree of a document ========================================================================= */
+
+/*
+ * The renderers of a document: the tree the engine makes from the DOM and its computed style, before layout. A document
+ * has one tree at a time. The tree describes the document as it was when it was built or last updated, except that a node
+ * removed from the document takes its renderers with it at once.
+ *
+ * Documents and nodes are the handles of margen/domtree.h; the document's style comes from the cssstyle crate. Every
+ * function runs on the engine thread, after margen_render_tree_register_layer().
+ */
+#ifndef MARGEN_RENDER_TREE_HANDLE_TYPES
+typedef struct margen_render_tree margen_render_tree;
+/* A renderer in a tree. The handle is the caller's; the renderer is the tree's, and may go before the handle does. */
+typedef struct margen_render_object margen_render_object;
+#endif
+
+/*
+ * What a renderer is, by the box it makes. An SVG shape has one kind here, whichever of the engine's two SVG renderers
+ * draws it.
+ */
+enum margen_render_kind {
+    MARGEN_RENDER_KIND_BLOCK_FLOW = 1,
+    MARGEN_RENDER_KIND_BUTTON = 2,
+    MARGEN_RENDER_KIND_COMBINE_TEXT = 3,
+    MARGEN_RENDER_KIND_COUNTER = 4,
+    MARGEN_RENDER_KIND_DEPRECATED_FLEXIBLE_BOX = 5,
+    MARGEN_RENDER_KIND_DETAILS_MARKER = 6,
+    MARGEN_RENDER_KIND_EMBEDDED_OBJECT = 7,
+    MARGEN_RENDER_KIND_FILE_UPLOAD_CONTROL = 8,
+    MARGEN_RENDER_KIND_FLEXIBLE_BOX = 9,
+    MARGEN_RENDER_KIND_FRAME = 10,
+    MARGEN_RENDER_KIND_FRAME_SET = 11,
+    MARGEN_RENDER_KIND_GRID = 12,
+    MARGEN_RENDER_KIND_CANVAS = 13,
+    MARGEN_RENDER_KIND_IFRAME = 14,
+    MARGEN_RENDER_KIND_IMAGE = 15,
+    MARGEN_RENDER_KIND_INLINE = 16,
+    MARGEN_RENDER_KIND_LINE_BREAK = 17,
+    MARGEN_RENDER_KIND_LIST_BOX = 18,
+    MARGEN_RENDER_KIND_LIST_ITEM = 19,
+    MARGEN_RENDER_KIND_LIST_MARKER = 20,
+    MARGEN_RENDER_KIND_MENU_LIST = 21,
+    MARGEN_RENDER_KIND_METER = 22,
+    MARGEN_RENDER_KIND_MULTI_COLUMN_FLOW = 23,
+    MARGEN_RENDER_KIND_MULTI_COLUMN_SET = 24,
+    MARGEN_RENDER_KIND_MULTI_COLUMN_SPANNER_PLACEHOLDER = 25,
+    MARGEN_RENDER_KIND_PROGRESS = 26,
+    MARGEN_RENDER_KIND_QUOTE = 27,
+    MARGEN_RENDER_KIND_REPLICA = 28,
+    MARGEN_RENDER_KIND_SCROLLBAR_PART = 29,
+    MARGEN_RENDER_KIND_SEARCH_FIELD = 30,
+    MARGEN_RENDER_KIND_SLIDER = 31,
+    MARGEN_RENDER_KIND_SLIDER_CONTAINER = 32,
+    MARGEN_RENDER_KIND_TABLE = 33,
+    MARGEN_RENDER_KIND_TABLE_CAPTION = 34,
+    MARGEN_RENDER_KIND_TABLE_CELL = 35,
+    MARGEN_RENDER_KIND_TABLE_COL = 36,
+    MARGEN_RENDER_KIND_TABLE_ROW = 37,
+    MARGEN_RENDER_KIND_TABLE_SECTION = 38,
+    MARGEN_RENDER_KIND_TEXT = 39,
+    MARGEN_RENDER_KIND_TEXT_CONTROL_INNER_BLOCK = 40,
+    MARGEN_RENDER_KIND_TEXT_CONTROL_INNER_CONTAINER = 41,
+    MARGEN_RENDER_KIND_TEXT_CONTROL_MULTI_LINE = 42,
+    MARGEN_RENDER_KIND_TEXT_CONTROL_SINGLE_LINE = 43,
+    MARGEN_RENDER_KIND_TEXT_FRAGMENT = 44,
+    MARGEN_RENDER_KIND_VIEW = 45,
+    MARGEN_RENDER_KIND_VIEW_TRANSITION_CAPTURE = 46,
+    MARGEN_RENDER_KIND_SVG_ELLIPSE = 47,
+    MARGEN_RENDER_KIND_SVG_FOREIGN_OBJECT = 48,
+    MARGEN_RENDER_KIND_SVG_GRADIENT_STOP = 49,
+    MARGEN_RENDER_KIND_SVG_HIDDEN_CONTAINER = 50,
+    MARGEN_RENDER_KIND_SVG_IMAGE = 51,
+    MARGEN_RENDER_KIND_SVG_INLINE = 52,
+    MARGEN_RENDER_KIND_SVG_INLINE_TEXT = 53,
+    MARGEN_RENDER_KIND_SVG_PATH = 54,
+    MARGEN_RENDER_KIND_SVG_RECT = 55,
+    MARGEN_RENDER_KIND_SVG_RESOURCE_CLIPPER = 56,
+    MARGEN_RENDER_KIND_SVG_RESOURCE_FILTER = 57,
+    MARGEN_RENDER_KIND_SVG_RESOURCE_FILTER_PRIMITIVE = 58,
+    MARGEN_RENDER_KIND_SVG_RESOURCE_LINEAR_GRADIENT = 59,
+    MARGEN_RENDER_KIND_SVG_RESOURCE_MARKER = 60,
+    MARGEN_RENDER_KIND_SVG_RESOURCE_MASKER = 61,
+    MARGEN_RENDER_KIND_SVG_RESOURCE_PATTERN = 62,
+    MARGEN_RENDER_KIND_SVG_RESOURCE_RADIAL_GRADIENT = 63,
+    MARGEN_RENDER_KIND_SVG_ROOT = 64,
+    MARGEN_RENDER_KIND_SVG_TSPAN = 65,
+    MARGEN_RENDER_KIND_SVG_TEXT = 66,
+    MARGEN_RENDER_KIND_SVG_TEXT_PATH = 67,
+    MARGEN_RENDER_KIND_SVG_TRANSFORMABLE_CONTAINER = 68,
+    MARGEN_RENDER_KIND_SVG_VIEWPORT_CONTAINER = 69,
+};
+
+/*
+ * Registers the render layer with the DOM, which then removes the renderers of the nodes it removes. Called once, after
+ * the style layer is registered and before any other function here.
+ */
+void margen_render_tree_register_layer(void);
+
+/*
+ * Builds the render tree of a document. Returns the tree, which the caller frees with margen_render_tree_free(), or null
+ * with `status` set: 1 when the node is not a document, 2 when the document has no viewport (margen_cssstyle_set_environment),
+ * 3 when it has a render tree already.
+ */
+margen_render_tree* margen_render_tree_build(margen_dom_node* document, int* status);
+
+/* Brings the tree up to date with the document and its style. */
+void margen_render_tree_update(margen_render_tree* tree);
+
+/* Destroys the tree with all its renderers. Handles to them stay valid, and answer that the renderer is gone. */
+void margen_render_tree_free(margen_render_tree* tree);
+
+/* The root of the tree: the renderer of the document, as large as the viewport. */
+margen_render_object* margen_render_tree_root(margen_render_tree* tree);
+
+/* The renderer of a node, or null when it has none in this tree. */
+margen_render_object* margen_render_tree_renderer_of(margen_render_tree* tree, margen_dom_node* node);
+
+/* Frees a handle. The renderer is not affected. */
+void margen_render_object_free(margen_render_object* object);
+
+/* Whether the renderer still exists. Every function below answers zero or null once it does not. */
+bool margen_render_object_exists(margen_render_object* object);
+
+/* Whether two handles are of the same renderer. */
+bool margen_render_object_same(margen_render_object* a, margen_render_object* b);
+
+/* A margen_render_kind, or 0. */
+uint32_t margen_render_object_kind(margen_render_object* object);
+
+/*
+ * The node the renderer is made for (one reference, which the caller takes over): of a ::before or ::after box, the
+ * element the pseudo-element belongs to. Null for an anonymous renderer.
+ */
+margen_dom_node* margen_render_object_node(margen_render_object* object);
+
+/* The pseudo-element the renderer is a box of, such as "::before" (a static string), or null. */
+const char* margen_render_object_pseudo_element(margen_render_object* object);
+
+/* Whether the renderer has no node or pseudo-element: a box the engine adds to keep the tree well formed. */
+bool margen_render_object_is_anonymous(margen_render_object* object);
+
+/* Whether the renderer takes part in its parent as inline content. */
+bool margen_render_object_is_inline(margen_render_object* object);
+
+margen_render_object* margen_render_object_parent(margen_render_object* object);
+margen_render_object* margen_render_object_first_child(margen_render_object* object);
+margen_render_object* margen_render_object_next_sibling(margen_render_object* object);
+
+/*
+ * The text a text renderer shows, after text-transform, as UTF-8 (free it with margen_render_string_free()); null when the
+ * renderer is not one of text.
+ */
+char* margen_render_object_text(margen_render_object* object, size_t* out_length);
+
+/*
+ * The computed value of a CSS property in the renderer's style, serialized as getComputedStyle() does (free it with
+ * margen_render_string_free()). A text renderer has the style of its parent. Null when the renderer is gone (status 1) or
+ * no property has this name (status 2).
+ */
+char* margen_render_object_style_value(margen_render_object* object, const char* name, size_t name_length, size_t* out_length, int* status);
+
+void margen_render_string_free(char* string);
 
 #ifdef __cplusplus
 }

@@ -132,6 +132,7 @@ public:
         if (m_compositing)
             m_compositing->resetTrackedRepaintRects();
     }
+    LayerTreeCompositor* layerTreeCompositor() final { return m_compositing ? &m_compositing->layerTreeCompositor() : nullptr; }
     RenderLayerCompositor& compositor() final
     {
         RELEASE_ASSERT_WITH_MESSAGE(m_compositing, "RenderView::compositor() needs a compositing client in the render tree");
@@ -440,8 +441,11 @@ public:
     }
 };
 
+void installScrollPainter(); // ScrollViewPaint.cpp
+
 void installFrameViewPaintFamily(RenderStageServices& services)
 {
+    installScrollPainter();
     RELEASE_ASSERT(services.installFamily<FrameViewPaintClient>(adoptRef(*new IntegratedFrameViewPaint), RenderStageKind::Paint) == RenderStageStatus::Ok);
 }
 

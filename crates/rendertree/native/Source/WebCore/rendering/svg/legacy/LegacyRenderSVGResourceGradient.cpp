@@ -25,7 +25,6 @@
 #include "LegacyRenderSVGResourceGradient.h"
 
 #include "GradientAttributes.h"
-#include "GraphicsContext.h"
 #include "LegacyRenderSVGResourceGradientInlines.h"
 #include "RenderSVGText.h"
 #include "SVGRenderingContext.h"

@@ -3,7 +3,7 @@
 **WebKit's render tree: the tree of boxes the engine builds from the DOM and computed style, and the contract through which layout and painting plug into it.**
 
 [![Pipeline 3 of 4 · Layout](https://img.shields.io/badge/pipeline-3_of_4_%C2%B7_Layout-B6DE39?labelColor=181B17)](../../README.md)
-[![Status: tree in the whole engine, contract on its own](https://img.shields.io/badge/status-tree_in_the_whole_engine-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
+[![Status: builds, walks and updates a document's tree](https://img.shields.io/badge/status-builds%2C_walks_and_updates_a_tree-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
 [![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-owns)
 
 Where it sits: Document › Style › **Layout** › Paint, between computed style ([`cssstyle`](../cssstyle/README.md)) and the layout engine ([`boxlayout`](../boxlayout/README.md)). See the [pipeline graphic](../../README.md) at the top of the main README.
@@ -12,28 +12,44 @@ A render tree is the tree of boxes the engine builds from the DOM and computed s
 
 This crate owns both: the renderer classes (`RenderObject`, `RenderElement`, `RenderBox`, `RenderBlockFlow`, `RenderInline`, `RenderText`, the table, list, flex, grid, replaced, form-control and SVG renderers and the rest), the tree builder that creates and edits them, the renderer factory, hit testing, selection geometry, the render tree dump, and the stage contract. Each renderer holds only its tree half: what a renderer is, its place in the tree, its node and style, its state flags and the geometry layout published to it. The layout and paint halves were split out family by family and belong to the layout engine and the painters ([docs/STUBS.md](../../docs/STUBS.md), the "G5" sections).
 
-> **The tree runs in the whole engine; the crate's own build compiles the contract only.** The renderer files still name 46 headers that no crate owns yet and 23 headers of the layout engine and the drawing crates above it ([unclaimed-headers.tsv](unclaimed-headers.tsv), [upper-headers.tsv](upper-headers.tsv)), so `cargo build -p rendertree` compiles only the stage contract, and the Rust API below is the contract's. The engine job builds every file of the crate with the rest of the engine and tests the tree there ([docs/TESTING.md](../../docs/TESTING.md)).
+The crate builds and runs on its own: give it a document and it makes the tree, with no page, layout engine or painter in the program.
 
 ## Example
 
-The Rust API drives the stage contract. Start with no stage installed (asking for layout says so, instead of crashing), bind a renderer, then install a layout client. This is the documentation example in [src/lib.rs](src/lib.rs), so `cargo test -p rendertree` runs it.
+Build the tree of a document, walk it, change the document and bring the tree up to date:
 
 ```rust
-use rendertree::{Renderer, StageKind, StageServices, Status};
+use domtree::Document;
+use rendertree::{RenderKind, RenderTree};
 
-let services = StageServices::new();
-// No stage is installed: the tree can exist, but layout cannot run.
-assert_eq!(services.require(StageKind::Layout), Status::MissingLayout);
+let doc = Document::new("http://example.test/");
+cssstyle::set_viewport(&doc, 800, 600);
+markdom::parse_html_document(&doc, "<!DOCTYPE html><style>li { color: green }</style>
+    <ul><li>One<li hidden>Two</ul>").unwrap();
 
-let renderer = Renderer::new();
-assert_eq!(services.attach_renderer(&renderer), Status::Ok);
-assert_eq!(renderer.bound_services(), Some(services.id()));
+let tree = RenderTree::build(&doc).unwrap();
+let list = doc.node().query_selector("ul").unwrap().unwrap();
+let item = tree.renderer(&list).unwrap().children().remove(0);
+assert_eq!(item.kind(), Some(RenderKind::ListItem));
+assert_eq!(item.style("color").unwrap(), "rgb(0, 128, 0)");
 
-// A layout client arriving later fills the slot.
-struct Layout;
-impl rendertree::StageClient for Layout {}
-assert_eq!(services.install_layout(Layout), Status::Ok);
-assert_eq!(services.require(StageKind::Layout), Status::Ok);
+// The second item is hidden, so it has no renderer until the document shows it.
+let second = doc.node().query_selector("[hidden]").unwrap().unwrap();
+assert!(tree.renderer(&second).is_none());
+second.remove_attribute("hidden").unwrap();
+tree.update();
+assert!(tree.renderer(&second).is_some());
+
+print!("{}", tree.outline());
+```
+
+`outline()` writes the tree as text. For this document it includes:
+
+```text
+BlockFlow ul
+  ListItem li
+    ListMarker ::marker
+    Text "One"
 ```
 
 ```bash
@@ -45,11 +61,19 @@ cargo test -p rendertree
 | Takes | Gives |
 |---|---|
 | A DOM node and its computed style | A renderer of the right class: the factory chooses it from the element and its `display` (block, inline, list item, table part, flex, grid, replaced, form control, SVG) |
-| An edit of the DOM, through the style composer ([`stylecompose`](../stylecompose/README.md)) | The tree edited in place: renderers created, restyled or destroyed, anonymous blocks and table parts added or removed, generated content and list markers |
-| Stage clients (layout, paint, compositing, invalidation, control metrics) | Per-tree stage services: which stages are present, in what state, bound to which renderers. With no layout client the tree can still be built, edited and read |
+| An edit of the DOM, followed by `RenderTree::update()`, or in the whole engine by the style composer ([`stylecompose`](../stylecompose/README.md)) | The tree edited in place: renderers created, restyled or destroyed, anonymous blocks and table parts added or removed, generated content and list markers |
+| Stage clients (layout, paint, compositing, invalidation, control metrics) | Per-tree stage services: which stages are present, in what state, bound to which renderers. With no stage client the tree can still be built, edited and read |
 | A laid-out tree | Hit tests, selection and caret rectangles, and the render tree dump (`RenderTreeAsText`) |
 
 ## What works today, and what is planned
+
+**Works today, on its own** (`cargo test -p rendertree`):
+
+- **The tree of a document.** `RenderTree::build` makes every renderer the engine makes: blocks, inlines, text, lists and markers, tables and the parts CSS adds to them, flex and grid containers, multi-column flows, form controls with their inner parts, images, frames, ruby, generated content and both kinds of SVG renderer. Each has its computed style.
+- **Following the document.** `RenderTree::update` takes up nodes that were added, moved or removed, and changes of text, attributes, style sheets and viewport. A renderer that still fits its element stays, with the new style or text; anonymous boxes are added and removed as CSS requires.
+- **No stage installed.** All of this runs without layout, paint or compositing: a tree that is only built, read and edited has nothing to tell them.
+- **The stage contract**, the module [`stage`](src/stage.rs). One slot per stage. A tree context can exist with any stage missing: asking for a missing stage returns a status such as `MissingLayout`, never a crash. Renderer bindings, layout attachments (told exactly once when they must go), typed families whose handles start working when the family arrives and stop when the stage they depend on is detached, and one stage running at a time. The rules are strict on purpose: a stage that was used cannot be swapped for another one later, and shutting a tree down is idempotent.
+- **The boundary.** [tests/boundary.rs](tests/boundary.rs) fails when a crate below the render tree includes one of its headers, when the render tree includes a header that is neither its own nor a lower crate's, or when a file is missing from the crate's records. [unclaimed-headers.tsv](unclaimed-headers.tsv) and [upper-headers.tsv](upper-headers.tsv), the lists of exceptions, are empty.
 
 **Works today, in the whole engine.** The engine job builds the crate's files with the rest of the engine and runs `margen_g5_plumbing`, the crate's engine test ([native/Source/Margen/g5_plumbing.cpp](native/Source/Margen/g5_plumbing.cpp) and the two files next to it):
 
@@ -60,20 +84,31 @@ cargo test -p rendertree
 | **A tree without a layout engine.** Text renderers attached and edited in a context that never had a layout client answer every query that reaches layout with "none" or the truthful empty answer instead of failing; asking for layout says `MissingLayout` | `checkTreeOnlyTextAttachment` and the families' checks |
 | **The stage contract on a live page.** Renderers join their document's services as they are created and leave them when destroyed; each renderer family (blocks, layers, grid, flex, tables, controls, text and inline, lines, SVG) forwards its layout and paint calls to the installed clients, and to fakes in the tests | `margen_g5_plumbing` |
 
-**Works today, on its own** (`cargo test -p rendertree`):
-
-- **The stage contract.** One slot per stage. A tree context can exist with any stage missing: asking for a missing stage returns a status such as `MissingLayout`, never a crash. Renderer bindings, layout attachments (told exactly once when they must go), typed families whose handles start working when the family arrives and stop when the stage they depend on is detached, and one stage running at a time. The rules are strict on purpose: a stage that was used cannot be swapped for another one later, and shutting a tree down is idempotent.
-- **The boundary.** [tests/boundary.rs](tests/boundary.rs) fails when a crate below the render tree includes one of its headers, when the render tree includes a header that is neither its own, a lower crate's nor one of the two recorded lists, or when a file is missing from the crate's records.
-
 **Not yet:**
 
-- **The crate's own build of the tree.** It needs the 46 headers of [unclaimed-headers.tsv](unclaimed-headers.tsv) in a crate (most are the paint, compositing and theme halves of the renderers, which go to the painters, and the scrolling and editing classes no crate has taken), and the tree files to stop naming the 23 headers of [upper-headers.tsv](upper-headers.tsv) (the layout engine's state and the drawing types). Both lists only shrink.
-- **A Rust API for the tree, behind the `Window`.** The public API is the web's, from one `Window` ([docs/BINDINGS.md](../../docs/BINDINGS.md#the-public-api-decided-2026-12-21)); a box tree or render tree read from a window comes as an output function of a crate (`boxes(window)` in `boxlayout`). It needs the crate's own build first.
+- **A tree from a `Window`.** The public API is the web's, from one `Window` ([docs/BINDINGS.md](../../docs/BINDINGS.md#the-public-api-decided-2026-12-21)), and output such as a box tree is a function that takes one. The Rust API here takes a `domtree` document; the function that takes a window, and the other languages, come with the layout engine on the `Window`.
+- **Animations and transitions in `update()`.** The tree has the style the cascade gives. The whole engine, through `stylecompose`, also applies running animations and transitions, view transitions and anchor positioning.
+- **Geometry.** Renderers have no size or position here. The layout engine that computes them for this tree runs in the whole engine only; [`boxlayout`](../boxlayout/README.md) lays out documents without a render tree.
 - The details, with what removes each limit, are in [docs/STUBS.md](../../docs/STUBS.md) ("rendertree v1") and the plan in [docs/plans/rendertree.md](../../docs/plans/rendertree.md).
 
 ## Rust API
 
-Everything is in [src/lib.rs](src/lib.rs), a safe API over a small C bridge ([shim/rendertree_ffi.cpp](shim/rendertree_ffi.cpp)).
+The tree ([src/tree.rs](src/tree.rs)):
+
+| Item | What it does |
+|---|---|
+| `RenderTree::build(&Document)` | The tree of a document as it is now. `NoViewport` if the document has no viewport ([`cssstyle::set_viewport`](../cssstyle/README.md)), `HasRenderTree` if it has a tree already. |
+| `update()` | Brings the tree up to date with everything that changed in the document. Handles to renderers that still fit stay valid. |
+| `root()`, `renderer(&node) -> Option<Renderer>`, `outline()` | The renderer of the document itself, of a node, and the tree as text. |
+| `Renderer::kind() -> Option<RenderKind>` | What it is: `BlockFlow`, `Inline`, `Text`, `TableCell`, `ListMarker`, `SvgPath` and so on. |
+| `node()`, `pseudo_element()`, `is_anonymous()` | What it was made for: a node, a pseudo-element of one, or nothing (a box CSS requires). |
+| `parent()`, `children()`, `is_inline()`, `text()` | Its place in the tree and its text. |
+| `style(property) -> Result<String, StyleError>` | The computed value of a CSS property, as `getComputedStyle()` writes it. |
+| `exists()` | Whether the renderer is still in the tree. A handle to one that is gone is safe to use: it answers `None` or empty. |
+
+`RenderTree` and `Renderer` can be used from any thread; dropping the tree destroys its renderers and leaves the document as it was. Both are built on the C functions of [include/margen/rendertree.h](include/margen/rendertree.h) (`margen_render_tree_*`, `margen_render_object_*`).
+
+The stage contract, in the module `rendertree::stage` ([src/stage.rs](src/stage.rs)), for a layout engine or painter that plugs in to a tree:
 
 | Item | What it does |
 |---|---|
@@ -94,7 +129,7 @@ Everything is in [src/lib.rs](src/lib.rs), a safe API over a small C bridge ([sh
 | `AttachmentProbe`, `AttachmentEvent` | Record what happens to a layout attachment: `WillDetach { renderer_bound }`, then `Destroyed`. |
 | `integrated::{set_installer, create, attach, detach}` | The engine's own path: a registered installer fills each new tree, and renderers join their document's tree as they are created. |
 
-**Threading.** Every native call runs on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)), which every Margen crate shares, as the render tree runs on WebKit's main thread next to the DOM. Stage client callbacks and the integrated installer are called there, inside the call that triggers them, so a `StageClient` must be `Send` (`CountingClient` counts with atomics). No handle is `Send` or `Sync`: use each from the thread that created it.
+**Threading.** Every native call runs on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)), which every Margen crate shares, as the render tree runs on WebKit's main thread next to the DOM. Stage client callbacks and the integrated installer are called there, inside the call that triggers them, so a `StageClient` must be `Send` (`CountingClient` counts with atomics). No handle of `stage` is `Send` or `Sync`: use each from the thread that created it.
 
 **Aborts.** Breaking a native rule aborts the process, as WebKit's `RELEASE_ASSERT` does, rather than returning an error: detaching a renderer or an attachment while a stage is running, or dropping a `Document` while a tree still names it. A panic inside a `StageClient` callback also aborts, because it would unwind through C++.
 
@@ -102,13 +137,13 @@ Everything is in [src/lib.rs](src/lib.rs), a safe API over a small C bridge ([sh
 
 | Kind | What |
 |---|---|
-| Margen crates (the crate's own build) | [`margen-wtf`](../internal/margen-wtf/README.md) (WTF), [`cssparse`](../cssparse/README.md) (only for the WebCore configuration headers `config.h`, `LayoutUnit.h` and the export macros; none of its code is called), [`svgdom`](../svgdom/README.md) (headers only: two of the stage contract headers are `svgdom`'s files; nothing of it is linked) |
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md) (WTF), [`cssparse`](../cssparse/README.md) (the CSS model), [`domtree`](../domtree/README.md) (the DOM), [`svgdom`](../svgdom/README.md) (SVG elements and the headers of the render objects), [`cssstyle`](../cssstyle/README.md) (computed style), [`animtimeline`](../animtimeline/README.md) (a renderer that goes away tells the animations of its element), [`fontcore`](../support/fontcore/README.md) and [`resload`](../support/resload/README.md) (the fonts and images of a style). [`markdom`](../markdom/README.md) in the tests |
 | Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
 | System libraries | Those of `margen-wtf` (GLib, ICU). |
 
 ## Inside: the C++ it owns
 
-444 C++ files, about 97,000 lines, under [native/Source](native/Source), at the paths they have in WebKit:
+547 C++ files, about 119,000 lines, under [native/Source](native/Source), at the paths they have in WebKit:
 
 | Where | What |
 |---|---|
@@ -117,9 +152,10 @@ Everything is in [src/lib.rs](src/lib.rs), a safe API over a small C bridge ([sh
 | `WebCore/rendering/svg/` | The SVG renderers of both engines (layer-based and legacy) |
 | `WebCore/rendering/stage/` | The stage contract (`RenderStageServices.cpp`) and the typed family interfaces of each renderer family |
 | `WebCore/layout/integration/inline/` | What a tree reads from a block's lines: the line and box iterators |
+| `WebCore/platform/` | The scroll model WebKit keeps with the platform code: scroll views and areas, scrollbars and their controller, scroll animation and snapping, sticky and fixed position constraints |
 | `Margen/` | The engine test, built by the engine job as `margen_g5_plumbing`, and the LayoutTests pages it compares |
 
-[native/sources.txt](native/sources.txt) lists the 200 translation units; the engine job compiles all of them. The crate's own build compiles one of them, `rendering/stage/RenderStageServices.cpp`, the stage contract (`CARGO_BUILT` in [build.rs](build.rs)), plus the bridge between Rust and C++, [shim/rendertree_ffi.cpp](shim/rendertree_ffi.cpp). [native/forwarding.tsv](native/forwarding.tsv) names every header (`WebCore/RenderBox.h`), and [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3 and whether it is unchanged. `RenderTreeNativeAPI.h` is the C ABI the tree will offer once it builds on its own; nothing implements it yet.
+[native/sources.txt](native/sources.txt) lists the 253 translation units; the crate's own build and the engine job compile all of them. The crate's build adds the bridge between Rust and C++ in [shim/](shim): the C functions, and the tree of a document that no browser shows ([standalone_render_tree.cpp](shim/standalone_render_tree.cpp)), which asks the engine's renderer factory and tree builder for every renderer. `MARGEN_NATIVE_ONLY=<text>` compiles only the translation units whose path contains the text. [native/forwarding.tsv](native/forwarding.tsv) names every header (`WebCore/RenderBox.h`), and [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3 and whether it is unchanged.
 
 The code under `native/` is this crate's own source: edit it here. Each file lives in exactly one crate, the lowest one that needs it; headers that belong to a lower crate are reached through that crate's include roots. So 97 of the render tree's headers, among them `RenderObject.h`, `RenderElement.h`, `RenderBox.h`, `RenderBlockFlow.h`, `RenderText.h`, `RenderView.h` and two of the stage contract's (`RenderStageServices.h`, `LayoutAttachment.h`), are `svgdom`'s: the SVG elements include them, and `svgdom` is below. Their `.cpp` files are here.
 
@@ -133,15 +169,11 @@ The C functions that Rust calls in the C++ are declared once, in [include/margen
 cargo test -p rendertree
 ```
 
-Setup (clang 20 and the development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build). The crate's own build compiles one C++ file, but the first build also compiles `margen-wtf` and `cssparse`. The tree itself is built and tested by the engine job: `scripts/margen-engine` ([docs/TESTING.md](../../docs/TESTING.md)).
+Setup (clang 20 and the development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build). The first build also compiles the crates below this one. In the whole engine the tree is built and tested by the engine job: `scripts/margen-engine` ([docs/TESTING.md](../../docs/TESTING.md)).
 
-Tests: [tests/boundary.rs](tests/boundary.rs) checks the crate's records and its boundary (above). [tests/stage.rs](tests/stage.rs) has one test per group of rules: missing stages, reinstall after use, late slot fill, revocation on detach, detach and nested execution while running, attachment teardown, idempotent shutdown, scope and binding lookups, lifecycle families, weak references, and integrated attach without an installer. [tests/integrated.rs](tests/integrated.rs) runs in its own process, because a registered installer lasts for the whole process. The example above runs as a documentation test.
+Tests: [tests/tree.rs](tests/tree.rs) builds, walks and updates trees: the kinds of renderer, anonymous boxes, generated content, edits, and 52 documents with one feature each that are built, updated, hidden, shown and torn down. [tests/boundary.rs](tests/boundary.rs) checks the crate's records and its boundary (above). [tests/stage.rs](tests/stage.rs) has one test per group of rules: missing stages, reinstall after use, late slot fill, revocation on detach, detach and nested execution while running, attachment teardown, idempotent shutdown, scope and binding lookups, lifecycle families, weak references, and integrated attach without an installer. [tests/integrated.rs](tests/integrated.rs) runs in its own process, because a registered installer lasts for the whole process. The examples above run as documentation tests.
 
-To check that the crate builds and passes from a copy of the workspace without `webkit/`, and links nothing of layout, painting, graphics or the page:
-
-```bash
-scripts/check-isolation.sh rendertree 'Layout::|LayoutIntegration::|GraphicsContext|ImageBuffer|GraphicsLayer|RenderLayerBacking|RenderLayerCompositor|WebCore::(Page|LocalFrame)|Sk[A-Z]' margen-wtf cssparse margen-build
-```
+The test programs link this crate and the crates below it and nothing else, so a renderer that called the layout engine, a painter, the compositor or the page directly, instead of through a stage, would fail to link.
 
 ## License
 

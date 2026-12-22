@@ -111,6 +111,8 @@ public:
     // Determines if any ancestor's transform has changed.
     static bool transformToRootChanged(RenderElement*);
 
+    // The box a basic shape or a box in `clip-path` is resolved against.
+    static FloatRect clipPathReferenceBox(const RenderElement&, CSSBoxType);
     static void clipContextToCSSClippingArea(GraphicsContext&, const RenderElement& renderer);
 
     static void styleChanged(RenderElement&, const Style::ComputedStyle*);
