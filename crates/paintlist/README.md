@@ -107,6 +107,8 @@ No Skia, font, decoder, DOM, style or rendering header is on the include path.
 | The backend registry | `PaintBackend`, `NullPaintBackend`, `PreparedGlyphRun`, `NativeImageBackend` |
 
 
+The C functions that Rust calls in the C++ are declared once, in [include/margen/paintlist.h](include/margen/paintlist.h). The C++ shim includes that header, so the compiler rejects a definition that does not match, and the Rust declarations in the `sys` module are generated from it when the crate builds ([architecture](../../docs/ARCHITECTURE.md#the-c-header)).
+
 ## Build and test
 
 ```bash

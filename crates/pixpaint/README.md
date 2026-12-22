@@ -100,6 +100,8 @@ No GPU, compositing, DOM, style, rendering or page code is on the include path: 
 | Glyphs | `FontPaintSkia`: a glyph run of a `Font` drawn as a Skia text blob, and glyph outlines as Skia paths |
 
 
+The C functions that Rust calls in the C++ are declared once, in [include/margen/pixpaint.h](include/margen/pixpaint.h). The C++ shim includes that header, so the compiler rejects a definition that does not match, and the Rust declarations in the `sys` module are generated from it when the crate builds ([architecture](../../docs/ARCHITECTURE.md#the-c-header)).
+
 ## Build and test
 
 ```bash
