@@ -3972,7 +3972,7 @@ css/css-backgrounds/background-size/background-size-contain.xht	FAIL
 css/css-backgrounds/background-size/background-size-cover-contain-001.xht	PASS
 css/css-backgrounds/background-size/background-size-cover-contain-002.xht	PASS
 css/css-backgrounds/background-size/background-size-cover-svg-view.html	FAIL
-css/css-backgrounds/background-size/background-size-cover-svg.html	FAIL
+css/css-backgrounds/background-size/background-size-cover-svg.html	PASS
 css/css-backgrounds/background-size/background-size-cover.xht	PASS
 css/css-backgrounds/background-size/background-size-near-zero-color.html	PASS
 css/css-backgrounds/background-size/background-size-near-zero-gradient.html	FAIL
