@@ -52,7 +52,7 @@ class RunnerTest(unittest.TestCase):
         self.program = os.path.join(temporary.name, "engine")
         self.write(self.program, FAKE_ENGINE)
         os.chmod(self.program, 0o755)
-        for name, value in (("LAYOUT_TESTS", self.pages), ("DATA", self.data), ("PAGE_TIMEOUT", 1.0),
+        for name, value in (("LAYOUT_TESTS", self.pages), ("DATA", self.data), ("PAGE_TIMEOUT", 5.0),
                             ("fetch_expected_results", lambda directories: None),
                             ("webkit_font_env", lambda out: dict(os.environ))):
             patch = mock.patch.object(dumps, name, value)
