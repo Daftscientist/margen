@@ -77,7 +77,8 @@ template<typename... F> decltype(auto) GridAutoFlow::switchOn(F&&... f) const
     case Direction::Row:
         switch (packing()) {
         case Packing::Dense:
-            return visitor(SpaceSeparatedTuple { CSS::Keyword::Row { }, CSS::Keyword::Dense { } });
+            // `row` is the default direction, so `row dense` is serialized as `dense`.
+            return visitor(CSS::Keyword::Dense { });
         case Packing::Sparse:
             return visitor(CSS::Keyword::Row { });
         }
