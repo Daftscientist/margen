@@ -30,3 +30,11 @@ Failure lines: `property not set`, `CSS.supports is false for this value`, and f
 ### May edit
 
 - `webkit/Source/WebCore/css/CSSProperties.json`, the files named in the brief, and the generated tables in `crates/cssparse/native/generated/` by regenerating them
+
+### Result (`gap-text-spacing`, 2026-12-22)
+
+The cause was right. 13 of 13 tests pass in the engine job.
+
+- `normal`, `space-first`, `trim-start` and `trim-both` are parsed, computed and animated. Text shaping treats them as `space-all` ([STUBS.md](../../STUBS.md#css-feature-flags-2026-12-22)).
+- The initial value stays `space-all`, because shaping does not do what the draft says for `normal`: that is group [css-text-spacing-initial-values](css-text-spacing-initial-values.md).
+- The value type is outside the package's paths; it came as the package's needs-outside patch.
