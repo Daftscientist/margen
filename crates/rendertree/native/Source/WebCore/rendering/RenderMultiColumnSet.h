@@ -180,6 +180,11 @@ private:
     // The height that `column-fill: auto` fills each column to: the height of the container, or its max-height
     // when the height depends on the content. Zero when neither is definite; the columns are balanced then.
     LayoutUnit columnHeightToFill() const;
+    // Whether the columns are filled up to the max-height of the container, because its height depends on the content.
+    bool fillsMaxHeightOfContainer() const;
+    // Such a container is only as tall as its tallest column. After a layout pass with columns of the full height, this makes
+    // the columns as short as their content allows.
+    void shortenColumnsToTallestColumn();
 
     LayoutUnit columnLogicalLeft(unsigned) const;
     LayoutUnit columnLogicalTop(unsigned) const;
@@ -215,6 +220,14 @@ private:
     LayoutUnit m_computedColumnHeight;
     LayoutUnit m_availableColumnHeight;
     bool m_columnHeightComputed { false };
+
+    // What shortenColumnsToTallestColumn found.
+    struct ShortenedColumns {
+        LayoutUnit fullHeight; // The height that the columns had when their content was measured.
+        unsigned columnCount; // The number of columns then.
+        LayoutUnit height; // The height of the tallest column.
+    };
+    std::optional<ShortenedColumns> m_shortenedColumns;
 
     // The following variables are used when balancing the column set.
     LayoutUnit m_maxColumnHeight; // Maximum column height allowed.
