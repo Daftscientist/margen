@@ -607,6 +607,11 @@ public:
     inline void setFilter(Style::Filter&&);
     static inline Style::Filter initialFilter();
 
+    // 'fit-tolerance'
+    inline const Style::FlowTolerance& flowTolerance() const;
+    inline void setFlowTolerance(Style::FlowTolerance&&);
+    static inline Style::FlowTolerance initialFlowTolerance();
+
     // 'flex-basis'
     inline const Style::FlexBasis& flexBasis() const;
     inline void setFlexBasis(Style::FlexBasis&&);
@@ -652,11 +657,6 @@ public:
     inline void setFloodOpacity(Style::Opacity);
     static constexpr Style::Opacity initialFloodOpacity();
 
-    // 'flow-tolerance'
-    inline const Style::FlowTolerance& flowTolerance() const;
-    inline void setFlowTolerance(Style::FlowTolerance&&);
-    static inline Style::FlowTolerance initialFlowTolerance();
-
     // 'font-language-override'
     inline const Style::FontLanguageOverride& fontLanguageOverride() const;
     inline void setFontLanguageOverride(Style::FontLanguageOverride&&);
@@ -696,6 +696,16 @@ public:
     inline const Style::GridPosition& gridItemColumnStart() const;
     inline void setGridItemColumnStart(Style::GridPosition&&);
     static inline Style::GridPosition initialGridItemColumnStart();
+
+    // 'grid-lanes-direction'
+    inline Style::GridLanesDirection gridLanesDirection() const;
+    inline void setGridLanesDirection(Style::GridLanesDirection);
+    static constexpr Style::GridLanesDirection initialGridLanesDirection();
+
+    // 'grid-lanes-pack'
+    inline GridLanesPack gridLanesPack() const;
+    inline void setGridLanesPack(GridLanesPack);
+    static constexpr GridLanesPack initialGridLanesPack();
 
     // 'grid-row-end'
     inline const Style::GridPosition& gridItemRowEnd() const;
