@@ -437,3 +437,54 @@ fn an_animation_targets_a_pseudo_element() {
     assert_eq!(animation.play_state(), PlayState::Running);
     assert_eq!(value(&doc, "#a", "opacity"), "1");
 }
+
+#[test]
+fn a_starting_style_is_the_before_change_style_of_a_new_element() {
+    let _test = begin("a_starting_style_is_the_before_change_style_of_a_new_element");
+    // https://drafts.csswg.org/css-transitions-2/#starting-style: an element with no earlier style transitions from the
+    // @starting-style declarations to its own.
+    let doc = document(
+        "<!DOCTYPE html><style>#a { opacity: 1; transition: opacity 1s linear } \
+         @starting-style { #a { opacity: 0 } } \
+         #plain { opacity: 1; transition: opacity 1s linear }</style><div id=a></div><div id=plain></div>",
+    );
+    update(&doc, 0.0);
+    update(&doc, 250.0);
+    assert_eq!(value(&doc, "#a", "opacity"), "0.25");
+    assert_eq!(element_animations(&element(&doc, "#a")).len(), 1);
+    // Without @starting-style rules the element has no before-change style and nothing transitions.
+    assert_eq!(value(&doc, "#plain", "opacity"), "1");
+    assert!(element_animations(&element(&doc, "#plain")).is_empty());
+    update(&doc, 1000.0);
+    assert_eq!(value(&doc, "#a", "opacity"), "1");
+}
+
+#[test]
+fn an_important_declaration_wins_over_an_animation() {
+    let _test = begin("an_important_declaration_wins_over_an_animation");
+    // https://drafts.csswg.org/css-cascade-5/#cascade-sort: !important declarations are above animations; the ones that are
+    // not stay animated. This is the cascade applied again after the animations.
+    let doc = document(
+        "<!DOCTYPE html><style>@keyframes fade { from { opacity: 0; margin-left: 0px } to { opacity: 1; margin-left: 100px } } \
+         #a { animation: fade 1s linear; opacity: 0.5 !important }</style><div id=a></div>",
+    );
+    update(&doc, 0.0);
+    update(&doc, 500.0);
+    assert_eq!(value(&doc, "#a", "opacity"), "0.5");
+    assert_eq!(value(&doc, "#a", "margin-left"), "50px");
+}
+
+#[test]
+fn a_value_that_depends_on_an_animated_one_follows_it() {
+    let _test = begin("a_value_that_depends_on_an_animated_one_follows_it");
+    // `em` lengths are computed from the font size the animation gives, which the cascade applied after the animations
+    // takes into account.
+    let doc = document(
+        "<!DOCTYPE html><style>@keyframes grow { from { font-size: 10px } to { font-size: 20px } } \
+         #a { animation: grow 1s linear; width: 2em }</style><div id=a></div>",
+    );
+    update(&doc, 0.0);
+    update(&doc, 500.0);
+    assert_eq!(value(&doc, "#a", "font-size"), "15px");
+    assert_eq!(value(&doc, "#a", "width"), "30px");
+}
