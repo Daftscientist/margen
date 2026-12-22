@@ -51,7 +51,8 @@ private:
     void svgAttributeChanged(const QualifiedName&) final;
     void childrenChanged(const ChildChange&) final;
 
-    bool isValid() const final { return SVGTests::isValid(); }
+    // It is never rendered itself, so SVG 2 has its conditional processing attributes ignored.
+    bool isValid() const final { return true; }
     bool supportsFocus() const final { return false; }
     bool needsPendingResourceHandling() const final { return false; }
 

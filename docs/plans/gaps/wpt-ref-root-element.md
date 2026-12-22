@@ -5,10 +5,10 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | | |
 |---|---|
 | Tests in this group | 2 (2 WPT reftests); the list is [tests/wpt-ref-root-element.txt](tests/wpt-ref-root-element.txt) |
-| First goal (stage) | layout |
-| Crates | `boxlayout`, `cssstyle` |
+| First goal (stage) | paint |
+| Crates | `paintcompose` |
 | Effort estimate | 1.5 days |
-| How sure the cause is | probable (test and failure line read; engine code not traced to the line) |
+| How sure the cause is | checked (every test rendered next to its reference; see the result below) |
 
 ### Cause
 
@@ -19,6 +19,15 @@ With html { display: none } the body background must still propagate to the canv
 1. Handle the missing root renderer in the background propagation; fix the root margin rule.
 
 Start by running the tests of this group in the engine job (`scripts/margen-engine --steps build,wpt,layouttests`) and reading the first failure line of three of them, to confirm the cause above before you change code.
+
+### Result
+
+Done on 2026-12-22 (package `gap-block-floats`): 1 of 2 passes. The first guess was wrong for both tests: neither is about layout.
+
+| Test | Cause | State |
+|---|---|---|
+| `margin-collapse-020` | The margins are right. The background image of the root element started at the corner of the canvas instead of the corner of the root element's box: `BackgroundPainter::calculateFillTileGeometry` added the margins of the root element only when the view has an extended background. Five more web-platform-tests in `css-backgrounds` and `compositing` pass with it. | Passes. |
+| `root-box-003` | Wants the background of a root element with `display: none` on the canvas. CSS Backgrounds 3, 2.11 says that the canvas is transparent then. | Fails, also in Chrome, Firefox and Safari. The test is older than the rule. |
 
 ### Done when
 

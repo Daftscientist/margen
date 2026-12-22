@@ -61,7 +61,7 @@ namespace WebCore {
 void LegacyRenderSVGImage::paintImplementation(PaintInfo& paintInfo, const LayoutPoint&)
 {
     if (paintInfo.phase == PaintPhase::EventRegion) {
-        if (style().usedVisibility() == Visibility::Hidden || m_objectBoundingBox.isEmpty())
+        if (style().usedVisibility() != Visibility::Visible || m_objectBoundingBox.isEmpty())
             return;
 
         paintInfo.eventRegionContext()->unite(FloatRoundedRect(strokeBoundingBox()), *this, style(), false);
@@ -69,7 +69,7 @@ void LegacyRenderSVGImage::paintImplementation(PaintInfo& paintInfo, const Layou
     }
 
     if (paintInfo.context().paintingDisabled() || paintInfo.phase != PaintPhase::Foreground
-        || style().usedVisibility() == Visibility::Hidden || !imageResource().cachedImage())
+        || style().usedVisibility() != Visibility::Visible || !imageResource().cachedImage())
         return;
 
     FloatRect boundingBox = repaintRectInLocalCoordinates();

@@ -63,7 +63,8 @@ private:
 
     ElementRendererKind rendererKind() const final;
 
-    bool isValid() const final { return SVGTests::isValid(); }
+    // It is never rendered itself, so SVG 2 has its conditional processing attributes ignored.
+    bool isValid() const final { return true; }
     bool needsPendingResourceHandling() const final { return false; }
     bool selfHasRelativeLengths() const final { return true; }
     bool supportsFocus() const final { return false; }

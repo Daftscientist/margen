@@ -120,6 +120,10 @@ public:
 
     virtual ~ComputeFloatOffsetForLineLayoutAdapter() = default;
 
+    // The tree holds floored float edges, so the search starts at the floored line top. collectIfNeeded() tests the exact edges.
+    LayoutUnit NODELETE lowValue() const { return LayoutUnit { this->m_lineTop.floor() }; }
+    void collectIfNeeded(const FloatingObjectInterval&);
+
 protected:
     bool updateOffsetIfNeeded(const FloatingObject&) final;
 };
@@ -134,7 +138,7 @@ public:
     {
     }
 
-    LayoutUnit NODELETE lowValue() const { return m_belowLogicalHeight; }
+    LayoutUnit NODELETE lowValue() const { return LayoutUnit { m_belowLogicalHeight.floor() }; }
     LayoutUnit NODELETE highValue() const { return LayoutUnit::max(); }
     void collectIfNeeded(const IntervalType&);
 
@@ -151,13 +155,11 @@ private:
 inline void FindNextFloatLogicalBottomAdapter::collectIfNeeded(const IntervalType& interval)
 {
     const auto& floatingObject = *interval.data();
-    if (!floatingObject.height() || !rangesIntersect(interval.low(), interval.high(), m_belowLogicalHeight, LayoutUnit::max()))
+    if (!floatingObject.height() || !rangesIntersect(m_renderer->logicalTopForFloat(floatingObject), m_renderer->logicalBottomForFloat(floatingObject), m_belowLogicalHeight, LayoutUnit::max()))
         return;
 
     // All the objects returned from the tree should be already placed.
     ASSERT(floatingObject.isPlaced());
-    // FIXME: Remove floor(). See <https://webkit.org/b/125831>.
-    ASSERT(rangesIntersect(m_renderer->logicalTopForFloat(floatingObject).floor(), m_renderer->logicalBottomForFloat(floatingObject).floor(), m_belowLogicalHeight, LayoutUnit::max()));
 
     LayoutUnit floatBottom = m_renderer->logicalBottomForFloat(floatingObject);
     if (m_nextLogicalBottom && m_nextLogicalBottom.value() < floatBottom)
@@ -236,6 +238,19 @@ LayoutUnit FloatingObjects::logicalRightOffsetForPositioningFloat(LayoutUnit fix
         *heightRemaining = adapter.heightRemaining();
 
     return std::min(fixedOffset, adapter.offset());
+}
+
+bool FloatingObjects::hasObjectsForLine(FloatingObjectType type, LayoutUnit logicalTop, LayoutUnit logicalHeight) const
+{
+    for (auto& floatingObject : m_set) {
+        if (floatingObject->type() != type || !floatingObject->isPlaced())
+            continue;
+        if (renderer().logicalHeightForFloat(*floatingObject) <= 0 || renderer().logicalWidthForFloat(*floatingObject) < 0)
+            continue;
+        if (rangesIntersect(renderer().logicalTopForFloat(*floatingObject), renderer().logicalBottomForFloat(*floatingObject), logicalTop, logicalTop + logicalHeight))
+            return true;
+    }
+    return false;
 }
 
 LayoutUnit FloatingObjects::logicalLeftOffset(LayoutUnit fixedOffset, LayoutUnit logicalTop, LayoutUnit logicalHeight)
@@ -322,10 +337,32 @@ inline void ComputeFloatOffsetAdapter<FloatTypeValue>::collectIfNeeded(const Int
         m_outermostFloat = &floatingObject;
 }
 
+template <FloatingObject::Type FloatTypeValue>
+inline void ComputeFloatOffsetForLineLayoutAdapter<FloatTypeValue>::collectIfNeeded(const FloatingObjectInterval& interval)
+{
+    const auto& floatingObject = *interval.data();
+    if (floatingObject.type() != FloatTypeValue || !rangesIntersect(this->m_renderer->logicalTopForFloat(floatingObject), this->m_renderer->logicalBottomForFloat(floatingObject), this->m_lineTop, this->m_lineBottom))
+        return;
+
+    // All the objects returned from the tree should be already placed.
+    ASSERT(floatingObject.isPlaced());
+
+    if (updateOffsetIfNeeded(floatingObject))
+        this->m_outermostFloat = &floatingObject;
+}
+
+// There is nothing to overlap in an empty margin box, so a float with one takes no room (see FloatingContext's floatContainsLine()).
+// FIXME: The frame rect is not always the margin box: its block size also covers the pagination strut and the initial-letter
+// sink (see RenderBlockFlow::positionNewFloats() and adjustInitialLetterPosition()).
+static bool hasEmptyMarginBox(const RenderBlockFlow& block, const FloatingObject& floatingObject)
+{
+    return block.logicalWidthForFloat(floatingObject) <= 0 || block.logicalHeightForFloat(floatingObject) <= 0;
+}
+
 template<>
 inline bool ComputeFloatOffsetForLineLayoutAdapter<FloatingObject::FloatLeft>::updateOffsetIfNeeded(const FloatingObject& floatingObject)
 {
-    if (!floatingObject.renderer())
+    if (!floatingObject.renderer() || hasEmptyMarginBox(*m_renderer, floatingObject))
         return false;
 
     LayoutUnit logicalRight = m_renderer->logicalRightForFloat(floatingObject);
@@ -347,7 +384,7 @@ inline bool ComputeFloatOffsetForLineLayoutAdapter<FloatingObject::FloatLeft>::u
 template<>
 inline bool ComputeFloatOffsetForLineLayoutAdapter<FloatingObject::FloatRight>::updateOffsetIfNeeded(const FloatingObject& floatingObject)
 {
-    if (!floatingObject.renderer())
+    if (!floatingObject.renderer() || hasEmptyMarginBox(*m_renderer, floatingObject))
         return false;
 
     LayoutUnit logicalLeft = m_renderer->logicalLeftForFloat(floatingObject);
