@@ -41,6 +41,8 @@
 
 <p align="center">
   <picture>
+    <source media="(max-width: 520px) and (prefers-color-scheme: dark)" srcset="docs/assets/pipeline-narrow-dark.svg">
+    <source media="(max-width: 520px)" srcset="docs/assets/pipeline-narrow-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline-dark.svg">
     <img alt="The Margen pipeline in four steps: document, style, layout and paint. Stop at any step for a DOM, computed styles, boxes and lines, or pixels" src="docs/assets/pipeline-light.svg" width="680">
   </picture>
@@ -202,7 +204,7 @@ The API in a binding comes from the crates you link, so a program that links onl
 | UI Events | Keyboard, mouse and focus events | `pagerun` |
 | Pointer Events | Mouse, touch and pen input | `pagerun` |
 | Selection API | Text selection and carets | `pagerun` |
-| Accessibility | The accessibility tree, for a host's platform bridge, such as AT-SPI or UI Automation | `axtree` |
+| Accessibility | The tree that screen readers and other assistive tools read, for a host to pass on to its platform | `axtree` |
 | Mutation Observer | Detecting document changes | `domtree` |
 | Resize Observer | Detecting element size changes | `pagerun` |
 | Intersection Observer | Detecting element visibility | `pagerun` |
@@ -230,7 +232,7 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 | Crate | Takes | Gives |
 |---|---|---|
 | [`cssparse`](crates/cssparse/README.md) | CSS text | A parsed stylesheet; serialization back to CSS |
-| [`cssstyle`](crates/cssstyle/README.md) | A document, stylesheets, and the screen: viewport, zoom, pixel ratio, colour scheme, media type | The computed style of every element |
+| [`cssstyle`](crates/cssstyle/README.md) | A document, its CSS, and the screen: viewport, zoom, pixel ratio, colour scheme, media type | The computed style of every element |
 | [`animtimeline`](crates/animtimeline/README.md) | Computed styles and a time | Animated values |
 | `stylecompose` (planned) | A document | Style and the box tree kept up to date together as the document changes |
 
