@@ -9948,9 +9948,9 @@ css/css-align/parsing/place-content-invalid.html | e.style['place-content'] = "s
 css/css-align/parsing/place-content-invalid.html | e.style['place-content'] = "self-start" should not set the property value	PASS
 css/css-align/parsing/place-content-invalid.html | e.style['place-content'] = "unsafe right stretch" should not set the property value	PASS
 css/css-align/parsing/place-content-invalid.html | e.style['place-content'] = "unsafe right" should not set the property value	PASS
-css/css-align/parsing/place-content-shorthand.html | e.style['place-content'] = "first baseline" should not set unrelated longhands	FAIL
-css/css-align/parsing/place-content-shorthand.html | e.style['place-content'] = "first baseline" should set align-content	FAIL
-css/css-align/parsing/place-content-shorthand.html | e.style['place-content'] = "first baseline" should set justify-content	FAIL
+css/css-align/parsing/place-content-shorthand.html | e.style['place-content'] = "first baseline" should not set unrelated longhands	PASS
+css/css-align/parsing/place-content-shorthand.html | e.style['place-content'] = "first baseline" should set align-content	PASS
+css/css-align/parsing/place-content-shorthand.html | e.style['place-content'] = "first baseline" should set justify-content	PASS
 css/css-align/parsing/place-content-shorthand.html | e.style['place-content'] = "last baseline flex-start" should not set unrelated longhands	PASS
 css/css-align/parsing/place-content-shorthand.html | e.style['place-content'] = "last baseline flex-start" should set align-content	PASS
 css/css-align/parsing/place-content-shorthand.html | e.style['place-content'] = "last baseline flex-start" should set justify-content	PASS
@@ -60647,15 +60647,15 @@ css/css-fonts/animations/font-palette-interpolation.html | An interpolation to i
 css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [--custom-palette] to [normal] at (-0.25) should be [--custom-palette]	FAIL
 css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [--custom-palette] to [normal] at (-2) should be [--custom-palette]	FAIL
 css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [--custom-palette] to [normal] at (0) should be [--custom-palette]	FAIL
-css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [--custom-palette] to [normal] at (0.3) should be [palette-mix(in oklab, --custom-palette, normal 30%)]	PASS
-css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [--custom-palette] to [normal] at (0.6) should be [palette-mix(in oklab, --custom-palette, normal 60%)]	PASS
+css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [--custom-palette] to [normal] at (0.3) should be [palette-mix(in oklab, --custom-palette, normal 30%)]	FAIL
+css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [--custom-palette] to [normal] at (0.6) should be [palette-mix(in oklab, --custom-palette, normal 60%)]	FAIL
 css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [--custom-palette] to [normal] at (1) should be [normal]	PASS
 css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [--custom-palette] to [normal] at (1.5) should be [normal]	PASS
 css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [initial] to [inherit] at (-0.25) should be [normal]	PASS
 css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [initial] to [inherit] at (-2) should be [normal]	PASS
 css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [initial] to [inherit] at (0) should be [normal]	PASS
-css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [initial] to [inherit] at (0.3) should be [palette-mix(in oklab, normal, light 30%)]	PASS
-css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [initial] to [inherit] at (0.6) should be [palette-mix(in oklab, normal, light 60%)]	PASS
+css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [initial] to [inherit] at (0.3) should be [palette-mix(in oklab, normal, light 30%)]	FAIL
+css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [initial] to [inherit] at (0.6) should be [palette-mix(in oklab, normal, light 60%)]	FAIL
 css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [initial] to [inherit] at (1) should be [light]	FAIL
 css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [initial] to [inherit] at (1.5) should be [light]	FAIL
 css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [initial] to [normal] at (-0.25) should be [normal]	PASS
@@ -60668,15 +60668,15 @@ css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: prope
 css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [light] to [dark] at (-0.25) should be [light]	FAIL
 css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [light] to [dark] at (-2) should be [light]	FAIL
 css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [light] to [dark] at (0) should be [light]	FAIL
-css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [light] to [dark] at (0.3) should be [palette-mix(in oklab, light, dark 30%)]	PASS
-css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [light] to [dark] at (0.6) should be [palette-mix(in oklab, light, dark 60%)]	PASS
+css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [light] to [dark] at (0.3) should be [palette-mix(in oklab, light, dark 30%)]	FAIL
+css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [light] to [dark] at (0.6) should be [palette-mix(in oklab, light, dark 60%)]	FAIL
 css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [light] to [dark] at (1) should be [dark]	FAIL
 css/css-fonts/animations/font-palette-interpolation.html | CSS Animations: property <font-palette> from [light] to [dark] at (1.5) should be [dark]	FAIL
 css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions with transition: all: property <font-palette> from [--custom-palette] to [normal] at (-0.25) should be [--custom-palette]	FAIL
 css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions with transition: all: property <font-palette> from [--custom-palette] to [normal] at (-2) should be [--custom-palette]	FAIL
 css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions with transition: all: property <font-palette> from [--custom-palette] to [normal] at (0) should be [--custom-palette]	FAIL
-css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions with transition: all: property <font-palette> from [--custom-palette] to [normal] at (0.3) should be [palette-mix(in oklab, --custom-palette, normal 30%)]	PASS
-css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions with transition: all: property <font-palette> from [--custom-palette] to [normal] at (0.6) should be [palette-mix(in oklab, --custom-palette, normal 60%)]	PASS
+css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions with transition: all: property <font-palette> from [--custom-palette] to [normal] at (0.3) should be [palette-mix(in oklab, --custom-palette, normal 30%)]	FAIL
+css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions with transition: all: property <font-palette> from [--custom-palette] to [normal] at (0.6) should be [palette-mix(in oklab, --custom-palette, normal 60%)]	FAIL
 css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions with transition: all: property <font-palette> from [--custom-palette] to [normal] at (1) should be [normal]	PASS
 css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions with transition: all: property <font-palette> from [--custom-palette] to [normal] at (1.5) should be [normal]	PASS
 css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions with transition: all: property <font-palette> from [initial] to [inherit] at (-0.25) should be [normal]	FAIL
@@ -60703,8 +60703,8 @@ css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions with 
 css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions: property <font-palette> from [--custom-palette] to [normal] at (-0.25) should be [--custom-palette]	FAIL
 css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions: property <font-palette> from [--custom-palette] to [normal] at (-2) should be [--custom-palette]	FAIL
 css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions: property <font-palette> from [--custom-palette] to [normal] at (0) should be [--custom-palette]	FAIL
-css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions: property <font-palette> from [--custom-palette] to [normal] at (0.3) should be [palette-mix(in oklab, --custom-palette, normal 30%)]	PASS
-css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions: property <font-palette> from [--custom-palette] to [normal] at (0.6) should be [palette-mix(in oklab, --custom-palette, normal 60%)]	PASS
+css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions: property <font-palette> from [--custom-palette] to [normal] at (0.3) should be [palette-mix(in oklab, --custom-palette, normal 30%)]	FAIL
+css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions: property <font-palette> from [--custom-palette] to [normal] at (0.6) should be [palette-mix(in oklab, --custom-palette, normal 60%)]	FAIL
 css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions: property <font-palette> from [--custom-palette] to [normal] at (1) should be [normal]	PASS
 css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions: property <font-palette> from [--custom-palette] to [normal] at (1.5) should be [normal]	PASS
 css/css-fonts/animations/font-palette-interpolation.html | CSS Transitions: property <font-palette> from [initial] to [inherit] at (-0.25) should be [normal]	FAIL
@@ -130136,10 +130136,10 @@ css/css-text/text-align/text-align-last-interpolation.html | CSS Animations: pro
 css/css-text/text-align/text-align-last-interpolation.html | CSS Animations: property <text-align-last> from [end] to [match-parent] at (-0.3) should be [end]	FAIL
 css/css-text/text-align/text-align-last-interpolation.html | CSS Animations: property <text-align-last> from [end] to [match-parent] at (0) should be [end]	FAIL
 css/css-text/text-align/text-align-last-interpolation.html | CSS Animations: property <text-align-last> from [end] to [match-parent] at (0.3) should be [end]	FAIL
-css/css-text/text-align/text-align-last-interpolation.html | CSS Animations: property <text-align-last> from [end] to [match-parent] at (0.5) should be [match-parent]	PASS
-css/css-text/text-align/text-align-last-interpolation.html | CSS Animations: property <text-align-last> from [end] to [match-parent] at (0.6) should be [match-parent]	PASS
-css/css-text/text-align/text-align-last-interpolation.html | CSS Animations: property <text-align-last> from [end] to [match-parent] at (1) should be [match-parent]	PASS
-css/css-text/text-align/text-align-last-interpolation.html | CSS Animations: property <text-align-last> from [end] to [match-parent] at (1.5) should be [match-parent]	PASS
+css/css-text/text-align/text-align-last-interpolation.html | CSS Animations: property <text-align-last> from [end] to [match-parent] at (0.5) should be [match-parent]	FAIL
+css/css-text/text-align/text-align-last-interpolation.html | CSS Animations: property <text-align-last> from [end] to [match-parent] at (0.6) should be [match-parent]	FAIL
+css/css-text/text-align/text-align-last-interpolation.html | CSS Animations: property <text-align-last> from [end] to [match-parent] at (1) should be [match-parent]	FAIL
+css/css-text/text-align/text-align-last-interpolation.html | CSS Animations: property <text-align-last> from [end] to [match-parent] at (1.5) should be [match-parent]	FAIL
 css/css-text/text-align/text-align-last-interpolation.html | CSS Animations: property <text-align-last> from [justify] to [center] at (-0.3) should be [justify]	FAIL
 css/css-text/text-align/text-align-last-interpolation.html | CSS Animations: property <text-align-last> from [justify] to [center] at (0) should be [justify]	FAIL
 css/css-text/text-align/text-align-last-interpolation.html | CSS Animations: property <text-align-last> from [justify] to [center] at (0.3) should be [justify]	FAIL
@@ -151060,8 +151060,8 @@ css/css-values/random-computed.tentative.html | Property cy value 'random(10%, 3
 css/css-values/random-computed.tentative.html | Property filter value 'drop-shadow(random(3px, 1px) random(6px, 1px) random(9px, 1px) black)'	PASS
 css/css-values/random-computed.tentative.html | Property flex-basis value 'random(10%, 30%)'	PASS
 css/css-values/random-computed.tentative.html | Property font-feature-settings value '"liga" random(3, 1)'	PASS
-css/css-values/random-computed.tentative.html | Property font-palette value 'palette-mix(in lch, --blue calc(90% * random(1, 0)), --yellow 10%)'	FAIL
-css/css-values/random-computed.tentative.html | Property font-palette value 'palette-mix(in lch, --blue random(90%, 10%), --yellow 10%)'	FAIL
+css/css-values/random-computed.tentative.html | Property font-palette value 'palette-mix(in lch, --blue calc(90% * random(1, 0)), --yellow 10%)'	PASS
+css/css-values/random-computed.tentative.html | Property font-palette value 'palette-mix(in lch, --blue random(90%, 10%), --yellow 10%)'	PASS
 css/css-values/random-computed.tentative.html | Property font-size value 'random(10px * 10% / 1%, 0%)'	FAIL
 css/css-values/random-computed.tentative.html | Property font-size value 'random(30%, 10%)'	PASS
 css/css-values/random-computed.tentative.html | Property font-style value 'oblique random(90deg, 10deg)'	PASS

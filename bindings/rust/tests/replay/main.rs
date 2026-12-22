@@ -19,10 +19,9 @@
 
 use std::any::Any;
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
 use std::io::{BufRead, Write};
-use std::rc::Rc;
 
 use margen::dom::{EventListener, MutationObserver, NodeFilter};
 // `dom`, `html` and `cssom` (the crate's modules) are imported by the call table included below.
@@ -171,21 +170,20 @@ fn object_json<T: Clone + PartialEq + 'static>(address: usize, root: &T) -> Stri
     out
 }
 
-type MutationCallback = Rc<dyn Fn(&[dom::MutationRecord], &MutationObserver)>;
-
 thread_local! {
-    /// The callbacks given to `MutationObserver::new`, by the id the trace has for them.
-    static MUTATION_CALLBACKS: RefCell<HashMap<i64, MutationCallback>> = RefCell::new(HashMap::new());
+    /// The ids of the callbacks given to `MutationObserver::new` in this trace.
+    static MUTATION_CALLBACKS: RefCell<HashSet<i64>> = RefCell::new(HashSet::new());
 }
 
-fn mutation_callback(id: i64) -> MutationCallback {
-    let callback: MutationCallback = Rc::new(move |records, observer| {
-        let list: Vec<String> = records.iter().map(|r| object_json(r.as_raw() as usize, r)).collect();
-        let me = object_json(observer.as_raw() as usize, observer);
-        call_back(id, format!("[[{}],{me}]", list.join(",")));
-    });
-    MUTATION_CALLBACKS.with(|c| c.borrow_mut().insert(id, callback.clone()));
-    callback
+fn keep_mutation_callback(id: i64) {
+    MUTATION_CALLBACKS.with(|c| c.borrow_mut().insert(id));
+}
+
+/// The callback with this id. It captures nothing but the id: `MutationObserver::new` takes only a `Send` closure.
+fn mutation_callback(id: i64, records: &[dom::MutationRecord], observer: &MutationObserver) {
+    let list: Vec<String> = records.iter().map(|r| object_json(r.as_raw() as usize, r)).collect();
+    let me = object_json(observer.as_raw() as usize, observer);
+    call_back(id, format!("[[{}],{me}]", list.join(",")));
 }
 
 // ---- Steps ----------------------------------------------------------------------------------------------------------
@@ -242,8 +240,8 @@ fn run(step: &Json, out: &mut String) -> Result<(), Answer> {
                 rp_items(rp_key(step, "records").unwrap_or(&NULL)).iter().map(rp_obj::<dom::MutationRecord>).collect();
             let observer = rp_obj::<MutationObserver>(rp_key(step, "observer").unwrap_or(&NULL));
             let id = rp_int(rp_key(step, "cb").unwrap_or(&NULL));
-            if let Some(callback) = MUTATION_CALLBACKS.with(|c| c.borrow().get(&id).cloned()) {
-                callback(&records, &observer);
+            if MUTATION_CALLBACKS.with(|c| c.borrow().contains(&id)) {
+                mutation_callback(id, &records, &observer);
             }
             rp_put_raw(out, "null");
         }
@@ -252,8 +250,8 @@ fn run(step: &Json, out: &mut String) -> Result<(), Answer> {
             if name == "margen_mutation_observer_new" {
                 let document = dom::Document::downcast(&rp_obj::<dom::EventTarget>(&rp_items(args)[0])).expect("a document");
                 let id = rp_int(rp_key(&rp_items(args)[1], "callback").unwrap_or(&NULL));
-                let callback = mutation_callback(id);
-                let observer = MutationObserver::new(&document, move |records, observer| callback(records, observer))
+                keep_mutation_callback(id);
+                let observer = MutationObserver::new(&document, move |records, observer| mutation_callback(id, records, observer))
                     .map_err(Answer::Exception)?;
                 rp_put_obj(out, observer.as_raw() as usize, &observer);
             } else {

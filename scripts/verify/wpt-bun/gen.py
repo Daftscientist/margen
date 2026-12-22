@@ -293,6 +293,9 @@ MWT_EXPORT void mwt_last_error(uint64_t* r) {
     r[2] = (uint64_t)(int64_t)margen_last_error_code();
     mwt_finish(r);
 }
+/* Makes the calling thread the document thread, so its calls are direct. Every call of this layer comes from Bun's one
+   JavaScript thread; without this each would be handed to the engine's thread, which made the longest pages time out. */
+MWT_EXPORT uint64_t mwt_start(void) { return margen_init_document_thread(); }
 /* A window made from HTML: in = html (2 words), url (2), width, height, whether to run the style engine, content type (2). */
 MWT_EXPORT int32_t mwt_window_new(const uint64_t* a, uint64_t* r) {
     mwt_reset(r);

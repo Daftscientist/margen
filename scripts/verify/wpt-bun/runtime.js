@@ -62,6 +62,7 @@ class Words {
 function load(thunksPath, apiPath) {
   const api = JSON.parse(fs.readFileSync(apiPath, 'utf8'));
   const symbolSpec = {
+    mwt_start: { args: [], returns: 'u64_fast' },
     mwt_pool_take: { args: ['ptr'], returns: 'void' },
     mwt_aux_take: { args: ['ptr'], returns: 'void' },
     mwt_read_words: { args: ['u64', 'u64', 'ptr'], returns: 'void' },
@@ -76,6 +77,7 @@ function load(thunksPath, apiPath) {
   for (const name of Object.keys(api.functions)) symbolSpec['mwt_' + name.slice('margen_'.length)] = { args: ['ptr', 'ptr'], returns: 'i32' };
   const lib = ffi.dlopen(thunksPath, symbolSpec);
   const S = lib.symbols;
+  if (!Number(S.mwt_start())) throw new Error('another thread already has the engine');
 
   const IN = new Words(512);
   const OUT = new Words(16);
