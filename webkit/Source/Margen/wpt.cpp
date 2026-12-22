@@ -24,7 +24,7 @@
 //   program           page, steps[]          web-animations tests: perform the steps in order on the loaded page, as the test's
 //                                                    script does (see wpt_animation_cases.py); the first step whose
 //                                                    check or exception differs from the test's is the failure. Steps:
-//                                                      element {var, tag}                  createElement(): in the body
+//                                                      element {var, tag}                  createElement(): an HTML element in the body
 //                                                      style {element, property, value}    element.style[property] = value
 //                                                      animate {var, element, keyframes, timing, composite}
 //                                                                                          element.animate(): plays
@@ -877,6 +877,8 @@ ReadValue timingMember(KeyframeEffect& effect, bool computed, const String& fiel
     if (!computed)
         return read(effect.getBindingsTiming());
     auto timing = effect.getBindingsComputedTiming();
+    if (field == "startTime"_s)
+        return ReadValue::ofMilliseconds(timing.startTime);
     if (field == "endTime"_s)
         return ReadValue::ofMilliseconds(timing.endTime);
     if (field == "activeDuration"_s)
@@ -970,9 +972,10 @@ std::optional<ExceptionCode> perform(Program& program, const String& op, JSON::O
 
     if (op == "element"_s) {
         String tag = step.getString("tag"_s);
-        auto created = (tag == "path"_s || tag == "rect"_s)
-            ? document.createElementNS(AtomString("http://www.w3.org/2000/svg"_s), AtomString(tag))
-            : document.createElementForBindings(AtomString(tag));
+        // document.createElement() in an HTML document: always an HTML element, an HTMLUnknownElement for "rect" or "path".
+        // (The web-animations tests that name those tags, stroke-linejoin and path-length, rely on that. An SVG element outside
+        // an <svg> root does not take part in animations in this engine, see docs/STUBS.md.)
+        auto created = document.createElementForBindings(AtomString(tag));
         if (created.hasException()) {
             error = "cannot create <" + utf8(tag) + ">";
             return std::nullopt;
