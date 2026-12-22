@@ -12,21 +12,21 @@ Listed bottom to top, in the order of the [layer table](../ARCHITECTURE.md#layer
 | [`webdata`](webdata.md) | Exists. URLs, origins, MIME types, HTTP values and text decoding |
 | [`resload`](resload.md) | Exists. Requests and responses, HTTP cache rules and the memory cache of loaded resources, filled through a fetch callback |
 | [`margen-skia`](margen-skia.md) | Exists. The Skia graphics library, built once for the crates that draw or measure text |
-| [`paintlist`](paintlist.md) | A drawing vocabulary and display list, with no backend |
+| [`paintlist`](paintlist.md) | Exists (first part). A drawing vocabulary and display list, with no backend |
 | [`textshape`](textshape.md) | Exists. Fonts, font matching and text shaping, with the font backend on `margen-skia` |
 | [`imgcodec`](imgcodec.md) | Exists. Image decoding to plain pixels |
-| [`pixpaint`](pixpaint.md) | Turns a display list into pixels with Skia |
-| [`cssstyle`](cssstyle.md) | Selector matching, the cascade and computed style |
-| [`animtimeline`](animtimeline.md) | CSS animations, transitions and the Web Animations timeline (optional) |
+| [`pixpaint`](pixpaint.md) | Exists (first part). Turns a display list into pixels with Skia |
+| [`cssstyle`](cssstyle.md) | Exists (first part). Selector matching, the cascade and computed style |
+| [`animtimeline`](animtimeline.md) | Exists (first part). CSS animations, transitions and the Web Animations timeline (optional) |
 | [`rendertree`](rendertree.md) | Exists (v0). The tree of boxes built from DOM and style |
-| [`boxlayout`](boxlayout.md) | Layout: block, inline, flex, grid, tables, text lines |
+| [`boxlayout`](boxlayout.md) | Exists (first part: block and inline layout and floats). Layout: block, inline, flex, grid, tables, text lines |
 | [`stylecompose`](stylecompose.md) | Keeps style and the box tree in step as the document changes |
 | [`paintcompose`](paintcompose.md) | Paints a laid-out document into a display list |
 | [`axtree`](axtree.md) | The accessibility tree, for a host's platform bridge (AT-SPI and so on; the bridges themselves are host adapters, not part of the crate) |
 | [`docshot`](docshot.md) | Exists. Structured snapshot of a laid-out document (format and codec so far) |
 | [`pagerun`](pagerun.md) | Live interaction: events, focus, selection, editing, scrolling, observers |
 
-Crates that exist without a plan here: `margen-build`, `margen-wtf`, `webnames` (its decision is in [DECISIONS.md](../DECISIONS.md)), `cssparse`, `htmlparse`, `domtree`, `markdom`, `svgdom`, `margen-abi`, `margen-bindgen`.
+Crates that exist without a plan here: `margen-build`, `margen-wtf`, `webnames` (its decision is in [DECISIONS.md](../DECISIONS.md)), `cssparse`, `htmlparse`, `domtree`, `markdom`, `svgdom`, `margen-abi`, `margen-bindgen`, `engine-tests`, `webleaf` and `leaf-compare` (their decision is the leaf libraries entry of 2026-12-21), `margen-platform` and the hosts `margen-host-std` and `margen-host-test` (the platforms entry of 2026-12-21), and `boxpaint`, which is new code written from the CSS specifications (the first pixels entry of 2026-12-21; it is the first part of what `paintcompose` will do with WebKit's own painters).
 
 Also here:
 

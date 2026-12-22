@@ -2,6 +2,8 @@
 
 Margen's web APIs (DOM, CSSOM, events and the rest) for six runtimes, over one C ABI described in [`docs/BINDINGS.md`](../docs/BINDINGS.md). In each language the classes have the names and behaviour of the web platform: a `Document`, an `Element`, `element.appendChild(node)`.
 
+**Supported languages.** Margen supports Rust, C, C++, Python and Bun ([decided 2026-12-21](../docs/BINDINGS.md#supported-languages-decided-2026-12-21)). Of the packages here, Python and Bun are supported. Node, Go, C# and Swift are kept building and tested, but are not released or promised until they join that list. Rust and C come from the generator (`margen-bindgen`), not from a package here, and the C++ layer is designed but not written yet.
+
 | Language | Folder | How it calls the library |
 |---|---|---|
 | JavaScript on **Bun** (first) | [js](js/README.md) | `bun:ffi`: no addon to compile, works in a `bun build --compile` executable |
