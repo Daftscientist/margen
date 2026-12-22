@@ -1,7 +1,9 @@
 # G5 modern: line layout, the legacy line layout and the layout engine below them
 
-Package g5-modern, branch `agent/g5-modern`, base `main` a8876ee3 (after U and D, #143, E, M and Q, #145, and the SVG
-resource and text renderers, #149).
+Package g5-modern, branch `agent/g5-modern`, base `main` 8a16dc339 (after U and D, #143, E, M and Q, #145, the SVG
+resource and text renderers, #149, the style composer crate, #155, and the SVG geometry and container renderers, #156).
+The split was made on a8876ee3; the rebase onto 8a16dc339 changed no code of this package, and the checks under
+"Verification" were run again after it.
 
 **Status: done.** Families L1 (layout state, formatting contexts, floats, shapes: 114 files), L2 (the layout tree: 65),
 L3 (the bridge between renderers and the layout engine, with the inline iterators: 46) and I2 (the legacy line layout
@@ -117,7 +119,9 @@ inventory name, so `modern-stages.tsv` and `owned/modern.txt` fail like C's and 
 Per-TU include scan, run on Depot with `scripts/margen-vendor --exec` against the configured tree:
 `g5-native-includes.py --build /cache/htmlcss --configured --report-only`, all packages, before and after. The private
 copy on Depot got temporary changes, never committed: every stage fragment's rows carry the fragment's package as owner
-(`modern`, `c`, `ud`, `svg-res`), and the files with no owner row (23 before, 21 after) are classified owner p0, stage mixed.
+(`modern`, `c`, `ud`, `svg-res`, and in the run after the rebase `svg-geo`, with SVGContainerLayout.cpp, which #156
+moved to layout/algorithms/g5/svg-geo/, dropped from G5-native-rendertree.sources), and the files with no owner row (23
+before, 21 after) are classified owner p0, stage mixed.
 "Before" is the base's sources and docs; the compile entries of the sources this package adds are left out of it. Paint
 files are not scanned (the gate counts paint as the upper side).
 
@@ -132,6 +136,7 @@ files are not scanned (the gate counts paint as the upper side).
 | layout/algorithms/g5/modern/ LineLayoutLayout.cpp, LegacyLineLayoutLayout.cpp, LegacyInlineFlowBoxLayout.cpp | | 10, 11, 12 (all B) |
 | rendering/stage/modern/LayoutIntegrationLayerPaintScope.cpp | | 13 (L 7, B 6) |
 | all packages: files, pairs, mixed inputs | 848, 4694 (B 2978, L 1695), 119 | 856, 4750 (B 3000, L 1729), 75 |
+| after the rebase onto 8a16dc339: package, all packages | | 264 files, 441 pairs (B 315, L 125, compose 1), 0 mixed; all packages 876 files, 4857 pairs (B 3154, L 1682, compose 19, P 2), 3 mixed |
 
 How to read the pair counts:
 
@@ -187,15 +192,18 @@ How to read the pair counts:
 - `scripts/margen-vendor --syntax-check` of the touched files: all OK; the nine split and new sources again with
   `-Werror=undefined-inline -Werror=undefined-internal -Werror=missing-declarations -Werror=unused-function -UNDEBUG
   -DASSERT_ENABLED=1`: all OK.
-- Whole engine, `scripts/margen-vendor --syntax-check-built --bundles webkit/Source/WebCore webkit/Source/Margen`: 3283
-  checked, 0 failed; the 7 files already failing at the base commit are the only failures.
-- Engine job (`scripts/margen-engine`, on Depot, after rebasing onto main a8876ee3): plumbing 15 of 15, feature tests 29
-  of 29, WPT subset 13951 of 15548 and LayoutTests 903 of 1074, both with no regression against their baselines.
+- Whole engine, `scripts/margen-vendor --syntax-check-built --bundles webkit/Source/WebCore webkit/Source/Margen`, after
+  rebasing onto 8a16dc339: 3321 checked, 0 failed; the 7 files already failing at the base commit (SnapshotSerialize,
+  InsertListCommand, FrameDestructionObserver, LocalFrame, MarkedText, RenderLayerFilters, RenderView) are the only
+  failures. Before the rebase, on a8876ee3: 3283 checked, 0 failed.
+- Engine job (`scripts/margen-engine`, on Depot, after rebasing onto main 8a16dc339): build OK, plumbing 16 of 16 (the
+  style composer crate added a program), feature tests 29 of 29, WPT subset 14345 of 16146 and LayoutTests 926 of 1108,
+  both with no regression against their baselines. On a8876ee3 it was 15 of 15, 29, 13951 of 15548 and 903 of 1074.
   `margen_g5_plumbing` has a new part, `checkLineLayoutStages` (webkit/Source/Margen/g5_modern_plumbing.cpp): the family
   is installed in the integrated engine and the forwarders give the answers of the layout bodies; in a context that never
   had a layout service each forwarder answers "none" and damages no line; with a fake family each forwarder passes the
   lines and its operands and returns the family's answer; after the layout service was detached each of the five stops
   (each case in a child process). Its first run failed: a block that leaves its context loses its lines, so the check
   now builds lines by hand inside the tree-only and the fake context.
-- `margen-build` on all 32 workspace crates: every crate builds and passes its tests.
+- `margen-build` on all 33 workspace crates, after the rebase: every crate builds and passes its tests.
 - `python3 scripts/check-doc-links.py` and `python3 scripts/check-one-owner.py` pass.
