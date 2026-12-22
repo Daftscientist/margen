@@ -37,6 +37,8 @@
 #include "SVGResources.h"
 #include "SVGResourcesCache.h"
 #include "SVGVisitedRendererTracking.h"
+#include <WebCore/SvgGeometryStageClients.h>
+#include <WebCore/SvgGeometryStageState.h>
 #include <wtf/SetForScope.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -44,25 +46,6 @@
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(LegacyRenderSVGContainer);
-
-static bool shouldSuspendRepaintForChildren(const LegacyRenderSVGContainer& container)
-{
-    // Issuing repaint requires absolute rect which means ancestor tree walk.
-    // In cases when a container has many direct children, the overhead of resolving each individual repaint rects
-    // is so large that issuing repaint for the container itself ends up being cheaper.
-    static constexpr size_t maximumRequiredChildren = 200;
-    static constexpr size_t minimumRequiredChildren = 50;
-
-    size_t numberOfChildren = 0;
-    for (auto& child : childrenOfType<RenderElement>(container)) {
-        ++numberOfChildren;
-        if (!child.needsLayout() || child.firstChild())
-            return false;
-        if (numberOfChildren >= maximumRequiredChildren)
-            return true;
-    }
-    return numberOfChildren >= minimumRequiredChildren;
-}
 
 LegacyRenderSVGContainer::LegacyRenderSVGContainer(Type type, SVGElement& element, Style::ComputedStyle&& style, OptionSet<SVGModelObjectFlag> svgFlags)
     : LegacyRenderSVGModelObject(type, element, WTF::move(style), svgFlags | SVGModelObjectFlag::IsContainer | SVGModelObjectFlag::UsesBoundaryCaching)
@@ -73,49 +56,7 @@ LegacyRenderSVGContainer::~LegacyRenderSVGContainer() = default;
 
 void LegacyRenderSVGContainer::layout()
 {
-    StackStats::LayoutCheckPoint layoutCheckPoint;
-    ASSERT(needsLayout());
-
-    // LegacyRenderSVGRoot disables paint offset cache for the SVG rendering tree.
-    ASSERT(!view().frameView().layoutContext().isPaintOffsetCacheEnabled());
-    auto repaintIsSuspendedForChildrenDuringLayoutScope = SetForScope { m_repaintIsSuspendedForChildrenDuringLayout, shouldSuspendRepaintForChildren(*this) };
-
-    auto checkForRepaintOverride = m_repaintIsSuspendedForChildrenDuringLayout || selfWillPaint() ? LayoutRepainter::CheckForRepaint::Yes : SVGRenderSupport::checkForSVGRepaintDuringLayout(*this);
-    auto shouldIssueFullRepaint = m_repaintIsSuspendedForChildrenDuringLayout ? LayoutRepainter::ShouldAlwaysIssueFullRepaint::Yes : LayoutRepainter::ShouldAlwaysIssueFullRepaint::No;
-    LayoutRepainter repainter(*this, checkForRepaintOverride, shouldIssueFullRepaint, RepaintOutlineBounds::No);
-
-    // Allow LegacyRenderSVGViewportContainer to update its viewport.
-    calcViewport();
-
-    // Allow LegacyRenderSVGTransformableContainer to update its transform.
-    bool updatedTransform = calculateLocalTransform();
-
-    setHasScalingAncestor(SVGRenderSupport::computeHasScalingAncestor(*this));
-
-    // LegacyRenderSVGViewportContainer needs to set the 'layout size changed' flag.
-    determineIfLayoutSizeChanged();
-
-    SVGRenderSupport::layoutChildren(*this, selfNeedsLayout() || SVGRenderSupport::filtersForceContainerLayout(*this));
-
-    // Invalidate all resources of this client if our layout changed.
-    if (everHadLayout() && needsLayout())
-        SVGResourcesCache::clientLayoutChanged(*this);
-
-    // At this point LayoutRepainter already grabbed the old bounds,
-    // recalculate them now so repaintAfterLayout() uses the new bounds.
-    if (m_needsBoundariesUpdate || updatedTransform) {
-        updateCachedBoundaries();
-        m_needsBoundariesUpdate = false;
-
-        // New bounds can affect transforms, so recompute them here if needed.
-        calculateLocalTransform();
-
-        if (CheckedPtr parent = this->parent())
-            parent->invalidateCachedBoundaries();
-    }
-
-    repainter.repaintAfterLayout();
-    clearNeedsLayout();
+    svgGeometryLayoutClient(*this).layout(*this);
 }
 
 bool LegacyRenderSVGContainer::selfWillPaint()
@@ -124,58 +65,9 @@ bool LegacyRenderSVGContainer::selfWillPaint()
     return resources && resources->filter();
 }
 
-void LegacyRenderSVGContainer::paint(PaintInfo& paintInfo, const LayoutPoint&)
+void LegacyRenderSVGContainer::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
-    if (paintInfo.phase != PaintPhase::EventRegion && paintInfo.context().paintingDisabled())
-        return;
-
-    // Spec: groups w/o children still may render filter content.
-    if (!firstChild() && !selfWillPaint())
-        return;
-
-    FloatRect repaintRect = repaintRectInLocalCoordinates();
-    if (!SVGRenderSupport::paintInfoIntersectsRepaintRect(repaintRect, localToParentTransform(), paintInfo))
-        return;
-
-    PaintInfo childPaintInfo(paintInfo);
-    {
-        GraphicsContextStateSaver stateSaver(childPaintInfo.context());
-
-        // Let the LegacyRenderSVGViewportContainer subclass clip if necessary
-        applyViewportClip(childPaintInfo);
-
-        auto transform = localToParentTransform();
-        childPaintInfo.applyTransform(transform);
-        if (paintInfo.phase == PaintPhase::EventRegion && childPaintInfo.eventRegionContext())
-            childPaintInfo.eventRegionContext()->pushTransform(transform);
-
-        SVGRenderingContext renderingContext;
-        bool continueRendering = true;
-        if (childPaintInfo.phase == PaintPhase::Foreground) {
-            renderingContext.prepareToRenderSVGContent(*this, childPaintInfo);
-            continueRendering = renderingContext.isRenderingPrepared();
-        }
-
-        if (continueRendering) {
-            childPaintInfo.updateSubtreePaintRootForChildren(this);
-            for (auto& child : childrenOfType<RenderElement>(*this))
-                child.paint(childPaintInfo, IntPoint());
-        }
-
-        if (paintInfo.phase == PaintPhase::EventRegion && childPaintInfo.eventRegionContext())
-            childPaintInfo.eventRegionContext()->popTransform();
-    }
-
-    
-    // FIXME: This really should be drawn from local coordinates, but currently we hack it
-    // to avoid our clip killing our outline rect. Thus we translate our
-    // outline rect into parent coords before drawing.
-    // FIXME: This means our focus ring won't share our rotation like it should.
-    // We should instead disable our clip during PaintPhase::Outline
-    if (paintInfo.phase == PaintPhase::SelfOutline && style().usedOutlineWidth() && style().usedVisibility() == Visibility::Visible) {
-        IntRect paintRectInParent = enclosingIntRect(localToParentTransform().mapRect(repaintRect));
-        paintOutline(paintInfo, paintRectInParent);
-    }
+    svgGeometryPaintClient(*this).paint(*this, paintInfo, paintOffset);
 }
 
 // addFocusRingRects is called from paintOutline and needs to be in the same coordinates as the paintOutline call

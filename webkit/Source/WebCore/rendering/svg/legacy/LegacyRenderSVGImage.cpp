@@ -46,6 +46,8 @@
 #include "SVGResourcesCache.h"
 #include "SVGVisitedRendererTracking.h"
 #include "Settings.h"
+#include <WebCore/SvgGeometryStageClients.h>
+#include <WebCore/SvgGeometryStageState.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -120,130 +122,17 @@ FloatRect LegacyRenderSVGImage::calculateObjectBoundingBox() const
 
 bool LegacyRenderSVGImage::updateImageViewport()
 {
-    FloatRect oldBoundaries = m_objectBoundingBox;
-    m_objectBoundingBox = calculateObjectBoundingBox();
-
-    bool updatedViewport = false;
-    URL imageSourceURL = protect(document())->encodingParseURL(protect(imageElement())->imageSourceURL());
-
-    // Images with preserveAspectRatio=none should force non-uniform scaling. This can be achieved
-    // by setting the image's container size to its intrinsic size.
-    // See: http://www.w3.org/TR/SVG/single-page.html, 7.8 The ‘preserveAspectRatio’ attribute.
-    if (imageElement().preserveAspectRatio().align() == SVGPreserveAspectRatioValue::SVG_PRESERVEASPECTRATIO_NONE) {
-        if (RefPtr cachedImage = imageResource().cachedImage()) {
-            LayoutSize intrinsicSize = cachedImage->imageSize({ }, style().usedZoom());
-            if (intrinsicSize != imageResource().imageSize(style().usedZoom())) {
-                imageResource().setContainerContext(roundedIntSize(intrinsicSize), imageSourceURL);
-                updatedViewport = true;
-            }
-        }
-    }
-
-    if (oldBoundaries != m_objectBoundingBox) {
-        if (!updatedViewport)
-            imageResource().setContainerContext(enclosingIntRect(m_objectBoundingBox).size(), imageSourceURL);
-        updatedViewport = true;
-        m_needsBoundariesUpdate = true;
-    }
-
-    return updatedViewport;
+    return svgGeometryLayoutClient(*this).updateImageViewport(*this);
 }
 
 void LegacyRenderSVGImage::layout()
 {
-    StackStats::LayoutCheckPoint layoutCheckPoint;
-    ASSERT(needsLayout());
-
-    auto checkForRepaintOverride = !selfNeedsLayout() ? LayoutRepainter::CheckForRepaint::No : SVGRenderSupport::checkForSVGRepaintDuringLayout(*this);
-    LayoutRepainter repainter(*this, checkForRepaintOverride, { }, RepaintOutlineBounds::No);
-    updateImageViewport();
-
-    bool transformOrBoundariesUpdate = m_needsTransformUpdate || m_needsBoundariesUpdate;
-    if (m_needsTransformUpdate) {
-        m_localTransform = protect(imageElement())->animatedLocalTransform();
-        m_needsTransformUpdate = false;
-    }
-
-    if (m_needsBoundariesUpdate) {
-        m_repaintBoundingBox = m_objectBoundingBox;
-        SVGRenderSupport::intersectRepaintRectWithResources(*this, m_repaintBoundingBox);
-        m_needsBoundariesUpdate = false;
-    }
-
-    // Invalidate all resources of this client if our layout changed.
-    if (everHadLayout() && selfNeedsLayout())
-        SVGResourcesCache::clientLayoutChanged(*this);
-
-    // If our bounds changed, notify the parents.
-    if (transformOrBoundariesUpdate) {
-        if (CheckedPtr parent = this->parent())
-            parent->invalidateCachedBoundaries();
-    }
-
-    repainter.repaintAfterLayout();
-    clearNeedsLayout();
+    svgGeometryLayoutClient(*this).layout(*this);
 }
 
-void LegacyRenderSVGImage::paint(PaintInfo& paintInfo, const LayoutPoint&)
+void LegacyRenderSVGImage::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
-    if (paintInfo.phase == PaintPhase::EventRegion) {
-        if (style().usedVisibility() == Visibility::Hidden || m_objectBoundingBox.isEmpty())
-            return;
-
-        paintInfo.eventRegionContext()->unite(FloatRoundedRect(strokeBoundingBox()), *this, style(), false);
-        return;
-    }
-
-    if (paintInfo.context().paintingDisabled() || paintInfo.phase != PaintPhase::Foreground
-        || style().usedVisibility() == Visibility::Hidden || !imageResource().cachedImage())
-        return;
-
-    FloatRect boundingBox = repaintRectInLocalCoordinates();
-    if (!SVGRenderSupport::paintInfoIntersectsRepaintRect(boundingBox, m_localTransform, paintInfo))
-        return;
-
-    PaintInfo childPaintInfo(paintInfo);
-    GraphicsContextStateSaver stateSaver(childPaintInfo.context());
-    childPaintInfo.applyTransform(m_localTransform);
-
-    if (childPaintInfo.phase == PaintPhase::Foreground) {
-        SVGRenderingContext renderingContext(*this, childPaintInfo);
-
-        if (renderingContext.isRenderingPrepared()) {
-            if (style().bufferedRendering() == BufferedRendering::Static && renderingContext.bufferForeground(m_bufferedForeground))
-                return;
-
-            paintForeground(childPaintInfo);
-        }
-    }
-
-    if (style().usedOutlineWidth())
-        paintOutline(childPaintInfo, IntRect(boundingBox));
-}
-
-void LegacyRenderSVGImage::paintForeground(PaintInfo& paintInfo)
-{
-    RefPtr<Image> image = imageResource().image();
-    if (!image)
-        return;
-
-    FloatRect destRect = m_objectBoundingBox;
-    FloatRect srcRect(0, 0, image->width(), image->height());
-
-    imageElement().preserveAspectRatio().transformRect(destRect, srcRect);
-
-    ImagePaintingOptions options = {
-        imageOrientation(),
-        ImageQualityController::chooseInterpolationQualityForSVG(paintInfo.context(), *this, *image),
-        settings().imageSubsamplingEnabled() ? AllowImageSubsampling::Yes : AllowImageSubsampling::No,
-        settings().showDebugBorders() ? ShowDebugBackground::Yes : ShowDebugBackground::No,
-        settings().hdrAcceleratedApplyGainMapEnabled() ? AllowAcceleratedApplyGainMap::Yes : AllowAcceleratedApplyGainMap::No,
-        paintInfo.paintBehavior.contains(PaintBehavior::DrawsHDRContent) ? DrawsHDRContent::Yes : DrawsHDRContent::No,
-        style().dynamicRangeLimit().toPlatformDynamicRangeLimit()
-    };
-
-    auto& context = paintInfo.context();
-    context.drawImage(*image, destRect, srcRect, options);
+    svgGeometryPaintClient(*this).paint(*this, paintInfo, paintOffset);
 }
 
 void LegacyRenderSVGImage::invalidateBufferedForeground()

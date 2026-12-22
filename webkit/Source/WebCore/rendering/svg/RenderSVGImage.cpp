@@ -46,6 +46,8 @@
 #include "SVGImageElement.h"
 #include "SVGVisitedRendererTracking.h"
 #include "Settings.h"
+#include <WebCore/SvgGeometryStageClients.h>
+#include <WebCore/SvgGeometryStageState.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -109,134 +111,12 @@ FloatRect RenderSVGImage::calculateObjectBoundingBox() const
 
 void RenderSVGImage::layout()
 {
-    StackStats::LayoutCheckPoint layoutCheckPoint;
-
-    LayoutRepainter repainter(*this);
-
-    updateImageViewport();
-
-    // Refresh the layout-rect size only. SVGContainerLayout assigns the container-relative location.
-    setCurrentSVGLayoutRect({ currentSVGLayoutLocation(), enclosingLayoutRect(m_objectBoundingBox).size() });
-
-    updateLayerTransform();
-    updateCachedVisualOverflowRect();
-
-    repainter.repaintAfterLayout();
-    clearNeedsLayout();
+    svgGeometryLayoutClient(*this).layout(*this);
 }
 
 void RenderSVGImage::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
-    if (paintInfo.phase == PaintPhase::EventRegion) {
-        paintSVGEventRegion(paintInfo, paintOffset);
-        return;
-    }
-
-    OptionSet<PaintPhase> relevantPaintPhases { PaintPhase::Foreground, PaintPhase::ClippingMask, PaintPhase::Mask, PaintPhase::Outline, PaintPhase::SelfOutline };
-    if (!shouldPaintSVGRenderer(paintInfo, relevantPaintPhases) || !imageResource().cachedImage())
-        return;
-
-    if (paintInfo.phase == PaintPhase::ClippingMask) {
-        paintSVGClippingMask(paintInfo, objectBoundingBox());
-        return;
-    }
-
-    auto adjustedPaintOffset = paintOffset + currentSVGLayoutLocation();
-    if (paintInfo.phase == PaintPhase::Mask) {
-        paintSVGMask(paintInfo, adjustedPaintOffset);
-        return;
-    }
-
-    auto visualOverflowRect = visualOverflowRectEquivalent();
-    visualOverflowRect.moveBy(adjustedPaintOffset);
-    if (!visualOverflowRect.intersects(paintInfo.rect))
-        return;
-
-    GraphicsContextStateSaver stateSaver(paintInfo.context());
-
-    if (paintInfo.phase == PaintPhase::Outline || paintInfo.phase == PaintPhase::SelfOutline) {
-        paintInfo.context().resetClip();
-        paintSVGOutline(paintInfo, adjustedPaintOffset);
-        return;
-    }
-
-    ASSERT(paintInfo.phase == PaintPhase::Foreground);
-
-    auto coordinateSystemOriginTranslation = adjustedPaintOffset - flooredLayoutPoint(objectBoundingBox().location());
-    paintInfo.context().translate(coordinateSystemOriginTranslation.width(), coordinateSystemOriginTranslation.height());
-
-    if (style().bufferedRendering() == BufferedRendering::Static && bufferForeground(paintInfo, flooredLayoutPoint(objectBoundingBox().location())))
-        return;
-
-    paintForeground(paintInfo, flooredLayoutPoint(objectBoundingBox().location()));
-}
-
-ImageDrawResult RenderSVGImage::paintIntoRect(PaintInfo& paintInfo, const FloatRect& rect, const FloatRect& sourceRect)
-{
-    if (!imageResource().cachedImage() || rect.width() <= 0 || rect.height() <= 0)
-        return ImageDrawResult::DidNothing;
-
-    RefPtr<Image> image = imageResource().image();
-    if (!image || image->isNull())
-        return ImageDrawResult::DidNothing;
-
-    ImagePaintingOptions options {
-        CompositeOperator::SourceOver,
-        DecodingMode::Synchronous,
-        imageOrientation(),
-        ImageQualityController::chooseInterpolationQualityForSVG(paintInfo.context(), *this, *image),
-        settings().imageSubsamplingEnabled() ? AllowImageSubsampling::Yes : AllowImageSubsampling::No,
-        settings().showDebugBorders() ? ShowDebugBackground::Yes : ShowDebugBackground::No,
-        settings().hdrAcceleratedApplyGainMapEnabled() ? AllowAcceleratedApplyGainMap::Yes : AllowAcceleratedApplyGainMap::No,
-        paintInfo.paintBehavior.contains(PaintBehavior::DrawsHDRContent) ? DrawsHDRContent::Yes : DrawsHDRContent::No,
-        style().dynamicRangeLimit().toPlatformDynamicRangeLimit()
-    };
-
-    auto drawResult = paintInfo.context().drawImage(*image, rect, sourceRect, options);
-    if (drawResult == ImageDrawResult::DidRequestDecoding)
-        protect(imageResource().cachedImage())->addClientWaitingForAsyncDecoding(protect(cachedImageClient()));
-
-    return drawResult;
-}
-
-void RenderSVGImage::paintForeground(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
-{
-    GraphicsContext& context = paintInfo.context();
-    if (context.invalidatingImagesWithAsyncDecodes()) {
-        if (cachedImage() && cachedImage()->isClientWaitingForAsyncDecoding(cachedImageClient()))
-            protect(cachedImage())->removeAllClientsWaitingForAsyncDecoding();
-        return;
-    }
-
-    if (!imageResource().cachedImage()) {
-        viewHost().addRelevantUnpaintedObject(*this, visualOverflowRectEquivalent());
-        return;
-    }
-
-    RefPtr<Image> image = imageResource().image();
-    if (!image || image->isNull()) {
-        viewHost().addRelevantUnpaintedObject(*this, visualOverflowRectEquivalent());
-        return;
-    }
-
-    FloatRect contentBoxRect = borderBoxRectEquivalent();
-    FloatRect replacedContentRect(0, 0, image->width(), image->height());
-    imageElement().preserveAspectRatio().transformRect(contentBoxRect, replacedContentRect);
-
-    contentBoxRect.moveBy(paintOffset);
-
-    ImageDrawResult result = paintIntoRect(paintInfo, contentBoxRect, replacedContentRect);
-
-    if (cachedImage() && !context.paintingDisabled()) {
-        // For now, count images as unpainted if they are still progressively loading. We may want
-        // to refine this in the future to account for the portion of the image that has painted.
-        replacedContentRect.moveBy(paintOffset);
-        auto visibleRect = intersection(replacedContentRect, contentBoxRect);
-        if (cachedImage()->isLoading() || result == ImageDrawResult::DidRequestDecoding)
-            viewHost().addRelevantUnpaintedObject(*this, enclosingLayoutRect(visibleRect));
-        else
-            viewHost().addRelevantRepaintedObject(*this, enclosingLayoutRect(visibleRect));
-    }
+    svgGeometryPaintClient(*this).paint(*this, paintInfo, paintOffset);
 }
 
 bool RenderSVGImage::nodeAtPoint(const HitTestRequest& request, HitTestResult& result, const HitTestLocation& locationInContainer, const LayoutPoint& accumulatedOffset, HitTestAction hitTestAction)
@@ -283,33 +163,7 @@ bool RenderSVGImage::nodeAtPoint(const HitTestRequest& request, HitTestResult& r
 
 bool RenderSVGImage::updateImageViewport()
 {
-    auto oldBoundaries = m_objectBoundingBox;
-    m_objectBoundingBox = calculateObjectBoundingBox();
-
-    bool updatedViewport = false;
-    Ref imageElement = this->imageElement();
-    URL imageSourceURL = protect(document())->encodingParseURL(imageElement->imageSourceURL());
-
-    // Images with preserveAspectRatio=none should force non-uniform scaling. This can be achieved
-    // by setting the image's container size to its intrinsic size.
-    // See: http://www.w3.org/TR/SVG/single-page.html, 7.8 The ‘preserveAspectRatio’ attribute.
-    if (imageElement->preserveAspectRatio().align() == SVGPreserveAspectRatioValue::SVG_PRESERVEASPECTRATIO_NONE) {
-        if (RefPtr cachedImage = imageResource().cachedImage()) {
-            LayoutSize intrinsicSize = cachedImage->imageSize({ }, style().usedZoom());
-            if (intrinsicSize != imageResource().imageSize(style().usedZoom())) {
-                imageResource().setContainerContext(roundedIntSize(intrinsicSize), imageSourceURL);
-                updatedViewport = true;
-            }
-        }
-    }
-
-    if (oldBoundaries != m_objectBoundingBox) {
-        if (!updatedViewport)
-            imageResource().setContainerContext(enclosingIntRect(m_objectBoundingBox).size(), imageSourceURL);
-        updatedViewport = true;
-    }
-
-    return updatedViewport;
+    return svgGeometryLayoutClient(*this).updateImageViewport(*this);
 }
 
 void RenderSVGImage::repaintOrMarkForLayout(const IntRect* rect)
@@ -370,49 +224,6 @@ void RenderSVGImage::imageChanged(WrappedImagePtr newImage, const IntRect* rect)
 
     if (CheckedPtr cache = protect(document())->axSink())
         cache->deferRecomputeIsIgnoredIfNeeded(protect(imageElement()).ptr());
-}
-
-bool RenderSVGImage::bufferForeground(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
-{
-    auto& destinationContext = paintInfo.context();
-
-    auto repaintBoundingBox = borderBoxRectEquivalent();
-    repaintBoundingBox.moveBy(paintOffset);
-
-    // Invalidate an existing buffer if the scale is not correct.
-    const auto& absoluteTransform = destinationContext.getCTM(GraphicsContext::DefinitelyIncludeDeviceScale);
-
-    auto absoluteTargetRect = enclosingIntRect(absoluteTransform.mapRect(repaintBoundingBox));
-    if (m_bufferedForeground) {
-        if (absoluteTargetRect.size() != protect(m_bufferedForeground)->backendSize())
-            m_bufferedForeground = nullptr;
-        else {
-            const auto& absoluteTransformBuffer = protect(m_bufferedForeground)->context().getCTM(GraphicsContext::DefinitelyIncludeDeviceScale);
-            if (absoluteTransformBuffer != absoluteTransform)
-                m_bufferedForeground = nullptr;
-        }
-    }
-
-    // Create a new buffer and paint the foreground into it.
-    if (!m_bufferedForeground) {
-        m_bufferedForeground = destinationContext.createAlignedImageBuffer(expandedIntSize(repaintBoundingBox.size()));
-        if (!m_bufferedForeground)
-            return false;
-    }
-
-    auto& bufferedContext = protect(m_bufferedForeground)->context();
-    bufferedContext.clearRect(absoluteTargetRect);
-
-    PaintInfo bufferedInfo(paintInfo);
-    bufferedInfo.setContext(bufferedContext);
-    paintForeground(bufferedInfo, paintOffset);
-
-    destinationContext.concatCTM(absoluteTransform.inverse().value_or(AffineTransform()));
-    RefPtr bufferedForeground = m_bufferedForeground.copyRef();
-    destinationContext.drawImageBuffer(*bufferedForeground, absoluteTargetRect);
-    destinationContext.concatCTM(absoluteTransform);
-
-    return true;
 }
 
 bool RenderSVGImage::needsHasSVGTransformFlags() const

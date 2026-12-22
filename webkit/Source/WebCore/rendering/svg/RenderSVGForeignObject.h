@@ -72,6 +72,16 @@ private:
     void applyTransform(TransformationMatrix&, const Style::ComputedStyle&, const FloatRect& boundingBox, OptionSet<Style::TransformResolverOption>) const final;
 
     FloatRect m_viewport;
+
+    // G5 S1A and S2A. The original bodies of the layout and paint members above. RenderSVGForeignObject runs them through the typed
+    // families of rendering/stage/svg-geo/SvgGeometryStageClients.h: the members above keep their signatures and forward to
+    // the family, and the family calls these, which are defined in layout/algorithms/g5/svg-geo/RenderSVGForeignObjectLayout.cpp and paint/g5/svg-geo/RenderSVGForeignObjectPaint.cpp.
+    friend class IntegratedSvgGeometryLayout;
+    friend class IntegratedSvgGeometryPaint;
+    void paintImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
+    void updateLogicalWidthImplementation();
+    RenderBox::LogicalExtentComputedValues computeLogicalHeightImplementation(LayoutUnit, LayoutUnit logicalTop) const;
+    void layoutImplementation();
 };
 
 } // namespace WebCore

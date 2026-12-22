@@ -41,6 +41,9 @@
 #include "SVGSubpathData.h"
 #include "SVGVisitedRendererTracking.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include <WebCore/SvgGeometryShared.h>
+#include <WebCore/SvgGeometryStageClients.h>
+#include <WebCore/SvgGeometryStageState.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -89,27 +92,9 @@ FloatRect RenderSVGPath::adjustStrokeBoundingBoxForZeroLengthLinecaps(RepaintRec
     return strokeBoundingBox;
 }
 
-static void useStrokeStyleToFill(GraphicsContext& context)
-{
-    if (RefPtr gradient = context.strokeGradient())
-        context.setFillGradient(*gradient, context.strokeGradientSpaceTransform());
-    else if (RefPtr pattern = context.strokePattern())
-        context.setFillPattern(*pattern);
-    else
-        context.setFillColor(context.strokeColor());
-}
-
 void RenderSVGPath::strokeShape(GraphicsContext& context) const
 {
-    if (style().stroke().isNone() || !style().strokeWidth().isPossiblyPositive())
-        return;
-
-    // This happens only if the layout was never been called for this element.
-    if (!hasPath())
-        return;
-
-    RenderSVGShape::strokeShape(context);
-    strokeZeroLengthSubpaths(context);
+    svgGeometryPaintClient(*this).strokeShape(*this, context);
 }
 
 bool RenderSVGPath::shapeDependentStrokeContains(const FloatPoint& point, PointCoordinateSpace pointCoordinateSpace)
@@ -159,49 +144,6 @@ void RenderSVGPath::updateZeroLengthSubpaths()
     subpathData.pathIsDone();
 }
 
-void RenderSVGPath::strokeZeroLengthSubpaths(GraphicsContext& context) const
-{
-    if (m_zeroLengthLinecapLocations.isEmpty())
-        return;
-
-    AffineTransform nonScalingTransform;
-    if (hasNonScalingStroke())
-        nonScalingTransform = nonScalingStrokeTransform();
-
-    GraphicsContextStateSaver stateSaver(context, true);
-    useStrokeStyleToFill(context);
-
-    float strokeWidth = this->strokeWidth();
-    bool isSquareCap = style().capStyle() == LineCap::Square;
-    for (auto& linecapLocation : m_zeroLengthLinecapLocations) {
-        // The linecap location is path geometry, not stroke geometry. So when
-        // vector-effect: non-scaling-stroke is in effect, the transform must be
-        // applied to the position where the cap is drawn -- not to the generated
-        // cap shape, which would otherwise be distorted by the transform.
-        auto position = hasNonScalingStroke() ? nonScalingTransform.mapPoint(linecapLocation) : linecapLocation;
-        auto subpathRect = zeroLengthSubpathRect(position, strokeWidth);
-        if (isSquareCap)
-            context.fillRect(subpathRect);
-        else
-            context.fillEllipse(subpathRect);
-    }
-}
-
-static inline RenderSVGResourceMarker* NODELETE markerForType(SVGMarkerType type, RenderSVGResourceMarker* markerStart, RenderSVGResourceMarker* markerMid, RenderSVGResourceMarker* markerEnd)
-{
-    switch (type) {
-    case SVGMarkerType::Start:
-        return markerStart;
-    case SVGMarkerType::Middle:
-        return markerMid;
-    case SVGMarkerType::End:
-        return markerEnd;
-    }
-
-    ASSERT_NOT_REACHED();
-    return 0;
-}
-
 bool RenderSVGPath::shouldGenerateMarkerPositions() const
 {
     if (style().hasMarkers() && protect(graphicsElement())->supportsMarkers())
@@ -211,34 +153,7 @@ bool RenderSVGPath::shouldGenerateMarkerPositions() const
 
 void RenderSVGPath::drawMarkers(PaintInfo& paintInfo)
 {
-    if (m_markerPositions.isEmpty())
-        return;
-
-    static NeverDestroyed<SVGVisitedRendererTracking::VisitedSet> s_visitedSet;
-
-    SVGVisitedRendererTracking recursionTracking(s_visitedSet);
-    if (recursionTracking.isVisiting(*this))
-        return;
-
-    SVGVisitedRendererTracking::Scope recursionScope(recursionTracking, *this);
-
-    CheckedPtr markerStart = svgMarkerStartResourceFromStyle();
-    CheckedPtr markerMid = svgMarkerMidResourceFromStyle();
-    CheckedPtr markerEnd = svgMarkerEndResourceFromStyle();
-    if (!markerStart && !markerMid && !markerEnd)
-        return;
-
-    float strokeWidth = this->strokeWidthForMarkerUnits();
-    for (auto& markerPosition : m_markerPositions) {
-        if (auto* marker = markerForType(markerPosition.type, markerStart.get(), markerMid.get(), markerEnd.get()); marker && marker->hasLayer()) {
-            auto& context = paintInfo.context();
-            GraphicsContextStateSaver stateSaver(context);
-
-            context.setLineDash(DashArray(), 0);
-            auto contentTransform = marker->markerTransformation(markerPosition.origin, markerPosition.angle, strokeWidth);
-            protect(marker->layer())->paintResourceLayerForSVG(context, contentTransform);
-        }
-    }
+    svgGeometryPaintClient(*this).drawMarkers(*this, paintInfo);
 }
 
 FloatRect RenderSVGPath::computeMarkerBoundingBox(const SVGBoundingBoxComputation::DecorationOptions& options) const

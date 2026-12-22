@@ -38,6 +38,8 @@
 #include "SVGLayerTransformUpdater.h"
 #include "SVGRenderSupport.h"
 #include "SVGVisitedRendererTracking.h"
+#include <WebCore/SvgGeometryStageClients.h>
+#include <WebCore/SvgGeometryStageState.h>
 #include <wtf/SetForScope.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -60,54 +62,12 @@ RenderSVGContainer::~RenderSVGContainer() = default;
 
 void RenderSVGContainer::layout()
 {
-    StackStats::LayoutCheckPoint layoutCheckPoint;
-    ASSERT(needsLayout());
-
-    auto checkForRepaintOverride = isRenderSVGResourceMarker() ? std::make_optional(LayoutRepainter::CheckForRepaint::No) : std::nullopt;
-    LayoutRepainter repainter(*this, checkForRepaintOverride);
-
-    // Update layer transform before laying out children (SVG needs access to the transform matrices during layout for on-screen text font-size calculations).
-    // Eventually re-update if the transform reference box, relevant for transform-origin, has changed during layout.
-    //
-    // FIXME: LBSE should not repeat the same mistake -- remove the on-screen text font-size hacks that predate the modern solutions to this.
-    {
-        ASSERT(!m_isLayoutSizeChanged);
-        SetForScope trackLayoutSizeChanges(m_isLayoutSizeChanged, updateLayoutSizeIfNeeded());
-
-        ASSERT(!m_didTransformToRootUpdate);
-        SVGLayerTransformUpdater transformUpdater(*this);
-        SetForScope trackTransformChanges(m_didTransformToRootUpdate, transformUpdater.layerTransformChanged() || SVGContainerLayout::transformToRootChanged(parent()));
-        layoutChildren();
-    }
-
-    repainter.repaintAfterLayout();
-    clearNeedsLayout();
+    svgGeometryLayoutClient(*this).layout(*this);
 }
 
 void RenderSVGContainer::layoutChildren()
 {
-    SVGContainerLayout containerLayout(*this);
-    containerLayout.layoutChildren(selfNeedsLayout());
-
-    SVGBoundingBoxComputation boundingBoxComputation(*this);
-    // objectBoundingBox / strokeBoundingBox are recomputed lazily (see
-    // updateSVGTransformDependentBoundingBoxesIfNeeded). Layout only needs the without-transform
-    // box below for currentSVGLayoutRect, so just mark them dirty rather than pay a full subtree
-    // walk that is usually never read before the next layout.
-    m_transformDependentBoundingBoxesDirty = true;
-    m_strokeBoundingBox = std::nullopt;
-    m_cachedVisualOverflowRect = std::nullopt;
-
-    if (auto objectBoundingBoxWithoutTransformations = overridenObjectBoundingBoxWithoutTransformations())
-        m_objectBoundingBoxWithoutTransformations = objectBoundingBoxWithoutTransformations.value();
-    else {
-        constexpr auto objectBoundingBoxDecorationWithoutTransformations = SVGBoundingBoxComputation::objectBoundingBoxDecoration | SVGBoundingBoxComputation::DecorationOption::IgnoreTransformations;
-        m_objectBoundingBoxWithoutTransformations = boundingBoxComputation.computeDecoratedBoundingBox(objectBoundingBoxDecorationWithoutTransformations);
-    }
-
-    setCurrentSVGLayoutRect(enclosingLayoutRect(m_objectBoundingBoxWithoutTransformations));
-
-    containerLayout.positionChildrenRelativeToContainer();
+    svgGeometryLayoutClient(*this).layoutChildren(*this);
 }
 
 void RenderSVGContainer::updateSVGTransformDependentBoundingBoxesIfNeeded() const
@@ -129,73 +89,7 @@ FloatRect RenderSVGContainer::strokeBoundingBox() const
 
 void RenderSVGContainer::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
-    if (paintInfo.phase != PaintPhase::EventRegion && paintInfo.context().paintingDisabled())
-        return;
-
-    static constexpr OptionSet<PaintPhase> relevantPaintPhases { PaintPhase::Foreground, PaintPhase::ClippingMask, PaintPhase::Mask, PaintPhase::Outline, PaintPhase::SelfOutline, PaintPhase::EventRegion };
-    if (!relevantPaintPhases.contains(paintInfo.phase))
-        return;
-
-    if (!paintInfo.shouldPaintWithinRoot(*this))
-        return;
-
-    if (style().display() == Style::DisplayType::None)
-        return;
-
-    // Children can override with "visibility: visible", per SVG spec.
-    if (paintInfo.phase != PaintPhase::Foreground && style().usedVisibility() == Visibility::Hidden)
-        return;
-
-    if (paintInfo.phase == PaintPhase::ClippingMask) {
-        paintSVGClippingMask(paintInfo, objectBoundingBox());
-        return;
-    }
-
-    auto adjustedPaintOffset = paintOffset + currentSVGLayoutLocation();
-    if (paintInfo.phase == PaintPhase::Mask) {
-        paintSVGMask(paintInfo, adjustedPaintOffset);
-        return;
-    }
-
-    auto visualOverflowRect = visualOverflowRectEquivalent();
-    visualOverflowRect.moveBy(adjustedPaintOffset);
-    if (!visualOverflowRect.intersects(paintInfo.rect))
-        return;
-
-    if (paintInfo.phase == PaintPhase::Outline || paintInfo.phase == PaintPhase::SelfOutline) {
-        // Children's outlines are painted per-child during the Foreground phase, so later
-        // DOM siblings paint on top of earlier siblings' outlines.
-        paintSVGOutline(paintInfo, adjustedPaintOffset);
-        return;
-    }
-
-    ASSERT(paintInfo.phase == PaintPhase::Foreground || paintInfo.phase == PaintPhase::EventRegion);
-
-    // With a self-painting layer, children are painted by paintChildrenInDOMOrderForSVG().
-    if (hasSelfPaintingLayer())
-        return;
-
-    PaintInfo childPaintInfo(paintInfo);
-    GraphicsContextStateSaver stateSaver(childPaintInfo.context());
-
-    // For layer-backed containers, clipping is handled by RenderLayer::calculateClipRects().
-    if (isRenderSVGViewportContainer() && SVGRenderSupport::isOverflowHidden(*this))
-        childPaintInfo.context().clip(FloatRect(overflowClipRect(adjustedPaintOffset)));
-
-    childPaintInfo.updateSubtreePaintRootForChildren(this);
-    for (CheckedRef child : childrenOfType<RenderElement>(*this)) {
-        if (child->hasSelfPaintingLayer())
-            continue;
-
-        child->paint(childPaintInfo, adjustedPaintOffset);
-
-        if (paintInfo.phase == PaintPhase::Foreground) {
-            // Paint each child's outline immediately so later DOM siblings paint on top of it.
-            PaintInfo outlinePaintInfo(childPaintInfo);
-            outlinePaintInfo.phase = PaintPhase::Outline;
-            child->paint(outlinePaintInfo, adjustedPaintOffset);
-        }
-    }
+    svgGeometryPaintClient(*this).paint(*this, paintInfo, paintOffset);
 }
 
 bool RenderSVGContainer::nodeAtPoint(const HitTestRequest& request, HitTestResult& result, const HitTestLocation& locationInContainer, const LayoutPoint& accumulatedOffset, HitTestAction hitTestAction)

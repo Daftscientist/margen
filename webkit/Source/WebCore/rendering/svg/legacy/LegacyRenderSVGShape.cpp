@@ -51,6 +51,8 @@
 #include "SVGURIReference.h"
 #include "SVGVisitedRendererTracking.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include <WebCore/SvgGeometryStageClients.h>
+#include <WebCore/SvgGeometryStageState.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -76,18 +78,12 @@ bool LegacyRenderSVGShape::isEmpty() const
 
 void LegacyRenderSVGShape::fillShape(GraphicsContext& context) const
 {
-    context.fillPath(path());
+    svgGeometryPaintClient(*this).fillShape(*this, context);
 }
 
 void LegacyRenderSVGShape::strokeShape(GraphicsContext& context) const
 {
-    ASSERT(m_path);
-    Path* usePath = m_path.get();
-
-    if (hasNonScalingStroke())
-        usePath = nonScalingStrokePath(usePath, nonScalingStrokeTransform());
-
-    context.strokePath(*usePath);
+    svgGeometryPaintClient(*this).strokeShape(*this, context);
 }
 
 bool LegacyRenderSVGShape::shapeDependentStrokeContains(const FloatPoint& point, PointCoordinateSpace pointCoordinateSpace)
@@ -142,40 +138,7 @@ bool LegacyRenderSVGShape::strokeContains(const FloatPoint& point, bool requires
 
 void LegacyRenderSVGShape::layout()
 {
-    StackStats::LayoutCheckPoint layoutCheckPoint;
-    auto checkForRepaintOverride = !selfNeedsLayout() ? LayoutRepainter::CheckForRepaint::No : SVGRenderSupport::checkForSVGRepaintDuringLayout(*this);
-    LayoutRepainter repainter(*this, checkForRepaintOverride, { }, RepaintOutlineBounds::No);
-
-    bool updateCachedBoundariesInParents = false;
-
-    if (m_needsShapeUpdate || m_needsBoundariesUpdate) {
-        updateShapeFromElement();
-        m_needsShapeUpdate = false;
-        updateRepaintBoundingBox();
-        m_needsBoundariesUpdate = false;
-        updateCachedBoundariesInParents = true;
-    }
-
-    if (m_needsTransformUpdate) {
-        m_localTransform = protect(graphicsElement())->animatedLocalTransform();
-        m_needsTransformUpdate = false;
-        updateCachedBoundariesInParents = true;
-    }
-
-    setHasScalingAncestor(SVGRenderSupport::computeHasScalingAncestor(*this));
-
-    // Invalidate all resources of this client if our layout changed.
-    if (everHadLayout() && selfNeedsLayout())
-        SVGResourcesCache::clientLayoutChanged(*this);
-
-    // If our bounds changed, notify the parents.
-    if (updateCachedBoundariesInParents) {
-        if (CheckedPtr parent = this->parent())
-            parent->invalidateCachedBoundaries();
-    }
-
-    repainter.repaintAfterLayout();
-    clearNeedsLayout();
+    svgGeometryLayoutClient(*this).layout(*this);
 }
 
 Path* LegacyRenderSVGShape::nonScalingStrokePath(const Path* path, const AffineTransform& strokeTransform) const
@@ -186,17 +149,6 @@ Path* LegacyRenderSVGShape::nonScalingStrokePath(const Path* path, const AffineT
     tempPath.get().transform(strokeTransform);
 
     return &tempPath.get();
-}
-
-bool LegacyRenderSVGShape::setupNonScalingStrokeContext(AffineTransform& strokeTransform, GraphicsContextStateSaver& stateSaver)
-{
-    std::optional<AffineTransform> inverse = strokeTransform.inverse();
-    if (!inverse)
-        return false;
-
-    stateSaver.save();
-    stateSaver.context()->concatCTM(inverse.value());
-    return true;
 }
 
 static AffineTransform legacyNonScalingStrokeCTM(const Ref<SVGGraphicsElement>& element)
@@ -244,105 +196,9 @@ AffineTransform LegacyRenderSVGShape::nonScalingStrokeTransform() const
     return legacyNonScalingStrokeCTM(protect(graphicsElement()));
 }
 
-void LegacyRenderSVGShape::fillShape(const Style::ComputedStyle& style, GraphicsContext& originalContext)
+void LegacyRenderSVGShape::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
-    GraphicsContext* context = &originalContext;
-    Color fallbackColor;
-    if (auto* fillPaintingResource = LegacyRenderSVGResource::fillPaintingResource(*this, style, fallbackColor)) {
-        if (resourceWasApplied(fillPaintingResource->applyResource(*this, style, context, RenderSVGResourceMode::ApplyToFill)))
-            fillPaintingResource->postApplyResource(*this, context, RenderSVGResourceMode::ApplyToFill, nullptr, this);
-        else if (fallbackColor.isValid()) {
-            auto* fallbackResource = LegacyRenderSVGResource::sharedSolidPaintingResource();
-            fallbackResource->setColor(fallbackColor);
-            if (resourceWasApplied(fallbackResource->applyResource(*this, style, context, RenderSVGResourceMode::ApplyToFill)))
-                fallbackResource->postApplyResource(*this, context, RenderSVGResourceMode::ApplyToFill, nullptr, this);
-        }
-    }
-}
-
-void LegacyRenderSVGShape::strokeShapeInternal(const Style::ComputedStyle& style, GraphicsContext& originalContext)
-{
-    GraphicsContext* context = &originalContext;
-    Color fallbackColor;
-    if (auto* strokePaintingResource = LegacyRenderSVGResource::strokePaintingResource(*this, style, fallbackColor)) {
-        if (resourceWasApplied(strokePaintingResource->applyResource(*this, style, context, RenderSVGResourceMode::ApplyToStroke)))
-            strokePaintingResource->postApplyResource(*this, context, RenderSVGResourceMode::ApplyToStroke, nullptr, this);
-        else if (fallbackColor.isValid()) {
-            auto* fallbackResource = LegacyRenderSVGResource::sharedSolidPaintingResource();
-            fallbackResource->setColor(fallbackColor);
-            if (resourceWasApplied(fallbackResource->applyResource(*this, style, context, RenderSVGResourceMode::ApplyToStroke)))
-                fallbackResource->postApplyResource(*this, context, RenderSVGResourceMode::ApplyToStroke, nullptr, this);
-        }
-    }
-}
-
-void LegacyRenderSVGShape::strokeShape(const Style::ComputedStyle& style, GraphicsContext& context)
-{
-    if (style.stroke().isNone() || !style.strokeWidth().isPossiblyPositive())
-        return;
-
-    GraphicsContextStateSaver stateSaver(context, false);
-    if (hasNonScalingStroke()) {
-        AffineTransform nonScalingTransform = nonScalingStrokeTransform();
-        if (!setupNonScalingStrokeContext(nonScalingTransform, stateSaver))
-            return;
-    }
-    strokeShapeInternal(style, context);
-}
-
-void LegacyRenderSVGShape::fillStrokeMarkers(PaintInfo& childPaintInfo)
-{
-    for (auto type : style().paintOrder()) {
-        switch (type) {
-        case Style::PaintType::Fill:
-            fillShape(style(), childPaintInfo.context());
-            break;
-        case Style::PaintType::Stroke:
-            strokeShape(style(), childPaintInfo.context());
-            break;
-        case Style::PaintType::Markers:
-            drawMarkers(childPaintInfo);
-            break;
-        }
-    }
-}
-
-void LegacyRenderSVGShape::paint(PaintInfo& paintInfo, const LayoutPoint&)
-{
-    if (style().usedVisibility() == Visibility::Hidden || isEmpty())
-        return;
-
-    if (paintInfo.phase == PaintPhase::EventRegion) {
-        paintInfo.eventRegionContext()->unite(FloatRoundedRect(strokeBoundingBox()), *this, style(), false);
-        return;
-    }
-
-    if (paintInfo.context().paintingDisabled() || paintInfo.phase != PaintPhase::Foreground)
-        return;
-
-    FloatRect boundingBox = repaintRectInLocalCoordinates();
-    if (!SVGRenderSupport::paintInfoIntersectsRepaintRect(boundingBox, m_localTransform, paintInfo))
-        return;
-
-    PaintInfo childPaintInfo(paintInfo);
-    GraphicsContextStateSaver stateSaver(childPaintInfo.context());
-    childPaintInfo.applyTransform(m_localTransform);
-
-    if (childPaintInfo.phase == PaintPhase::Foreground) {
-        SVGRenderingContext renderingContext(*this, childPaintInfo);
-
-        if (renderingContext.isRenderingPrepared()) {
-            if (style().shapeRendering() == ShapeRendering::CrispEdges)
-                childPaintInfo.context().setShouldAntialias(false);
-
-            m_fillRequiresClip = !renderingContext.pathClippingIsEntirelyWithinRendererContents();
-            fillStrokeMarkers(childPaintInfo);
-            m_fillRequiresClip = true;
-        }
-    }
-
-    if (style().usedOutlineWidth())
-        paintOutline(childPaintInfo, IntRect(boundingBox));
+    svgGeometryPaintClient(*this).paint(*this, paintInfo, paintOffset);
 }
 
 // This method is called from inside paintOutline() since we call paintOutline()
