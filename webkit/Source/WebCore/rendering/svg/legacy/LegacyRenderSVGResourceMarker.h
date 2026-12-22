@@ -78,6 +78,17 @@ private:
 
     mutable AffineTransform m_localToParentTransform;
     FloatRect m_viewport;
+
+    // G5 S1B and S2B. The original bodies of the members above that LegacyRenderSVGResourceMarker executes through the
+    // typed layout and paint families (rendering/stage/svg-res/SVGResourceStageClients.h). The members keep their
+    // signatures and forward to the family; the bodies are defined in layout/algorithms/g5/svg-res/ and paint/g5/svg-
+    // res/ and called only by IntegratedSVGResourceLayout and IntegratedSVGResourcePaint (in the family files there).
+    friend class IntegratedSVGResourceLayout;
+    friend class IntegratedSVGResourcePaint;
+
+    void layoutImplementation();
+    void applyViewportClipImplementation(PaintInfo& paintInfo);
+    void calcViewportImplementation();
 };
 
 } // namespace WebCore

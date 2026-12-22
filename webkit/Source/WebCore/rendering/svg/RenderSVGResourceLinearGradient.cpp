@@ -26,6 +26,8 @@
 #include "RenderSVGResourceLinearGradientInlines.h"
 #include "RenderObjectNode.h"
 #include "SVGElementTypeHelpers.h"
+#include <WebCore/SVGResourceStageClients.h>
+#include <WebCore/SVGResourceStageState.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -52,21 +54,13 @@ void RenderSVGResourceLinearGradient::collectGradientAttributesIfNeeded()
         m_attributes = WTF::move(attributes);
 }
 
+// Forwarding members: the original signatures stay here (vtable slots and every caller outside the halves). The bodies
+// are the <name>Implementation members, defined in paint/g5/svg-res/RenderSVGResourceLinearGradientPaint.cpp and
+// reached through the typed families of rendering/stage/svg-res/SVGResourceStageClients.h.
+
 RefPtr<Gradient> RenderSVGResourceLinearGradient::createGradient(const Style::ComputedStyle& style)
 {
-    if (!m_attributes)
-        return nullptr;
-
-    Ref linearGradientElement = this->linearGradientElement();
-    auto startPoint = SVGLengthContext::resolvePoint(linearGradientElement.ptr(), m_attributes->gradientUnits(), m_attributes->x1(), m_attributes->y1());
-    auto endPoint = SVGLengthContext::resolvePoint(linearGradientElement.ptr(), m_attributes->gradientUnits(), m_attributes->x2(), m_attributes->y2());
-
-    return Gradient::create(
-        Gradient::LinearData { startPoint, endPoint },
-        gradientColorInterpolationMethod(),
-        platformSpreadMethodFromSVGType(m_attributes->spreadMethod()),
-        stopsByApplyingColorFilter(m_attributes->stops(), style),
-        false);
+    return svgResourcePaintClient(*this).createGradient(*this, style);
 }
 
 }

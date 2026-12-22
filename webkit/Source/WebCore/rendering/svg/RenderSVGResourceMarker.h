@@ -76,6 +76,15 @@ private:
 private:
     AffineTransform m_supplementalLayerTransform;
     FloatRect m_viewport;
+
+    // G5 S1B and S2B. The original bodies of the members above that RenderSVGResourceMarker executes through the typed
+    // layout families (rendering/stage/svg-res/SVGResourceStageClients.h). The members keep their signatures and
+    // forward to the family; the bodies are defined in layout/algorithms/g5/svg-res/ and called only by
+    // IntegratedSVGResourceLayout (in the family files there).
+    friend class IntegratedSVGResourceLayout;
+
+    bool updateLayoutSizeIfNeededImplementation();
+    void layoutImplementation();
 };
 
 }

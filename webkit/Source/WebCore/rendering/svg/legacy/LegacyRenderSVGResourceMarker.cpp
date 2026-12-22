@@ -29,6 +29,8 @@
 #include "LegacyRenderSVGResourceMarkerInlines.h"
 #include "LegacyRenderSVGRoot.h"
 #include "PaintInfo.h"
+#include <WebCore/SVGResourceStageClients.h>
+#include <WebCore/SVGResourceStageState.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -43,23 +45,19 @@ LegacyRenderSVGResourceMarker::LegacyRenderSVGResourceMarker(SVGMarkerElement& e
 
 LegacyRenderSVGResourceMarker::~LegacyRenderSVGResourceMarker() = default;
 
+// Forwarding members: the original signatures stay here (vtable slots and every caller outside the halves). The bodies
+// are the <name>Implementation members, defined in layout/algorithms/g5/svg-res/LegacyRenderSVGResourceMarkerLayout.cpp
+// and paint/g5/svg-res/LegacyRenderSVGResourceMarkerPaint.cpp and reached through the typed families of
+// rendering/stage/svg-res/SVGResourceStageClients.h.
+
 void LegacyRenderSVGResourceMarker::layout()
 {
-    StackStats::LayoutCheckPoint layoutCheckPoint;
-    // Invalidate all resources if our layout changed.
-    if (everHadLayout() && selfNeedsLayout())
-        LegacyRenderSVGRoot::addResourceForClientInvalidation(this);
-
-    // RenderSVGHiddenContainer overwrites layout(). We need the
-    // layouting of LegacyRenderSVGContainer for calculating  local
-    // transformations and repaint.
-    LegacyRenderSVGContainer::layout();
+    svgResourceLayoutClient(*this).layout(*this);
 }
 
 void LegacyRenderSVGResourceMarker::applyViewportClip(PaintInfo& paintInfo)
 {
-    if (SVGRenderSupport::isOverflowHidden(*this))
-        paintInfo.context().clip(m_viewport);
+    svgResourcePaintClient(*this).applyViewportClip(*this, paintInfo);
 }
 
 FloatRect LegacyRenderSVGResourceMarker::markerBoundaries(RepaintRectCalculation repaintRectCalculation, const AffineTransform& markerTransformation) const
@@ -106,19 +104,6 @@ AffineTransform LegacyRenderSVGResourceMarker::markerTransformation(const FloatP
     return transform;
 }
 
-void LegacyRenderSVGResourceMarker::draw(PaintInfo& paintInfo, const AffineTransform& transform)
-{
-    Ref markerElement = this->markerElement();
-    // An empty viewBox disables rendering.
-    if (markerElement->hasAttribute(SVGNames::viewBoxAttr) && markerElement->hasEmptyViewBox())
-        return;
-
-    PaintInfo info(paintInfo);
-    GraphicsContextStateSaver stateSaver(info.context());
-    info.applyTransform(transform);
-    LegacyRenderSVGContainer::paint(info, IntPoint());
-}
-
 AffineTransform LegacyRenderSVGResourceMarker::markerContentTransformation(const AffineTransform& contentTransformation, const FloatPoint& origin, float strokeWidth) const
 {
     // The 'origin' coordinate maps to SVGs refX/refY, given in coordinates relative to the viewport established by the marker
@@ -139,14 +124,7 @@ AffineTransform LegacyRenderSVGResourceMarker::viewportTransform() const
 
 void LegacyRenderSVGResourceMarker::calcViewport()
 {
-    if (!selfNeedsLayout())
-        return;
-
-    Ref markerElement = this->markerElement();
-    SVGLengthContext lengthContext(markerElement.ptr());
-    float w = markerElement->markerWidth().value(lengthContext);
-    float h = markerElement->markerHeight().value(lengthContext);
-    m_viewport = FloatRect(0, 0, w, h);
+    svgResourceLayoutClient(*this).calcViewport(*this);
 }
 
 }

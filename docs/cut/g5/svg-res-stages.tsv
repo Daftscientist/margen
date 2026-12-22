@@ -1,0 +1,147 @@
+package	path	stage	symbol_regex	evidence
+svg-res	rendering/svg/RenderSVGGradientStop.cpp	rendertree	.*	S1B: the stop's style change handling; layout is a forwarder to the typed resource layout family
+svg-res	rendering/svg/RenderSVGGradientStop.h	rendertree	.*	S1B: class declaration: unchanged members; private ...Implementation declarations and the family friends
+svg-res	rendering/svg/RenderSVGGradientStopInlines.h	rendertree	.*	S1B: class declaration: unchanged
+svg-res	rendering/svg/RenderSVGInline.cpp	rendertree	.*	S1C: text tree, geometry and data (positions, metrics, queries, boxes); classified whole
+svg-res	rendering/svg/RenderSVGInline.h	rendertree	.*	S1C: class declaration: unchanged
+svg-res	rendering/svg/RenderSVGInlineInlines.h	rendertree	.*	S1C: class declaration: unchanged
+svg-res	rendering/svg/RenderSVGInlineText.cpp	rendertree	.*	S1C: text tree, geometry and data (positions, metrics, queries, boxes); classified whole
+svg-res	rendering/svg/RenderSVGInlineText.h	rendertree	.*	S1C: class declaration: unchanged
+svg-res	rendering/svg/RenderSVGResourceClipper.cpp	rendertree	.*	S1B: clip path geometry, bounding box, hit testing and the path cache; shouldApplyPathClipping is a forwarder to the typed resource paint family (path and mask clipping moved to paint)
+svg-res	rendering/svg/RenderSVGResourceClipper.h	rendertree	.*	S1B: class declaration: unchanged members; private ...Implementation declarations and the family friends
+svg-res	rendering/svg/RenderSVGResourceClipperInlines.h	rendertree	.*	S1B: class declaration: unchanged
+svg-res	rendering/svg/RenderSVGResourceContainer.cpp	rendertree	.*	S1B: resource id and registration, style changes, repainting of the clients; layout is a forwarder to the typed resource layout family
+svg-res	rendering/svg/RenderSVGResourceContainer.h	rendertree	.*	S1B: class declaration: unchanged members; private ...Implementation declarations and the family friends
+svg-res	rendering/svg/RenderSVGResourceFilter.cpp	rendertree	.*	S1B: resource tree, geometry and data with no layout or paint code; classified whole
+svg-res	rendering/svg/RenderSVGResourceFilter.h	rendertree	.*	S1B: class declaration: unchanged
+svg-res	rendering/svg/RenderSVGResourceFilterInlines.h	rendertree	.*	S1B: class declaration: unchanged
+svg-res	rendering/svg/RenderSVGResourceFilterPrimitive.cpp	rendertree	.*	S1B: resource tree, geometry and data with no layout or paint code; classified whole
+svg-res	rendering/svg/RenderSVGResourceFilterPrimitive.h	rendertree	.*	S1B: class declaration: unchanged
+svg-res	rendering/svg/RenderSVGResourceGradient.cpp	rendertree	.*	S1B: construction; preparing a gradient for a fill or stroke is 2 forwarders to the typed resource paint family
+svg-res	rendering/svg/RenderSVGResourceGradient.h	rendertree	.*	S1B: class declaration: unchanged members; private ...Implementation declarations and the family friends
+svg-res	rendering/svg/RenderSVGResourceGradientInlines.h	rendertree	.*	S1B: class declaration: unchanged
+svg-res	rendering/svg/RenderSVGResourceLinearGradient.cpp	rendertree	.*	S1B: gradient attributes and invalidation; createGradient is a forwarder to the typed resource paint family
+svg-res	rendering/svg/RenderSVGResourceLinearGradient.h	rendertree	.*	S1B: class declaration: unchanged members; private ...Implementation declarations and the family friends
+svg-res	rendering/svg/RenderSVGResourceLinearGradientInlines.h	rendertree	.*	S1B: class declaration: unchanged
+svg-res	rendering/svg/RenderSVGResourceMarker.cpp	rendertree	.*	S1B: marker transform, overflow clip and bounding box; the 2 layout members that moved are forwarders to the typed resource layout family
+svg-res	rendering/svg/RenderSVGResourceMarker.h	rendertree	.*	S1B: class declaration: unchanged members; private ...Implementation declarations and the family friends
+svg-res	rendering/svg/RenderSVGResourceMarkerInlines.h	rendertree	.*	S1B: class declaration: unchanged
+svg-res	rendering/svg/RenderSVGResourceMasker.cpp	rendertree	.*	S1B: mask bounding box and the mask cache; applying a mask and drawing its content moved to paint (called only by paint code, no forwarder)
+svg-res	rendering/svg/RenderSVGResourceMasker.h	rendertree	.*	S1B: class declaration: unchanged
+svg-res	rendering/svg/RenderSVGResourceMaskerInlines.h	rendertree	.*	S1B: class declaration: unchanged
+svg-res	rendering/svg/RenderSVGResourcePaintServer.cpp	rendertree	.*	S1B: resource tree, geometry and data with no layout or paint code; classified whole
+svg-res	rendering/svg/RenderSVGResourcePaintServer.h	rendertree	.*	S1B: class declaration: unchanged
+svg-res	rendering/svg/RenderSVGResourcePattern.cpp	rendertree	.*	S1B: pattern attributes, invalidation and the caches; preparing a pattern for a fill or stroke is 2 forwarders to the typed resource paint family (building the pattern and its tile moved to paint)
+svg-res	rendering/svg/RenderSVGResourcePattern.h	rendertree	.*	S1B: class declaration: unchanged members; private ...Implementation declarations and the family friends
+svg-res	rendering/svg/RenderSVGResourcePatternInlines.h	rendertree	.*	S1B: class declaration: unchanged
+svg-res	rendering/svg/RenderSVGResourceRadialGradient.cpp	rendertree	.*	S1B: gradient attributes and invalidation; createGradient is a forwarder to the typed resource paint family
+svg-res	rendering/svg/RenderSVGResourceRadialGradient.h	rendertree	.*	S1B: class declaration: unchanged members; private ...Implementation declarations and the family friends
+svg-res	rendering/svg/RenderSVGResourceRadialGradientInlines.h	rendertree	.*	S1B: class declaration: unchanged
+svg-res	rendering/svg/RenderSVGText.cpp	rendertree	.*	S1C: the text tree (layout attribute lists, local transform, bounding boxes, positions, hit testing and the dump); the 7 virtual members that moved are forwarders to the typed SVG text families
+svg-res	rendering/svg/RenderSVGText.h	rendertree	.*	S1C: class declaration: unchanged members; private ...Implementation declarations and the family friends
+svg-res	rendering/svg/RenderSVGTextPath.cpp	rendertree	.*	S1C: text tree, geometry and data (positions, metrics, queries, boxes); classified whole
+svg-res	rendering/svg/RenderSVGTextPath.h	rendertree	.*	S1C: class declaration: unchanged
+svg-res	rendering/svg/SVGInlineFlowBox.cpp	rendertree	.*	S1C: text tree, geometry and data (positions, metrics, queries, boxes); classified whole
+svg-res	rendering/svg/SVGInlineFlowBox.h	rendertree	.*	S1C: class declaration: unchanged
+svg-res	rendering/svg/SVGInlineTextBox.cpp	rendertree	.*	S1C: text tree, geometry and data (positions, metrics, queries, boxes); classified whole
+svg-res	rendering/svg/SVGInlineTextBox.h	rendertree	.*	S1C: class declaration: unchanged
+svg-res	rendering/svg/SVGInlineTextBoxInlines.h	rendertree	.*	S1C: class declaration: unchanged
+svg-res	rendering/svg/SVGPaintServerHandling.h	paint	.*	S1B: the paint server handling (fill and stroke painting resources of a shape); classified whole, no code moved
+svg-res	rendering/svg/SVGPaintServerHandlingInlines.h	paint	.*	S1B: the paint server handling (fill and stroke painting resources of a shape); classified whole, no code moved
+svg-res	rendering/svg/SVGRenderTreeAsText.cpp	rendertree	.*	S1C: text tree, geometry and data (positions, metrics, queries, boxes); classified whole
+svg-res	rendering/svg/SVGRenderTreeAsText.h	rendertree	.*	S1C: class declaration: unchanged
+svg-res	rendering/svg/SVGRootInlineBox.cpp	rendertree	.*	S1C: text tree, geometry and data (positions, metrics, queries, boxes); classified whole
+svg-res	rendering/svg/SVGRootInlineBox.h	rendertree	.*	S1C: class declaration: unchanged
+svg-res	rendering/svg/SVGTextChunk.cpp	boxlayout	.*	S1C: SVG text layout algorithm helper with no tree or paint code; classified whole, not split (as T did for TableLayout)
+svg-res	rendering/svg/SVGTextChunk.h	boxlayout	.*	S1C: declarations of the SVG text layout helper (whole file, boxlayout)
+svg-res	rendering/svg/SVGTextChunkBuilder.cpp	boxlayout	.*	S1C: SVG text layout algorithm helper with no tree or paint code; classified whole, not split (as T did for TableLayout)
+svg-res	rendering/svg/SVGTextChunkBuilder.h	boxlayout	.*	S1C: declarations of the SVG text layout helper (whole file, boxlayout)
+svg-res	rendering/svg/SVGTextFragment.h	rendertree	.*	S1C: class declaration: unchanged
+svg-res	rendering/svg/SVGTextLayoutAttributes.cpp	rendertree	.*	S1C: text tree, geometry and data (positions, metrics, queries, boxes); classified whole
+svg-res	rendering/svg/SVGTextLayoutAttributes.h	rendertree	.*	S1C: class declaration: unchanged
+svg-res	rendering/svg/SVGTextLayoutAttributesBuilder.cpp	boxlayout	.*	S1C: SVG text layout algorithm helper with no tree or paint code; classified whole, not split (as T did for TableLayout)
+svg-res	rendering/svg/SVGTextLayoutAttributesBuilder.h	boxlayout	.*	S1C: declarations of the SVG text layout helper (whole file, boxlayout)
+svg-res	rendering/svg/SVGTextLayoutEngine.cpp	boxlayout	.*	S1C: SVG text layout algorithm helper with no tree or paint code; classified whole, not split (as T did for TableLayout)
+svg-res	rendering/svg/SVGTextLayoutEngine.h	boxlayout	.*	S1C: declarations of the SVG text layout helper (whole file, boxlayout)
+svg-res	rendering/svg/SVGTextLayoutEngineBaseline.cpp	boxlayout	.*	S1C: SVG text layout algorithm helper with no tree or paint code; classified whole, not split (as T did for TableLayout)
+svg-res	rendering/svg/SVGTextLayoutEngineBaseline.h	boxlayout	.*	S1C: declarations of the SVG text layout helper (whole file, boxlayout)
+svg-res	rendering/svg/SVGTextLayoutEngineSpacing.cpp	boxlayout	.*	S1C: SVG text layout algorithm helper with no tree or paint code; classified whole, not split (as T did for TableLayout)
+svg-res	rendering/svg/SVGTextLayoutEngineSpacing.h	boxlayout	.*	S1C: declarations of the SVG text layout helper (whole file, boxlayout)
+svg-res	rendering/svg/SVGTextMetrics.cpp	rendertree	.*	S1C: text tree, geometry and data (positions, metrics, queries, boxes); classified whole
+svg-res	rendering/svg/SVGTextMetrics.h	rendertree	.*	S1C: class declaration: unchanged
+svg-res	rendering/svg/SVGTextMetricsBuilder.cpp	boxlayout	.*	S1C: SVG text layout algorithm helper with no tree or paint code; classified whole, not split (as T did for TableLayout)
+svg-res	rendering/svg/SVGTextMetricsBuilder.h	boxlayout	.*	S1C: declarations of the SVG text layout helper (whole file, boxlayout)
+svg-res	rendering/svg/SVGTextQuery.cpp	rendertree	.*	S1C: text tree, geometry and data (positions, metrics, queries, boxes); classified whole
+svg-res	rendering/svg/SVGTextQuery.h	rendertree	.*	S1C: class declaration: unchanged
+svg-res	rendering/svg/legacy/LegacyRenderSVGResource.cpp	rendertree	.*	S2B: the lookup of the painting resource and invalidation of layout and of parent resources; fillAndStrokePathOrShape moved to paint (called only by paint code)
+svg-res	rendering/svg/legacy/LegacyRenderSVGResource.h	rendertree	.*	S2B: class declaration: unchanged
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceClipper.cpp	rendertree	.*	S2B: clip content bounds, hit testing, the resource bounding box and the clip cache; applyResource is a forwarder to the typed resource paint family
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceClipper.h	rendertree	.*	S2B: class declaration: unchanged members; private ...Implementation declarations and the family friends
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceClipperInlines.h	rendertree	.*	S2B: class declaration: unchanged
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceContainer.cpp	rendertree	.*	S2B: resource id and registration, the client lists and invalidation of clients and layers; layout is a forwarder to the typed resource layout family
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceContainer.h	rendertree	.*	S2B: class declaration: unchanged members; private ...Implementation declarations and the family friends
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceContainerInlines.h	rendertree	.*	S2B: class declaration: unchanged
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceFilter.cpp	rendertree	.*	S2B: the filter data cache, invalidation, bounding box and drawing region; applyResource and postApplyResource are forwarders to the typed resource paint family
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceFilter.h	rendertree	.*	S2B: class declaration: unchanged members; private ...Implementation declarations and the family friends
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceFilterInlines.h	rendertree	.*	S2B: class declaration: unchanged
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceFilterPrimitive.cpp	rendertree	.*	S2B: resource tree, geometry and data with no layout or paint code; classified whole
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceFilterPrimitive.h	rendertree	.*	S2B: class declaration: unchanged
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceGradient.cpp	rendertree	.*	S2B: the client cache and its invalidation; applyResource and postApplyResource are forwarders to the typed resource paint family (the gradient data, appliers and colour stops moved to paint)
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceGradient.h	rendertree	.*	S2B: class declaration: unchanged members; private ...Implementation declarations and the family friends
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceGradientInlines.h	rendertree	.*	S2B: class declaration: unchanged
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceLinearGradient.cpp	rendertree	.*	S2B: gradient attributes and points; buildGradient is a forwarder to the typed resource paint family
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceLinearGradient.h	rendertree	.*	S2B: class declaration: unchanged members; private ...Implementation declarations and the family friends
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceLinearGradientInlines.h	rendertree	.*	S2B: class declaration: unchanged
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceMarker.cpp	rendertree	.*	S2B: marker geometry (boundaries, transformations, the reference point); layout and calcViewport (layout) and applyViewportClip (paint) are forwarders to the typed resource families, draw moved to paint
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceMarker.h	rendertree	.*	S2B: class declaration: unchanged members; private ...Implementation declarations and the family friends
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceMarkerInlines.h	rendertree	.*	S2B: class declaration: unchanged
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceMasker.cpp	rendertree	.*	S2B: mask bounds, the mask cache and the resource bounding box; applyResource is a forwarder to the typed resource paint family (drawing the mask content moved to paint)
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceMasker.h	rendertree	.*	S2B: class declaration: unchanged members; private ...Implementation declarations and the family friends
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceMaskerInlines.h	rendertree	.*	S2B: class declaration: unchanged
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourcePattern.cpp	rendertree	.*	S2B: pattern attributes and the pattern cache; applyResource and postApplyResource are forwarders to the typed resource paint family (building the pattern and its tile moved to paint)
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourcePattern.h	rendertree	.*	S2B: class declaration: unchanged members; private ...Implementation declarations and the family friends
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceRadialGradient.cpp	rendertree	.*	S2B: gradient attributes and points; buildGradient is a forwarder to the typed resource paint family
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceRadialGradient.h	rendertree	.*	S2B: class declaration: unchanged members; private ...Implementation declarations and the family friends
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceRadialGradientInlines.h	rendertree	.*	S2B: class declaration: unchanged
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceSolidColor.cpp	rendertree	.*	S2B: construction and the colour; applyResource and postApplyResource are forwarders to the typed resource paint family
+svg-res	rendering/svg/legacy/LegacyRenderSVGResourceSolidColor.h	rendertree	.*	S2B: class declaration: unchanged members; private ...Implementation declarations and the family friends
+svg-res	rendering/svg/legacy/SVGResources.cpp	rendertree	.*	S2B: the set of resources of a renderer (building, setting, invalidating, cycles, the dump); layoutDifferentRootIfNeeded is a forwarder to the typed resource layout family
+svg-res	rendering/svg/legacy/SVGResources.h	rendertree	.*	S2B: class declaration: unchanged members; private ...Implementation declarations and the family friends
+svg-res	rendering/svg/legacy/SVGResourcesCache.cpp	rendertree	.*	S2B: resource tree, geometry and data with no layout or paint code; classified whole
+svg-res	rendering/svg/legacy/SVGResourcesCache.h	rendertree	.*	S2B: class declaration: unchanged
+svg-res	rendering/svg/legacy/SVGResourcesCycleSolver.cpp	rendertree	.*	S2B: resource tree, geometry and data with no layout or paint code; classified whole
+svg-res	rendering/svg/legacy/SVGResourcesCycleSolver.h	rendertree	.*	S2B: class declaration: unchanged
+svg-res	layout/algorithms/g5/svg-res/LegacyRenderSVGResourceContainerLayout.cpp	boxlayout	.*	typed S1B/S2B/S1C output (layout bodies moved unchanged from the tree half)
+svg-res	layout/algorithms/g5/svg-res/LegacyRenderSVGResourceMarkerLayout.cpp	boxlayout	.*	typed S1B/S2B/S1C output (layout bodies moved unchanged from the tree half)
+svg-res	layout/algorithms/g5/svg-res/RenderSVGGradientStopLayout.cpp	boxlayout	.*	typed S1B/S2B/S1C output (layout bodies moved unchanged from the tree half)
+svg-res	layout/algorithms/g5/svg-res/RenderSVGResourceContainerLayout.cpp	boxlayout	.*	typed S1B/S2B/S1C output (layout bodies moved unchanged from the tree half)
+svg-res	layout/algorithms/g5/svg-res/RenderSVGResourceMarkerLayout.cpp	boxlayout	.*	typed S1B/S2B/S1C output (layout bodies moved unchanged from the tree half)
+svg-res	layout/algorithms/g5/svg-res/RenderSVGTextLayout.cpp	boxlayout	.*	typed S1B/S2B/S1C output (layout bodies moved unchanged from the tree half)
+svg-res	layout/algorithms/g5/svg-res/SVGResourceLayoutFamily.cpp	boxlayout	.*	typed S1B/S2B/S1C output (integrated layout family: forwards to the private ...Implementation members)
+svg-res	layout/algorithms/g5/svg-res/SVGResourcesLayout.cpp	boxlayout	.*	typed S1B/S2B/S1C output (layout bodies moved unchanged from the tree half)
+svg-res	layout/algorithms/g5/svg-res/SVGTextLayoutFamily.cpp	boxlayout	.*	typed S1B/S2B/S1C output (integrated layout family: forwards to the private ...Implementation members)
+svg-res	paint/g5/svg-res/LegacyRenderSVGResourceClipperPaint.cpp	paint	.*	typed S1B/S2B/S1C output (paint bodies moved unchanged from the tree half)
+svg-res	paint/g5/svg-res/LegacyRenderSVGResourceFilterPaint.cpp	paint	.*	typed S1B/S2B/S1C output (paint bodies moved unchanged from the tree half)
+svg-res	paint/g5/svg-res/LegacyRenderSVGResourceGradientPaint.cpp	paint	.*	typed S1B/S2B/S1C output (paint bodies moved unchanged from the tree half)
+svg-res	paint/g5/svg-res/LegacyRenderSVGResourceLinearGradientPaint.cpp	paint	.*	typed S1B/S2B/S1C output (paint bodies moved unchanged from the tree half)
+svg-res	paint/g5/svg-res/LegacyRenderSVGResourceMarkerPaint.cpp	paint	.*	typed S1B/S2B/S1C output (paint bodies moved unchanged from the tree half)
+svg-res	paint/g5/svg-res/LegacyRenderSVGResourceMaskerPaint.cpp	paint	.*	typed S1B/S2B/S1C output (paint bodies moved unchanged from the tree half)
+svg-res	paint/g5/svg-res/LegacyRenderSVGResourcePaint.cpp	paint	.*	typed S1B/S2B/S1C output (paint bodies moved unchanged from the tree half)
+svg-res	paint/g5/svg-res/LegacyRenderSVGResourcePatternPaint.cpp	paint	.*	typed S1B/S2B/S1C output (paint bodies moved unchanged from the tree half)
+svg-res	paint/g5/svg-res/LegacyRenderSVGResourceRadialGradientPaint.cpp	paint	.*	typed S1B/S2B/S1C output (paint bodies moved unchanged from the tree half)
+svg-res	paint/g5/svg-res/LegacyRenderSVGResourceSolidColorPaint.cpp	paint	.*	typed S1B/S2B/S1C output (paint bodies moved unchanged from the tree half)
+svg-res	paint/g5/svg-res/RenderSVGResourceClipperPaint.cpp	paint	.*	typed S1B/S2B/S1C output (paint bodies moved unchanged from the tree half)
+svg-res	paint/g5/svg-res/RenderSVGResourceGradientPaint.cpp	paint	.*	typed S1B/S2B/S1C output (paint bodies moved unchanged from the tree half)
+svg-res	paint/g5/svg-res/RenderSVGResourceLinearGradientPaint.cpp	paint	.*	typed S1B/S2B/S1C output (paint bodies moved unchanged from the tree half)
+svg-res	paint/g5/svg-res/RenderSVGResourceMaskerPaint.cpp	paint	.*	typed S1B/S2B/S1C output (paint bodies moved unchanged from the tree half)
+svg-res	paint/g5/svg-res/RenderSVGResourcePatternPaint.cpp	paint	.*	typed S1B/S2B/S1C output (paint bodies moved unchanged from the tree half)
+svg-res	paint/g5/svg-res/RenderSVGResourceRadialGradientPaint.cpp	paint	.*	typed S1B/S2B/S1C output (paint bodies moved unchanged from the tree half)
+svg-res	paint/g5/svg-res/RenderSVGTextPaint.cpp	paint	.*	typed S1B/S2B/S1C output (paint bodies moved unchanged from the tree half)
+svg-res	paint/g5/svg-res/SVGResourcePaintFamily.cpp	paint	.*	typed S1B/S2B/S1C output (integrated paint family: forwards to the private ...Implementation members)
+svg-res	paint/g5/svg-res/SVGStageRegistration.cpp	paint	.*	typed S1B/S2B/S1C output (integration-only registrar of the four families)
+svg-res	paint/g5/svg-res/SVGTextPaintFamily.cpp	paint	.*	typed S1B/S2B/S1C output (integrated paint family: forwards to the private ...Implementation members)
+svg-res	rendering/stage/svg-res/SVGResourceStageClients.h	rendertree	.*	typed S1B/S2B/S1C output (family interfaces)
+svg-res	rendering/stage/svg-res/SVGResourceStageState.h	rendertree	.*	typed S1B/S2B/S1C output (per-context family handles)
+svg-res	rendering/stage/svg-res/SVGStages.cpp	rendertree	.*	typed S1B/S2B/S1C output: where the SVG renderers find the layout and paint families of their services context
+svg-res	rendering/stage/svg-res/SVGTextStageClients.h	rendertree	.*	typed S1B/S2B/S1C output (family interfaces)
+svg-res	rendering/stage/svg-res/SVGTextStageState.h	rendertree	.*	typed S1B/S2B/S1C output (per-context family handles)

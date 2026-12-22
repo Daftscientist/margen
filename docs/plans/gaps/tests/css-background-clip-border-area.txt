@@ -1,0 +1,7 @@
+wpt-case	css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'border-area text'
+wpt-case	css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'text border-area'
+wpt-case	css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "border-area text" should set the property value
+wpt-case	css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "border-area text, content-box" should set the property value
+wpt-case	css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "text border-area" should set the property value
+wpt-case	css/css-backgrounds/parsing/background-computed.html | Property background-clip value 'border-area text'
+wpt-case	css/css-backgrounds/parsing/background-computed.html | Property background-clip value 'border-area text, content-box'

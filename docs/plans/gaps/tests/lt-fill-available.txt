@@ -1,0 +1,3 @@
+layouttest	fast/block/fill-available-with-absolute-position.html
+layouttest	fast/block/fill-available-with-no-specified-containing-block-height.html
+layouttest	fast/css/fill-available-with-percent-height-no-quirk.html

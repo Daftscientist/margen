@@ -1,0 +1,44 @@
+Applied in this package's branch (g5-svg-res owns Sources.txt, Headers.cmake and webkit/Source/Margen). The other
+packages that split at the same time (g5-svg-geo, g5-modern, g5-eqm) add lines next to these; the hub keeps all of them.
+
+WebCore/Sources.txt, alphabetical blocks, additions only:
+layout/algorithms/g5/svg-res/LegacyRenderSVGResourceContainerLayout.cpp @no-unify
+layout/algorithms/g5/svg-res/LegacyRenderSVGResourceMarkerLayout.cpp @no-unify
+layout/algorithms/g5/svg-res/RenderSVGGradientStopLayout.cpp @no-unify
+layout/algorithms/g5/svg-res/RenderSVGResourceContainerLayout.cpp @no-unify
+layout/algorithms/g5/svg-res/RenderSVGResourceMarkerLayout.cpp @no-unify
+layout/algorithms/g5/svg-res/RenderSVGTextLayout.cpp @no-unify
+layout/algorithms/g5/svg-res/SVGResourceLayoutFamily.cpp @no-unify
+layout/algorithms/g5/svg-res/SVGResourcesLayout.cpp @no-unify
+layout/algorithms/g5/svg-res/SVGTextLayoutFamily.cpp @no-unify
+paint/g5/svg-res/LegacyRenderSVGResourceClipperPaint.cpp @no-unify
+paint/g5/svg-res/LegacyRenderSVGResourceFilterPaint.cpp @no-unify
+paint/g5/svg-res/LegacyRenderSVGResourceGradientPaint.cpp @no-unify
+paint/g5/svg-res/LegacyRenderSVGResourceLinearGradientPaint.cpp @no-unify
+paint/g5/svg-res/LegacyRenderSVGResourceMarkerPaint.cpp @no-unify
+paint/g5/svg-res/LegacyRenderSVGResourceMaskerPaint.cpp @no-unify
+paint/g5/svg-res/LegacyRenderSVGResourcePaint.cpp @no-unify
+paint/g5/svg-res/LegacyRenderSVGResourcePatternPaint.cpp @no-unify
+paint/g5/svg-res/LegacyRenderSVGResourceRadialGradientPaint.cpp @no-unify
+paint/g5/svg-res/LegacyRenderSVGResourceSolidColorPaint.cpp @no-unify
+paint/g5/svg-res/RenderSVGResourceClipperPaint.cpp @no-unify
+paint/g5/svg-res/RenderSVGResourceGradientPaint.cpp @no-unify
+paint/g5/svg-res/RenderSVGResourceLinearGradientPaint.cpp @no-unify
+paint/g5/svg-res/RenderSVGResourceMaskerPaint.cpp @no-unify
+paint/g5/svg-res/RenderSVGResourcePatternPaint.cpp @no-unify
+paint/g5/svg-res/RenderSVGResourceRadialGradientPaint.cpp @no-unify
+paint/g5/svg-res/RenderSVGTextPaint.cpp @no-unify
+paint/g5/svg-res/SVGResourcePaintFamily.cpp @no-unify
+paint/g5/svg-res/SVGTextPaintFamily.cpp @no-unify
+rendering/stage/svg-res/SVGStages.cpp @no-unify
+
+WebCore/Headers.cmake:
+    rendering/stage/svg-res/SVGResourceStageClients.h
+    rendering/stage/svg-res/SVGResourceStageState.h
+    rendering/stage/svg-res/SVGTextStageClients.h
+    rendering/stage/svg-res/SVGTextStageState.h
+
+Margen/CMakeLists.txt, margen_COMMON_SOURCES:
+    ../WebCore/paint/g5/svg-res/SVGStageRegistration.cpp
+
+No plumbing check yet (docs/STUBS.md "G5 S1B, S2B and S1C").

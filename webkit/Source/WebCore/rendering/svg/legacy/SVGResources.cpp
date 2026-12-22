@@ -45,6 +45,8 @@
 #include "SVGURIReference.h"
 #include "Settings.h"
 #include "StyleCachedImage.h"
+#include <WebCore/SVGResourceStageClients.h>
+#include <WebCore/SVGResourceStageState.h>
 #include <wtf/RobinHoodHashSet.h>
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -378,42 +380,13 @@ std::unique_ptr<SVGResources> SVGResources::buildCachedResources(const RenderEle
     return foundResources;
 }
 
+// Forwarding members: the original signatures stay here (vtable slots and every caller outside the halves). The bodies
+// are the <name>Implementation members, defined in layout/algorithms/g5/svg-res/SVGResourcesLayout.cpp and reached
+// through the typed families of rendering/stage/svg-res/SVGResourceStageClients.h.
+
 void SVGResources::layoutDifferentRootIfNeeded(const RenderElement& resourcesClient)
 {
-    if (m_inLayoutForDifferentRoot)
-        return;
-
-    SetForScope inLayoutForDifferentRoot(m_inLayoutForDifferentRoot, true);
-    const LegacyRenderSVGRoot* clientRoot = nullptr;
-
-    auto layoutDifferentRootIfNeeded = [&](LegacyRenderSVGResourceContainer* container) {
-        if (!container)
-            return;
-
-        auto* root = SVGRenderSupport::findTreeRootObject(*container);
-        if (root->isInLayout())
-            return;
-
-        if (!clientRoot)
-            clientRoot = SVGRenderSupport::findTreeRootObject(resourcesClient);
-
-        if (clientRoot == root)
-            return;
-
-        container->layoutIfNeeded();
-    };
-
-    if (m_clipperFilterMaskerData) {
-        layoutDifferentRootIfNeeded(m_clipperFilterMaskerData->clipper.get());
-        layoutDifferentRootIfNeeded(m_clipperFilterMaskerData->masker.get());
-        layoutDifferentRootIfNeeded(m_clipperFilterMaskerData->filter.get());
-    }
-
-    if (m_markerData) {
-        layoutDifferentRootIfNeeded(m_markerData->markerStart.get());
-        layoutDifferentRootIfNeeded(m_markerData->markerMid.get());
-        layoutDifferentRootIfNeeded(m_markerData->markerEnd.get());
-    }
+    svgResourceLayoutClient(resourcesClient).layoutDifferentRootIfNeeded(*this, resourcesClient);
 }
 
 bool SVGResources::markerReverseStart() const

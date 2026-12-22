@@ -1,0 +1,18 @@
+wpt-case	css/css-ui/parsing/interactivity-computed.html | Property interactivity value 'auto'
+wpt-case	css/css-ui/parsing/interactivity-computed.html | Property interactivity value 'inert'
+wpt-case	css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "auto" should set the property value
+wpt-case	css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "inert" should set the property value
+wpt-case	css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "inherit" should set the property value
+wpt-case	css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "initial" should set the property value
+wpt-case	css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "revert" should set the property value
+wpt-case	css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "unset" should set the property value
+wpt-case	css/css-ui/parsing/user-select-computed-contain.html | Property user-select value 'contain'
+wpt-case	css/css-ui/parsing/user-select-computed.html | Property user-select value 'all'
+wpt-case	css/css-ui/parsing/user-select-computed.html | Property user-select value 'auto'
+wpt-case	css/css-ui/parsing/user-select-computed.html | Property user-select value 'none'
+wpt-case	css/css-ui/parsing/user-select-computed.html | Property user-select value 'text'
+wpt-case	css/css-ui/parsing/user-select-valid-contain.html | e.style['user-select'] = "contain" should set the property value
+wpt-case	css/css-ui/parsing/user-select-valid.html | e.style['user-select'] = "all" should set the property value
+wpt-case	css/css-ui/parsing/user-select-valid.html | e.style['user-select'] = "auto" should set the property value
+wpt-case	css/css-ui/parsing/user-select-valid.html | e.style['user-select'] = "none" should set the property value
+wpt-case	css/css-ui/parsing/user-select-valid.html | e.style['user-select'] = "text" should set the property value

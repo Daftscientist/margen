@@ -1199,6 +1199,20 @@ Decided by the hub for package api-docs.
 - MDN is linked, never copied.
 - Its tests run anywhere on a small fixture; the checks of the real files run in the docs workflow (`--features checkout`).
 
+## 2026-12-22: one family per stage serves all the SVG resource renderers; resources without a renderer find it through the renderer they act on (G5 S1B, S2B and S1C)
+
+**Problem.** The modern resources (`RenderSVGResource*`), the legacy ones (`LegacyRenderSVGResource*`, `SVGResources`) and RenderSVGText mix the resource tree with drawing and layout. Two things were not settled by the earlier families: how many families the resources get, and where the legacy resources, which are not render objects, find their services.
+
+**Decision.**
+- Two families serve every resource renderer, modern and legacy (`SVGResourceLayoutClient`, `SVGResourcePaintClient`), each operation overloaded on the renderer it runs on, as one family serves the four table renderers. RenderSVGText has its own pair (`SVGTextLayoutClient`, `SVGTextPaintClient`), because it is a renderer of the text tree, not a resource.
+- `LegacyRenderSVGResource`, `LegacyRenderSVGResourceSolidColor` and `SVGResources` are not render objects. Their forwarders find the family through the renderer they work on: the element a resource is applied to, or the client whose resources are laid out. The families' handles are still shared per services context.
+- The SVG text layout helpers (SVGTextMetricsBuilder, SVGTextLayoutAttributesBuilder, SVGTextLayoutEngine and its two companions, SVGTextChunk, SVGTextChunkBuilder) are algorithms with no tree or paint code, so they are classified boxlayout as whole files and not split; the text tree files (boxes, metrics, fragments, queries) and the resource tree files that have no layout or paint code are rendertree as whole files.
+- Members that only layout or paint code calls move with their names and no forwarder; members that tree code or other non-paint code calls keep their signatures as forwarders.
+
+**Why.** Per-renderer families (about 20 interfaces) would multiply the bundles and registrations for no gain: the operations of two renderers never share state, and overloads keep every call site readable. The resource objects that are not renderers cannot hold services themselves without growing, and the renderer they act on always has the context.
+
+**Result.** The engine job (build, plumbing, features, WPT subset, layout tests) is unchanged against its baselines.
+
 ## 2026-12-21: dependency diet, parsing needs no graphics or font backend (dep-diet)
 
 **Problem.** The owner asked why everything relied on all of the graphics crates. `htmlparse` depended on `cssparse`, `cssparse` on `textshape` (Skia, HarfBuzz, fontconfig) and `paintlist`, so a program that only tokenized HTML linked Skia and the font backend, and fontconfig, an operating system library, was inside the engine core ("the core is fully OS- and architecture-independent", above).

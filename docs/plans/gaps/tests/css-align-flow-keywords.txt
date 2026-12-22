@@ -1,0 +1,103 @@
+wpt-case	css/css-align/parsing/align-content-computed.html | Property align-content value 'flex-end'
+wpt-case	css/css-align/parsing/align-content-computed.html | Property align-content value 'flex-start'
+wpt-case	css/css-align/parsing/align-content-computed.html | Property align-content value 'flow-end'
+wpt-case	css/css-align/parsing/align-content-computed.html | Property align-content value 'flow-start'
+wpt-case	css/css-align/parsing/align-content-computed.html | Property align-content value 'safe flex-start'
+wpt-case	css/css-align/parsing/align-content-computed.html | Property align-content value 'safe flow-start'
+wpt-case	css/css-align/parsing/align-content-computed.html | Property align-content value 'unsafe flow-end'
+wpt-case	css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "flow-end" should set the property value
+wpt-case	css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "flow-start" should set the property value
+wpt-case	css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "safe flow-start" should set the property value
+wpt-case	css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "unsafe flow-end" should set the property value
+wpt-case	css/css-align/parsing/align-items-computed.html | Property align-items value 'flex-end'
+wpt-case	css/css-align/parsing/align-items-computed.html | Property align-items value 'flex-start'
+wpt-case	css/css-align/parsing/align-items-computed.html | Property align-items value 'flow-end'
+wpt-case	css/css-align/parsing/align-items-computed.html | Property align-items value 'flow-start'
+wpt-case	css/css-align/parsing/align-items-computed.html | Property align-items value 'safe flow-start'
+wpt-case	css/css-align/parsing/align-items-computed.html | Property align-items value 'unsafe flow-end'
+wpt-case	css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "flow-end" should set the property value
+wpt-case	css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "flow-start" should set the property value
+wpt-case	css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "safe flow-start" should set the property value
+wpt-case	css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "unsafe flow-end" should set the property value
+wpt-case	css/css-align/parsing/align-self-computed.html | Property align-self value 'flex-end'
+wpt-case	css/css-align/parsing/align-self-computed.html | Property align-self value 'flex-start'
+wpt-case	css/css-align/parsing/align-self-computed.html | Property align-self value 'flow-end'
+wpt-case	css/css-align/parsing/align-self-computed.html | Property align-self value 'flow-start'
+wpt-case	css/css-align/parsing/align-self-computed.html | Property align-self value 'safe flow-start'
+wpt-case	css/css-align/parsing/align-self-computed.html | Property align-self value 'unsafe flow-end'
+wpt-case	css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "flow-end" should set the property value
+wpt-case	css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "flow-start" should set the property value
+wpt-case	css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "safe flow-start" should set the property value
+wpt-case	css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "unsafe flow-end" should set the property value
+wpt-case	css/css-align/parsing/justify-content-computed.html | Property justify-content value 'flex-end'
+wpt-case	css/css-align/parsing/justify-content-computed.html | Property justify-content value 'flex-start'
+wpt-case	css/css-align/parsing/justify-content-computed.html | Property justify-content value 'flow-end'
+wpt-case	css/css-align/parsing/justify-content-computed.html | Property justify-content value 'flow-start'
+wpt-case	css/css-align/parsing/justify-content-computed.html | Property justify-content value 'safe flex-start'
+wpt-case	css/css-align/parsing/justify-content-computed.html | Property justify-content value 'safe flow-start'
+wpt-case	css/css-align/parsing/justify-content-computed.html | Property justify-content value 'unsafe flow-end'
+wpt-case	css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "flow-end" should set the property value
+wpt-case	css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "flow-start" should set the property value
+wpt-case	css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "safe flow-start" should set the property value
+wpt-case	css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "unsafe flow-end" should set the property value
+wpt-case	css/css-align/parsing/justify-items-computed.html | Property justify-items value 'flex-end'
+wpt-case	css/css-align/parsing/justify-items-computed.html | Property justify-items value 'flex-start'
+wpt-case	css/css-align/parsing/justify-items-computed.html | Property justify-items value 'flow-end'
+wpt-case	css/css-align/parsing/justify-items-computed.html | Property justify-items value 'flow-start'
+wpt-case	css/css-align/parsing/justify-items-computed.html | Property justify-items value 'safe flow-start'
+wpt-case	css/css-align/parsing/justify-items-computed.html | Property justify-items value 'unsafe flow-end'
+wpt-case	css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "flow-end" should set the property value
+wpt-case	css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "flow-start" should set the property value
+wpt-case	css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "safe flow-start" should set the property value
+wpt-case	css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "unsafe flow-end" should set the property value
+wpt-case	css/css-align/parsing/justify-self-computed.html | Property justify-self value 'flex-end'
+wpt-case	css/css-align/parsing/justify-self-computed.html | Property justify-self value 'flex-start'
+wpt-case	css/css-align/parsing/justify-self-computed.html | Property justify-self value 'flow-end'
+wpt-case	css/css-align/parsing/justify-self-computed.html | Property justify-self value 'flow-start'
+wpt-case	css/css-align/parsing/justify-self-computed.html | Property justify-self value 'safe flow-start'
+wpt-case	css/css-align/parsing/justify-self-computed.html | Property justify-self value 'unsafe flow-end'
+wpt-case	css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "flow-end" should set the property value
+wpt-case	css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "flow-start" should set the property value
+wpt-case	css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "safe flow-start" should set the property value
+wpt-case	css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "unsafe flow-end" should set the property value
+wpt-case	css/css-align/parsing/place-content-computed.html | Property place-content value 'flex-start flex-start'
+wpt-case	css/css-align/parsing/place-content-computed.html | Property place-content value 'flow-start flow-end'
+wpt-case	css/css-align/parsing/place-content-computed.html | Property place-content value 'flow-start'
+wpt-case	css/css-align/parsing/place-content-computed.html | Property place-content value 'last baseline flex-start'
+wpt-case	css/css-align/parsing/place-content-computed.html | Property place-content value 'safe flex-start'
+wpt-case	css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "flow-start flow-end" should set the property value
+wpt-case	css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "flow-start" should set the property value
+wpt-case	css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "safe flow-end unsafe flow-start" should set the property value
+wpt-case	css/css-align/parsing/place-items-computed.html | Property place-items value 'flex-end legacy'
+wpt-case	css/css-align/parsing/place-items-computed.html | Property place-items value 'flex-end'
+wpt-case	css/css-align/parsing/place-items-computed.html | Property place-items value 'flow-start flow-end'
+wpt-case	css/css-align/parsing/place-items-computed.html | Property place-items value 'flow-start'
+wpt-case	css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "flow-start flow-end" should set the property value
+wpt-case	css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "flow-start" should set the property value
+wpt-case	css/css-align/parsing/place-self-computed.html | Property place-self value 'baseline flex-end'
+wpt-case	css/css-align/parsing/place-self-computed.html | Property place-self value 'flex-end'
+wpt-case	css/css-align/parsing/place-self-computed.html | Property place-self value 'flow-start flow-end'
+wpt-case	css/css-align/parsing/place-self-computed.html | Property place-self value 'flow-start'
+wpt-case	css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "flow-start flow-end" should set the property value
+wpt-case	css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "flow-start" should set the property value
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-content: "flex-end" onto "flex-start"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-content: "flex-start" onto "flex-end"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-items: "flex-end" onto "flex-start"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-items: "flex-start" onto "flex-end"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-self: "flex-end" onto "flex-start"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-self: "flex-start" onto "flex-end"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | align-content: "flex-end" onto "flex-start"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | align-content: "flex-start" onto "flex-end"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | align-items: "flex-end" onto "flex-start"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | align-items: "flex-start" onto "flex-end"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | align-self: "flex-end" onto "flex-start"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | align-self: "flex-start" onto "flex-end"
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-content uses discrete animation when animating between "flex-start" and "flex-end" with effect easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-content uses discrete animation when animating between "flex-start" and "flex-end" with keyframe easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-content uses discrete animation when animating between "flex-start" and "flex-end" with linear easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-items uses discrete animation when animating between "flex-start" and "flex-end" with effect easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-items uses discrete animation when animating between "flex-start" and "flex-end" with keyframe easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-items uses discrete animation when animating between "flex-start" and "flex-end" with linear easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-self uses discrete animation when animating between "flex-start" and "flex-end" with effect easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-self uses discrete animation when animating between "flex-start" and "flex-end" with keyframe easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-self uses discrete animation when animating between "flex-start" and "flex-end" with linear easing

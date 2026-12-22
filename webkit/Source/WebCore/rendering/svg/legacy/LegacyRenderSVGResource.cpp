@@ -240,35 +240,4 @@ void LegacyRenderSVGResource::markForLayoutAndParentResourceInvalidationIfNeeded
     }
 }
 
-void LegacyRenderSVGResource::fillAndStrokePathOrShape(GraphicsContext& context, OptionSet<RenderSVGResourceMode> resourceMode, const Path* path, const RenderElement* shape)
-{
-    if (shape) {
-        ASSERT(shape->isRenderOrLegacyRenderSVGShape());
-
-        if (resourceMode.contains(RenderSVGResourceMode::ApplyToFill)) {
-            if (CheckedPtr svgShape = dynamicDowncast<LegacyRenderSVGShape>(shape))
-                svgShape->fillShape(context);
-            else if (CheckedPtr svgShape = dynamicDowncast<RenderSVGShape>(shape))
-                svgShape->fillShape(context);
-        }
-
-        if (resourceMode.contains(RenderSVGResourceMode::ApplyToStroke)) {
-            if (CheckedPtr svgShape = dynamicDowncast<LegacyRenderSVGShape>(shape))
-                svgShape->strokeShape(context);
-            else if (CheckedPtr svgShape = dynamicDowncast<RenderSVGShape>(shape))
-                svgShape->strokeShape(context);
-        }
-
-        return;
-    }
-
-    if (!path)
-        return;
-
-    if (resourceMode.contains(RenderSVGResourceMode::ApplyToFill))
-        context.fillPath(*path);
-    if (resourceMode.contains(RenderSVGResourceMode::ApplyToStroke))
-        context.strokePath(*path);
-}
-
 }

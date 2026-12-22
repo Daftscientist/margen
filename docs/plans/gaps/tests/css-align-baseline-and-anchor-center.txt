@@ -1,0 +1,8 @@
+wpt-case	css/css-align/parsing/align-items-invalid.html | e.style['align-items'] = "anchor-center" should not set the property value
+wpt-case	css/css-align/parsing/justify-items-invalid.html | e.style['justify-items'] = "anchor-center" should not set the property value
+wpt-case	css/css-align/parsing/place-content-computed.html | Property place-content value 'baseline'
+wpt-case	css/css-align/parsing/place-content-computed.html | Property place-content value 'first baseline'
+wpt-case	css/css-align/parsing/place-content-computed.html | Property place-content value 'last baseline'
+wpt-case	css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "baseline" should set the property value
+wpt-case	css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "first baseline" should set the property value
+wpt-case	css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "last baseline" should set the property value

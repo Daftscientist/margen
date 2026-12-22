@@ -1,0 +1,7 @@
+wpt-case	css/css-ui/parsing/caret-color-computed.html | Property caret-color value 'red rgb(0, 255, 0)'
+wpt-case	css/css-ui/parsing/caret-color-computed.html | Property caret-color value 'red transparent'
+wpt-case	css/css-ui/parsing/caret-color-computed.html | Property caret-color value 'rgb(0, 255, 0) auto'
+wpt-case	css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "currentcolor auto" should set the property value
+wpt-case	css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "currentcolor currentcolor" should set the property value
+wpt-case	css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "rgba(10, 20, 30, 0.4) auto" should set the property value
+wpt-case	css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "transparent transparent" should set the property value

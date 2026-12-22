@@ -1,0 +1,3 @@
+wpt-reftest	css/CSS2/margin-padding-clear/margin-em-inherit-001.xht
+wpt-reftest	css/CSS2/margin-padding-clear/margin-percentage-inherit-001.xht
+wpt-reftest	css/CSS2/margin-padding-clear/padding-em-inherit-001.xht

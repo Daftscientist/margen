@@ -50,6 +50,14 @@ private:
 
     AtomString m_id;
     bool m_registered { false };
+
+    // G5 S1B and S2B. The original bodies of the members above that RenderSVGResourceContainer executes through the
+    // typed layout families (rendering/stage/svg-res/SVGResourceStageClients.h). The members keep their signatures and
+    // forward to the family; the bodies are defined in layout/algorithms/g5/svg-res/ and called only by
+    // IntegratedSVGResourceLayout (in the family files there).
+    friend class IntegratedSVGResourceLayout;
+
+    void layoutImplementation();
 };
 
 } // namespace WebCore

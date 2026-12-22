@@ -1,0 +1,4 @@
+wpt-reftest	css/CSS2/box-display/block-in-inline-relpos-002.xht
+wpt-reftest	css/CSS2/normal-flow/block-in-inline-float-between-001.xht
+wpt-reftest	css/CSS2/normal-flow/block-in-inline-float-in-layer-001.html
+wpt-reftest	css/CSS2/visuren/float-inside-inline-between-blocks-1.html

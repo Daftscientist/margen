@@ -27,6 +27,8 @@
 #include "RenderSVGResourceRadialGradientInlines.h"
 #include "RenderSVGShape.h"
 #include "SVGElementTypeHelpers.h"
+#include <WebCore/SVGResourceStageClients.h>
+#include <WebCore/SVGResourceStageState.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -53,24 +55,13 @@ void RenderSVGResourceRadialGradient::collectGradientAttributesIfNeeded()
         m_attributes = WTF::move(attributes);
 }
 
+// Forwarding members: the original signatures stay here (vtable slots and every caller outside the halves). The bodies
+// are the <name>Implementation members, defined in paint/g5/svg-res/RenderSVGResourceRadialGradientPaint.cpp and
+// reached through the typed families of rendering/stage/svg-res/SVGResourceStageClients.h.
+
 RefPtr<Gradient> RenderSVGResourceRadialGradient::createGradient(const Style::ComputedStyle& style)
 {
-    if (!m_attributes)
-        return nullptr;
-
-    Ref radialGradientElement = this->radialGradientElement();
-    auto centerPoint = SVGLengthContext::resolvePoint(radialGradientElement.ptr(), m_attributes->gradientUnits(), m_attributes->cx(), m_attributes->cy());
-    auto radius = SVGLengthContext::resolveLength(radialGradientElement.ptr(), m_attributes->gradientUnits(), m_attributes->r());
-
-    auto focalPoint = SVGLengthContext::resolvePoint(radialGradientElement.ptr(), m_attributes->gradientUnits(), m_attributes->fx(), m_attributes->fy());
-    auto focalRadius = SVGLengthContext::resolveLength(radialGradientElement.ptr(), m_attributes->gradientUnits(), m_attributes->fr());
-
-    return Gradient::create(
-        Gradient::RadialData { focalPoint, centerPoint, focalRadius, radius, 1 },
-        gradientColorInterpolationMethod(),
-        platformSpreadMethodFromSVGType(m_attributes->spreadMethod()),
-        stopsByApplyingColorFilter(m_attributes->stops(), style),
-        false);
+    return svgResourcePaintClient(*this).createGradient(*this, style);
 }
 
 }

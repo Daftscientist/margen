@@ -28,6 +28,8 @@
 #include "SVGRenderSupport.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
+#include <WebCore/SVGResourceStageClients.h>
+#include <WebCore/SVGResourceStageState.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -38,48 +40,18 @@ LegacyRenderSVGResourceSolidColor::LegacyRenderSVGResourceSolidColor() = default
 
 LegacyRenderSVGResourceSolidColor::~LegacyRenderSVGResourceSolidColor() = default;
 
+// Forwarding members: the original signatures stay here (vtable slots and every caller outside the halves). The bodies
+// are the <name>Implementation members, defined in paint/g5/svg-res/LegacyRenderSVGResourceSolidColorPaint.cpp and
+// reached through the typed families of rendering/stage/svg-res/SVGResourceStageClients.h.
+
 auto LegacyRenderSVGResourceSolidColor::applyResource(RenderElement& renderer, const Style::ComputedStyle& style, GraphicsContext*& context, OptionSet<RenderSVGResourceMode> resourceMode) -> OptionSet<ApplyResult>
 {
-    ASSERT(context);
-    ASSERT(!resourceMode.isEmpty());
-
-    bool isRenderingMask = renderer.view().frameView().paintBehavior().contains(PaintBehavior::RenderingSVGClipOrMask);
-
-    Style::ColorResolver colorResolver { style };
-
-    if (resourceMode.contains(RenderSVGResourceMode::ApplyToFill)) {
-        if (!isRenderingMask)
-            context->setAlpha(Style::evaluate<float>(style.fillOpacity()));
-        else
-            context->setAlpha(1);
-        context->setFillColor(colorResolver.colorApplyingColorFilter(m_color));
-        if (isRenderingMask)
-            context->setFillRule(style.clipRule());
-        else
-            context->setFillRule(style.fillRule());
-
-        if (resourceMode.contains(RenderSVGResourceMode::ApplyToText))
-            context->setTextDrawingMode(TextDrawingMode::Fill);
-    } else if (resourceMode.contains(RenderSVGResourceMode::ApplyToStroke)) {
-        // When rendering the mask for a LegacyRenderSVGResourceClipper, the stroke code path is never hit.
-        ASSERT(!isRenderingMask);
-        context->setAlpha(Style::evaluate<float>(style.strokeOpacity()));
-        context->setStrokeColor(colorResolver.colorApplyingColorFilter(m_color));
-
-        SVGRenderSupport::applyStrokeStyleToContext(*context, style, renderer);
-
-        if (resourceMode.contains(RenderSVGResourceMode::ApplyToText))
-            context->setTextDrawingMode(TextDrawingMode::Stroke);
-    }
-
-    return { ApplyResult::ResourceApplied };
+    return svgResourcePaintClient(renderer).applyResource(*this, renderer, style, context, resourceMode);
 }
 
-void LegacyRenderSVGResourceSolidColor::postApplyResource(RenderElement&, GraphicsContext*& context, OptionSet<RenderSVGResourceMode> resourceMode, const Path* path, const RenderElement* shape)
+void LegacyRenderSVGResourceSolidColor::postApplyResource(RenderElement& renderer, GraphicsContext*& context, OptionSet<RenderSVGResourceMode> resourceMode, const Path* path, const RenderElement* shape)
 {
-    ASSERT(context);
-    ASSERT(!resourceMode.isEmpty());
-    fillAndStrokePathOrShape(*context, resourceMode, path, shape);
+    svgResourcePaintClient(renderer).postApplyResource(*this, renderer, context, resourceMode, path, shape);
 }
 
 }

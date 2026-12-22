@@ -1,0 +1,88 @@
+wpt-case	html/syntax/parsing/resources/html5test-com.dat | <?import namespace="foo" implementation="#bar">
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <?something>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?A---------------- data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?A---------------->
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?S_S-S_S data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?S_S-S_S>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?UPPERCASE data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?UPPERCASE>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?_ data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?_-_ data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?_-_>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?_>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?_prefix data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?_prefix>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?_x132 data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?_x132>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?a$><?b$><?good?>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?a-b-c data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?a-b-c>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?a0-b1-c2 data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?a0-b1-c2>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?all-KINDS-of-CaSeS data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?all-KINDS-of-CaSeS>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?b_ data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?b_>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?config-v2 data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?config-v2>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?hey   there?>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?hey there?>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?hey?there>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?hey\nthere=1?>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?hey\rthere=1?>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?hey\tthere=1?>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?hey\x0cthere=1?>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?level-99 data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?level-99>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?m-0 data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?m-0>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?module-handler data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?module-handler>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?one><?two>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?page-404 data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?page-404>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?r2-d2 data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?r2-d2>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?something ? >
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?something ?\t   ??>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?something else is good>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?something good>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?something x >
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?something>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?something><span>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?start
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?start 
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?start ? ?
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?start data
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?start?
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?t d > ?>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?user_name data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?user_name>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?v-123 data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?v-123>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?view-port data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?view-port>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?x data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?x>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?xla- data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?xla->
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?z0123456789 data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?z0123456789>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?zz2op data>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><?zz2op>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <body><template><?something></template>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <div><?something good></div>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <div><?something></div>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <head><?something>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <html><?something><head>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <html><body></body></html><?something>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <html><body></body><?something>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <html><head></head><?something><body>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <noscript><?pi>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <table><?something></table>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <table><tr><?something></tr></table>
+wpt-case	html/syntax/parsing/resources/processing-instructions.dat | <template><?pi>
+wpt-case	html/syntax/parsing/resources/tests1.dat | <?
+wpt-case	html/syntax/parsing/resources/tests1.dat | <?COM--MENT?>
+wpt-case	html/syntax/parsing/resources/tests1.dat | <?COMMENT?>

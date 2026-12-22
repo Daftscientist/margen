@@ -51,101 +51,6 @@ RenderSVGResourceMasker::RenderSVGResourceMasker(SVGMaskElement& element, Style:
 
 RenderSVGResourceMasker::~RenderSVGResourceMasker() = default;
 
-static RefPtr<ImageBuffer> createImageBuffer(const FloatRect& targetRect, const AffineTransform& absoluteTransform, const DestinationColorSpace& colorSpace, const GraphicsContext* context)
-{
-    IntRect paintRect = enclosingIntRect(absoluteTransform.mapRect(targetRect));
-    // Don't create empty ImageBuffers.
-    if (paintRect.isEmpty())
-        return nullptr;
-
-    FloatSize scale;
-    FloatSize clampedSize = ImageBuffer::clampedSize(paintRect.size(), scale);
-
-    UNUSED_PARAM(context);
-    auto imageBuffer = ImageBuffer::create(clampedSize, RenderingMode::Unaccelerated, RenderingPurpose::Unspecified, 1, colorSpace, PixelFormat::BGRA8);
-    if (!imageBuffer)
-        return nullptr;
-
-    AffineTransform transform;
-    transform.scale(scale).translate(-paintRect.location()).multiply(absoluteTransform);
-
-    auto& imageContext = imageBuffer->context();
-    imageContext.concatCTM(transform);
-
-    return imageBuffer;
-}
-
-void RenderSVGResourceMasker::applyMask(PaintInfo& paintInfo, const RenderLayerModelObject& targetRenderer, const LayoutPoint& adjustedPaintOffset)
-{
-    ASSERT(hasLayer());
-    ASSERT(layer()->isSelfPaintingLayer());
-    ASSERT(targetRenderer.hasLayer());
-
-    static NeverDestroyed<SVGVisitedRendererTracking::VisitedSet> s_visitedSet;
-
-    SVGVisitedRendererTracking recursionTracking(s_visitedSet);
-    if (recursionTracking.isVisiting(*this))
-        return;
-
-    SVGVisitedRendererTracking::Scope recursionScope(recursionTracking, *this);
-
-    auto& context = paintInfo.context();
-    GraphicsContextStateSaver stateSaver(context);
-
-    auto objectBoundingBox = targetRenderer.objectBoundingBox();
-    auto boundingBoxTopLeftCorner = flooredLayoutPoint(objectBoundingBox.minXMinYCorner());
-    auto coordinateSystemOriginTranslation = adjustedPaintOffset - boundingBoxTopLeftCorner;
-    if (!coordinateSystemOriginTranslation.isZero())
-        context.translate(coordinateSystemOriginTranslation);
-
-    auto decoratedBounds = targetRenderer.decoratedBoundingBox();
-    auto absoluteTransform = context.getCTM(GraphicsContext::DefinitelyIncludeDeviceScale);
-
-    auto maskColorSpace = DestinationColorSpace::SRGB();
-    auto drawColorSpace = DestinationColorSpace::SRGB();
-
-    if (style().colorInterpolation() == ColorInterpolation::LinearRGB) {
-#if USE(CG) || USE(SKIA)
-        maskColorSpace = DestinationColorSpace::LinearSRGB();
-#endif
-        drawColorSpace = DestinationColorSpace::LinearSRGB();
-    }
-
-    RefPtr<ImageBuffer> maskImage = m_masker.get(targetRenderer);
-    bool missingMaskerData = !maskImage;
-    if (missingMaskerData) {
-        // FIXME: try to use GraphicsContext::createScaledImageBuffer instead.
-        maskImage = createImageBuffer(decoratedBounds, absoluteTransform, maskColorSpace, &context);
-        if (!maskImage)
-            return;
-    }
-
-    context.setCompositeOperation(CompositeOperator::DestinationIn);
-    context.beginTransparencyLayer(1);
-
-    if (missingMaskerData) {
-        drawContentIntoContext(maskImage->context(), objectBoundingBox);
-
-#if !USE(CG) && !USE(SKIA)
-        maskImage->transformToColorSpace(drawColorSpace);
-#else
-        UNUSED_PARAM(drawColorSpace);
-#endif
-
-        if (style().maskType() == MaskType::Luminance)
-            maskImage->convertToLuminanceMask();
-        m_masker.set(targetRenderer, maskImage);
-    }
-    context.setCompositeOperation(CompositeOperator::SourceOver);
-
-    // The mask image has been created in the absolute coordinate space, as the image should not be scaled.
-    // So the actual masking process has to be done in the absolute coordinate space as well.
-    FloatRect absoluteTargetRect = enclosingIntRect(absoluteTransform.mapRect(decoratedBounds));
-    context.concatCTM(absoluteTransform.inverse().value_or(AffineTransform()));
-    context.drawImageBuffer(*maskImage, absoluteTargetRect);
-    context.endTransparencyLayer();
-}
-
 FloatRect RenderSVGResourceMasker::resourceBoundingBox(const RenderObject& object, RepaintRectCalculation repaintRectCalculation)
 {
     auto targetBoundingBox = object.objectBoundingBox();
@@ -177,34 +82,6 @@ void RenderSVGResourceMasker::removeReferencingCSSClient(const RenderElement& cl
 {
     if (auto renderer = dynamicDowncast<RenderLayerModelObject>(client))
         m_masker.remove(renderer);
-}
-
-bool RenderSVGResourceMasker::drawContentIntoContext(GraphicsContext& context, const FloatRect& objectBoundingBox)
-{
-    // Eventually adjust the mask image context according to the target objectBoundingBox.
-    AffineTransform maskContentTransformation;
-
-    if (protect(maskElement())->maskContentUnits() == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX) {
-        maskContentTransformation.translate(objectBoundingBox.location());
-        maskContentTransformation.scale(objectBoundingBox.size());
-    }
-
-    // Draw the content into the ImageBuffer.
-    protect(layer())->paintResourceLayerForSVG(context, maskContentTransformation);
-    return true;
-}
-
-bool RenderSVGResourceMasker::drawContentIntoContext(GraphicsContext& context, const FloatRect& destinationRect, const FloatRect& sourceRect, ImagePaintingOptions options)
-{
-    GraphicsContextStateSaver stateSaver(context);
-    context.setCompositeOperation(options.compositeOperator(), options.blendMode());
-    context.translate(destinationRect.location());
-
-    if (destinationRect.size() != sourceRect.size())
-        context.scale(destinationRect.size() / sourceRect.size());
-
-    context.translate(-sourceRect.location());
-    return drawContentIntoContext(context, { { }, destinationRect.size() });
 }
 
 }

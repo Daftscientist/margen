@@ -1,0 +1,197 @@
+/*
+ * Copyright (C) 2004, 2005, 2007, 2008 Nikolas Zimmermann <zimmermann@kde.org>
+ * Copyright (C) 2004, 2005, 2006, 2007, 2008 Rob Buis <buis@kde.org>
+ * Copyright (C) Research In Motion Limited 2009-2010. All rights reserved.
+ * Copyright (C) 2011 Dirk Schulze <krit@webkit.org>
+ * Copyright (C) 2021, 2022, 2023, 2024 Igalia S.L.
+ *
+ * This library is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Library General Public
+ * License as published by the Free Software Foundation; either
+ * version 2 of the License, or (at your option) any later version.
+ *
+ * This library is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Library General Public License for more details.
+ *
+ * You should have received a copy of the GNU Library General Public License
+ * along with this library; see the file COPYING.LIB.  If not, write to
+ * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
+ * Boston, MA 02110-1301, USA.
+ */
+
+// RenderSVGResourceClipper's paint half (G5 S1B): path clipping and mask clipping of a clipped renderer. These are
+// RenderSVGResourceClipper member definitions moved here unchanged from rendering/svg/RenderSVGResourceClipper.cpp,
+// which keeps the clip path geometry, the resource bounding box, hit testing and the path cache. The members that file
+// forwards are defined here as RenderSVGResourceClipper::<name>Implementation; the ones only this half calls keep their
+// names.
+
+#include "config.h"
+#include "RenderSVGResourceClipper.h"
+
+#include "ContainerNodeInlines.h"
+#include "ElementIterator.h"
+#include "FrameView.h"
+#include "HitTestRequest.h"
+#include "HitTestResult.h"
+#include "ReferencedSVGResources.h"
+#include "RenderLayerInlines.h"
+#include "RenderSVGDOMUpdates.h"
+#include "RenderSVGResourceClipperInlines.h"
+#include "RenderSVGShape.h"
+#include "RenderSVGText.h"
+#include "RenderView.h"
+#include "SVGClipPathElement.h"
+#include "SVGElementTypeHelpers.h"
+#include "SVGUseElement.h"
+#include "SVGVisitedRendererTracking.h"
+#include "StyleComputedStyle.h"
+#include "StyleTransformResolver.h"
+#include <wtf/SetForScope.h>
+#include <wtf/TZoneMallocInlines.h>
+#include <WebCore/SVGResourceStageClients.h>
+
+namespace WebCore {
+
+enum class ClippingMode {
+    NoClipping,
+    PathClipping,
+    MaskClipping
+};
+
+static ClippingMode& NODELETE currentClippingMode()
+{
+    static ClippingMode s_clippingMode { ClippingMode::NoClipping };
+    return s_clippingMode;
+}
+
+static Path& sharedClipAllPath()
+{
+    static LazyNeverDestroyed<Path> clipAllPath;
+    static std::once_flag onceFlag;
+    std::call_once(onceFlag, [] {
+        clipAllPath.construct();
+        clipAllPath.get().addRect(FloatRect());
+    });
+    return clipAllPath.get();
+}
+
+RefPtr<SVGGraphicsElement> RenderSVGResourceClipper::shouldApplyPathClippingImplementation() const
+{
+    if (currentClippingMode() == ClippingMode::MaskClipping)
+        return nullptr;
+    return WebCore::shouldApplyPathClipping(protect(clipPathElement()));
+}
+
+void RenderSVGResourceClipper::applyPathClipping(GraphicsContext& context, const RenderLayerModelObject& targetRenderer, const FloatRect& objectBoundingBox, SVGGraphicsElement& graphicsElement)
+{
+    ASSERT(hasLayer());
+    ASSERT(layer()->isSelfPaintingLayer());
+
+    ASSERT(currentClippingMode() == ClippingMode::NoClipping || currentClippingMode() == ClippingMode::MaskClipping);
+    SetForScope<ClippingMode> switchClippingMode(currentClippingMode(), ClippingMode::PathClipping);
+
+    auto* clipRendererPtr = graphicsElement.renderer();
+    ASSERT(clipRendererPtr);
+    auto& clipRenderer = downcast<RenderSVGModelObject>(*clipRendererPtr);
+
+    AffineTransform clipPathTransform;
+    if (clipPathUnits() == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX) {
+        clipPathTransform.translate(objectBoundingBox.location());
+        clipPathTransform.scale(objectBoundingBox.size());
+    } else if (!targetRenderer.isSVGLayerAwareRenderer()) {
+        clipPathTransform.translate(objectBoundingBox.x(), objectBoundingBox.y());
+        clipPathTransform.scale(targetRenderer.style().usedZoom());
+    }
+    if (layer()->isTransformed())
+        clipPathTransform.multiply(layer()->transform()->toAffineTransform());
+
+    clipRenderer.computeClipContentTransform(clipPathTransform);
+    if (!m_cachedPathClip || m_cachedPathClipRenderer.get() != &clipRenderer) {
+        m_cachedPathClip = clipRenderer.computeClipPathGeometry();
+        m_cachedPathClipRenderer = clipRenderer;
+    }
+    const auto& clipPath = *m_cachedPathClip;
+    auto windRule = clipRenderer.style().clipRule();
+
+    if (auto* shape = dynamicDowncast<RenderSVGShape>(targetRenderer); shape && shape->shapeType() == RenderSVGShape::ShapeType::Rectangle) {
+        // When clipping a rect with a path, if we know the path is entirely inside the rect, we can skip a clip when filling the rect.
+        auto clipBounds = clipPathTransform.mapRect(clipPath.fastBoundingRect());
+        shape->setFillRequiresClip(!objectBoundingBox.contains(clipBounds));
+    }
+
+    // The SVG specification wants us to clip everything, if clip-path doesn't have a child.
+    if (clipPath.isEmpty())
+        context.clipPath(sharedClipAllPath(), windRule);
+    else {
+        auto ctm = context.getCTM();
+        context.concatCTM(clipPathTransform);
+        context.clipPath(clipPath, windRule);
+        context.setCTM(ctm);
+    }
+}
+
+void RenderSVGResourceClipper::applyMaskClipping(PaintInfo& paintInfo, const RenderLayerModelObject& targetRenderer, const FloatRect& objectBoundingBox)
+{
+    ASSERT(hasLayer());
+    ASSERT(layer()->isSelfPaintingLayer());
+    ASSERT(targetRenderer.hasLayer());
+
+    static NeverDestroyed<SVGVisitedRendererTracking::VisitedSet> s_visitedSet;
+
+    SVGVisitedRendererTracking recursionTracking(s_visitedSet);
+    if (recursionTracking.isVisiting(*this))
+        return;
+
+    SVGVisitedRendererTracking::Scope recursionScope(recursionTracking, *this);
+
+    ASSERT(currentClippingMode() == ClippingMode::NoClipping || currentClippingMode() == ClippingMode::MaskClipping);
+    SetForScope<ClippingMode> switchClippingMode(currentClippingMode(), ClippingMode::MaskClipping);
+
+    auto& context = paintInfo.context();
+    GraphicsContextStateSaver stateSaver(context);
+
+    if (CheckedPtr referencedClipperRenderer = svgClipperResourceFromStyle())
+        referencedClipperRenderer->applyMaskClipping(paintInfo, targetRenderer, objectBoundingBox);
+
+    AffineTransform contentTransform;
+
+    if (clipPathUnits() == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX) {
+        contentTransform.translate(objectBoundingBox.x(), objectBoundingBox.y());
+        contentTransform.scale(objectBoundingBox.width(), objectBoundingBox.height());
+    } else if (!targetRenderer.isSVGLayerAwareRenderer()) {
+        contentTransform.translate(objectBoundingBox.x(), objectBoundingBox.y());
+        contentTransform.scale(targetRenderer.style().usedZoom());
+    }
+
+    // Figure out if we need to push a transparency layer to render our mask.
+    bool pushTransparencyLayer = false;
+    bool compositedMask = targetRenderer.hasLayer() && targetRenderer.layer()->hasCompositedMask();
+    bool flattenCompositingLayers = paintInfo.paintBehavior.contains(PaintBehavior::FlattenCompositingLayers);
+
+    // Switch to a paint behavior where all children of the <clipPath> are rendered using special constraints:
+    // - fill-opacity/stroke-opacity/opacity set to 1
+    // - masker/filter not applied when rendering the children
+    // - fill is set to the initial fill paint server (solid, black)
+    // - stroke is set to the initial stroke paint server (none)
+    Ref frameView = view().frameView();
+    auto oldBehavior = frameView->paintBehavior();
+    frameView->setPaintBehavior(oldBehavior | PaintBehavior::RenderingSVGClipOrMask);
+
+    if (!compositedMask || flattenCompositingLayers) {
+        pushTransparencyLayer = true;
+
+        context.setCompositeOperation(CompositeOperator::DestinationIn);
+        context.beginTransparencyLayer(1);
+        context.setCompositeOperation(CompositeOperator::SourceOver);
+    }
+
+    protect(layer())->paintResourceLayerForSVG(context, contentTransform);
+
+    if (pushTransparencyLayer)
+        context.endTransparencyLayer();
+    frameView->setPaintBehavior(oldBehavior);
+}
+
+} // namespace WebCore

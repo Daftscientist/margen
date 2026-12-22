@@ -31,6 +31,8 @@
 #include "SVGElementTypeHelpers.h"
 #include "SVGResourceElementClient.h"
 #include "SVGVisitedElementTracking.h"
+#include <WebCore/SVGResourceStageClients.h>
+#include <WebCore/SVGResourceStageState.h>
 #include <wtf/SetForScope.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -48,11 +50,13 @@ RenderSVGResourceContainer::RenderSVGResourceContainer(Type type, SVGElement& el
 
 RenderSVGResourceContainer::~RenderSVGResourceContainer() = default;
 
+// Forwarding members: the original signatures stay here (vtable slots and every caller outside the halves). The bodies
+// are the <name>Implementation members, defined in layout/algorithms/g5/svg-res/RenderSVGResourceContainerLayout.cpp
+// and reached through the typed families of rendering/stage/svg-res/SVGResourceStageClients.h.
+
 void RenderSVGResourceContainer::layout()
 {
-    clearCacheBeforeLayout();
-    RenderSVGHiddenContainer::layout();
-    repaintAllClients();
+    svgResourceLayoutClient(*this).layout(*this);
 }
 
 void RenderSVGResourceContainer::willBeDestroyed()
