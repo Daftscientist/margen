@@ -34,7 +34,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 4 | [grid-template-columns and -rows: repeat(auto-fill or auto-fit) with intrinsic track sizes](gaps/css-grid-repeat-intrinsic.md) **(done: 92 pass, 14 moved to group 94)** | 106 | 106 |  |  | 2 | 53.0 | style | cssparse, cssstyle, boxlayout | probable |
 | 5 | [CSS Align 3: flow-start and flow-end replace flex-start and flex-end in the spec text](gaps/css-align-flow-keywords.md) **(done: 103 pass)** | 103 | 103 |  |  | 2.5 | 41.2 | style | cssparse, cssstyle, boxlayout | probable |
 | 6 | [Apple Pay buttons and -webkit-named-image](gaps/lt-apple-pay.md) | 20 |  |  | 20 | 0.5 | 40.0 | harness issue (scope: removed, not fixed) | - | checked |
-| 7 | [CSS Text 4: text-autospace values, text-spacing and text-autospace-size](gaps/css-text-autospace-spacing.md) **(not built: needs paths in textshape, svgdom and cssstyle; see the brief)** | 79 | 79 |  |  | 2 | 39.5 | style | cssparse, cssstyle | checked |
+| 7 | [CSS Text 4: text-autospace values, text-spacing and text-autospace-size](gaps/css-text-autospace-spacing.md) **(done: 77 pass, 2 moved to group 102)** | 79 | 79 |  |  | 2 | 39.5 | style | cssparse, cssstyle | checked |
 | 8 | [font-palette: palette-mix()](gaps/css-palette-mix.md) | 78 | 78 |  |  | 2 | 39.0 | style | cssparse, cssstyle, textshape | checked |
 | 9 | [Align: overflow-position keywords before normal](gaps/css-align-overflow-position-normal.md) **(done: 34 pass)** | 34 | 34 |  |  | 1 | 34.0 | style | cssparse, cssstyle | checked |
 | 10 | [display: multi-keyword forms of list-item](gaps/display-list-item-keywords.md) **(done: 64 pass)** | 64 | 64 |  |  | 2 | 32.0 | style | cssparse, cssstyle, boxlayout | checked |
@@ -120,7 +120,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 90 | [line-clamp, max-lines, block-ellipsis and continue: the current draft](gaps/css-line-clamp-current-draft.md) **(done: 38 pass)** (opened 2026-12-22) | 38 | 37 |  | 1 | 2 | 19.0 | style | cssparse, cssstyle, svgdom | checked |
 | 91 | [overflow-clip-margin: negative lengths](gaps/css-overflow-clip-margin-negative.md) **(done: 8 pass)** (opened 2026-12-22) | 8 | 8 |  |  | 0.5 | 16.0 | style | cssparse, svgdom | checked |
 
-| 92 | [text-spacing-trim: normal, space-first, trim-start and trim-both](gaps/css-text-spacing-trim-values.md) (opened 2026-12-22) | 13 | 13 |  |  | 1.5 | 8.7 | style | cssparse, cssstyle, textshape | checked |
+| 92 | [text-spacing-trim: normal, space-first, trim-start and trim-both](gaps/css-text-spacing-trim-values.md) **(done: 13 pass)** (opened 2026-12-22) | 13 | 13 |  |  | 1.5 | 8.7 | style | cssparse, cssstyle, textshape | checked |
 | 93 | [font-size-adjust: from-font reads the fallback font in the WPT runner](gaps/wpt-web-font-in-runner.md) (opened 2026-12-22) | 3 | 3 |  |  | 1.5 | 2.0 | harness issue | - | probable |
 | 94 | [Grid lanes: how many times an intrinsic auto repeat repeats](gaps/grid-lanes-intrinsic-auto-repeat-count.md) (opened 2026-12-22) | 14 | 14 |  |  | 3 | 4.7 | layout | boxlayout | checked |
 | 95 | [size as a shorthand of width and height: the name is the @page descriptor](gaps/css-size-shorthand-name.md) (opened 2026-12-22) | 10 | 10 |  |  | 2 | 5.0 | style | cssparse, cssstyle | checked |
@@ -128,9 +128,10 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 97 | [Pages that need the default font to match another font](gaps/lt-default-font-metrics.md) (opened 2026-12-22) | 4 |  |  | 4 | 1 | 4.0 | layout | textshape | checked |
 | 100 | [fit-content() and stretch(): the argument in layout](gaps/fit-content-function-layout.md) (opened 2026-12-22) | 2 |  | 2 |  | 2 | 1.0 | layout | boxlayout, svgdom | checked |
 | 101 | [Values one WPT test requires and another forbids: cursor with gradients, opacity: auto](gaps/wpt-contradicting-value-tests.md) (opened 2026-12-22) | 5 | 5 |  |  | 0.5 | 10.0 | harness issue | - | checked |
+| 102 | [text-autospace and text-spacing-trim: the initial value normal](gaps/css-text-spacing-initial-values.md) (opened 2026-12-22) | 2 | 2 |  |  | 3 | 0.7 | layout | cssparse, fontvalues, fontcore, boxlayout | checked |
 | | **All 89 groups** | **1752** | **1461** | **120** | **171** | **170.5** | | | | |
 
-The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either. Group 97 holds four LayoutTests that passed before group 16 was done; they are not in the totals either. Group 100 holds two reftests that failed in the baseline but were in no group, and group 101 five tests of group 49; neither is added to the totals.
+The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either. Group 97 holds four LayoutTests that passed before group 16 was done; they are not in the totals either. Group 100 holds two reftests that failed in the baseline but were in no group, group 101 five tests of group 49, and group 102 two tests of group 7; none is added to the totals.
 
 ## Progress
 
@@ -138,7 +139,8 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 |---|---|---|
 | 1. Turn on the CSS properties WebKit ships switched off | `gap-css-a` (2026-12-22) | Done. 176 of 235 tests pass; 59 still fail and moved to groups 90 (38), 91 (8) and 92 (13). |
 | 5. CSS Align 3: flow-start and flow-end | `gap-css-a` (2026-12-22) | Done. 103 of 103 pass. |
-| 7. CSS Text 4: text-autospace values, text-spacing and text-autospace-size | `gap-css-a` (2026-12-22) | Not built: the cause is confirmed, but the change needs `textshape`, `svgdom` and `cssstyle` files outside the group's paths ([brief](gaps/css-text-autospace-spacing.md)). 79 tests still fail. |
+| 7. CSS Text 4: text-autospace values, text-spacing and text-autospace-size | `gap-text-spacing` (2026-12-22) | Done. 77 of 79 pass; the 2 of the initial value `normal` moved to group 102 ([brief](gaps/css-text-autospace-spacing.md)). |
+| 92. text-spacing-trim: normal, space-first, trim-start and trim-both | `gap-text-spacing` (2026-12-22) | Done. 13 of 13 pass (parsing, computed values and animation; shaping treats the four values as `space-all`). |
 | 9. Align: overflow-position keywords before normal | `gap-css-a` (2026-12-22) | Done. 34 of 34 pass. |
 | 20. Serialization details of five properties | `gap-selectors` (2026-12-22) | Partly done. 9 of 29 pass with the package's patch to files outside its paths (`gap-selectors.needs-outside.patch`); without it none changes. The 20 that remain have causes in the computed-value path and the interpolation code ([brief](gaps/css-serialization-details.md)). |
 | 31. Selectors: class-name prefix selectors | `gap-selectors` (2026-12-22) | Done. 24 of 24 pass. |
@@ -346,7 +348,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Stage:** style. **Effort:** 2 days; 39.5 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-text-autospace-spacing.md](gaps/css-text-autospace-spacing.md)
-- **Status:** not built (`gap-css-a`, 2026-12-22): cause confirmed; the change needs paths in `textshape`, `svgdom` and `cssstyle` (listed in the brief) and depends on group 92.
+- **Status:** done (`gap-text-spacing`, 2026-12-22): 77 of 79 pass. `text-autospace-size` reaches shaping and inline layout; `punctuation` and `replace` are kept for the computed value. The other 2 need the initial value `normal` and moved to group 102.
 
 ### 8. font-palette: palette-mix()
 
@@ -1564,6 +1566,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Crates:** `cssparse`, `cssstyle`, `textshape`
 - **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/support/textshape/native/Source/WebCore/platform/text/TextSpacing.h`
 - **Stage:** style. **Effort:** 1.5 days; 8.7 tests per day. **Cause is:** checked.
+- **Status:** done (`gap-text-spacing`, 2026-12-22): 13 of 13 pass. Shaping treats the four values as `space-all`.
 - **Brief:** [gaps/css-text-spacing-trim-values.md](gaps/css-text-spacing-trim-values.md)
 
 ### 93. font-size-adjust: from-font reads the fallback font in the WPT runner
@@ -1650,3 +1653,15 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `tests/wpt/`; `scripts/verify/wpt_cases.py`
 - **Stage:** harness issue. **Effort:** 0.5 days; 10.0 tests per day. **Cause is:** checked.
 - **Brief:** [gaps/wpt-contradicting-value-tests.md](gaps/wpt-contradicting-value-tests.md)
+
+### 102. text-autospace and text-spacing-trim: the initial value normal
+
+- **Tests:** 2 (2 WPT cases). List: [gaps/tests/css-text-spacing-initial-values.txt](gaps/tests/css-text-spacing-initial-values.txt). Opened 2026-12-22 from group 7.
+- **Examples:**
+  - WPT case: `css/css-text/parsing/text-autospace-computed.html \| Property text-autospace value 'initial'`
+  - WPT case: `css/css-text/parsing/text-spacing-computed.html \| Property text-spacing value 'initial'`
+- **Cause:** Margen keeps WebKit's initial values `no-autospace` and `space-all`. The draft's `normal` breaks a LayoutTest for the first and needs punctuation trimming in shaping and inline layout for the second.
+- **Crates:** `cssparse`, `fontvalues`, `fontcore`, `boxlayout`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/internal/fontvalues/native/Source/WebCore/platform/text/TextSpacing.cpp`; `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
+- **Stage:** layout. **Effort:** 3 days; 0.7 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-text-spacing-initial-values.md](gaps/css-text-spacing-initial-values.md)

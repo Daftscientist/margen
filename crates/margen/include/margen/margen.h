@@ -28,10 +28,11 @@ extern "C" {
 #endif
 
 /*
- * Makes the calling thread the document thread and sets the engine up on it: the name tables, the DOM, the HTML and
- * XML parsers, the style engine. Every other function must then be called on this thread. Returns true on the
- * document thread (also when called again there), false on any other thread. margen_window_new calls it for you; call
- * it yourself before using the web API without a window (new Event(...), for example).
+ * Starts the engine thread, if it is not running, and sets the engine up on it: the name tables, the DOM, the HTML and
+ * XML parsers, the style engine. It may be called from any thread, and again. Every function may be called from any
+ * thread afterwards (margen/abi.h, "Threads"). Returns false only if the engine cannot run, because a thread of the
+ * program's own took the document thread. margen_window_new calls it for you; call it yourself before using the web
+ * API without a window (new Event(...), for example).
  */
 MARGEN_API bool margen_init(void);
 

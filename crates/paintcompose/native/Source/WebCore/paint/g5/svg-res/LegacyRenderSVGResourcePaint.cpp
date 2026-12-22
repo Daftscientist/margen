@@ -32,6 +32,7 @@
 #include "LegacyRenderSVGResource.h"
 
 #include "ContainerNodeInlines.h"
+#include "GraphicsContext.h"
 #include "LegacyRenderSVGResourceClipper.h"
 #include "LegacyRenderSVGResourceFilter.h"
 #include "LegacyRenderSVGResourceMasker.h"

@@ -43,7 +43,10 @@ _td.margen_testing_enable()
 
 
 def live_objects():
+    """The engine's live objects once everything unreachable is gone: what the collector finds is released by the next
+    call into the library, which this makes."""
     gc.collect()
+    margen.drain_release_queue()
     return _td.margen_testing_live_objects()
 
 
@@ -53,6 +56,11 @@ class Common(unittest.TestCase):
         self.assertEqual(live_objects(), 0, "objects leaked by an earlier test")
 
     def tearDown(self):
+        # An `await` of an `_async` call can return before the thread that made the call has dropped its last reference
+        # to the arguments and the result. A job queued behind it finishes only after that thread has let go.
+        executor = _runtime._async_executor
+        if executor:
+            executor.submit(lambda: None).result()
         self.assertEqual(live_objects(), 0, "this test leaked objects")
         self.assertEqual(_td.margen_testing_live_strings(), 0, "this test leaked strings")
         self.assertEqual(_td.margen_testing_wrong_thread_calls(), 0)
@@ -331,7 +339,7 @@ class CallbackTests(Common):
 
 
 class ThreadTests(Common):
-    def test_dropping_on_another_thread_queues_the_release(self):
+    def test_dropping_on_another_thread_releases_at_once(self):
         document = margen.Window().document
         div = document.create_element("div")
         self.assertEqual(live_objects(), 2)
@@ -345,11 +353,9 @@ class ThreadTests(Common):
         worker = threading.Thread(target=drop)
         worker.start()
         worker.join()
-        self.assertEqual(_td.margen_testing_pending_releases(), 1, "queued, not released on the wrong thread")
-        self.assertEqual(live_objects(), 2)
-        margen.drain_release_queue()
-        self.assertEqual(_td.margen_testing_pending_releases(), 0)
-        self.assertEqual(live_objects(), 1, "the queued release ran on this thread: only the document is left")
+        self.assertEqual(_td.margen_testing_pending_releases(), 0, "nothing is queued: the release was handed over")
+        self.assertEqual(live_objects(), 1, "the element is gone: only the document is left")
+        self.assertEqual(margen.drain_release_queue(), 0)
         del document
         self.assertEqual(live_objects(), 0)
 

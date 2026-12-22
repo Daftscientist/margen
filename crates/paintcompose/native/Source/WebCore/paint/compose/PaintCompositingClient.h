@@ -39,6 +39,7 @@ class LayoutRect;
 class LocalFrameViewBase;
 class RenderElement;
 class RenderLayer;
+class LayerTreeCompositor;
 class RenderLayerCompositor;
 class RenderLayerModelObject;
 class RenderObject;
@@ -64,6 +65,7 @@ public:
     virtual void willRecalcStyle() = 0;
     virtual void setTracksRepaints(bool) = 0;
     virtual void resetTrackedRepaintRects() = 0;
+    virtual LayerTreeCompositor& layerTreeCompositor() = 0; // compositor(), as the layer tree uses it.
     virtual RenderLayerCompositor& compositor() = 0;
 };
 

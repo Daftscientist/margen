@@ -328,6 +328,8 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
         return CSSPrimitiveValue::Raw { CSSUnitType::CSS_NUMBER, 1 };
     case CSSPropertyID::CSSPropertyTextAutospace:
         return CSSValueNoAutospace;
+    case CSSPropertyID::CSSPropertyTextAutospaceSize:
+        return CSSPrimitiveValue::Raw { CSSUnitType::CSS_NUMBER, 0.125 };
     case CSSPropertyID::CSSPropertyTextSpacingTrim:
         return CSSValueSpaceAll;
     case CSSPropertyID::CSSPropertyAlignmentBaseline:

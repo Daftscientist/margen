@@ -23,7 +23,6 @@
 #include "PaintPhase.h"
 #include "RenderSVGResourceContainer.h"
 #include "AffineTransform.h"
-#include "GraphicsContext.h"
 #include "SVGMarkerTypes.h"
 
 namespace WebCore {

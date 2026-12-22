@@ -5,7 +5,7 @@
 // is written to the file named by MARGEN_CONFORMANCE_REPORT (default: .build/conformance.txt), which
 // bindings/conformance/check.py reads.
 //
-// Every case runs on the document thread (DocumentThread in DomTests.swift), as an application would use the package.
+// Every case runs on one thread (DocumentThread in DomTests.swift), which keeps a failure easy to read; ThreadTests.swift calls from many.
 
 import Foundation
 import XCTest
@@ -120,11 +120,6 @@ final class CallbackProbe {
         scenario.countCallback(1)
     }
     deinit { scenario.countCallback(-1) }
-}
-
-/// Holds a reference so that it can be dropped on another thread.
-final class Dropper {
-    var object: Any?
 }
 
 // MARK: - The runner
@@ -250,7 +245,7 @@ final class ConformanceTests: EngineTestCase {
     // MARK: operations
 
     static let operations: [String: Operation] = [
-        "Document.new": { _, _, _, _ in try Document(nil) },
+        "Document.new": { _, _, _, _ in try Window().document },
         "Document.createElement": { _, on, a, _ in try (on as! Document).createElement(text(a[0])) },
         "Node.nodeName": { _, on, _, _ in (on as! Node).nodeName },
         "Node.firstChild": { _, on, _, _ in (on as! Node).firstChild },
@@ -369,19 +364,6 @@ final class ConformanceTests: EngineTestCase {
         switch op {
         case "release":
             scenario.variables.removeValue(forKey: step["var"]?.string ?? "")
-            Library.drainReleaseQueue()
-            return
-        case "dropOnOtherThread":
-            // The last reference goes on a thread of its own, so the release must be queued, not made there.
-            let dropper = Dropper()
-            dropper.object = scenario.variables.removeValue(forKey: step["var"]?.string ?? "")
-            let done = DispatchSemaphore(value: 0)
-            let thread = Thread {
-                dropper.object = nil
-                done.signal()
-            }
-            thread.start()
-            done.wait()
             return
         default:
             break

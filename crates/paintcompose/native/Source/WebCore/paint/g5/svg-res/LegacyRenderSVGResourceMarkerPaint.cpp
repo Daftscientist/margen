@@ -34,6 +34,7 @@
 #include "GraphicsContext.h"
 #include "LegacyRenderSVGResourceMarkerInlines.h"
 #include "LegacyRenderSVGRoot.h"
+#include "PaintInfo.h"
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <WebCore/SVGResourceStageClients.h>

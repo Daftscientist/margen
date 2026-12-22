@@ -678,7 +678,7 @@ public:
     // The typed handles are shared by the renderers of the context, so a renderer holds no state to release.
     void willDetachRenderer(RenderObject&) final { }
 
-    std::unique_ptr<TableLayout> createSizingStrategy(RenderTable& renderer) final { return WebCore::createSizingStrategy(renderer); }
+    StageOwnedPtr<TableLayout> createSizingStrategy(RenderTable& renderer) final { return WebCore::createSizingStrategy(renderer); }
 
     // A table that got its style before its context had a layout service has no sizing strategy yet
     // (RenderTable::styleDidChange could not ask for one), so the operations that use the strategy make sure

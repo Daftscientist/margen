@@ -17,6 +17,7 @@ native/Source/WebCore/paint/g5/c/RenderScrollbarPartPaint.cpp
 native/Source/WebCore/paint/g5/e/RenderImagePaint.cpp
 native/Source/WebCore/paint/g5/e/RenderReplacedPaint.cpp
 native/Source/WebCore/paint/g5/e/RenderReplicaPaint.cpp
+native/Source/WebCore/paint/g5/e/RenderViewTransitionCapturePaint.cpp
 native/Source/WebCore/paint/g5/e/RenderWidgetPaint.cpp
 native/Source/WebCore/paint/g5/f/RenderFlexibleBoxPaint.cpp
 native/Source/WebCore/paint/g5/g/RenderGridPaint.cpp
@@ -46,6 +47,7 @@ native/Source/WebCore/paint/g5/svg-geo/RenderSVGPathPaint.cpp
 native/Source/WebCore/paint/g5/svg-geo/RenderSVGRectPaint.cpp
 native/Source/WebCore/paint/g5/svg-geo/RenderSVGRootPaint.cpp
 native/Source/WebCore/paint/g5/svg-geo/RenderSVGShapePaint.cpp
+native/Source/WebCore/paint/g5/svg-geo/SVGRenderSupportPaint.cpp
 native/Source/WebCore/paint/g5/svg-geo/SVGRenderingContextPaint.cpp
 native/Source/WebCore/paint/g5/svg-geo/SvgGeometryPaintFamily.cpp
 native/Source/WebCore/paint/g5/svg-res/LegacyRenderSVGResourceClipperPaint.cpp

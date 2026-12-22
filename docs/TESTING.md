@@ -8,9 +8,9 @@ How Margen is tested, what runs on a pull request, and where the results stand. 
 |---|---|---|
 | [Checks workflow](../.github/workflows/checks.yml) | Every push and pull request, on GitHub's runners | Every file has one owner, Markdown links resolve, the Cargo workspace matches its lock file, the checking tools pass their self-tests, the README's web-platform-tests numbers match the result files |
 | Crate tests, [`scripts/margen-build`](../scripts/margen-build) | By hand, on Depot | Each crate builds on its own and passes its Rust tests |
-| [Engine workflow](../.github/workflows/engine.yml), [`scripts/margen-engine`](../scripts/margen-engine) | Every pull request to `main`, every push to `main`, on Depot | The whole engine: built, linked and tested end to end, as described below |
+| [Engine workflow](../.github/workflows/engine.yml), [`scripts/margen-engine`](../scripts/margen-engine) | Every pull request to `main`, every push to `main`, on GitHub's runners | The whole engine: built, linked and tested end to end, as described below |
 
-The engine workflow, like the size and security workflows, builds C++ on Depot, so it needs the repository's `DEPOT_TOKEN` secret and `DEPOT_PROJECT` variable (`DEPOT_ORG` for the compiler cache and the fuzzers). They are not set yet. Until they are, the engine and size workflows fail for lack of them, the fuzz and sanitizer jobs skip themselves, and the results below come from running the same scripts by hand.
+The engine workflow and the bindings workflow's engine job build C++ on GitHub's own runners, because the repository has no Depot credentials ([BUILDING.md](BUILDING.md#the-engine-workflow)). The size, security and examples workflows build on Depot only, so on GitHub the fuzz, sanitizer and examples jobs skip themselves and the size measurements do not run; the same scripts run them by hand.
 
 ## The engine job
 
@@ -39,7 +39,7 @@ Measured on 2026-12-22 by the engine job: the web-platform-tests figures are the
 | Build | The whole engine and its 23 programs build and link |
 | Plumbing | 17 of 17 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests subset | Conformance 91.9%: 19,984 of 21,756 enrolled tests pass. Coverage 24.0%: 9,852 of 41,030 applicable test files are enrolled |
+| Web-platform-tests subset | Conformance 92.3%: 20,074 of 21,756 enrolled tests pass. Coverage 24.0%: 9,852 of 41,030 applicable test files are enrolled |
 | LayoutTests reftests | 1,440 of 1,682 tests pass (85.6%) |
 | LayoutTests render tree dumps | 1,031 of 1,060 tests are exact (97.3%). 26 more have the same tree with a different position, size or line of text, which is not a pass, and 3 fail |
 
@@ -47,7 +47,7 @@ Measured on 2026-12-22 by the engine job: the web-platform-tests figures are the
 
 The [README's table](../README.md#web-platform-tests-results) is the current one, rewritten after every merge: it groups the subset's tests by the directory of web-platform-tests they are in, so that conformance and coverage describe the same part of the suite. This section says what the subset's areas contain, and why some tests fail. (The areas below are those of [tests/wpt/README.md](../tests/wpt/README.md); the README's rows regroup them by directory.)
 
-The animations area covers `css/css-animations/`, `css/css-transitions/` and `web-animations/`: the parsing and computed-value tests and the reftests of the two CSS modules, and the web-animations tests that are plain `test()` calls (the interpolation, addition and accumulation of every property, the timing and effect interfaces, the timing model). Of its 2,710 tests, 1,923 are the animation-types tests, 194 other web-animations tests and 593 the two CSS modules. The animation-types failures are properties or values the engine does not support yet or supports only in part (for example `column-height`, `text-autospace`). The argument checks that WebKit's script bindings make (an infinite delay, an invalid easing string, keyframe offsets out of order) are done in the engine, so the timing tests pass. The tests that need promises, events, frames or a script engine's objects (`promise_test`, `animation.finished`, `getAnimations()`) are left out and counted in `left_out_not_literal`.
+The animations area covers `css/css-animations/`, `css/css-transitions/` and `web-animations/`: the parsing and computed-value tests and the reftests of the two CSS modules, and the web-animations tests that are plain `test()` calls (the interpolation, addition and accumulation of every property, the timing and effect interfaces, the timing model). Of its 2,710 tests, 1,923 are the animation-types tests, 194 other web-animations tests and 593 the two CSS modules. The animation-types failures are properties or values the engine does not support yet or supports only in part (for example `mask`, `initial-letter`). The argument checks that WebKit's script bindings make (an infinite delay, an invalid easing string, keyframe offsets out of order) are done in the engine, so the timing tests pass. The tests that need promises, events, frames or a script engine's objects (`promise_test`, `animation.finished`, `getAnimations()`) are left out and counted in `left_out_not_literal`.
 
 The conditional rules and media queries area is the reftests of `css/css-conditional/` and `css/mediaqueries/` (the `css-conditional` and `mediaqueries` parsing tests are read like the other modules', and none of them is a literal helper call yet). `css/cssom/` is part of the CSSOM area and has no reftest in the selection. `css/css-variables/` is part of the cascade area.
 

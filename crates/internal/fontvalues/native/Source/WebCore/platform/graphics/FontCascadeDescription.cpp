@@ -52,6 +52,7 @@ struct SameSizeAsFontCascadeDescription {
     float zoom;
     TextSpacingTrim textSpacingTrim;
     TextAutospace textAutospace;
+    float textAutospaceSize;
     unsigned bitfields1;
     unsigned bitfields2 : 22;
     void* array;

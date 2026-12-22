@@ -62,8 +62,14 @@ auto CSSValueConversion<TextAutospace>::operator()(BuilderState& state, const CS
         case CSSValueIdeographNumeric:
             options.add(WebCore::TextAutospace::Type::IdeographNumeric);
             break;
+        case CSSValuePunctuation:
+            options.add(WebCore::TextAutospace::Type::Punctuation);
+            break;
         case CSSValueInsert:
             options.add(WebCore::TextAutospace::Type::Insert);
+            break;
+        case CSSValueReplace:
+            options.add(WebCore::TextAutospace::Type::Replace);
             break;
         default:
             state.setCurrentPropertyInvalidAtComputedValueTime();

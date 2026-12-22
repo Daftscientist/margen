@@ -30,7 +30,6 @@
 #include "Document.h"
 #include "HTMLNames.h"
 #include "HitTestResult.h"
-#include "PaintInfo.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderElementInlines.h"

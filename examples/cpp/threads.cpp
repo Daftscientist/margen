@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 
-// The thread rules: one thread owns the document, and other threads get plain data.
+// Threads: any thread may use any object, and a listener runs on the thread that dispatched.
 //
-// The thread that creates the first Window is the document thread. The library does no locking, so every call on every
-// object of that document is made there, and the library calls your listeners there too, from inside your own call.
-// Other threads cannot make a window, and what they work on is plain values (strings, numbers) that the document
-// thread hands them and takes back.
+// The engine runs on a thread of its own, the document thread. A call from any other thread is handed to it and waits
+// for the result. window.batch runs many calls in one hand-over.
 //
 // Build and run: sh examples/cpp/run.sh LIBRARY
 
@@ -18,13 +16,11 @@
 
 int main()
 try {
-    // This thread makes the first window, so it is the document thread from here on.
-    const std::thread::id document_thread = std::this_thread::get_id();
     margen::Window window = open_page();
     margen::Element card = required(window.document().query_selector(".card"), "the card");
 
-    // A listener runs on the document thread, synchronously, inside the call that dispatches the event. What it
-    // throws would not reach the engine: it goes to margen::set_callback_error_handler's handler instead.
+    // A listener runs synchronously, inside the call that dispatches the event, on the thread that made that call. What
+    // it throws would not reach the engine: it goes to margen::set_callback_error_handler's handler instead.
     std::optional<std::thread::id> ran_on;
     margen::EventListener listener = margen::EventListener::create([&](const margen::Event&) { ran_on = std::this_thread::get_id(); });
     card.add_event_listener("profile-viewed", &listener);
@@ -32,34 +28,44 @@ try {
         throw std::runtime_error("nothing has happened yet");
     card.dispatch_event(margen::Event::create("profile-viewed"));
     // dispatch_event has returned, and the listener has already run.
-    expect("the listener ran inside dispatch_event, on the document thread", ran_on == document_thread ? "true" : "false", "true");
+    expect("the listener ran inside dispatch_event, on the thread that dispatched", ran_on == std::this_thread::get_id() ? "true" : "false", "true");
 
-    // Another thread cannot make a window: the library belongs to this one. It throws, like any failed call.
-    std::string refused = std::async(std::launch::async, [] {
+    // Another thread uses the same document. Nothing needs a lock.
+    std::async(std::launch::async, [&] {
+        margen::Element heading = required(card.query_selector("h1"), "the heading");
+        std::istringstream in(heading.text_content().value_or(""));
+        std::string word;
+        int words = 0;
+        while (in >> word)
+            ++words;
+        card.set_attribute("data-words", std::to_string(words));
+    }).get();
+    expect("another thread counted the words in the heading and wrote them in", card.get_attribute("data-words").value_or(""), "2");
+
+    // Dispatched from another thread, the listener runs there.
+    std::thread::id dispatcher = std::async(std::launch::async, [&] {
+        card.dispatch_event(margen::Event::create("profile-viewed"));
+        return std::this_thread::get_id();
+    }).get();
+    expect("a listener dispatched by another thread ran on that thread", ran_on == dispatcher ? "true" : "false", "true");
+
+    std::string made = std::async(std::launch::async, [] {
         try {
-            margen::Window window;
+            margen::Window other;
             return std::string("allowed");
         } catch (const margen::DomException& error) {
             return error.name();
         }
     }).get();
-    expect("a window made on another thread", refused, "InvalidStateError");
+    expect("a window made on another thread", made, "allowed");
 
-    // What a worker can do: take a plain value, work on it, and hand a plain value back. The document thread reads
-    // the text out, the worker counts, and the document thread writes the result in.
-    margen::Element heading = required(card.query_selector("h1"), "the heading");
-    std::string text = heading.text_content().value_or("");
-    int words = std::async(std::launch::async, [text] {
-        std::istringstream in(text);
-        std::string word;
-        int count = 0;
-        while (in >> word)
-            ++count;
-        return count;
-    }).get();
-    expect("a worker counted the words in the heading", std::to_string(words), "2");
-    card.set_attribute("data-words", std::to_string(words));
-    expect("data-words, written on the document thread", card.get_attribute("data-words").value_or(""), "2");
+    // Many calls in a row: one hand-over for all of them.
+    std::string count = window.batch([&] {
+        for (int n = 1; n <= 100; ++n)
+            card.set_attribute("data-count", std::to_string(n));
+        return card.get_attribute("data-count").value_or("");
+    });
+    expect("data-count after a batch of 100 updates", count, "100");
     return 0;
 } catch (const margen::DomException& error) {
     std::cerr << "failed: " << error.what() << '\n';

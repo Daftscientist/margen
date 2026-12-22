@@ -45,7 +45,7 @@
 #include "RenderObjectInlines.h"
 #include "RenderScrollbar.h"
 #include "RenderText.h"
-#include "RenderTheme.h"
+#include "RenderTreeTheme.h"
 #include "ScrollAnimator.h"
 #include "Settings.h"
 #include <WebCore/ControlStageState.h>
@@ -883,7 +883,7 @@ Ref<Scrollbar> RenderListBox::createScrollbar(ScrollbarOrientation orientation)
     if (usesLegacyScrollbarStyle)
         widget = RenderScrollbar::createCustomScrollbar(*this, orientation, protect(&selectElement()));
     else {
-        widget = Scrollbar::createNativeScrollbar(*this, orientation, theme().scrollbarWidthStyleForPart(StyleAppearance::Listbox));
+        widget = Scrollbar::createNativeScrollbar(*this, orientation, RenderTreeTheme::singleton().scrollbarWidthStyleForPart(StyleAppearance::Listbox));
         didAddScrollbar(widget.get(), orientation);
         viewHost().attachWheelEventTestMonitorIfNeeded(*this);
     }

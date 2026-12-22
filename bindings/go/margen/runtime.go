@@ -2,18 +2,28 @@
 // Event and friends that a web page's script has, with the same names and behaviour, over the engine's C ABI
 // (docs/BINDINGS.md).
 //
-//	document, err := margen.NewDocument(nil)
+//	window, err := margen.NewWindow()
+//	document := window.Document()
 //	div, err := document.CreateElement("div", nil)
 //	err = div.ClassList().Add("card", "wide")
 //	_, err = document.AppendChild(div)
 //
 // # Threads
 //
-// The engine is single threaded: every call must be made from the one OS thread that first uses it (the document
-// thread, docs/BINDINGS.md section 18). Go moves goroutines between threads, so the goroutine that owns the document
-// must call runtime.LockOSThread, usually in an init function of the main package, and make all calls from it.
-// Objects are released by Go's garbage collector on a thread of its own, so the releases are queued; call
-// DrainReleaseQueue from the document goroutine now and then (once per frame or event loop turn).
+// Any goroutine may call anything. The engine is single threaded, but the library hides that (docs/BINDINGS.md,
+// section 18): a call from a goroutine runs on the engine's thread and the goroutine waits for it, a few microseconds,
+// as it waits for any other cgo call. There is nothing to set up: no runtime.LockOSThread, no document goroutine, and
+// no queue to drain. Many goroutines may use one document at once; their calls are serialised in the order they arrive,
+// and each call sees the others' changes whole. A sequence of calls is not atomic: to keep others out between two
+// calls, hold a sync.Mutex of your own.
+//
+// A listener runs on the goroutine whose call caused it (the one that called DispatchEvent, say), while that call
+// waits. It may call the package again. Objects are released by Go's garbage collector, from a finalizer, in the same
+// way: the finalizer's goroutine waits for the engine, so a release costs the collector a few microseconds.
+//
+// Go may move a goroutine to another OS thread between two cgo calls, and the library keeps the last error per thread,
+// so each call that can fail pins its goroutine to its thread while it reads the error (the generated code does it;
+// the cost is some ten nanoseconds).
 //
 // # Building
 //
@@ -26,6 +36,9 @@ package margen
 #cgo LDFLAGS: -lmargen
 #include <stdlib.h>
 #include <margen/runtime.h>
+
+// Calls the release function of an interface (every handle type has its own, passed as an address).
+static inline void margen_go_release(void *handle, void *release) { ((void (*)(void *))release)(handle); }
 */
 import "C"
 
@@ -49,7 +62,9 @@ func init() {
 	}
 }
 
-// DrainReleaseQueue runs the releases that the garbage collector queued. Call it from the document goroutine.
+// DrainReleaseQueue runs the releases that were queued with margen_release_later. This package never queues one (a
+// finalizer releases at once, through the hand-over), so a program has no need to call it; it is here for a program
+// that mixes this package with C code that queues releases of its own.
 func DrainReleaseQueue() {
 	C.margen_drain_release_queue()
 }
@@ -70,8 +85,9 @@ type object struct {
 func newObject(ptr unsafe.Pointer, release unsafe.Pointer) *object {
 	o := &object{ptr: ptr}
 	runtime.SetFinalizer(o, func(o *object) {
-		// A finalizer runs on a goroutine of the runtime's, never on the document thread: always queue.
-		C.margen_release_later(o.ptr, (*[0]byte)(release))
+		// A finalizer runs on a goroutine of the runtime's, not the engine's thread. The library hands the release
+		// over to the engine's thread and the finalizer waits for it.
+		C.margen_go_release(o.ptr, release)
 	})
 	return o
 }
@@ -92,6 +108,15 @@ func mustHandle(ptr unsafe.Pointer, name string) unsafe.Pointer {
 // has to be C memory because Go memory that holds a pointer to Go memory may not be handed to C.
 type arena struct {
 	blocks []unsafe.Pointer
+	pinned bool
+}
+
+// pin locks the calling goroutine to its OS thread until free: the library keeps the last error of a failed call per
+// thread, and check reads it, so the call and the check must run on one thread. Generated code calls it before every
+// call that returns a status.
+func (a *arena) pin() {
+	runtime.LockOSThread()
+	a.pinned = true
 }
 
 // alloc returns zeroed C memory.
@@ -112,6 +137,10 @@ func (a *arena) free() {
 		C.free(block)
 	}
 	a.blocks = nil
+	if a.pinned {
+		a.pinned = false
+		runtime.UnlockOSThread()
+	}
 }
 
 // str copies a Go string (UTF-8 with its length: it may contain NUL bytes). The copy is one byte longer than the text so
@@ -162,8 +191,8 @@ func takeNullableString(s C.margen_string) *string {
 // Errors
 // ---------------------------------------------------------------------------------------------------------------------
 
-// check turns a failed status into an error. Call it straight after the failing call, on the same thread: the message
-// is that thread's last error.
+// check turns a failed status into an error. Call it straight after the failing call, on the same thread (arena.pin):
+// the message is that thread's last error.
 func check(status C.margen_status) error {
 	if status == 0 {
 		return nil

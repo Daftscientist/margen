@@ -211,7 +211,8 @@ public:
     virtual std::optional<LayerHostingContextIdentifier> remoteLayerHostingContext(const RenderWidget&) const = 0;
     virtual std::optional<String> remoteLayerTreeAsText(const RenderWidget&, size_t indent, OptionSet<LayerTreeAsTextOptions>) const = 0;
     // hit testing helpers that need the frame
-    virtual VisiblePosition visiblePositionForPoint(const IntPoint&) const = 0;
+    // Sets the position in the text at a point of the frame. An argument, because this interface only knows the class by name.
+    virtual void visiblePositionForPoint(const IntPoint&, VisiblePosition&) const = 0;
     virtual std::optional<SimpleRange> rangeForPoint(const IntPoint&) = 0;
 
     // Local document view operations; P6 owns their implementation extraction.

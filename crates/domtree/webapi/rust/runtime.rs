@@ -117,8 +117,8 @@ pub fn abi_matches() -> bool {
     unsafe { ffi::margen_abi_version() == ABI_VERSION }
 }
 
-/// Runs the releases queued by other threads (see docs/BINDINGS.md, section 18) and returns how many ran. Call on the
-/// document thread.
+/// Runs the releases queued by other threads (see docs/BINDINGS.md, section 18) and returns how many ran. Like every
+/// call, it may be made from any thread.
 pub fn drain_release_queue() -> usize {
     unsafe { ffi::margen_drain_release_queue() }
 }

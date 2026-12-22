@@ -30,6 +30,9 @@
 
 #include "config.h"
 #include "LegacyRenderSVGResourceFilter.h"
+#include "FilterResults.h"
+#include "GraphicsContextSwitcher.h"
+#include "ImageBuffer.h"
 #include "LegacyRenderSVGModelObjectInlines.h"
 
 #include "FilterEffect.h"
@@ -41,6 +44,7 @@
 #include "RenderElementInlines.h"
 #include "RenderObjectInlines.h"
 #include "SVGElementTypeHelpers.h"
+#include "SVGFilterRenderer.h"
 #include "SVGRenderingContext.h"
 #include "Settings.h"
 #include <wtf/TZoneMallocInlines.h>
@@ -124,11 +128,11 @@ auto LegacyRenderSVGResourceFilter::applyResourceImplementation(RenderElement& r
     auto colorSpace = DestinationColorSpace::LinearSRGB();
 #endif
 
-    auto& results = protect(filterData->filter)->ensureResults([&]() {
+    auto& results = protect(*filterData->filter)->ensureResults([&]() {
         return makeUnique<FilterResults>();
     });
 
-    filterData->targetSwitcher = GraphicsContextSwitcher::create(*context, filterData->sourceImageRect, colorSpace, filterData->filter, &results);
+    filterData->targetSwitcher = GraphicsContextSwitcher::create(*context, filterData->sourceImageRect, colorSpace, filterData->filter.get(), &results);
     if (!filterData->targetSwitcher) {
         m_rendererFilterDataMap.remove(renderer);
         return { };
@@ -198,6 +202,11 @@ void LegacyRenderSVGResourceFilter::postApplyResourceImplementation(RenderElemen
     }
 
     LOG_WITH_STREAM(Filters, stream << "LegacyRenderSVGResourceFilter " << this << " postApplyResource done\n");
+}
+
+bool LegacyRenderSVGResourceFilter::isIdentity() const
+{
+    return SVGFilterRenderer::isIdentity(protect(filterElement()));
 }
 
 } // namespace WebCore

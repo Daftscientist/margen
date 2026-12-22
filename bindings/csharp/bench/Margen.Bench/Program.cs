@@ -24,7 +24,7 @@ internal static class Program
     private const double TargetMilliseconds = 250;
     private const int Chunk = 20000;
 
-    // Wrappers are released by their finalizers, which queue the release; the document thread drains the queue.
+    // Wrappers are released by their finalizers; the drain runs whatever was queued with margen_release_later.
     private static double TimeBatch(Action<int> operation, int count)
     {
         var started = Stopwatch.GetTimestamp();
@@ -53,8 +53,8 @@ internal static class Program
 
     private static void Main()
     {
-        Library.Initialize();   // this thread is the document thread
-        var document = new Document(null);
+        Library.Initialize();
+        var document = new Window().Document;   // an empty window; its document
         var element = document.CreateElement("div");
         document.AppendChild(element);
         var target = document.CreateElement("span");

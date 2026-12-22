@@ -34,6 +34,7 @@
 #include "HitTestResult.h"
 #include "LayoutRepainter.h"
 #include "LocalFrameViewBase.h"
+#include "PaintInfo.h"
 #include "RenderIterator.h"
 #include "RenderObjectInlines.h"
 #include "RenderTreeBuilder.h"

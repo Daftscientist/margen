@@ -28,6 +28,7 @@
 #include "SVGResourceImage.h"
 
 #include "GraphicsContext.h"
+#include "ImageBuffer.h"
 #include "LegacyRenderSVGResourceMasker.h"
 #include "ReferencedSVGResources.h"
 #include "RenderSVGResourceMasker.h"

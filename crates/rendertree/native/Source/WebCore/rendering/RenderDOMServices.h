@@ -26,7 +26,9 @@ public:
     FormControlTheme& formControlTheme() final;
     DOMSVGRenderLayer& svg() final;
     FormControlRendererOperations& formControlRenderers() final; // P0b (H2), defined in RenderFormControlDOMUpdates.cpp
-    EditingLayoutQueries& editingLayout() final; // P0b (ED), defined in rendering/editing/RenderEditingServices.cpp
+    EditingLayoutQueries& editingLayout() final;
+    // The editing layer that editingLayout() answers with; it lives as long as the process.
+    static void setEditingLayout(EditingLayoutQueries&);
     void tearDownRenderers(Element&) final;
     void tearDownRenderersForShadowRootInsertion(Element&) final;
     void tearDownRenderersAfterSlotChange(Element& host) final;

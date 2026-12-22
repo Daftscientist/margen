@@ -14,7 +14,11 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/ResizeObserverOptions.h
     dom/ResizeObserverSize.h
     page/svgimage/SVGImageClients.h
+    rendering/FilterPainter.h
+    rendering/LayerTreeCompositor.h
     rendering/RenderDocumentExtension.h
+    rendering/RenderTextFragment.h
+    rendering/RenderTreeTheme.h
     rendering/ScrollAnchoringController.h
 
     accessibility/AXObjectCacheDocument.h
@@ -901,6 +905,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     layout/integration/inline/LayoutIntegrationInlineContentBuilder.h
     layout/integration/inline/LayoutIntegrationInlineContentPainter.h
     layout/integration/inline/LayoutIntegrationLineLayout.h
+    layout/integration/inline/LayoutIntegrationLineLayoutWork.h
     layout/integration/inline/LineSelection.h
 
     layout/layouttree/LayoutBox.h

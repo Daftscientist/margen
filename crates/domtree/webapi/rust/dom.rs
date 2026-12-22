@@ -1348,6 +1348,11 @@ impl SlotAssignmentMode {
 #[repr(transparent)]
 pub struct AbortController(core::ptr::NonNull<ffi::margen_abort_controller>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for AbortController {}
+unsafe impl Sync for AbortController {}
+
 unsafe impl Handle for AbortController {
     type Raw = ffi::margen_abort_controller;
     unsafe fn from_owned(raw: *mut ffi::margen_abort_controller) -> Option<Self> {
@@ -1380,8 +1385,11 @@ impl Drop for AbortController {
 }
 
 impl Clone for AbortController {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_abort_controller_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_abort_controller_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "AbortController cloned on a thread the engine cannot be reached from");
         AbortController(self.0)
     }
 }
@@ -1397,6 +1405,11 @@ impl Eq for AbortController {}
 /// interface `AbortSignal`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct AbortSignal(core::ptr::NonNull<ffi::margen_abort_signal>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for AbortSignal {}
+unsafe impl Sync for AbortSignal {}
 
 unsafe impl Handle for AbortSignal {
     type Raw = ffi::margen_abort_signal;
@@ -1434,8 +1447,11 @@ impl Drop for AbortSignal {
 }
 
 impl Clone for AbortSignal {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_abort_signal_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_abort_signal_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "AbortSignal cloned on a thread the engine cannot be reached from");
         AbortSignal(self.0)
     }
 }
@@ -1459,6 +1475,11 @@ impl core::ops::Deref for AbortSignal {
 /// interface `AbstractRange`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct AbstractRange(core::ptr::NonNull<ffi::margen_abstract_range>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for AbstractRange {}
+unsafe impl Sync for AbstractRange {}
 
 unsafe impl Handle for AbstractRange {
     type Raw = ffi::margen_abstract_range;
@@ -1492,8 +1513,11 @@ impl Drop for AbstractRange {
 }
 
 impl Clone for AbstractRange {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_abstract_range_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_abstract_range_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "AbstractRange cloned on a thread the engine cannot be reached from");
         AbstractRange(self.0)
     }
 }
@@ -1509,6 +1533,11 @@ impl Eq for AbstractRange {}
 /// interface `Attr`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct Attr(core::ptr::NonNull<ffi::margen_attr>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for Attr {}
+unsafe impl Sync for Attr {}
 
 unsafe impl Handle for Attr {
     type Raw = ffi::margen_attr;
@@ -1546,8 +1575,11 @@ impl Drop for Attr {
 }
 
 impl Clone for Attr {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_attr_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_attr_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "Attr cloned on a thread the engine cannot be reached from");
         Attr(self.0)
     }
 }
@@ -1571,6 +1603,11 @@ impl core::ops::Deref for Attr {
 /// interface `CDATASection`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CdataSection(core::ptr::NonNull<ffi::margen_cdata_section>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CdataSection {}
+unsafe impl Sync for CdataSection {}
 
 unsafe impl Handle for CdataSection {
     type Raw = ffi::margen_cdata_section;
@@ -1608,8 +1645,11 @@ impl Drop for CdataSection {
 }
 
 impl Clone for CdataSection {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_cdata_section_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_cdata_section_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CdataSection cloned on a thread the engine cannot be reached from");
         CdataSection(self.0)
     }
 }
@@ -1633,6 +1673,11 @@ impl core::ops::Deref for CdataSection {
 /// interface `CharacterData`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CharacterData(core::ptr::NonNull<ffi::margen_character_data>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CharacterData {}
+unsafe impl Sync for CharacterData {}
 
 unsafe impl Handle for CharacterData {
     type Raw = ffi::margen_character_data;
@@ -1670,8 +1715,11 @@ impl Drop for CharacterData {
 }
 
 impl Clone for CharacterData {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_character_data_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_character_data_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CharacterData cloned on a thread the engine cannot be reached from");
         CharacterData(self.0)
     }
 }
@@ -1695,6 +1743,11 @@ impl core::ops::Deref for CharacterData {
 /// interface `Comment`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct Comment(core::ptr::NonNull<ffi::margen_comment>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for Comment {}
+unsafe impl Sync for Comment {}
 
 unsafe impl Handle for Comment {
     type Raw = ffi::margen_comment;
@@ -1732,8 +1785,11 @@ impl Drop for Comment {
 }
 
 impl Clone for Comment {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_comment_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_comment_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "Comment cloned on a thread the engine cannot be reached from");
         Comment(self.0)
     }
 }
@@ -1757,6 +1813,11 @@ impl core::ops::Deref for Comment {
 /// interface `CustomEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CustomEvent(core::ptr::NonNull<ffi::margen_custom_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CustomEvent {}
+unsafe impl Sync for CustomEvent {}
 
 unsafe impl Handle for CustomEvent {
     type Raw = ffi::margen_custom_event;
@@ -1794,8 +1855,11 @@ impl Drop for CustomEvent {
 }
 
 impl Clone for CustomEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_custom_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_custom_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CustomEvent cloned on a thread the engine cannot be reached from");
         CustomEvent(self.0)
     }
 }
@@ -1819,6 +1883,11 @@ impl core::ops::Deref for CustomEvent {
 /// interface `DOMImplementation`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct DomImplementation(core::ptr::NonNull<ffi::margen_dom_implementation>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DomImplementation {}
+unsafe impl Sync for DomImplementation {}
 
 unsafe impl Handle for DomImplementation {
     type Raw = ffi::margen_dom_implementation;
@@ -1852,8 +1921,11 @@ impl Drop for DomImplementation {
 }
 
 impl Clone for DomImplementation {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_dom_implementation_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_dom_implementation_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DomImplementation cloned on a thread the engine cannot be reached from");
         DomImplementation(self.0)
     }
 }
@@ -1869,6 +1941,11 @@ impl Eq for DomImplementation {}
 /// interface `DOMTokenList`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct DomTokenList(core::ptr::NonNull<ffi::margen_dom_token_list>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DomTokenList {}
+unsafe impl Sync for DomTokenList {}
 
 unsafe impl Handle for DomTokenList {
     type Raw = ffi::margen_dom_token_list;
@@ -1902,8 +1979,11 @@ impl Drop for DomTokenList {
 }
 
 impl Clone for DomTokenList {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_dom_token_list_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_dom_token_list_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DomTokenList cloned on a thread the engine cannot be reached from");
         DomTokenList(self.0)
     }
 }
@@ -1919,6 +1999,11 @@ impl Eq for DomTokenList {}
 /// interface `Document`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct Document(core::ptr::NonNull<ffi::margen_document>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for Document {}
+unsafe impl Sync for Document {}
 
 unsafe impl Handle for Document {
     type Raw = ffi::margen_document;
@@ -1956,8 +2041,11 @@ impl Drop for Document {
 }
 
 impl Clone for Document {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_document_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_document_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "Document cloned on a thread the engine cannot be reached from");
         Document(self.0)
     }
 }
@@ -1981,6 +2069,11 @@ impl core::ops::Deref for Document {
 /// interface `DocumentFragment`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct DocumentFragment(core::ptr::NonNull<ffi::margen_document_fragment>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DocumentFragment {}
+unsafe impl Sync for DocumentFragment {}
 
 unsafe impl Handle for DocumentFragment {
     type Raw = ffi::margen_document_fragment;
@@ -2018,8 +2111,11 @@ impl Drop for DocumentFragment {
 }
 
 impl Clone for DocumentFragment {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_document_fragment_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_document_fragment_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DocumentFragment cloned on a thread the engine cannot be reached from");
         DocumentFragment(self.0)
     }
 }
@@ -2043,6 +2139,11 @@ impl core::ops::Deref for DocumentFragment {
 /// interface `DocumentType`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct DocumentType(core::ptr::NonNull<ffi::margen_document_type>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DocumentType {}
+unsafe impl Sync for DocumentType {}
 
 unsafe impl Handle for DocumentType {
     type Raw = ffi::margen_document_type;
@@ -2080,8 +2181,11 @@ impl Drop for DocumentType {
 }
 
 impl Clone for DocumentType {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_document_type_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_document_type_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DocumentType cloned on a thread the engine cannot be reached from");
         DocumentType(self.0)
     }
 }
@@ -2105,6 +2209,11 @@ impl core::ops::Deref for DocumentType {
 /// interface `Element`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct Element(core::ptr::NonNull<ffi::margen_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for Element {}
+unsafe impl Sync for Element {}
 
 unsafe impl Handle for Element {
     type Raw = ffi::margen_element;
@@ -2142,8 +2251,11 @@ impl Drop for Element {
 }
 
 impl Clone for Element {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "Element cloned on a thread the engine cannot be reached from");
         Element(self.0)
     }
 }
@@ -2167,6 +2279,11 @@ impl core::ops::Deref for Element {
 /// interface `Event`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct Event(core::ptr::NonNull<ffi::margen_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for Event {}
+unsafe impl Sync for Event {}
 
 unsafe impl Handle for Event {
     type Raw = ffi::margen_event;
@@ -2208,8 +2325,11 @@ impl Drop for Event {
 }
 
 impl Clone for Event {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "Event cloned on a thread the engine cannot be reached from");
         Event(self.0)
     }
 }
@@ -2225,6 +2345,11 @@ impl Eq for Event {}
 /// interface `EventListener`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct EventListener(core::ptr::NonNull<ffi::margen_event_listener>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for EventListener {}
+unsafe impl Sync for EventListener {}
 
 unsafe impl Handle for EventListener {
     type Raw = ffi::margen_event_listener;
@@ -2258,8 +2383,11 @@ impl Drop for EventListener {
 }
 
 impl Clone for EventListener {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_event_listener_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_event_listener_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "EventListener cloned on a thread the engine cannot be reached from");
         EventListener(self.0)
     }
 }
@@ -2275,6 +2403,11 @@ impl Eq for EventListener {}
 /// interface `EventTarget`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct EventTarget(core::ptr::NonNull<ffi::margen_event_target>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for EventTarget {}
+unsafe impl Sync for EventTarget {}
 
 unsafe impl Handle for EventTarget {
     type Raw = ffi::margen_event_target;
@@ -2308,8 +2441,11 @@ impl Drop for EventTarget {
 }
 
 impl Clone for EventTarget {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_event_target_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_event_target_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "EventTarget cloned on a thread the engine cannot be reached from");
         EventTarget(self.0)
     }
 }
@@ -2325,6 +2461,11 @@ impl Eq for EventTarget {}
 /// interface `HTMLCollection`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlCollection(core::ptr::NonNull<ffi::margen_html_collection>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlCollection {}
+unsafe impl Sync for HtmlCollection {}
 
 unsafe impl Handle for HtmlCollection {
     type Raw = ffi::margen_html_collection;
@@ -2358,8 +2499,11 @@ impl Drop for HtmlCollection {
 }
 
 impl Clone for HtmlCollection {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_collection_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_collection_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlCollection cloned on a thread the engine cannot be reached from");
         HtmlCollection(self.0)
     }
 }
@@ -2375,6 +2519,11 @@ impl Eq for HtmlCollection {}
 /// interface `MutationObserver`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct MutationObserver(core::ptr::NonNull<ffi::margen_mutation_observer>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for MutationObserver {}
+unsafe impl Sync for MutationObserver {}
 
 unsafe impl Handle for MutationObserver {
     type Raw = ffi::margen_mutation_observer;
@@ -2408,8 +2557,11 @@ impl Drop for MutationObserver {
 }
 
 impl Clone for MutationObserver {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_mutation_observer_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_mutation_observer_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "MutationObserver cloned on a thread the engine cannot be reached from");
         MutationObserver(self.0)
     }
 }
@@ -2425,6 +2577,11 @@ impl Eq for MutationObserver {}
 /// interface `MutationRecord`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct MutationRecord(core::ptr::NonNull<ffi::margen_mutation_record>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for MutationRecord {}
+unsafe impl Sync for MutationRecord {}
 
 unsafe impl Handle for MutationRecord {
     type Raw = ffi::margen_mutation_record;
@@ -2458,8 +2615,11 @@ impl Drop for MutationRecord {
 }
 
 impl Clone for MutationRecord {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_mutation_record_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_mutation_record_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "MutationRecord cloned on a thread the engine cannot be reached from");
         MutationRecord(self.0)
     }
 }
@@ -2475,6 +2635,11 @@ impl Eq for MutationRecord {}
 /// interface `NamedNodeMap`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct NamedNodeMap(core::ptr::NonNull<ffi::margen_named_node_map>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for NamedNodeMap {}
+unsafe impl Sync for NamedNodeMap {}
 
 unsafe impl Handle for NamedNodeMap {
     type Raw = ffi::margen_named_node_map;
@@ -2508,8 +2673,11 @@ impl Drop for NamedNodeMap {
 }
 
 impl Clone for NamedNodeMap {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_named_node_map_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_named_node_map_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "NamedNodeMap cloned on a thread the engine cannot be reached from");
         NamedNodeMap(self.0)
     }
 }
@@ -2525,6 +2693,11 @@ impl Eq for NamedNodeMap {}
 /// interface `Node`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct Node(core::ptr::NonNull<ffi::margen_node>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for Node {}
+unsafe impl Sync for Node {}
 
 unsafe impl Handle for Node {
     type Raw = ffi::margen_node;
@@ -2598,8 +2771,11 @@ impl Drop for Node {
 }
 
 impl Clone for Node {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_node_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_node_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "Node cloned on a thread the engine cannot be reached from");
         Node(self.0)
     }
 }
@@ -2623,6 +2799,11 @@ impl core::ops::Deref for Node {
 /// interface `NodeFilter`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct NodeFilter(core::ptr::NonNull<ffi::margen_node_filter>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for NodeFilter {}
+unsafe impl Sync for NodeFilter {}
 
 unsafe impl Handle for NodeFilter {
     type Raw = ffi::margen_node_filter;
@@ -2688,8 +2869,11 @@ impl Drop for NodeFilter {
 }
 
 impl Clone for NodeFilter {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_node_filter_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_node_filter_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "NodeFilter cloned on a thread the engine cannot be reached from");
         NodeFilter(self.0)
     }
 }
@@ -2705,6 +2889,11 @@ impl Eq for NodeFilter {}
 /// interface `NodeIterator`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct NodeIterator(core::ptr::NonNull<ffi::margen_node_iterator>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for NodeIterator {}
+unsafe impl Sync for NodeIterator {}
 
 unsafe impl Handle for NodeIterator {
     type Raw = ffi::margen_node_iterator;
@@ -2738,8 +2927,11 @@ impl Drop for NodeIterator {
 }
 
 impl Clone for NodeIterator {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_node_iterator_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_node_iterator_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "NodeIterator cloned on a thread the engine cannot be reached from");
         NodeIterator(self.0)
     }
 }
@@ -2755,6 +2947,11 @@ impl Eq for NodeIterator {}
 /// interface `NodeList`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct NodeList(core::ptr::NonNull<ffi::margen_node_list>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for NodeList {}
+unsafe impl Sync for NodeList {}
 
 unsafe impl Handle for NodeList {
     type Raw = ffi::margen_node_list;
@@ -2788,8 +2985,11 @@ impl Drop for NodeList {
 }
 
 impl Clone for NodeList {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_node_list_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_node_list_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "NodeList cloned on a thread the engine cannot be reached from");
         NodeList(self.0)
     }
 }
@@ -2805,6 +3005,11 @@ impl Eq for NodeList {}
 /// interface `ProcessingInstruction`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct ProcessingInstruction(core::ptr::NonNull<ffi::margen_processing_instruction>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for ProcessingInstruction {}
+unsafe impl Sync for ProcessingInstruction {}
 
 unsafe impl Handle for ProcessingInstruction {
     type Raw = ffi::margen_processing_instruction;
@@ -2842,8 +3047,11 @@ impl Drop for ProcessingInstruction {
 }
 
 impl Clone for ProcessingInstruction {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_processing_instruction_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_processing_instruction_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "ProcessingInstruction cloned on a thread the engine cannot be reached from");
         ProcessingInstruction(self.0)
     }
 }
@@ -2867,6 +3075,11 @@ impl core::ops::Deref for ProcessingInstruction {
 /// interface `Range`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct Range(core::ptr::NonNull<ffi::margen_range>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for Range {}
+unsafe impl Sync for Range {}
 
 unsafe impl Handle for Range {
     type Raw = ffi::margen_range;
@@ -2920,8 +3133,11 @@ impl Drop for Range {
 }
 
 impl Clone for Range {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_range_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_range_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "Range cloned on a thread the engine cannot be reached from");
         Range(self.0)
     }
 }
@@ -2945,6 +3161,11 @@ impl core::ops::Deref for Range {
 /// interface `ShadowRoot`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct ShadowRoot(core::ptr::NonNull<ffi::margen_shadow_root>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for ShadowRoot {}
+unsafe impl Sync for ShadowRoot {}
 
 unsafe impl Handle for ShadowRoot {
     type Raw = ffi::margen_shadow_root;
@@ -2982,8 +3203,11 @@ impl Drop for ShadowRoot {
 }
 
 impl Clone for ShadowRoot {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_shadow_root_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_shadow_root_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "ShadowRoot cloned on a thread the engine cannot be reached from");
         ShadowRoot(self.0)
     }
 }
@@ -3007,6 +3231,11 @@ impl core::ops::Deref for ShadowRoot {
 /// interface `StaticRange`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct StaticRange(core::ptr::NonNull<ffi::margen_static_range>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for StaticRange {}
+unsafe impl Sync for StaticRange {}
 
 unsafe impl Handle for StaticRange {
     type Raw = ffi::margen_static_range;
@@ -3044,8 +3273,11 @@ impl Drop for StaticRange {
 }
 
 impl Clone for StaticRange {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_static_range_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_static_range_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "StaticRange cloned on a thread the engine cannot be reached from");
         StaticRange(self.0)
     }
 }
@@ -3069,6 +3301,11 @@ impl core::ops::Deref for StaticRange {
 /// interface `Text`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct Text(core::ptr::NonNull<ffi::margen_text>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for Text {}
+unsafe impl Sync for Text {}
 
 unsafe impl Handle for Text {
     type Raw = ffi::margen_text;
@@ -3106,8 +3343,11 @@ impl Drop for Text {
 }
 
 impl Clone for Text {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_text_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_text_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "Text cloned on a thread the engine cannot be reached from");
         Text(self.0)
     }
 }
@@ -3131,6 +3371,11 @@ impl core::ops::Deref for Text {
 /// interface `TreeWalker`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct TreeWalker(core::ptr::NonNull<ffi::margen_tree_walker>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for TreeWalker {}
+unsafe impl Sync for TreeWalker {}
 
 unsafe impl Handle for TreeWalker {
     type Raw = ffi::margen_tree_walker;
@@ -3164,8 +3409,11 @@ impl Drop for TreeWalker {
 }
 
 impl Clone for TreeWalker {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_tree_walker_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_tree_walker_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "TreeWalker cloned on a thread the engine cannot be reached from");
         TreeWalker(self.0)
     }
 }
@@ -3181,6 +3429,11 @@ impl Eq for TreeWalker {}
 /// interface `XMLDocument`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct XmlDocument(core::ptr::NonNull<ffi::margen_xml_document>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for XmlDocument {}
+unsafe impl Sync for XmlDocument {}
 
 unsafe impl Handle for XmlDocument {
     type Raw = ffi::margen_xml_document;
@@ -3218,8 +3471,11 @@ impl Drop for XmlDocument {
 }
 
 impl Clone for XmlDocument {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_xml_document_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_xml_document_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "XmlDocument cloned on a thread the engine cannot be reached from");
         XmlDocument(self.0)
     }
 }
@@ -3253,8 +3509,8 @@ unsafe extern "C" fn margen_event_listener_handle_event_trampoline(user_data: *m
 }
 
 impl EventListener {
-    /// A EventListener that calls `f`. The engine calls it on the document thread.
-    pub fn new(f: impl Fn(&Event) + 'static) -> EventListener {
+    /// A EventListener that calls `f`. The engine calls it on the thread whose call caused the event, while that call waits.
+    pub fn new(f: impl Fn(&Event) + Send + 'static) -> EventListener {
         let b: Box<Box<dyn Fn(&Event)>> = Box::new(Box::new(f));
         unsafe {
             EventListener::from_owned(ffi::margen_event_listener_new(Some(margen_event_listener_handle_event_trampoline), Box::into_raw(b) as *mut core::ffi::c_void, Some(free_boxed::<Box<dyn Fn(&Event)>>)))
@@ -3270,8 +3526,8 @@ unsafe extern "C" fn margen_node_filter_accept_node_trampoline(user_data: *mut c
 }
 
 impl NodeFilter {
-    /// A NodeFilter that calls `f`. The engine calls it on the document thread.
-    pub fn new(f: impl Fn(&Node) -> u16 + 'static) -> NodeFilter {
+    /// A NodeFilter that calls `f`. The engine calls it on the thread whose call caused the event, while that call waits.
+    pub fn new(f: impl Fn(&Node) -> u16 + Send + 'static) -> NodeFilter {
         let b: Box<Box<dyn Fn(&Node) -> u16>> = Box::new(Box::new(f));
         unsafe {
             NodeFilter::from_owned(ffi::margen_node_filter_new(Some(margen_node_filter_accept_node_trampoline), Box::into_raw(b) as *mut core::ffi::c_void, Some(free_boxed::<Box<dyn Fn(&Node) -> u16>>)))
@@ -6481,7 +6737,7 @@ impl HtmlCollection {
 
 impl MutationObserver {
     /// `MutationObserver.constructor(MutationCallback callback)`
-    pub fn new(document: &Document, callback: impl Fn(&[MutationRecord], &MutationObserver) + 'static) -> Result<MutationObserver, DomException> {
+    pub fn new(document: &Document, callback: impl Fn(&[MutationRecord], &MutationObserver) + Send + 'static) -> Result<MutationObserver, DomException> {
         unsafe {
             let cb1: Box<Box<dyn Fn(&[MutationRecord], &MutationObserver)>> = Box::new(Box::new(callback));
             let mut result = core::mem::MaybeUninit::<*mut ffi::margen_mutation_observer>::uninit();

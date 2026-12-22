@@ -193,6 +193,11 @@ public:
     inline void setTextAutospace(Style::TextAutospace);
     static constexpr Style::TextAutospace initialTextAutospace();
 
+    // 'text-autospace-size'
+    inline Style::TextAutospaceSize textAutospaceSize() const;
+    inline void setTextAutospaceSize(Style::TextAutospaceSize);
+    static constexpr Style::TextAutospaceSize initialTextAutospaceSize();
+
     // 'text-spacing-trim'
     inline Style::TextSpacingTrim textSpacingTrim() const;
     inline void setTextSpacingTrim(Style::TextSpacingTrim);

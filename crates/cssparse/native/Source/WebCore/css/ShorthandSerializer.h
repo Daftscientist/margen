@@ -132,6 +132,7 @@ private:
     String serializeLineClamp() const;
     String serializeTextAlignAll() const;
     String serializeTextBox() const;
+    String serializeTextSpacing() const;
     String serializeTextWrap() const;
     String serializeWhiteSpace() const;
     String serializeAnimationRange() const;

@@ -117,10 +117,11 @@ public:
     virtual bool isScrollbarThemeAdwaita() const { return false; }
 #endif
 
+    // The theme of the platform: what the host or the paint layer set, else this base class, whose scrollbars take no space
+    // and draw nothing.
     WEBCORE_EXPORT static ScrollbarTheme& theme();
-
-private:
-    static ScrollbarTheme& nativeTheme(); // Must be implemented to return the correct theme subclass.
+    using Provider = ScrollbarTheme& (*)();
+    static void setThemeProvider(Provider);
 };
 
 }

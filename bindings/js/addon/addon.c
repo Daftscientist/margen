@@ -21,10 +21,10 @@ napi_value napi_register_module_v1(napi_env env, napi_value exports)
         return NULL;
     }
     if (!margen_init()) {
-        napi_throw_error(env, NULL, "Margen can be used from one thread only (docs/BINDINGS.md, section 18)");
+        napi_throw_error(env, NULL, "the Margen engine could not start: another thread of the process is its document thread (docs/BINDINGS.md, section 18)");
         return NULL;
     }
-    if (!margen_js_claim_document_thread(env) || !margen_js_register_runtime(env, exports)
+    if (!margen_js_begin_thread(env) || !margen_js_register_runtime(env, exports)
         || !margen_js_register_dom(env, exports) || !margen_js_register_window(env, exports))
         return NULL;
     return exports;

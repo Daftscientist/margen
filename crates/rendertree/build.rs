@@ -1,41 +1,53 @@
 use std::path::PathBuf;
 
-/// The translation units this build compiles, out of native/sources.txt (see `main`).
-const CARGO_BUILT: [&str; 1] = ["native/Source/WebCore/rendering/stage/RenderStageServices.cpp"];
-
 fn main() {
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     let native = manifest.join("native");
+    let out = PathBuf::from(std::env::var("OUT_DIR").unwrap());
 
-    // The C functions are declared in include/margen/rendertree.h, which the shim includes and the Rust declarations are
+    // The C functions are declared in include/margen/rendertree.h, which the shims include and the Rust declarations are
     // generated from.
-    let ffi = margen_build::Ffi::new("rendertree").callback_structs(&["margen_stage_client_callbacks"]);
+    let ffi = margen_build::Ffi::new("rendertree").dep("margen_domtree", "domtree::sys").callback_structs(&["margen_stage_client_callbacks"]);
     let mut build = cc::Build::new();
-    // This crate's sources, then the native roots of the crates below it: svgdom (LayoutAttachment.h and RenderStageServices.h, see
-    // Cargo.toml), WTF (margen-wtf), and config.h, LayoutUnit.h and the export macros (cssparse).
-    margen_build::Native::new().root(&native).dep("margen_svgdom").dep("margen_cssparse").dep("margen_wtf").configure(&mut build);
+    // This crate's sources, then the native roots of the crates below it: animations, computed style, svgdom (with the
+    // render-object headers its elements name), the DOM, the CSS model, fonts, resources and WTF. No page, layout,
+    // painting or compositing header is on the include path.
+    margen_build::Native::new()
+        .root(&native)
+        .dep("margen_animtimeline")
+        .dep("margen_cssstyle")
+        .dep("margen_svgdom")
+        .dep("margen_domtree")
+        .dep("margen_cssparse")
+        .dep("margen_fontcore")
+        .dep("margen_resload")
+        .dep("margen_wtf")
+        .configure(&mut build);
     ffi.configure(&mut build);
     build.define("BUILDING_WebCore", None);
     // WTF and PAL are linked statically, which selects the plain (non-import) form of their export macros.
     build.define("STATICALLY_LINKED_WITH_PAL", None);
     build.define("STATICALLY_LINKED_WITH_WTF", None);
-    // native/sources.txt lists every translation unit the crate owns: the stage contract and the render tree itself
-    // (renderers, the tree builder, the renderer factory, hit testing, the dump). The engine job builds all of them.
-    // This build compiles the stage contract only: the renderer files still include headers that no crate owns yet
-    // and headers of the layout and paint halves (unclaimed-headers.tsv and upper-headers.tsv, checked by
-    // tests/boundary.rs), so they cannot be compiled from the crates alone yet. When both lists are empty, this
-    // filter goes and the build compiles the whole list.
+    // native/sources.txt lists every translation unit the crate owns: the renderers, the tree builder, the renderer
+    // factory, the scroll model and the stage contract. MARGEN_NATIVE_ONLY=<substring> compiles only the matching ones (a
+    // quick compile check while working on the sources; linking a test needs them all).
+    let only = std::env::var("MARGEN_NATIVE_ONLY").ok();
     for source in margen_build::Native::sources(&manifest) {
-        if CARGO_BUILT.iter().any(|unit| source.ends_with(unit)) {
+        if only.as_deref().map_or(true, |o| source.to_string_lossy().contains(o)) {
             build.file(source);
         }
     }
-    build.file(manifest.join("shim/rendertree_ffi.cpp"));
+    println!("cargo:rerun-if-env-changed=MARGEN_NATIVE_ONLY");
+    for shim in ["render_tree_ffi.cpp", "rendertree_ffi.cpp", "standalone_frame_view.cpp", "standalone_render_tree.cpp"] {
+        build.file(manifest.join("shim").join(shim));
+    }
     build.compile("margen_rendertree");
     ffi.generate();
 
-    // Dependents (links = "margen_rendertree") read DEP_MARGEN_RENDERTREE_ROOT(S) to include these headers.
+    // Dependents (links = "margen_rendertree") read DEP_MARGEN_RENDERTREE_ROOT(S) for these headers, and
+    // DEP_MARGEN_RENDERTREE_LIB_DIR for the directory of the static library when their own C++ calls this crate's code.
     println!("cargo:root={}", native.display());
+    println!("cargo:lib_dir={}", out.display());
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=shim");
 }

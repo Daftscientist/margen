@@ -68,7 +68,7 @@ float LegacyRenderSVGResourceRadialGradient::focalRadius(const RadialGradientAtt
 // are the <name>Implementation members, defined in paint/g5/svg-res/LegacyRenderSVGResourceRadialGradientPaint.cpp and
 // reached through the typed families of rendering/stage/svg-res/SVGResourceStageClients.h.
 
-Ref<Gradient> LegacyRenderSVGResourceRadialGradient::buildGradient(const Style::ComputedStyle& style) const
+StageOwnedPtr<Gradient> LegacyRenderSVGResourceRadialGradient::buildGradient(const Style::ComputedStyle& style) const
 {
     return svgResourcePaintClient(*this).buildGradient(*this, style);
 }

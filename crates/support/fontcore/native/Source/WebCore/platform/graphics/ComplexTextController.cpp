@@ -796,7 +796,7 @@ void ComplexTextController::adjustGlyphsAndAdvances()
             if (!textAutoSpace.isNoAutospace() && !isCombiningMark(character)) {
                 characterClass = TextSpacing::characterClass(character);
                 if (textAutoSpace.shouldApplySpacing(previousCharacterClass, characterClass)) {
-                    textAutoSpaceSpacing = complexTextRun->textAutospaceSize();
+                    textAutoSpaceSpacing = TextAutospace::textAutospaceSize(font, m_fontCascade->fontDescription().textAutospaceSize());
                     advance.expand(textAutoSpaceSpacing, 0);
                 }
 
@@ -858,7 +858,6 @@ ComplexTextController::ComplexTextRun::ComplexTextRun(const Font& font, std::spa
     , m_indexEnd(indexEnd)
     , m_stringLocation(stringLocation)
     , m_isLTR(ltr)
-    , m_textAutospaceSize(TextAutospace::textAutospaceSize(font))
 {
     auto runLengthInCodeUnits = m_indexEnd - m_indexBegin;
     m_coreTextIndices.reserveInitialCapacity(runLengthInCodeUnits);
@@ -897,7 +896,6 @@ ComplexTextController::ComplexTextRun::ComplexTextRun(const Vector<FloatSize>& a
     , m_glyphCount(glyphs.size())
     , m_stringLocation(stringLocation)
     , m_isLTR(ltr)
-    , m_textAutospaceSize(TextAutospace::textAutospaceSize(font))
 {
 }
 
