@@ -1,0 +1,114 @@
+package	path	stage	symbol_regex	evidence
+svg-geo	rendering/svg/RenderSVGBlock.cpp	rendertree	.*	S1A: base block of the SVG foreignObject renderers: style updates, overflow and coordinate mapping; no layout algorithm or painting
+svg-geo	rendering/svg/RenderSVGBlock.h	rendertree	.*	S1A: unchanged (no member of this class moved)
+svg-geo	rendering/svg/RenderSVGBlockInlines.h	rendertree	.*	S1A: unchanged (no member of this class moved)
+svg-geo	rendering/svg/RenderSVGContainer.cpp	rendertree	.*	S1A: tree state, geometry (bounding boxes, path queries), style changes, resource notifications and hit testing; its layout and paint members are forwarders to the typed families
+svg-geo	rendering/svg/RenderSVGContainer.h	rendertree	.*	S1A: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+svg-geo	rendering/svg/RenderSVGEllipse.cpp	rendertree	.*	S1A: tree state, geometry (bounding boxes, path queries), style changes, resource notifications and hit testing; its paint members are forwarders to the typed families
+svg-geo	rendering/svg/RenderSVGEllipse.h	rendertree	.*	S1A: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+svg-geo	rendering/svg/RenderSVGForeignObject.cpp	rendertree	.*	S1A: tree state, geometry (bounding boxes, path queries), style changes, resource notifications and hit testing; its layout and paint members are forwarders to the typed families
+svg-geo	rendering/svg/RenderSVGForeignObject.h	rendertree	.*	S1A: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+svg-geo	rendering/svg/RenderSVGHiddenContainer.cpp	rendertree	.*	S1A: tree state, geometry (bounding boxes, path queries), style changes, resource notifications and hit testing; its layout members are forwarders to the typed families
+svg-geo	rendering/svg/RenderSVGHiddenContainer.h	rendertree	.*	S1A: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+svg-geo	rendering/svg/RenderSVGImage.cpp	rendertree	.*	S1A: tree state, geometry (bounding boxes, path queries), style changes, resource notifications and hit testing; its layout and paint members are forwarders to the typed families
+svg-geo	rendering/svg/RenderSVGImage.h	rendertree	.*	S1A: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+svg-geo	rendering/svg/RenderSVGModelObject.cpp	rendertree	.*	S1A: base of the layer-based SVG renderers: transforms, clip geometry, coordinate mapping, repaint rects and focus rings; the outline painter moved to the paint half, which only painters call
+svg-geo	rendering/svg/RenderSVGModelObject.h	rendertree	.*	S1A: unchanged (no member of this class moved)
+svg-geo	rendering/svg/RenderSVGModelObjectInlines.h	rendertree	.*	S1A: unchanged (no member of this class moved)
+svg-geo	rendering/svg/RenderSVGPath.cpp	rendertree	.*	S1A: tree state, geometry (bounding boxes, path queries), style changes, resource notifications and hit testing; its paint members are forwarders to the typed families
+svg-geo	rendering/svg/RenderSVGPath.h	rendertree	.*	S1A: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+svg-geo	rendering/svg/RenderSVGRect.cpp	rendertree	.*	S1A: tree state, geometry (bounding boxes, path queries), style changes, resource notifications and hit testing; its paint members are forwarders to the typed families
+svg-geo	rendering/svg/RenderSVGRect.h	rendertree	.*	S1A: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+svg-geo	rendering/svg/RenderSVGRoot.cpp	rendertree	.*	S1A: tree state, geometry (bounding boxes, path queries), style changes, resource notifications and hit testing; its layout and paint members are forwarders to the typed families
+svg-geo	rendering/svg/RenderSVGRoot.h	rendertree	.*	S1A: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+svg-geo	rendering/svg/RenderSVGShape.cpp	rendertree	.*	S1A: tree state, geometry (bounding boxes, path queries), style changes, resource notifications and hit testing; its layout and paint members are forwarders to the typed families
+svg-geo	rendering/svg/RenderSVGShape.h	rendertree	.*	S1A: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+svg-geo	rendering/svg/RenderSVGShapeInlines.h	rendertree	.*	S1A: unchanged (no member of this class moved)
+svg-geo	rendering/svg/RenderSVGTSpan.cpp	rendertree	.*	S1A: inline renderer of a tspan; construction only
+svg-geo	rendering/svg/RenderSVGTSpan.h	rendertree	.*	S1A: unchanged (no member of this class moved)
+svg-geo	rendering/svg/RenderSVGTransformableContainer.cpp	rendertree	.*	S1A: transform and location of a transformable container (a geometry query); no layout algorithm or painting
+svg-geo	rendering/svg/RenderSVGTransformableContainer.h	rendertree	.*	S1A: unchanged (no member of this class moved)
+svg-geo	rendering/svg/RenderSVGViewportContainer.cpp	rendertree	.*	S1A: tree state, geometry (bounding boxes, path queries), style changes, resource notifications and hit testing; its layout members are forwarders to the typed families
+svg-geo	rendering/svg/RenderSVGViewportContainer.h	rendertree	.*	S1A: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+svg-geo	rendering/svg/SVGBoundingBoxComputation.cpp	rendertree	.*	S1A: bounding boxes of renderer subtrees; answers getBBox and the bounds that layout and painting read, so it works with no layout engine and no painter
+svg-geo	rendering/svg/SVGBoundingBoxComputation.h	rendertree	.*	S1A: unchanged (no member of this class moved)
+svg-geo	rendering/svg/SVGContainerLayout.h	boxlayout	.*	S1A: the container layout algorithm (declaration); only the layout halves use it
+svg-geo	rendering/svg/SVGLayerTransformUpdater.h	boxlayout	.*	S1A: updates a container's layer transform around its layout; only the layout halves use it
+svg-geo	rendering/svg/SVGMarkerData.h	rendertree	.*	S1A: marker positions along a path (geometry data)
+svg-geo	rendering/svg/SVGPathFromElement.cpp	rendertree	.*	S1A: builds the geometry path of an element from its attributes; pure geometry
+svg-geo	rendering/svg/SVGPathFromElement.h	rendertree	.*	S1A: unchanged (no member of this class moved)
+svg-geo	rendering/svg/SVGRenderSupport.cpp	rendertree	.*	S1A: coordinate mapping, bounds, clipping area and stroke style queries, resource and tree hooks; layoutChildren of the legacy engine moved to the layout half, which only layout bodies call
+svg-geo	rendering/svg/SVGRenderSupport.h	rendertree	.*	S1A: unchanged (no member of this class moved)
+svg-geo	rendering/svg/SVGRenderingContext.cpp	rendertree	.*	S1A: the two queries for the transformation to the outermost coordinate system (text sizing reads them); the painter state (clip, mask, filter, opacity, buffering) moved to the paint half
+svg-geo	rendering/svg/SVGRenderingContext.h	rendertree	.*	S1A: unchanged; the class is the painter helper, its painter members are defined in the paint half and its two coordinate-system queries in the tree half
+svg-geo	rendering/svg/SVGSubpathData.h	rendertree	.*	S1A: subpath geometry data
+svg-geo	rendering/svg/SVGTransformComputation.h	rendertree	.*	S1A: transform arithmetic; pure geometry
+svg-geo	rendering/svg/SVGVisitedRendererTracking.h	rendertree	.*	S1A: recursion guard of hit testing and bounding box queries
+svg-geo	rendering/svg/legacy/LegacyRenderSVGContainer.cpp	rendertree	.*	S2A: tree state, geometry (bounding boxes, path queries), style changes, resource notifications and hit testing; its layout and paint members are forwarders to the typed families
+svg-geo	rendering/svg/legacy/LegacyRenderSVGContainer.h	rendertree	.*	S2A: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+svg-geo	rendering/svg/legacy/LegacyRenderSVGEllipse.cpp	rendertree	.*	S2A: tree state, geometry (bounding boxes, path queries), style changes, resource notifications and hit testing; its paint members are forwarders to the typed families
+svg-geo	rendering/svg/legacy/LegacyRenderSVGEllipse.h	rendertree	.*	S2A: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+svg-geo	rendering/svg/legacy/LegacyRenderSVGForeignObject.cpp	rendertree	.*	S2A: tree state, geometry (bounding boxes, path queries), style changes, resource notifications and hit testing; its layout and paint members are forwarders to the typed families
+svg-geo	rendering/svg/legacy/LegacyRenderSVGForeignObject.h	rendertree	.*	S2A: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+svg-geo	rendering/svg/legacy/LegacyRenderSVGHiddenContainer.cpp	rendertree	.*	S2A: tree state, geometry (bounding boxes, path queries), style changes, resource notifications and hit testing; its layout members are forwarders to the typed families
+svg-geo	rendering/svg/legacy/LegacyRenderSVGHiddenContainer.h	rendertree	.*	S2A: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+svg-geo	rendering/svg/legacy/LegacyRenderSVGImage.cpp	rendertree	.*	S2A: tree state, geometry (bounding boxes, path queries), style changes, resource notifications and hit testing; its layout and paint members are forwarders to the typed families
+svg-geo	rendering/svg/legacy/LegacyRenderSVGImage.h	rendertree	.*	S2A: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+svg-geo	rendering/svg/legacy/LegacyRenderSVGModelObject.cpp	rendertree	.*	S2A: base of the legacy SVG renderers: repaint rects, coordinate mapping, hit testing and focus rings; no layout algorithm or painting
+svg-geo	rendering/svg/legacy/LegacyRenderSVGModelObject.h	rendertree	.*	S2A: unchanged (no member of this class moved)
+svg-geo	rendering/svg/legacy/LegacyRenderSVGModelObjectInlines.h	rendertree	.*	S2A: unchanged (no member of this class moved)
+svg-geo	rendering/svg/legacy/LegacyRenderSVGPath.cpp	rendertree	.*	S2A: tree state, geometry (bounding boxes, path queries), style changes, resource notifications and hit testing; its paint members are forwarders to the typed families
+svg-geo	rendering/svg/legacy/LegacyRenderSVGPath.h	rendertree	.*	S2A: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+svg-geo	rendering/svg/legacy/LegacyRenderSVGRect.cpp	rendertree	.*	S2A: tree state, geometry (bounding boxes, path queries), style changes, resource notifications and hit testing; its paint members are forwarders to the typed families
+svg-geo	rendering/svg/legacy/LegacyRenderSVGRect.h	rendertree	.*	S2A: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+svg-geo	rendering/svg/legacy/LegacyRenderSVGRoot.cpp	rendertree	.*	S2A: tree state, geometry (bounding boxes, path queries), style changes, resource notifications and hit testing; its layout and paint members are forwarders to the typed families
+svg-geo	rendering/svg/legacy/LegacyRenderSVGRoot.h	rendertree	.*	S2A: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+svg-geo	rendering/svg/legacy/LegacyRenderSVGShape.cpp	rendertree	.*	S2A: tree state, geometry (bounding boxes, path queries), style changes, resource notifications and hit testing; its layout and paint members are forwarders to the typed families
+svg-geo	rendering/svg/legacy/LegacyRenderSVGShape.h	rendertree	.*	S2A: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+svg-geo	rendering/svg/legacy/LegacyRenderSVGShapeInlines.h	rendertree	.*	S2A: unchanged (no member of this class moved)
+svg-geo	rendering/svg/legacy/LegacyRenderSVGTransformableContainer.cpp	rendertree	.*	S2A: local transform of a transformable container (a geometry query); no layout algorithm or painting
+svg-geo	rendering/svg/legacy/LegacyRenderSVGTransformableContainer.h	rendertree	.*	S2A: unchanged (no member of this class moved)
+svg-geo	rendering/svg/legacy/LegacyRenderSVGViewportContainer.cpp	rendertree	.*	S2A: tree state, geometry (bounding boxes, path queries), style changes, resource notifications and hit testing; its layout and paint members are forwarders to the typed families
+svg-geo	rendering/svg/legacy/LegacyRenderSVGViewportContainer.h	rendertree	.*	S2A: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+svg-geo	rendering/stage/svg-geo/SvgGeometryShared.h	rendertree	.*	typed output: the root default size, the marker selection and the buffered subtree's content transformation, which the tree half and the halves of the renderers share, declared once
+svg-geo	rendering/stage/svg-geo/SvgGeometryStageClients.h	rendertree	.*	typed output (SvgGeometryLayoutClient and SvgGeometryPaintClient interfaces, both engines)
+svg-geo	rendering/stage/svg-geo/SvgGeometryStageState.h	rendertree	.*	typed output (per-context family handles and lookups)
+svg-geo	rendering/stage/svg-geo/SvgGeometryStages.cpp	rendertree	.*	typed output: where the SVG geometry renderers find the layout and paint families of their services context
+svg-geo	layout/algorithms/g5/svg-geo/LegacyRenderSVGContainerLayout.cpp	boxlayout	.*	typed output (LegacyRenderSVGContainer layout moved unchanged: the layout pass of a container)
+svg-geo	layout/algorithms/g5/svg-geo/LegacyRenderSVGForeignObjectLayout.cpp	boxlayout	.*	typed output (LegacyRenderSVGForeignObject layout moved unchanged: sizing and laying out the foreignObject box and its content)
+svg-geo	layout/algorithms/g5/svg-geo/LegacyRenderSVGHiddenContainerLayout.cpp	boxlayout	.*	typed output (LegacyRenderSVGHiddenContainer layout moved unchanged: laying out the children of a container that does not paint)
+svg-geo	layout/algorithms/g5/svg-geo/LegacyRenderSVGImageLayout.cpp	boxlayout	.*	typed output (LegacyRenderSVGImage layout moved unchanged: the viewport of an image and the layout pass)
+svg-geo	layout/algorithms/g5/svg-geo/LegacyRenderSVGRootLayout.cpp	boxlayout	.*	typed output (LegacyRenderSVGRoot layout moved unchanged: the used size of the root element and its layout pass)
+svg-geo	layout/algorithms/g5/svg-geo/LegacyRenderSVGShapeLayout.cpp	boxlayout	.*	typed output (LegacyRenderSVGShape layout moved unchanged: the layout pass of a shape)
+svg-geo	layout/algorithms/g5/svg-geo/LegacyRenderSVGViewportContainerLayout.cpp	boxlayout	.*	typed output (LegacyRenderSVGViewportContainer layout moved unchanged: the viewport of a nested svg element)
+svg-geo	layout/algorithms/g5/svg-geo/RenderSVGContainerLayout.cpp	boxlayout	.*	typed output (RenderSVGContainer layout moved unchanged: the layout pass of a container and the layout of its children)
+svg-geo	layout/algorithms/g5/svg-geo/RenderSVGForeignObjectLayout.cpp	boxlayout	.*	typed output (RenderSVGForeignObject layout moved unchanged: sizing and laying out the foreignObject box and its content)
+svg-geo	layout/algorithms/g5/svg-geo/RenderSVGHiddenContainerLayout.cpp	boxlayout	.*	typed output (RenderSVGHiddenContainer layout moved unchanged: laying out the children of a container that does not paint)
+svg-geo	layout/algorithms/g5/svg-geo/RenderSVGImageLayout.cpp	boxlayout	.*	typed output (RenderSVGImage layout moved unchanged: the viewport of an image and the layout pass)
+svg-geo	layout/algorithms/g5/svg-geo/RenderSVGRootLayout.cpp	boxlayout	.*	typed output (RenderSVGRoot layout moved unchanged: the used size of the root element and the layout of its content)
+svg-geo	layout/algorithms/g5/svg-geo/RenderSVGShapeLayout.cpp	boxlayout	.*	typed output (RenderSVGShape layout moved unchanged: the layout pass of a shape)
+svg-geo	layout/algorithms/g5/svg-geo/RenderSVGViewportContainerLayout.cpp	boxlayout	.*	typed output (RenderSVGViewportContainer layout moved unchanged: the size of the nested viewport)
+svg-geo	layout/algorithms/g5/svg-geo/SVGContainerLayout.cpp	boxlayout	.*	S1A: the container layout algorithm, moved whole from rendering/svg/SVGContainerLayout.cpp (git mv); every caller is a layout body
+svg-geo	layout/algorithms/g5/svg-geo/SVGRenderSupportLayout.cpp	boxlayout	.*	S1A: SVGRenderSupport::layoutChildren and its two helpers, moved unchanged; only legacy layout bodies call them
+svg-geo	layout/algorithms/g5/svg-geo/SvgGeometryLayoutFamily.cpp	boxlayout	.*	typed output (integrated layout family of both SVG engines (forwards to the private ...Implementation members))
+svg-geo	paint/g5/svg-geo/LegacyRenderSVGContainerPaint.cpp	paint	.*	typed output (LegacyRenderSVGContainer painting moved unchanged: painting a container and its children)
+svg-geo	paint/g5/svg-geo/LegacyRenderSVGEllipsePaint.cpp	paint	.*	typed output (LegacyRenderSVGEllipse painting moved unchanged: drawing the fill and the stroke of an ellipse or circle)
+svg-geo	paint/g5/svg-geo/LegacyRenderSVGForeignObjectPaint.cpp	paint	.*	typed output (LegacyRenderSVGForeignObject painting moved unchanged: painting the foreignObject content)
+svg-geo	paint/g5/svg-geo/LegacyRenderSVGImagePaint.cpp	paint	.*	typed output (LegacyRenderSVGImage painting moved unchanged: painting an image, with its buffered foreground)
+svg-geo	paint/g5/svg-geo/LegacyRenderSVGPathPaint.cpp	paint	.*	typed output (LegacyRenderSVGPath painting moved unchanged: stroking a path, its zero length subpaths and its markers)
+svg-geo	paint/g5/svg-geo/LegacyRenderSVGRectPaint.cpp	paint	.*	typed output (LegacyRenderSVGRect painting moved unchanged: drawing the fill and the stroke of a rectangle)
+svg-geo	paint/g5/svg-geo/LegacyRenderSVGRootPaint.cpp	paint	.*	typed output (LegacyRenderSVGRoot painting moved unchanged: painting the root element and its content)
+svg-geo	paint/g5/svg-geo/LegacyRenderSVGShapePaint.cpp	paint	.*	typed output (LegacyRenderSVGShape painting moved unchanged: drawing the fill, the stroke and the markers of a shape)
+svg-geo	paint/g5/svg-geo/LegacyRenderSVGViewportContainerPaint.cpp	paint	.*	typed output (LegacyRenderSVGViewportContainer painting moved unchanged: clipping to the viewport and painting)
+svg-geo	paint/g5/svg-geo/RenderSVGContainerPaint.cpp	paint	.*	typed output (RenderSVGContainer painting moved unchanged: painting a container and its children in document order)
+svg-geo	paint/g5/svg-geo/RenderSVGEllipsePaint.cpp	paint	.*	typed output (RenderSVGEllipse painting moved unchanged: drawing the fill and the stroke of an ellipse or circle)
+svg-geo	paint/g5/svg-geo/RenderSVGForeignObjectPaint.cpp	paint	.*	typed output (RenderSVGForeignObject painting moved unchanged: painting the foreignObject content)
+svg-geo	paint/g5/svg-geo/RenderSVGImagePaint.cpp	paint	.*	typed output (RenderSVGImage painting moved unchanged: painting an image, with its buffered foreground)
+svg-geo	paint/g5/svg-geo/RenderSVGModelObjectPaint.cpp	paint	.*	typed output (RenderSVGModelObject painting moved unchanged: painting the outline of an SVG renderer)
+svg-geo	paint/g5/svg-geo/RenderSVGPathPaint.cpp	paint	.*	typed output (RenderSVGPath painting moved unchanged: stroking a path, its zero length subpaths and its markers)
+svg-geo	paint/g5/svg-geo/RenderSVGRectPaint.cpp	paint	.*	typed output (RenderSVGRect painting moved unchanged: drawing the fill and the stroke of a rectangle)
+svg-geo	paint/g5/svg-geo/RenderSVGRootPaint.cpp	paint	.*	typed output (RenderSVGRoot painting moved unchanged: painting the root element and its content)
+svg-geo	paint/g5/svg-geo/RenderSVGShapePaint.cpp	paint	.*	typed output (RenderSVGShape painting moved unchanged: drawing the fill, the stroke and the markers of a shape)
+svg-geo	paint/g5/svg-geo/SVGRenderingContextPaint.cpp	paint	.*	S1A: the painter state of SVGRenderingContext (constructor, destructor, prepareToRenderSVGContent, renderSubtreeToContext, clipToImageBuffer, bufferForeground), moved unchanged
+svg-geo	paint/g5/svg-geo/SvgGeometryPaintFamily.cpp	paint	.*	typed output (integrated paint family of both SVG engines (forwards to the private ...Implementation members))
+svg-geo	paint/g5/svg-geo/SvgGeometryStageRegistration.cpp	paint	.*	typed output (integration-only registrar of the SVG geometry families)

@@ -1212,3 +1212,20 @@ Decided by the hub for package api-docs.
 **Why.** Per-renderer families (about 20 interfaces) would multiply the bundles and registrations for no gain: the operations of two renderers never share state, and overloads keep every call site readable. The resource objects that are not renderers cannot hold services themselves without growing, and the renderer they act on always has the context.
 
 **Result.** The engine job (build, plumbing, features, WPT subset, layout tests) is unchanged against its baselines.
+
+## 2026-12-22: the modern and legacy SVG engines share two families; geometry queries stay in the tree (G5 S1A and S2A)
+
+**Context.** The SVG geometry and container renderers exist twice: the layer-based RenderSVG* classes and the legacy LegacyRenderSVG* classes, with the same operations (layout, viewport and replaced sizing, shape painting, markers). They also share helper classes (SVGContainerLayout, SVGRenderSupport, SVGRenderingContext) that mix layout, painting and tree queries in one file. The earlier families each had one engine.
+
+**Decision.**
+- **One layout family and one paint family cover both engines** (`SvgGeometryLayoutClient`, `SvgGeometryPaintClient`, rendering/stage/svg-geo/): an operation is declared once per renderer class, and a context installs or lacks the layout and the paint service as a whole, whichever engine the document uses.
+- **A shared helper class that only one half calls moves whole or by member.** SVGContainerLayout (every caller is a layout body) moved whole to layout/algorithms/g5/svg-geo/. `SVGRenderSupport::layoutChildren` and the painter state of `SVGRenderingContext` moved by member; the members that tree queries also use (`clipContextToCSSClippingArea`, with the hit test's clip path reference box, and the two coordinate-system queries that text sizing reads) stay in the tree file. Nothing was copied.
+- **Geometry, bounding boxes, path queries, hit tests and repaint rectangles stay in the tree.** They answer for a tree that was never laid out and need no layout engine and no painter.
+- **A constant or inline helper that a tree file and a half both use is declared once** in rendering/stage/svg-geo/SvgGeometryShared.h: the default size of an outermost svg element, the marker selection, and the content transformation of a buffered subtree.
+
+**Why.** The first avoids duplicating every operation per engine and keeps the rule that a tree needs no services unless it lays out or paints; the second keeps each helper defined once and the moved bodies byte-identical; the third keeps the tree usable without either engine.
+
+**Alternatives.**
+- One family per engine. Rejected: the 55 operations differ only in the class they take, and a host would install one family for each engine for no gain.
+- Copying shared helpers into both halves. Rejected: two definitions that must change together.
+
