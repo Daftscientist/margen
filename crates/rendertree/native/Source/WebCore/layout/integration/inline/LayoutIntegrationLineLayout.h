@@ -25,19 +25,15 @@
 
 #pragma once
 
-#include "BlockFormattingState.h"
-#include "InlineDamage.h"
-#include "InlineFormattingConstraints.h"
-#include "InlineFormattingContext.h"
 #include "InlineIteratorInlineBox.h"
-#include "LayoutIntegrationBoxGeometryUpdater.h"
-#include "LayoutIntegrationBoxTreeUpdater.h"
+#include "LayoutElementBox.h"
+#include "LayoutIntegrationInlineContent.h"
+#include "LayoutIntegrationLineLayoutWork.h"
 #include "SVGTextChunk.h"
 #include <WebCore/FloatRect.h>
 #include <WebCore/InlineIteratorLineBox.h>
 #include <WebCore/InlineIteratorTextBox.h>
 #include <WebCore/LayoutPoint.h>
-#include <WebCore/LayoutState.h>
 #include <WebCore/RenderObjectEnums.h>
 #include <wtf/CheckedPtr.h>
 
@@ -54,13 +50,18 @@ class RenderInline;
 struct PaintInfo;
 
 namespace Layout {
+class BlockLayoutState;
 class InlineDamage;
+class InlineLayoutState;
+struct InlineLayoutResult;
+class LayoutState;
 }
 
 namespace LayoutIntegration {
 
 class InlineContent;
 struct LineAdjustment;
+class LineLayoutState;
 
 DECLARE_ALLOCATOR_WITH_HEAP_IDENTIFIER(LayoutIntegration_LineLayout);
 
@@ -141,10 +142,10 @@ public:
 
     // This is temporary, required by partial bailout check.
     bool NODELETE contentNeedsVisualReordering() const;
-    bool isDamaged() const { return !!m_lineDamage; }
-    const Layout::InlineDamage* damage() const LIFETIME_BOUND { return m_lineDamage.get(); }
+    bool isDamaged() const { return m_work->isDamaged(); }
+    const Layout::InlineDamage* damage() const LIFETIME_BOUND;
 #ifndef NDEBUG
-    bool hasDetachedContent() const { return m_lineDamage && m_lineDamage->hasDetachedContent(); }
+    bool hasDetachedContent() const { return m_work->hasDetachedContent(); }
 #endif
 
     FloatRect applySVGTextFragments(SVGTextFragmentMap&&);
@@ -159,8 +160,11 @@ private:
 
     InlineContent& ensureInlineContent() LIFETIME_BOUND;
 
-    Layout::LayoutState& layoutState() LIFETIME_BOUND { return *m_layoutState; }
-    const Layout::LayoutState& layoutState() const LIFETIME_BOUND { return *m_layoutState; }
+    // The layout half reaches its own state through these (LineLayoutLayout.cpp).
+    LineLayoutState& state() LIFETIME_BOUND;
+    const LineLayoutState& state() const LIFETIME_BOUND;
+    Layout::LayoutState& layoutState() LIFETIME_BOUND;
+    const Layout::LayoutState& layoutState() const LIFETIME_BOUND;
 
     Layout::InlineDamage& ensureLineDamage() LIFETIME_BOUND;
 
@@ -177,6 +181,8 @@ private:
     // layout/algorithms/g5/modern/LineLayoutLayout.cpp. The public members of the same names forward to
     // them through LineLayoutLayoutClient (rendering/stage/modern/LineLayoutStageClients.h).
     friend class WebCore::IntegratedLineLayoutLayout;
+    friend class LineLayoutState;
+    void tearDownImplementation();
     bool containsImplementation(const RenderElement& renderer) const;
     LayoutRect enclosingBorderBoxRectForImplementation(const RenderInline&) const;
     static void updateStyleImplementation(const RenderObject&);
@@ -186,14 +192,9 @@ private:
 private:
     CheckedPtr<Layout::ElementBox> m_rootLayoutBox;
     CheckedPtr<Document> m_document;
-    WeakPtr<Layout::LayoutState> m_layoutState;
-    Layout::BlockFormattingState& m_blockFormattingState;
-    Layout::InlineContentCache& m_inlineContentCache;
-    std::optional<Layout::ConstraintsForInlineContent> m_inlineContentConstraints;
-    // FIXME: This should be part of LayoutState.
-    std::unique_ptr<Layout::InlineDamage> m_lineDamage;
+    // Never null; set by the constructor, which is layout's.
+    const std::unique_ptr<LineLayoutWork> m_work;
     std::unique_ptr<InlineContent> m_inlineContent;
-    BoxGeometryUpdater m_boxGeometryUpdater;
 };
 
 #if ENABLE(TREE_DEBUGGING)

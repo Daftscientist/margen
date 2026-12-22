@@ -21,7 +21,6 @@
 #pragma once
 
 #include "LegacyRenderSVGResourceGradient.h"
-#include "Gradient.h"
 #include "LinearGradientAttributes.h"
 
 namespace WebCore {
@@ -46,7 +45,7 @@ private:
     SVGUnitTypes::SVGUnitType gradientUnits() const final { return m_attributes.gradientUnits(); }
     AffineTransform gradientTransform() const final { return m_attributes.gradientTransform(); }
     bool collectGradientAttributes() final;
-    Ref<Gradient> buildGradient(const Style::ComputedStyle&) const final;
+    StageOwnedPtr<Gradient> buildGradient(const Style::ComputedStyle&) const final;
 
     void gradientElement() const = delete;
 

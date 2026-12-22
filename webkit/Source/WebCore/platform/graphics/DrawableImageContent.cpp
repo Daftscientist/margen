@@ -31,10 +31,14 @@ public:
     bool isBitmapImage() const final { return m_image->isBitmapImage(); }
     bool isSVGImage() const final { return m_image->isSVGImage(); }
     bool drawsSVGImage() const final { return m_image->drawsSVGImage(); }
+    bool isAnimated() const final { return m_image->isAnimated(); }
+    bool currentFrameIsComplete() const final { return m_image->currentFrameIsComplete(); }
 
     bool usesContainerSize() const final { return m_image->usesContainerSize(); }
     void setContainerSize(const FloatSize& size) final { m_image->setContainerSize(size); }
     bool hasNaturalAspectRatio() const final { return m_image->hasNaturalAspectRatio(); }
+    bool hasIntrinsicWidth() const final { return m_image->hasIntrinsicWidth(); }
+    bool isDimensionless() const final { return m_image->isDimensionless(); }
     bool hasRelativeWidth() const final { return m_image->hasRelativeWidth(); }
     bool hasRelativeHeight() const final { return m_image->hasRelativeHeight(); }
     FloatSize size(ImageOrientation orientation) const final { return m_image->size(orientation); }
@@ -48,7 +52,9 @@ public:
     void subresourcesAreFinished(Document* document, CompletionHandler<void()>&& completionHandler) final { m_image->subresourcesAreFinished(document, WTF::move(completionHandler)); }
 
     void startAnimationAsynchronously() final { m_image->startAnimationAsynchronously(); }
+    void scheduleStartAnimation() final { m_image->scheduleStartAnimation(); }
     void stopAnimation() final { m_image->stopAnimation(); }
+    void resumeAnimation() final { m_image->resumeAnimation(); }
     void resetAnimation() final { m_image->resetAnimation(); }
     void stopDecodingWorkQueue() final
     {
@@ -94,6 +100,14 @@ public:
 
         static NeverDestroyed<Image*> brokenImageLoRes(&ImageAdapter::loadPlatformResource("missingImage").leakRef());
         return { brokenImageLoRes.get(), 1 };
+    }
+
+    FloatSize brokenImageSize(float deviceScaleFactor) final
+    {
+        auto [image, imageScaleFactor] = brokenImage(deviceScaleFactor);
+        auto size = image->size();
+        size.scale(1 / imageScaleFactor);
+        return size;
     }
 
     bool systemAllowsAnimationControls() const final { return Image::systemAllowsAnimationControls(); }

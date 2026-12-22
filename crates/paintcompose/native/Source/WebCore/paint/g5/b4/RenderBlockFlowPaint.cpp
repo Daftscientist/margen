@@ -53,6 +53,7 @@
 #include "LineClampUpdater.h"
 #include "LineSelection.h"
 #include "Logging.h"
+#include "PaintInfo.h"
 #include "RenderBlockFlowInlines.h"
 #include "RenderBlockInlines.h"
 #include "RenderBoxInlines.h"

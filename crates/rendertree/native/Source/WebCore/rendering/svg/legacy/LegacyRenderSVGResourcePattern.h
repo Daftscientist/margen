@@ -21,22 +21,24 @@
 
 #pragma once
 
-#include "ImageBuffer.h"
+#include "AffineTransform.h"
 #include "LegacyRenderSVGResourceContainer.h"
-#include "GraphicsContext.h"
-#include "Pattern.h"
 #include "PatternAttributes.h"
 #include "SVGPatternElement.h"
+#include "StageOwnedPtr.h"
 #include <memory>
 #include <wtf/HashMap.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
 
+class ImageBuffer;
+class Pattern;
+class GraphicsContext;
 struct PatternData {
     WTF_MAKE_TZONE_ALLOCATED_INLINE(PatternData);
 public:
-    RefPtr<Pattern> pattern;
+    StageOwnedPtr<Pattern> pattern;
     AffineTransform transform;
 };
 

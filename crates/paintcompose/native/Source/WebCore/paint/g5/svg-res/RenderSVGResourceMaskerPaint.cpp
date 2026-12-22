@@ -33,6 +33,7 @@
 #include "ImageBuffer.h"
 #include "IntRect.h"
 #include "NativeImage.h"
+#include "PaintInfo.h"
 #include "RenderLayer.h"
 #include "RenderLayerInlines.h"
 #include "RenderSVGDOMUpdates.h"
@@ -107,7 +108,9 @@ void RenderSVGResourceMasker::applyMask(PaintInfo& paintInfo, const RenderLayerM
         drawColorSpace = DestinationColorSpace::LinearSRGB();
     }
 
-    RefPtr<ImageBuffer> maskImage = m_masker.get(targetRenderer);
+    RefPtr<ImageBuffer> maskImage;
+    if (auto cached = m_masker.find(targetRenderer); cached != m_masker.end())
+        maskImage = cached->value.get();
     bool missingMaskerData = !maskImage;
     if (missingMaskerData) {
         // FIXME: try to use GraphicsContext::createScaledImageBuffer instead.
@@ -130,7 +133,7 @@ void RenderSVGResourceMasker::applyMask(PaintInfo& paintInfo, const RenderLayerM
 
         if (style().maskType() == MaskType::Luminance)
             maskImage->convertToLuminanceMask();
-        m_masker.set(targetRenderer, maskImage);
+        m_masker.set(targetRenderer, StageOwnedPtr<ImageBuffer> { maskImage.copyRef() });
     }
     context.setCompositeOperation(CompositeOperator::SourceOver);
 

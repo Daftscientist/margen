@@ -27,8 +27,10 @@
 #include "Grid.h"
 
 #include "GridArea.h"
+#include "GridLayoutFunctions.h"
 #include "RenderGrid.h"
 #include "StyleGridTrackSizingDirection.h"
+#include <wtf/NeverDestroyed.h>
 
 namespace WebCore {
 

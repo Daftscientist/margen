@@ -108,7 +108,7 @@ public:
     WEBCORE_EXPORT bool isSelected() const;
     WEBCORE_EXPORT bool allowsFollowingLink() const;
     WEBCORE_EXPORT bool allowsFollowingImageURL() const;
-    WEBCORE_EXPORT String selectedText() const;
+    WEBCORE_EXPORT String selectedText() const; // Reads the selection: defined with the editing code (rendering/editing/HitTestResultEditing.cpp).
     WEBCORE_EXPORT String spellingToolTip(TextDirection&) const;
     String replacedString() const;
     WEBCORE_EXPORT String title(TextDirection&) const;
@@ -156,7 +156,7 @@ public:
 #endif
 
     WEBCORE_EXPORT bool isDownloadableMedia() const;
-    WEBCORE_EXPORT bool isOverTextInsideFormControlElement() const;
+    WEBCORE_EXPORT bool isOverTextInsideFormControlElement() const; // Also in HitTestResultEditing.cpp.
 
     HitTestProgress addNodeToListBasedTestResult(Node*, const HitTestRequest&, const HitTestLocation& pointInContainer, const LayoutRect& = LayoutRect());
     HitTestProgress addNodeToListBasedTestResult(Node*, const HitTestRequest&, const HitTestLocation& pointInContainer, const FloatRect&);

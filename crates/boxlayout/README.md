@@ -10,7 +10,7 @@ Where it sits: Document › Style › **Layout** › Paint (it reads the styles 
 
 Layout turns computed style into geometry: how wide each box is, where it goes, how its margins collapse with its neighbours', where lines of text break and how floats push them aside. WebKit has two layout engines. The older one is written into the renderer classes; the newer one, the layout formatting contexts, works on its own tree of layout boxes and does inline layout for every page today. This crate holds the newer one, the same C++ the browser runs: the block, inline, table and grid formatting contexts, floats, the layout box tree and the inline display geometry.
 
-The browser builds its layout boxes from the render tree. The `rendertree` crate holds that tree's code but cannot build it on its own yet, so this crate builds the layout boxes straight from the DOM and each element's computed style, following the render tree's rules for the boxes it supports, and lays them out from the initial containing block. No painting, page or window. Stop here when you want box geometry for your own renderer: games, terminals, GPU interfaces.
+The browser builds its layout boxes from the render tree. The `rendertree` crate builds that tree on its own, but the layout code of its renderers is still outside the crates, so this crate builds the layout boxes straight from the DOM and each element's computed style, following the render tree's rules for the boxes it supports, and lays them out from the initial containing block. No painting, page or window. Stop here when you want box geometry for your own renderer: games, terminals, GPU interfaces.
 
 ## Example
 

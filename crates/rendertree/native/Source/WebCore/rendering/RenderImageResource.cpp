@@ -30,7 +30,7 @@
 #include "RenderImageResource.h"
 
 #include "CachedImage.h"
-#include "NullGraphicsContext.h"
+#include "CachedImageRendererInputs.h"
 #include "RenderElement.h"
 #include "RenderObjectDocument.h"
 #include "StyleCachedImage.h"
@@ -63,11 +63,10 @@ void RenderImageResource::initialize(RenderElement& renderer)
 void RenderImageResource::willBeDestroyed()
 {
     RefPtr cachedImage = this->cachedImage();
-    Ref image = this->image();
     if (m_styleImage && m_renderer)
         StyleImageRenderer(*protect(m_styleImage)).removeClient(*m_renderer);
-    if (image->isAnimated() && cachedImage && !cachedImage->hasRendererClients())
-        image->stopAnimation();
+    if (cachedImage && cachedImage->imageIsAnimated() && !cachedImage->hasRendererClients())
+        cachedImage->stopImageAnimation();
 }
 
 void RenderImageResource::clearCachedImage()
@@ -116,27 +115,20 @@ void RenderImageResource::resetAnimation()
     if (!m_styleImage)
         return;
 
-    image()->resetAnimation();
+    if (RefPtr cachedImage = this->cachedImage())
+        cachedImage->resetImageAnimation();
 
     if (m_renderer && !m_renderer->needsLayout())
         m_renderer->repaint();
 }
 
-Ref<Image> RenderImageResource::image(const IntSize& size) const
+FloatSize RenderImageResource::imageSizeForBox(const IntSize& size) const
 {
-    // Generated content may trigger calls to image() while we're still pending, don't assert but gracefully exit.
-    if (!m_styleImage)
-        return Image::nullImage();
-
-    Ref styleImage = *m_styleImage;
-    if (styleImage->isPending())
-        return Image::nullImage();
-
-    RefPtr image = StyleImageRenderer(styleImage.get()).image(m_renderer.get(), size, NullGraphicsContext());
-    if (!image)
-        return Image::nullImage();
-
-    return image.releaseNonNull();
+    if (!m_styleImage || m_styleImage->isPending())
+        return { };
+    if (RefPtr cachedImage = this->cachedImage())
+        return cachedImage->imageSize(cachedImageRendererInputs(m_renderer.get()));
+    return size;
 }
 
 bool RenderImageResource::currentFrameIsComplete() const

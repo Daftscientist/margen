@@ -116,9 +116,9 @@ public:
     }
 };
 
-EditingLayoutQueries& RenderDOMServices::editingLayout()
+void installRenderEditingServices()
 {
-    return RenderEditingServices::singleton();
+    RenderDOMServices::setEditingLayout(RenderEditingServices::singleton());
 }
 
 } // namespace WebCore

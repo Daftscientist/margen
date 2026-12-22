@@ -730,21 +730,6 @@ void installRenderObjectPaintFamily(RenderStageServices& services)
 } // namespace WebCore
 
 namespace WebCore {
-Vector<FloatRect> RenderObject::absoluteBorderAndTextRects(const SimpleRange& range, OptionSet<BoundingRectBehavior> behavior)
-{
-    protect(range.start.document())->updateLayoutIgnorePendingStylesheets();
-    return absoluteBorderAndTextRectsFromPublishedGeometry(range, behavior);
-}
-
-Vector<FloatRect> RenderObject::clientBorderAndTextRects(const SimpleRange& range)
-{
-    protect(range.start.document())->updateLayoutIgnorePendingStylesheets();
-    return clientBorderAndTextRectsFromPublishedGeometry(range);
-}
-
-} // namespace WebCore
-
-namespace WebCore {
 class ConcreteRenderObjectControlAttachment final : public RenderObjectControlAttachment, public RefCounted<ConcreteRenderObjectControlAttachment> {
 public:
     explicit ConcreteRenderObjectControlAttachment(RefPtr<ControlPart>&& part) : m_part(WTF::move(part)) { }

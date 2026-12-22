@@ -712,9 +712,10 @@ std::optional<String> FrameViewServices::remoteLayerTreeAsText(const RenderWidge
         return std::nullopt;
     return frame->client().layerTreeAsText(indent, options);
 }
-VisiblePosition FrameViewServices::visiblePositionForPoint(const IntPoint& arg0) const
+void FrameViewServices::visiblePositionForPoint(const IntPoint& arg0, VisiblePosition& result) const
 {
-    auto* frame = dynamicDowncast<LocalFrame>(m_view.frame()); return frame ? frame->visiblePositionForPoint(arg0) : VisiblePosition { };
+    if (auto* frame = dynamicDowncast<LocalFrame>(m_view.frame()))
+        result = frame->visiblePositionForPoint(arg0);
 }
 std::optional<SimpleRange> FrameViewServices::rangeForPoint(const IntPoint& arg0)
 {

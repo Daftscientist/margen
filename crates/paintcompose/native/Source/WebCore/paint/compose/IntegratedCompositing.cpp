@@ -84,6 +84,7 @@ public:
     void willRecalcStyle() final { compositor().willRecalcStyle(); }
     void setTracksRepaints(bool tracksRepaints) final { compositor().setTracksRepaints(tracksRepaints); }
     void resetTrackedRepaintRects() final { compositor().resetTrackedRepaintRects(); }
+    LayerTreeCompositor& layerTreeCompositor() final { return compositor(); }
     RenderLayerCompositor& compositor() final
     {
         if (!m_compositor)

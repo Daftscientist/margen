@@ -26,6 +26,7 @@
 
 #include "config.h"
 #include "LegacyRenderSVGResourceLinearGradient.h"
+#include "Gradient.h"
 #include "LegacyRenderSVGResourceGradientInlines.h"
 
 #include "LegacyRenderSVGResourceLinearGradientInlines.h"

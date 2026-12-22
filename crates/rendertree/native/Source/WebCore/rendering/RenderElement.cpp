@@ -81,7 +81,7 @@
 #include "RenderTableCol.h"
 #include "RenderTableRow.h"
 #include "RenderText.h"
-#include "RenderTheme.h"
+#include "RenderTreeTheme.h"
 #include "RenderTreeBuilderRuby.h"
 #include "RenderView.h"
 #include "ResolvedStyle.h"
@@ -98,6 +98,7 @@
 #include "StyleDifference.h"
 #include "StylePendingResources.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
+#include "StyleResolver.h"
 #include "StyleScope.h"
 #include "Styleable.h"
 #include "StyleableRenderAdapter.h"
@@ -118,6 +119,28 @@
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderElement);
+
+// The links between a renderer and its layout box. Layout makes and clears them (RenderObjectLayout.cpp); the tree and the
+// inline iterators follow them.
+RenderObject* Layout::Box::rendererForIntegration() const
+{
+    return static_cast<RenderObject*>(m_renderer.get());
+}
+
+RenderElement* Layout::ElementBox::rendererForIntegration() const
+{
+    return downcast<RenderElement>(Box::rendererForIntegration());
+}
+
+Layout::ElementBox* RenderElement::layoutBox()
+{
+    return downcast<Layout::ElementBox>(RenderObject::layoutBox());
+}
+
+const Layout::ElementBox* RenderElement::layoutBox() const
+{
+    return downcast<Layout::ElementBox>(RenderObject::layoutBox());
+}
 
 struct SameSizeAsRenderElement : public RenderObject {
     SingleThreadPackedWeakPtr<RenderObject> firstChild;
@@ -232,9 +255,14 @@ RenderElementPaintClient& RenderElement::elementPaintClient() const
     return *client;
 }
 
+RenderElementStyleClient* RenderElement::elementStyleClientIfAvailable() const
+{
+    return boundStageClient(*this, ensureStageState(), &RenderElementStageState::style, &RenderElementStageState::bindStyle);
+}
+
 RenderElementStyleClient& RenderElement::elementStyleClient() const
 {
-    auto* client = boundStageClient(*this, ensureStageState(), &RenderElementStageState::style, &RenderElementStageState::bindStyle);
+    auto* client = elementStyleClientIfAvailable();
     RELEASE_ASSERT_WITH_MESSAGE(client, "RenderElement style capability is unavailable");
     return *client;
 }
@@ -1163,7 +1191,7 @@ void RenderElement::styleWillChange(Style::Difference diff, const Style::Compute
     if (Style::hasImageWithAttachment(newStyle.backgroundLayers(), FillAttachment::FixedBackground) && !settings().fixedBackgroundsPaintRelativeToDocument()) {
         newStyleSlowScroll = true;
         bool drawsRootBackground = isDocumentElementRenderer() || (isBody() && !rendererHasBackground(document().documentElement()->renderer()));
-        if (drawsRootBackground && Style::hasEntirelyFixedBackground(newStyle.backgroundLayers()) && elementPaintClient().supportsFixedRootBackgroundCompositing(*this))
+        if (drawsRootBackground && Style::hasEntirelyFixedBackground(newStyle.backgroundLayers()) && !paintServiceNeverInstalled(*this) && elementPaintClient().supportsFixedRootBackgroundCompositing(*this))
             newStyleSlowScroll = false;
     }
 
@@ -1250,8 +1278,10 @@ void RenderElement::styleDidChange(Style::Difference diff, const Style::Computed
     // Don't check for repaint here; we need to wait until the layer has been
     // updated by subclasses before we know if we have to repaint (in setStyle()).
 
-    if (oldStyle && oldStyle->cursor() != style().cursor())
-        interaction().scheduleCursorUpdate();
+    if (oldStyle && oldStyle->cursor() != style().cursor()) {
+        if (auto* interaction = document().interaction())
+            interaction->scheduleCursorUpdate();
+    }
 
     bool hadOutlineAuto = oldStyle && oldStyle->outlineStyle() == OutlineStyle::Auto;
     bool hasOutlineAuto = outlineStyleForRepaint().outlineStyle() == OutlineStyle::Auto;
@@ -1646,7 +1676,7 @@ VisibleInViewportState RenderElement::imageFrameAvailable(CachedImage& image, Im
     if (isVisible || animatingState == ImageAnimatingState::No)
         imageChanged(&image, changeRect);
 
-    if (element() && protect(image)->image()->isBitmapImage())
+    if (element() && protect(image)->imageIsBitmap())
         protect(element())->dispatchWebKitImageReadyEventForTesting();
 
     return isVisible ? VisibleInViewportState::Yes : VisibleInViewportState::No;
@@ -1720,8 +1750,7 @@ bool RenderElement::repaintForPausedImageAnimationsIfNeeded(const IntRect& visib
 
     repaint();
 
-    if (RefPtr image = cachedImage.image())
-        image->scheduleStartAnimation();
+    cachedImage.scheduleStartImageAnimation();
 
     // For directly-composited animated GIFs it does not suffice to call repaint() to resume animation. We need to mark the image as changed.
     if (CheckedPtr modelObject = dynamicDowncast<RenderBoxModelObject>(*this))
@@ -1763,7 +1792,14 @@ std::unique_ptr<Style::ComputedStyle> RenderElement::resolvePseudoElementStyle(c
 
     Ref element = *this->element();
 
-    auto resolvedStyle = elementStyleClient().resolvePseudoElementStyle(element, pseudoElementRequest, *parentStyle);
+    std::unique_ptr<Style::ComputedStyle> resolvedStyle;
+    if (auto* client = elementStyleClientIfAvailable())
+        resolvedStyle = client->resolvePseudoElementStyle(element, pseudoElementRequest, *parentStyle);
+    else if (layoutServiceNeverInstalled(*this)) {
+        // A tree that is only built and edited is styled by the document's own resolver.
+        if (auto resolved = element->styleResolver().styleForPseudoElement(element, pseudoElementRequest, { parentStyle }))
+            resolvedStyle = WTF::move(resolved->style);
+    }
     if (!resolvedStyle)
         return nullptr;
 
@@ -1825,8 +1861,8 @@ Color RenderElement::selectionColor() const
     }
 
     if (editing().isFocusedAndActive())
-        return theme().activeSelectionForegroundColor(styleColorOptions());
-    return theme().inactiveSelectionForegroundColor(styleColorOptions());
+        return RenderTreeTheme::singleton().activeSelectionForegroundColor(styleColorOptions());
+    return RenderTreeTheme::singleton().inactiveSelectionForegroundColor(styleColorOptions());
 }
 
 std::unique_ptr<Style::ComputedStyle> RenderElement::selectionPseudoStyle() const
@@ -1863,7 +1899,7 @@ Color RenderElement::selectionBackgroundColor() const
         return Color();
 
     if (editing().shouldShowBlockCursor() && editing().selection().isCaret())
-        return theme().transformSelectionBackgroundColor(style().visitedDependentColorApplyingColorFilter(), styleColorOptions());
+        return RenderTreeTheme::singleton().transformSelectionBackgroundColor(style().visitedDependentColorApplyingColorFilter(), styleColorOptions());
 
     auto pseudoStyleCandidate = this;
     if (pseudoStyleCandidate->isAnonymous())
@@ -1872,12 +1908,12 @@ Color RenderElement::selectionBackgroundColor() const
     if (pseudoStyleCandidate) {
         auto pseudoStyle = pseudoStyleCandidate->selectionPseudoStyle();
         if (pseudoStyle && pseudoStyle->visitedDependentBackgroundColorApplyingColorFilter().isValid())
-            return theme().transformSelectionBackgroundColor(pseudoStyle->visitedDependentBackgroundColorApplyingColorFilter(), styleColorOptions());
+            return RenderTreeTheme::singleton().transformSelectionBackgroundColor(pseudoStyle->visitedDependentBackgroundColorApplyingColorFilter(), styleColorOptions());
     }
 
     if (editing().isFocusedAndActive())
-        return theme().activeSelectionBackgroundColor(styleColorOptions());
-    return theme().inactiveSelectionBackgroundColor(styleColorOptions());
+        return RenderTreeTheme::singleton().activeSelectionBackgroundColor(styleColorOptions());
+    return RenderTreeTheme::singleton().inactiveSelectionBackgroundColor(styleColorOptions());
 }
 
 const Style::ComputedStyle* RenderElement::spellingErrorPseudoStyle() const

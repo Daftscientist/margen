@@ -150,7 +150,7 @@ public:
     RefPtr<SearchPopupMenu> createSearchPopupMenu(PopupMenuClient& arg0) const final;
     std::optional<LayerHostingContextIdentifier> remoteLayerHostingContext(const RenderWidget&) const final;
     std::optional<String> remoteLayerTreeAsText(const RenderWidget&, size_t, OptionSet<LayerTreeAsTextOptions>) const final;
-    VisiblePosition visiblePositionForPoint(const IntPoint& arg0) const final;
+    void visiblePositionForPoint(const IntPoint& arg0, VisiblePosition& result) const final;
     std::optional<SimpleRange> rangeForPoint(const IntPoint& arg0) final;
 
     // Local document view operations; P6 owns their implementation extraction.

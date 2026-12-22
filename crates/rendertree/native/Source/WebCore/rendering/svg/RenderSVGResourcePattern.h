@@ -21,15 +21,15 @@
 
 #include "AffineTransform.h"
 #include "PatternAttributes.h"
-#include "GraphicsContext.h"
-#include "Pattern.h"
 #include "RenderSVGResourcePaintServer.h"
 #include "SVGPatternElement.h"
-
-class Pattern;
+#include "StageOwnedPtr.h"
 
 namespace WebCore {
 
+class Pattern;
+class ImageBuffer;
+class GraphicsContext;
 class RenderSVGResourcePattern final : public RenderSVGResourcePaintServer {
     WTF_MAKE_TZONE_ALLOCATED(RenderSVGResourcePattern);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderSVGResourcePattern);
@@ -68,7 +68,7 @@ protected:
 
     std::optional<PatternAttributes> m_attributes;
 
-    HashMap<SingleThreadWeakRef<const RenderLayerModelObject>, Ref<ImageBuffer>> m_imageMap;
+    HashMap<SingleThreadWeakRef<const RenderLayerModelObject>, StageOwnedPtr<ImageBuffer>> m_imageMap;
     HashMap<SingleThreadWeakRef<const RenderLayerModelObject>, AffineTransform> m_transformMap;
 
 private:

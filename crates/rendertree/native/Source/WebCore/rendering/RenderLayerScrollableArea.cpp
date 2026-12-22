@@ -59,14 +59,15 @@
 #include "NodeRendererInlines.h"
 #include "Logging.h"
 #include "RenderBoxInlines.h"
-#include "RenderLayerBacking.h"
 #include "RenderLayerInlines.h"
 #include "RenderScrollbar.h"
 #include "RenderScrollbarPart.h"
 #include "ScrollAnchoringController.h"
 #include "ScrollAnimator.h"
+#include "ScrollPainter.h"
 #include "ScrollbarUpdateScope.h"
 #include "ScrollbarsController.h"
+#include "ScrollingNodeRegistry.h"
 #include <WebCore/RenderLayerScrollableAreaStageClients.h>
 #include <WebCore/RenderLayerScrollableAreaStageState.h>
 #include <wtf/SetForScope.h>
@@ -318,7 +319,8 @@ bool RenderLayerScrollableArea::forceUpdateScrollbarsOnMainThreadForPerformanceT
 // FIXME: this is only valid after we've made layers.
 bool RenderLayerScrollableArea::usesAsyncScrolling() const
 {
-    return m_layer.compositor().useCoordinatedScrollingForLayer(m_layer);
+    auto* compositor = m_layer.layerTreeCompositor();
+    return compositor && compositor->useCoordinatedScrollingForLayer(m_layer);
 }
 
 void RenderLayerScrollableArea::setPostLayoutScrollPosition(std::optional<ScrollPosition> position)
@@ -501,7 +503,7 @@ void RenderLayerScrollableArea::scrollTo(const ScrollPosition& position)
     if (usesCompositedScrolling()) {
         m_layer.setNeedsCompositingGeometryUpdate();
         m_layer.setDescendantsNeedUpdateBackingAndHierarchyTraversal();
-        requiresRepaint = m_layer.backing()->needsRepaintOnCompositedScroll();
+        requiresRepaint = m_layer.layerBacking()->needsRepaintOnCompositedScroll();
     }
 
     // Just schedule a full repaint of our object.
@@ -548,16 +550,16 @@ void RenderLayerScrollableArea::scrollDidEnd()
 
 void RenderLayerScrollableArea::updateCompositingLayersAfterScroll()
 {
-    if (m_layer.compositor().hasContentCompositingLayers()) {
+    if (auto* compositor = m_layer.layerTreeCompositor(); compositor && compositor->hasContentCompositingLayers()) {
         // Our stacking container is guaranteed to contain all of our descendants that may need
         // repositioning, so update compositing layers from there.
         if (CheckedPtr compositingAncestor = m_layer.stackingContext()->enclosingCompositingLayer()) {
             if (usesCompositedScrolling())
-                m_layer.compositor().updateCompositingLayers(CompositingUpdateType::OnCompositedScroll, compositingAncestor);
+                compositor->updateCompositingLayersAfterScroll(*compositingAncestor, true);
             else {
                 // FIXME: would be nice to only dirty layers whose positions were affected by scrolling.
                 compositingAncestor->setDescendantsNeedUpdateBackingAndHierarchyTraversal();
-                m_layer.compositor().updateCompositingLayers(CompositingUpdateType::OnScroll, compositingAncestor);
+                compositor->updateCompositingLayersAfterScroll(*compositingAncestor, false);
             }
         }
     }
@@ -607,7 +609,7 @@ std::optional<ScrollingNodeID> RenderLayerScrollableArea::scrollingNodeID() cons
     if (!m_layer.isComposited())
         return std::nullopt;
 
-    return m_layer.backing()->scrollingNodeIDForRole(ScrollCoordinationRole::Scrolling);
+    return m_layer.layerBacking()->scrollingNodeIDForRole(ScrollCoordinationRole::Scrolling);
 }
 
 bool RenderLayerScrollableArea::handleWheelEventForScrolling(const PlatformWheelEvent& wheelEvent, std::optional<WheelScrollGestureState> gestureState)
@@ -851,13 +853,15 @@ void RenderLayerScrollableArea::invalidateScrollbarRect(Scrollbar& scrollbar, co
         return;
 
     if (&scrollbar == m_vBar.get()) {
-        if (RefPtr layer = layerForVerticalScrollbar()) {
-            layer->setNeedsDisplayInRect(rect);
+        if (auto* layer = layerForVerticalScrollbar()) {
+            if (auto* painter = ScrollPainter::installed())
+                painter->setScrollbarLayerNeedsDisplayInRect(*layer, rect);
             return;
         }
     } else {
-        if (RefPtr layer = layerForHorizontalScrollbar()) {
-            layer->setNeedsDisplayInRect(rect);
+        if (auto* layer = layerForHorizontalScrollbar()) {
+            if (auto* painter = ScrollPainter::installed())
+                painter->setScrollbarLayerNeedsDisplayInRect(*layer, rect);
             return;
         }
     }
@@ -1313,17 +1317,17 @@ bool RenderLayerScrollableArea::hitTestResizerInFragments(const LayerFragments& 
 
 GraphicsLayer* RenderLayerScrollableArea::layerForHorizontalScrollbar() const
 {
-    return m_layer.backing() ? m_layer.backing()->layerForHorizontalScrollbar() : nullptr;
+    return m_layer.layerBacking() ? m_layer.layerBacking()->layerForHorizontalScrollbar() : nullptr;
 }
 
 GraphicsLayer* RenderLayerScrollableArea::layerForVerticalScrollbar() const
 {
-    return m_layer.backing() ? m_layer.backing()->layerForVerticalScrollbar() : nullptr;
+    return m_layer.layerBacking() ? m_layer.layerBacking()->layerForVerticalScrollbar() : nullptr;
 }
 
 GraphicsLayer* RenderLayerScrollableArea::layerForScrollCorner() const
 {
-    return m_layer.backing() ? m_layer.backing()->layerForScrollCorner() : nullptr;
+    return m_layer.layerBacking() ? m_layer.layerBacking()->layerForScrollCorner() : nullptr;
 }
 
 bool RenderLayerScrollableArea::scrollingMayRevealBackground() const
