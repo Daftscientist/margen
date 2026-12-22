@@ -762,7 +762,7 @@ These values parse, compute and serialize as the specifications say, and the web
 | `display: inline list-item` and `inline flow-root list-item` | Laid out as `inline` and `inline-block`, without a marker: the list item code makes markers for block-level list items only. `DisplayFlag::InlineListItem` keeps the computed value; blockification makes them `list-item` and `flow-root list-item`. Three reftests whose test and reference both use inline list items pass, which says nothing about the marker. Removed when the marker generation in the render tree handles inline list items. |
 | `display: flow-root list-item` | Laid out as `list-item`: it has a marker but does not establish an independent formatting context (floats inside are not contained). `DisplayFlag::FlowRootListItem` keeps the computed value. Removed when a list item can also be a flow root in layout. |
 | `font-language-override` | Parsed (`normal` or a tag of one to four printable ASCII characters), inherited, computed and animated discretely; text shaping does not pass the tag to HarfBuzz, so it changes no glyph. Removed when `textshape` reads it from the font description. |
-| `repeat(auto-fill \| auto-fit, ...)` with intrinsic track sizes | Accepted when grid lanes are on. In a grid lanes container the repeat is laid out once instead of being counted from the items' sizes ([group 94](plans/gaps/grid-lanes-intrinsic-auto-repeat-count.md)); on any other element the track list computes to `none`, as the tests expect. |
+| `repeat(auto-fill \| auto-fit, ...)` with intrinsic track sizes | Accepted when grid lanes are on, and laid out: a grid lanes container counts the repetitions from the sizes the items give the tracks. On any other element the track list computes to `none`, as the tests expect. |
 | `size` as a shorthand of `width` and `height` (CSS Sizing 4) | Not added: the name is the `@page` descriptor's property ID, which the page cascade applies ([group 95](plans/gaps/css-size-shorthand-name.md)). `min-size` and `max-size` are there. |
 
 ## The default serif (2026-12-22)
@@ -852,6 +852,26 @@ Any thread can call any function of the C API, callbacks run on the thread whose
 | Stub | Reason | Removed by / Phase 2 restores |
 |---|---|---|
 | `font-palette: palette-mix(...)` does not change the painted colours | The value is read, computed and inherited (`FontPaletteMix` in `fontvalues`). `CSSFontSelector::lookupFontPaletteValues()` gives a font colours only for a named palette, so text in a colour font with a mixed palette is painted with the font's default palette | The font selector resolves each palette of the mix to the colours of the font file and blends them entry by entry in the interpolation method's colour space |
+
+## Grid lanes and grid alignment (2026-12-22)
+
+Grid lanes (`display: grid-lanes`, CSS Grid 3) lay out as the draft of the pinned web-platform-tests says ([DECISIONS.md](DECISIONS.md#2026-12-22-grid-lanes-follow-the-css-grid-3-draft-not-webkits-masonry-code)). What is missing:
+
+| What | Status |
+|---|---|
+| `align-content: baseline` and `last baseline` on a grid item | Behave as `start`. WebKit has no baseline alignment of the content of an item, only of the item itself. Removed by [gap group 110](plans/gaps/grid-baseline-content-alignment.md). |
+| The `grid-lanes` shorthand | Not parsed. The longhands `grid-template-columns`, `grid-template-rows`, `grid-lanes-direction` and `grid-lanes-pack` are. Its tests are in `css/css-grid/tentative/parsing/`, which the runner does not read. Removed when the shorthand is added to `CSSProperties.json`. |
+| A check box or radio button as a stretched grid item | Keeps its 12px: the theme writes the size into the computed style. Removed by [gap group 112](plans/gaps/grid-form-control-items.md). |
+| Vertical text in a grid with a fixed height | The minimum content width of the grid is computed as if the height had no limit, so the text does not wrap there. It wraps in the layout itself. Removed by [gap group 113](plans/gaps/grid-track-sizing-cycles.md). |
+
+## Block layout next to floats (2026-12-22)
+
+| What | Status |
+|---|---|
+| Bottom margin of the last child of a box that `max-height` makes shorter | Collapses through the box, as in WebKit 2.54.3. Chrome, Firefox and WebKit trunk keep it inside. Two web-platform-tests contradict each other here ([DECISIONS.md](DECISIONS.md#2026-12-22-block-layout-next-to-floats-gap-block-floats)). |
+| A float inside an inline box with `position: relative`, or with a layer (a filter, for example) | Laid out in the right place and painted without the offset or the filter, as in WebKit. Removed when blocks paint such floats with their inline box ([group 83](plans/gaps/wpt-ref-block-in-inline.md#result)). |
+| List marker of an item whose text is in a flex container | Placed from the start of the container in the first layout, because the position of the flex item is not known yet. Wrong when the first flex item is not at the start (`justify-content: center`, for example). |
+| `line-fit-edge` | Off, as in WebKit. `text-box-edge` has an effect with `text-box-trim` only, as the current draft says. |
 
 ## SVG drawing (2026-12-22)
 

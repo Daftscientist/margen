@@ -55,6 +55,10 @@ public:
     // baseline-sharing group
     LayoutUnit baselineOffsetForGridItem(ItemPosition, unsigned sharedContext, const RenderBox&, Style::GridTrackSizingDirection alignmentContextType) const;
 
+    // Whether the baseline-sharing group of the item is aligned to the end edge of the grid area. That is so for last
+    // baselines, and the other way round for items whose block direction runs against the grid.
+    static bool isAlignedToEndEdge(const RenderBox& gridItem, WritingMode gridWritingMode, Style::GridTrackSizingDirection alignmentContextType, ItemPosition);
+
     // Sets the Grid Container's writing mode so that we can avoid the dependecy of the LayoutGrid class for
     // determining whether a grid item is orthogonal or not.
     void setWritingMode(WritingMode writingMode) { m_writingMode = writingMode; };
@@ -63,13 +67,7 @@ public:
     void clear(Style::GridTrackSizingDirection alignmentContextType);
 
 private:
-    LayoutUnit marginOverForGridItem(const RenderBox&, Style::GridTrackSizingDirection alignmentContextType) const;
-    LayoutUnit marginUnderForGridItem(const RenderBox&, Style::GridTrackSizingDirection alignmentContextType) const;
     LayoutUnit logicalAscentForGridItem(const RenderBox&, Style::GridTrackSizingDirection alignmentContextType, ItemPosition) const;
-    LayoutUnit ascentForGridItem(const RenderBox&, Style::GridTrackSizingDirection alignmentContextType, ItemPosition) const;
-    LayoutUnit descentForGridItem(const RenderBox&, LayoutUnit, Style::GridTrackSizingDirection alignmentContextType, ExtraMarginsFromSubgrids) const;
-    bool NODELETE isDescentBaselineForGridItem(const RenderBox&, Style::GridTrackSizingDirection alignmentContextType) const;
-    bool NODELETE isVerticalAlignmentContext(Style::GridTrackSizingDirection alignmentContextType) const;
     bool NODELETE isOrthogonalGridItemForBaseline(const RenderBox&) const;
     bool NODELETE isParallelToAlignmentAxisForGridItem(const RenderBox&, Style::GridTrackSizingDirection alignmentContextType) const;
 
