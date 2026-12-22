@@ -63,25 +63,25 @@ The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than
 | Directory | Passed | Total |
 |---|---:|---:|
 | `css3/background` | 5 | 5 |
-| `css3/blending` | 29 | 34 |
+| `css3/blending` | 31 | 34 |
 | `css3/color` | 5 | 5 |
-| `css3/filters` | 50 | 58 |
+| `css3/filters` | 51 | 58 |
 | `css3/images` | 2 | 4 |
 | `css3/masking` | 49 | 52 |
 | `css3/text-decoration` | 2 | 2 |
-| `fast/backgrounds` | 17 | 24 |
-| `fast/block` | 114 | 121 |
+| `fast/backgrounds` | 18 | 24 |
+| `fast/block` | 115 | 121 |
 | `fast/borders` | 14 | 18 |
 | `fast/box-decoration-break` | 3 | 3 |
-| `fast/box-shadow` | 16 | 18 |
+| `fast/box-shadow` | 17 | 18 |
 | `fast/clip` | 3 | 4 |
-| `fast/css` | 298 | 335 |
+| `fast/css` | 299 | 335 |
 | `fast/css-generated-content` | 9 | 17 |
 | `fast/css-grid-layout` | 40 | 41 |
 | `fast/flexbox` | 20 | 21 |
 | `fast/gradients` | 14 | 27 |
 | `fast/images` | 17 | 33 |
-| `fast/inline` | 182 | 198 |
+| `fast/inline` | 190 | 198 |
 | `fast/layers` | 4 | 4 |
 | `fast/lists` | 16 | 17 |
 | `fast/masking` | 2 | 2 |
@@ -89,7 +89,7 @@ The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than
 | `fast/replaced` | 1 | 3 |
 | `fast/selectors` | 14 | 15 |
 | `fast/table` | 73 | 75 |
-| `fast/text` | 288 | 405 |
+| `fast/text` | 302 | 405 |
 | `fast/transforms` | 2 | 4 |
 
 Most `fast/text` failures depend on fonts: WebKit's own test runner installs fonts that the CI image does not have. `fast/dynamic` is scanned too, and every reftest in it is left out because it changes the page from a script. The painting directories (`fast/backgrounds` to `fast/transforms` in the list of [tests/layouttests/README.md](../tests/layouttests/README.md), and those under `css3/`, added 2026-12-22 with the `paintcompose` crate) are 297 tests, of which 239 pass; `fast/reflections` is scanned and has no reftest that runs without a script.
