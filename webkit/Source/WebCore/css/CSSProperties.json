@@ -1002,7 +1002,7 @@
                 "computed-style-storage-path": ["m_inheritedData", "fontData", "fontCascade"],
                 "computed-style-storage-kind": "value",
                 "computed-style-type": "Style::FontPalette",
-                "parser-grammar": "normal | light | dark | <palette-identifier>"
+                "parser-grammar": "normal | light | dark | <palette-identifier> | <palette-mix()>"
             },
             "specification": {
                 "category": "css-fonts",
@@ -15097,6 +15097,15 @@
             "specification": {
                 "category": "css-logical-props",
                 "url": "https://www.w3.org/TR/css-logical/#margin-properties"
+            }
+        },
+        "<palette-mix()>": {
+            "grammar-unused": "palette-mix( <color-interpolation-method>? , [ [ normal | light | dark | <palette-identifier> | <palette-mix()> ] && <percentage [0,100]>? ]# )",
+            "grammar-unused-reason": "Needs support for functions that contain themselves and for normalizing the percentages.",
+            "grammar-function": "consumePaletteMixFunction",
+            "specification": {
+                "category": "css-fonts-4",
+                "url": "https://drafts.csswg.org/css-fonts-4/#funcdef-palette-mix"
             }
         },
         "<palette-identifier>": {

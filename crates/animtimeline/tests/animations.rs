@@ -79,6 +79,25 @@ fn a_css_animation_interpolates_computed_values_at_fixed_times() {
 }
 
 #[test]
+fn an_animated_font_style_keeps_the_written_form_at_its_ends() {
+    // `oblique` and `oblique 14deg` are the same slope but different computed values. Between the ends the value is an angle.
+    let doc = document(
+        "<!DOCTYPE html><style>\
+        @keyframes lean { from { font-style: oblique } to { font-style: oblique 24deg } } \
+        @keyframes still { from { font-style: oblique } to { font-style: oblique } } \
+        #a { animation: lean 1s linear both } #b { animation: lean 1s linear reverse both } #c { animation: still 1s linear both }\
+        </style><div id=a></div><div id=b></div><div id=c></div>",
+    );
+    update(&doc, 0.0);
+    for (time, a, b) in [(0.0, "oblique", "oblique 24deg"), (500.0, "oblique 19deg", "oblique 19deg"), (1000.0, "oblique 24deg", "oblique")] {
+        update(&doc, time);
+        assert_eq!(value(&doc, "#a", "font-style"), a, "at {time} ms");
+        assert_eq!(value(&doc, "#b", "font-style"), b, "reversed, at {time} ms");
+        assert_eq!(value(&doc, "#c", "font-style"), "oblique", "between equal values, at {time} ms");
+    }
+}
+
+#[test]
 fn css_animation_objects_report_their_state_and_pause() {
     let doc = document(ANIMATED);
     update(&doc, 0.0);

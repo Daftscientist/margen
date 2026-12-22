@@ -25,27 +25,113 @@
 #include "config.h"
 #include "CSSPropertyParserConsumer+ColorInterpolationMethod.h"
 
+#include "CSSKeywordValueInlines.h"
 #include "CSSParserTokenRange.h"
+#include "CSSPropertyParser.h"
 #include "CSSPropertyParserConsumer+Ident.h"
 #include "CSSValueKeywords.h"
+#include "CSSValueList.h"
 #include "ColorInterpolationMethod.h"
-#include <wtf/SortedArrayMap.h>
+#include <wtf/text/StringView.h>
+#include <wtf/text/WTFString.h>
 
 namespace WebCore {
 namespace CSSPropertyParserHelpers {
 
 // MARK: - color-mix()
 
-static std::optional<HueInterpolationMethod> consumeHueInterpolationMethod(CSSParserTokenRange& range)
+static std::optional<HueInterpolationMethod> hueInterpolationMethodFromKeyword(CSSValueID keyword)
 {
-    static constexpr SortedArrayMap hueInterpolationMethodMap { WTF::toArray<std::pair<CSSValueID, HueInterpolationMethod>>({
-        { CSSValueShorter, HueInterpolationMethod::Shorter },
-        { CSSValueLonger, HueInterpolationMethod::Longer },
-        { CSSValueIncreasing, HueInterpolationMethod::Increasing },
-        { CSSValueDecreasing, HueInterpolationMethod::Decreasing },
-    }) };
+    switch (keyword) {
+    case CSSValueShorter:
+        return HueInterpolationMethod::Shorter;
+    case CSSValueLonger:
+        return HueInterpolationMethod::Longer;
+    case CSSValueIncreasing:
+        return HueInterpolationMethod::Increasing;
+    case CSSValueDecreasing:
+        return HueInterpolationMethod::Decreasing;
+    default:
+        return { };
+    }
+}
 
-    return consumeIdentUsingMapping(range, hueInterpolationMethodMap);
+static std::optional<ColorInterpolationMethod> colorInterpolationMethodFromKeywords(CSSValueID colorSpace, std::optional<CSSValueID> hueInterpolationMethodKeyword)
+{
+    std::optional<HueInterpolationMethod> hueInterpolationMethod;
+    if (hueInterpolationMethodKeyword) {
+        hueInterpolationMethod = hueInterpolationMethodFromKeyword(*hueInterpolationMethodKeyword);
+        if (!hueInterpolationMethod)
+            return { };
+    }
+
+    auto polarColorSpace = [&](auto colorInterpolationMethod) -> std::optional<ColorInterpolationMethod> {
+        // <hue-interpolation-method> is optional, so if it is not provided, the default value of 'colorInterpolationMethod' is used.
+        if (hueInterpolationMethod)
+            colorInterpolationMethod.hueInterpolationMethod = *hueInterpolationMethod;
+        return {{ colorInterpolationMethod, AlphaPremultiplication::Premultiplied }};
+    };
+
+    auto rectangularColorSpace = [&](auto colorInterpolationMethod) -> std::optional<ColorInterpolationMethod> {
+        if (hueInterpolationMethod)
+            return { };
+        return {{ colorInterpolationMethod, AlphaPremultiplication::Premultiplied }};
+    };
+
+    switch (colorSpace) {
+    case CSSValueHsl:
+        return polarColorSpace(ColorInterpolationMethod::HSL { });
+    case CSSValueHwb:
+        return polarColorSpace(ColorInterpolationMethod::HWB { });
+    case CSSValueLch:
+        return polarColorSpace(ColorInterpolationMethod::LCH { });
+    case CSSValueLab:
+        return rectangularColorSpace(ColorInterpolationMethod::Lab { });
+    case CSSValueOklch:
+        return polarColorSpace(ColorInterpolationMethod::OKLCH { });
+    case CSSValueOklab:
+        return rectangularColorSpace(ColorInterpolationMethod::OKLab { });
+    case CSSValueSRGB:
+        return rectangularColorSpace(ColorInterpolationMethod::SRGB { });
+    case CSSValueSrgbLinear:
+        return rectangularColorSpace(ColorInterpolationMethod::SRGBLinear { });
+    case CSSValueDisplayP3:
+        return rectangularColorSpace(ColorInterpolationMethod::DisplayP3 { });
+    case CSSValueDisplayP3Linear:
+        return rectangularColorSpace(ColorInterpolationMethod::DisplayP3Linear { });
+    case CSSValueA98Rgb:
+        return rectangularColorSpace(ColorInterpolationMethod::A98RGB { });
+    case CSSValueProphotoRgb:
+        return rectangularColorSpace(ColorInterpolationMethod::ProPhotoRGB { });
+    case CSSValueRec2020:
+        return rectangularColorSpace(ColorInterpolationMethod::Rec2020 { });
+    case CSSValueXyzD50:
+        return rectangularColorSpace(ColorInterpolationMethod::XYZD50 { });
+    case CSSValueXyz:
+    case CSSValueXyzD65:
+        return rectangularColorSpace(ColorInterpolationMethod::XYZD65 { });
+    default:
+        return { };
+    }
+}
+
+Ref<CSSValueList> createColorInterpolationMethodValue(const ColorInterpolationMethod& method)
+{
+    // The serialization is the keywords of the shortest form, with `xyz` written as `xyz-d65` and the default hue method left out.
+    CSSValueListBuilder keywords;
+    keywords.append(CSSKeywordValue::create(CSSValueIn));
+    String serialization = serializationForCSS(method);
+    for (auto name : StringView { serialization }.split(' '))
+        keywords.append(CSSKeywordValue::create(cssValueKeywordID(name)));
+    return CSSValueList::createSpaceSeparated(WTF::move(keywords));
+}
+
+std::optional<ColorInterpolationMethod> colorInterpolationMethodFromValue(const CSSValueList& value)
+{
+    // in <color-space> [ <hue-interpolation-method> hue ]?
+    if ((value.size() != 2 && value.size() != 4) || !isValueID(value[0], CSSValueIn))
+        return { };
+    return colorInterpolationMethodFromKeywords(valueID(value[1]), value.size() == 4 ? std::optional { valueID(value[2]) } : std::nullopt);
 }
 
 std::optional<ColorInterpolationMethod> consumeColorInterpolationMethod(CSSParserTokenRange& args, CSS::PropertyParserState&)
@@ -58,67 +144,16 @@ std::optional<ColorInterpolationMethod> consumeColorInterpolationMethod(CSSParse
     ASSERT(args.peek().id() == CSSValueIn);
     consumeIdentRaw(args);
 
-    auto consumePolarColorSpace = [](CSSParserTokenRange& args, auto colorInterpolationMethod) -> std::optional<ColorInterpolationMethod> {
-        // Consume the color space identifier.
-        args.consumeIncludingWhitespace();
-
-        // <hue-interpolation-method> is optional, so if it is not provided, we just use the default value
-        // specified in the passed in 'colorInterpolationMethod' parameter.
-        auto hueInterpolationMethod = consumeHueInterpolationMethod(args);
-        if (!hueInterpolationMethod)
-            return {{ colorInterpolationMethod, AlphaPremultiplication::Premultiplied }};
-
-        // If the hue-interpolation-method was provided it must be followed immediately by the 'hue' identifier.
-        if (!consumeIdentRaw<CSSValueHue>(args))
-            return { };
-
-        colorInterpolationMethod.hueInterpolationMethod = *hueInterpolationMethod;
-
-        return {{ colorInterpolationMethod, AlphaPremultiplication::Premultiplied }};
-    };
-
-    auto consumeRectangularColorSpace = [](CSSParserTokenRange& args, auto colorInterpolationMethod) -> std::optional<ColorInterpolationMethod> {
-        // Consume the color space identifier.
-        args.consumeIncludingWhitespace();
-
-        return {{ colorInterpolationMethod, AlphaPremultiplication::Premultiplied }};
-    };
-
-    switch (args.peek().id()) {
-    case CSSValueHsl:
-        return consumePolarColorSpace(args, ColorInterpolationMethod::HSL { });
-    case CSSValueHwb:
-        return consumePolarColorSpace(args, ColorInterpolationMethod::HWB { });
-    case CSSValueLch:
-        return consumePolarColorSpace(args, ColorInterpolationMethod::LCH { });
-    case CSSValueLab:
-        return consumeRectangularColorSpace(args, ColorInterpolationMethod::Lab { });
-    case CSSValueOklch:
-        return consumePolarColorSpace(args, ColorInterpolationMethod::OKLCH { });
-    case CSSValueOklab:
-        return consumeRectangularColorSpace(args, ColorInterpolationMethod::OKLab { });
-    case CSSValueSRGB:
-        return consumeRectangularColorSpace(args, ColorInterpolationMethod::SRGB { });
-    case CSSValueSrgbLinear:
-        return consumeRectangularColorSpace(args, ColorInterpolationMethod::SRGBLinear { });
-    case CSSValueDisplayP3:
-        return consumeRectangularColorSpace(args, ColorInterpolationMethod::DisplayP3 { });
-    case CSSValueDisplayP3Linear:
-        return consumeRectangularColorSpace(args, ColorInterpolationMethod::DisplayP3Linear { });
-    case CSSValueA98Rgb:
-        return consumeRectangularColorSpace(args, ColorInterpolationMethod::A98RGB { });
-    case CSSValueProphotoRgb:
-        return consumeRectangularColorSpace(args, ColorInterpolationMethod::ProPhotoRGB { });
-    case CSSValueRec2020:
-        return consumeRectangularColorSpace(args, ColorInterpolationMethod::Rec2020 { });
-    case CSSValueXyzD50:
-        return consumeRectangularColorSpace(args, ColorInterpolationMethod::XYZD50 { });
-    case CSSValueXyz:
-    case CSSValueXyzD65:
-        return consumeRectangularColorSpace(args, ColorInterpolationMethod::XYZD65 { });
-    default:
+    auto colorSpace = consumeIdentRaw(args);
+    if (!colorSpace)
         return { };
-    }
+
+    auto hueInterpolationMethod = consumeIdentRaw<CSSValueShorter, CSSValueLonger, CSSValueIncreasing, CSSValueDecreasing>(args);
+    // If the hue-interpolation-method was provided it must be followed immediately by the 'hue' identifier.
+    if (hueInterpolationMethod && !consumeIdentRaw<CSSValueHue>(args))
+        return { };
+
+    return colorInterpolationMethodFromKeywords(*colorSpace, hueInterpolationMethod);
 }
 
 } // namespace CSSPropertyParserHelpers

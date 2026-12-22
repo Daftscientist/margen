@@ -2,5 +2,3 @@ wpt-case	css/css-backgrounds/parsing/background-position-x-computed.html | Prope
 wpt-case	css/css-backgrounds/parsing/background-position-x-computed.html | Property background-position-x value 'x-start'
 wpt-case	css/css-backgrounds/parsing/background-position-y-computed.html | Property background-position-y value 'y-end'
 wpt-case	css/css-backgrounds/parsing/background-position-y-computed.html | Property background-position-y value 'y-start'
-wpt-case	css/css-fonts/parsing/font-style-computed.html | Property font-style value 'oblique 14deg'
-wpt-case	css/css-text/parsing/text-align-last-computed.html | Property text-align-last value 'match-parent'
