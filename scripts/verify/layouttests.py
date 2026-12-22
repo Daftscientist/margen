@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
-"""WebKit LayoutTests reference tests, rendered through the integrated engine and compared by pixels.
+"""WebKit LayoutTests, run through the integrated engine: the reference tests here, the render tree dump tests after them.
 
 WebKit's reftests pair a test page with a reference named after it: foo-expected.html (must render the same) or
 foo-expected-mismatch.html (must render differently). The set used here (tests/layouttests/README.md) is chosen
@@ -12,11 +12,16 @@ tests/layouttests/tests.tsv with each comparison's fuzzy tolerance, so the set a
 Comparison: margen_reftest at 800x600, device pixel ratio 1. Exact RGBA unless the test or its reference declares
 <meta name=fuzzy content="maxDifference=A-B; totalPixels=C-D">, as WebKit's own runner reads it.
 
+The render tree dump tests of the same directories (scripts/verify/layouttest_dumps.py, tests/layouttests/dumps/) follow,
+with their own lists, baselines and numbers. Before them runs the test of the runner itself
+(tests/layouttests/dumps/test_runner.py): both suites use the same code to run pages and to see a crash or a hang.
+
 Modes:
-  --select            rescan the checkout and rewrite tests/layouttests/tests.tsv and excluded.tsv
-  (default)           run tests.tsv; write --out/results.tsv (test, status, detail) and pass.txt, and compare with the
-                      baseline tests/layouttests/pass.txt: exit 1 if a listed test no longer passes
-  --update-baseline   after the run, add the new non-blank passes to tests/layouttests/pass.txt (it only grows)
+  --select            rescan the checkout and rewrite tests.tsv and excluded.tsv of both suites
+  (default)           run both; write --out/results.tsv (test, status, detail), pass.txt and dumps/, and compare with the
+                      baselines: exit 1 if a listed test no longer passes. The last line printed has both results
+  --update-baseline   after the run, add the new non-blank passes to tests/layouttests/pass.txt (it only grows) and the new
+                      dump results to tests/layouttests/dumps/pass.txt and same-tree.txt
 
 Usage: scripts/verify/layouttests.py [--select] [--out DIR] [--workers N] [--update-baseline]   (BUILD_DIR: build tree)
 """
@@ -25,11 +30,9 @@ import collections
 import importlib.util
 import os
 import re
-import select
 import shutil
 import subprocess
 import sys
-import threading
 import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -49,6 +52,8 @@ EDGE_TIMEOUT = 40.0
 _spec = importlib.util.spec_from_file_location("reftest_manifest", os.path.join(ROOT, "scripts", "reftest-manifest.py"))
 reftest_manifest = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(reftest_manifest)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import layouttest_dumps  # noqa: E402
 # WebKit's test controller hooks (window.testRunner, window.internals) need scripts; listed so the reason is explicit.
 EXTRA_RULES = [
     ("test-runner", re.compile(r"testRunner|internals\.", re.I)),
@@ -125,47 +130,6 @@ def load_list():
     return rows
 
 
-def run_chunk(rows, env, stderr_log):
-    """One margen_reftest process over rows, restarted after a crash or hang; {index: (status, detail)}."""
-    binary = os.path.join(BUILD_DIR, "bin", "margen_reftest")
-    results, remaining = {}, list(rows)
-    while remaining:
-        proc = subprocess.Popen([binary, "--root", LAYOUT_TESTS, "--size", "800x600"], stdin=subprocess.PIPE,
-                                stdout=subprocess.PIPE, stderr=stderr_log, env=env)
-        payload = "".join("%d\t%s\t%s\t%s\t%s\n" % (r["index"], r["rel"], r["test"], r["ref"], r["fuzzy"]) for r in remaining)
-
-        def feed():
-            try:
-                proc.stdin.write(payload.encode())
-                proc.stdin.close()
-            except (BrokenPipeError, OSError):
-                pass
-        threading.Thread(target=feed, daemon=True).start()
-        done, buffer, timed_out, fd = 0, b"", False, proc.stdout.fileno()
-        while True:
-            ready, _, _ = select.select([fd], [], [], EDGE_TIMEOUT)
-            if not ready:
-                timed_out = True
-                proc.kill()
-                break
-            data = os.read(fd, 65536)
-            if not data:
-                break
-            buffer += data
-            while b"\n" in buffer:
-                line, buffer = buffer.split(b"\n", 1)
-                fields = line.decode(errors="replace").split("\t", 2)
-                if len(fields) >= 2 and fields[0].isdigit():
-                    results[int(fields[0])] = (fields[1], fields[2] if len(fields) > 2 else "")
-                    done += 1
-        proc.wait()
-        if done >= len(remaining):
-            break
-        results[remaining[done]["index"]] = ("TIMEOUT" if timed_out else "CRASH", "exit=%s" % proc.returncode)
-        remaining = remaining[done + 1:]
-    return results
-
-
 def font_env(out):
     """System fonts plus Ahem (some LayoutTests use it), as the WPT runner sets them up."""
     conf = os.path.join(out, "fonts.conf")
@@ -183,27 +147,18 @@ def font_env(out):
 
 
 def run(out, workers, update):
+    """Runs the reference tests and writes out/; returns (exit status, one-line result)."""
     os.makedirs(out, exist_ok=True)
     rows = load_list()
+    if not rows:
+        return 1, "layouttests: ERROR, tests/layouttests/tests.tsv lists no test"
     for i, row in enumerate(rows):
-        row["index"] = i
+        row["index"], row["input"] = i, "\t".join((row["rel"], row["test"], row["ref"], row["fuzzy"]))
     env = font_env(out)
-    stderr_log = open(os.path.join(out, "worker-stderr.log"), "ab")
-    chunks = [rows[i:i + CHUNK] for i in range(0, len(rows), CHUNK)]
-    results, lock = {}, threading.Lock()
     start = time.time()
-
-    def work(mine):
-        for chunk in mine:
-            part = run_chunk(chunk, env, stderr_log)
-            with lock:
-                results.update(part)
-
-    threads = [threading.Thread(target=work, args=(chunks[i::workers],)) for i in range(workers)]
-    for t in threads:
-        t.start()
-    for t in threads:
-        t.join()
+    command = [os.path.join(BUILD_DIR, "bin", "margen_reftest"), "--root", LAYOUT_TESTS, "--size", "800x600"]
+    with open(os.path.join(out, "worker-stderr.log"), "ab") as stderr_log:
+        results = layouttest_dumps.run_parallel(rows, command, env, stderr_log, workers, CHUNK, EDGE_TIMEOUT)
 
     # A test passes when every one of its comparisons passes (a test may have both a match and a mismatch reference).
     per_test = collections.OrderedDict()
@@ -244,9 +199,14 @@ def run(out, workers, update):
     with open(os.path.join(out, "summary.txt"), "w") as f:
         f.write("tests %d\npassed %d\nblank_passes %d\nbaseline %d\nregressions %d\n" % (
             len(per_test), len(passing), len(passing) - len(solid), len(baseline), len(lost)))
-    print("layouttests: %d of %d passed; %s" % (len(passing), len(per_test),
-                                                "REGRESSED against tests/layouttests/pass.txt" if lost else "no regression"))
-    return 1 if lost else 0
+    return (1 if lost else 0), "layouttests: %d of %d passed; %s" % (
+        len(passing), len(per_test), "REGRESSED against tests/layouttests/pass.txt" if lost else "no regression")
+
+
+def test_the_runner():
+    """The runner's own test; returns (exit status, one-line result)."""
+    done = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tests", "layouttests", "dumps", "test_runner.py")])
+    return (1, "the runner's own test FAILED") if done.returncode else (0, "")
 
 
 def main():
@@ -260,8 +220,16 @@ def main():
         sys.exit("missing %s: run scripts/verify/fetch-suites.sh" % LAYOUT_TESTS)
     if args.select:
         select_tests()
+        layouttest_dumps.select_tests(DIRECTORIES)
         return 0
-    return run(args.out, args.workers, args.update_baseline)
+    outcomes = [run(args.out, args.workers, args.update_baseline)]
+    print(outcomes[0][1], flush=True)
+    outcomes.append(test_the_runner())
+    outcomes.append(layouttest_dumps.run(os.path.join(BUILD_DIR, "bin", "margen_treedump"), DIRECTORIES,
+                                         os.path.join(args.out, "dumps"), args.workers, args.update_baseline))
+    # margen-engine shows the last line of the step.
+    print(" | ".join(line for _, line in outcomes if line))
+    return max(status for status, _ in outcomes)
 
 
 if __name__ == "__main__":

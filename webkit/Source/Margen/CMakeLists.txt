@@ -89,6 +89,16 @@ if (NOT MARGEN_PROFILE_CORE)
     set(margen_reftest_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
     WEBKIT_EXECUTABLE_DECLARE(margen_reftest)
     WEBKIT_EXECUTABLE(margen_reftest)
+
+    # Render tree dumps of pages, for WebKit's render tree dump tests (scripts/verify/layouttest_dumps.py).
+    set(margen_treedump_SOURCES treedump.cpp ${margen_COMMON_SOURCES})
+    set(margen_treedump_FRAMEWORKS ${margen_FRAMEWORKS})
+    set(margen_treedump_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+    WEBKIT_EXECUTABLE_DECLARE(margen_treedump)
+    WEBKIT_EXECUTABLE(margen_treedump)
+    target_compile_options(margen_treedump PRIVATE -Wall -Wextra -Werror)
+    # The LayoutTests runner needs both programs, so building margen_reftest builds this one too.
+    add_dependencies(margen_reftest margen_treedump)
 endif ()
 
 # Web-platform-tests cases that need no JavaScript (scripts/verify/wpt.py, tests/wpt/README.md).
