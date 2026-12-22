@@ -38,6 +38,7 @@ pub mod testing;
 
 use core::ffi::c_void;
 use core::fmt;
+use margen_platform::thread::{catch_panic, resume_panic, PanicPayload};
 
 pub use error::{check, set_last_error, status_name, DomException, ErrorCode};
 pub use handle::{Handle, Interface};
@@ -98,16 +99,17 @@ pub fn is_document_thread() -> bool {
 /// Runs `job` on the document thread and returns its result, waiting for it when called from another thread. Inside
 /// `job` every call is direct, and the callbacks the job causes run on the document thread too: this is how many calls
 /// cost one hand-over (`window.batch`). `None`, without running `job`, when the document thread cannot run it (see
-/// [`init_document_thread`]).
+/// [`init_document_thread`]). A panic in `job` is resumed on the calling thread, as a scoped thread's would be.
 pub fn run_on_document_thread<R: Send>(job: impl FnOnce() -> R + Send) -> Option<R> {
     struct Slot<F, R> {
         job: Option<F>,
-        result: Option<R>,
+        result: Option<Result<R, PanicPayload>>,
     }
     unsafe extern "C" fn run<F: FnOnce() -> R, R>(context: *mut c_void) {
         let slot = &mut *context.cast::<Slot<F, R>>();
         let job = slot.job.take().expect("a job runs once");
-        slot.result = Some(job());
+        // A panic must not unwind into the engine: it is carried back to the caller.
+        slot.result = Some(catch_panic(job));
     }
     // The function that runs a slot of this job's type (the type of a closure cannot be written out).
     fn runner<F: FnOnce() -> R, R>(_: &Slot<F, R>) -> unsafe extern "C" fn(*mut c_void) {
@@ -117,19 +119,20 @@ pub fn run_on_document_thread<R: Send>(job: impl FnOnce() -> R + Send) -> Option
     let function = runner(&slot);
     // SAFETY: `slot` outlives the call, which waits for the job; the job runs once, on one thread at a time.
     let ran = unsafe { sys::margen_run_on_document_thread(Some(function), (&mut slot as *mut Slot<_, R>).cast()) };
-    if ran {
-        slot.result
-    } else {
-        None
+    match slot.result.filter(|_| ran) {
+        Some(Ok(value)) => Some(value),
+        Some(Err(payload)) => resume_panic(payload),
+        None => None,
     }
 }
 
 /// Queues `job` for the document thread and returns at once. False, with nothing queued, when the document thread
-/// cannot run it (see [`init_document_thread`]).
+/// cannot run it (see [`init_document_thread`]). A panic in `job` is reported by the panic hook and ends that job only.
 pub fn post_to_document_thread<F: FnOnce() + Send + 'static>(job: F) -> bool {
     unsafe extern "C" fn run<F: FnOnce()>(context: *mut c_void) {
         let job = alloc::boxed::Box::from_raw(context.cast::<F>());
-        job();
+        // Nobody waits for the job, so there is nobody to resume a panic on; it must not unwind into the engine.
+        let _ = catch_panic(job);
     }
     let boxed = alloc::boxed::Box::into_raw(alloc::boxed::Box::new(job));
     // SAFETY: the job is boxed and freed by `run`, which the engine calls once if it accepts the job.

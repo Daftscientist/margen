@@ -92,8 +92,9 @@ pub mod sys {
 /// cannot run, because a thread of the program's own took the document thread (`margen_wtf::engine::adopt`).
 /// [`Window::new`] calls it for you.
 pub fn init() -> bool {
-    // The set-up runs on the engine thread, whichever thread asks. The markup layer brings the DOM and the name tables;
-    // the style layer the SVG namespace it needs.
+    // The set-up runs on the engine thread, whichever thread asks (this one, if the program gave it the engine with
+    // margen_init_document_thread). The markup layer brings the DOM and the name tables; the style layer the SVG
+    // namespace it needs.
     margen_platform::thread::catch_panic(|| {
         margen_wtf::engine::run(|| {
             markdom::MARKUP_LAYER.ensure();
@@ -244,7 +245,7 @@ impl Window {
     /// Runs `f` on the document thread, with the window's document, and returns its result; waits for it when called from
     /// another thread. Inside `f` every call is direct, and the callbacks it causes run on the document thread, so many
     /// calls in a row cost one hand-over instead of one each. Fails with `InvalidStateError` only when the engine cannot
-    /// run it (`margen_wtf::engine::adopt` was used).
+    /// run it (`margen_wtf::engine::adopt` was used). A panic in `f` is resumed on the calling thread.
     pub fn batch<R: Send>(&self, f: impl FnOnce(&dom::Document) -> R + Send) -> Result<R, DomException> {
         let document = self.document();
         margen_abi::run_on_document_thread(move || f(&document)).ok_or_else(engine_unavailable)

@@ -217,3 +217,13 @@ fn what_a_call_costs_on_and_off_the_document_thread() {
     println!("  element.setAttribute(a, b):   {on_set:.0} ns / {off_set:.0} ns");
     assert!(off_read < 1_000_000.0 && off_set < 1_000_000.0);
 }
+
+#[test]
+fn a_panic_in_a_batch_reaches_the_caller_and_the_window_goes_on_working() {
+    let _turn = turn();
+    let window = window("<p>one</p>");
+    let caught = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| window.batch(|_| panic!("from the batch"))));
+    let payload = caught.err().expect("the panic is resumed on the caller");
+    assert_eq!(payload.downcast_ref::<&str>(), Some(&"from the batch"));
+    assert!(window.batch(|document| document.query_selector("p").unwrap().is_some()).unwrap());
+}

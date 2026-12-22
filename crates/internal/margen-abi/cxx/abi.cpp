@@ -517,8 +517,7 @@ margen_status margen_set_last_error(margen_status status, margen_str message)
 
 bool margen_init_document_thread(void)
 {
-    WTF::initializeMainThread();
-    return WTF::isMainThread();
+    return margen_abi_adopt_engine_thread();
 }
 
 bool margen_is_document_thread(void)

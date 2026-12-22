@@ -338,7 +338,7 @@ typedef void (*margen_free_fn)(void* user_data);
  * runs the engine on a thread of its own and wants calls on that thread to cost nothing more than the call itself;
  * the library starts its own engine thread otherwise. A thread that does this owns the engine: calls from other
  * threads cannot be handed to it and fail (see above), so use it only in a program that makes every call on that
- * one thread. Returns true if the calling thread is the document thread (also on later calls from that thread),
+ * one thread; a release on another thread does nothing then, so queue it with margen_release_later. Returns true if the calling thread is the document thread (also on later calls from that thread),
  * false if another thread was chosen earlier.
  */
 MARGEN_API bool margen_init_document_thread(void);

@@ -2,7 +2,7 @@
 //!
 //! The C++ runtime (`cxx/abi.cpp`) hands a call from a foreign thread to the document thread. The document thread is
 //! WebKit's main thread, which in a program of Margen's crates is the engine thread that `margen-wtf` starts, and
-//! `margen-wtf` is Rust. This one function is how the C++ reaches it.
+//! `margen-wtf` is Rust. These functions are how the C++ reaches it.
 
 use core::ffi::c_void;
 
@@ -28,4 +28,12 @@ pub unsafe extern "C" fn margen_abi_post_to_engine_thread(job: unsafe extern "C"
         })
     })
     .is_ok()
+}
+
+/// Makes the calling thread the engine thread (`margen_init_document_thread`): `margen-wtf` has to know, so that it
+/// runs what this thread asks of it in place and never starts an engine thread that could not become WebKit's main
+/// thread. False when another thread is the engine thread already.
+#[no_mangle]
+pub extern "C" fn margen_abi_adopt_engine_thread() -> bool {
+    margen_platform::thread::catch_panic(|| margen_wtf::engine::adopt().is_ok()).unwrap_or(false)
 }

@@ -1881,7 +1881,7 @@ Package thread-safety-bindings; decided by the worker, following docs/BINDINGS.m
 - Per-language message queues (an actor in Swift, a channel in Go, a task in C#) in front of the single-threaded library. Rejected for the native layer: one hand-over in the library serves every language, and an async variant is a thin wrapper over it.
 - Spinning for longer, or forever. Rejected: a caller that waits tens of microseconds is not helped by burning a core, and a library that spins in a program with many threads costs the others.
 
-**Result.** `margen-abi` passes 49 tests, nine of them new (direct and handed-over calls, 16 threads on shared objects, errors per thread, callbacks on the calling thread, re-entrant callbacks, user data freed by the freeing thread, jobs and posts, releases from finaliser threads, the cost). `margen` passes 12: eight threads building one document, a window made, used and dropped on three threads, listeners on the dispatching thread, batches, concurrent re-entrant listeners, and the cost. The five supported languages run the shared suite against the engine on Depot, and each has its own thread tests and semantics suite (the sanitizers where the language has native code). What is left is in [STUBS.md](STUBS.md#threads-and-concurrency-2026-12-22).
+**Result.** `margen-abi` passes 49 tests, nine of them new (direct and handed-over calls, 16 threads on shared objects, errors per thread, callbacks on the calling thread, re-entrant callbacks, user data freed by the freeing thread, jobs and posts, releases from finaliser threads, the cost). `margen`'s thread tests cover eight threads building one document, a window made, used and dropped on three threads, listeners on the dispatching thread, batches, concurrent re-entrant listeners, and the cost. The five supported languages run the shared suite against the engine on Depot, and each has its own thread tests and semantics suite (the sanitizers where the language has native code). What is left is in [STUBS.md](STUBS.md#threads-and-concurrency-2026-12-22).
 
 ## 2026-12-22: Go, C#, Swift and Node take calls from any thread; async variants are thin layers
 
@@ -1905,3 +1905,15 @@ Package thread-safety-bindings, second part; decided by the worker, following th
 - Promises that run on a real worker thread in Node. Rejected for now: it needs the engine in a worker, which the Node addon does not do; the variant is honest about being event-loop turns.
 
 **Result.** Node 39 tests, Go, C# (40 tests) and Swift (28) each have a thread test file (many threads on one document, a failure reads its own error, a listener runs on the calling thread, finalisers release without a queue) and a cost measurement; Python has four asyncio tests. Numbers are in [bindings/README.md](../bindings/README.md#on-and-off-the-document-thread). What is left is in [STUBS.md](STUBS.md#threads-and-concurrency-2026-12-22).
+
+## 2026-12-22: the thread that makes a window is not the document thread
+
+Package thread-safety-bindings; decided by the worker, for the owner to confirm. [BINDINGS.md](BINDINGS.md#the-public-api-decided-2026-12-21) said calls on the thread that created the window go straight in. That cannot hold together with "any thread can use any object": WebKit's per-thread tables tie the engine to one thread for good, and a call from a second thread can only reach it if that thread is waiting for work, which the program's own thread is not (it is running the program, or blocked joining its workers).
+
+- **The library starts the engine's thread.** Every thread of the program is handed over, the one that made the window included. The sentence in "The public API" now says so.
+- **The price** is a few microseconds on each call made outside `batch`, where the same call on the engine's thread costs tens of nanoseconds. The per-call targets in "The public API" hold only for direct calls.
+- **A program with one thread can have direct calls** by giving Margen that thread first: `margen_init_document_thread()` (C and C++). Other threads' calls then fail with `InvalidStateError`. It now records the choice with `margen-wtf`, so that a `Window` can be made on that thread (it could not before this fix, and a call from another thread arriving first never returned).
+- **A panic inside `batch` is resumed on the calling thread** in Rust, as C++ rethrows an exception and Python raises it.
+
+**Alternatives.** Making the creating thread the document thread and running other threads' calls when it next calls into the library: rejected, a program that waits for its workers would deadlock. A lock around the engine, run on whichever thread calls: rejected above (atom strings belong to one thread).
+

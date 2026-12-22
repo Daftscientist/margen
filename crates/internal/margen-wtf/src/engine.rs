@@ -70,7 +70,7 @@ use alloc::collections::VecDeque;
 use alloc::sync::Arc;
 use core::ffi::c_void;
 use core::fmt;
-use core::sync::atomic::{AtomicU64, Ordering};
+use core::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use margen_platform::sync::{Condvar, Mutex, Once, OnceLock};
 use margen_platform::thread::{self as platform_thread, PanicPayload, SpawnError};
@@ -398,7 +398,7 @@ pub fn run<T: Send>(job: impl FnOnce() -> T + Send) -> T {
     }
 }
 
-/// Queues `job` for the engine thread and returns at once, without waiting for it. Jobs run in the order they were
+/// Queues `job` for the engine thread and returns without waiting for it (the first call waits for the thread to start). Jobs run in the order they were
 /// queued, together with those of [`run`]. Called on the engine thread itself the job runs in place, as [`run`] does.
 ///
 /// For callers that cannot afford to block inside [`run`]: the C library's hand-over of a foreign thread's call, which
@@ -415,7 +415,14 @@ pub fn post(job: impl FnOnce() + Send + 'static) {
         run_without_threads(job);
         return;
     }
-    start_engine_thread();
+    // An engine thread that cannot become WebKit's main thread drops the jobs waiting for it. A caller of [`run`] is
+    // told; a posted job would just vanish, with whoever waits for what it does. So the first post waits until the
+    // thread is known to run jobs.
+    static RUNNING: AtomicBool = AtomicBool::new(false);
+    if !RUNNING.load(Ordering::Acquire) {
+        start();
+        RUNNING.store(true, Ordering::Release);
+    }
     let task: Job = Box::new(move || {
         let _ = platform_thread::catch_panic(job);
     });
