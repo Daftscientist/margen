@@ -77,14 +77,14 @@ struct SelectorPseudoClassOrCompatibilityPseudoElementEntry {
 
 enum
   {
-    TOTAL_KEYWORDS = 84,
+    TOTAL_KEYWORDS = 85,
     MIN_WORD_LENGTH = 2,
     MAX_WORD_LENGTH = 41,
-    MIN_HASH_VALUE = 2,
-    MAX_HASH_VALUE = 352
+    MIN_HASH_VALUE = 4,
+    MAX_HASH_VALUE = 339
   };
 
-/* maximum key range = 351, duplicates = 0 */
+/* maximum key range = 336, duplicates = 0 */
 
 #ifndef GPERF_DOWNCASE
 #define GPERF_DOWNCASE 1
@@ -144,32 +144,32 @@ SelectorPseudoClassAndCompatibilityElementMapHash::hash (const char *str, size_t
 {
   static const unsigned short asso_values[] =
     {
-      353, 353, 353, 353, 353, 353, 353, 353, 353, 353,
-      353, 353, 353, 353, 353, 353, 353, 353, 353, 353,
-      353, 353, 353, 353, 353, 353, 353, 353, 353, 353,
-      353, 353, 353, 353, 353, 353, 353, 353, 353, 353,
-      353, 353, 353, 353, 353,   0, 353, 353, 353, 353,
-      353, 353, 353, 353, 353, 353, 353, 353, 353, 353,
-      353, 353, 353, 353, 353,   1,  30,   0,   1,   0,
-        2,  63,   4,   0, 353,  58,   4,   2,   0,  13,
-       19,   6,   1,   0,   0,  10,  27,   5, 353,  33,
-        1, 353, 353, 353, 353, 353, 353,   1,  30,   0,
-        1,   0,   2,  63,   4,   0, 353,  58,   4,   2,
-        0,  13,  19,   6,   1,   0,   0,  10,  27,   5,
-      353,  33,   1, 353, 353, 353, 353, 353, 353, 353,
-      353, 353, 353, 353, 353, 353, 353, 353, 353, 353,
-      353, 353, 353, 353, 353, 353, 353, 353, 353, 353,
-      353, 353, 353, 353, 353, 353, 353, 353, 353, 353,
-      353, 353, 353, 353, 353, 353, 353, 353, 353, 353,
-      353, 353, 353, 353, 353, 353, 353, 353, 353, 353,
-      353, 353, 353, 353, 353, 353, 353, 353, 353, 353,
-      353, 353, 353, 353, 353, 353, 353, 353, 353, 353,
-      353, 353, 353, 353, 353, 353, 353, 353, 353, 353,
-      353, 353, 353, 353, 353, 353, 353, 353, 353, 353,
-      353, 353, 353, 353, 353, 353, 353, 353, 353, 353,
-      353, 353, 353, 353, 353, 353, 353, 353, 353, 353,
-      353, 353, 353, 353, 353, 353, 353, 353, 353, 353,
-      353, 353, 353, 353, 353, 353
+      340, 340, 340, 340, 340, 340, 340, 340, 340, 340,
+      340, 340, 340, 340, 340, 340, 340, 340, 340, 340,
+      340, 340, 340, 340, 340, 340, 340, 340, 340, 340,
+      340, 340, 340, 340, 340, 340, 340, 340, 340, 340,
+      340, 340, 340, 340, 340,   1, 340, 340, 340, 340,
+      340, 340, 340, 340, 340, 340, 340, 340, 340, 340,
+      340, 340, 340, 340, 340,   1,  34,   1,   2,   1,
+        4,  45,   1,   1, 340,  46,   3,  17,   1,  10,
+       33,   5,   2,   1,   1,   1,  29,   2, 340,   9,
+        6, 340, 340, 340, 340, 340, 340,   1,  34,   1,
+        2,   1,   4,  45,   1,   1, 340,  46,   3,  17,
+        1,  10,  33,   5,   2,   1,   1,   1,  29,   2,
+      340,   9,   6, 340, 340, 340, 340, 340, 340, 340,
+      340, 340, 340, 340, 340, 340, 340, 340, 340, 340,
+      340, 340, 340, 340, 340, 340, 340, 340, 340, 340,
+      340, 340, 340, 340, 340, 340, 340, 340, 340, 340,
+      340, 340, 340, 340, 340, 340, 340, 340, 340, 340,
+      340, 340, 340, 340, 340, 340, 340, 340, 340, 340,
+      340, 340, 340, 340, 340, 340, 340, 340, 340, 340,
+      340, 340, 340, 340, 340, 340, 340, 340, 340, 340,
+      340, 340, 340, 340, 340, 340, 340, 340, 340, 340,
+      340, 340, 340, 340, 340, 340, 340, 340, 340, 340,
+      340, 340, 340, 340, 340, 340, 340, 340, 340, 340,
+      340, 340, 340, 340, 340, 340, 340, 340, 340, 340,
+      340, 340, 340, 340, 340, 340, 340, 340, 340, 340,
+      340, 340, 340, 340, 340, 340
     };
   unsigned int hval = len;
 
@@ -306,169 +306,173 @@ static const struct SelectorPseudoClassOrCompatibilityPseudoElementEntry wordlis
   {
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
-#line 105 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+#line 106 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"is", {CSSSelector::PseudoClass::Is, std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
+#line 96 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"has", {CSSSelector::PseudoClass::Has, std::nullopt}},
 #line 89 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"end", {CSSSelector::PseudoClass::End, std::nullopt}},
 #line 84 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"dir", {CSSSelector::PseudoClass::Dir, std::nullopt}},
-#line 131 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"",{std::nullopt,std::nullopt}},
+#line 132 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"state", {CSSSelector::PseudoClass::State, std::nullopt}},
-#line 133 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+#line 134 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"start", {CSSSelector::PseudoClass::Start, std::nullopt}},
-#line 96 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"has", {CSSSelector::PseudoClass::Has, std::nullopt}},
-#line 143 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+#line 142 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"where", {CSSSelector::PseudoClass::Where, std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+#line 144 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"after", {std::nullopt, CSSSelector::PseudoElement::After}},
+#line 114 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"not", {CSSSelector::PseudoClass::Not, std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+#line 100 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"host", {CSSSelector::PseudoClass::Host, std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
 #line 83 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"defined", {CSSSelector::PseudoClass::Defined, std::nullopt}},
-#line 102 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"increment", {CSSSelector::PseudoClass::Increment, std::nullopt}},
-#line 81 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"decrement", {CSSSelector::PseudoClass::Decrement, std::nullopt}},
-#line 106 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"matches", {CSSSelector::PseudoClass::Is, std::nullopt}},
-#line 141 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"where", {CSSSelector::PseudoClass::Where, std::nullopt}},
-#line 113 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"not", {CSSSelector::PseudoClass::Not, std::nullopt}},
-#line 146 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"first-line", {std::nullopt, CSSSelector::PseudoElement::FirstLine}},
-#line 103 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"indeterminate", {CSSSelector::PseudoClass::Indeterminate, std::nullopt}},
-#line 127 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"read-write", {CSSSelector::PseudoClass::ReadWrite, std::nullopt}},
-#line 145 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"first-letter", {std::nullopt, CSSSelector::PseudoElement::FirstLetter}},
-#line 99 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"host", {CSSSelector::PseudoClass::Host, std::nullopt}},
-#line 114 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"nth-child", {CSSSelector::PseudoClass::NthChild, std::nullopt}},
-#line 91 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"first-child", {CSSSelector::PseudoClass::FirstChild, std::nullopt}},
-#line 108 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"last-child", {CSSSelector::PseudoClass::LastChild, std::nullopt}},
 #line 82 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"default", {CSSSelector::PseudoClass::Default, std::nullopt}},
-#line 111 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"modal", {CSSSelector::PseudoClass::Modal, std::nullopt}},
-#line 128 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"required", {CSSSelector::PseudoClass::Required, std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
+#line 115 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"nth-child", {CSSSelector::PseudoClass::NthChild, std::nullopt}},
 #line 93 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"focus", {CSSSelector::PseudoClass::Focus, std::nullopt}},
 #line 129 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"root", {CSSSelector::PseudoClass::Root, std::nullopt}},
-#line 115 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"nth-last-child", {CSSSelector::PseudoClass::NthLastChild, std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-#line 72 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"active", {CSSSelector::PseudoClass::Active, std::nullopt}},
-#line 140 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"visited", {CSSSelector::PseudoClass::Visited, std::nullopt}},
-#line 120 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"open", {CSSSelector::PseudoClass::Open, std::nullopt}},
+    {"required", {CSSSelector::PseudoClass::Required, std::nullopt}},
+#line 128 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"read-write", {CSSSelector::PseudoClass::ReadWrite, std::nullopt}},
+#line 109 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"last-child", {CSSSelector::PseudoClass::LastChild, std::nullopt}},
+#line 147 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"first-line", {std::nullopt, CSSSelector::PseudoElement::FirstLine}},
 #line 130 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"scope", {CSSSelector::PseudoClass::Scope, std::nullopt}},
-#line 138 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"valid", {CSSSelector::PseudoClass::Valid, std::nullopt}},
+    {"root", {CSSSelector::PseudoClass::Root, std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
-#line 104 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"invalid", {CSSSelector::PseudoClass::Invalid, std::nullopt}},
-#line 139 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"vertical", {CSSSelector::PseudoClass::Vertical, std::nullopt}},
+#line 91 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"first-child", {CSSSelector::PseudoClass::FirstChild, std::nullopt}},
+#line 107 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"matches", {CSSSelector::PseudoClass::Is, std::nullopt}},
+#line 146 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"first-letter", {std::nullopt, CSSSelector::PseudoElement::FirstLetter}},
 #line 77 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"autofill", {CSSSelector::PseudoClass::Autofill, std::nullopt}},
-#line 88 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"enabled", {CSSSelector::PseudoClass::Enabled, std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-#line 85 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"disabled", {CSSSelector::PseudoClass::Disabled, std::nullopt}},
+#line 116 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"nth-last-child", {CSSSelector::PseudoClass::NthLastChild, std::nullopt}},
+#line 97 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"has-slotted", {CSSSelector::PseudoClass::HasSlotted, std::nullopt}},
+#line 103 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"increment", {CSSSelector::PseudoClass::Increment, std::nullopt}},
+#line 81 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"decrement", {CSSSelector::PseudoClass::Decrement, std::nullopt}},
 #line 95 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"focus-within", {CSSSelector::PseudoClass::FocusWithin, std::nullopt}},
-#line 98 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"horizontal", {CSSSelector::PseudoClass::Horizontal, std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-#line 80 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"corner-present", {CSSSelector::PseudoClass::CornerPresent, std::nullopt}},
-#line 100 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"hover", {CSSSelector::PseudoClass::Hover, std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-#line 144 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"before", {std::nullopt, CSSSelector::PseudoElement::Before}},
-#line 121 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"optimum", {CSSSelector::PseudoClass::Optimum, std::nullopt}},
-#line 137 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"user-valid", {CSSSelector::PseudoClass::UserValid, std::nullopt}},
-#line 66 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"-internal-uses-menulist", {CSSSelector::PseudoClass::InternalUsesMenulist, std::nullopt}},
-#line 136 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"user-invalid", {CSSSelector::PseudoClass::UserInvalid, std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-#line 122 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"optional", {CSSSelector::PseudoClass::Optional, std::nullopt}},
-#line 87 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"empty", {CSSSelector::PseudoClass::Empty, std::nullopt}},
-#line 64 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"-internal-media-document", {CSSSelector::PseudoClass::InternalMediaDocument, std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-#line 126 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+#line 112 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"modal", {CSSSelector::PseudoClass::Modal, std::nullopt}},
+#line 127 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"read-only", {CSSSelector::PseudoClass::ReadOnly, std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-#line 63 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"-internal-html-document", {CSSSelector::PseudoClass::InternalHTMLDocument, std::nullopt}},
-#line 110 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"link", {CSSSelector::PseudoClass::Link, std::nullopt}},
-#line 142 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"window-inactive", {CSSSelector::PseudoClass::WindowInactive, std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-#line 118 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+#line 72 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"active", {CSSSelector::PseudoClass::Active, std::nullopt}},
+#line 139 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"valid", {CSSSelector::PseudoClass::Valid, std::nullopt}},
+#line 119 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"only-child", {CSSSelector::PseudoClass::OnlyChild, std::nullopt}},
+#line 141 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"visited", {CSSSelector::PseudoClass::Visited, std::nullopt}},
+#line 104 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"indeterminate", {CSSSelector::PseudoClass::Indeterminate, std::nullopt}},
+#line 105 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"invalid", {CSSSelector::PseudoClass::Invalid, std::nullopt}},
+#line 99 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"horizontal", {CSSSelector::PseudoClass::Horizontal, std::nullopt}},
+#line 140 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"vertical", {CSSSelector::PseudoClass::Vertical, std::nullopt}},
+#line 101 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"hover", {CSSSelector::PseudoClass::Hover, std::nullopt}},
+#line 121 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"open", {CSSSelector::PseudoClass::Open, std::nullopt}},
+#line 88 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"enabled", {CSSSelector::PseudoClass::Enabled, std::nullopt}},
+#line 131 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"scope", {CSSSelector::PseudoClass::Scope, std::nullopt}},
+#line 138 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"user-valid", {CSSSelector::PseudoClass::UserValid, std::nullopt}},
+#line 85 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"disabled", {CSSSelector::PseudoClass::Disabled, std::nullopt}},
+#line 108 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"lang", {CSSSelector::PseudoClass::Lang, std::nullopt}},
+#line 111 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"link", {CSSSelector::PseudoClass::Link, std::nullopt}},
+#line 137 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"user-invalid", {CSSSelector::PseudoClass::UserInvalid, std::nullopt}},
+#line 136 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"target", {CSSSelector::PseudoClass::Target, std::nullopt}},
+#line 145 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"before", {std::nullopt, CSSSelector::PseudoElement::Before}},
+#line 98 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"heading", {CSSSelector::PseudoClass::Heading, std::nullopt}},
 #line 79 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"checked", {CSSSelector::PseudoClass::Checked, std::nullopt}},
-#line 135 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"target", {CSSSelector::PseudoClass::Target, std::nullopt}},
-#line 107 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"lang", {CSSSelector::PseudoClass::Lang, std::nullopt}},
-#line 101 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+#line 102 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"in-range", {CSSSelector::PseudoClass::InRange, std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
-#line 112 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+#line 87 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"empty", {CSSSelector::PseudoClass::Empty, std::nullopt}},
+#line 66 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"-internal-uses-menulist", {CSSSelector::PseudoClass::InternalUsesMenulist, std::nullopt}},
+#line 123 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"optional", {CSSSelector::PseudoClass::Optional, std::nullopt}},
+#line 113 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"no-button", {CSSSelector::PseudoClass::NoButton, std::nullopt}},
-#line 97 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"heading", {CSSSelector::PseudoClass::Heading, std::nullopt}},
+#line 143 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"window-inactive", {CSSSelector::PseudoClass::WindowInactive, std::nullopt}},
+#line 75 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"any-link", {CSSSelector::PseudoClass::AnyLink, std::nullopt}},
+#line 80 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"corner-present", {CSSSelector::PseudoClass::CornerPresent, std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+#line 118 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"nth-of-type", {CSSSelector::PseudoClass::NthOfType, std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+#line 110 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"last-of-type", {CSSSelector::PseudoClass::LastOfType, std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+#line 92 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"first-of-type", {CSSSelector::PseudoClass::FirstOfType, std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
 #line 117 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"nth-of-type", {CSSSelector::PseudoClass::NthOfType, std::nullopt}},
-#line 92 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"first-of-type", {CSSSelector::PseudoClass::FirstOfType, std::nullopt}},
-#line 109 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"last-of-type", {CSSSelector::PseudoClass::LastOfType, std::nullopt}},
+    {"nth-last-of-type", {CSSSelector::PseudoClass::NthLastOfType, std::nullopt}},
+#line 122 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"optimum", {CSSSelector::PseudoClass::Optimum, std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
 #line 124 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"out-of-range", {CSSSelector::PseudoClass::OutOfRange, std::nullopt}},
+#line 125 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"placeholder-shown", {CSSSelector::PseudoClass::PlaceholderShown, std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
+#line 63 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"-internal-html-document", {CSSSelector::PseudoClass::InternalHTMLDocument, std::nullopt}},
+#line 64 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"-internal-media-document", {CSSSelector::PseudoClass::InternalMediaDocument, std::nullopt}},
+#line 120 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"only-of-type", {CSSSelector::PseudoClass::OnlyOfType, std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
-#line 116 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"nth-last-of-type", {CSSSelector::PseudoClass::NthLastOfType, std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-#line 134 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"suboptimum", {CSSSelector::PseudoClass::Suboptimum, std::nullopt}},
-#line 73 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"active-view-transition", {CSSSelector::PseudoClass::ActiveViewTransition, std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
 #line 94 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"focus-visible", {CSSSelector::PseudoClass::FocusVisible, std::nullopt}},
@@ -476,54 +480,33 @@ static const struct SelectorPseudoClassOrCompatibilityPseudoElementEntry wordlis
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
-#line 75 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"any-link", {CSSSelector::PseudoClass::AnyLink, std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-#line 123 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"out-of-range", {CSSSelector::PseudoClass::OutOfRange, std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-#line 86 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"double-button", {CSSSelector::PseudoClass::DoubleButton, std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-#line 65 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"-internal-select-popover", {CSSSelector::PseudoClass::InternalSelectPopover, std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-#line 119 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"only-of-type", {CSSSelector::PseudoClass::OnlyOfType, std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-#line 132 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"single-button", {CSSSelector::PseudoClass::SingleButton, std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-#line 90 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"even-less-good", {CSSSelector::PseudoClass::EvenLessGood, std::nullopt}},
-#line 125 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"popover-open", {CSSSelector::PseudoClass::PopoverOpen, std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
 #line 67 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"-webkit-any", {CSSSelector::PseudoClass::WebKitAny, std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
+#line 73 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"active-view-transition", {CSSSelector::PseudoClass::ActiveViewTransition, std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+#line 86 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"double-button", {CSSSelector::PseudoClass::DoubleButton, std::nullopt}},
+#line 133 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"single-button", {CSSSelector::PseudoClass::SingleButton, std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+#line 90 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"even-less-good", {CSSSelector::PseudoClass::EvenLessGood, std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+#line 135 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"suboptimum", {CSSSelector::PseudoClass::Suboptimum, std::nullopt}},
 #line 78 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"-webkit-autofill", {CSSSelector::PseudoClass::Autofill, std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
@@ -531,13 +514,6 @@ static const struct SelectorPseudoClassOrCompatibilityPseudoElementEntry wordlis
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-#line 74 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
-    {"active-view-transition-type", {CSSSelector::PseudoClass::ActiveViewTransitionType, std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
@@ -567,27 +543,12 @@ static const struct SelectorPseudoClassOrCompatibilityPseudoElementEntry wordlis
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
+#line 74 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"active-view-transition-type", {CSSSelector::PseudoClass::ActiveViewTransitionType, std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
+#line 65 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"-internal-select-popover", {CSSSelector::PseudoClass::InternalSelectPopover, std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
 #line 76 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"-webkit-any-link", {CSSSelector::PseudoClass::AnyLink, std::nullopt}},
@@ -598,12 +559,33 @@ static const struct SelectorPseudoClassOrCompatibilityPseudoElementEntry wordlis
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+#line 126 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+    {"popover-open", {CSSSelector::PseudoClass::PopoverOpen, std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
 #line 68 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"-webkit-autofill-and-obscured", {CSSSelector::PseudoClass::WebKitAutofillAndObscured, std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
-    {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
@@ -739,6 +721,12 @@ static const struct SelectorPseudoClassOrCompatibilityPseudoElementEntry wordlis
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
     {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
+    {"",{std::nullopt,std::nullopt}},
 #line 70 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
     {"-webkit-autofill-strong-password-viewable", {CSSSelector::PseudoClass::WebKitAutofillStrongPasswordViewable, std::nullopt}}
   };
@@ -760,7 +748,7 @@ SelectorPseudoClassAndCompatibilityElementMapHash::in_word_set (const char *str,
     }
   return 0;
 }
-#line 147 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
+#line 148 "SelectorPseudoClassAndCompatibilityElementMap.gperf"
 
 
 static inline const SelectorPseudoClassOrCompatibilityPseudoElementEntry* findPseudoClassAndCompatibilityElementName(std::span<const Latin1Character> characters)

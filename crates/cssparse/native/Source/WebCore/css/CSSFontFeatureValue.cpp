@@ -27,6 +27,7 @@
 #include "config.h"
 #include "CSSFontFeatureValue.h"
 
+#include "CSSMarkup.h"
 #include "CSSPrimitiveNumericTypes+Serialization.h"
 #include <wtf/text/StringBuilder.h>
 
@@ -44,7 +45,8 @@ String CSSFontFeatureValue::customCSSText(const CSS::SerializationContext& conte
     using namespace CSS::Literals;
 
     StringBuilder builder;
-    builder.append('"', m_tag[0], m_tag[1], m_tag[2], m_tag[3], '"');
+    // The tag is a string token, so a quote or backslash in it (`"\\22"`) has to be escaped when serialized.
+    builder.append(serializeString(makeString(m_tag[0], m_tag[1], m_tag[2], m_tag[3])));
     // Omit the value if it's `1` as `1` is implied by default.
     if (m_value != 1_css_integer)
         builder.append(' ', CSS::serializationForCSS(context, m_value));

@@ -110,3 +110,7 @@ cargo test -p margen                       # the window, the exports and the con
 cargo build --release -p margen            # target/release/libmargen.so
 sh bindings/conformance/run-engine.sh target/release/libmargen.so build/reports   # C, C++, Python and Bun
 ```
+
+## License
+
+Licensed file by file: what Margen's contributors wrote is `MIT OR Apache-2.0`, and the files taken from WebKit keep their licences (BSD, and the LGPL for part of them). The `license` field of this crate's [Cargo.toml](Cargo.toml) is the exact expression for all its files, and [docs/LICENSING.md](../../docs/LICENSING.md#the-crates) says what it asks of a program that uses the crate.

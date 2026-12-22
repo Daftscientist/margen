@@ -4,7 +4,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 
 | | |
 |---|---|
-| Tests in this group | 19 (19 WPT cases); the list is [tests/sel-has-slotted.txt](tests/sel-has-slotted.txt) |
+| Tests in this group | 19 (19 WPT cases) (all pass now; the list file is removed) |
 | First goal (stage) | document |
 | Crates | `cssparse`, `domtree` |
 | Effort estimate | 3 days |
@@ -23,7 +23,7 @@ Note: All 19 cases are in parse-has-slotted.tentative.html (a tentative test).
 
 ### Done when
 
-- every test of [tests/sel-has-slotted.txt](tests/sel-has-slotted.txt) passes in the engine job, or the ones that still fail are named in this file with the failure line and moved to the group that owns their new cause
+- every test of the group's list passes in the engine job, or the ones that still fail are named in this file with the failure line and moved to the group that owns their new cause
 - no regression against `tests/wpt/baseline.tsv` and the LayoutTests baseline; the baselines are updated the way the area's README says
 - `margen-build` of the touched crates is green
 - the crate's plan and README, `docs/STUBS.md` and `docs/DECISIONS.md` say exactly what works and what does not after this change; `scripts/check-doc-links.py` passes
@@ -39,3 +39,12 @@ Note: All 19 cases are in parse-has-slotted.tentative.html (a tentative test).
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight package `cssom-live` owns part of the same paths; start after it merges or coordinate the paths
+
+### Result (package `gap-selectors`, 2026-12-22)
+
+Done. 19 of 19 tests pass, no regression (with the pseudo-class entry below in place).
+
+- The name has to be known to the generator that writes `CSSSelectorEnums.h` and the name table, so the cause is partly outside the package: `webkit/Source/WebCore/css/CSSPseudoSelectors.json` needs a `has-slotted` entry with an optional argument. It came as a patch (`gap-selectors.needs-outside.patch`), and the generated files that follow from it are in this package's `regen:` commit. Without the entry the engine does not build, because the parser and matcher name `PseudoClass::HasSlotted`.
+- Parser (`CSSSelectorParser.cpp`): the argument is a selector list whose complex selectors have only `+` and `~` between their parts (assigned nodes are siblings): `:has-slotted(div + div)` is valid, `:has-slotted(div > span)`, `:has-slotted(div span)`, `:has-slotted()` and `::has-slotted(foo)` are not. It combines with other pseudo-classes in one compound (`:has-slotted(foo):hover`).
+- Serialization and specificity (`CSSSelector.cpp`): written like `:host()`, and it counts as a class plus its argument.
+- Matching (`SelectorChecker.cpp`): a slot with assigned nodes matches; with an argument, an assigned element must match it. This has no test: the Rust test surface has no shadow trees and no WPT or LayoutTests case matches it, so only the parsing is tested (`has_slotted_is_parsed_with_an_optional_argument` in `crates/cssparse/tests/parse.rs`). `docs/STUBS.md` says so, and that nothing restyles when the assignment changes.

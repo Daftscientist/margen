@@ -26,6 +26,58 @@ fn selector_list_is_normalized() {
     assert_eq!(parse_selector_list("a >").as_deref(), None);
 }
 
+#[test]
+fn class_prefix_selectors_are_parsed_and_serialized() {
+    for valid in [".foo-*", ".foo--*", ".foo---*", ".foo-bar-*", "h1.foo-*", "p.foo-*.bar-*", ".foo-*:hover", ".foo-* .bar", ":is(.foo-*)", ":not(.foo-*)", ".a:has(.foo-*)", ":has(> .foo-*)", ":has(~ .bar .foo-*)", ".foo- *"] {
+        assert_eq!(parse_selector_list(valid).as_deref(), Some(valid), "{valid}");
+    }
+    // the universal selector may be dropped, as it may before a plain class
+    assert!(matches!(parse_selector_list("*.foo-*").as_deref(), Some("*.foo-*" | ".foo-*")));
+    // a class followed by an asterisk is a prefix only when the name ends with a hyphen and nothing comes between
+    for invalid in [".foo*", ".foo-**", ".-*", ".*", ".foo-*foo", "foo-*"] {
+        assert_eq!(parse_selector_list(invalid), None, "{invalid}");
+    }
+}
+
+#[test]
+fn selector_grammar_edge_cases() {
+    // :nth-last-child(... of S) with no space before S
+    assert_eq!(parse_selector_list(":nth-last-child(1 of.target)").as_deref(), Some(":nth-last-child(1 of .target)"));
+    assert_eq!(parse_selector_list(":nth-last-child(1 of[target])").as_deref(), Some(":nth-last-child(1 of [target])"));
+    // :host() and ::slotted() take a compound selector, so their :not() takes no complex selector; :is() keeps the item
+    assert_eq!(parse_selector_list(":host(:not(.a))").as_deref(), Some(":host(:not(.a))"));
+    assert_eq!(parse_selector_list(":host(:not(.a .b))"), None);
+    assert_eq!(parse_selector_list("::slotted(:not(.a > .b))"), None);
+    assert_eq!(parse_selector_list(":host(:is(.a, .b+.c, .d))").as_deref(), Some(":host(:is(.a, .b+.c, .d))"));
+    // ::part() takes pseudo-classes that are not structural, and :is(), :where() and :not() with such an argument
+    assert_eq!(parse_selector_list("::part(foo):is(:focus)").as_deref(), Some("::part(foo):is(:focus)"));
+    assert_eq!(parse_selector_list("::part(foo):is(ul)").as_deref(), Some("::part(foo):is(ul)"));
+    assert_eq!(parse_selector_list("::part(foo):is(nav ul)").as_deref(), Some("::part(foo):is(nav ul)"));
+    assert_eq!(parse_selector_list("::part(foo):where(nav ul)").as_deref(), Some("::part(foo):where(nav ul)"));
+    assert_eq!(parse_selector_list("::part(foo):not(ul)"), None);
+    assert_eq!(parse_selector_list("::part(foo):has(li)"), None);
+    // a forgiving list forgives an item that is not a selector, but not a stray closing token
+    assert_eq!(parse_selector_list(":is(.a, 123)").as_deref(), Some(":is(.a, 123)"));
+    assert_eq!(parse_selector_list(":is(.a [b)"), None);
+    assert_eq!(parse_selector_list(":where(# x%=[y0)"), None);
+}
+
+#[test]
+fn has_slotted_is_parsed_with_an_optional_argument() {
+    for valid in [":has-slotted", ":has-slotted(bar)", ":has-slotted(*)", ":has-slotted(.class)", ":has-slotted(#id)", ":has-slotted([attr=\"foo\"])",
+        ":has-slotted(:first-child)", ":has-slotted(div + div)", ":has-slotted(div ~ div)", ":has-slotted(div:has(> span))", ":has-slotted(foo):hover",
+        ":has-slotted(foo):first-child", ":has-slotted(foo):lang(en)", ":has-slotted(foo) + :has-slotted(bar)", ":not(:has-slotted(foo))",
+        ":has-slotted(:not(:nth-last-of-type(2)):not([slot=\"foo\"]))"] {
+        assert_eq!(parse_selector_list(valid).as_deref(), Some(valid), "{valid}");
+    }
+    // a list of arguments is serialized with ", "
+    assert_eq!(parse_selector_list(":has-slotted(a,b)").as_deref(), Some(":has-slotted(a, b)"));
+    // the assigned nodes are siblings: no ">" or descendant combinator; the argument is not empty and not a pseudo-element
+    for invalid in ["::has-slotted(foo)", ":has-slotted()", ":has-slotted(0)", ":has-slotted(div > span)", ":has-slotted(div span)", ":has-slotted(a, b > c)"] {
+        assert_eq!(parse_selector_list(invalid), None, "{invalid}");
+    }
+}
+
 use cssparse::rule_type::{IMPORT, LAYER_BLOCK, LAYER_STATEMENT, MEDIA, NAMESPACE, STYLE, SUPPORTS};
 use cssparse::Rule;
 
