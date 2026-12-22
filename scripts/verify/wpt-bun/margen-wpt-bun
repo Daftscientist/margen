@@ -32,4 +32,6 @@ if [ ! -f "$out/summary.txt" ]; then
 fi
 cat "$out/summary.txt"
 [ -f "$out/wpt/bun-summary.txt" ] && cat "$out/wpt/bun-summary.txt"
+# The replay's table (replay.py prints it last, after the build of the replayers).
+[ -f "$out/replay/summary.json" ] && sed -n '/^language /,$p' "$out/replay.log"
 ! grep -q "=FAIL" "$out/summary.txt"

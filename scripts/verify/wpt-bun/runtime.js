@@ -689,6 +689,29 @@ function load(thunksPath, apiPath) {
   // -------------------------------------------------------------------------------------------------------------------
 
   let currentDocument = null;   // the document constructors run in (the page's)
+  // Every MutationObserver the page made, with its callback, in the order they were made. The engine queues their
+  // records but does not deliver them: its C interface has no microtask checkpoint, the event loop is the host's.
+  const mutationObservers = [];
+
+  /**
+   * The event loop's "notify mutation observers": each observer with queued records gets them (takeRecords, a call
+   * into the engine) and its callback runs, in the order the observers were made, until none has records left.
+   * Returns whether any callback ran.
+   */
+  function notifyMutationObservers() {
+    let any = false;
+    for (let round = 0; round < 100; round++) {
+      let ran = false;
+      for (const [observer, callback] of mutationObservers) {
+        const records = observer.takeRecords();
+        if (!records.length) continue;
+        ran = any = true;
+        try { callback.call(observer, records, observer); } catch (e) { reportException(e); }
+      }
+      if (!ran) break;
+    }
+    return any;
+  }
 
   const staticHolders = {};     // static members of WebIDL namespaces with no objects (`CSS.supports`, `CSS.escape`)
   const idlToC = new Map(api.interfaces.map((i) => [i.idl, i.c]));
@@ -750,6 +773,7 @@ function load(thunksPath, apiPath) {
         if (!ctorNames) throw new TypeError('Illegal constructor');
         super(NO_INIT);
         const object = call(chooseOverload(ctorNames, args), null, args, currentDocument);
+        if (iface.c === 'margen_mutation_observer') mutationObservers.push([object, args[0]]);
         return object;
       }
     } })[iface.idl];
@@ -969,6 +993,7 @@ function load(thunksPath, apiPath) {
     /** Records a marker in the trace (the end of a test of the page). */
     traceMark(fields) { if (tracer) tracer(Object.assign({ t: 'mark', id: ++seq, in: activeCallback }, fields)); },
     setExceptionReporter(fn) { reportException = fn; },
+    notifyMutationObservers,
     isWrapper,
     HANDLE,
   };

@@ -20,7 +20,9 @@
  *     Each script's top-level declarations are made global first (classic.js), as a browser shares them between the
  *     scripts of a page.
  *  2. `DOMContentLoaded` is dispatched on the document, then `load` on the window (and `<body onload>`).
- *  3. Timers, `requestAnimationFrame` and `performance.now()` run on a virtual clock that only moves when nothing else
+ *  3. Mutation observers get their records after each script, timer and frame, and after promise reactions, as at a
+ *     browser's microtask checkpoint (the engine queues them; its C interface has no event loop to deliver them).
+ *  4. Timers, `requestAnimationFrame` and `performance.now()` run on a virtual clock that only moves when nothing else
  *     is left to run, so promise tests and timeouts finish at once and in the same order every time. Frames are 1/60 s
  *     apart. The page ends when testharness.js reports completion, or when the clock passes the harness timeout.
  *
@@ -331,8 +333,16 @@ async function main() {
   rt.releaseWindow(windowPointer);
   process.exit(0);
 
-  /** Lets every queued promise reaction run (a real macrotask turn of Bun's own loop). */
-  function settle() { return new Promise((resolve) => realSetImmediate(resolve)); }
+  /**
+   * Lets every queued promise reaction run (a real macrotask turn of Bun's own loop), then delivers the mutation
+   * observers' records, as a browser's microtask checkpoint does, until neither has anything left.
+   */
+  async function settle() {
+    for (let round = 0; round < 100; round++) {
+      await new Promise((resolve) => realSetImmediate(resolve));
+      if (!rt.notifyMutationObservers()) break;
+    }
+  }
 }
 
 /** The result goes to a file (--result): a page may print anything, and Bun may exit before a pipe is drained. */

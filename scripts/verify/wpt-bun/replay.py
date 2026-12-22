@@ -135,9 +135,15 @@ class Session:
             err = self.proc.stderr.read().decode("utf-8", "replace")[-300:] if self.proc.stderr else ""
             raise ReplayerFailed("the replayer exited (status %s) %s" % (self.proc.returncode, err.strip()))
         try:
-            return json.loads(line.decode("utf-8", "replace"))
+            answer = json.loads(line.decode("utf-8", "replace"))
         except ValueError:
             raise ReplayerFailed("unreadable answer: %r" % line[:200])
+        # One of {"r": value}, {"x": {"name": ...}}, {"skip": why}, {"err": why} or {"cb": n, "args": [...]}.
+        if not isinstance(answer, dict) or not (
+                "r" in answer or isinstance(answer.get("x"), dict) or "skip" in answer or "err" in answer
+                or "cb" in answer):
+            raise ReplayerFailed("not an answer of the protocol: %r" % line[:200])
+        return answer
 
     # ---- Values ------------------------------------------------------------------------------------------------------
 
@@ -416,7 +422,10 @@ def replay_page(args):
     rows, problems = [], []
     for language, command in replayers:
         session = Session(_API, trace, language, command, page)
-        session.run()
+        try:
+            session.run()
+        except Exception as e:   # noqa: BLE001  (a fault of this script: reported for the page, the others go on)
+            session.mismatch({}, "replay.py failed: %s: %s" % (type(e).__name__, e))
         rows.append([page, language] + [session.counts[c] for c in COLUMNS])
         problems += session.problems
     return rows, problems
