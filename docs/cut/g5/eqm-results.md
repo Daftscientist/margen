@@ -1,6 +1,6 @@
 # G5 E, M and Q: replaced content, fragments and columns, and the scrollable area
 
-Package g5-eqm, branch `agent/g5-eqm`, base `main` 44457d77 (after U and D, #143). Three renderer families done as one
+Package g5-eqm, branch `agent/g5-eqm`, base `main` ba38938e (after the animations area of the WPT subset, #144; U and D, #143, are in). Three renderer families done as one
 package, because they share one family header style and one set of build lines.
 
 **Status: done.** The replaced-content renderers (E), the fragmented flow and multi-column renderers (M) and the
@@ -175,7 +175,7 @@ Not run: `scripts/g5-gate.sh` and the link gate.
 - `margen-build` of all 31 crates of the workspace: every crate build=OK test=OK, no change from main. No crate compiles a
   file this package changed apart from the two headers in crates/svgdom/native (RenderReplaced.h, RenderWidget.h), which
   the Rust build does not compile.
-- Engine job (`scripts/margen-engine`, #131, on Depot): the whole engine builds and links with this change (303 steps), the
-  plumbing programs pass 15 of 15, the feature tests 29 of 29, the web-platform-tests subset 11,142 of 12,465 (89.4%) and the
+- Engine job (`scripts/margen-engine`, #131, on Depot): the whole engine builds and links with this change (298 steps), the
+  plumbing programs pass 15 of 15, the feature tests 29 of 29, the web-platform-tests subset 13,594 of 15,175 (89.6%) and the
   LayoutTests reftests 903 of 1,074, both with no regression against their baselines. Result: PASS.
 - Not run here: check-quick and check-full. The engine job above is the whole-engine link and test run.
