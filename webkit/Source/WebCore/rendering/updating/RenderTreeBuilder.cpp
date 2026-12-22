@@ -29,7 +29,6 @@
 
 #include "AXNotificationSink.h"
 #include "DocumentEditing.h"
-#include "LayoutIntegrationLineLayout.h"
 #include "LegacyRenderSVGContainer.h"
 #include "LegacyRenderSVGRoot.h"
 #include "NodeInlines.h"
@@ -74,6 +73,8 @@
 #include "RenderView.h"
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include <WebCore/TreeBuilderStageClients.h>
+#include <WebCore/TreeStageState.h>
 #include <WebCore/InlineRendererStageState.h>
 #include <wtf/SetForScope.h>
 
@@ -81,36 +82,18 @@ namespace WebCore {
 
 RenderTreeBuilder* RenderTreeBuilder::s_current;
 
-enum class IsRemoval : bool { No, Yes };
+// After a renderer was inserted or before it is removed, the inline layout of the block that holds it has to
+// follow. That is a layout operation (rendering/stage/ud/TreeBuilderStageClients.h). A tree whose context never
+// had a layout service has no lines, so building one needs no layout engine and there is nothing to ask.
+// The lines belong to the block that holds the renderer, so the request goes to the layout service of the
+// renderer's parent, not the renderer's own: new text that never had a layout service can be attached to a block
+// that has lines, and those lines must then be dropped.
 static void invalidateLineLayout(RenderObject& renderer, IsRemoval isRemoval)
 {
-    CheckedPtr container = LayoutIntegration::LineLayout::blockContainer(renderer);
-    if (!container)
+    CheckedPtr parent = renderer.parent();
+    if (!parent || layoutServiceNeverInstalled(*parent))
         return;
-
-    if (isRemoval == IsRemoval::Yes && !renderer.everHadLayout()) {
-        // Certain mutations can make renderer to be removed before running layout. In such cases we don't have to try to
-        // run invalidation only remove it from layout tree.
-        // One exception is for RenderMarquee, which may have run preferred width computation without performing layout.
-        if (auto* inlineLayout = container->inlineLayout())
-            inlineLayout->removedFromTree(*renderer.parent(), renderer);
-        return;
-    }
-
-    auto shouldInvalidateLineLayout = [&](auto& inlineLayout) {
-        // Text that has never had a layout service cannot join existing lines: a box made for it now
-        // would miss its later edits and the layout work it still owes. The block rebuilds its lines
-        // in the next layout instead.
-        if (isRemoval == IsRemoval::No && is<RenderText>(renderer) && layoutServiceNeverInstalled(renderer))
-            return true;
-        if (LayoutIntegration::LineLayout::shouldInvalidateLineLayoutAfterTreeMutation(*container, renderer, inlineLayout, isRemoval == IsRemoval::Yes))
-            return true;
-        if (isRemoval == IsRemoval::Yes)
-            return !inlineLayout.removedFromTree(*renderer.parent(), renderer);
-        return !inlineLayout.insertedIntoTree(*renderer.parent(), renderer);
-    };
-    if (auto* inlineLayout = container->inlineLayout(); inlineLayout && shouldInvalidateLineLayout(*inlineLayout))
-        container->invalidateLineLayout(RenderBlockFlow::InvalidationReason::InsertionOrRemoval);
+    renderTreeBuilderLayoutClient(*parent).invalidateLineLayoutAfterTreeMutation(renderer, isRemoval);
 }
 
 static void getInlineRun(RenderObject* start, RenderObject* boundary, RenderObject*& inlineRunStart, RenderObject*& inlineRunEnd)

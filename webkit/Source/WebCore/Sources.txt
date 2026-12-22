@@ -968,6 +968,7 @@ layout/algorithms/g5/t/RenderTableCellLayout.cpp @no-unify
 layout/algorithms/g5/t/RenderTableLayout.cpp @no-unify
 layout/algorithms/g5/t/RenderTableRowLayout.cpp @no-unify
 layout/algorithms/g5/t/RenderTableSectionLayout.cpp @no-unify
+layout/algorithms/g5/ud/RenderTreeBuilderLayout.cpp @no-unify
 layout/algorithms/g5/v/FrameViewLayout.cpp @no-unify
 layout/floats/FloatAvoider.cpp
 layout/floats/FloatingContext.cpp @header:RenderStyleGetters
@@ -1296,6 +1297,8 @@ paint/g5/t/RenderTableCellPaint.cpp @no-unify
 paint/g5/t/RenderTablePaint.cpp @no-unify
 paint/g5/t/RenderTableRowPaint.cpp @no-unify
 paint/g5/t/RenderTableSectionPaint.cpp @no-unify
+paint/g5/ud/EventRegionContextPaint.cpp @no-unify
+paint/g5/ud/RenderTreeAsTextPaint.cpp @no-unify
 paint/g5/v/FrameViewPaint.cpp @no-unify
 paint/g5/v/FrameViewStyle.cpp @no-unify
 
@@ -1883,6 +1886,7 @@ rendering/shapes/RectangleLayoutShape.cpp
 rendering/shapes/ShapeOutsideInfo.cpp @header:RenderStyleGetters
 rendering/stage/RenderStageServices.cpp @no-unify
 rendering/stage/c/ControlStages.cpp @no-unify
+rendering/stage/ud/TreeStages.cpp @no-unify
 rendering/style-inputs/StyleComputedValueAdapter.cpp @no-unify
 rendering/style-inputs/StyleQueryFactsAdapter.cpp @no-unify
 rendering/style-inputs/StyleRenderValueOverloads.cpp @no-unify

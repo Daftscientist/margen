@@ -1,0 +1,74 @@
+package	path	stage	symbol_regex	evidence
+ud	rendering/CSSValueKey.h	rendertree	.*	D: hash key for theme colours; pure data
+ud	rendering/CaretRectComputation.cpp	rendertree	.*	D: caret rectangles from published line geometry (inline iterators and the line layout's boxes), read only; belongs to the published-geometry owner (L3, STUBS.md G5 U and D)
+ud	rendering/CaretRectComputation.h	rendertree	.*	D: unchanged declarations
+ud	rendering/ClipRect.cpp	rendertree	.*	D: pure geometry (clip rectangle with rounded corners and intersection)
+ud	rendering/ClipRect.h	rendertree	.*	D: unchanged declarations
+ud	rendering/CompositingPolicy.h	rendertree	.*	D: two-value policy enum (normal, conservative) that settings store; data only
+ud	rendering/CompositingTriggerFlags.h	rendertree	.*	D: bit flags settings store for which features may composite; data only
+ud	rendering/EventRegion.cpp	rendertree	.*	D: EventRegion, the touch, wheel, editable and interaction regions and their queries; EventRegionContext, the collector the painters feed, moved to paint/g5/ud/EventRegionContextPaint.cpp
+ud	rendering/EventRegion.h	rendertree	.*	D: declares EventRegion (tree half) and EventRegionContext (defined in the paint half); the context's inline members and its type traits are declarations only
+ud	rendering/GapRects.h	rendertree	.*	D: selection gap rectangles; pure geometry
+ud	rendering/HitTestLocation.cpp	rendertree	.*	D: hit test point and rectangle with its transforms; pure geometry
+ud	rendering/HitTestLocation.h	rendertree	.*	D: unchanged declarations
+ud	rendering/HitTestRequestStyle.cpp	rendertree	.*	D: hit test request flags; pure data
+ud	rendering/HitTestRequestStyle.h	rendertree	.*	D: unchanged declarations
+ud	dom/HitTestRequest.h	rendertree	.*	D: hit test request flags and source; data only (also listed for domtree)
+ud	rendering/HitTestResult.cpp	rendertree	.*	D: geometric hit test results (node, URL, image and element queries, rectangle-based hits); no painting
+ud	rendering/HitTestResult.h	rendertree	.*	D: unchanged declarations
+ud	dom/HitTestSource.h	rendertree	.*	D: hit test source enum; data only (also listed for domtree)
+ud	rendering/HitTestingTransformState.cpp	rendertree	.*	D: transform accumulation while hit testing; pure geometry
+ud	rendering/HitTestingTransformState.h	rendertree	.*	D: unchanged declarations
+ud	rendering/LayerFragment.h	rendertree	.*	D: the rectangles of one layer fragment; pure geometry
+ud	rendering/LayoutType.h	rendertree	.*	D: two-value enum; data only
+ud	rendering/Pagination.h	rendertree	.*	D: forwards the pagination mode of the style (the enum lives in style/computed); data only
+ud	rendering/PointerEventsHitRules.cpp	rendertree	.*	D: which hit test requests a pointer-events value accepts; pure data
+ud	rendering/PointerEventsHitRules.h	rendertree	.*	D: unchanged declarations
+ud	rendering/RenderBoxFragmentInfo.h	rendertree	.*	D: a box's logical extent in one fragment container; pure data
+ud	rendering/RenderOverflow.h	rendertree	.*	D: a box's layout and visual overflow rectangles; pure geometry
+ud	rendering/RenderSelection.cpp	rendertree	.*	D: the selection's start and end renderers and the repaint request when it changes; selection geometry only
+ud	rendering/RenderSelection.h	rendertree	.*	D: unchanged declarations
+ud	rendering/RenderSelectionGeometry.cpp	rendertree	.*	D: selection rectangles of one renderer; geometry only
+ud	rendering/RenderSelectionGeometry.h	rendertree	.*	D: unchanged declarations
+ud	rendering/RenderTreeAsText.cpp	rendertree	.*	D: render tree dump (geometry, style, dirty bits, layers and their clip rectangles); the composited-layer line of the dump is a forwarder to the typed paint family (RenderTreeDumpPaintClient)
+ud	rendering/RenderTreeAsText.h	rendertree	.*	D: unchanged declarations
+ud	rendering/RepaintRectCalculation.h	rendertree	.*	D: two-value enum (fast, accurate); data only
+ud	dom/ScrollRectToVisibleOptions.h	rendertree	.*	D: options of scroll-into-view requests; data only (also listed for domtree)
+ud	rendering/TextAutoSizing.cpp	rendertree	.*	D: text auto-sizing rewrites computed styles; configured out unless ENABLE(TEXT_AUTOSIZING); no layout algorithm or painting
+ud	rendering/TextAutoSizing.h	rendertree	.*	D: unchanged declarations
+ud	rendering/TextBoxSelectableRange.h	rendertree	.*	D: selectable range of a text box; pure data
+ud	rendering/TransformOperationData.cpp	rendertree	.*	D: builds a transform operation's reference box from a renderer's bounding box; pure geometry
+ud	style/values/motion/TransformOperationData.h	rendertree	.*	D: transform operation reference box; pure geometry (also listed for cssparse)
+ud	rendering/VisibleRectContext.h	rendertree	.*	D: options of the visible-rect computation; data only
+ud	rendering/updating/RenderTreeBuilder.cpp	rendertree	.*	U: the builder keeps renderer construction, attachment, detachment, reparenting, anonymous wrappers and teardown for every family; its one layout operation, the inline-layout update after an insertion or removal, is a forwarder to the typed layout family (invalidateLineLayout); it still reads the frame view's layout context for deferred destruction and the 'layout must not mutate the tree' assertion (STUBS.md G5 U and D)
+ud	rendering/updating/RenderTreeBuilder.h	rendertree	.*	U: unchanged; the builder's public entry points and its per-family helper members
+ud	rendering/updating/RenderTreeBuilderBlock.cpp	rendertree	.*	U: attach and detach under blocks, anonymous block creation, collapse and removal of leftover anonymous blocks, dirty bits on the affected blocks; no layout or paint code
+ud	rendering/updating/RenderTreeBuilderBlock.h	rendertree	.*	U: unchanged declarations
+ud	rendering/updating/RenderTreeBuilderBlockFlow.cpp	rendertree	.*	U: attach under block flows and moving all children (floats included) between blocks; no layout or paint code
+ud	rendering/updating/RenderTreeBuilderBlockFlow.h	rendertree	.*	U: unchanged declarations
+ud	rendering/updating/RenderTreeBuilderFirstLetter.cpp	rendertree	.*	U: first-letter pseudo-element renderers; picks the initial-letter font size from font cap heights (style arithmetic, not layout)
+ud	rendering/updating/RenderTreeBuilderFirstLetter.h	rendertree	.*	U: unchanged declarations
+ud	rendering/updating/RenderTreeBuilderFormControls.cpp	rendertree	.*	U: the anonymous inner block of buttons and the generated pseudo-element renderers of form controls; no layout or paint code
+ud	rendering/updating/RenderTreeBuilderFormControls.h	rendertree	.*	U: unchanged declarations
+ud	rendering/updating/RenderTreeBuilderInline.cpp	rendertree	.*	U: attach under inlines, splitting around block children; no layout or paint code
+ud	rendering/updating/RenderTreeBuilderInline.h	rendertree	.*	U: unchanged declarations
+ud	rendering/updating/RenderTreeBuilderList.cpp	rendertree	.*	U: list marker placement and the search for the line box parent; reads isEmptyInline from RenderInline (STUBS.md G5 U and D)
+ud	rendering/updating/RenderTreeBuilderList.h	rendertree	.*	U: unchanged declarations
+ud	rendering/updating/RenderTreeBuilderMultiColumn.cpp	rendertree	.*	U: multi-column flow, set and spanner placeholder renderers; dirty bits only
+ud	rendering/updating/RenderTreeBuilderMultiColumn.h	rendertree	.*	U: unchanged declarations
+ud	rendering/updating/RenderTreeBuilderRuby.cpp	rendertree	.*	U: the wrappers of style-based ruby children; no layout or paint code
+ud	rendering/updating/RenderTreeBuilderRuby.h	rendertree	.*	U: unchanged declarations
+ud	rendering/updating/RenderTreeBuilderSVG.cpp	rendertree	.*	U: attach and detach under SVG roots, containers, text and inlines, the viewport container; no layout or paint code
+ud	rendering/updating/RenderTreeBuilderSVG.h	rendertree	.*	U: unchanged declarations
+ud	rendering/updating/RenderTreeBuilderTable.cpp	rendertree	.*	U: anonymous table, section, row and cell wrappers, attach under table parts and collapsing of anonymous siblings; dirty bits only
+ud	rendering/updating/RenderTreeBuilderTable.h	rendertree	.*	U: unchanged declarations
+ud	rendering/updating/RenderTreePosition.cpp	rendertree	.*	U: the next sibling renderer a new renderer goes before (composed-tree order); no layout or paint code
+ud	rendering/updating/RenderTreePosition.h	rendertree	.*	U: unchanged declarations
+ud	layout/algorithms/g5/ud/RenderTreeBuilderLayout.cpp	boxlayout	.*	typed U output (the builder's line layout update moved unchanged, with the integrated layout family)
+ud	paint/g5/ud/EventRegionContextPaint.cpp	paint	.*	typed D output (EventRegionContext moved unchanged)
+ud	paint/g5/ud/RenderTreeAsTextPaint.cpp	paint	.*	typed D output (the composited-layer line of the render tree dump moved unchanged, with the integrated paint family)
+ud	paint/g5/ud/TreeStageRegistration.cpp	paint	.*	typed U and D output (integration-only registrar of the two families)
+ud	rendering/stage/ud/TreeBuilderStageClients.h	rendertree	.*	typed U output (RenderTreeBuilderLayoutClient interface)
+ud	rendering/stage/ud/TreeDumpStageClients.h	rendertree	.*	typed D output (RenderTreeDumpPaintClient interface)
+ud	rendering/stage/ud/TreeStageState.h	rendertree	.*	typed U and D output (per-context handle bundle and lookups)
+ud	rendering/stage/ud/TreeStages.cpp	rendertree	.*	typed U and D output (handle bundle and lookups)

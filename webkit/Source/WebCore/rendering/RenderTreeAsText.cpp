@@ -35,7 +35,6 @@
 #include "NodeRendererInlines.h"
 #include "VisibleSelection.h"
 #include "ElementInlines.h"
-#include "GraphicsLayer.h"
 #include "HTMLElement.h"
 #include "HTMLNames.h"
 #include "HTMLSpanElement.h"
@@ -57,7 +56,6 @@
 #include "RenderFragmentContainer.h"
 #include "RenderInline.h"
 #include "RenderIterator.h"
-#include "RenderLayerBacking.h"
 #include "RenderLayerInlines.h"
 #include "RenderLayerScrollableArea.h"
 #include "RenderLineBreak.h"
@@ -80,6 +78,8 @@
 #include "StylePropertiesInlines.h"
 #include "StyleKeyword+Logging.h"
 #include "StylePrimitiveNumericTypes+Logging.h"
+#include <WebCore/TreeDumpStageClients.h>
+#include <WebCore/TreeStageState.h>
 #include <wtf/HexNumber.h>
 #include <wtf/Vector.h>
 #include <wtf/text/TextStream.h>
@@ -614,10 +614,8 @@ inline void writeLayerUsingGeometryType(TextStream& ts, const RenderLayer& layer
 
     if (behavior.contains(RenderAsTextFlag::ShowCompositedLayers)) {
         if (layer.isComposited()) {
-            ts << " (composited "_s << layer.compositor().reasonsForCompositing(layer)
-                << ", bounds=" << layer.backing()->compositedBounds()
-                << ", drawsContent=" << layer.backing()->graphicsLayer()->drawsContent()
-                << ", paints into ancestor=" << layer.backing()->paintsIntoCompositedAncestor() << ")";
+            // The compositor's state is the paint stage's to describe (paint/g5/ud/RenderTreeAsTextPaint.cpp).
+            renderTreeDumpPaintClient(layer).writeCompositedLayerState(ts, layer);
         } else if (layer.paintsIntoProvidedBacking())
             ts << " (shared backing of "_s << layer.backingProviderLayer() << ')';
     }

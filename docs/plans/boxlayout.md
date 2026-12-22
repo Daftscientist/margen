@@ -310,3 +310,8 @@ Flex layout's renderer side is in layout/algorithms/g5/f/. RenderFlexibleBoxLayo
 ## Status, 2026-12-21 (package g5-t)
 
 The table renderers' layout half is in layout/algorithms/g5/t/ (RenderTableLayout.cpp, RenderTableSectionLayout.cpp, RenderTableRowLayout.cpp and RenderTableCellLayout.cpp: table width and height, caption placement, extra height distribution to rows, row and cell layout, intrinsic widths and their contributions, overflow from cells, the pagination relayout mark, and the factory for the sizing strategy), reached through the typed `RenderTableLayoutClient` family (15 operations) (docs/cut/g5/t-results.md). TableLayout, AutoTableLayout and FixedTableLayout are classified boxlayout as whole files; they are still listed in G5-native-rendertree.sources, a handoff to R. All of this still compiles into the engine, not into this crate, and RenderTable still owns its sizing strategy as a member (STUBS.md "G5 T").
+
+## Status, 2026-12-21 (package g5-ud)
+
+The render tree builder's one layout operation is in layout/algorithms/g5/ud/RenderTreeBuilderLayout.cpp: after a renderer is inserted into or removed from a block's inline content, the block's line layout is kept in step or dropped (`LayoutIntegration::LineLayout::blockContainer`, `shouldInvalidateLineLayoutAfterTreeMutation`, `insertedIntoTree`, `removedFromTree`). The tree half asks only when a layout service was ever installed. Caret rectangles and hit testing (rendertree) still read the inline iterators and line boxes: the published-geometry question above applies to them too (docs/cut/g5/ud-results.md).
+

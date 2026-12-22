@@ -194,3 +194,6 @@ Done when: `margen-build rendertree` passes, meaning cargo build -p rendertree a
 ## Size
 
 About 32 hours; about 215 C++ files.
+
+**Status, 2026-12-21 (package g5-ud).** U and D were almost entirely tree code. The builder (rendering/updating/RenderTreeBuilder*, RenderTreePosition), hit testing, selection and caret geometry, the event regions and the render tree dump stay in rendertree; three pieces went to other stages: the builder's update of a block's inline layout after an insertion or removal (a layout family, 1 operation, none asked when a tree never had a layout service), the dump's compositor line (a paint family, 1 operation) and `EventRegionContext` (paint, defined in paint/g5/ud/). The tree objects reference no layout or paint symbol of those pieces (docs/cut/g5/ud-results.md); the 65 inventory rows are classified in docs/cut/g5/ud-stages.tsv. Left for later: the builder still reads the frame view's layout context, and the tree files still include the block headers that name the line layout (STUBS.md "G5 U and D").
+
