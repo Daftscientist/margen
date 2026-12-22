@@ -359,6 +359,7 @@ void HTMLTreeBuilder::processToken(AtomHTMLToken&& token)
         processEndTag(WTF::move(token));
         break;
     case HTMLToken::Type::Comment:
+    case HTMLToken::Type::ProcessingInstruction:
         m_shouldSkipLeadingNewline = false;
         processComment(WTF::move(token));
         return;
@@ -2458,9 +2459,10 @@ void HTMLTreeBuilder::processEndTag(AtomHTMLToken&& token)
     }
 }
 
+// Also handles processing instruction tokens, which go where a comment would.
 void HTMLTreeBuilder::processComment(AtomHTMLToken&& token)
 {
-    ASSERT(token.type() == HTMLToken::Type::Comment);
+    ASSERT(token.type() == HTMLToken::Type::Comment || token.type() == HTMLToken::Type::ProcessingInstruction);
     if (m_insertionMode == InsertionMode::Initial
         || m_insertionMode == InsertionMode::BeforeHTML
         || m_insertionMode == InsertionMode::AfterAfterBody
@@ -3037,6 +3039,7 @@ void HTMLTreeBuilder::processTokenInForeignContent(AtomHTMLToken&& token)
         break;
     }
     case HTMLToken::Type::Comment:
+    case HTMLToken::Type::ProcessingInstruction:
         m_tree.insertComment(WTF::move(token));
         return;
     case HTMLToken::Type::Character: {

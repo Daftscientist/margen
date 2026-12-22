@@ -110,6 +110,8 @@ public:
     void finishedParsing();
 
     void insertDoctype(AtomHTMLToken&&);
+    // The three insertComment functions take a comment token or a processing instruction token: both are
+    // inserted where the HTML Standard inserts a comment.
     void insertComment(AtomHTMLToken&&);
     void insertCommentOnDocument(AtomHTMLToken&&);
     void insertCommentOnHTMLHtmlElement(AtomHTMLToken&&);

@@ -79,13 +79,19 @@ public:
     const String& comment() const LIFETIME_BOUND;
     String& comment() LIFETIME_BOUND;
 
+    // ProcessingInstruction
+
+    const String& processingInstructionTarget() const LIFETIME_BOUND;
+    String& processingInstructionData() LIFETIME_BOUND;
+
     bool hasDuplicateAttribute() const { return m_hasDuplicateAttribute; }
 
 private:
     void initializeAttributes(const HTMLToken::AttributeList& attributes);
 
     AtomString m_name; // StartTag, EndTag, DOCTYPE.
-    String m_data; // Comment
+    String m_target; // ProcessingInstruction
+    String m_data; // Comment, ProcessingInstruction (the data)
     std::unique_ptr<DoctypeData> m_doctypeData; // DOCTYPE.
     Vector<Attribute> m_attributes; // StartTag, EndTag.
 
@@ -183,6 +189,18 @@ inline String& AtomHTMLToken::comment()
     return m_data;
 }
 
+inline const String& AtomHTMLToken::processingInstructionTarget() const
+{
+    ASSERT(m_type == Type::ProcessingInstruction);
+    return m_target;
+}
+
+inline String& AtomHTMLToken::processingInstructionData()
+{
+    ASSERT(m_type == Type::ProcessingInstruction);
+    return m_data;
+}
+
 inline bool AtomHTMLToken::forceQuirks() const
 {
     ASSERT(m_type == Type::DOCTYPE);
@@ -276,6 +294,10 @@ inline AtomHTMLToken::AtomHTMLToken(HTMLToken& token)
             m_data = token.comment().span();
         return;
     }
+    case Type::ProcessingInstruction:
+        m_target = StringImpl::create8BitIfPossible(token.processingInstructionTarget().span());
+        m_data = StringImpl::create8BitIfPossible(token.processingInstructionData().span());
+        return;
     case Type::Character:
         m_externalCharacters = token.characters().span();
         m_externalCharactersIsAll8BitData = token.charactersIsAll8BitData();

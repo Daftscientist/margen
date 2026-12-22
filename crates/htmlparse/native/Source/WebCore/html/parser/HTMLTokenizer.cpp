@@ -76,6 +76,13 @@ static std::span<const Latin1Character> findPlainTextInQuotedAttributeValue(std:
     return span.first(it - span.begin());
 }
 
+// A processing instruction target that starts with "xml" in any letter case is reserved for XML; the HTML
+// parser reads such markup as a bogus comment.
+static bool isReservedXMLTarget(const HTMLToken::DataVector& target)
+{
+    return target.size() == 3 && toASCIILower(target[0]) == 'x' && toASCIILower(target[1]) == 'm' && toASCIILower(target[2]) == 'l';
+}
+
 static inline Latin1Character NODELETE convertASCIIAlphaToLower(char16_t character)
 {
     ASSERT(isASCIIAlpha(character));
@@ -337,11 +344,10 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             ADVANCE_PAST_NON_NEWLINE_TO(TagNameState);
         }
         if (character == '?') {
-            parseError();
-            // The spec consumes the current character before switching
-            // to the bogus comment state, but it's easier to implement
-            // if we reconsume the current character.
-            RECONSUME_IN(BogusCommentState);
+            // "<?" starts a processing instruction. If what follows turns out not to be one, the token
+            // becomes the bogus comment that "<?" used to start (see ContinueBogusCommentState).
+            m_token.beginProcessingInstruction();
+            ADVANCE_PAST_NON_NEWLINE_TO(ContinueBogusCommentState);
         }
         parseError();
         bufferASCIICharacter('<');
@@ -992,6 +998,46 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
     END_STATE()
 
     BEGIN_STATE(ContinueBogusCommentState)
+        // This state also reads processing instructions, which start as "<?" and are told apart from bogus
+        // comments as their characters arrive; the token's type says which of the two is being read. The rule:
+        //  - The target is an ASCII letter or "_", then ASCII letters, digits, "-" and "_", and ends at white
+        //    space, "?" or ">". Any other character, a target that does not start with a letter or "_", and
+        //    a target that starts with "xml" in any letter case make the markup a bogus comment instead, whose
+        //    text is "?" followed by everything up to ">".
+        //  - The data is everything after the target up to ">", without its leading white space and without
+        //    one "?" at its end.
+        //  - The end of the input inside a processing instruction drops the markup: no node is made.
+        if (m_token.type() == HTMLToken::Type::ProcessingInstruction) {
+            if (character == kEndOfFileMarker) {
+                m_token.clear();
+                RECONSUME_IN(DataState);
+            }
+            if (m_token.processingInstructionPart() == HTMLToken::ProcessingInstructionPart::Target) {
+                bool targetIsEmpty = m_token.processingInstructionTarget().isEmpty();
+                bool startsTarget = isASCIIAlpha(character) || character == '_';
+                bool continuesTarget = isASCIIAlphanumeric(character) || character == '-' || character == '_';
+                if (targetIsEmpty ? startsTarget : continuesTarget) {
+                    m_token.appendToProcessingInstructionTarget(character);
+                    if (isReservedXMLTarget(m_token.processingInstructionTarget()))
+                        m_token.convertProcessingInstructionToBogusComment();
+                    ADVANCE_TO(ContinueBogusCommentState);
+                }
+                if (!targetIsEmpty && (isTokenizerWhitespace(character) || character == '?' || character == '>')) {
+                    m_token.beginProcessingInstructionData();
+                    RECONSUME_IN(ContinueBogusCommentState);
+                }
+                m_token.convertProcessingInstructionToBogusComment();
+                RECONSUME_IN(ContinueBogusCommentState);
+            }
+            if (character == '>') {
+                m_token.endProcessingInstruction();
+                return emitAndResumeInDataState(source);
+            }
+            if (m_token.processingInstructionData().isEmpty() && isTokenizerWhitespace(character))
+                ADVANCE_TO(ContinueBogusCommentState);
+            m_token.appendToProcessingInstructionData(character);
+            ADVANCE_TO(ContinueBogusCommentState);
+        }
         if (character == '>')
             return emitAndResumeInDataState(source);
         if (character == kEndOfFileMarker)
