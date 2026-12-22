@@ -133,3 +133,13 @@ fn loading_checks_the_descriptions_against_the_api() {
     assert!(err.contains("Element has no member noSuchMember"), "{err}");
     assert!(err.contains("example of Element.getAttribute"), "{err}");
 }
+
+#[test]
+fn the_list_of_crates_follows_the_status() {
+    let status = std::fs::read_to_string(common::fixture_inputs().root.join("docs/STATUS.md")).unwrap();
+    let alone = |text: &str| margen_docgen::status::standalone_crates(text, &common::fixture_inputs().root).into_iter().collect::<Vec<_>>();
+    // `markdom` runs in the whole engine only, and `pagerun` is planned.
+    assert_eq!(alone(&status), ["domtree"]);
+    // When a crate begins to work on its own, the list on the site must follow.
+    assert_eq!(alone(&status.replace("In the whole engine", "Works on its own")), ["domtree", "markdom"]);
+}

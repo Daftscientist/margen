@@ -6,6 +6,7 @@ svgdom	The same for SVG
 cssparse	Reads and writes style sheets
 cssstyle	Works out which styles win
 animtimeline	Steps animations by a clock you hold
+rendertree	Decides which boxes a page needs
 boxlayout	Gives every box a place and a size
 boxpaint	Turns boxes into drawing commands
 paintlist	Records drawing commands and plays them back

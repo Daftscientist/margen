@@ -11,8 +11,9 @@ use crate::lang::Lang;
 use crate::markdown::{self, escape, Heading};
 use crate::page::{Page, Piece, Section};
 use crate::{refpages, Docs};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
+use std::path::Path;
 
 /// What proves that a language can do a job.
 enum Proof {
@@ -71,6 +72,29 @@ impl Facts {
         }
         Ok(facts)
     }
+}
+
+/// The crates that `docs/STATUS.md` says a program can use on their own: those named in the first column of its table,
+/// except the ones that are planned or run in the whole engine only.
+pub fn standalone_crates(status: &str, root: &Path) -> BTreeSet<String> {
+    let mut out = BTreeSet::new();
+    for row in table(status).skip(1) {
+        let [names, state, ..] = row.as_slice() else { continue };
+        if state.starts_with("Planned") || state.starts_with("**In the whole engine") {
+            continue;
+        }
+        // The names between backticks. A row may also name folders and tools, which are not crates to use.
+        out.extend(names.split('`').skip(1).step_by(2).filter(|n| !n.contains('/') && root.join("crates").join(n).is_dir()).map(String::from));
+    }
+    out
+}
+
+/// The page "Use one part" lists exactly the crates that work on their own.
+pub fn check_crates(docs: &Docs) -> Vec<String> {
+    let listed: BTreeSet<String> = docs.crates.iter().map(|(name, _)| name.clone()).collect();
+    let missing = docs.standalone.difference(&listed).map(|n| format!("docs/site/crates.tsv: {n} is missing, and docs/STATUS.md says that it works on its own"));
+    let extra = listed.difference(&docs.standalone).map(|n| format!("docs/site/crates.tsv: {n} is listed, but docs/STATUS.md does not say that it works on its own"));
+    missing.chain(extra).collect()
 }
 
 /// The rows of the first Markdown table in `text`, without its separator line.

@@ -5,7 +5,7 @@ A small, hand-written stand-in for the sources of the documentation, so that the
 
 | Here | Stands in for |
 |---|---|
-| `checkout/` | the bindings of a checkout, with a few members each, and the README's tables. Python and Bun lack `DOMTokenList.contains`, which the others have |
+| `checkout/` | the bindings of a checkout, with a few members each, the README's tables and a few rows of `docs/STATUS.md`. Python and Bun lack `DOMTokenList.contains`, which the others have |
 | `reference/margen.idl` | `docs/reference/margen.idl`: a few Margen-only interfaces, enough to test how they are planned (a window made from a dictionary, an engine with a hook, an output function) |
 | `reference/*.md`, `reference/*.tsv` | `docs/reference`: three described interfaces and the short sentences |
 | `site/guides/` | `docs/site/guides`: three guides of "Learn Margen", four for each language, and one for C only |

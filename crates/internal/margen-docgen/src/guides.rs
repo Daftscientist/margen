@@ -275,7 +275,7 @@ fn in_your_language(docs: &Docs, guide: &Guide, slugs: &str) -> Result<Piece, St
     Ok(Piece::Html { html, markdown, headings: Vec::new() })
 }
 
-/// The crates a program can use on their own (`docs/site/crates.tsv`), checked against the repository.
+/// The crates a program can use on their own (`docs/site/crates.tsv`). [`crate::status::check_crates`] keeps the list true.
 fn crates_piece(docs: &Docs) -> Result<Piece, String> {
     let mut markdown = String::from("| Crate | What it does |\n|---|---|\n");
     for (name, words) in &docs.crates {

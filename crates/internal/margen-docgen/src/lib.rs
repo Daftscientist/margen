@@ -37,7 +37,7 @@ pub mod surface;
 pub mod trials;
 pub mod words;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 /// Where the inputs are. [`Inputs::for_checkout`] fills in the defaults for a Margen checkout.
@@ -91,6 +91,8 @@ pub struct Docs {
     pub facts: status::Facts,
     /// The crates the site names, with a few words about each (`docs/site/crates.tsv`).
     pub crates: Vec<(String, String)>,
+    /// The crates that work on their own, as `docs/STATUS.md` says.
+    pub standalone: BTreeSet<String>,
     /// The drawings of the guides, by name: the HTML, and what it shows in words (`docs/site/diagrams`).
     pub diagrams: BTreeMap<String, (String, String)>,
 }
@@ -123,10 +125,12 @@ pub fn read(inputs: &Inputs) -> Result<Docs, String> {
     let readme = inputs.root.join("README.md");
     let facts = status::Facts::read(&std::fs::read_to_string(&readme).map_err(|e| format!("cannot read {}: {e}", readme.display()))?)?;
     let crates = words::pairs(&inputs.site.join("crates.tsv"))?;
+    let status = inputs.root.join("docs/STATUS.md");
+    let standalone = status::standalone_crates(&std::fs::read_to_string(&status).map_err(|e| format!("cannot read {}: {e}", status.display()))?, &inputs.root);
     let diagrams = diagrams(&inputs.site.join("diagrams"))?;
     let examples = results::Results::load(&programs);
     let trials = trials::Sources::load(&inputs.reference)?;
-    Ok(Docs { trials, api, reference, words, surface, guides, programs, examples, facts, crates, diagrams })
+    Ok(Docs { trials, api, reference, words, surface, guides, programs, examples, facts, crates, standalone, diagrams })
 }
 
 /// The drawings: each file starts with a comment that says in words what it shows.
@@ -178,6 +182,7 @@ pub fn check(docs: &Docs) -> Vec<String> {
     for page in site::pages(docs).unwrap_or_default().iter().filter(|p| p.short.as_ref().is_some_and(|s| limits::sentences(s) > limits::INTRO_SENTENCES)) {
         problems.push(format!("{}: \"In short\" has more than {} sentences", page.path, limits::INTRO_SENTENCES));
     }
+    problems.extend(status::check_crates(docs));
     problems.extend(refpages::check(docs));
     problems.extend(docs.examples.check(docs));
     problems
