@@ -287,8 +287,8 @@ css/CSS2/floats-clear/margin-collapse-clear-017.xht	PASS
 css/CSS2/floats-clear/negative-clearance-after-adjoining-float.html	PASS
 css/CSS2/floats-clear/negative-clearance-after-bottom-margin.html	PASS
 css/CSS2/floats-clear/nested-clearance-new-formatting-context.html	PASS
-css/CSS2/floats-clear/no-clearance-adjoining-opposite-float.html	FAIL
-css/CSS2/floats-clear/no-clearance-due-to-large-margin-after-left-right.html	FAIL
+css/CSS2/floats-clear/no-clearance-adjoining-opposite-float.html	PASS
+css/CSS2/floats-clear/no-clearance-due-to-large-margin-after-left-right.html	PASS
 css/CSS2/floats-clear/no-clearance-due-to-large-margin.html	PASS
 css/CSS2/floats-clear/second-float-inside-empty-cleared-block-after-margin.html	PASS
 css/CSS2/floats-clear/second-float-inside-empty-cleared-block.html	PASS
@@ -368,8 +368,8 @@ css/CSS2/floats/floats-wrap-bfc-008.html	PASS
 css/CSS2/floats/floats-wrap-bfc-outside-001.xht	PASS
 css/CSS2/floats/floats-wrap-bfc-with-margin-004.html	PASS
 css/CSS2/floats/floats-wrap-bfc-with-margin-005.html	PASS
-css/CSS2/floats/floats-wrap-bfc-with-margin-006.tentative.html	FAIL
-css/CSS2/floats/floats-wrap-bfc-with-margin-007.tentative.html	FAIL
+css/CSS2/floats/floats-wrap-bfc-with-margin-006.tentative.html	PASS
+css/CSS2/floats/floats-wrap-bfc-with-margin-007.tentative.html	PASS
 css/CSS2/floats/floats-wrap-bfc-with-margin-008.tentative.html	FAIL
 css/CSS2/floats/floats-wrap-bfc-with-margin-009.tentative.html	FAIL
 css/CSS2/floats/floats-wrap-bfc-with-margin-010.html	PASS
@@ -392,7 +392,7 @@ css/CSS2/floats/negative-block-margin-pushing-float-out-of-block-formatting-cont
 css/CSS2/floats/negative-margin-float-positioning.html	PASS
 css/CSS2/floats/new-fc-beside-adjoining-float-2.html	PASS
 css/CSS2/floats/new-fc-beside-adjoining-float.html	PASS
-css/CSS2/floats/new-fc-beside-float-with-margin-rtl.html	FAIL
+css/CSS2/floats/new-fc-beside-float-with-margin-rtl.html	PASS
 css/CSS2/floats/new-fc-beside-float-with-margin.html	PASS
 css/CSS2/floats/new-fc-beside-float-with-min-width.html	PASS
 css/CSS2/floats/new-fc-relayout.html	PASS
@@ -404,7 +404,7 @@ css/CSS2/floats/overflow-scroll-float-paint-order.html	FAIL
 css/CSS2/floats/overhanging-float-paint-order.html	FAIL
 css/CSS2/floats/table-sizing-with-adjacent-floats.html	PASS
 css/CSS2/floats/zero-available-space-float-positioning.html	PASS
-css/CSS2/floats/zero-width-floats-positioning.tentative.html	FAIL
+css/CSS2/floats/zero-width-floats-positioning.tentative.html	PASS
 css/CSS2/floats/zero-width-floats.html	PASS
 css/CSS2/linebox/anonymous-inline-inherit-001.html	PASS
 css/CSS2/linebox/baseline-block-with-overflow-001.html	PASS
@@ -770,7 +770,7 @@ css/CSS2/margin-padding-clear/margin-applies-to-012.xht	PASS
 css/CSS2/margin-padding-clear/margin-applies-to-013.xht	PASS
 css/CSS2/margin-padding-clear/margin-applies-to-014.xht	PASS
 css/CSS2/margin-padding-clear/margin-applies-to-015.xht	PASS
-css/CSS2/margin-padding-clear/margin-auto-on-block-box.html	FAIL
+css/CSS2/margin-padding-clear/margin-auto-on-block-box.html	PASS
 css/CSS2/margin-padding-clear/margin-backgrounds-002.xht	PASS
 css/CSS2/margin-padding-clear/margin-backgrounds-003.xht	PASS
 css/CSS2/margin-padding-clear/margin-border-padding-001.xht	PASS
@@ -6382,7 +6382,7 @@ css/css-display/display-contents-text-only-content-properties.html	PASS
 css/css-display/display-contents-tr-001.html	PASS
 css/css-display/display-contents-whitespace-inside-inline.html	PASS
 css/css-display/display-flow-root-001.html	PASS
-css/css-display/display-flow-root-002.html	FAIL
+css/css-display/display-flow-root-002.html	PASS
 css/css-display/display-flow-root-list-item-001.html	FAIL
 css/css-display/display-inline-on-block-container.html	PASS
 css/css-display/display-math-on-pseudo-elements-002.html	FAIL
