@@ -83,6 +83,7 @@ enum class CSSSelectorPseudoClass : uint8_t {
     Future,
 #endif
     Has,
+    HasSlotted,
     Heading,
     Horizontal,
     Host,
