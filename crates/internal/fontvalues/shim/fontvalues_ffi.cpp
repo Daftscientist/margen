@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 //
 // C ABI over WebCore's font value layer: matching a requested weight, width and slope against the faces of a family

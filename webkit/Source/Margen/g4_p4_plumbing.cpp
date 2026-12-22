@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 // Pre-P4 geometry oracle: build/p4-baseline-bin tools captured at the extraction
 // baseline, viewport 400x300. See fixtures/g4-p4/README.md for provenance.

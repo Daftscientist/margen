@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # Run the feature tests (margen_features) under the same controlled font setup the reftests use, write
 # <out>/pass.txt, and check it against the profile's golden list (the ratchet).

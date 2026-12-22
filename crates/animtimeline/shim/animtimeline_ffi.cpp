@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 //
 // C ABI over WebKit's animation runtime on a document created by the domtree crate and styled by the cssstyle crate:

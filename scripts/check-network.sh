@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # D3 (no network): run the feature tests and a slice of the reftests under strace and fail if the process
 # creates any socket or calls connect, bind, listen or accept. That covers internet sockets, Unix sockets

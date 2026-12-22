@@ -10,7 +10,7 @@
  *   - A handle is a Node-API "external" that owns one reference to a Margen object and releases it when the
  *     JavaScript garbage collector drops it.
  *
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: MIT OR Apache-2.0
  */
 
 #ifndef MARGEN_NODE_RUNTIME_H

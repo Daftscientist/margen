@@ -14,7 +14,7 @@
  *     counters have the real library's names too (margen_testing_*), so one language test runs against either.
  *
  * It is not a DOM: there is no parser, no style, no tree invariants beyond "a node has one parent".
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: MIT OR Apache-2.0
  */
 
 #define _POSIX_C_SOURCE 200809L

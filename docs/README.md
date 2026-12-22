@@ -23,7 +23,7 @@ Start with the [README](../README.md) for what Margen is.
 | [TESTING.md](TESTING.md) | What is tested where, the engine job and its results (web-platform-tests subset, reference tests) |
 | [FUZZING.md](FUZZING.md) | Fuzzing and sanitizer runs: what runs, what was found, what is not covered |
 | [SIZE.md](SIZE.md) | Release size: measurements, budgets and how the check works |
-| [LICENSING.md](LICENSING.md) | Licence obligations and the release checklist |
+| [LICENSING.md](LICENSING.md) | How each file is licensed, what the LGPL asks of a program that uses the crates, which crates are free of it, and the release checklist. [licences.tsv](licences.tsv) lists the licence of every file that is not under Margen's own licence |
 | [assets/](assets/README.md) | The brand pack (logos, colours, fonts) and the crate diagram the README shows, and the script that draws the diagram |
 | [layers.txt](layers.txt) | The directory layering `scripts/dir-deps.py` uses to find wrong-way dependencies in the whole-engine build. Not the crate order (that is in [ARCHITECTURE.md](ARCHITECTURE.md#layers)) |
 

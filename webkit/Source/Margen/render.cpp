@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 
 // margen_render: HTML (or XHTML, SVG) file in, PNG out, through the real WebCore pipeline.

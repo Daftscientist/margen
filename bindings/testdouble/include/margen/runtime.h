@@ -6,7 +6,7 @@
  * bindings/templates/test_templates.py compares the function names the templates use against it.
  *
  * Margen web API C ABI: shared runtime types. The design is in docs/BINDINGS.md.
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: MIT OR Apache-2.0
  */
 
 #ifndef MARGEN_RUNTIME_H

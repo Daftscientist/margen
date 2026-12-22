@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # Phase 1 acceptance (docs/PHASE1-GOAL.md "Done means"). Prints PASS, FAIL or TODO per criterion and
 # exits 0 only when every criterion passes. TODO means the check is not written yet and counts as failure.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # G3 isolation acceptance (design 5.3, package Z2): crates/domtree, crates/markdom and crates/svgdom build and pass their tests from a copy with no
 # webkit/ tree and no engine build, and each linked test binary contains none of the engine subsystems it must not reach.

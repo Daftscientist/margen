@@ -11,4 +11,5 @@ Rules:
 - Never add placeholder definitions to satisfy the linker, and never weaken, skip or delete tests. Cut wrong-direction dependencies properly; record deliberate scope removals in `docs/STUBS.md` and decisions in `docs/DECISIONS.md` (both append only).
 - Build and test with `scripts/margen-build <crate...>` (remote). Do not run the whole-engine CMake build or compile WebKit C++ locally unless asked.
 - Work on your own branch, edit only the paths your task owns, commit after each green step, push, and open a pull request into `main`. Do not merge.
+- New files you write start with a comment holding `MIT OR Apache-2.0` as the `SPDX-License-Identifier` and `2026 Margen contributors` as the `SPDX-FileCopyrightText` (copy the first lines of any script) (documents and data files need none). A file you take from WebKit or another project keeps its own notice and licence. After adding such a file, or moving files between crates, run `python3 scripts/crate-licence.py --write` and commit what it changes ([docs/LICENSING.md](docs/LICENSING.md)).
 - Machine-specific details (hosts, accounts, tokens) never go into tracked files.

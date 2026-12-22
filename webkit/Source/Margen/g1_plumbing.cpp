@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 // Internal G1 service parity and lifetime checks. Build/run margen_g1_plumbing.
 // Legacy accessors intentionally serve as the parity oracle during P1-P8.

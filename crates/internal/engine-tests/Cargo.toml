@@ -3,7 +3,7 @@ name = "engine-tests"
 description = "Tests that use several Margen crates' Rust APIs in one program, all on the one engine thread; the crate itself has no API"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license = "MIT OR Apache-2.0"
 repository.workspace = true
 publish = false
 

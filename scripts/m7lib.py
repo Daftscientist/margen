@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 """Small text-editing helpers for the M7 strip scripts (scripts/m7/*.py). Every helper asserts that it changed
 something, so a script that no longer matches the tree fails loudly instead of silently doing nothing."""

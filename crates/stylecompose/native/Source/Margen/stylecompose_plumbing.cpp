@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 // The style composer's own check on the whole engine: a page stays live. Every step changes the document the way a
 // program does through the web's API (classList, setAttribute, textContent, appendChild, remove, insertRule) and then

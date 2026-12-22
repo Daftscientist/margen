@@ -87,7 +87,8 @@ Work is done in small work items, each on its own branch with an independent rev
 | Security | Fuzz targets, sanitizer runs, the tool that maps WebKit's security fixes to the crates' files; then the two bugs the fuzzers found, fixed | Merged (#138, #139) |
 | Size budget | Per-crate and engine size report, budgets and a check | Merged (#140) |
 | API documentation | `margen-docgen`, `docs/reference`, the guides and the site, published to GitHub Pages from `main` by the docs workflow | Merged (#150) |
-| Bindings on the engine | The generated web API compiled into `domtree`, `markdom` and `cssstyle`; the `margen` crate with the `Window` and `libmargen`; the C++ layer; the conformance suite in Rust, C, C++, Python and Bun against the engine | In review (`agent/bindings-engine`) |
+| Bindings on the engine | The generated web API compiled into `domtree`, `markdom` and `cssstyle`; the `margen` crate with the `Window` and `libmargen`; the C++ layer; the conformance suite in Rust, C, C++, Python and Bun against the engine | Merged (#163) |
+| Licensing | Licences per file in the REUSE standard (`REUSE.toml`, `LICENSES/`, `reuse lint` in the Checks workflow), `MIT OR Apache-2.0` for the project's own code, every crate's exact `license`, `docs/licences.tsv` (which WebKit files are BSD and portable, which are LGPL), and the LGPL guidance for people who use the crates ([LICENSING.md](LICENSING.md)) | In review. Legal review, modification notices and the relinking question are open ([STUBS.md](STUBS.md), "licensing") |
 
 | Dependency diet | `htmlparse` on `margen-wtf` and `webnames` only; the font values in `fontvalues`, the fonts behind a font backend interface in `fontcore`, with `textshape` the Skia backend; the drawing values in `gfxtypes`; the DOM's images, drag images and SVG filter effects as handles the paint layer fills; each crate's allowed dependencies checked by `scripts/check-deps.py` | In review |
 
@@ -111,6 +112,7 @@ Recorded in full in [DECISIONS.md](DECISIONS.md). The ones that shape the plan:
 - **Each crate's C header is the one definition of its interface**; the Rust declarations are generated from it. (2026-12-21)
 - **The core is independent of operating system and architecture.** What it needs from outside comes through `margen-platform`; hosts implement it. (2026-12-21)
 - **New code is safe Rust and may be `MIT OR Apache-2.0`**; `boxpaint` is the first such crate. (2026-12-21)
+- **Licences are per file.** What the project writes itself is `MIT OR Apache-2.0`; WebKit's and third parties' files keep theirs, recorded for every file; each crate's `license` is the expression of its files. (2026-12-22)
 - **Five supported languages:** Rust, C, C++, Python and Bun. (2026-12-21)
 - **The loader asks the host for bytes.** Nothing is fetched unless the host answers a `load` hook; browsing (navigation, windows, history, cookies) is a set of optional hooks; script is an interface, not an engine; there is no `Browser` object. Only the loader is in the first goal. (2026-12-21)
 - **Leaf components come from the best available libraries** where they measured at least as good as WebKit's, behind features. (2026-12-21)
@@ -120,6 +122,7 @@ Recorded in full in [DECISIONS.md](DECISIONS.md). The ones that shape the plan:
 | Question | State |
 |---|---|
 | The list of hooks a host can answer (navigation, windows, forms, history, cookies and storage) and the interface a script host sees | Not designed. Held for the owner; nothing past the loader is built until then ([DECISIONS.md](DECISIONS.md), "no browser layer") |
+| Legal review of the licensing model: the relinking duty for crates that Cargo links statically, the relicensing of the project's own code, and files under `LGPL-2.0-only` next to `LGPL-2.1-or-later` ones | Held for the owner ([LICENSING.md](LICENSING.md#open-questions-for-the-legal-review)); not legal advice until then |
 | Where `docshot` captures from a live document | Capture comes with `pagerun`; the format and codec are done and need no FlatBuffers library ([DECISIONS.md](DECISIONS.md), 2026-12-16) |
 
 Settled since the last update: which PNG encoder writes test images (2026-12-21, [DECISIONS.md](DECISIONS.md) "First pixels": a small writer in the example, with no dependency; tests compare decoded pixels, not file bytes), how a host drives the run loop (#76, #87: the host calls "run pending work"; see [ARCHITECTURE.md](ARCHITECTURE.md#hosts-windows-and-platforms-stay-outside)), how the DOM reads page settings (#79: a page-less settings value the DOM declares and `pagerun` fills in) and the FlatBuffers headers for `docshot` (not needed).
