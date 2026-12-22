@@ -658,43 +658,57 @@ void margen_cssstyle_declaration_release(CSSStyleDeclaration* declaration)
 
 char* margen_cssstyle_declaration_css_text(CSSStyleDeclaration* declaration, size_t* length)
 {
+    if (!declaration)
+        return copyOut(emptyString(), length);
     return copyOut(declaration->cssText(), length);
 }
 
 int margen_cssstyle_declaration_set_css_text(CSSStyleDeclaration* declaration, const char* text, size_t textLength)
 {
+    if (!declaration)
+        return MARGEN_CSSSTYLE_NOT_APPLICABLE;
     return code(declaration->setCssText(fromUTF8(text, textLength)));
 }
 
 unsigned margen_cssstyle_declaration_length(CSSStyleDeclaration* declaration)
 {
+    if (!declaration)
+        return 0;
     return declaration->length();
 }
 
 char* margen_cssstyle_declaration_item(CSSStyleDeclaration* declaration, unsigned index, size_t* length)
 {
-    if (index >= declaration->length())
+    if (!declaration || index >= declaration->length())
         return nullptr;
     return copyOut(declaration->item(index), length);
 }
 
 char* margen_cssstyle_declaration_property_value(CSSStyleDeclaration* declaration, const char* name, size_t nameLength, size_t* length)
 {
+    if (!declaration)
+        return copyOut(emptyString(), length);
     return copyOut(declaration->getPropertyValue(fromUTF8(name, nameLength)), length);
 }
 
 char* margen_cssstyle_declaration_property_priority(CSSStyleDeclaration* declaration, const char* name, size_t nameLength, size_t* length)
 {
+    if (!declaration)
+        return copyOut(emptyString(), length);
     return copyOut(declaration->getPropertyPriority(fromUTF8(name, nameLength)), length);
 }
 
 int margen_cssstyle_declaration_set_property(CSSStyleDeclaration* declaration, const char* name, size_t nameLength, const char* value, size_t valueLength, const char* priority, size_t priorityLength)
 {
+    if (!declaration)
+        return MARGEN_CSSSTYLE_NOT_APPLICABLE;
     return code(declaration->setProperty(fromUTF8(name, nameLength), fromUTF8(value, valueLength), fromUTF8(priority, priorityLength)));
 }
 
 int margen_cssstyle_declaration_remove_property(CSSStyleDeclaration* declaration, const char* name, size_t nameLength, char** removed, size_t* removedLength)
 {
+    if (!declaration)
+        return MARGEN_CSSSTYLE_NOT_APPLICABLE;
     auto result = declaration->removeProperty(fromUTF8(name, nameLength));
     if (result.hasException())
         return errorCode(result.exception().code());

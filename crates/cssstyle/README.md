@@ -37,7 +37,7 @@ let style = cssom::get_computed_style(&p, "").unwrap();
 let theme = StyleSheet::new(&doc, &StyleSheetInit::default()).unwrap();
 theme.replace_sync("p { color: blue }").unwrap();
 cssom::set_adopted_style_sheets(&doc.node(), &[theme]).unwrap();
-assert_eq!(style.property_value("color"), "rgb(0, 0, 255)");
+assert_eq!(style.property("color").unwrap(), "rgb(0, 0, 255)");
 
 let wide = cssom::match_media(&doc, "(min-width: 700px)").unwrap();
 let _listener = wide.add_change_listener(|change| println!("{} now {}", change.media, change.matches));
@@ -114,7 +114,7 @@ Everything is in [src/lib.rs](src/lib.rs).
 | `cssom::StyleSheet` | A style sheet: `of(&Node)` for a `<style>` element's, `new(&Document, &StyleSheetInit)` for a constructed one. `replace_sync`, `rule_count`, `rule`, `rules`, `insert_rule`, `delete_rule`, `rule_style`, `disabled` and `set_disabled`, `media_text` and `set_media_text`, `title`, `href`, `owner_node`. |
 | `cssom::style_sheets`, `adopted_style_sheets`, `set_adopted_style_sheets` | `document.styleSheets` and `adoptedStyleSheets` of a document. |
 | `cssom::Rule`, `RuleKind`, `PropertyDefinition` | A rule: `kind`, `css_text`, `parent_style_sheet`, `selector_text` and `set_selector_text`, `style`, `rules`, `insert_rule`, `delete_rule`, `condition_text`, `name`, `property_definition`. |
-| `cssom::StyleDeclaration`, `inline_style`, `get_computed_style` | A declaration block (a rule's `style`, `element.style`, or the read-only block of `getComputedStyle(element, pseudo)`): `css_text`, `set_css_text`, `len`, `item`, `property_value`, `property_priority`, `set_property`, `set_property_with_priority`, `remove_property`. |
+| `cssom::StyleDeclaration`, `inline_style`, `get_computed_style` | A declaration block (a rule's `style`, `element.style`, or the read-only block of `getComputedStyle(element, pseudo)`): `css_text`, `set_css_text`, `len`, `item`, `property` (`getPropertyValue`), `property_priority`, `set_property`, `set_property_with_priority`, `remove_property`. The `style` of a node that is not an element is an empty block that refuses changes. |
 | `cssom::computed_typed_value`, `TypedValue` | `computedStyleMap().get()`: a `Keyword`, a `Unit` (a number and its unit) or `Other` (the serialization). |
 | `cssom::match_media`, `MediaQueryList`, `ChangeListener` | `matchMedia()`: `media`, `matches`, `add_change_listener` (a closure, called on the engine thread with a `MediaQueryListChange`) and `remove_change_listener`. A listener lasts only as long as a handle to its list is kept. |
 | `cssom::css` | The `CSS` namespace: `supports`, `supports_condition`, `escape`, `register_property`. |

@@ -190,7 +190,7 @@ fn rules_have_a_kind_and_the_parts_of_their_kind() {
     );
     // A style rule: selector, declarations, serialization.
     assert_eq!(rules[0].selector_text().as_deref(), Some("p.a"));
-    assert_eq!(rules[0].style().unwrap().property_value("color"), "red");
+    assert_eq!(rules[0].style().unwrap().property("color").unwrap(), "red");
     assert_eq!(rules[0].css_text(), "p.a { color: red; }");
     assert_eq!(rules[0].parent_style_sheet(), Some(sheet.clone()));
     // Condition rules hold rules and their condition.
@@ -210,8 +210,8 @@ fn rules_have_a_kind_and_the_parts_of_their_kind() {
     assert_eq!(rules[6].name().as_deref(), Some("spin"));
     let keyframes = rules[6].rules();
     assert_eq!(keyframes.iter().map(|k| k.name().unwrap()).collect::<Vec<_>>(), ["0%", "100%"]);
-    assert_eq!(keyframes[1].style().unwrap().property_value("opacity"), "1");
-    assert_eq!(rules[7].style().unwrap().property_value("font-family"), "Test");
+    assert_eq!(keyframes[1].style().unwrap().property("opacity").unwrap(), "1");
+    assert_eq!(rules[7].style().unwrap().property("font-family").unwrap(), "Test");
     // What a kind does not have.
     assert_eq!(rules[1].selector_text(), None);
     assert!(rules[1].style().is_none());
@@ -264,7 +264,7 @@ fn declaration_blocks_read_and_write_as_on_the_web() {
     let p = element(&doc, "#p");
     let rule = StyleSheet::of(&element(&doc, "style")).unwrap().rule_style(0).unwrap();
     assert_eq!(rule.property_priority("color"), "important");
-    assert_eq!(rule.property_value("margin"), "1px 2px");
+    assert_eq!(rule.property("margin").unwrap(), "1px 2px");
     // The block lists its longhands (WebKit keeps the important ones after the others).
     assert_eq!(rule.len(), 5);
     let mut names: Vec<String> = (0..rule.len()).map(|index| rule.item(index).unwrap()).collect();
@@ -281,13 +281,18 @@ fn declaration_blocks_read_and_write_as_on_the_web() {
     assert_eq!(rule.len(), 2);
     assert_eq!((value(&p, "color"), value(&p, "margin-left"), value(&p, "margin-right")), (GREEN.to_string(), "7px".to_string(), "0px".to_string()));
 
-    let inline = cssom::inline_style(&p).unwrap();
+    let inline = cssom::inline_style(&p);
     assert_eq!(inline.css_text(), "padding-left: 1px;");
     inline.set_css_text("padding-left: 9px; color: blue").unwrap();
     assert_eq!(p.attribute("style").as_deref(), Some("padding-left: 9px; color: blue;"));
     assert_eq!((value(&p, "padding-left"), value(&p, "color")), ("9px".to_string(), BLUE.to_string()));
     // The same block, whichever way it is reached.
-    assert_eq!(inline, cssom::inline_style(&p).unwrap());
-    // Nodes that are not elements have no style.
-    assert!(cssom::inline_style(&doc.node()).is_none());
+    assert_eq!(inline, cssom::inline_style(&p));
+    // Nodes that are not elements have no style: an empty block that refuses changes.
+    let none = cssom::inline_style(&doc.node());
+    assert_eq!((none.len(), none.css_text()), (0, String::new()));
+    assert_eq!(none.property("color"), Err(cssom::NOT_APPLICABLE));
+    assert_eq!(none.set_property("color", "red"), Err(cssom::NOT_APPLICABLE));
+    assert_eq!(none.remove_property("color"), Err(cssom::NOT_APPLICABLE));
+    assert_eq!(none.set_css_text("color: red"), Err(cssom::NOT_APPLICABLE));
 }

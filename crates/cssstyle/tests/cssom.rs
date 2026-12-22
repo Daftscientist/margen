@@ -92,15 +92,15 @@ fn changing_the_declarations_of_a_rule_is_seen_by_every_element_it_matches() {
     let style_element = element(&doc, "style");
     let sheet = StyleSheet::of(&style_element).unwrap();
     let rule = sheet.rule_style(0).unwrap();
-    assert_eq!(rule.property_value("color"), "red");
+    assert_eq!(rule.property("color").unwrap(), "red");
     rule.set_property("color", "green").unwrap();
     assert_eq!((value(&a, "color"), value(&b, "color")), (GREEN.to_string(), GREEN.to_string()));
-    assert_eq!(rule.property_value("color"), "green");
+    assert_eq!(rule.property("color").unwrap(), "green");
 
     // A new declaration, an important one over an inline one, and the removal of one.
     rule.set_property("padding-left", "10px").unwrap();
     assert_eq!(value(&a, "padding-left"), "10px");
-    inline_style(&a).unwrap().set_property("color", "blue").unwrap();
+    inline_style(&a).set_property("color", "blue").unwrap();
     assert_eq!(value(&a, "color"), BLUE);
     rule.set_property_with_priority("color", "red", "important").unwrap();
     assert_eq!(value(&a, "color"), RED);
@@ -154,7 +154,7 @@ fn element_style_changes_are_seen_by_the_element_and_what_inherits_from_it() {
     let (a, b) = (element(&doc, "#a"), element(&doc, "#b"));
     assert_eq!((value(&a, "color"), value(&b, "color")), (RED.to_string(), RED.to_string()));
 
-    let style = inline_style(&a).unwrap();
+    let style = inline_style(&a);
     style.set_property("color", "green").unwrap();
     assert_eq!((value(&a, "color"), value(&b, "color")), (GREEN.to_string(), GREEN.to_string()));
     style.set_property("display", "none").unwrap();
@@ -162,7 +162,7 @@ fn element_style_changes_are_seen_by_the_element_and_what_inherits_from_it() {
     style.remove_property("display").unwrap();
     style.remove_property("color").unwrap();
     assert_eq!((value(&a, "display"), value(&a, "color"), value(&b, "color")), ("block".to_string(), RED.to_string(), RED.to_string()));
-    assert_eq!(style.property_value("color"), "");
+    assert_eq!(style.property("color").unwrap(), "");
     // The attribute reflects what the style holds.
     style.set_property("margin-left", "3px").unwrap();
     assert_eq!(a.attribute("style").unwrap(), "margin-left: 3px;");
@@ -184,6 +184,6 @@ fn edits_that_do_not_apply_are_refused_with_the_codes_of_the_web() {
     assert!(StyleSheet::of(&paragraph).is_none());
     assert_eq!(sheet.rule_style(7).err(), Some(DomError(-1)));
     // A value that does not parse is ignored, as `style.color = "nonsense"` is.
-    inline_style(&paragraph).unwrap().set_property("color", "nonsense").unwrap();
+    inline_style(&paragraph).set_property("color", "nonsense").unwrap();
     assert_eq!(value(&paragraph, "color"), RED);
 }

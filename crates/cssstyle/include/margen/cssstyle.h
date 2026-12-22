@@ -231,6 +231,10 @@ margen_cssstyle_declaration* margen_cssstyle_inline_style(margen_dom_node* eleme
  */
 margen_cssstyle_declaration* margen_cssstyle_computed_style(margen_dom_node* element, const char* pseudo_element, size_t pseudo_element_length);
 
+/*
+ * Every function below takes null as a block with no declarations, as margen_cssstyle_inline_style() gives for a node
+ * that is not an element: it reads as empty, and changing it gives MARGEN_CSSSTYLE_NOT_APPLICABLE.
+ */
 margen_cssstyle_declaration* margen_cssstyle_declaration_retain(margen_cssstyle_declaration* declaration);
 void margen_cssstyle_declaration_release(margen_cssstyle_declaration* declaration);
 

@@ -23,15 +23,15 @@ fn a_computed_style_reads_longhands_shorthands_and_custom_properties() {
         "<!DOCTYPE html><style>:root { --gap: 3px } p { color: green; margin: 1em 2px; font-size: 20px; padding: var(--gap) }</style><p id=p>text</p>",
     );
     let style = get_computed_style(&element(&doc, "#p"), "").unwrap();
-    assert_eq!(style.property_value("color"), "rgb(0, 128, 0)");
-    assert_eq!(style.property_value("margin-top"), "20px");
-    assert_eq!(style.property_value("margin"), "20px 2px");
-    assert_eq!(style.property_value("padding-left"), "3px");
-    assert_eq!(style.property_value("--gap"), "3px");
-    assert_eq!(style.property_value("display"), "block");
+    assert_eq!(style.property("color").unwrap(), "rgb(0, 128, 0)");
+    assert_eq!(style.property("margin-top").unwrap(), "20px");
+    assert_eq!(style.property("margin").unwrap(), "20px 2px");
+    assert_eq!(style.property("padding-left").unwrap(), "3px");
+    assert_eq!(style.property("--gap").unwrap(), "3px");
+    assert_eq!(style.property("display").unwrap(), "block");
     // A computed style has no priorities, and an unknown name has no value.
     assert_eq!(style.property_priority("color"), "");
-    assert_eq!(style.property_value("no-such-property"), "");
+    assert_eq!(style.property("no-such-property").unwrap(), "");
 }
 
 #[test]
@@ -55,15 +55,15 @@ fn a_computed_style_stays_up_to_date() {
     let doc = document("<!DOCTYPE html><style>#d { color: red }</style><div id=d><span id=s>text</span></div>");
     let (d, s) = (element(&doc, "#d"), element(&doc, "#s"));
     let style = get_computed_style(&s, "").unwrap();
-    assert_eq!(style.property_value("color"), "rgb(255, 0, 0)");
+    assert_eq!(style.property("color").unwrap(), "rgb(255, 0, 0)");
     // The same object answers again after a change to an ancestor's inline style and to the tree.
-    inline_style(&d).unwrap().set_property("color", "blue").unwrap();
-    assert_eq!(style.property_value("color"), "rgb(0, 0, 255)");
+    inline_style(&d).set_property("color", "blue").unwrap();
+    assert_eq!(style.property("color").unwrap(), "rgb(0, 0, 255)");
     d.set_attribute("style", "color: green").unwrap();
-    assert_eq!(style.property_value("color"), "rgb(0, 128, 0)");
+    assert_eq!(style.property("color").unwrap(), "rgb(0, 128, 0)");
     cssstyle::set_viewport(&doc, 400, 300);
     s.set_attribute("style", "width: 10vw").unwrap();
-    assert_eq!(style.property_value("width"), "40px");
+    assert_eq!(style.property("width").unwrap(), "40px");
 }
 
 #[test]
@@ -74,7 +74,7 @@ fn a_computed_style_is_read_only() {
     assert_eq!(style.set_property("color", "red"), Err(DomError(7)));
     assert_eq!(style.remove_property("color"), Err(DomError(7)));
     assert_eq!(style.set_css_text("color: red"), Err(DomError(7)));
-    assert_eq!(style.property_value("color"), "rgb(0, 0, 0)");
+    assert_eq!(style.property("color").unwrap(), "rgb(0, 0, 0)");
 }
 
 #[test]
@@ -85,19 +85,19 @@ fn pseudo_elements_have_their_own_computed_style() {
     );
     let p = element(&doc, "#p");
     let before = get_computed_style(&p, "::before").unwrap();
-    assert_eq!(before.property_value("color"), "rgb(0, 128, 0)");
-    assert_eq!(before.property_value("content"), "\"x\"");
+    assert_eq!(before.property("color").unwrap(), "rgb(0, 128, 0)");
+    assert_eq!(before.property("content").unwrap(), "\"x\"");
     // ::after inherits from the element; the old single-colon syntax is accepted, as on the web.
     let after = get_computed_style(&p, ":after").unwrap();
-    assert_eq!(after.property_value("color"), "rgb(0, 0, 255)");
-    assert_eq!(after.property_value("content"), "\"y\"");
+    assert_eq!(after.property("color").unwrap(), "rgb(0, 0, 255)");
+    assert_eq!(after.property("content").unwrap(), "\"y\"");
     let marker = get_computed_style(&element(&doc, "#l"), "::marker").unwrap();
-    assert_eq!(marker.property_value("color"), "rgb(255, 0, 0)");
+    assert_eq!(marker.property("color").unwrap(), "rgb(255, 0, 0)");
     // A string that does not start with a colon names the element itself; an unknown pseudo-element gives an empty block.
-    assert_eq!(get_computed_style(&p, "before").unwrap().property_value("color"), "rgb(0, 0, 255)");
+    assert_eq!(get_computed_style(&p, "before").unwrap().property("color").unwrap(), "rgb(0, 0, 255)");
     let unknown = get_computed_style(&p, "::nonsense").unwrap();
     assert_eq!(unknown.len(), 0);
-    assert_eq!(unknown.property_value("color"), "");
+    assert_eq!(unknown.property("color").unwrap(), "");
 }
 
 #[test]
@@ -107,7 +107,7 @@ fn only_elements_have_a_computed_style() {
     assert_eq!(get_computed_style(&text, "").err(), Some(StyleError::NotStyled));
     // An element that is not in the document has an empty computed style.
     let detached = doc.create_element("div").unwrap();
-    assert_eq!(get_computed_style(&detached, "").unwrap().property_value("display"), "");
+    assert_eq!(get_computed_style(&detached, "").unwrap().property("display").unwrap(), "");
 }
 
 #[test]

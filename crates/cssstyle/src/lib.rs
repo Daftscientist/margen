@@ -232,18 +232,18 @@ pub fn computed_value(element: &Node, property: &str) -> Result<String, StyleErr
 /// markdom::parse_html_document(&doc, "<style>p { color: red }</style><p>hi</p>").unwrap();
 /// let p = doc.node().query_selector("p").unwrap().unwrap();
 /// let style = cssom::get_computed_style(&p, "").unwrap();
-/// assert_eq!(style.property_value("color"), "rgb(255, 0, 0)");
+/// assert_eq!(style.property("color").unwrap(), "rgb(255, 0, 0)");
 ///
 /// // A rule inserted into the document's own sheet.
 /// let sheet = &cssom::style_sheets(&doc.node())[0];
 /// sheet.insert_rule("p { color: blue }", 1).unwrap();
-/// assert_eq!(style.property_value("color"), "rgb(0, 0, 255)");
+/// assert_eq!(style.property("color").unwrap(), "rgb(0, 0, 255)");
 ///
 /// // A constructed sheet, adopted by the document: it comes after the document's own sheets.
 /// let theme = StyleSheet::new(&doc, &StyleSheetInit::default()).unwrap();
 /// theme.replace_sync("p { color: green }").unwrap();
 /// cssom::set_adopted_style_sheets(&doc.node(), &[theme]).unwrap();
-/// assert_eq!(style.property_value("color"), "rgb(0, 128, 0)");
+/// assert_eq!(style.property("color").unwrap(), "rgb(0, 128, 0)");
 ///
 /// // matchMedia, measured against the environment, and told when the answer changes.
 /// let wide = cssom::match_media(&doc, "(min-width: 700px)").unwrap();
@@ -706,11 +706,12 @@ pub mod cssom {
         }
     }
 
-    /// `element.style`: the declarations of the element's `style` attribute, or `None` for a node that has none (a text
-    /// node, a document). Edits are written back to the attribute.
-    pub fn inline_style(element: &Node) -> Option<StyleDeclaration> {
+    /// `element.style`: the declarations of the element's `style` attribute. Edits are written back to the attribute.
+    /// A node that is not an element (a text node, a document) has no `style`: its block reads as empty and every change
+    /// fails with [`NOT_APPLICABLE`].
+    pub fn inline_style(element: &Node) -> StyleDeclaration {
         let target = node_ptr(element);
-        run(move || StyleDeclaration::adopt(unsafe { margen_cssstyle_inline_style(target.get()) }))
+        run(move || StyleDeclaration { raw: NativePtr::new(unsafe { margen_cssstyle_inline_style(target.get()) }) })
     }
 
     /// `getComputedStyle(element, pseudo_element)` (`window.get_computed_style`): the element's computed style, a
@@ -758,10 +759,14 @@ pub mod cssom {
         }
 
         /// `getPropertyValue(name)`: the value as written (or computed), empty when there is none. Shorthands and custom
-        /// properties (`--name`) are named as on the web.
-        pub fn property_value(&self, name: &str) -> String {
+        /// properties (`--name`) are named as on the web. Fails with [`NOT_APPLICABLE`] only on the `style` of a node
+        /// that is not an element ([`inline_style`]).
+        pub fn property(&self, name: &str) -> Result<String> {
             let raw = self.raw;
-            run(move || text(|len| unsafe { margen_cssstyle_declaration_property_value(raw.get(), name.as_ptr() as *const c_char, name.len(), len) }))
+            if raw.get::<c_void>().is_null() {
+                return Err(NOT_APPLICABLE);
+            }
+            run(move || Ok(text(|len| unsafe { margen_cssstyle_declaration_property_value(raw.get(), name.as_ptr() as *const c_char, name.len(), len) })))
         }
 
         /// `getPropertyPriority(name)`: `"important"` or empty.
