@@ -264,6 +264,14 @@ public:
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.textAutospace());
     }
+    static RefPtr<CSSValue> extractTextAutospaceSize(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.textAutospaceSize());
+    }
+    static void extractTextAutospaceSizeSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.textAutospaceSize());
+    }
     static RefPtr<CSSValue> extractTextSpacingTrim(ExtractorState& extractorState)
     {
         return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.textSpacingTrim());
@@ -1129,6 +1137,14 @@ public:
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.filter());
     }
+    static RefPtr<CSSValue> extractFitTolerance(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.flowTolerance());
+    }
+    static void extractFitToleranceSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.flowTolerance());
+    }
     static RefPtr<CSSValue> extractFlexBasis(ExtractorState& extractorState)
     {
         return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.flexBasis());
@@ -1185,14 +1201,6 @@ public:
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.floodOpacity());
     }
-    static RefPtr<CSSValue> extractFlowTolerance(ExtractorState& extractorState)
-    {
-        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.flowTolerance());
-    }
-    static void extractFlowToleranceSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
-    {
-        serializationForCSS(builder, context, extractorState.style, extractorState.style.flowTolerance());
-    }
     static RefPtr<CSSValue> extractFontLanguageOverride(ExtractorState& extractorState)
     {
         return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.fontLanguageOverride());
@@ -1248,6 +1256,22 @@ public:
     static void extractGridColumnStartSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.gridItemColumnStart());
+    }
+    static RefPtr<CSSValue> extractGridLanesDirection(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.gridLanesDirection());
+    }
+    static void extractGridLanesDirectionSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.gridLanesDirection());
+    }
+    static RefPtr<CSSValue> extractGridLanesPack(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.gridLanesPack());
+    }
+    static void extractGridLanesPackSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.gridLanesPack());
     }
     static RefPtr<CSSValue> extractGridRowEnd(ExtractorState& extractorState)
     {
@@ -3978,6 +4002,8 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
         return ExtractorCustom::extractLetterSpacing(extractorState);
     case CSSPropertyID::CSSPropertyTextAutospace:
         return ExtractorFunctions::extractTextAutospace(extractorState);
+    case CSSPropertyID::CSSPropertyTextAutospaceSize:
+        return ExtractorFunctions::extractTextAutospaceSize(extractorState);
     case CSSPropertyID::CSSPropertyTextSpacingTrim:
         return ExtractorFunctions::extractTextSpacingTrim(extractorState);
     case CSSPropertyID::CSSPropertyWordSpacing:
@@ -4183,6 +4209,8 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
         return ExtractorFunctions::extractFillRule(extractorState);
     case CSSPropertyID::CSSPropertyFilter:
         return ExtractorFunctions::extractFilter(extractorState);
+    case CSSPropertyID::CSSPropertyFitTolerance:
+        return ExtractorFunctions::extractFitTolerance(extractorState);
     case CSSPropertyID::CSSPropertyFlexBasis:
         return ExtractorFunctions::extractFlexBasis(extractorState);
     case CSSPropertyID::CSSPropertyFlexDirection:
@@ -4199,8 +4227,6 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
         return ExtractorFunctions::extractFloodColor(extractorState);
     case CSSPropertyID::CSSPropertyFloodOpacity:
         return ExtractorFunctions::extractFloodOpacity(extractorState);
-    case CSSPropertyID::CSSPropertyFlowTolerance:
-        return ExtractorFunctions::extractFlowTolerance(extractorState);
     case CSSPropertyID::CSSPropertyFontDisplay:
         // Skipped - Descriptor-only property
         return nullptr;
@@ -4220,6 +4246,10 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
         return ExtractorFunctions::extractGridColumnEnd(extractorState);
     case CSSPropertyID::CSSPropertyGridColumnStart:
         return ExtractorFunctions::extractGridColumnStart(extractorState);
+    case CSSPropertyID::CSSPropertyGridLanesDirection:
+        return ExtractorFunctions::extractGridLanesDirection(extractorState);
+    case CSSPropertyID::CSSPropertyGridLanesPack:
+        return ExtractorFunctions::extractGridLanesPack(extractorState);
     case CSSPropertyID::CSSPropertyGridRowEnd:
         return ExtractorFunctions::extractGridRowEnd(extractorState);
     case CSSPropertyID::CSSPropertyGridRowStart:
@@ -5299,6 +5329,9 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
     case CSSPropertyID::CSSPropertyTextEmphasis:
         ASSERT(isShorthand(id));
         return ExtractorFunctions::extractTextEmphasisShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyTextSpacing:
+        ASSERT(isShorthand(id));
+        return ExtractorCustom::extractTextSpacingShorthand(extractorState);
     case CSSPropertyID::CSSPropertyTextWrap:
         ASSERT(isShorthand(id));
         return ExtractorCustom::extractTextWrapShorthand(extractorState);
@@ -5477,6 +5510,9 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
         return;
     case CSSPropertyID::CSSPropertyTextAutospace:
         ExtractorFunctions::extractTextAutospaceSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyTextAutospaceSize:
+        ExtractorFunctions::extractTextAutospaceSizeSerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyTextSpacingTrim:
         ExtractorFunctions::extractTextSpacingTrimSerialization(extractorState, builder, context);
@@ -5778,6 +5814,9 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
     case CSSPropertyID::CSSPropertyFilter:
         ExtractorFunctions::extractFilterSerialization(extractorState, builder, context);
         return;
+    case CSSPropertyID::CSSPropertyFitTolerance:
+        ExtractorFunctions::extractFitToleranceSerialization(extractorState, builder, context);
+        return;
     case CSSPropertyID::CSSPropertyFlexBasis:
         ExtractorFunctions::extractFlexBasisSerialization(extractorState, builder, context);
         return;
@@ -5801,9 +5840,6 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
         return;
     case CSSPropertyID::CSSPropertyFloodOpacity:
         ExtractorFunctions::extractFloodOpacitySerialization(extractorState, builder, context);
-        return;
-    case CSSPropertyID::CSSPropertyFlowTolerance:
-        ExtractorFunctions::extractFlowToleranceSerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyFontDisplay:
         // Skipped - Descriptor-only property
@@ -5831,6 +5867,12 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
         return;
     case CSSPropertyID::CSSPropertyGridColumnStart:
         ExtractorFunctions::extractGridColumnStartSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyGridLanesDirection:
+        ExtractorFunctions::extractGridLanesDirectionSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyGridLanesPack:
+        ExtractorFunctions::extractGridLanesPackSerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyGridRowEnd:
         ExtractorFunctions::extractGridRowEndSerialization(extractorState, builder, context);
@@ -7329,6 +7371,10 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
     case CSSPropertyID::CSSPropertyTextEmphasis:
         ASSERT(isShorthand(id));
         ExtractorFunctions::extractTextEmphasisShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyTextSpacing:
+        ASSERT(isShorthand(id));
+        ExtractorCustom::extractTextSpacingShorthandSerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyTextWrap:
         ASSERT(isShorthand(id));

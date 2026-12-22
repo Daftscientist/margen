@@ -70,8 +70,8 @@ pub struct TestRootInterface;
 unsafe impl Interface for TestRootInterface {
     type Raw = margen_test_root;
     const NAME: &'static str = "TestRoot";
-    unsafe fn retain(raw: *mut margen_test_root) {
-        margen_test_root_retain(raw);
+    unsafe fn retain(raw: *mut margen_test_root) -> *mut margen_test_root {
+        margen_test_root_retain(raw)
     }
     unsafe fn release(raw: *mut margen_test_root) {
         margen_test_root_release(raw);
@@ -83,8 +83,8 @@ pub struct TestObjectInterface;
 unsafe impl Interface for TestObjectInterface {
     type Raw = margen_test_object;
     const NAME: &'static str = "TestObject";
-    unsafe fn retain(raw: *mut margen_test_object) {
-        margen_test_object_retain(raw);
+    unsafe fn retain(raw: *mut margen_test_object) -> *mut margen_test_object {
+        margen_test_object_retain(raw)
     }
     unsafe fn release(raw: *mut margen_test_object) {
         margen_test_object_release(raw);
@@ -149,8 +149,8 @@ pub fn live_objects() -> usize {
 }
 
 /// Set a closure as the object's callback. The closure gets a borrowed object and the fired value.
-pub fn set_callback<F: Fn(&TestObject, i32) + 'static>(object: &TestObject, closure: F) {
-    unsafe extern "C" fn invoke<F: Fn(&TestObject, i32) + 'static>(user_data: *mut c_void, object: *mut margen_test_object, value: i32) {
+pub fn set_callback<F: Fn(&TestObject, i32) + Send + 'static>(object: &TestObject, closure: F) {
+    unsafe extern "C" fn invoke<F: Fn(&TestObject, i32) + Send + 'static>(user_data: *mut c_void, object: *mut margen_test_object, value: i32) {
         callback::call::<F, _>(user_data, |closure| {
             // The argument is borrowed: take a reference of our own for the duration of the call.
             let object = TestObject::from_borrowed(object).expect("the callback's object is never null");

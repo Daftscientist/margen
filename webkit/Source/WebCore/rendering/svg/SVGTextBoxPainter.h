@@ -27,6 +27,7 @@
 
 #include "InlineIteratorSVGTextBox.h"
 #include "LegacyRenderSVGResource.h"
+#include "SVGTextFragmentGeometry.h"
 #include "TextBoxPainter.h"
 
 namespace WebCore {
@@ -92,9 +93,5 @@ class ModernSVGTextBoxPainter : public SVGTextBoxPainter<InlineIterator::BoxMode
 public:
     ModernSVGTextBoxPainter(const LayoutIntegration::InlineContent&, size_t boxIndex, PaintInfo&, const LayoutPoint& paintOffset);
 };
-
-TextRun constructTextRun(StringView, TextDirection, const Style::ComputedStyle&, const SVGTextFragment&);
-FloatRect selectionRectForTextFragment(const RenderSVGInlineText&, TextDirection, const SVGTextFragment&, unsigned startPosition, unsigned endPosition, const Style::ComputedStyle&);
-bool mapStartEndPositionsIntoFragmentCoordinates(unsigned textBoxStart, const SVGTextFragment&, unsigned& startPosition, unsigned& endPosition);
 
 }

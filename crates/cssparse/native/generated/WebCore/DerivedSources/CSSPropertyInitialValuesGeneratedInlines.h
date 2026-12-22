@@ -124,7 +124,7 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyContainerType:
     case CSSPropertyID::CSSPropertyContent:
     case CSSPropertyID::CSSPropertyContinue:
-    case CSSPropertyID::CSSPropertyFlowTolerance:
+    case CSSPropertyID::CSSPropertyFitTolerance:
     case CSSPropertyID::CSSPropertyFontFeatureSettings:
     case CSSPropertyID::CSSPropertyFontLanguageOverride:
     case CSSPropertyID::CSSPropertyFontPalette:
@@ -140,6 +140,8 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyFontWeight:
     case CSSPropertyID::CSSPropertyFontWidth:
     case CSSPropertyID::CSSPropertyGridAutoFlow:
+    case CSSPropertyID::CSSPropertyGridLanesDirection:
+    case CSSPropertyID::CSSPropertyGridLanesPack:
     case CSSPropertyID::CSSPropertyJustifyContent:
     case CSSPropertyID::CSSPropertyLetterSpacing:
     case CSSPropertyID::CSSPropertyLineHeight:
@@ -328,6 +330,8 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
         return CSSPrimitiveValue::Raw { CSSUnitType::CSS_NUMBER, 1 };
     case CSSPropertyID::CSSPropertyTextAutospace:
         return CSSValueNoAutospace;
+    case CSSPropertyID::CSSPropertyTextAutospaceSize:
+        return CSSPrimitiveValue::Raw { CSSUnitType::CSS_NUMBER, 0.125 };
     case CSSPropertyID::CSSPropertyTextSpacingTrim:
         return CSSValueSpaceAll;
     case CSSPropertyID::CSSPropertyAlignmentBaseline:

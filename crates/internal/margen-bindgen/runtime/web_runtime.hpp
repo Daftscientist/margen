@@ -14,6 +14,7 @@
 #include <margen/abi.h>
 #include <margen/common.h>
 
+#include <atomic>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -81,21 +82,25 @@ inline void writeCallbackError(std::exception_ptr error)
     }
 }
 
-inline CallbackErrorHandler& callbackErrorHandler()
+// Atomic, because a callback runs on the thread whose call caused it, which may be any thread.
+inline std::atomic<CallbackErrorHandler>& callbackErrorHandler()
 {
-    static CallbackErrorHandler handler = writeCallbackError;
+    static std::atomic<CallbackErrorHandler> handler { writeCallbackError };
     return handler;
 }
 
 } // namespace detail
 
-/* Replaces the handler of exceptions thrown by callbacks and returns the previous one. Call it on the document thread. */
+/*
+ * Replaces the handler of exceptions thrown by callbacks and returns the previous one, from any thread. The handler runs
+ * on the thread the callback ran on.
+ */
 inline CallbackErrorHandler set_callback_error_handler(CallbackErrorHandler handler)
 {
-    return std::exchange(detail::callbackErrorHandler(), handler ? handler : detail::writeCallbackError);
+    return detail::callbackErrorHandler().exchange(handler ? handler : detail::writeCallbackError);
 }
 
-/* Runs the releases other threads queued (docs/BINDINGS.md, section 18) and returns how many ran. Document thread only. */
+/* Runs the releases that release_later queued (docs/BINDINGS.md, section 18) and returns how many ran. Any thread. */
 inline std::size_t drain_release_queue() { return margen_drain_release_queue(); }
 
 /* Does the library implement the ABI this header was written for? */
@@ -209,7 +214,7 @@ template<typename R, typename Body> R guarded(Body&& body) noexcept
     try {
         return body();
     } catch (...) {
-        callbackErrorHandler()(std::current_exception());
+        callbackErrorHandler().load()(std::current_exception());
         if constexpr (!std::is_void_v<R>)
             return R {};
     }

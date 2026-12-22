@@ -26,6 +26,10 @@
 
 #include "config.h"
 #include "RenderObject.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "EditingLayoutQueries.h"
+#include "RenderBoxInlines.h"
 #include "StyleImageInputs.h"
 
 #include "AXNotificationSink.h"
@@ -40,9 +44,7 @@
 #include "HitTestResult.h"
 #include "LocalFrameViewBase.h"
 #include "Editing.h"
-#include "EditingLayout.h"
 #include "NodeRendererInlines.h"
-#include "PositionLayout.h"
 #include "PseudoElement.h"
 #include "ReferencedSVGResources.h"
 #include "RenderChildIterator.h"
@@ -611,6 +613,9 @@ void RenderObject::scheduleLayout(RenderElement* layoutRoot)
 {
     if (!layoutRoot || !layoutRoot->isRooted())
         return;
+    // A tree that is only built and edited has no layout to schedule.
+    if (!objectLayoutClientIfAvailable() && layoutServiceNeverInstalled(*this))
+        return;
     objectLayoutClient().scheduleLayout(*this, layoutRoot);
 }
 
@@ -892,23 +897,32 @@ LayoutRect RenderObject::subtreePaintRootRect(LayoutRect& topLevelRect, RespectT
     return result;
 }
 
+// A tree that was never painted has nothing to repaint, so the entries below do nothing until a paint service exists.
 RenderObject::RepaintContainerStatus RenderObject::containerForRepaint() const
 {
+    if (!objectPaintClientIfAvailable() && paintServiceNeverInstalled(*this))
+        return { };
     return objectPaintClient().containerForRepaint(*this);
 }
 
 void RenderObject::repaintUsingContainer(SingleThreadWeakPtr<const RenderLayerModelObject>&& repaintContainer, const LayoutRect& r, ClipRepaintToLayer clipRepaintToLayer, RepaintRectIsPartial rectIsPartial) const
 {
+    if (!objectPaintClientIfAvailable() && paintServiceNeverInstalled(*this))
+        return;
     objectPaintClient().repaintUsingContainer(*this, WTF::move(repaintContainer), r, clipRepaintToLayer, rectIsPartial);
 }
 
 void RenderObject::issueRepaint(std::optional<LayoutRect> partialRepaintRect, ClipRepaintToLayer clipRepaintToLayer, ForceRepaint forceRepaint, std::optional<LayoutBoxExtent> additionalRepaintOutsets) const
 {
+    if (!objectPaintClientIfAvailable() && paintServiceNeverInstalled(*this))
+        return;
     objectPaintClient().issueRepaint(*this, partialRepaintRect, clipRepaintToLayer, forceRepaint, additionalRepaintOutsets);
 }
 
 void RenderObject::repaint(ForceRepaint forceRepaint) const
 {
+    if (!objectPaintClientIfAvailable() && paintServiceNeverInstalled(*this))
+        return;
     objectPaintClient().repaint(*this, forceRepaint);
 }
 
@@ -920,11 +934,15 @@ void RenderObject::repaintRectangle(const LayoutRect& repaintRect, bool shouldCl
 
 void RenderObject::repaintRectangle(const LayoutRect& repaintRect, ClipRepaintToLayer shouldClipToLayer, ForceRepaint forceRepaint, std::optional<LayoutBoxExtent> additionalRepaintOutsets) const
 {
+    if (!objectPaintClientIfAvailable() && paintServiceNeverInstalled(*this))
+        return;
     objectPaintClient().repaintRectangle(*this, repaintRect, shouldClipToLayer, forceRepaint, additionalRepaintOutsets);
 }
 
 void RenderObject::repaintSlowRepaintObject() const
 {
+    if (!objectPaintClientIfAvailable() && paintServiceNeverInstalled(*this))
+        return;
     objectPaintClient().repaintSlowRepaintObject(*this);
 }
 
@@ -1354,7 +1372,8 @@ bool RenderObject::setCapturedInViewTransition(bool captured)
     if (capturedInViewTransition() == captured)
         return false;
     m_stateBitfields.setFlag(StateFlag::CapturedInViewTransition, captured);
-    objectPaintClient().capturedInViewTransitionDidChange(*this, captured);
+    if (!paintServiceNeverInstalled(*this))
+        objectPaintClient().capturedInViewTransitionDidChange(*this, captured);
     return true;
 }
 
@@ -1425,12 +1444,6 @@ Position RenderObject::positionForPoint(const LayoutPoint& point, HitTestSource 
 PositionWithAffinity RenderObject::positionForPoint(const LayoutPoint&, HitTestSource, const RenderFragmentContainer*)
 {
     return createPositionWithAffinity(caretMinOffset(), Affinity::Downstream);
-}
-
-VisiblePosition RenderObject::visiblePositionForPoint(const LayoutPoint& point, HitTestSource source, AllowUserSelectNone allowUserSelectNone)
-{
-    auto positionWithAffinity = positionForPoint(point, source, nullptr);
-    return VisiblePosition(positionWithAffinity.position(), positionWithAffinity.affinity(), allowUserSelectNone);
 }
 
 bool RenderObject::isComposited() const
@@ -1528,10 +1541,11 @@ PositionWithAffinity RenderObject::createPositionWithAffinity(int offset, Affini
         if (!node->hasEditableStyle()) {
             // If it can be found, we prefer a visually equivalent position that is editable.
             Position position = makeDeprecatedLegacyPosition(node.get(), convertOffsetInTextFragmentToNodeOffset(*this, offset));
-            Position candidate = downstream(position, CanCrossEditingBoundary);
+            auto& editingLayout = DOMLayerRegistry::render().editingLayout();
+            Position candidate = editingLayout.downstream(position, CanCrossEditingBoundary);
             if (protect(candidate.deprecatedNode())->hasEditableStyle())
                 return PositionWithAffinity(candidate, affinity);
-            candidate = upstream(position, CanCrossEditingBoundary);
+            candidate = editingLayout.upstream(position, CanCrossEditingBoundary);
             if (protect(candidate.deprecatedNode())->hasEditableStyle())
                 return PositionWithAffinity(candidate, affinity);
         }
@@ -2195,9 +2209,9 @@ auto RenderObject::collectSelectionGeometriesInternal(const SimpleRange& range) 
     // This will cause its selection rect to extend to the end of the line.
     if (numberOfGeometries) {
         // Only set the line break bit if the end of the range actually
-        // extends all the way to include the <br>. VisiblePosition helps to
+        // extends all the way to include the <br>. The canonical position helps to
         // figure this out.
-        if (is<HTMLBRElement>(VisiblePosition(makeContainerOffsetPosition(range.end)).deepEquivalent().firstNode()))
+        if (is<HTMLBRElement>(DOMLayerRegistry::render().editingLayout().canonicalPosition(makeContainerOffsetPosition(range.end), AllowUserSelectNone::No).firstNode()))
             geometries.last().setIsLineBreak(true);
     }
 
@@ -2614,6 +2628,18 @@ bool RenderObjectHandle::mayRepaintInsideViewport(const IntRect* visibleRect) co
     // Only elements ask: Element::renderer() is a RenderElement.
     auto* element = dynamicDowncast<RenderElement>(toRenderer(*this));
     return element && element->mayCauseRepaintInsideViewport(visibleRect);
+}
+
+Vector<FloatRect> RenderObject::absoluteBorderAndTextRects(const SimpleRange& range, OptionSet<BoundingRectBehavior> behavior)
+{
+    protect(range.start.document())->updateLayoutIgnorePendingStylesheets();
+    return absoluteBorderAndTextRectsFromPublishedGeometry(range, behavior);
+}
+
+Vector<FloatRect> RenderObject::clientBorderAndTextRects(const SimpleRange& range)
+{
+    protect(range.start.document())->updateLayoutIgnorePendingStylesheets();
+    return clientBorderAndTextRectsFromPublishedGeometry(range);
 }
 
 } // namespace WebCore

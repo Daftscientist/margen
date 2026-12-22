@@ -538,15 +538,6 @@ void RenderBox::imageChangedImplementation(WrappedImagePtr image, const IntRect*
         layer()->contentChanged(ContentChangeType::BackgroundImage);
 }
 
-void RenderBox::incrementVisuallyNonEmptyPixelCountIfNeeded(const IntSize& size)
-{
-    if (didContibuteToVisuallyNonEmptyPixelCount())
-        return;
-
-    protect(view())->frameView().incrementVisuallyNonEmptyPixelCount(size);
-    setDidContibuteToVisuallyNonEmptyPixelCount();
-}
-
 template<typename Layers>
 bool RenderBox::repaintLayerRectsForImage(WrappedImagePtr image, const Layers& layers, Style::ZoomFactor zoom, bool drawingBackground)
 {

@@ -4,14 +4,17 @@
 //   - every object owns one reference and releases it exactly once (section 2);
 //   - a failing call returns a status, and the message is read right after it (section 9);
 //   - a callback is a function pointer plus user data that the engine frees once (section 8);
-//   - objects dropped on another thread are released later, on the document thread (section 18).
+//   - any thread may call anything: the library hands a call from another thread to the engine's thread and the caller
+//     waits, so a wrapper is released on whichever thread drops it, finalizer thread included (section 18).
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace Margen;
 
@@ -28,14 +31,44 @@ public static class Library
     public static void Load(string path) => Native.ExplicitPath = path;
 
     /// <summary>
-    /// Loads the library, checks its ABI version and makes the calling thread the document thread: every web API call has
-    /// to be made from it (docs/BINDINGS.md, section 18). Called for you on first use. Disposing or finalizing an object
-    /// on another thread is allowed: the release is queued, see <see cref="DrainReleaseQueue"/>.
+    /// Loads the library and checks its ABI version. Called for you on first use; call it yourself to find out early
+    /// that the library is missing. Any thread may call anything afterwards: the engine runs on a thread of its own, a
+    /// call from another thread is handed to it and the caller waits a few microseconds, and a wrapper is released on
+    /// whichever thread drops it, the finalizer thread included (docs/BINDINGS.md, section 18).
     /// </summary>
     public static void Initialize() => Runtime.EnsureInitialized();
 
-    /// <summary>Runs the releases that other threads queued (the finalizer thread, for one). Call it from the document thread's loop.</summary>
+    /// <summary>
+    /// Runs the releases that were queued with <c>margen_release_later</c>. These bindings never queue one, so a program
+    /// has no need to call this; it is here for a program that mixes them with native code that does.
+    /// </summary>
     public static void DrainReleaseQueue() => Native.margen_drain_release_queue();
+
+    /// <summary>
+    /// Runs <paramref name="call"/> on a thread of the library's own and completes the task with its result, so the
+    /// caller (a UI thread, a request handler) does not wait for the engine. Calls started this way run one at a time,
+    /// in the order they were started; a listener the call causes runs on that thread. Every generated operation has an
+    /// <c>Async</c> variant that is this around the synchronous call; use this for anything else, or to run several
+    /// calls in one task. An exception thrown by the call faults the task.
+    /// </summary>
+    public static Task<T> RunAsync<T>(Func<T> call)
+    {
+        ArgumentNullException.ThrowIfNull(call);
+        Runtime.EnsureInitialized();
+        return AsyncCalls.Enqueue(call);
+    }
+
+    /// <summary>The same for a call that returns nothing.</summary>
+    public static Task RunAsync(Action call)
+    {
+        ArgumentNullException.ThrowIfNull(call);
+        Runtime.EnsureInitialized();
+        return AsyncCalls.Enqueue(() =>
+        {
+            call();
+            return true;
+        });
+    }
 
     /// <summary>
     /// Where exceptions thrown by callbacks go. An exception must not unwind into the engine. As on the web, where an
@@ -62,7 +95,6 @@ internal static unsafe class Runtime
 {
     private static readonly object InitializationLock = new();
     private static volatile bool _initialized;
-    private static int _documentThread = -1;
 
     internal static void EnsureInitialized()
     {
@@ -76,12 +108,9 @@ internal static unsafe class Runtime
             if (version != Library.AbiVersion)
                 throw new InvalidOperationException(
                     $"the Margen library has ABI version {version}, these C# bindings need {Library.AbiVersion}");
-            _documentThread = Environment.CurrentManagedThreadId;
             _initialized = true;
         }
     }
-
-    internal static bool OnDocumentThread => Environment.CurrentManagedThreadId == _documentThread;
 
     /// <summary>Converts an owned string to a .NET string and frees it. A null string is "".</summary>
     internal static string TakeString(MargenString value)
@@ -122,6 +151,62 @@ internal static unsafe class Runtime
         catch
         {
             // Never unwind into the engine.
+        }
+    }
+}
+
+/// <summary>
+/// The queue behind <see cref="Library.RunAsync{T}"/>: one background thread that runs the calls in the order they were
+/// started. One thread, because the engine runs one call at a time anyway and the order a program starts calls in is the
+/// order it expects them to happen in; the thread starts with the first call.
+/// </summary>
+internal static class AsyncCalls
+{
+    private static readonly BlockingCollection<Action> Work = new();
+    private static readonly object StartLock = new();
+    private static Thread? _worker;
+
+    internal static Task<T> Enqueue<T>(Func<T> call)
+    {
+        // The continuation of an awaiting caller must not run on the worker: it could block the queue.
+        var source = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Start();
+        Work.Add(() =>
+        {
+            try
+            {
+                source.SetResult(call());
+            }
+            catch (Exception exception)
+            {
+                source.SetException(exception);
+            }
+        });
+        return source.Task;
+    }
+
+    // A method of its own, so that nothing the call captured stays reachable from this thread's stack while it waits for
+    // the next one (a debug build keeps a local alive until its method ends, and an engine object that a stale
+    // reference keeps alive is never released).
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void RunNext() => Work.Take()();
+
+    private static void Start()
+    {
+        if (_worker is not null)
+            return;
+        lock (StartLock)
+        {
+            if (_worker is not null)
+                return;
+            var worker = new Thread(() =>
+            {
+                while (true)
+                    RunNext();
+            })
+            { IsBackground = true, Name = "margen async calls" };
+            worker.Start();
+            _worker = worker;
         }
     }
 }
@@ -184,8 +269,8 @@ internal sealed unsafe class Arena : IDisposable
 /// Subclasses are generated, one per interface. C#'s inheritance mirrors the IDL's: an <c>Element</c> is a
 /// <c>Node</c> is an <c>EventTarget</c>, and since every handle of one object holds the same address
 /// (docs/BINDINGS.md, section 12) an <c>Element</c> can be passed anywhere a <c>Node</c> is expected without conversion.
-/// The reference is dropped by <see cref="Dispose"/>, or when the garbage collector finalizes the wrapper; the
-/// finalizer runs on a thread of its own, so then the release is queued (see <see cref="Library.DrainReleaseQueue"/>).
+/// The reference is dropped by <see cref="Dispose"/>, or when the garbage collector finalizes the wrapper. Either way the
+/// release is a call like any other: it runs on whichever thread drops the wrapper, which waits for the engine's thread.
 /// </remarks>
 public abstract unsafe class MargenObject : IDisposable
 {
@@ -201,7 +286,7 @@ public abstract unsafe class MargenObject : IDisposable
     /// <summary>The engine handle. Throws once the object is disposed.</summary>
     internal IntPtr Handle => _handle != IntPtr.Zero ? _handle : throw new ObjectDisposedException(GetType().Name);
 
-    /// <summary>Drops the reference now. Call it on the document thread; the object cannot be used afterwards.</summary>
+    /// <summary>Drops the reference now, on any thread; the object cannot be used afterwards.</summary>
     public void Dispose()
     {
         Release();
@@ -215,10 +300,7 @@ public abstract unsafe class MargenObject : IDisposable
         var handle = Interlocked.Exchange(ref _handle, IntPtr.Zero);
         if (handle == IntPtr.Zero)
             return;
-        if (Runtime.OnDocumentThread)
-            ((delegate* unmanaged[Cdecl]<IntPtr, void>)_release)(handle);
-        else
-            Native.margen_release_later(handle, _release);
+        ((delegate* unmanaged[Cdecl]<IntPtr, void>)_release)(handle);
     }
 
     /// <summary>Two wrappers are equal when they name the same engine object.</summary>

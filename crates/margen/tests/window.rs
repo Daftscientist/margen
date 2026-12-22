@@ -1,7 +1,6 @@
 //! The Window: a document from content and settings, the engines it runs, and what is not loaded or run.
 //!
-//! One test, because the first window makes its thread the document thread for the whole process and the test harness
-//! gives each test a thread of its own.
+//! One test, which makes its windows on its own thread (tests/threads.rs makes them on others).
 
 use margen::{Engine, Window, WindowInit};
 
@@ -85,7 +84,8 @@ fn a_window_holds_a_document_made_from_its_content_and_settings() {
     assert_eq!(xhtml.document().query_selector("p").unwrap().unwrap().tag_name(), "p", "XHTML keeps the case it was written in");
     assert!(Window::new(WindowInit { content_type: Some("text/plain".into()), ..Default::default() }).is_err());
 
-    // A window made on another thread is refused: the engine belongs to this one.
-    let other = std::thread::spawn(|| Window::new(WindowInit::default()).err().map(|e| e.name)).join().unwrap();
-    assert_eq!(other.as_deref(), Some("InvalidStateError"));
+    // A window made on another thread works, and so does using one from a thread other than the one that made it: the
+    // engine runs on a thread of its own, and every call is handed to it (tests/threads.rs tests that in depth).
+    let other = std::thread::spawn(|| Window::new(WindowInit { html: Some("<p>elsewhere</p>".into()), ..Default::default() }).unwrap()).join().unwrap();
+    assert_eq!(other.document().query_selector("p").unwrap().unwrap().text_content().as_deref(), Some("elsewhere"));
 }

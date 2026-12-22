@@ -28,10 +28,10 @@
 #pragma once
 
 #include "RenderSVGShape.h"
-#include "GraphicsContext.h"
 
 namespace WebCore {
 
+class GraphicsContext;
 class RenderSVGEllipse final : public RenderSVGShape {
     WTF_MAKE_TZONE_ALLOCATED(RenderSVGEllipse);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderSVGEllipse);

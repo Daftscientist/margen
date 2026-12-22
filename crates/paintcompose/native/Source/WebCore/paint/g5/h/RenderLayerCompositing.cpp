@@ -239,7 +239,7 @@ RenderLayerBacking* RenderLayer::ensureBackingImplementation()
 
         updateFilterPaintingStrategy();
     }
-    return m_backing.get();
+    return backing();
 }
 
 void RenderLayer::clearBackingImplementation(OptionSet<UpdateBackingSharingFlags> flags, bool layerBeingDestroyed)
@@ -250,7 +250,7 @@ void RenderLayer::clearBackingImplementation(OptionSet<UpdateBackingSharingFlags
     if (!renderer().renderTreeBeingDestroyed())
         compositor().layerBecameNonComposited(*this);
     
-    m_backing->willBeDestroyed(flags);
+    backing()->willBeDestroyed(flags);
     m_backing = nullptr;
 
     if (!layerBeingDestroyed)
@@ -259,7 +259,7 @@ void RenderLayer::clearBackingImplementation(OptionSet<UpdateBackingSharingFlags
 
 bool RenderLayer::hasCompositedMaskImplementation() const
 {
-    return m_backing && m_backing->hasMaskLayer();
+    return m_backing && backing()->hasMaskLayer();
 }
 
 void RenderLayer::setBackingNeedsRepaintImplementation(GraphicsLayer::ShouldClipToLayer shouldClip)

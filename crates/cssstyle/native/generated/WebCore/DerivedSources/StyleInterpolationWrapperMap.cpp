@@ -67,6 +67,7 @@ WrapperMap::WrapperMap()
         nullptr, // CSSPropertyID::CSSPropertyWebkitTextZoom - not animatable
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyLetterSpacing, &ComputedStyle::computedLetterSpacing, &ComputedStyle::setLetterSpacingFromAnimation), // CSSPropertyID::CSSPropertyLetterSpacing
         new DiscreteWrapper(CSSPropertyID::CSSPropertyTextAutospace, &ComputedStyle::textAutospace, &ComputedStyle::setTextAutospace), // CSSPropertyID::CSSPropertyTextAutospace
+        new StyleTypeWrapper(CSSPropertyID::CSSPropertyTextAutospaceSize, &ComputedStyle::textAutospaceSize, &ComputedStyle::setTextAutospaceSize), // CSSPropertyID::CSSPropertyTextAutospaceSize
         new DiscreteWrapper(CSSPropertyID::CSSPropertyTextSpacingTrim, &ComputedStyle::textSpacingTrim, &ComputedStyle::setTextSpacingTrim), // CSSPropertyID::CSSPropertyTextSpacingTrim
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyWordSpacing, &ComputedStyle::computedWordSpacing, &ComputedStyle::setWordSpacingFromAnimation), // CSSPropertyID::CSSPropertyWordSpacing
         new CoordinatedValueListPropertyWrapper(PropertyNameConstant<CSSPropertyID::CSSPropertyBackgroundImage> { }, &ComputedStyle::backgroundLayers, &ComputedStyle::ensureBackgroundLayers, &ComputedStyle::setBackgroundLayers, CoordinatedValueListPropertyStyleTypeWrapper(CSSPropertyID::CSSPropertyBackgroundImage, &BackgroundLayers::value_type::image, &BackgroundLayers::value_type::setImage)), // CSSPropertyID::CSSPropertyBackgroundImage
@@ -167,6 +168,7 @@ WrapperMap::WrapperMap()
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyFillOpacity, &ComputedStyle::fillOpacity, &ComputedStyle::setFillOpacity), // CSSPropertyID::CSSPropertyFillOpacity
         new DiscreteWrapper(CSSPropertyID::CSSPropertyFillRule, &ComputedStyle::fillRule, &ComputedStyle::setFillRule), // CSSPropertyID::CSSPropertyFillRule
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyFilter, &ComputedStyle::filter, &ComputedStyle::setFilter), // CSSPropertyID::CSSPropertyFilter
+        new StyleTypeWrapper(CSSPropertyID::CSSPropertyFitTolerance, &ComputedStyle::flowTolerance, &ComputedStyle::setFlowTolerance), // CSSPropertyID::CSSPropertyFitTolerance
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyFlexBasis, &ComputedStyle::flexBasis, &ComputedStyle::setFlexBasis), // CSSPropertyID::CSSPropertyFlexBasis
         new DiscreteWrapper(CSSPropertyID::CSSPropertyFlexDirection, &ComputedStyle::flexDirection, &ComputedStyle::setFlexDirection), // CSSPropertyID::CSSPropertyFlexDirection
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyFlexGrow, &ComputedStyle::flexGrow, &ComputedStyle::setFlexGrow), // CSSPropertyID::CSSPropertyFlexGrow
@@ -175,7 +177,6 @@ WrapperMap::WrapperMap()
         new DiscreteWrapper(CSSPropertyID::CSSPropertyFloat, &ComputedStyle::floating, &ComputedStyle::setFloating), // CSSPropertyID::CSSPropertyFloat
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyFloodColor, &ComputedStyle::floodColor, &ComputedStyle::setFloodColor), // CSSPropertyID::CSSPropertyFloodColor
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyFloodOpacity, &ComputedStyle::floodOpacity, &ComputedStyle::setFloodOpacity), // CSSPropertyID::CSSPropertyFloodOpacity
-        new StyleTypeWrapper(CSSPropertyID::CSSPropertyFlowTolerance, &ComputedStyle::flowTolerance, &ComputedStyle::setFlowTolerance), // CSSPropertyID::CSSPropertyFlowTolerance
         nullptr, // CSSPropertyID::CSSPropertyFontDisplay - not animatable (descriptor only)
         new DiscreteWrapper(CSSPropertyID::CSSPropertyFontLanguageOverride, &ComputedStyle::fontLanguageOverride, &ComputedStyle::setFontLanguageOverride), // CSSPropertyID::CSSPropertyFontLanguageOverride
         new DiscreteWrapper(CSSPropertyID::CSSPropertyFontSynthesisPosition, &ComputedStyle::fontSynthesisPosition, &ComputedStyle::setFontSynthesisPosition), // CSSPropertyID::CSSPropertyFontSynthesisPosition
@@ -185,6 +186,8 @@ WrapperMap::WrapperMap()
         new DiscreteWrapper(CSSPropertyID::CSSPropertyGridAutoRows, &ComputedStyle::gridAutoRows, &ComputedStyle::setGridAutoRows), // CSSPropertyID::CSSPropertyGridAutoRows
         new DiscreteWrapper(CSSPropertyID::CSSPropertyGridColumnEnd, &ComputedStyle::gridItemColumnEnd, &ComputedStyle::setGridItemColumnEnd), // CSSPropertyID::CSSPropertyGridColumnEnd
         new DiscreteWrapper(CSSPropertyID::CSSPropertyGridColumnStart, &ComputedStyle::gridItemColumnStart, &ComputedStyle::setGridItemColumnStart), // CSSPropertyID::CSSPropertyGridColumnStart
+        new DiscreteWrapper(CSSPropertyID::CSSPropertyGridLanesDirection, &ComputedStyle::gridLanesDirection, &ComputedStyle::setGridLanesDirection), // CSSPropertyID::CSSPropertyGridLanesDirection
+        new DiscreteWrapper(CSSPropertyID::CSSPropertyGridLanesPack, &ComputedStyle::gridLanesPack, &ComputedStyle::setGridLanesPack), // CSSPropertyID::CSSPropertyGridLanesPack
         new DiscreteWrapper(CSSPropertyID::CSSPropertyGridRowEnd, &ComputedStyle::gridItemRowEnd, &ComputedStyle::setGridItemRowEnd), // CSSPropertyID::CSSPropertyGridRowEnd
         new DiscreteWrapper(CSSPropertyID::CSSPropertyGridRowStart, &ComputedStyle::gridItemRowStart, &ComputedStyle::setGridItemRowStart), // CSSPropertyID::CSSPropertyGridRowStart
         new DiscreteWrapper(CSSPropertyID::CSSPropertyGridTemplateAreas, &ComputedStyle::gridTemplateAreas, &ComputedStyle::setGridTemplateAreas), // CSSPropertyID::CSSPropertyGridTemplateAreas
@@ -636,6 +639,7 @@ WrapperMap::WrapperMap()
         nullptr, // CSSPropertyID::CSSPropertyTextDecoration - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyTextDecorationSkip - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyTextEmphasis - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyTextSpacing - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyTextWrap - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyTimelineTriggerActivationRange - not animatable (shorthand, has no animatable longhands)
         nullptr, // CSSPropertyID::CSSPropertyTimelineTriggerActiveRange - not animatable (shorthand, has no animatable longhands)
@@ -742,6 +746,7 @@ WrapperMap::WrapperMap()
     m_wrappers[CSSPropertyID::CSSPropertyTextDecoration] = makeShorthandWrapper(CSSPropertyID::CSSPropertyTextDecoration, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyTextDecorationSkip] = makeShorthandWrapper(CSSPropertyID::CSSPropertyTextDecorationSkip, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyTextEmphasis] = makeShorthandWrapper(CSSPropertyID::CSSPropertyTextEmphasis, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyTextSpacing] = makeShorthandWrapper(CSSPropertyID::CSSPropertyTextSpacing, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyTextWrap] = makeShorthandWrapper(CSSPropertyID::CSSPropertyTextWrap, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyTransformOrigin] = makeShorthandWrapper(CSSPropertyID::CSSPropertyTransformOrigin, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyWhiteSpace] = makeShorthandWrapper(CSSPropertyID::CSSPropertyWhiteSpace, m_wrappers);

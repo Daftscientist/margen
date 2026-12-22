@@ -273,13 +273,16 @@ def validate(spec):
 
 
 def pair_accessors(spec):
-    """Adds what languages with properties need: a getter gets `setter` (the setter member with the same name, or
-    absent), and that setter gets `paired: true`. Templates for languages that have no properties ignore both."""
+    """Adds what the templates need beyond the spec. A getter gets `setter` (the setter member with the same name, or
+    absent), and that setter gets `paired: true`; templates for languages that have no properties ignore both. Every
+    member gets `has_variadic`, whether one of its parameters is variadic, because a variadic parameter cannot be handed
+    on to another variadic parameter in some languages (Swift's `async` variants skip such members)."""
     for interface in spec.get("interfaces", []):
         setters = {m["name"]["snake"]: m for m in interface["members"] if m["kind"] == "setter"}
         for member in interface["members"]:
             member.setdefault("setter", None)
             member.setdefault("paired", False)
+            member["has_variadic"] = any(param.get("variadic") for param in member["params"])
         for member in interface["members"]:
             if member["kind"] == "getter" and member["name"]["snake"] in setters:
                 member["setter"] = setters[member["name"]["snake"]]

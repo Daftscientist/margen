@@ -87,7 +87,8 @@ inline WTF::String fromCNullToEmpty(margen_str s)
 }
 
 // The length of the string that the last toCString on this thread returned, for margen_last_string_length (common.h).
-inline thread_local size_t lastStringLength = 0;
+// It is margen-abi's, so that a call handed over from another thread brings it back to the caller.
+using margen::abi::lastStringLength;
 
 inline margen_string noString()
 {

@@ -354,6 +354,8 @@ RefPtr<CSSValue> consumeAlignItems(CSSParserTokenRange& range, CSS::PropertyPars
 {
     // <'align-items'> = [ <overflow-position>? normal ] | stretch | <baseline-position> | <overflow-position>? <self-position>
     // https://drafts.csswg.org/css-align/#propdef-align-items
+    // `anchor-center` is left out on purpose: css-anchor-position-1 adds it to justify-self and align-self only.
+    // https://drafts.csswg.org/css-anchor-position-1/#valdef-justify-self-anchor-center
 
     switch (auto initial = range.peek().id(); initial) {
     // normal
@@ -364,10 +366,6 @@ RefPtr<CSSValue> consumeAlignItems(CSSParserTokenRange& range, CSS::PropertyPars
         return CSSKeywordValue::create(initial);
 
     // <self-position>
-    case CSSValueAnchorCenter:
-        if (!state.context.propertySettings.cssAnchorPositioningEnabled)
-            return nullptr;
-        [[fallthrough]];
     case CSSValueStart:
     case CSSValueEnd:
     case CSSValueCenter:
@@ -391,12 +389,8 @@ RefPtr<CSSValue> consumeAlignItems(CSSParserTokenRange& range, CSS::PropertyPars
     // <overflow-position>? [ normal | <self-position> ]
     case CSSValueUnsafe:
     case CSSValueSafe:
-        return consumeAlignmentOverflowPosition(range, state, initial, [&](auto second) {
+        return consumeAlignmentOverflowPosition(range, state, initial, [](auto second) {
             switch (second) {
-            case CSSValueAnchorCenter:
-                if (!state.context.propertySettings.cssAnchorPositioningEnabled)
-                    return false;
-                [[fallthrough]];
             case CSSValueNormal:
             case CSSValueStart:
             case CSSValueEnd:
@@ -422,6 +416,8 @@ RefPtr<CSSValue> consumeJustifyItems(CSSParserTokenRange& range, CSS::PropertyPa
 {
     // <'justify-items'> = [ <overflow-position>? normal ] | stretch | <baseline-position> | <overflow-position>? [ <self-position> | left | right ] | legacy | legacy && [ left | right | center ]
     // https://drafts.csswg.org/css-align/#propdef-justify-items
+    // `anchor-center` is left out on purpose: css-anchor-position-1 adds it to justify-self and align-self only.
+    // https://drafts.csswg.org/css-anchor-position-1/#valdef-justify-self-anchor-center
 
     switch (auto initial = range.peek().id(); initial) {
     // normal
@@ -432,10 +428,6 @@ RefPtr<CSSValue> consumeJustifyItems(CSSParserTokenRange& range, CSS::PropertyPa
         return CSSKeywordValue::create(initial);
 
     // [ <self-position> | left | right ] - NOTE: `left`, `right`, and `center` handled further below to account for additional `legacy` keyword.
-    case CSSValueAnchorCenter:
-        if (!state.context.propertySettings.cssAnchorPositioningEnabled)
-            return nullptr;
-        [[fallthrough]];
     case CSSValueStart:
     case CSSValueEnd:
     case CSSValueSelfStart:
@@ -458,12 +450,8 @@ RefPtr<CSSValue> consumeJustifyItems(CSSParserTokenRange& range, CSS::PropertyPa
     // <overflow-position>? [ normal | <self-position> | left | right ]
     case CSSValueUnsafe:
     case CSSValueSafe:
-        return consumeAlignmentOverflowPosition(range, state, initial, [&](auto second) {
+        return consumeAlignmentOverflowPosition(range, state, initial, [](auto second) {
             switch (second) {
-            case CSSValueAnchorCenter:
-                if (!state.context.propertySettings.cssAnchorPositioningEnabled)
-                    return false;
-                [[fallthrough]];
             case CSSValueNormal:
             case CSSValueStart:
             case CSSValueEnd:

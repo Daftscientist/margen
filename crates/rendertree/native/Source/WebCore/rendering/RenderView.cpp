@@ -24,6 +24,7 @@
 #include "FrameViewHost.h"
 #include <WebCore/FrameViewStageClients.h>
 
+#include "CachedImage.h"
 #include "ContainerNodeInlines.h"
 #include "Element.h"
 #include "FloatQuad.h"
@@ -43,7 +44,6 @@
 #include "RenderGeometryMap.h"
 #include "RenderIterator.h"
 #include "RenderLayerInlines.h"
-#include "RenderLayoutState.h"
 #include "RenderMultiColumnFlow.h"
 #include "RenderMultiColumnSet.h"
 #include "RenderMultiColumnSpannerPlaceholder.h"
@@ -751,6 +751,12 @@ RenderViewPaintState* RenderView::paintStateIfAvailable()
     return m_paintState.get();
 }
 
+LayerTreeCompositor* RenderView::layerTreeCompositor()
+{
+    auto* paintState = paintStateIfAvailable();
+    return paintState ? paintState->layerTreeCompositor() : nullptr;
+}
+
 RenderLayerCompositor& RenderView::compositor()
 {
     return paintState().compositor();
@@ -874,21 +880,20 @@ void RenderView::updatePlayStateForAllAnimations(const IntRect& visibleRect)
                 return;
 
             bool hasPausedAnimation = renderElement.hasPausedImageAnimations();
-            RefPtr image = cachedImage->image();
-            if (image && image->isSVGImage()) {
+            if (cachedImage->imageIsSVG()) {
                 if (shouldAnimate && hasPausedAnimation) {
-                    image->resumeAnimation();
+                    cachedImage->resumeImageAnimation();
                     removeRendererWithPausedImageAnimations(renderElement, *cachedImage);
                 } else if (!hasPausedAnimation) {
-                    image->stopAnimation();
+                    cachedImage->stopImageAnimation();
                     addRendererWithPausedImageAnimations(renderElement, *cachedImage);
                 }
-            } else if (image && image->isAnimated()) {
+            } else if (cachedImage->imageIsAnimated()) {
                 // Override any individual animation play state that may have been set.
                 if (RefPtr imageElement = dynamicDowncast<HTMLImageElement>(renderElement.element()))
                     imageElement->setAllowsAnimation(std::nullopt);
                 else
-                    image->setAllowsAnimation(std::nullopt);
+                    cachedImage->setImageAllowsAnimation(std::nullopt);
 
                 // Animations of this type require a repaint to be paused or resumed.
                 if (shouldAnimate && hasPausedAnimation) {
@@ -1023,8 +1028,9 @@ void RenderView::unregisterPositionTryBox(const RenderBox& box)
 
     // Explicitly forget the last successful position option here, so if the box
     // ever comes back (i.e display: none to non-none), we don't accidentally reuse
-    // the last successful position option. The Styleable comes from the compose stage.
-    frameView().styleStageClient().forgetLastSuccessfulPositionOption(*this, box);
+    // the last successful position option. The compose stage keeps the options; without it there are none.
+    if (auto* client = frameView().styleStageClientIfAvailable())
+        client->forgetLastSuccessfulPositionOption(*this, box);
 }
 
 void RenderView::addCounterNeedingUpdate(RenderCounter& renderer)

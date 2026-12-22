@@ -21,6 +21,7 @@
 
 #pragma once
 
+#include "AffineTransform.h"
 #include "LegacyRenderSVGContainer.h"
 
 namespace WebCore {

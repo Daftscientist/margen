@@ -30,6 +30,7 @@
 
 #include "config.h"
 #include "LegacyRenderSVGImage.h"
+#include "ImageBuffer.h"
 #include "LegacyRenderSVGModelObjectInlines.h"
 
 #include "FloatQuad.h"
@@ -39,6 +40,7 @@
 #include "ImageQualityController.h"
 #include "LayoutRepainter.h"
 #include "LegacyRenderSVGResource.h"
+#include "PaintInfo.h"
 #include "PointerEventsHitRules.h"
 #include "RenderImageResource.h"
 #include "RenderObjectInlines.h"

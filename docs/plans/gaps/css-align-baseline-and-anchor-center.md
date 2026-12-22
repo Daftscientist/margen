@@ -8,15 +8,20 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | style |
 | Crates | `cssparse` |
 | Effort estimate | 1 days |
-| How sure the cause is | checked (test, failure line and engine code read) |
+| Status | done (2026-12-22, `gap-css-d`): 8 of 8 pass in the engine job |
+| How sure the cause is | checked (test, failure line and engine code read; the first reading of the place-content cases was wrong, see Cause) |
 
 ### Cause
 
-justify-content, place-content and align-content must accept baseline, first baseline and last baseline (a content alignment baseline), and align-items and justify-items must reject anchor-center (it is valid only for align-self and justify-self).
+- **place-content with one baseline value (6 cases).** `align-content` already takes `baseline`, `first baseline` and `last baseline`. `justify-content` does not and must not: `justify-content-invalid.html` requires `justify-content: baseline` to be rejected, and it is. The shorthand copied its one value to `justify-content`, so the whole declaration was rejected. The specification fills in `start` instead: `place-content: last baseline` is `last baseline start`. Two baseline values (`first baseline first baseline`) stay invalid.
+- **anchor-center (2 cases).** `align-items` and `justify-items` accepted `anchor-center`, which only `align-self` and `justify-self` have: [css-anchor-position-1](https://drafts.csswg.org/css-anchor-position-1/#valdef-justify-self-anchor-center) adds the value to those two properties and no others (draft and published version read on 2026-12-22). `place-items: anchor-center` is rejected with them.
+
+The first reading said that `justify-content` must accept the baseline values. That would have broken three cases that pass.
 
 ### Brief
 
-1. Adjust the two grammar branches.
+1. Remove `anchor-center` from `consumeAlignItems` and `consumeJustifyItems` (`CSSPropertyParserConsumer+Align.cpp`). Done.
+2. Fill in `start` in `PropertyParserCustom::consumeAlignShorthand` (`CSSPropertyParserCustom.h`) when `place-content` has one value and it is a baseline. Done. It cannot be done in `consumeJustifyContent`, which sees the same text for `baseline` and for the second half of `baseline baseline`.
 
 ### Done when
 

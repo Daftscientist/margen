@@ -104,6 +104,23 @@ class Headers(unittest.TestCase):
             self.assertNotIn("@", text.replace("@margen", ""), template.name)
 
 
+class RustCrates(unittest.TestCase):
+    def test_the_published_crates_can_still_be_staged_from_the_sources(self):
+        """stage_abi and stage_margen rewrite parts of the workspace's sources; a change that moves one of those parts
+        would otherwise be found only on the day of a release."""
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            ffi = folder / "ffi.rs"
+            ffi.write_text("#[allow(unused_imports)]\nuse cssstyle::sys::*;\n")  # the one line staging looks for
+            package.stage_abi(folder / "margen-abi", "0.0.0", ffi, "")
+            package.stage_margen(folder / "margen", "0.0.0", ffi)
+            # Neither crate depends on the engine's own crates, so their code must not name them.
+            for source in sorted(folder.glob("*/src/**/*.rs")):
+                code = [line for line in source.read_text().splitlines() if not line.lstrip().startswith("//")]
+                for name in ("margen_wtf", "margen_platform"):
+                    self.assertNotIn(name, "\n".join(code), f"{source.relative_to(folder)} names {name}")
+
+
 class BuildScript(unittest.TestCase):
     @unittest.skipUnless(shutil.which("rustc"), "needs rustc")
     def test_the_crates_build_script_checks_sha256_correctly(self):

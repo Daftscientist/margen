@@ -45,6 +45,7 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyWebkitTextZoom,
         CSSPropertyID::CSSPropertyLetterSpacing,
         CSSPropertyID::CSSPropertyTextAutospace,
+        CSSPropertyID::CSSPropertyTextAutospaceSize,
         CSSPropertyID::CSSPropertyTextSpacingTrim,
         CSSPropertyID::CSSPropertyWordSpacing,
         CSSPropertyID::CSSPropertyBackgroundImage,
@@ -140,6 +141,7 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyFillOpacity,
         CSSPropertyID::CSSPropertyFillRule,
         CSSPropertyID::CSSPropertyFilter,
+        CSSPropertyID::CSSPropertyFitTolerance,
         CSSPropertyID::CSSPropertyFlexBasis,
         CSSPropertyID::CSSPropertyFlexDirection,
         CSSPropertyID::CSSPropertyFlexGrow,
@@ -148,7 +150,6 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyFloat,
         CSSPropertyID::CSSPropertyFloodColor,
         CSSPropertyID::CSSPropertyFloodOpacity,
-        CSSPropertyID::CSSPropertyFlowTolerance,
         CSSPropertyID::CSSPropertyFontLanguageOverride,
         CSSPropertyID::CSSPropertyFontSynthesisPosition,
         CSSPropertyID::CSSPropertyGlyphOrientationVertical,
@@ -157,6 +158,8 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyGridAutoRows,
         CSSPropertyID::CSSPropertyGridColumnEnd,
         CSSPropertyID::CSSPropertyGridColumnStart,
+        CSSPropertyID::CSSPropertyGridLanesDirection,
+        CSSPropertyID::CSSPropertyGridLanesPack,
         CSSPropertyID::CSSPropertyGridRowEnd,
         CSSPropertyID::CSSPropertyGridRowStart,
         CSSPropertyID::CSSPropertyGridTemplateAreas,
@@ -1458,6 +1461,15 @@ StylePropertyShorthand textEmphasisShorthand()
     return StylePropertyShorthand(CSSPropertyID::CSSPropertyTextEmphasis, std::span { textEmphasisProperties });
 }
 
+StylePropertyShorthand textSpacingShorthand()
+{
+    static const CSSPropertyID textSpacingProperties[] = {
+        CSSPropertyID::CSSPropertyTextSpacingTrim,
+        CSSPropertyID::CSSPropertyTextAutospace,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyTextSpacing, std::span { textSpacingProperties });
+}
+
 StylePropertyShorthand textWrapShorthand()
 {
     static const CSSPropertyID textWrapProperties[] = {
@@ -1833,6 +1845,8 @@ StylePropertyShorthand shorthandForProperty(CSSPropertyID id)
         return textDecorationSkipShorthand();
     case CSSPropertyID::CSSPropertyTextEmphasis:
         return textEmphasisShorthand();
+    case CSSPropertyID::CSSPropertyTextSpacing:
+        return textSpacingShorthand();
     case CSSPropertyID::CSSPropertyTextWrap:
         return textWrapShorthand();
     case CSSPropertyID::CSSPropertyTimelineTriggerActivationRange:
@@ -2195,6 +2209,9 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyTextEmphasisColor:
     case CSSPropertyID::CSSPropertyTextEmphasisStyle:
         return StylePropertyShorthandVector{allShorthand(), textEmphasisShorthand()};
+    case CSSPropertyID::CSSPropertyTextAutospace:
+    case CSSPropertyID::CSSPropertyTextSpacingTrim:
+        return StylePropertyShorthandVector{allShorthand(), textSpacingShorthand()};
     case CSSPropertyID::CSSPropertyTextWrapMode:
         return StylePropertyShorthandVector{allShorthand(), textWrapShorthand(), whiteSpaceShorthand()};
     case CSSPropertyID::CSSPropertyTextWrapStyle:
@@ -2334,13 +2351,15 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyFillOpacity:
     case CSSPropertyID::CSSPropertyFillRule:
     case CSSPropertyID::CSSPropertyFilter:
+    case CSSPropertyID::CSSPropertyFitTolerance:
     case CSSPropertyID::CSSPropertyFloat:
     case CSSPropertyID::CSSPropertyFloodColor:
     case CSSPropertyID::CSSPropertyFloodOpacity:
-    case CSSPropertyID::CSSPropertyFlowTolerance:
     case CSSPropertyID::CSSPropertyFontLanguageOverride:
     case CSSPropertyID::CSSPropertyFontPalette:
     case CSSPropertyID::CSSPropertyGlyphOrientationVertical:
+    case CSSPropertyID::CSSPropertyGridLanesDirection:
+    case CSSPropertyID::CSSPropertyGridLanesPack:
     case CSSPropertyID::CSSPropertyHangingPunctuation:
     case CSSPropertyID::CSSPropertyHeight:
     case CSSPropertyID::CSSPropertyHyphenateCharacter:
@@ -2429,7 +2448,7 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyTableLayout:
     case CSSPropertyID::CSSPropertyTextAlignLast:
     case CSSPropertyID::CSSPropertyTextAnchor:
-    case CSSPropertyID::CSSPropertyTextAutospace:
+    case CSSPropertyID::CSSPropertyTextAutospaceSize:
     case CSSPropertyID::CSSPropertyTextCombineUpright:
     case CSSPropertyID::CSSPropertyTextDecorationInset:
     case CSSPropertyID::CSSPropertyTextEmphasisPosition:
@@ -2440,7 +2459,6 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyTextOverflow:
     case CSSPropertyID::CSSPropertyTextRendering:
     case CSSPropertyID::CSSPropertyTextShadow:
-    case CSSPropertyID::CSSPropertyTextSpacingTrim:
     case CSSPropertyID::CSSPropertyTextTransform:
     case CSSPropertyID::CSSPropertyTextUnderlineOffset:
     case CSSPropertyID::CSSPropertyTextUnderlinePosition:

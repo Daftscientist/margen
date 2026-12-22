@@ -27,11 +27,14 @@
 #pragma once
 
 #include "Grid.h"
-#include "GridMasonryLayout.h"
-#include "GridTrackSizingAlgorithm.h"
+#include "GridArea.h"
 #include "RenderBlock.h"
+#include "StageOwnedPtr.h"
+#include "StyleContentAlignmentData.h"
 #include "StyleGridTrackSizingDirection.h"
+#include "StyleSelfAlignmentData.h"
 #include <wtf/TZoneMalloc.h>
+#include <wtf/WeakHashMap.h>
 
 namespace WTF {
 template<typename T>
@@ -44,7 +47,9 @@ namespace LayoutIntegration {
 class GridLayout;
 }
 
-class GridArea;
+class GridMasonryLayout;
+class GridTrackSizingAlgorithm;
+struct GridLayoutWork;
 class RenderGridLayoutState;
 class GridSpan;
 class LayoutRange;
@@ -75,7 +80,7 @@ public:
     RenderGrid(Element&, Style::ComputedStyle&&);
     virtual ~RenderGrid();
 
-    Element& element() const { return downcast<Element>(nodeForNonAnonymous()); }
+    Element& element() const;
 
     void styleDidChange(Style::Difference, const Style::ComputedStyle* oldStyle) override;
     void layoutBlock(RelayoutChildren, LayoutUnit pageLogicalHeight = 0_lu) override;
@@ -83,6 +88,11 @@ public:
     bool canDropAnonymousBlockChild() const override { return false; }
 
     bool isComputingTrackSizes() const { return m_isComputingTrackSizes; }
+    // The sizes of the tracks that subgrids of this grid use. They are those of a temporary algorithm while the
+    // intrinsic width of this grid is computed.
+    const GridTrackSizingAlgorithm& trackSizingAlgorithmForSubgrids() const LIFETIME_BOUND;
+    // The width of a subgrid can depend on the rows of its parent, and nothing tells it when these change.
+    bool shouldInvalidateContentWidths() const final { return isSubgridRows() || RenderBlock::shouldInvalidateContentWidths(); }
 
     bool hasDefiniteLogicalHeight() const;
     const std::optional<LayoutUnit> availableLogicalHeightForContentBox() const;
@@ -123,6 +133,8 @@ public:
 
     bool isSubgrid() const;
     bool isSubgrid(Style::GridTrackSizingDirection) const;
+    // Whether the box takes part in the layout of its parent the way a subgrid of this axis has to.
+    bool canBeSubgrid(Style::GridTrackSizingDirection) const;
     bool isSubgridRows() const { return isSubgrid(Style::GridTrackSizingDirection::Rows); }
     bool isSubgridColumns() const { return isSubgrid(Style::GridTrackSizingDirection::Columns); }
     bool isSubgridInParentDirection(Style::GridTrackSizingDirection parentDirection) const;
@@ -137,6 +149,16 @@ public:
     bool isMasonry(LogicalBoxAxis axis) const { return isMasonry(Style::gridTrackSizingDirection(axis)); }
     bool areMasonryRows() const { return isMasonry(Style::GridTrackSizingDirection::Rows); }
     bool areMasonryColumns() const { return isMasonry(Style::GridTrackSizingDirection::Columns); }
+
+    // The one place that reads how a grid lanes container fills its tracks from the style.
+    GridLanesFlow gridLanesFlow() const;
+    // Whether the items are stacked from the end edge of this axis towards its start edge.
+    bool isStackingReversed(Style::GridTrackSizingDirection direction) const { return isMasonry(direction) && gridLanesFlow().isFillReversed; }
+    bool isStackingReversed(LogicalBoxAxis axis) const { return isStackingReversed(Style::gridTrackSizingDirection(axis)); }
+    // Whether a grid lanes container fills this axis from its end edge: the stacking axis with 'fill-reverse', the
+    // grid axis with 'track-reverse'. The flow-relative alignment values (flow-start, flow-end) swap sides there.
+    bool isFlowReversed(Style::GridTrackSizingDirection direction) const { return isMasonry() && (isMasonry(direction) ? gridLanesFlow().isFillReversed : gridLanesFlow().isTrackReversed); }
+    bool isFlowReversed(LogicalBoxAxis axis) const { return isFlowReversed(Style::gridTrackSizingDirection(axis)); }
 
     const Grid& NODELETE currentGrid() const LIFETIME_BOUND;
     Grid& NODELETE currentGrid() LIFETIME_BOUND;
@@ -187,10 +209,19 @@ private:
 
     unsigned computeAutoRepeatTracksCount(Style::GridTrackSizingDirection, std::optional<LayoutUnit> availableSize) const;
 
+    // The sizes that decide how often repeat(auto-fill) or repeat(auto-fit) repeats its tracks.
+    struct AutoRepeatCountTrackSizes {
+        Vector<LayoutUnit> fixedTracks;
+        Vector<LayoutUnit> autoRepeatTracks;
+    };
+    AutoRepeatCountTrackSizes definiteTrackSizesForAutoRepeatCount(Style::GridTrackSizingDirection, LayoutUnit availableSize) const;
+    AutoRepeatCountTrackSizes hypotheticalTrackSizesForAutoRepeatCount(Style::GridTrackSizingDirection) const;
+
     unsigned clampAutoRepeatTracks(Style::GridTrackSizingDirection, unsigned autoRepeatTracks) const;
 
     WTF::Range<size_t> NODELETE autoRepeatTracksRange(Style::GridTrackSizingDirection) const;
     std::unique_ptr<OrderedTrackIndexSet> computeEmptyTracksForAutoRepeat(Style::GridTrackSizingDirection) const;
+    std::unique_ptr<OrderedTrackIndexSet> computeEmptyTracksForMasonryAutoRepeat(Style::GridTrackSizingDirection) const;
 
     enum class ShouldUpdateGridAreaLogicalSize : bool { No, Yes };
     void performPreLayoutForGridItems(const GridTrackSizingAlgorithm&, const ShouldUpdateGridAreaLogicalSize) const;
@@ -203,6 +234,7 @@ private:
     void placeAutoMajorAxisItemsOnGrid(const Vector<RenderBox*>&);
     typedef std::pair<unsigned, unsigned> AutoPlacementCursor;
     void placeAutoMajorAxisItemOnGrid(RenderBox&, AutoPlacementCursor&);
+    unsigned spanSizeForAutoPlacement(const RenderBox& gridItem, Style::GridTrackSizingDirection) const;
     Style::GridTrackSizingDirection NODELETE autoPlacementMajorAxisDirection() const;
     Style::GridTrackSizingDirection NODELETE autoPlacementMinorAxisDirection() const;
 
@@ -227,11 +259,14 @@ private:
 
     void layoutGridItems(RenderGridLayoutState&);
     void layoutMasonryItems(RenderGridLayoutState&);
+    void alignMasonryItemsInStackingAxis();
 
     void populateGridPositionsForDirection(const GridTrackSizingAlgorithm&, Style::GridTrackSizingDirection);
 
     LayoutRange gridAreaRangeForOutOfFlow(const RenderBox&, Style::GridTrackSizingDirection) const;
     std::pair<LayoutUnit, LayoutUnit> gridAreaPositionForInFlowGridItem(const RenderBox&, Style::GridTrackSizingDirection) const;
+    // The size the item is aligned and stretched in: its grid area, or its part of the stacking axis.
+    LayoutUnit alignmentContainerSizeForGridItem(const RenderBox&, Style::GridTrackSizingDirection) const;
 
     GridAxisPosition columnAxisPositionForGridItem(const RenderBox&) const;
     GridAxisPosition rowAxisPositionForGridItem(const RenderBox&) const;
@@ -249,6 +284,7 @@ private:
     LayoutRect contentOverflowRect() const;
 
     void applyStretchAlignmentToGridItemIfNeeded(RenderBox&, RenderGridLayoutState&);
+    void stretchMasonryItemInStackingAxisIfNeeded(RenderBox&);
     void applySubgridStretchAlignmentToGridItemIfNeeded(RenderBox&);
     bool isChildEligibleForMarginTrim(Style::MarginTrimSide, const RenderBox&) const final;
 
@@ -294,13 +330,19 @@ private:
         Grid m_layoutGrid;
     public:
         GridWrapper(RenderGrid&);
+        Grid& layoutGrid() LIFETIME_BOUND { return m_layoutGrid; }
+        const Grid& layoutGrid() const LIFETIME_BOUND { return m_layoutGrid; }
         void NODELETE resetCurrentGrid() const;
         mutable std::reference_wrapper<Grid> m_currentGrid { std::ref(m_layoutGrid) };
     } m_grid;
 
-    // FIXME: Refactor m_trackSizingAlgorithm to be inside of layoutGrid and layoutMasonry.
+    // FIXME: Refactor the track sizing algorithm to be inside of layoutGrid and layoutMasonry.
     // https://bugs.webkit.org/show_bug.cgi?id=277496
-    GridTrackSizingAlgorithm m_trackSizingAlgorithm;
+    // The layout stage's working state for this grid (track sizing and masonry placement). The layout half creates it
+    // on first use (layout/algorithms/g5/g/GridLayoutWork.h); the tree only owns it.
+    mutable StageOwnedPtr<GridLayoutWork> m_layoutWork;
+    GridTrackSizingAlgorithm& trackSizingAlgorithm() const;
+    GridMasonryLayout& masonryLayout() const;
 
     Vector<LayoutUnit> m_columnPositions;
     Vector<LayoutUnit> m_rowPositions;
@@ -326,7 +368,6 @@ private:
         Vector<LayoutUnit>& sizes(Style::GridTrackSizingDirection direction) LIFETIME_BOUND { return direction == Style::GridTrackSizingDirection::Columns ? columnSizes : rowSizes; }
     } m_resolvedTrackList;
 
-    mutable GridMasonryLayout m_masonryLayout;
 
     mutable std::optional<GridItemSizeCache> m_intrinsicLogicalHeightsForRowSizingFirstPass;
 
@@ -335,6 +376,7 @@ private:
     std::optional<bool> m_hasGridFormattingContextLayout;
 
     mutable bool m_isComputingTrackSizes { false };
+    mutable const GridTrackSizingAlgorithm* m_intrinsicSizingAlgorithm { nullptr };
 
     // G5 G. The original bodies of the members above that RenderGrid executes through its typed layout and
     // paint families (rendering/stage/g/RenderGridStageClients.h). The members keep their signatures and
@@ -347,6 +389,8 @@ private:
     std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidthsImplementation() const;
     void layoutOutOfFlowBoxImplementation(RenderBox&, RelayoutChildren, bool fixedPositionObjectsOnly);
     bool willStretchItemImplementation(const RenderBox& item, LogicalBoxAxis containingAxis, StretchingMode) const;
+    bool isPlacedInStackingAxisImplementation(const RenderBox& gridItem) const;
+    LayoutRange gridAreaRangeForOutOfFlowImplementation(const RenderBox&, Style::GridTrackSizingDirection) const;
     bool isChildEligibleForMarginTrimImplementation(Style::MarginTrimSide, const RenderBox&) const;
     std::optional<LayoutUnit> firstLineBaselineImplementation() const;
     std::optional<LayoutUnit> lastLineBaselineImplementation() const;

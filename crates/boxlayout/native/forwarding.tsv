@@ -33,7 +33,6 @@ WebCore/InlineContentBreaker.h	Source/WebCore/layout/formattingContexts/inline/I
 WebCore/InlineContentCache.h	Source/WebCore/layout/formattingContexts/inline/InlineContentCache.h
 WebCore/InlineContentConstrainer.h	Source/WebCore/layout/formattingContexts/inline/InlineContentConstrainer.h
 WebCore/InlineDamage.h	Source/WebCore/layout/formattingContexts/inline/invalidation/InlineDamage.h
-WebCore/InlineDisplayBoxInlines.h	Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayBoxInlines.h
 WebCore/InlineDisplayContentBuilder.h	Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayContentBuilder.h
 WebCore/InlineDisplayLineBuilder.h	Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayLineBuilder.h
 WebCore/InlineFormattingConstraints.h	Source/WebCore/layout/formattingContexts/inline/InlineFormattingConstraints.h

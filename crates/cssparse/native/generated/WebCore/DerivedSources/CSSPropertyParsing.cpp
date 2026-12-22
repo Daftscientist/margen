@@ -420,8 +420,12 @@ static bool isKeywordValidForTextSpacingTrim(CSSValueID keyword)
 {
     switch (keyword) {
     case CSSValueID::CSSValueAuto:
+    case CSSValueID::CSSValueNormal:
     case CSSValueID::CSSValueSpaceAll:
+    case CSSValueID::CSSValueSpaceFirst:
     case CSSValueID::CSSValueTrimAll:
+    case CSSValueID::CSSValueTrimBoth:
+    case CSSValueID::CSSValueTrimStart:
         return true;
     default:
         return false;
@@ -974,6 +978,17 @@ static bool isKeywordValidForFillRule(CSSValueID keyword)
     }
 }
 
+static bool isKeywordValidForFitTolerance(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueInfinite:
+    case CSSValueID::CSSValueNormal:
+        return true;
+    default:
+        return false;
+    }
+}
+
 static bool isKeywordValidForFlexBasis(CSSValueID keyword)
 {
     switch (keyword) {
@@ -1034,17 +1049,6 @@ static bool isKeywordValidForFloat(CSSValueID keyword)
     }
 }
 
-static bool isKeywordValidForFlowTolerance(CSSValueID keyword)
-{
-    switch (keyword) {
-    case CSSValueID::CSSValueInfinite:
-    case CSSValueID::CSSValueNormal:
-        return true;
-    default:
-        return false;
-    }
-}
-
 static bool isKeywordValidForFontSynthesisPosition(CSSValueID keyword)
 {
     switch (keyword) {
@@ -1060,6 +1064,17 @@ static bool isKeywordValidForGlyphOrientationVertical(CSSValueID keyword)
 {
     switch (keyword) {
     case CSSValueID::CSSValueAuto:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool isKeywordValidForGridLanesPack(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueDense:
+    case CSSValueID::CSSValueNormal:
         return true;
     default:
         return false;
@@ -3713,7 +3728,10 @@ static RefPtr<CSSValue> consumeFontPalette(CSSParserTokenRange& range, CSS::Prop
     if (auto result = consumeIdent(range, isKeywordValidForFontPalette))
         return result;
     // <dashed-ident>
-    return consumeDashedIdent(range, state);
+    if (auto result = consumeDashedIdent(range, state))
+        return result;
+    // <palette-mix()-override-function>
+    return consumePaletteMixFunction(range, state);
 }
 
 static RefPtr<CSSValue> consumeFontVariantLigatures(CSSParserTokenRange& range)
@@ -3994,7 +4012,7 @@ static RefPtr<CSSValue> consumeTextAutospace(CSSParserTokenRange& range)
     // auto | no-autospace | normal
     if (auto result = consumeIdent(range, isKeywordValidForTextAutospace))
         return result;
-    // [ ideograph-alpha || ideograph-numeric || insert ]@(no-single-item-opt)
+    // [ ideograph-alpha || ideograph-numeric || punctuation || [ insert | replace ] ]@(no-single-item-opt)
     auto consumeMatchOneOrMoreAnyOrder = [](CSSParserTokenRange& range) -> RefPtr<CSSValue> {
         RefPtr<CSSValue> value0; // ideograph-alpha
         auto tryConsumeTerm0 = [&value0](CSSParserTokenRange& range) -> bool {
@@ -4030,12 +4048,12 @@ static RefPtr<CSSValue> consumeTextAutospace(CSSParserTokenRange& range)
             value1 = consumeTerm1(range);
             return !!value1;
         };
-        RefPtr<CSSValue> value2; // insert
+        RefPtr<CSSValue> value2; // punctuation
         auto tryConsumeTerm2 = [&value2](CSSParserTokenRange& range) -> bool {
             auto consumeTerm2 = [](CSSParserTokenRange& range) -> RefPtr<CSSValue> {
-                // insert
+                // punctuation
                 switch (auto keyword = range.peek().id(); keyword) {
-                case CSSValueID::CSSValueInsert:
+                case CSSValueID::CSSValuePunctuation:
                     range.consumeIncludingWhitespace();
                     return CSSKeywordValue::create(CSS::Keyword { keyword });
                 default:
@@ -4047,8 +4065,26 @@ static RefPtr<CSSValue> consumeTextAutospace(CSSParserTokenRange& range)
             value2 = consumeTerm2(range);
             return !!value2;
         };
-        for (size_t i = 0; i < 3 && !range.atEnd(); ++i) {
-            if (tryConsumeTerm0(range) || tryConsumeTerm1(range) || tryConsumeTerm2(range))
+        RefPtr<CSSValue> value3; // [ insert | replace ]
+        auto tryConsumeTerm3 = [&value3](CSSParserTokenRange& range) -> bool {
+            auto consumeTerm3 = [](CSSParserTokenRange& range) -> RefPtr<CSSValue> {
+                // insert | replace
+                switch (auto keyword = range.peek().id(); keyword) {
+                case CSSValueID::CSSValueInsert:
+                case CSSValueID::CSSValueReplace:
+                    range.consumeIncludingWhitespace();
+                    return CSSKeywordValue::create(CSS::Keyword { keyword });
+                default:
+                    return nullptr;
+                }
+            };
+            if (value3)
+                return false;
+            value3 = consumeTerm3(range);
+            return !!value3;
+        };
+        for (size_t i = 0; i < 4 && !range.atEnd(); ++i) {
+            if (tryConsumeTerm0(range) || tryConsumeTerm1(range) || tryConsumeTerm2(range) || tryConsumeTerm3(range))
                 continue;
             break;
         }
@@ -4057,8 +4093,10 @@ static RefPtr<CSSValue> consumeTextAutospace(CSSParserTokenRange& range)
             list.append(value0.releaseNonNull());
         if (value1) // ideograph-numeric
             list.append(value1.releaseNonNull());
-        if (value2) // insert
+        if (value2) // punctuation
             list.append(value2.releaseNonNull());
+        if (value3) // [ insert | replace ]
+            list.append(value3.releaseNonNull());
         if (list.isEmpty())
             return { };
         return CSSValueList::createSpaceSeparated(WTF::move(list));
@@ -4921,10 +4959,10 @@ static RefPtr<CSSValue> consumeFill(CSSParserTokenRange& range, CSS::PropertyPar
     return consumeMatchAllOrdered(range, state);
 }
 
-static RefPtr<CSSValue> consumeFlowTolerance(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+static RefPtr<CSSValue> consumeFitTolerance(CSSParserTokenRange& range, CSS::PropertyParserState& state)
 {
     // infinite | normal
-    if (auto result = consumeIdent(range, isKeywordValidForFlowTolerance))
+    if (auto result = consumeIdent(range, isKeywordValidForFitTolerance))
         return result;
     // <length-percentage [0,inf]>
     return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
@@ -12019,6 +12057,10 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeLetterSpacing(range, state);
     case CSSPropertyID::CSSPropertyTextAutospace:
         return consumeTextAutospace(range);
+    case CSSPropertyID::CSSPropertyTextAutospaceSize:
+    case CSSPropertyID::CSSPropertyShapeImageThreshold:
+    case CSSPropertyID::CSSPropertyWebkitBoxFlex:
+        return CSSPrimitiveValueResolver<CSS::Number<>>::consumeAndResolve(range, state);
     case CSSPropertyID::CSSPropertyTextSpacingTrim:
         return consumeIdent(range, isKeywordValidForTextSpacingTrim);
     case CSSPropertyID::CSSPropertyWordSpacing:
@@ -12231,6 +12273,8 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumePercentageDividedBy100OrNumber(range, state);
     case CSSPropertyID::CSSPropertyFillRule:
         return consumeIdent(range, isKeywordValidForFillRule);
+    case CSSPropertyID::CSSPropertyFitTolerance:
+        return consumeFitTolerance(range, state);
     case CSSPropertyID::CSSPropertyFlexBasis:
         return CSSPropertyParsing::consumeFlexBasis(range, state);
     case CSSPropertyID::CSSPropertyFlexDirection:
@@ -12243,8 +12287,6 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeIdent(range, isKeywordValidForFlexWrap);
     case CSSPropertyID::CSSPropertyFloat:
         return consumeIdent(range, isKeywordValidForFloat);
-    case CSSPropertyID::CSSPropertyFlowTolerance:
-        return consumeFlowTolerance(range, state);
     case CSSPropertyID::CSSPropertyFontLanguageOverride:
         return consumeFontLanguageOverride(range, state);
     case CSSPropertyID::CSSPropertyFontSynthesisPosition:
@@ -12261,6 +12303,10 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
     case CSSPropertyID::CSSPropertyGridRowEnd:
     case CSSPropertyID::CSSPropertyGridRowStart:
         return consumeGridLine(range, state);
+    case CSSPropertyID::CSSPropertyGridLanesDirection:
+        return consumeGridLanesDirection(range, state);
+    case CSSPropertyID::CSSPropertyGridLanesPack:
+        return consumeIdent(range, isKeywordValidForGridLanesPack);
     case CSSPropertyID::CSSPropertyGridTemplateAreas:
         return consumeGridTemplateAreas(range, state);
     case CSSPropertyID::CSSPropertyGridTemplateColumns:
@@ -12459,9 +12505,6 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeScrollbarGutter(range);
     case CSSPropertyID::CSSPropertyScrollbarWidth:
         return consumeIdent(range, isKeywordValidForScrollbarWidth);
-    case CSSPropertyID::CSSPropertyShapeImageThreshold:
-    case CSSPropertyID::CSSPropertyWebkitBoxFlex:
-        return CSSPrimitiveValueResolver<CSS::Number<>>::consumeAndResolve(range, state);
     case CSSPropertyID::CSSPropertyShapeOutside:
         return consumeShapeOutside(range, state);
     case CSSPropertyID::CSSPropertyShapeRendering:
@@ -13106,6 +13149,12 @@ bool CSSPropertyParsing::parseStylePropertyShorthand(CSSParserTokenRange& range,
         return CSS::PropertyParserCustom::consumeTextDecorationSkipShorthand(range, state, textDecorationSkipShorthand(), result);
     case CSSPropertyID::CSSPropertyTextEmphasis:
         return CSS::PropertyParserCustom::consumeStandardSpaceSeparatedShorthand(range, state, textEmphasisShorthand(), result);
+    case CSSPropertyID::CSSPropertyTextSpacing:
+        if (!state.context.propertySettings.cssTextSpacingTrimEnabled) {
+            ASSERT_NOT_REACHED();
+            return false;
+        }
+        return CSS::PropertyParserCustom::consumeTextSpacingShorthand(range, state, textSpacingShorthand(), result);
     case CSSPropertyID::CSSPropertyTextWrap:
         return CSS::PropertyParserCustom::consumeTextWrapShorthand(range, state, textWrapShorthand(), result);
     case CSSPropertyID::CSSPropertyTimelineTriggerActivationRange:
@@ -13314,6 +13363,8 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForFill(keyword);
     case CSSPropertyID::CSSPropertyFillRule:
         return isKeywordValidForFillRule(keyword);
+    case CSSPropertyID::CSSPropertyFitTolerance:
+        return isKeywordValidForFitTolerance(keyword);
     case CSSPropertyID::CSSPropertyFlexBasis:
         return isKeywordValidForFlexBasis(keyword);
     case CSSPropertyID::CSSPropertyFlexDirection:
@@ -13322,12 +13373,12 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForFlexWrap(keyword);
     case CSSPropertyID::CSSPropertyFloat:
         return isKeywordValidForFloat(keyword);
-    case CSSPropertyID::CSSPropertyFlowTolerance:
-        return isKeywordValidForFlowTolerance(keyword);
     case CSSPropertyID::CSSPropertyFontSynthesisPosition:
         return isKeywordValidForFontSynthesisPosition(keyword);
     case CSSPropertyID::CSSPropertyGlyphOrientationVertical:
         return isKeywordValidForGlyphOrientationVertical(keyword);
+    case CSSPropertyID::CSSPropertyGridLanesPack:
+        return isKeywordValidForGridLanesPack(keyword);
     case CSSPropertyID::CSSPropertyHangingPunctuation:
         return isKeywordValidForHangingPunctuation(keyword);
     case CSSPropertyID::CSSPropertyHyphenateCharacter:
@@ -13801,13 +13852,14 @@ bool CSSPropertyParsing::isKeywordFastPathEligibleStyleProperty(CSSPropertyID id
     case CSSPropertyID::CSSPropertyFieldSizing:
     case CSSPropertyID::CSSPropertyFill:
     case CSSPropertyID::CSSPropertyFillRule:
+    case CSSPropertyID::CSSPropertyFitTolerance:
     case CSSPropertyID::CSSPropertyFlexBasis:
     case CSSPropertyID::CSSPropertyFlexDirection:
     case CSSPropertyID::CSSPropertyFlexWrap:
     case CSSPropertyID::CSSPropertyFloat:
-    case CSSPropertyID::CSSPropertyFlowTolerance:
     case CSSPropertyID::CSSPropertyFontSynthesisPosition:
     case CSSPropertyID::CSSPropertyGlyphOrientationVertical:
+    case CSSPropertyID::CSSPropertyGridLanesPack:
     case CSSPropertyID::CSSPropertyHangingPunctuation:
     case CSSPropertyID::CSSPropertyHyphenateCharacter:
     case CSSPropertyID::CSSPropertyHyphenateLimitLines:

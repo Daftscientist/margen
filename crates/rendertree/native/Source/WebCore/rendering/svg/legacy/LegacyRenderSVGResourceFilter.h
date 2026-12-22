@@ -23,17 +23,16 @@
 
 #pragma once
 
-#include "FilterResults.h"
-#include "GraphicsContextSwitcher.h"
-#include "GraphicsContext.h"
 #include "LegacyRenderSVGResourceContainer.h"
-#include "SVGFilterRenderer.h"
 #include "SVGUnitTypes.h"
-#include <wtf/RefPtr.h>
+#include "StageOwnedPtr.h"
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
 
+class FilterEffect;
+class GraphicsContextSwitcher;
+class SVGFilterRenderer;
 class GraphicsContext;
 class SVGFilterElement;
 
@@ -45,9 +44,9 @@ public:
 
     FilterData() = default;
 
-    RefPtr<SVGFilterRenderer> filter;
+    StageOwnedPtr<SVGFilterRenderer> filter;
 
-    std::unique_ptr<GraphicsContextSwitcher> targetSwitcher;
+    StageOwnedPtr<GraphicsContextSwitcher> targetSwitcher;
     FloatRect sourceImageRect;
 
     GraphicsContext* savedContext { nullptr };

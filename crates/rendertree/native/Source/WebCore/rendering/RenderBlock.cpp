@@ -191,7 +191,7 @@ static RenderBlockPaintClient& renderBlockPaintClient(const RenderObject& render
 // The out-of-flow and percentage-height descendant lists are layout state: they exist only where a layout
 // service has run. In a context that never had a layout service there are no such lists, so the queries
 // (outOfFlowBoxes, percentHeightDescendants) truthfully answer "none" and the removals (removeOutOfFlowBox,
-// removePercentHeightDescendant, clearPercentHeightDescendantsFrom) have nothing to remove. A context whose
+// removeOutOfFlowBoxes, removePercentHeightDescendant, clearPercentHeightDescendantsFrom) have nothing to remove. A context whose
 // layout service was detached while the tree lives can still hold the renderer in those lists and nothing is
 // left that can read or update them: that is a lifetime violation (a layout service must outlive the renderers
 // it laid out), and it stops instead of answering wrongly. A renderer that left its context cannot be told
@@ -313,7 +313,9 @@ void RenderBlock::removeOutOfFlowBox(const RenderBox& rendererToRemove)
 
 void RenderBlock::removeOutOfFlowBoxes(const RenderBlock* newContainingBlockCandidate, ContainingBlockState containingBlockState)
 {
-    renderBlockLayoutClient(*this).removeOutOfFlowBoxes(*this, newContainingBlockCandidate, containingBlockState);
+    if (auto* client = renderBlockLayoutClientIfAvailable(*this))
+        return client->removeOutOfFlowBoxes(*this, newContainingBlockCandidate, containingBlockState);
+    assertNoDetachedRenderBlockLayoutService(*this);
 }
 
 void RenderBlock::addPercentHeightDescendant(RenderBox& descendant)

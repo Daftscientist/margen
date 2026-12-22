@@ -54,7 +54,7 @@ class FragmentedSharedBuffer;
 class ResourceRequest; class ResourceError;
 enum class StoredCredentialsPolicy : uint8_t;
 enum class DocumentKind : uint8_t { HTML, XHTML, Text, Image, PDFJS, Media, Model, SVG, XML };
-class ImageBuffer; class RenderLayerModelObject; class LayoutSize; class LayoutRect;
+class ViewTransitionSnapshot; class RenderLayerModelObject; class LayoutSize; class LayoutRect;
 class Page; class IntersectionObserver; class Settings; class Pasteboard; enum class WebContentReadingPolicy : bool;
 struct ScrollToOptions; enum class ScrollClamping : bool; enum class ScrollSnapPointSelectionMethod : uint8_t; enum class SelectionRevealMode : uint8_t;
 class DeviceOrientationUpdateProvider;
@@ -103,7 +103,7 @@ public:
     virtual DragImage createDragImageForElement(Ref<Element>&& element) = 0;
     virtual DragImage createDragImageForImage(CachedImage&, float deviceScaleFactor) = 0;
     virtual bool isAssociatedWithPage(const Page*) const = 0;
-    virtual RefPtr<ImageBuffer> snapshotElementForViewTransition(RenderLayerModelObject&, const LayoutRect&, const LayoutSize&) = 0;
+    virtual RefPtr<ViewTransitionSnapshot> snapshotElementForViewTransition(RenderLayerModelObject&, const LayoutRect&, const LayoutSize&) = 0;
     // --- sibling services (same lifetime as the host; do not store) ---
     virtual const StyleEnvironment& styleEnvironment() const = 0;
     virtual DocumentUIClient& uiClient() = 0;

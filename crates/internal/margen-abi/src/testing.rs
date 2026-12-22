@@ -32,8 +32,22 @@ pub fn pending_releases() -> i32 {
     unsafe { sys::margen_testing_pending_releases() }
 }
 
-/// The calls made from a thread other than the document thread since counting began.
+/// The calls that reached the engine on a thread other than the document thread since counting began. Calls from other
+/// threads are handed over, so only a binding that bypasses the hand-over can make this more than 0.
 pub fn wrong_thread_calls() -> i32 {
     // SAFETY: a plain call, safe from any thread.
     unsafe { sys::margen_testing_wrong_thread_calls() }
+}
+
+/// The calls handed to the document thread from another thread since counting began.
+pub fn handed_over_calls() -> i32 {
+    // SAFETY: a plain call, safe from any thread.
+    unsafe { sys::margen_testing_handed_over_calls() }
+}
+
+/// The callbacks (and frees of user data) that ran on the thread of the call that caused them, not on the document
+/// thread, since counting began.
+pub fn callbacks_on_caller() -> i32 {
+    // SAFETY: a plain call, safe from any thread.
+    unsafe { sys::margen_testing_callbacks_on_caller() }
 }

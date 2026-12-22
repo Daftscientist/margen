@@ -30,6 +30,7 @@
 #include <WebCore/ChromeClient.h>
 #endif
 #include <WebCore/GraphicsLayerClient.h>
+#include <WebCore/LayerTreeCompositor.h>
 #include <WebCore/LayerAncestorClippingStack.h>
 #include <WebCore/RenderLayer.h>
 #include <pal/HysteresisActivity.h>
@@ -98,15 +99,6 @@ enum class CompositingReason {
     SpatialPortal                          = 1 << 30,
 };
 
-enum class ScrollCoordinationRole {
-    ViewportConstrained = 1 << 0,
-    Scrolling           = 1 << 1,
-    ScrollingProxy      = 1 << 2,
-    FrameHosting        = 1 << 3,
-    PluginHosting       = 1 << 4,
-    Positioning         = 1 << 5,
-};
-
 enum class ViewportConstrainedSublayers : uint8_t {
     None,
     Anchor,
@@ -168,7 +160,7 @@ private:
 // 
 // There is one RenderLayerCompositor per RenderView.
 
-class RenderLayerCompositor final : public GraphicsLayerClient, public CanMakeCheckedPtr<RenderLayerCompositor> {
+class RenderLayerCompositor final : public GraphicsLayerClient, public LayerTreeCompositor, public CanMakeCheckedPtr<RenderLayerCompositor> {
     WTF_MAKE_TZONE_ALLOCATED(RenderLayerCompositor);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderLayerCompositor);
     friend class LegacyWebKitScrollingLayerCoordinator;
@@ -186,7 +178,7 @@ public:
     bool inForcedCompositingMode() const { return m_forceCompositingMode; }
 
     // True when some content element other than the root is composited.
-    bool hasContentCompositingLayers() const { return m_contentLayersCount; }
+    bool hasContentCompositingLayers() const final { return m_contentLayersCount; }
 
     // Returns true if the accelerated compositing is enabled
     bool hasAcceleratedCompositing() const { return m_hasAcceleratedCompositing; }
@@ -213,9 +205,10 @@ public:
     
     // Rebuild the tree of compositing layers
     bool updateCompositingLayers(CompositingUpdateType, RenderLayer* updateRoot = nullptr);
+    void updateCompositingLayersAfterScroll(RenderLayer& updateRoot, bool usesCompositedScrolling) final;
     // This is only used when state changes and we do not exepect a style update or layout to happen soon (e.g. when
     // we discover that an iframe is overlapped during painting).
-    void scheduleCompositingLayerUpdate();
+    void scheduleCompositingLayerUpdate() final;
     // This is used to cancel any pending update timers when the document goes into back/forward cache.
     void cancelCompositingLayerUpdate();
 
@@ -262,12 +255,12 @@ public:
     void repaintInCompositedAncestor(RenderLayer&, const LayoutRect&);
     
     // Notify us that a layer has been removed
-    void layerWillBeRemoved(RenderLayer& parent, RenderLayer& child);
+    void layerWillBeRemoved(RenderLayer& parent, RenderLayer& child) final;
 
-    void layerStyleChanged(Style::Difference, RenderLayer&, const Style::ComputedStyle* oldStyle);
+    void layerStyleChanged(Style::Difference, RenderLayer&, const Style::ComputedStyle* oldStyle) final;
     void layerGainedCompositedScrollableOverflow(RenderLayer&);
 
-    void establishesTopLayerWillChangeForLayer(RenderLayer&);
+    void establishesTopLayerWillChangeForLayer(RenderLayer&) final;
 
     // Get the nearest ancestor layer that has overflow or clip, but is not a stacking context
     RenderLayer* NODELETE enclosingNonStackingClippingLayer(const RenderLayer&) const;
@@ -344,7 +337,7 @@ public:
     void frameViewDidLayout();
     void rootLayerConfigurationChanged();
 
-    void widgetDidChangeSize(RenderWidget&);
+    void widgetDidChangeSize(RenderWidget&) final;
 
     WEBCORE_EXPORT String layerTreeAsText(OptionSet<LayerTreeAsTextOptions> = { }) const;
     WEBCORE_EXPORT String trackedRepaintRectsAsText() const;
@@ -389,7 +382,7 @@ public:
     ViewportConstrainedSublayers viewportConstrainedSublayers(const RenderLayer&, const RenderLayer* compositingAncestor) const;
 
     // FIXME: make the coordinated/async terminology consistent.
-    bool useCoordinatedScrollingForLayer(const RenderLayer&) const;
+    bool useCoordinatedScrollingForLayer(const RenderLayer&) const final;
     ScrollPositioningBehavior computeCoordinatedPositioningForLayer(const RenderLayer&, const RenderLayer* compositingAncestor) const;
     bool isLayerForIFrameWithScrollCoordinatedContents(const RenderLayer&) const;
     ScrollableArea* NODELETE scrollableAreaForScrollingNodeID(std::optional<ScrollingNodeID>) const;

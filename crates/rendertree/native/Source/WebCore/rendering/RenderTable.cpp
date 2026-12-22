@@ -50,7 +50,6 @@
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StylePrimitiveNumericTypes+EvaluationMinimum.h"
 #include "StyleSizing.h"
-#include "TableLayout.h"
 #include <WebCore/RenderTableStageClients.h>
 #include <WebCore/RenderTableStageState.h>
 #include <wtf/NeverDestroyed.h>
@@ -140,10 +139,10 @@ RenderTablePaintClient& renderTablePaintClient(const RenderObject& renderer)
 // service can make one, and nothing in this file uses it: a table whose context has no layout service has no
 // strategy, and can still be created, styled, edited and destroyed. The layout family makes the strategy on
 // its first use if a layout service is attached after the table got its style.
-static std::unique_ptr<TableLayout> requestSizingStrategy(RenderTable& table)
+static StageOwnedPtr<TableLayout> requestSizingStrategy(RenderTable& table)
 {
     auto* client = renderTableLayoutClientIfAvailable(table);
-    return client ? client->createSizingStrategy(table) : nullptr;
+    return client ? client->createSizingStrategy(table) : StageOwnedPtr<TableLayout> { };
 }
 
 // Forwarding members: the original signatures stay here (vtable slots and every caller outside the two

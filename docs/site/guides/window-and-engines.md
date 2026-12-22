@@ -150,7 +150,8 @@ its package, so the fix is in the error.
   much time passes. Nothing moves unless you call it, so output is repeatable.
 - `pointer(...)` and `key(...)` deliver input, as a user would: hit testing, focus, `:hover`, and the full sequence of
   events.
-- `batch(fn)` runs many calls in one hop to the window's thread; see [Threads](threads.md).
+- `batch(fn)` runs many calls in one hop to the window's thread (Bun has none; C calls it
+  `margen_run_on_document_thread`); see [Threads](threads.md).
 - `loaded()` waits for every resource the page asked for; see [Loading, fonts and scripts](loading.md).
 
 ```example

@@ -55,7 +55,10 @@ public:
 
     void resetAnimation();
 
+    // The image to draw in a box of this size. Defined by paint (paint/g5/e/StyleImageRendererPaint.cpp).
     Ref<Image> image(const IntSize& size = { }) const;
+    // The size of that image: its own for a loaded image, the box's for a generated one, empty while there is none.
+    FloatSize imageSizeForBox(const IntSize&) const;
     bool currentFrameIsComplete() const;
     bool errorOccurred() const { return m_styleImage && m_styleImage->errorOccurred(); }
 

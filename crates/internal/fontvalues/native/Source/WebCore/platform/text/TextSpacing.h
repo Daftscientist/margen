@@ -74,7 +74,12 @@ public:
     enum class TrimType : uint8_t {
         SpaceAll = 0, // equivalent to None in text-spacing shorthand
         TrimAll,
-        Auto
+        Auto,
+        // Shaping treats the following four as SpaceAll: they depend on the neighbouring characters and on the line's edges.
+        Normal,
+        SpaceFirst,
+        TrimStart,
+        TrimBoth
     };
 
     TextSpacingTrim() = default;
@@ -93,7 +98,6 @@ private:
 
 inline WTF::TextStream& operator<<(WTF::TextStream& ts, const TextSpacingTrim& value)
 {
-    // FIXME: add remaining values;
     switch (value.type()) {
     case TextSpacingTrim::TrimType::Auto:
         return ts << "auto"_s;
@@ -101,6 +105,14 @@ inline WTF::TextStream& operator<<(WTF::TextStream& ts, const TextSpacingTrim& v
         return ts << "space-all"_s;
     case TextSpacingTrim::TrimType::TrimAll:
         return ts << "trim-all"_s;
+    case TextSpacingTrim::TrimType::Normal:
+        return ts << "normal"_s;
+    case TextSpacingTrim::TrimType::SpaceFirst:
+        return ts << "space-first"_s;
+    case TextSpacingTrim::TrimType::TrimStart:
+        return ts << "trim-start"_s;
+    case TextSpacingTrim::TrimType::TrimBoth:
+        return ts << "trim-both"_s;
     }
     return ts;
 }
@@ -112,7 +124,9 @@ public:
         IdeographAlpha = 1 << 1,
         IdeographNumeric = 1 << 2,
         Normal = 1 << 3,
-        Insert = 1 << 4
+        Insert = 1 << 4,
+        Punctuation = 1 << 5, // Not applied by shouldApplySpacing() yet.
+        Replace = 1 << 6 // Spacing is added as for Insert; existing spaces are not replaced yet.
     };
 
     using Options = OptionSet<Type>;
@@ -128,14 +142,20 @@ public:
     constexpr bool isNormal() const { return m_options.contains(Type::Normal); }
     constexpr bool hasIdeographAlpha() const { return m_options.containsAny({ Type::IdeographAlpha, Type::Normal }); }
     constexpr bool hasIdeographNumeric() const { return m_options.containsAny({ Type::IdeographNumeric, Type::Normal }); }
+    constexpr bool hasPunctuation() const { return m_options.contains(Type::Punctuation); }
     constexpr bool hasInsert() const { return m_options.contains(Type::Insert); }
+    constexpr bool hasReplace() const { return m_options.contains(Type::Replace); }
     constexpr Options options() { return m_options; }
 
     bool operator==(const TextAutospace&) const = default;
 
     bool shouldApplySpacing(TextSpacing::CharacterClass firstCharacterClass, TextSpacing::CharacterClass secondCharacterClass) const;
     bool shouldApplySpacing(char32_t firstCharacter, char32_t secondCharacter) const;
-    static float NODELETE textAutospaceSize(const Font&);
+
+    // The initial value of text-autospace-size, as a fraction of the font's ideographic advance (ic).
+    static constexpr float initialSize = 0.125;
+    // The width of the space in pixels. `size` is the computed value of text-autospace-size.
+    static float NODELETE textAutospaceSize(const Font&, float size);
 
 private:
     Options m_options { };
@@ -143,19 +163,23 @@ private:
 
 inline WTF::TextStream& operator<<(WTF::TextStream& ts, const TextAutospace& value)
 {
-    // FIXME: add remaining values;
     if (value.isAuto())
         return ts << "auto"_s;
     if (value.isNoAutospace())
         return ts << "no-autospace"_s;
     if (value.isNormal())
         return ts << "normal"_s;
-    if (value.hasIdeographAlpha())
-        ts << "ideograph-alpha"_s;
-    if (value.hasIdeographNumeric())
-        ts << "ideograph-numeric"_s;
-    if (value.hasInsert())
-        ts << "insert"_s;
+
+    auto separator = ""_s;
+    auto append = [&](bool isSet, ASCIILiteral keyword) {
+        if (isSet)
+            ts << std::exchange(separator, " "_s) << keyword;
+    };
+    append(value.hasIdeographAlpha(), "ideograph-alpha"_s);
+    append(value.hasIdeographNumeric(), "ideograph-numeric"_s);
+    append(value.hasPunctuation(), "punctuation"_s);
+    append(value.hasInsert(), "insert"_s);
+    append(value.hasReplace(), "replace"_s);
     return ts;
 }
 
