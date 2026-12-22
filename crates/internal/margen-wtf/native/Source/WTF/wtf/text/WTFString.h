@@ -36,10 +36,6 @@
 #include <wtf/RetainPtr.h>
 #endif
 
-#if OS(WINDOWS)
-#include <wtf/text/win/WCharStringExtras.h>
-#endif
-
 namespace WTF {
 
 // Declarations of string operations
@@ -259,16 +255,6 @@ public:
     // Given Cocoa idioms, this is a more useful default. Clients that need to preserve the
     // null string can check isNull explicitly.
     RetainPtr<NSString> createNSString() const;
-#endif
-
-#if OS(WINDOWS)
-    String(const wchar_t* characters, unsigned length)
-        : String({ ucharFrom(characters), length }) { }
-
-    String(const wchar_t* characters)
-        : String({ ucharFrom(characters), static_cast<size_t>(characters ? wcslen(characters) : 0) }) { }
-
-    WTF_EXPORT_PRIVATE Vector<wchar_t> wideCharacters() const;
 #endif
 
     WTF_EXPORT_PRIVATE static String make8Bit(std::span<const char16_t>);

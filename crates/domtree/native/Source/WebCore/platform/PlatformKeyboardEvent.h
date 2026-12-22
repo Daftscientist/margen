@@ -34,15 +34,6 @@
 #include <wtf/WindowsExtras.h>
 #include <wtf/text/WTFString.h>
 
-#if PLATFORM(COCOA)
-#include <wtf/RetainPtr.h>
-OBJC_CLASS NSEvent;
-#endif
-
-#if PLATFORM(IOS_FAMILY)
-OBJC_CLASS WebEvent;
-#endif
-
 namespace WebCore {
 
     class PlatformKeyboardEvent : public PlatformEvent {
@@ -95,7 +86,7 @@ namespace WebCore {
         void setWindowsVirtualKeyCode(int code) { m_windowsVirtualKeyCode = code; }
         int windowsVirtualKeyCodeWithoutKeyPressOverride() const { return m_windowsVirtualKeyCode; }
 
-#if USE(APPKIT) || PLATFORM(IOS_FAMILY) || PLATFORM(GTK) || USE(LIBWPE) || ENABLE(WPE_PLATFORM)
+#if USE(APPKIT) || PLATFORM(GTK) || USE(LIBWPE) || ENABLE(WPE_PLATFORM)
         bool handledByInputMethod() const { return m_handledByInputMethod; }
 #endif
 #if PLATFORM(GTK) || USE(LIBWPE) || ENABLE(WPE_PLATFORM)
@@ -121,14 +112,6 @@ namespace WebCore {
         WEBCORE_EXPORT static void NODELETE setCurrentModifierState(OptionSet<Modifier>);
         WEBCORE_EXPORT static OptionSet<Modifier> currentStateOfModifierKeys();
 
-#if PLATFORM(COCOA)
-#if !PLATFORM(IOS_FAMILY)
-        NSEvent* macEvent() const { return m_macEvent.get(); }
-#else
-        ::WebEvent *event() const { return m_Event.get(); }
-#endif
-#endif
-
 #if USE(LIBWPE)
         static String keyValueForWPEKeyCode(unsigned);
         static String keyCodeForHardwareKeyCode(unsigned);
@@ -150,7 +133,7 @@ namespace WebCore {
         int m_windowsVirtualKeyCode { 0 };
 
         bool m_isSyntheticEvent { false };
-#if USE(APPKIT) || PLATFORM(IOS_FAMILY) || PLATFORM(GTK) || USE(LIBWPE) || ENABLE(WPE_PLATFORM)
+#if USE(APPKIT) || PLATFORM(GTK) || USE(LIBWPE) || ENABLE(WPE_PLATFORM)
         bool m_handledByInputMethod { false };
 #endif
 #if PLATFORM(GTK) || USE(LIBWPE) || ENABLE(WPE_PLATFORM)
@@ -164,13 +147,6 @@ namespace WebCore {
         Vector<String> m_commands;
 #endif
 
-#if PLATFORM(COCOA)
-#if !PLATFORM(IOS_FAMILY)
-        RetainPtr<NSEvent> m_macEvent;
-#else
-        RetainPtr<::WebEvent> m_Event;
-#endif
-#endif
         // The modifier state is optional, since it is not needed in the UI process or in legacy WebKit.
         static std::optional<OptionSet<Modifier>> s_currentModifiers;
     };

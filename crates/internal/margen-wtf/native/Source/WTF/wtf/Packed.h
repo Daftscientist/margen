@@ -34,10 +34,6 @@
 #include <wtf/StdLibExtras.h>
 #include <wtf/UnalignedAccess.h>
 
-#if OS(DARWIN)
-#include <mach/vm_param.h>
-#endif
-
 namespace WTF {
 
 template<typename T>
@@ -154,7 +150,7 @@ public:
         if (isAlignmentShiftProfitable)
             value <<= alignmentShiftSize;
 
-#if CPU(X86_64) && !(OS(DARWIN) || OS(LINUX) || OS(WINDOWS))
+#if CPU(X86_64) && !OS(LINUX)
         // The AMD specification requires that the most significant 16
         // bits of any virtual address, bits 48 through 63, must be
         // copies of bit 47 (in a manner akin to sign extension).

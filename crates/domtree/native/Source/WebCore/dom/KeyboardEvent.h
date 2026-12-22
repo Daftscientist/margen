@@ -91,12 +91,6 @@ public:
 
     bool isComposing() const { return m_isComposing; }
 
-#if PLATFORM(COCOA)
-    bool handledByInputMethod() const { return m_handledByInputMethod; }
-    const Vector<KeypressCommand>& keypressCommands() const LIFETIME_BOUND { return m_keypressCommands; }
-    Vector<KeypressCommand>& keypressCommands() LIFETIME_BOUND { return m_keypressCommands; }
-#endif
-
     FocusEventData NODELETE focusEventData() const;
 
 private:
@@ -115,11 +109,6 @@ private:
     std::optional<unsigned> m_keyCode;
     std::optional<unsigned> m_which;
 
-#if PLATFORM(COCOA)
-    // Commands that were sent by AppKit when interpreting the event. Doesn't include input method commands.
-    bool m_handledByInputMethod { false };
-    Vector<KeypressCommand> m_keypressCommands;
-#endif
 };
 
 } // namespace WebCore

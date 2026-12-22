@@ -297,10 +297,6 @@ String URL::fileSystemPath() const
         return { };
 
     auto result = decodeEscapeSequencesFromParsedURL(path());
-#if PLATFORM(WIN)
-    if (result.startsWith('/'))
-        result = result.substring(1);
-#endif
     return result;
 }
 
@@ -1252,7 +1248,7 @@ bool URL::isIPv6Address(StringView string)
     return (count == 8 && skipState == None) || skipState == Skipped || skipState == Final;
 }
 
-#if !PLATFORM(COCOA) && !USE(SOUP)
+#if !USE(SOUP)
 
 bool URL::hostIsIPAddress(StringView host)
 {

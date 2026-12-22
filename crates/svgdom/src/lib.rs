@@ -11,9 +11,14 @@
 //! assert_eq!(svgdom::view_box(&svg), Some([0.0, 0.0, 100.0, 50.0]));
 //! ```
 
+#![no_std]
+
+extern crate alloc;
+
+use alloc::string::String;
 use domtree::{Document, Node};
 use margen_wtf::engine::{Initializer, NativePtr};
-use std::os::raw::{c_char, c_int};
+use core::ffi::{c_char, c_int};
 
 extern crate cssparse;
 
@@ -106,7 +111,7 @@ pub fn normalize_length(text: &str) -> Option<String> {
         if ptr.is_null() {
             return None;
         }
-        let s = unsafe { String::from_utf8_lossy(std::slice::from_raw_parts(ptr as *const u8, len)).into_owned() };
+        let s = unsafe { String::from_utf8_lossy(core::slice::from_raw_parts(ptr as *const u8, len)).into_owned() };
         unsafe { margen_svg_string_free(ptr) };
         Some(s)
     })

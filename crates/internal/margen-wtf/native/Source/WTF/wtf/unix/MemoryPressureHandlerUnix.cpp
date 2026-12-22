@@ -37,16 +37,6 @@
 
 #if OS(LINUX)
 #include <wtf/linux/CurrentProcessMemoryStatus.h>
-#elif OS(HAIKU)
-#include <wtf/haiku/CurrentProcessMemoryStatus.h>
-#elif OS(FREEBSD)
-#include <array>
-#include <sys/sysctl.h>
-#include <sys/types.h>
-#include <sys/user.h>
-#elif OS(QNX)
-#include <fcntl.h>
-#include <sys/procfs.h>
 #endif
 
 namespace WTF {
@@ -114,34 +104,10 @@ void MemoryPressureHandler::holdOff(Seconds seconds)
 
 static size_t processMemoryUsage()
 {
-#if OS(LINUX) || OS(HAIKU)
+#if OS(LINUX)
     ProcessMemoryStatus memoryStatus;
     currentProcessMemoryStatus(memoryStatus);
     return (memoryStatus.resident - memoryStatus.shared);
-#elif OS(FREEBSD)
-    static size_t pageSize = sysconf(_SC_PAGE_SIZE);
-    struct kinfo_proc info;
-    size_t infolen = sizeof(info);
-
-    std::array<int, 4> mib { CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid() };
-
-    if (sysctl(mib.data(), mib.size(), &info, &infolen, nullptr, 0))
-        return 0;
-
-    return static_cast<size_t>(info.ki_rssize - info.ki_tsize) * pageSize;
-#elif OS(QNX)
-    int fd = open("/proc/self/ctl", O_RDONLY);
-    if (fd == -1)
-        return 0;
-
-    procfs_asinfo info;
-    int rc = devctl(fd, DCMD_PROC_ASINFO, &info, sizeof(info), nullptr);
-    close(fd);
-
-    if (rc)
-        return 0;
-
-    return static_cast<size_t>(info.rss);
 #else
 #error "Missing a platform specific way of determining the memory usage"
 #endif
@@ -170,7 +136,7 @@ void MemoryPressureHandler::platformReleaseMemory(Critical)
 
 std::optional<MemoryPressureHandler::ReliefLogger::MemoryUsage> MemoryPressureHandler::ReliefLogger::platformMemoryUsage()
 {
-#if OS(LINUX) || OS(HAIKU)
+#if OS(LINUX)
     ProcessMemoryStatus memoryStatus;
     currentProcessMemoryStatus(memoryStatus);
     return MemoryUsage { memoryStatus.resident - memoryStatus.shared, memoryStatus.resident };

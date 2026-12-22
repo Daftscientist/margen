@@ -25,10 +25,6 @@
 #include "config.h"
 #include "Node.h"
 
-#if PLATFORM(IOS_FAMILY)
-#include "LocalDOMWindow.h"
-#endif
-
 #include "DocumentAXSink.h"
 #include "Attr.h"
 #include "ChildListMutationScope.h"
@@ -428,14 +424,6 @@ Node::~Node()
             document.decrementReferencingNodeCount(); // This may destroy the document.
     }
 
-#if ENABLE(TOUCH_EVENTS) && PLATFORM(IOS_FAMILY) && ASSERT_ENABLED
-    for (auto& document : Document::allDocuments()) {
-        ASSERT(!document->touchEventListenersContain(*this));
-        ASSERT(!document->touchEventHandlersContain(*this));
-        ASSERT(!document->touchEventTargetsContain(*this));
-    }
-#endif
-
 #if ASSERT_ENABLED
     if (m_refCountAndParentBit != s_refCountIncrement)
         WTF::RefCountDebuggerBase::printRefDuringDestructionLogAndCrash(this);
@@ -448,16 +436,9 @@ void Node::willBeDeletedFrom(Document& document)
     if (hasEventTargetData()) {
         document.didRemoveWheelEventHandler(*this, EventHandlerRemoval::All);
 #if ENABLE(TOUCH_EVENTS)
-#if PLATFORM(IOS_FAMILY)
-        document.removeTouchEventListener(*this, EventHandlerRemoval::All);
-#endif
         document.didRemoveTouchEventHandler(*this, EventHandlerRemoval::All);
 #endif
     }
-
-#if ENABLE(TOUCH_EVENTS) && PLATFORM(IOS_FAMILY)
-    document.removeTouchEventHandler(*this, EventHandlerRemoval::All);
-#endif
 
     if (CheckedPtr cache = document.axSink())
         cache->remove(*this);
@@ -2379,10 +2360,6 @@ void Node::moveNodeToNewDocumentSlowCase(Document& oldDocument, Document& newDoc
         for (unsigned i = 0; i < numTouchEventListeners; ++i) {
             oldDocument.didRemoveTouchEventHandler(*this);
             newDocument.didAddTouchEventHandler(*this);
-#if ENABLE(TOUCH_EVENTS) && PLATFORM(IOS_FAMILY)
-            oldDocument.removeTouchEventListener(*this);
-            newDocument.addTouchEventListener(*this);
-#endif
         }
 
 #if ENABLE(TOUCH_EVENTS) && ENABLE(IOS_GESTURE_EVENTS)
@@ -2394,10 +2371,6 @@ void Node::moveNodeToNewDocumentSlowCase(Document& oldDocument, Document& newDoc
     }
 
 #if ASSERT_ENABLED || ENABLE(SECURITY_ASSERTIONS)
-#if ENABLE(TOUCH_EVENTS) && PLATFORM(IOS_FAMILY)
-    ASSERT_WITH_SECURITY_IMPLICATION(!oldDocument.touchEventListenersContain(*this));
-    ASSERT_WITH_SECURITY_IMPLICATION(!oldDocument.touchEventHandlersContain(*this));
-#endif
 #if ENABLE(TOUCH_EVENTS) && ENABLE(IOS_GESTURE_EVENTS)
     ASSERT_WITH_SECURITY_IMPLICATION(!oldDocument.touchEventTargetsContain(*this));
 #endif
@@ -2445,18 +2418,6 @@ static inline bool tryAddEventListener(Node* targetNode, const AtomString& event
     }
     else if (typeInfo.isInCategory(EventCategory::MouseClickRelated))
         document->didAddOrRemoveMouseEventHandler(*targetNode);
-
-#if PLATFORM(IOS_FAMILY)
-    if (targetNode == document.ptr() && typeInfo.type() == EventType::scroll) {
-        if (RefPtr window = document->windowServices())
-            window->incrementScrollEventListenersCount();
-    }
-
-#if ENABLE(TOUCH_EVENTS)
-    if (isTouchRelatedEventType(typeInfo, *targetNode))
-        document->addTouchEventListener(*targetNode);
-#endif
-#endif // PLATFORM(IOS_FAMILY)
 
 #if ENABLE(IOS_GESTURE_EVENTS) && ENABLE(TOUCH_EVENTS)
     if (typeInfo.isInCategory(EventCategory::Gesture))
@@ -2509,18 +2470,6 @@ static void didRemoveEventListenersOfType(Node& targetNode, const AtomString& ev
         document->invalidateEventListenerRegions();
     } else if (typeInfo.isInCategory(EventCategory::MouseClickRelated))
         document->didAddOrRemoveMouseEventHandler(targetNode);
-
-#if PLATFORM(IOS_FAMILY)
-    if (&targetNode == document.ptr() && typeInfo.type() == EventType::scroll) {
-        if (RefPtr window = document->windowServices())
-            window->decrementScrollEventListenersCount(capturingCount + bubblingCount);
-    }
-
-#if ENABLE(TOUCH_EVENTS)
-    if (isTouchRelatedEventType(typeInfo, targetNode))
-        document->removeTouchEventListener(targetNode);
-#endif
-#endif // PLATFORM(IOS_FAMILY)
 
 #if ENABLE(IOS_GESTURE_EVENTS) && ENABLE(TOUCH_EVENTS)
     if (typeInfo.isInCategory(EventCategory::Gesture))
@@ -2788,34 +2737,6 @@ void Node::defaultEventHandler(Event& event)
         }
         break;
     default:
-#if ENABLE(TOUCH_EVENTS) && PLATFORM(IOS_FAMILY)
-        if (auto* touchEvent = dynamicDowncast<TouchEvent>(event); touchEvent && isTouchRelatedEventType(typeInfo, *this)) {
-            // Capture the target node's visibility state before dispatching touchStart.
-            if (auto* element = dynamicDowncast<Element>(*this); element && typeInfo.type() == EventType::touchstart) {
-#if ENABLE(CONTENT_CHANGE_OBSERVER)
-                auto& contentChangeObserver = document().contentChangeObserver();
-                if (ContentChangeObserver::isVisuallyHidden(*this))
-                    contentChangeObserver.setHiddenTouchTarget(*element);
-                else
-                    contentChangeObserver.resetHiddenTouchTarget();
-#endif
-            }
-
-            RenderObject* renderer = this->renderer();
-            for (; renderer; renderer = renderer->parent()) {
-                auto* renderBox = dynamicDowncast<RenderBox>(*renderer);
-                if (renderBox && renderBox->canBeScrolledAndHasScrollableArea())
-                    break;
-            }
-
-            if (renderer && renderer->node()) {
-                if (RefPtr frame = document().frame()) {
-                    RefPtr rendererNode = renderer->node();
-                    frame->eventHandler().defaultTouchEventHandler(*rendererNode, *touchEvent);
-                }
-            }
-        }
-#endif
         break;
     }
 }
@@ -2823,13 +2744,11 @@ void Node::defaultEventHandler(Event& event)
 bool Node::willRespondToMouseMoveEvents() const
 {
     // FIXME: Why is the iOS code path different from the non-iOS code path?
-#if !PLATFORM(IOS_FAMILY)
     auto* element = dynamicDowncast<Element>(*this);
     if (!element)
         return false;
     if (element->isDisabledFormControl())
         return false;
-#endif
     auto& eventNames = WebCore::eventNames();
     return eventTypes().containsIf([&](const auto& type) {
         return eventNames.typeInfoForEvent(type).isInCategory(EventCategory::MouseMoveRelated);
@@ -2847,11 +2766,7 @@ bool Node::willRespondToTouchEvents() const
 Node::Editability Node::computeEditabilityForMouseClickEvents(const Style::ComputedStyle* style) const
 {
     // FIXME: Why is the iOS code path different from the non-iOS code path?
-#if PLATFORM(IOS_FAMILY)    
-    auto userSelectAllTreatment = UserSelectAllTreatment::Editable;
-#else
     auto userSelectAllTreatment = UserSelectAllTreatment::NotEditable;
-#endif
 
     return computeEditabilityWithStyle(style, userSelectAllTreatment, style ? ShouldUpdateStyle::DoNotUpdate : ShouldUpdateStyle::Update);
 }
@@ -2864,20 +2779,13 @@ bool Node::willRespondToMouseClickEvents(const Style::ComputedStyle* styleToUse)
 bool Node::willRespondToMouseClickEventsWithEditability(Editability editability) const
 {
     // FIXME: Why is the iOS code path different from the non-iOS code path?
-#if !PLATFORM(IOS_FAMILY)
     auto* element = dynamicDowncast<Element>(*this);
     if (!element)
         return false;
     if (element->isDisabledFormControl())
         return false;
-#endif
     if (editability != Editability::ReadOnly)
         return true;
-
-#if PLATFORM(IOS_FAMILY) && ENABLE(IOS_TOUCH_EVENTS)
-    if (document().quirks().shouldAllowNativeTapsOnMediaElements(this))
-        return true;
-#endif
 
     auto& eventNames = WebCore::eventNames();
     return eventTypes().containsIf([&](const auto& type) {

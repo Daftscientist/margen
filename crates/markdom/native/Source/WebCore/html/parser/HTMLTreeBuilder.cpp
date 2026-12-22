@@ -55,10 +55,6 @@
 #include <wtf/text/ParsingUtilities.h>
 #include <wtf/unicode/CharacterNames.h>
 
-#if ENABLE(TELEPHONE_NUMBER_DETECTION) && PLATFORM(IOS_FAMILY)
-#include "TelephoneNumberDetector.h"
-#endif
-
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(HTMLTreeBuilder);
@@ -2491,122 +2487,6 @@ void HTMLTreeBuilder::processCharacter(AtomHTMLToken&& token)
     processCharacterBuffer(buffer);
 }
 
-#if ENABLE(TELEPHONE_NUMBER_DETECTION) && PLATFORM(IOS_FAMILY)
-
-// FIXME: Extract the following iOS-specific code into a separate file.
-// From the string 4089961010, creates a link of the form <a href="tel:4089961010">4089961010</a> and inserts it.
-void HTMLTreeBuilder::insertPhoneNumberLink(const String& string)
-{
-    Attribute attribute(HTMLNames::hrefAttr, makeAtomString("tel:"_s, string));
-
-    AtomHTMLToken aStartToken(HTMLToken::Type::StartTag, TagName::a, { WTF::move(attribute) });
-    AtomHTMLToken aEndToken(HTMLToken::Type::EndTag, TagName::a);
-
-    processStartTag(WTF::move(aStartToken));
-    m_tree.executeQueuedTasks();
-    m_tree.insertTextNode(string);
-    processEndTag(WTF::move(aEndToken));
-}
-
-// Locates the phone numbers in the string and deals with it
-// 1. Appends the text before the phone number as a text node.
-// 2. Wraps the phone number in a tel: link.
-// 3. Goes back to step 1 if a phone number is found in the rest of the string.
-// 4. Appends the rest of the string as a text node.
-void HTMLTreeBuilder::linkifyPhoneNumbers(const String& string)
-{
-    ASSERT(TelephoneNumberDetector::isSupported());
-
-    // relativeStartPosition and relativeEndPosition are the endpoints of the phone number range,
-    // relative to the scannerPosition
-    int relativeStartPosition = 0;
-    int relativeEndPosition = 0;
-
-    auto characters = StringView(string).upconvertedCharacters();
-    auto span = characters.span();
-
-    bool shouldCheckElementAncestors = true;
-    // While there's a phone number in the rest of the string...
-    while (!span.empty() && TelephoneNumberDetector::find(span, &relativeStartPosition, &relativeEndPosition)) {
-        if (std::exchange(shouldCheckElementAncestors, false)) {
-            for (RefPtr ancestor = m_tree.currentElement(); ancestor; ancestor = ancestor->parentElement()) {
-                if (auto value = ancestor->getAttribute("data-mime-type"_s); value == "text/latex"_s) {
-                    m_tree.insertTextNode(string);
-                    return;
-                }
-            }
-        }
-
-        auto scannerPosition = span.data() - characters.span().data();
-
-        // The convention in the Data Detectors framework is that the end position is the first character NOT in the phone number
-        // (that is, the length of the range is relativeEndPosition - relativeStartPosition). So substract 1 to get the same
-        // convention as the old WebCore phone number parser (so that the rest of the code is still valid if we want to go back
-        // to the old parser).
-        --relativeEndPosition;
-
-        ASSERT(static_cast<unsigned>(scannerPosition + relativeEndPosition) < string.length());
-
-        m_tree.insertTextNode(string.substring(scannerPosition, relativeStartPosition));
-        insertPhoneNumberLink(string.substring(scannerPosition + relativeStartPosition, relativeEndPosition - relativeStartPosition + 1));
-
-        skip(span, relativeEndPosition + 1);
-    }
-
-    // Append the rest as a text node.
-    size_t scannerPosition = span.data() - characters.span().data();
-    if (scannerPosition > 0) {
-        if (scannerPosition < string.length())
-            m_tree.insertTextNode(string.substring(scannerPosition));
-    } else
-        m_tree.insertTextNode(string);
-}
-
-// Looks at the ancestors of the element to determine whether we're inside an element which disallows parsing phone numbers.
-static inline bool disallowTelephoneNumberParsing(const ContainerNode& node)
-{
-    if (is<HTMLFormControlElement>(node))
-        return true;
-
-    auto* element = dynamicDowncast<Element>(node);
-    if (!element)
-        return false;
-
-    if (element->isLink())
-        return true;
-
-    switch (element->elementName()) {
-    case HTML::a:
-    case HTML::script:
-    case HTML::style:
-    case HTML::tt:
-    case HTML::pre:
-    case HTML::code:
-        return true;
-    default:
-        return false;
-    }
-}
-
-static inline bool shouldParseTelephoneNumbersInNode(const ContainerNode& node)
-{
-    if (node.namespaceURI() != HTMLNames::xhtmlNamespaceURI)
-        return false;
-
-    // FIXME: It seems very wasteful to perform a full ancestor walk to check whether we should create
-    // telephone number links, when parsing every text node in the document. Ideally, we should maintain
-    // the count of elements that disallow telephone number parsing while pushing or popping from the
-    // HTML element stack, so that the check for whether or not we should parse telephone numbers in any
-    // given text node becomes constant time.
-    for (const ContainerNode* ancestor = &node; ancestor; ancestor = ancestor->parentNode()) {
-        if (disallowTelephoneNumberParsing(*ancestor))
-            return false;
-    }
-    return true;
-}
-
-#endif // ENABLE(TELEPHONE_NUMBER_DETECTION) && PLATFORM(IOS_FAMILY)
-
 inline bool HTMLTreeBuilder::consumeAndInsertWhitespace(ExternalCharacterTokenBuffer& buffer)
 {
     auto leadingWhitespace = buffer.takeLeadingWhitespace();
@@ -2762,14 +2642,7 @@ void HTMLTreeBuilder::processCharacterBufferForInBody(ExternalCharacterTokenBuff
 {
     m_tree.reconstructTheActiveFormattingElements();
     String characters = buffer.takeRemaining();
-#if ENABLE(TELEPHONE_NUMBER_DETECTION) && PLATFORM(IOS_FAMILY)
-    if (!isParsingFragment() && m_tree.isTelephoneNumberParsingEnabled() && shouldParseTelephoneNumbersInNode(m_tree.currentNode()) && TelephoneNumberDetector::isSupported())
-        linkifyPhoneNumbers(characters);
-    else
-        m_tree.insertTextNode(characters);
-#else
     m_tree.insertTextNode(characters);
-#endif
     if (m_framesetOk && !characters.containsOnly<isASCIIWhitespaceOrReplacementCharacter>())
         m_framesetOk = false;
 }

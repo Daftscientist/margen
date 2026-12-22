@@ -1,6 +1,7 @@
 //! Choosing a face from a family: CSS Fonts 4 font matching (section 5.2) over weight, width and slope, and the
 //! relative weights `bolder` and `lighter`.
 
+use alloc::vec::Vec;
 use crate::engine::on_engine_thread;
 use crate::sys::*;
 

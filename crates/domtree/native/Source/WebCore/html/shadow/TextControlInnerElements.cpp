@@ -200,13 +200,11 @@ void SearchFieldResultsButtonElement::defaultEventHandler(Event& event)
         if (event.type() == eventNames().mousedownEvent && mouseEvent && mouseEvent->button() == MouseButton::Left) {
             input->focus();
             input->select();
-#if !PLATFORM(IOS_FAMILY)
             protect(document())->updateStyleIfNeeded();
 
             // RenderSearchField: popupIsVisible() ? hidePopup() : (maxResults() > 0 ? showPopup() : nothing). Other renderers ignore it.
             if (auto* searchFieldRenderer = input->rendererHandle())
                 searchFieldRenderer->elementStateDidChange(ElementRendererUpdate::SearchPopupToggle);
-#endif
             event.setDefaultHandled();
         }
     }
@@ -215,12 +213,10 @@ void SearchFieldResultsButtonElement::defaultEventHandler(Event& event)
         HTMLDivElement::defaultEventHandler(event);
 }
 
-#if !PLATFORM(IOS_FAMILY)
 bool SearchFieldResultsButtonElement::willRespondToMouseClickEventsWithEditability(Editability) const
 {
     return true;
 }
-#endif
 
 // MARK: SearchFieldCancelButtonElement
 
@@ -235,9 +231,7 @@ Ref<SearchFieldCancelButtonElement> SearchFieldCancelButtonElement::create(Docum
 
     ScriptDisallowedScope::EventAllowedScope eventAllowedScope { element };
     element->setUserAgentPart(UserAgentParts::webkitSearchCancelButton());
-#if !PLATFORM(IOS_FAMILY)
     element->setAttributeWithoutSynchronization(aria_labelAttr, AtomString { AXSearchFieldCancelButtonText() });
-#endif
     element->setAttributeWithoutSynchronization(roleAttr, HTMLNames::buttonTag->localName());
     return element;
 }
@@ -271,7 +265,6 @@ void SearchFieldCancelButtonElement::defaultEventHandler(Event& event)
         HTMLDivElement::defaultEventHandler(event);
 }
 
-#if !PLATFORM(IOS_FAMILY)
 bool SearchFieldCancelButtonElement::willRespondToMouseClickEventsWithEditability(Editability editability) const
 {
     RefPtr input = downcast<HTMLInputElement>(shadowHost());
@@ -280,6 +273,5 @@ bool SearchFieldCancelButtonElement::willRespondToMouseClickEventsWithEditabilit
 
     return HTMLDivElement::willRespondToMouseClickEventsWithEditability(editability);
 }
-#endif
 
 }

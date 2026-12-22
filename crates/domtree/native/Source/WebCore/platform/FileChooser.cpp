@@ -75,21 +75,6 @@ void FileChooser::cancelFileChoosing()
     m_client->fileChoosingCancelled();
 }
 
-#if PLATFORM(IOS_FAMILY)
-
-void FileChooser::chooseMediaFiles(const Vector<String>& filenames, const String& displayString, Icon* icon)
-{
-    if (!m_client)
-        return;
-
-    auto files = filenames.map([](auto& filename) {
-        return FileChooserFileInfo { filename, { }, { } };
-    });
-    m_client->filesChosen(WTF::move(files), displayString, icon);
-}
-
-#endif
-
 void FileChooser::chooseFiles(const Vector<FileChooserFileInfo>& files)
 {
     if (m_client)

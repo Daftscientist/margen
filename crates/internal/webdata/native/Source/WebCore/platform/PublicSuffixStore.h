@@ -46,11 +46,6 @@ public:
     WEBCORE_EXPORT String topPrivatelyControlledDomainWithoutPublicSuffix(StringView host) const;
     WEBCORE_EXPORT String domainWithoutPublicSuffix(StringView domain) const;
 
-#if PLATFORM(COCOA)
-    WEBCORE_EXPORT void enablePublicSuffixCache();
-    WEBCORE_EXPORT void addPublicSuffix(const PublicSuffix&);
-#endif
-
 private:
     friend NeverDestroyed<PublicSuffixStore>;
     PublicSuffixStore() = default;
@@ -60,10 +55,6 @@ private:
 
     mutable Lock m_HostTopPrivatelyControlledDomainCacheLock;
     mutable HashMap<String, String, ASCIICaseInsensitiveHash> m_hostTopPrivatelyControlledDomainCache WTF_GUARDED_BY_LOCK(m_HostTopPrivatelyControlledDomainCacheLock);
-#if PLATFORM(COCOA)
-    mutable Lock m_publicSuffixCacheLock;
-    std::optional<HashSet<PublicSuffix>> m_publicSuffixCache WTF_GUARDED_BY_LOCK(m_publicSuffixCacheLock);
-#endif
 };
 
 } // namespace WebCore

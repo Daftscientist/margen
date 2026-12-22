@@ -36,10 +36,6 @@
 #include <systemd/sd-journal.h>
 #endif
 
-#if OS(ANDROID)
-#include <android/log.h>
-#endif
-
 namespace WTF {
 
 template<typename T>
@@ -277,7 +273,7 @@ public:
         if (!m_enabled)
             return false;
 
-#if ENABLE(JOURNALD_LOG) || OS(ANDROID)
+#if ENABLE(JOURNALD_LOG)
         if (channel.state == WTFLogChannelState::Off)
             return false;
 #endif
@@ -380,8 +376,6 @@ private:
         WTFLog(&channel, "%s", logMessage.utf8().data());
 #elif USE(OS_LOG)
         osLog(channel, logMessage.utf8());
-#elif OS(ANDROID)
-        __android_log_print(ANDROID_LOG_VERBOSE, LOG_CHANNEL_WEBKIT_SUBSYSTEM, "[%s] %s", channel.name, logMessage.utf8().data());
 #elif ENABLE(JOURNALD_LOG)
         if (WTFShouldLogToJournal())
             sd_journal_send("WEBKIT_SUBSYSTEM=" LOG_CHANNEL_WEBKIT_SUBSYSTEM, "WEBKIT_CHANNEL=%s", channel.name, "MESSAGE=%s", logMessage.utf8().data(), nullptr);
@@ -425,8 +419,6 @@ private:
         UNUSED_PARAM(file);
         UNUSED_PARAM(line);
         UNUSED_PARAM(function);
-#elif OS(ANDROID)
-        __android_log_print(ANDROID_LOG_VERBOSE, LOG_CHANNEL_WEBKIT_SUBSYSTEM, "[%s] %s FILE=%s:%d: %s", channel.name, logMessage.utf8().data(), file, line, function);
 #elif ENABLE(JOURNALD_LOG)
         if (WTFShouldLogToJournal()) {
             auto fileString = makeString("CODE_FILE="_s, unsafeSpan(file));

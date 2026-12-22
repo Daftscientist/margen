@@ -38,10 +38,6 @@
 #include <wtf/dtoa.h>
 #include <wtf/text/ParsingUtilities.h>
 
-#if PLATFORM(COCOA)
-#include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
-#endif
-
 namespace WebCore {
 
 String serializeForNumberType(const Decimal& number)
@@ -101,10 +97,6 @@ double parseToDoubleForNumberType(StringView string, double fallbackValue)
         return fallbackValue;
 
     bool allowStringsThatEndWithFullStop = false;
-#if PLATFORM(COCOA)
-    if (!linkedOnOrAfterSDKWithBehavior(SDKAlignedBehavior::DoesNotParseStringEndingWithFullStopAsFloatingPointNumber))
-        allowStringsThatEndWithFullStop = true;
-#endif
 
     if (string.endsWith('.') && !allowStringsThatEndWithFullStop)
         return fallbackValue;

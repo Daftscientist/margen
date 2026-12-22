@@ -32,6 +32,7 @@
 #include "CSSValueKeywords.h"
 #include "CSSValueList.h"
 #include "StyleKeyword+Mappings.h"
+#include <wtf/Threading.h>
 
 namespace WebCore {
 DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(CSSValuePool);
@@ -56,8 +57,8 @@ StaticCSSValuePool::StaticCSSValuePool()
 
 void StaticCSSValuePool::init()
 {
-    static std::once_flag onceKey;
-    std::call_once(onceKey, []() {
+    static OnceFlag onceKey;
+    callOnce(onceKey, []() {
         staticCSSValuePool.construct();
     });
 }

@@ -31,14 +31,7 @@
 
 #pragma once
 
-#if defined(_MSC_VER) && !defined(__GNUC__) && !defined(__clang__)
-#define BRIGAND_COMP_MSVC
-#if _MSC_VER == 1900
-#define BRIGAND_COMP_MSVC_2015
-#elif _MSC_VER == 1800
-#define BRIGAND_COMP_MSVC_2013
-#endif
-#elif defined(__GNUC__)
+#if defined(__GNUC__)
 #ifndef __clang__
 #define BRIGAND_COMP_GCC
 #else

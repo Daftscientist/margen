@@ -28,24 +28,6 @@
 
 namespace WebCore {
 
-#if PLATFORM(IOS_FAMILY)
-
-// FIXME: We should reconcile the iOS and OpenSource differences.
-Ref<DeviceOrientationData> DeviceOrientationData::create(std::optional<double> alpha, std::optional<double> beta, std::optional<double> gamma, std::optional<double> compassHeading, std::optional<double> compassAccuracy)
-{
-    return adoptRef(*new DeviceOrientationData(alpha, beta, gamma, compassHeading, compassAccuracy));
-}
-
-DeviceOrientationData::DeviceOrientationData(std::optional<double> alpha, std::optional<double> beta, std::optional<double> gamma, std::optional<double> compassHeading, std::optional<double> compassAccuracy)
-    : m_alpha(alpha)
-    , m_beta(beta)
-    , m_gamma(gamma)
-    , m_compassHeading(compassHeading)
-    , m_compassAccuracy(compassAccuracy)
-{
-}
-
-#else
 
 Ref<DeviceOrientationData> DeviceOrientationData::create(std::optional<double> alpha, std::optional<double> beta, std::optional<double> gamma, std::optional<bool> absolute)
 {
@@ -60,6 +42,5 @@ DeviceOrientationData::DeviceOrientationData(std::optional<double> alpha, std::o
 {
 }
 
-#endif
 
 } // namespace WebCore

@@ -51,11 +51,6 @@
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringBuilder.h>
 
-#if PLATFORM(MAC)
-#include "ImageUtilities.h"
-#include "UTIUtilities.h"
-#endif
-
 #include "DocumentUIClient.h"
 
 namespace WebCore {
@@ -457,34 +452,8 @@ void FileInputType::iconLoaded(RefPtr<Icon>&& icon)
 #if ENABLE(DRAG_SUPPORT)
 bool FileInputType::receiveDroppedFilesWithImageTranscoding(const Vector<String>& paths)
 {
-#if PLATFORM(MAC)
-    auto settings = fileChooserSettings();
-    auto allowedMIMETypes = MIMETypeRegistry::allowedMIMETypes(settings.acceptMIMETypes, settings.acceptFileExtensions);
-
-    auto transcodingPaths = findImagesForTranscoding(paths, allowedMIMETypes);
-    if (transcodingPaths.isEmpty())
-        return false;
-
-    auto transcodingMIMEType = MIMETypeRegistry::preferredImageMIMETypeForEncoding(allowedMIMETypes, { });
-    if (transcodingMIMEType.isNull())
-        return false;
-
-    auto transcodingUTI = WebCore::UTIFromMIMEType(transcodingMIMEType);
-    auto transcodingExtension = WebCore::MIMETypeRegistry::preferredExtensionForMIMEType(transcodingMIMEType);
-
-    auto* chrome = this->uiClient();
-    if (!chrome)
-        return false;
-
-    chrome->transcodeChosenFiles(WTF::move(transcodingPaths), WTF::move(transcodingUTI), WTF::move(transcodingExtension), [protectedThis = Ref { *this }, paths](Vector<String>&& replacementPaths) mutable {
-        protectedThis->filesChosen(paths, replacementPaths);
-    });
-
-    return true;
-#else
     UNUSED_PARAM(paths);
     return false;
-#endif
 }
 
 bool FileInputType::receiveDroppedFiles(const Vector<String>& paths)

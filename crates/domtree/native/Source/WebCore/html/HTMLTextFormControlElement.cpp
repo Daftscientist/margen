@@ -62,10 +62,6 @@
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringBuilder.h>
 
-#if PLATFORM(COCOA)
-#include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
-#endif
-
 #include "DocumentEditing.h"
 
 #include "DocumentUIClient.h"
@@ -375,11 +371,7 @@ bool HTMLTextFormControlElement::setSelectionRange(unsigned start, unsigned end,
         if (!isConnected())
             return cacheSelection(start, end, direction);
 
-#if PLATFORM(COCOA)
-        bool cacheSelectionIfNotFocusedOrSelected = WTF::linkedOnOrAfterSDKWithBehavior(SDKAlignedBehavior::SetSelectionRangeCachesSelectionIfNotFocusedOrSelected);
-#else
         bool cacheSelectionIfNotFocusedOrSelected = true;
-#endif
         // Cache selection if neither selection or focus is on the input.
         if (cacheSelectionIfNotFocusedOrSelected && host && enclosingTextFormControl(document().editing().selection().start()) != this)
             return cacheSelection(start, end, direction);
@@ -669,7 +661,7 @@ void HTMLTextFormControlElement::readOnlyStateChanged()
     HTMLFormControlElement::readOnlyStateChanged();
     updateInnerTextElementEditability();
 
-#if PLATFORM(GTK) || PLATFORM(WPE)
+#if PLATFORM(GTK)
     if (Ref document = this->document(); this == document->focusedElement()) {
         if (RefPtr pageHost = document->pageHost())
             pageHost->uiClient().focusedElementDidChangeReadOnly(*this);
@@ -713,7 +705,6 @@ void HTMLTextFormControlElement::setInnerTextValue(String&& value)
     String previousValue = innerTextValueFrom(*innerText);
     bool textIsChanged = value != previousValue;
     if (textIsChanged || !innerText->hasChildNodes()) {
-#if !PLATFORM(COCOA)
         if (textIsChanged && rendererHandle()) {
 #if USE(ATSPI)
             if (auto* input = dynamicDowncast<HTMLInputElement>(*this); input && input->isPasswordField()) {
@@ -725,7 +716,6 @@ void HTMLTextFormControlElement::setInnerTextValue(String&& value)
             if (CheckedPtr cache = document().axSink())
                 cache->onEditableTextValueChanged(*this);
         }
-#endif
 
         {
             // Events dispatched on the inner text element cannot execute arbitrary author scripts.
@@ -738,7 +728,7 @@ void HTMLTextFormControlElement::setInnerTextValue(String&& value)
                 innerText->appendChild(HTMLBRElement::create(protect(document())));
         }
 
-#if PLATFORM(COCOA) || USE(ATSPI)
+#if USE(ATSPI)
         if (textIsChanged && rendererHandle()) {
             if (CheckedPtr cache = protect(document())->axSink())
                 cache->deferTextReplacementNotificationForTextControl(*this, previousValue);

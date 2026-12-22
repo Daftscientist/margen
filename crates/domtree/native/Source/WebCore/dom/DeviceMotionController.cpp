@@ -44,24 +44,6 @@ DeviceMotionController::DeviceMotionController(DeviceMotionClient& client)
     client.setController(this);
 }
 
-#if PLATFORM(IOS_FAMILY)
-
-// FIXME: We should look to reconcile the iOS vs. non-iOS differences with this class
-// so that we can either remove these functions or the PLATFORM(IOS_FAMILY)-guard.
-
-void DeviceMotionController::suspendUpdates()
-{
-    m_client->stopUpdating();
-}
-
-void DeviceMotionController::resumeUpdates()
-{
-    if (hasListeners())
-        m_client->startUpdating();
-}
-
-#endif
-    
 void DeviceMotionController::didChangeDeviceMotion(DeviceMotionData* deviceMotionData)
 {
     dispatchDeviceEvent(DeviceMotionEvent::create(eventNames().devicemotionEvent, deviceMotionData));

@@ -29,31 +29,4 @@
 #include <stdint.h>
 #include <wtf/Platform.h>
 
-#if PLATFORM(IOS_FAMILY)
-
-#if __has_include(<sys/kern_memorystatus.h>)
-#include <sys/kern_memorystatus.h>
-#else
-extern "C" {
-
-typedef struct memorystatus_memlimit_properties {
-    int32_t memlimit_active;                /* jetsam memory limit (in MB) when process is active */
-    uint32_t memlimit_active_attr;
-    int32_t memlimit_inactive;              /* jetsam memory limit (in MB) when process is inactive */
-    uint32_t memlimit_inactive_attr;
-} memorystatus_memlimit_properties_t;
-
-#define MEMORYSTATUS_CMD_GET_MEMLIMIT_PROPERTIES 8
-#define MEMORYSTATUS_CMD_SET_PROCESS_IS_FREEZABLE 18
-#define MEMORYSTATUS_CMD_GET_PROCESS_IS_FREEZABLE 19
-
-}
-#endif // __has_include(<sys/kern_memorystatus.h>)
-
-extern "C" {
-int memorystatus_control(uint32_t command, int32_t pid, uint32_t flags, void *buffer, size_t buffersize);
-}
-
-#endif // PLATFORM(IOS_FAMILY)
-
 #endif // __cplusplus

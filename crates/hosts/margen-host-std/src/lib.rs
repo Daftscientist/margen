@@ -34,11 +34,16 @@ pub mod fonts;
 
 use std::ptr::NonNull;
 use std::sync::OnceLock;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use margen_platform::{AlreadyInstalled, Fonts, Platform, StackRange, Threads, Unavailable};
 
 pub use stack::FOREIGN_STACK_SIZE;
+
+/// `std`'s monotonic instant, for the engine's crates: they have no `std` of their own, and take this host's clock
+/// type through this name when the host is linked in (margen-wtf's run loop accepts it, with its `std-host`
+/// feature, so that programs on `std` pass `Instant::now()` as they always have).
+pub use std::time::Instant;
 
 /// The host. There is one per process: [`HOST`].
 pub struct StdHost {

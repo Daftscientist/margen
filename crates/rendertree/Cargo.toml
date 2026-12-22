@@ -8,13 +8,20 @@ repository.workspace = true
 links = "margen_rendertree"
 build = "build.rs"
 
+[features]
+default = ["std-host"]
+# Links margen-host-std, the ready-made platform host on Rust's std (Linux, macOS, Windows), through margen-wtf.
+# Turn default features off to build with no operating-system host and install one of your own
+# (margen_platform::install); every Margen crate passes the feature on to the crates it uses.
+std-host = ["margen-wtf/std-host", "cssparse/std-host", "svgdom/std-host"]
+
 [dependencies]
-margen-wtf = { path = "../internal/margen-wtf" }
-cssparse = { path = "../cssparse" }
+margen-wtf = { path = "../internal/margen-wtf", default-features = false }
+cssparse = { path = "../cssparse", default-features = false }
 # Headers only: two of the stage contract headers (rendering/stage/LayoutAttachment.h and RenderStageServices.h) are svgdom's files, because
 # svgdom's render-object headers include them and svgdom is the lower crate (one copy per file; docs/cut/README.md). Nothing of svgdom is
 # linked. When svgdom no longer carries render-tree headers, the two headers move here and this dependency goes.
-svgdom = { path = "../svgdom" }
+svgdom = { path = "../svgdom", default-features = false }
 
 [build-dependencies]
 margen-build = { path = "../internal/margen-build" }

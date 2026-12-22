@@ -84,19 +84,6 @@ public:
     Function(FunctionType f)
         : m_callableWrapper(makeUnique<Detail::CallableWrapper<FunctionType, Out, In...>>(std::forward<FunctionType>(f))) { }
 
-#if defined(__APPLE__)
-    // Always use C++ lambdas to create a WTF::Function in Objective-C++.
-    // Always use Swift closures (implicitly as Objective-C blocks) to create a WTF::Function in Swift.
-#ifndef __swift__
-    Function(Out (^block)(In... args)) = delete;
-#else
-    Function(Out (^block)(In... args))
-        : m_callableWrapper(makeUnique<Detail::CallableWrapper<Out (^)(In...), Out, In...>>(std::forward<Out (^)(In...)>(block)))
-    {
-    }
-#endif
-#endif // defined(__APPLE__)
-
     Out operator()(In... in) const
     {
         ASSERT(m_callableWrapper);

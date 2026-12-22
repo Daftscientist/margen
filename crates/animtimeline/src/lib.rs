@@ -30,6 +30,12 @@
 //!
 //! Every function runs on the [engine thread](margen_wtf::engine), after [`ANIMATION_LAYER`].
 
+#![no_std]
+
+extern crate alloc;
+
+use alloc::{string::String, vec::Vec};
+
 mod web_animations;
 
 pub use web_animations::{
@@ -39,7 +45,7 @@ pub use web_animations::{
 
 use domtree::{Document, Node};
 use margen_wtf::engine::{Initializer, NativePtr};
-use std::os::raw::{c_char, c_int};
+use core::ffi::{c_char, c_int};
 
 // The native code calls the DOM, the style layer, the SVG classes, the CSS model, resources and the font backend; name
 // the crates so their static libraries are part of the link.
@@ -80,7 +86,7 @@ fn take(ptr: *mut c_char, len: usize) -> String {
     if ptr.is_null() {
         return String::new();
     }
-    let s = unsafe { String::from_utf8_lossy(std::slice::from_raw_parts(ptr as *const u8, len)).into_owned() };
+    let s = unsafe { String::from_utf8_lossy(core::slice::from_raw_parts(ptr as *const u8, len)).into_owned() };
     unsafe { margen_animation_string_free(ptr) };
     s
 }
@@ -150,12 +156,12 @@ pub fn timeline_current_time(document: &Document) -> Option<f64> {
 fn list(node: &Node) -> Vec<Animation> {
     let target = NativePtr::new(node.as_ptr());
     run(move || {
-        let mut out: *mut *mut margen_animation = std::ptr::null_mut();
+        let mut out: *mut *mut margen_animation = core::ptr::null_mut();
         let count = unsafe { margen_animation_list(target.get(), &mut out) };
         if out.is_null() {
             return Vec::new();
         }
-        let animations = unsafe { std::slice::from_raw_parts(out, count) }.iter().map(|&raw| Animation { raw }).collect();
+        let animations = unsafe { core::slice::from_raw_parts(out, count) }.iter().map(|&raw| Animation { raw }).collect();
         unsafe { margen_animation_list_free(out) };
         animations
     })
@@ -227,7 +233,7 @@ impl Animation {
 
     pub fn kind(&self) -> AnimationKind {
         self.call(|animation| {
-            let (mut name, mut len) = (std::ptr::null_mut(), 0usize);
+            let (mut name, mut len) = (core::ptr::null_mut(), 0usize);
             let kind = unsafe { margen_animation_kind(animation, &mut name, &mut len) };
             let name = take(name, len);
             match kind {
@@ -308,8 +314,8 @@ impl Drop for Animation {
     }
 }
 
-impl std::fmt::Debug for Animation {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl core::fmt::Debug for Animation {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         write!(f, "Animation({:?} {:?})", self.kind(), self.play_state())
     }
 }
@@ -351,12 +357,12 @@ impl EventRecorder {
     pub fn take(&self) -> Vec<AnimationEvent> {
         let recorder = NativePtr::new(self.raw);
         run(move || {
-            let mut out: *mut margen_animation_event = std::ptr::null_mut();
+            let mut out: *mut margen_animation_event = core::ptr::null_mut();
             let count = unsafe { margen_animation_recorder_take(recorder.get(), &mut out) };
             if out.is_null() {
                 return Vec::new();
             }
-            let events = unsafe { std::slice::from_raw_parts(out, count) }
+            let events = unsafe { core::slice::from_raw_parts(out, count) }
                 .iter()
                 .map(|raw| AnimationEvent {
                     kind: take(raw.event_type, raw.event_type_len),

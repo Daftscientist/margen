@@ -32,10 +32,6 @@
 #include "SharedBuffer.h"
 #include "TextResourceDecoder.h"
 
-#if PLATFORM(MAC)
-#include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
-#endif
-
 namespace WebCore {
 
 CachedScript::CachedScript(CachedResourceRequest&& request, PAL::SessionID sessionID, const CookieRequestHeaderProvider* cookieJar, ScriptTrackingPrivacyProtectionsEnabled requiresPrivacyProtections)

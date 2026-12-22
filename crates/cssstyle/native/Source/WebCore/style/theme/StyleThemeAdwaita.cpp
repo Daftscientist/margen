@@ -159,9 +159,6 @@ Color StyleThemeAdwaita::systemColor(CSSValueID cssValueID, OptionSet<StyleColor
         return { Color::white, Color::Flags::Semantic };
 
     case CSSValueField:
-#if PLATFORM(COCOA)
-    case CSSValueWebkitControlBackground:
-#endif
         if (useDarkAppearance)
             return { textFieldBackgroundColorDark, Color::Flags::Semantic };
         return { textFieldBackgroundColorLight, Color::Flags::Semantic };

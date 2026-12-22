@@ -14,14 +14,27 @@
 //! relative to the box's border box. Numbers within 0.005 of an integer print as integers,
 //! others with two decimals. Images are not listed.
 
+use alloc::{borrow::ToOwned, format, string::String, vec, vec::Vec};
 use crate::model::{Rect, Snapshot};
 
 fn num(v: f32) -> String {
-    let rounded = v.round();
+    let rounded = round(v);
     if (v - rounded).abs() < 0.005 {
         format!("{}", rounded as i32)
     } else {
         format!("{:.2}", v as f64)
+    }
+}
+
+/// `v` rounded to the nearest integer, halfway cases away from zero: `f32::round`, which needs `std`. From 2^23 up
+/// every `f32` is an integer already (and infinities and NaN stay as they are).
+fn round(v: f32) -> f32 {
+    if v.abs() < 8_388_608.0 {
+        let half = if v >= 0.0 { 0.5 } else { -0.5 };
+        // Exact in f64; the cast truncates toward zero.
+        ((v as f64 + half) as i64) as f32
+    } else {
+        v
     }
 }
 

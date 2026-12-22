@@ -33,11 +33,7 @@
 
 /* Macros for specifing specific calling conventions. */
 
-#if OS(WINDOWS) && CPU(X86_64)
-#define SYSV_ABI __attribute__((sysv_abi))
-#else
 #define SYSV_ABI
-#endif
 
 #if CPU(X86)
 #define JSC_HOST_CALL_ATTRIBUTES __attribute__ ((fastcall))
@@ -55,18 +51,10 @@
 #define JSC_DECLARE_HOST_FUNCTION(functionName) \
     JSC::EncodedJSValue JSC_HOST_CALL_ATTRIBUTES functionName(JSC::JSGlobalObject*, JSC::CallFrame*)
 
-#if CPU(X86) && OS(WINDOWS)
-#define CALLING_CONVENTION_IS_STDCALL 1
-#else
 #define CALLING_CONVENTION_IS_STDCALL 0
-#endif
 
 #ifndef CDECL
-#if !OS(WINDOWS)
 #define CDECL
-#else
-#define CDECL __attribute__ ((cdecl))
-#endif
 #endif
 
 #if CPU(X86)
@@ -80,8 +68,6 @@
 
 #if ENABLE(JIT) && CALLING_CONVENTION_IS_STDCALL
 #define JIT_OPERATION_ATTRIBUTES CDECL
-#elif OS(WINDOWS)
-#define JIT_OPERATION_ATTRIBUTES SYSV_ABI
 #else
 #define JIT_OPERATION_ATTRIBUTES
 #endif

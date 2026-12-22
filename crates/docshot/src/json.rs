@@ -6,6 +6,7 @@
 //! infinities print as 0). Key order is fixed, so equal snapshots give equal text. The output is
 //! character for character what the engine's C++ `toJSON` writes.
 
+use alloc::{borrow::ToOwned, format, string::{String, ToString}, vec::Vec};
 use crate::model::{Insets, Rect, Snapshot};
 use crate::sections::Sections;
 use crate::Version;

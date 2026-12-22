@@ -8,21 +8,28 @@ repository.workspace = true
 links = "margen_boxlayout"
 build = "build.rs"
 
+[features]
+default = ["std-host"]
+# Links margen-host-std, the ready-made platform host on Rust's std (Linux, macOS, Windows), through margen-wtf.
+# Turn default features off to build with no operating-system host and install one of your own
+# (margen_platform::install); every Margen crate passes the feature on to the crates it uses.
+std-host = ["margen-wtf/std-host", "domtree/std-host", "cssstyle/std-host", "cssparse/std-host", "resload/std-host", "svgdom/std-host", "textshape/std-host"]
+
 [dependencies]
-margen-wtf = { path = "../internal/margen-wtf" }
+margen-wtf = { path = "../internal/margen-wtf", default-features = false }
 # The DOM: the documents and nodes that are laid out.
-domtree = { path = "../domtree" }
+domtree = { path = "../domtree", default-features = false }
 # Computed style: every layout box carries its element's computed style, and the document's viewport is the initial
 # containing block.
-cssstyle = { path = "../cssstyle" }
+cssstyle = { path = "../cssstyle", default-features = false }
 # The CSS model and the style value types that computed styles hold.
-cssparse = { path = "../cssparse" }
+cssparse = { path = "../cssparse", default-features = false }
 # Cached images and fonts that computed styles hold.
-resload = { path = "../support/resload" }
+resload = { path = "../support/resload", default-features = false }
 # Headers of the layout box tree and of the inline display geometry live in svgdom (its render headers include them).
-svgdom = { path = "../svgdom" }
+svgdom = { path = "../svgdom", default-features = false }
 # Fonts: text is measured with the font cascades of computed styles.
-textshape = { path = "../support/textshape" }
+textshape = { path = "../support/textshape", default-features = false }
 
 [dev-dependencies]
 # The tests parse HTML documents into the DOM.

@@ -60,10 +60,6 @@
 #include "DOMLayerRegistry.h"
 #include "DOMStyleLayer.h"
 #include "ComputedStyleFacts.h"
-#if PLATFORM(IOS_FAMILY)
-#include "StyleComputedStyle+GettersInlines.h"
-#include "RenderView.h"
-#endif
 #include "TrustedFonts.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "UserAgent.h"
@@ -73,11 +69,7 @@
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 
-#if PLATFORM(IOS_FAMILY)
-#include <pal/system/ios/UserInterfaceIdiom.h>
-#endif
-
-#if PLATFORM(IOS_FAMILY) || ENABLE(TOUCH_EVENTS) || ENABLE(TOUCH_EVENT_REGIONS)
+#if ENABLE(TOUCH_EVENTS) || ENABLE(TOUCH_EVENT_REGIONS)
 #include "ARIARoles.h"
 #include "AccessibilityRole.h"
 #include "DocumentLoader.h"
@@ -91,10 +83,6 @@
 #include "Page.h"
 #endif
 
-#if PLATFORM(COCOA)
-#include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
-#endif
-
 #define QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN(domain) \
     if (quirksDomainString != domain) [[unlikely]] \
         return
@@ -106,34 +94,6 @@
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(Quirks);
-
-#if PLATFORM(IOS_FAMILY)
-static constexpr auto chromeUserAgentScript = "(function() { let userAgent = navigator.userAgent; Object.defineProperty(navigator, 'userAgent', { get: () => { return userAgent + ' Chrome/130.0.0.0 Android/15.0'; }, configurable: true }); })();"_s;
-
-// nba.com rdar://147429596
-static constexpr auto nbaSeekBarFixScript = R"js(if (!window.__nbaSeekFix) {
-    window.__nbaSeekFix = true;
-    document.addEventListener('touchmove', function({ target, touches }) {
-        if (!target?.getAttribute
-            || target.getAttribute('data-id') !== 'video-player:scrub-bar:controls'
-            || !touches?.[0])
-            return;
-        const touch = touches[0];
-        const rect = target.getBoundingClientRect();
-        const event = new MouseEvent('mousemove', {
-            clientX: touch.clientX,
-            clientY: touch.clientY,
-            screenX: touch.screenX,
-            screenY: touch.screenY,
-            bubbles: true,
-            cancelable: true
-        });
-        Object.defineProperty(event, 'offsetX', { value: touch.clientX - rect.left, configurable: true });
-        Object.defineProperty(event, 'offsetY', { value: touch.clientY - rect.top, configurable: true });
-        target.dispatchEvent(event);
-    }, false);
-})js"_s;
-#endif
 
 // ceac.state.gov rdar://170258502
 static constexpr auto ceacBeforeUnloadFixScript = R"js((function() {
@@ -171,9 +131,6 @@ static inline bool NODELETE shouldPreventOrientationMediaQueryFromEvaluatingToLa
 static inline bool NODELETE shouldNotAutoUpgradeToHTTPSNavigationInternal(const URL&) { return false; }
 static inline bool NODELETE shouldDisableBlobFileAccessEnforcementInternal() { return false; }
 static inline bool NODELETE needsConsistentQueryParameterFilteringInternal(const URL&) { return false; }
-#if PLATFORM(COCOA)
-static inline String NODELETE standardUserAgentWithApplicationNameIncludingCompatOverridesInternal(const String&, const String&, UserAgentType) { return { }; }
-#endif
 #endif
 
 Quirks::Quirks(Document& document)
@@ -225,13 +182,7 @@ bool Quirks::isEmbedDomain(const String& domainString) const
 // thesaurus.com, dictionary.com https://bugs.webkit.org/show_bug.cgi?id=312692 rdar://174959285
 bool Quirks::needsAnchorToBeMouseFocusable() const
 {
-#if PLATFORM(COCOA)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsAnchorToBeMouseFocusableQuirk);
-#else
     return false;
-#endif // PLATFORM(COCOA)
 }
 
 // ceac.state.gov https://bugs.webkit.org/show_bug.cgi?id=193478
@@ -239,13 +190,7 @@ bool Quirks::needsAnchorToBeMouseFocusable() const
 // madisoncity.k12.al.us https://bugs.webkit.org/show_bug.cgi?id=296989
 bool Quirks::needsFormControlToBeMouseFocusable() const
 {
-#if PLATFORM(MAC)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsFormControlToBeMouseFocusableQuirk);
-#else
     return false;
-#endif // PLATFORM(MAC)
 }
 
 bool Quirks::needsAutoplayPlayPauseEvents() const
@@ -281,14 +226,7 @@ bool Quirks::needsPerDocumentAutoplayBehavior() const
 {
     QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
 
-#if PLATFORM(MAC)
-    Ref document = *m_document;
-    ASSERT(document->isTopDocument());
-    auto* host = document->boundHost();
-    return host && host->document() == document.ptr() && host->usesPerDocumentAutoplayBehavior();
-#else
     return m_quirksData.isNetflix || m_quirksData.isNBA;
-#endif
 }
 
 // zoom.com https://bugs.webkit.org/show_bug.cgi?id=223180
@@ -314,13 +252,7 @@ bool Quirks::hasBrokenEncryptedMediaAPISupportQuirk() const
 // docs.google.com https://bugs.webkit.org/show_bug.cgi?id=161984
 bool Quirks::isTouchBarUpdateSuppressedForHiddenContentEditable() const
 {
-#if PLATFORM(MAC)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::IsTouchBarUpdateSuppressedForHiddenContentEditableQuirk);
-#else
     return false;
-#endif
 }
 
 // icloud.com rdar://26013388
@@ -329,26 +261,14 @@ bool Quirks::isTouchBarUpdateSuppressedForHiddenContentEditable() const
 // added in https://bugs.webkit.org/show_bug.cgi?id=161996
 bool Quirks::isNeverRichlyEditableForTouchBar() const
 {
-#if PLATFORM(MAC)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::IsNeverRichlyEditableForTouchBarQuirk);
-#else
     return false;
-#endif
 }
 
 // docs.google.com rdar://49864669
 // FIXME https://bugs.webkit.org/show_bug.cgi?id=260698
 bool Quirks::shouldSuppressAutocorrectionAndAutocapitalizationInHiddenEditableAreas() const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::ShouldSuppressAutocorrectionAndAutocapitalizationInHiddenEditableAreasQuirk);
-#else
     return false;
-#endif
 }
 
 // weebly.com rdar://48003980
@@ -380,36 +300,18 @@ bool Quirks::needsYouTubeMouseOutQuirk() const
 
 bool Quirks::needsYouTubeCaptionsQuirk() const
 {
-#if PLATFORM(COCOA)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsYouTubeCaptionQuirk);
-#else
     return false;
-#endif
 }
 
 bool Quirks::needsCNNCaptionQuirk() const
 {
-#if PLATFORM(COCOA)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsCNNCaptionQuirk);
-#else
     return false;
-#endif
 }
 
 // theguardian.com rdar://166727225
 bool Quirks::needsYouTubeEmbedAutoplayQuirk() const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsYouTubeEmbedAutoplayQuirk);
-#else
     return false;
-#endif
 }
 
 // safe.menlosecurity.com rdar://135114489
@@ -451,38 +353,12 @@ bool Quirks::isYoutubeEmbedDomain() const
 // apple.com rdar://154434137
 bool Quirks::ensureCaptionVisibilityInFullscreenAndPictureInPicture() const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::EnsureCaptionVisibilityInFullscreenAndPictureInPicture);
-#else
     return false;
-#endif
 }
 
 bool Quirks::shouldDisableElementFullscreenQuirk() const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    // Vimeo.com has incorrect layout on iOS on certain videos with wider
-    // aspect ratios than the device's screen in landscape mode.
-    // (Ref: rdar://116531089)
-    // Instagram.com stories flow under the notch and status bar
-    // (Ref: rdar://121014613)
-    // x.com (Twitter) video embeds have controls that are too tiny and
-    // show page behind fullscreen.
-    // (Ref: rdar://121473410)
-    // YouTube.com does not provide AirPlay controls in fullscreen
-    // (Ref: rdar://121471373)
-    if (!m_quirksData.shouldDisableElementFullscreen && !protect(m_document)->isTopDocument()) {
-        m_quirksData.shouldDisableElementFullscreen = isEmbedDomain("x.com"_s)
-            || (PAL::currentUserInterfaceIdiomIsSmallScreen() && isYoutubeEmbedDomain());
-    }
-
-    return m_quirksData.shouldDisableElementFullscreen.value_or(false);
-#else
     return false;
-#endif
 }
 
 #if ENABLE(TOUCH_EVENTS) || ENABLE(TOUCH_EVENT_REGIONS)
@@ -665,18 +541,6 @@ bool Quirks::shouldComputeSimulatedMouseEventMovementDelta() const
     return m_quirksData.isTikTok || m_quirksData.isFacebook;
 }
 
-#if PLATFORM(IOS_FAMILY) && ENABLE(IOS_TOUCH_EVENTS)
-bool Quirks::shouldAllowNativeTapsOnMediaElements(const Node* node) const
-{
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    if (!m_quirksData.isLinkedIn)
-        return false;
-
-    return is<HTMLMediaElement>(node) && downcast<HTMLMediaElement>(*node).hasClassName("vjs-tech"_s);
-}
-#endif
-
 #endif
 
 // live.com rdar://52116170
@@ -692,28 +556,13 @@ bool Quirks::shouldAvoidResizingWhenInputViewBoundsChange() const
 // mailchimp.com rdar://47868965
 bool Quirks::shouldDisablePointerEventsQuirk() const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::ShouldDisablePointerEventsQuirk);
-#else
     return false;
-#endif
 }
 
 // docs.google.com https://bugs.webkit.org/show_bug.cgi?id=199587
 bool Quirks::needsDeferKeyDownAndKeyPressTimersUntilNextEditingCommand() const
 {
-#if PLATFORM(IOS_FAMILY)
-    if (m_document->settings().needsDeferKeyDownAndKeyPressTimersUntilNextEditingCommandQuirk())
-        return true;
-
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.isGoogleDocs;
-#else
     return false;
-#endif
 }
 
 // docs.google.com https://bugs.webkit.org/show_bug.cgi?id=199587
@@ -724,24 +573,12 @@ bool Quirks::inputMethodUsesCorrectKeyEventOrder() const
 
 bool Quirks::inputMethodMustUseCompositionEvents() const
 {
-#if PLATFORM(MAC)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::InputMethodMustUseCompositionEvents);
-#else
     return false;
-#endif
 }
 
 bool Quirks::shouldIgnoreInputModeNone() const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::ShouldIgnoreInputModeNone);
-#else
     return false;
-#endif
 }
 
 // rdar://176981763
@@ -758,38 +595,20 @@ bool Quirks::shouldAllowMixedContentConnectionToLoopback(const URL& url)
 // mail.google.com rdar://49403416
 bool Quirks::needsGMailOverflowScrollQuirk() const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsGMailOverflowScrollQuirk);
-#else
     return false;
-#endif
 }
 
 // FIXME: Remove after the site is fixed, <rdar://problem/50374311>
 // youtube.com rdar://49582231
 bool Quirks::needsYouTubeOverflowScrollQuirk() const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsYouTubeOverflowScrollQuirk);
-#else
     return false;
-#endif
 }
 
 // amazon.com rdar://128962002
 bool Quirks::needsPrimeVideoUserSelectNoneQuirk() const
 {
-#if PLATFORM(MAC)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsPrimeVideoUserSelectNoneQuirk);
-#else
     return false;
-#endif
 }
 
 // facebook.com https://webkit.org/b/295071
@@ -829,73 +648,37 @@ bool Quirks::needsAirIndiaExpressLayeringQuirk() const
 // gizmodo.com rdar://102227302
 bool Quirks::needsFullscreenDisplayNoneQuirk() const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsFullscreenDisplayNoneQuirk);
-#else
     return false;
-#endif
 }
 
 // cnn.com rdar://119640248
 bool Quirks::needsFullscreenObjectFitQuirk() const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsFullscreenObjectFitQuirk);
-#else
     return false;
-#endif
 }
 
 // zomato.com <rdar://problem/128962778>
 bool Quirks::needsZomatoEmailLoginLabelQuirk() const
 {
-#if PLATFORM(MAC)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsZomatoEmailLoginLabelQuirk);
-#else
     return false;
-#endif
 }
 
 // maps.google.com rdar://67358928
 bool Quirks::needsGoogleMapsScrollingQuirk() const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsGoogleMapsScrollingQuirk);
-#else
     return false;
-#endif
 }
 
 // translate.google.com rdar://106539018
 bool Quirks::needsGoogleTranslateScrollingQuirk() const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsGoogleTranslateScrollingQuirk);
-#else
     return false;
-#endif
 }
 
 // netflix.com rdar://178545839
 bool Quirks::needsNetflixVolumeSliderQuirk() const
 {
-#if PLATFORM(IOS) || PLATFORM(VISION)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsNetflixVolumeSliderQuirk);
-#else
     return false;
-#endif
 }
 
 // zillow.com rdar://171279940
@@ -918,52 +701,18 @@ bool Quirks::needsYahooVolumeSliderQuirk() const
 // Kugou Music rdar://74602294
 bool Quirks::shouldOmitHTMLDocumentSupportedPropertyNames()
 {
-#if PLATFORM(COCOA)
-    static bool shouldOmitHTMLDocumentSupportedPropertyNames = !linkedOnOrAfterSDKWithBehavior(SDKAlignedBehavior::HTMLDocumentSupportedPropertyNames);
-    return shouldOmitHTMLDocumentSupportedPropertyNames;
-#else
     return false;
-#endif
 }
 
 // rdar://110097836
 bool Quirks::shouldSilenceResizeObservers() const
 {
-#if PLATFORM(IOS) || PLATFORM(VISION)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    // ResizeObservers are silenced on YouTube during the 'homing out' snapshout sequence to
-    // resolve rdar://109837319. This is due to a bug on the site that is causing unexpected
-    // content layout and can be removed when it is addressed.
-    RefPtr page = m_document->page();
-    if (!page || !page->isTakingSnapshotsForApplicationSuspension())
-        return false;
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::ShouldSilenceResizeObservers);
-#else
     return false;
-#endif
 }
 
 bool Quirks::shouldSilenceWindowResizeEventsDuringApplicationSnapshotting() const
 {
-#if PLATFORM(IOS) || PLATFORM(VISION)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    if (!m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::ShouldSilenceWindowResizeEventsDuringApplicationSnapshotting))
-        return false;
-
-    // We silence window resize events during the 'homing out' snapshot sequence when on icloud.com/mail
-    // to address <rdar://131836301>, on nytimes.com to address <rdar://problem/59763843>, and on
-    // x.com (twitter) to address <rdar://problem/58804852> & <rdar://problem/61731801>.
-    RefPtr page = m_document->page();
-    if (!page || !page->isTakingSnapshotsForApplicationSuspension())
-        return false;
-
-    return true;
-#else
     return false;
-#endif
 }
 
 bool Quirks::shouldDeferIntersectionObserversDuringResize() const
@@ -975,22 +724,7 @@ bool Quirks::shouldDeferIntersectionObserversDuringResize() const
 
 bool Quirks::shouldSilenceMediaQueryListChangeEvents() const
 {
-#if PLATFORM(IOS) || PLATFORM(VISION)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    if (!m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::ShouldSilenceMediaQueryListChangeEvents))
-        return false;
-
-    // We silence MediaQueryList's change events during the 'homing out' snapshot sequence when on x.com (twitter)
-    // to address <rdar://problem/58804852> & <rdar://problem/61731801>.
-    RefPtr page = m_document->page();
-    if (!page || !page->isTakingSnapshotsForApplicationSuspension())
-        return false;
-
-    return true;
-#else
     return false;
-#endif
 }
 
 // zillow.com rdar://53103732
@@ -1006,11 +740,7 @@ bool Quirks::shouldUseLayoutViewportForClientRects() const
 {
     QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
 
-#if PLATFORM(IOS_FAMILY)
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::ShouldUseLayoutViewportForClientRectsQuirk);
-#else
     return false;
-#endif
 }
 
 // Some input only specify image/* as an acceptable type, which is failing sometimes for certains domain names
@@ -1045,13 +775,7 @@ bool Quirks::shouldUseLegacySelectPopoverDismissalBehaviorInDataActivation() con
 // ralphlauren.com rdar://55629493
 bool Quirks::shouldIgnoreAriaForFastPathContentObservationCheck() const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::ShouldIgnoreAriaForFastPathContentObservationCheckQuirk);
-#else
     return false;
-#endif
 }
 
 // wikipedia.org https://webkit.org/b/247636
@@ -1090,49 +814,20 @@ bool Quirks::shouldUseDynamicViewportUnitsAsDefault() const
 // docs.google.com https://bugs.webkit.org/show_bug.cgi?id=199933
 bool Quirks::shouldOpenAsAboutBlank(const String& stringToOpen) const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    if (!m_quirksData.isGoogleDocs)
-        return false;
-
-    auto openerURL = protect(m_document)->url();
-    if (!m_document->frame() || !m_document->frame()->loader().userAgent(openerURL).contains("Macintosh"_s))
-        return false;
-
-    URL urlToOpen { URL { }, stringToOpen };
-    if (!urlToOpen.protocolIsAbout())
-        return false;
-
-    return !equalLettersIgnoringASCIICase(urlToOpen.host(), "blank"_s) && !equalLettersIgnoringASCIICase(urlToOpen.host(), "srcdoc"_s);
-#else
     UNUSED_PARAM(stringToOpen);
     return false;
-#endif
 }
 
 // vimeo.com rdar://55759025
 bool Quirks::needsPreloadAutoQuirk() const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsPreloadAutoQuirk);
-#else
     return false;
-#endif
 }
 
 // espn.com rdar://154903596
 bool Quirks::needsPauseBeforeFullscreenExitQuirk() const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsPauseBeforeFullscreenExitQuirk);
-#else
     return false;
-#endif
 }
 
 // vimeo.com rdar://56996057
@@ -1513,27 +1208,6 @@ bool Quirks::shouldAllowNavigationToCustomProtocolWithoutUserGesture(StringView 
     return protocol == "msteams"_s && (requesterOrigin.host() == "teams.live.com"_s || requesterOrigin.host() == "teams.microsoft.com"_s);
 }
 
-#if PLATFORM(IOS) || PLATFORM(VISION)
-// espn.com: rdar://problem/95651814
-bool Quirks::allowLayeredFullscreenVideos() const
-{
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::AllowLayeredFullscreenVideos);
-}
-#endif
-
-#if PLATFORM(VISION)
-// x.com: rdar://132850672
-// FIXME (rdar://124579556): Remove once 'x.com' adjusts video handling for visionOS.
-bool Quirks::shouldDisableFullscreenVideoAspectRatioAdaptiveSizing() const
-{
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::ShouldDisableFullscreenVideoAspectRatioAdaptiveSizingQuirk);
-}
-#endif
-
 // play.hbomax.com https://bugs.webkit.org/show_bug.cgi?id=244737
 bool Quirks::shouldEnableFontLoadingAPIQuirk() const
 {
@@ -1576,13 +1250,7 @@ bool Quirks::shouldExposeShowModalDialog() const
 // marcus.com rdar://102959860
 bool Quirks::shouldNavigatorPluginsBeEmpty() const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::ShouldNavigatorPluginsBeEmpty);
-#else
     return false;
-#endif
 }
 
 // Fix for the UNIQLO app (rdar://104519846).
@@ -1600,18 +1268,6 @@ bool Quirks::shouldDisableScrollAnchoringQuirk() const
 
     if (!m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::ShouldDisableScrollAnchoringQuirk))
         return false;
-
-#if PLATFORM(IOS_FAMILY)
-    // reddit.com only disables scroll anchoring while the Sink It extension's element is present.
-    if (isDomain("reddit.com"_s)) {
-        RefPtr document = m_document.get();
-        if (!document)
-            return false;
-
-        static MainThreadNeverDestroyed<const AtomString> sinkItBackToTopID("sink-it-back-to-top"_s);
-        return !!document->getElementById(sinkItBackToTopID.get());
-    }
-#endif
 
     return true;
 }
@@ -1650,13 +1306,7 @@ bool Quirks::needsConfigurableIndexedPropertiesQuirk() const
 // DOFUS Touch app (rdar://112679186)
 bool Quirks::needsResettingTransitionCancelsRunningTransitionQuirk() const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsResettingTransitionCancelsRunningTransitionQuirk);
-#else
     return false;
-#endif
 }
 
 // Microsoft office online generates data URLs with incorrect padding on Safari only (rdar://114573089).
@@ -1718,12 +1368,7 @@ bool Quirks::needsIPadMiniUserAgent(const URL& url)
 
 bool Quirks::needsIPhoneUserAgent(const URL& url)
 {
-#if PLATFORM(IOS_FAMILY)
-    if (url.host() == "shopee.sg"_s && url.path() == "/payment/account-linking/landing"_s)
-        return true;
-#else
     UNUSED_PARAM(url);
-#endif
     return false;
 }
 
@@ -1739,11 +1384,6 @@ std::optional<String> Quirks::needsCustomUserAgentOverride(const URL& url, const
         return firefoxUserAgent;
 
     auto chromeUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"_s;
-#if PLATFORM(IOS)
-    // amazon.com rdar://117771731
-    if (isProbablyRegistrableDomainForBrand(hostDomain, "amazon"_s) && url.path() == "/gp/video/"_s)
-        return chromeUserAgent;
-#endif
 
     if ((domainString == "messenger.com"_s || domainString == "facebook.com"_s) && url.path().startsWith("/groupcall/ROOM:"_s))
         return chromeUserAgent;
@@ -1753,31 +1393,8 @@ std::optional<String> Quirks::needsCustomUserAgentOverride(const URL& url, const
     if (host == "outlook.live.com"_s)
         return chromeUserAgent;
 
-#if PLATFORM(COCOA)
-    // FIXME(rdar://148759791): Remove this once TikTok removes the outdated error message.
-    if (domainString == "tiktok.com"_s) {
-        auto baseUA = currentUserAgent.isEmpty() ? standardUserAgentWithApplicationName(applicationNameForUserAgent) : currentUserAgent;
-        return makeStringByReplacingAll(baseUA, "like Gecko"_s, "like Gecko, like Chrome/136."_s);
-    }
-
-    // mms.pinduoduo.com https://bugs.webkit.org/b/318201
-    if (url.host() == "mms.pinduoduo.com"_s) {
-        auto baseUA = currentUserAgent.isEmpty() ? standardUserAgentWithApplicationName(applicationNameForUserAgent) : currentUserAgent;
-        return makeStringByReplacingAll(baseUA, "like Gecko"_s, "like Gecko, like Chrome/149."_s);
-    }
-
-    // FIXME(https://bugs.webkit.org/show_bug.cgi?id=319011 or rdar://181825035):
-    // github.com serves Safari some JS that tries to adjust the scroll position
-    // which interferes with WebKit's scroll to fragment implementation.
-    // Presenting a Chrome-like UA takes the working code path.
-    if (domainString == "github.com"_s) {
-        auto baseUA = currentUserAgent.isEmpty() ? standardUserAgentWithApplicationName(applicationNameForUserAgent) : currentUserAgent;
-        return makeStringByReplacingAll(baseUA, "like Gecko"_s, "like Gecko, like Chrome/151."_s);
-    }
-#else
     UNUSED_PARAM(applicationNameForUserAgent);
     UNUSED_PARAM(currentUserAgent);
-#endif
     return { };
 }
 
@@ -1796,13 +1413,7 @@ bool Quirks::needsPartitionedCookies(const ResourceRequest& request)
 // premierleague.com: rdar://123721211
 bool Quirks::shouldIgnorePlaysInlineRequirementQuirk() const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::ShouldIgnorePlaysInlineRequirementQuirk);
-#else
     return false;
-#endif
 }
 
 bool Quirks::shouldUseEphemeralPartitionedStorageForDOMCookies(const URL& url) const
@@ -1818,17 +1429,6 @@ bool Quirks::shouldUseEphemeralPartitionedStorageForDOMCookies(const URL& url) c
 
     return false;
 }
-
-#if PLATFORM(IOS_FAMILY)
-// m365.cloud.microsoft rdar://157794706
-// Allow popups from m365.cloud.microsoft to onedrive.live.com
-bool Quirks::needsPopupFromMicrosoftOfficeToOneDrive(const URL& targetURL) const
-{
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return targetURL.host().endsWithIgnoringASCIICase("onedrive.live.com"_s);
-}
-#endif
 
 // rdar://127398734
 bool Quirks::needsLaxSameSiteCookieQuirk(const URL& requestURL) const
@@ -1873,32 +1473,6 @@ bool Quirks::mayBenefitFromFingerprintingProtectionQuirk(const URL& url) const
     return needsConsistentQueryParameterFilteringQuirk(url);
 }
 
-#if PLATFORM(COCOA)
-
-#if !PLATFORM(IOS_FAMILY)
-static constexpr auto frozenVersion = "10_15_7"_s;
-#elif PLATFORM(WATCHOS)
-static constexpr auto frozenVersion = "11_6_1"_s;
-#elif PLATFORM(APPLETV)
-static constexpr auto frozenVersion = "18_6"_s;
-#else
-static constexpr auto frozenVersion = "18_7"_s;
-#endif
-
-String Quirks::standardUserAgentWithApplicationNameIncludingCompatOverrides(const String& applicationName, const String& userAgentOSVersion, UserAgentType type)
-{
-    auto overriddenUAString = standardUserAgentWithApplicationNameIncludingCompatOverridesInternal(applicationName, userAgentOSVersion, type);
-    if (overriddenUAString.length())
-        return overriddenUAString;
-
-    if (userAgentOSVersion == frozenVersion)
-        return { };
-
-    return standardUserAgentWithApplicationName(applicationName, frozenVersion, type);
-}
-
-#endif
-
 #if ENABLE(TEXT_AUTOSIZING)
 // news.ycombinator.com: rdar://127246368
 bool Quirks::shouldIgnoreTextAutoSizing() const
@@ -1937,26 +1511,6 @@ String Quirks::scriptToEvaluateBeforeRunningScriptFromURL(const URL& scriptURL)
     if (m_quirksData.isBestBuy) [[unlikely]]
         return "Object.defineProperty(navigator,'language',{get:function(){return'en-US'}});Object.defineProperty(navigator,'languages',{get:function(){return['en-US','en']}});"_s;
 
-#if PLATFORM(IOS_FAMILY)
-    // player.anyclip.com rdar://138789765
-    if ((m_quirksData.isDictionary || m_quirksData.isThesaurus) && scriptURL.lastPathComponent().endsWith("lre.js"_s)) [[unlikely]] {
-        if (scriptURL.host() == "player.anyclip.com"_s)
-            return chromeUserAgentScript;
-    }
-
-    if (m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsGoogleTranslateScrollingQuirk)) [[unlikely]]
-        return chromeUserAgentScript;
-
-    // nba.com rdar://147429596
-    if (m_quirksData.isNBA && !scriptURL.isEmpty()) [[unlikely]]
-        return nbaSeekBarFixScript;
-
-#if ENABLE(DESKTOP_CONTENT_MODE_QUIRKS)
-    if (m_quirksData.isWebEx && scriptURL.lastPathComponent().startsWith("pushdownload."_s)) [[unlikely]]
-        return "Object.defineProperty(window, 'Touch', { get: () => undefined });"_s;
-#endif
-#endif
-
     // ceac.state.gov rdar://170258502
     if (m_quirksData.isCEAC && scriptURL.lastPathComponent() == "CheckBrowserClose.js"_s) [[unlikely]]
         return ceacBeforeUnloadFixScript;
@@ -1971,13 +1525,7 @@ String Quirks::scriptToEvaluateBeforeRunningScriptFromURL(const URL& scriptURL)
 // disneyplus: rdar://137613110
 bool Quirks::shouldHideCoarsePointerCharacteristics() const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::ShouldHideCoarsePointerCharacteristicsQuirk);
-#else
     return false;
-#endif
 }
 
 // hulu.com rdar://126096361
@@ -2066,70 +1614,6 @@ bool Quirks::shouldIgnoreContentObservationForClick(const Node& targetNode) cons
 
 #endif
 
-#if PLATFORM(IOS_FAMILY)
-
-bool Quirks::shouldHideSoftTopScrollEdgeEffectDuringFocus(const Element& focusedElement) const
-{
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    if (!m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::ShouldHideSoftTopScrollEdgeEffectDuringFocusQuirk))
-        return false;
-
-    return focusedElement.getIdAttribute().contains("crossword"_s);
-}
-
-// cbssports.com <rdar://139478801>.
-// docs.google.com <rdar://59402637>.
-bool Quirks::shouldSynthesizeTouchEventsAfterNonSyntheticClick(const Element& target) const
-{
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    if (!m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::ShouldSynthesizeTouchEventsAfterNonSyntheticClickQuirk))
-        return false;
-
-    if (m_quirksData.isCBSSports)
-        return target.nodeName() == "AVIA-BUTTON"_s;
-
-    if (m_quirksData.isGoogleDocs) {
-        unsigned numberOfAncestorsToCheck = 3;
-        for (Ref ancestor : lineageOfType<HTMLElement>(target)) {
-            if (ancestor->hasClassName("docs-ml-promotion-action-container"_s))
-                return true;
-
-            if (!--numberOfAncestorsToCheck)
-                break;
-        }
-    }
-
-    return false;
-}
-
-bool Quirks::needsChromeOSNavigatorUserAgentQuirk(const Document& document) const
-{
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    if (!m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsChromeOSNavigatorUserAgentQuirk))
-        return false;
-
-    if (document.url().lastPathComponent() != "wordeditorframe.aspx"_s)
-        return false;
-
-    if (document.currentSourceURL().lastPathComponent() != "wordeditords.js"_s)
-        return false;
-
-    return true;
-}
-
-// instagram.com: rdar://174936655
-bool Quirks::shouldSendFakeTouchForceChangeEvent() const
-{
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::ShouldSendFakeTouchForceChangeEvent);
-}
-
-#endif // PLATFORM(IOS_FAMILY)
-
 #if ENABLE(CONTENT_CHANGE_OBSERVER)
 // store.steampowered.com: rdar://142573562
 bool Quirks::shouldTreatAddingMouseOutEventListenerAsContentChange() const
@@ -2202,85 +1686,12 @@ bool Quirks::shouldReuseLiveRangeForSelectionUpdate() const
     return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsReuseLiveRangeForSelectionUpdateQuirk);
 }
 
-#if PLATFORM(IOS_FAMILY)
-
-bool Quirks::needsPointerTouchCompatibility(const Element& target) const
-{
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    if (WTF::IOSApplication::isFeedly()) {
-        RefPtr pageContainer = [&target] -> const HTMLElement* {
-            for (Ref ancestor : lineageOfType<HTMLElement>(target)) {
-                if (ancestor->hasClassName("PageContainer"_s))
-                    return ancestor.unsafePtr();
-            }
-            return nullptr;
-        }();
-        if (pageContainer) {
-            if (RefPtr article = descendantsOfType<HTMLArticleElement>(*pageContainer).first())
-                return article->hasClassName("MobileFullEntry"_s);
-        }
-    } else if (WTF::IOSApplication::isAmazon()) {
-        for (Ref ancestor : lineageOfType<HTMLElement>(target)) {
-            if (ancestor->hasClassName("a-gesture-horizontal"_s))
-                return true;
-        }
-    }
-
-    return false;
-}
-
-#endif
-
 // facebook.com rdar://141103350
 bool Quirks::needsFacebookStoriesCreationFormQuirk(const Element& element, const Style::ComputedStyle& computedStyle) const
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    if (!m_quirksData.isFacebook)
-        return false;
-
-    if (!topDocumentURL().path().startsWith("/stories/create"_s)) {
-        m_facebookStoriesCreationFormContainer = { };
-        return false;
-    }
-
-    Ref document = element.document();
-    RefPtr loader = document->loader();
-    if (!loader) [[unlikely]]
-        return false;
-
-    if (loader->metaViewportPolicy() != MetaViewportPolicy::Ignore)
-        return false;
-
-    RefPtr view = document->view();
-    if (!view) [[unlikely]]
-        return false;
-
-    float width = view->sizeForCSSDefaultViewportUnits().width();
-    if (width < 800 || width > 900)
-        return false;
-
-    if (m_facebookStoriesCreationFormContainer)
-        return m_facebookStoriesCreationFormContainer.get() == &element;
-
-    if (computedStyle.display() != Style::DisplayType::None)
-        return false;
-
-    if (accessibilityRole(element) != AccessibilityRole::LandmarkNavigation)
-        return false;
-
-    if (!descendantsOfType<HTMLTextAreaElement>(element).first())
-        return false;
-
-    m_facebookStoriesCreationFormContainer = element;
-    return true;
-#else
     UNUSED_PARAM(element);
     UNUSED_PARAM(computedStyle);
     return false;
-#endif
 }
 
 // Expedia Group sites (hotels.com, expedia.*, orbitz.com, …) rdar://126631968
@@ -2300,65 +1711,6 @@ bool Quirks::needsExpediaGroupAnimationQuirk(Element& element) const
     auto matches = Ref { element }->matches(".uitk-menu-mounted .uitk-menu-container.uitk-menu-container-autoposition.uitk-menu-container-has-intersection-root-el"_s);
     return !matches.hasException() && matches.returnValue();
 }
-
-#if PLATFORM(IOS_FAMILY)
-// claude.ai rdar://162616694
-bool Quirks::needsClaudeSidebarViewportUnitQuirk(Element& element, const Style::ComputedStyle& style) const
-{
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    if (!m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsClaudeSidebarViewportUnitQuirk))
-        return false;
-
-    if (style.position() != PositionType::Fixed)
-        return false;
-
-    if (element.attributeWithoutSynchronization(HTMLNames::aria_labelAttr) != "Sidebar"_s)
-        return false;
-
-    if (auto fixedHeight = style.height().tryFixed()) {
-        if (fixedHeight->resolveZoom(style.usedZoomForLength()) == renderViewOf(*m_document)->sizeForCSSDefaultViewportUnits().height())
-            return true;
-    }
-
-    return false;
-}
-
-bool Quirks::needsHideSelectionDuringOverflowScrollQuirk() const
-{
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-    return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsHideSelectionDuringOverflowScrollQuirk);
-}
-
-// amazon.design rdar://175953409
-bool Quirks::needsAmazonDesignMenuViewportUnitQuirk(const Style::ComputedStyle& style, const Style::ComputedStyle& parentStyle) const
-{
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(false);
-
-    if (!m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsAmazonDesignMenuViewportUnitQuirk))
-        return false;
-
-    if (style.display() != Style::DisplayType::BlockFlex)
-        return false;
-
-    if (!style.usesViewportUnits())
-        return false;
-
-    auto fixedPaddingTop = parentStyle.paddingTop().tryFixed();
-    if (!fixedPaddingTop)
-        return false;
-
-    auto fixedHeight = style.height().tryFixed();
-    if (!fixedHeight)
-        return false;
-
-    auto resolvedPaddingTop = fixedPaddingTop->resolveZoom(Style::ZoomFactor::none());
-    auto resolvedHeight = fixedHeight->resolveZoom(Style::ZoomFactor::none());
-    auto dynamicViewportHeight = renderViewOf(*m_document)->sizeForCSSDynamicViewportUnits().height();
-
-    return (resolvedPaddingTop + resolvedHeight) > dynamicViewportHeight;
-}
-#endif
 
 bool Quirks::needsLimitedMatroskaSupport() const
 {
@@ -2603,26 +1955,6 @@ void Quirks::setTopDocumentURLForTesting(URL&& url)
     determineRelevantQuirks();
 }
 
-// FIXME(rdar://141554467): The set of static functions below will be generated from a JSON file in a future patch. For now, we just move the logic
-// for deciding if a particular quirk is needed to domain-specific functions below:
-#if PLATFORM(IOS) || PLATFORM(VISION)
-static void handle365ScoresQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL& /* documentURL */)
-{
-    QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("365scores.com"_s);
-
-    // 365scores.com rdar://116491386
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::ShouldSilenceWindowResizeEventsDuringApplicationSnapshotting);
-}
-
-static void handleNYTimesQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL& /* documentURL */)
-{
-    QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("nytimes.com"_s);
-
-    // nytimes.com: rdar://problem/5976384
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::ShouldSilenceWindowResizeEventsDuringApplicationSnapshotting);
-}
-#endif
-
 static void handleInstagramQuirks(QuirksData& quirksData, const URL&, const String& quirksDomainString, const URL&)
 {
     QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("instagram.com"_s);
@@ -2630,117 +1962,7 @@ static void handleInstagramQuirks(QuirksData& quirksData, const URL&, const Stri
     // rdar://166400170
     quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsInstagramResizingReelsQuirk);
 
-#if PLATFORM(IOS_FAMILY)
-    // instagram.com rdar://121014613
-    quirksData.shouldDisableElementFullscreen = true;
-    // instagram.com: rdar://174936655
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::ShouldSendFakeTouchForceChangeEvent);
-#endif
 }
-
-#if PLATFORM(IOS_FAMILY)
-static void handleASQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL& /* documentURL */)
-{
-    QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("as.com"_s);
-
-    // as.com: rdar://121014613
-    quirksData.shouldDisableElementFullscreen = PAL::currentUserInterfaceIdiomIsSmallScreen();
-}
-
-static void handleATTQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL& /* documentURL */)
-{
-    QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("att.com"_s);
-
-    // att.com rdar://55185021
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::ShouldUseLegacySelectPopoverDismissalBehaviorInDataActivationQuirk);
-}
-
-static void handleCBSSportsQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL& /* documentURL */)
-{
-    QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("cbssports.com"_s);
-
-    quirksData.isCBSSports = true;
-    // Remove this once rdar://139478801 is resolved.
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::ShouldSynthesizeTouchEventsAfterNonSyntheticClickQuirk);
-}
-
-static void handleCNNQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL&  /* documentURL */)
-{
-    QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("cnn.com"_s);
-
-    // cnn.com rdar://119640248
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsFullscreenObjectFitQuirk);
-#if PLATFORM(COCOA)
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsCNNCaptionQuirk);
-#endif
-}
-
-#if PLATFORM(IOS_FAMILY)
-// discord.com rdar://162719481
-static void handleDiscordQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL& /* documentURL */)
-{
-    QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("discord.com"_s);
-
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::ShouldUseLayoutViewportForClientRectsQuirk);
-}
-#endif
-
-static void handleDigitalTrendsQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL&  /* documentURL */)
-{
-    QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("digitaltrends.com"_s);
-
-    // digitaltrends.com rdar://121014613
-    quirksData.shouldDisableElementFullscreen = PAL::currentUserInterfaceIdiomIsSmallScreen();
-}
-
-static void handleGizmodoQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL&  /* documentURL */)
-{
-    QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("gizmodo.com"_s);
-
-    // gizmodo.com rdar://102227302
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsFullscreenDisplayNoneQuirk);
-}
-
-static void handleMailChimpQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL&  /* documentURL */)
-{
-    QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("mailchimp.com"_s);
-
-    // mailchimp.com rdar://47868965
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::ShouldDisablePointerEventsQuirk);
-}
-
-static void handleRalphLaurenQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL&  /* documentURL */)
-{
-    QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("ralphlauren.com"_s);
-
-    // ralphlauren.com rdar://55629493
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::ShouldIgnoreAriaForFastPathContentObservationCheckQuirk);
-}
-
-static void handleSlackQuirks(QuirksData& quirksData, const URL&, const String& quirksDomainString, const URL&)
-{
-    QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("slack.com"_s);
-
-#if ENABLE(META_VIEWPORT)
-    // slack.com: rdar://138614711
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::ShouldIgnoreViewportArgumentsToAvoidEnlargedViewQuirk);
-    // slack.com: rdar://171190689
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::ShouldUseDynamicViewportUnitsAsDefaultQuirk);
-#else
-    UNUSED_PARAM(quirksData);
-#endif
-}
-
-#if ENABLE(DESKTOP_CONTENT_MODE_QUIRKS)
-static void handleScriptToEvaluateBeforeRunningScriptFromURLQuirk(QuirksData& quirksData, const URL& /* quirksURL */, const String& topDomain, const URL& /* documentURL */)
-{
-    if (topDomain == "webex.com"_s) {
-        quirksData.isWebEx = true;
-        quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsScriptToEvaluateBeforeRunningScriptFromURLQuirk);
-    }
-}
-#endif
-#endif // PLATFORM(IOS_FAMILY)
 
 #if ENABLE(TWO_PHASE_CLICKS)
 static void handleWalmartQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL&  /* documentURL */)
@@ -2760,24 +1982,6 @@ static void handleSteamQuirks(QuirksData& quirksData, const URL& /* quirksURL */
 
     // Remove this once rdar://142573562 is resolved.
     quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::ShouldTreatAddingMouseOutEventListenerAsContentChange);
-}
-#endif
-
-#if PLATFORM(IOS_FAMILY) || PLATFORM(MAC)
-static void handleICloudQuirks(QuirksData& quirksData, const URL& quirksURL, const String& quirksDomainString, const URL& /* documentURL */)
-{
-    QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("icloud.com"_s);
-
-#if PLATFORM(IOS_FAMILY)
-    // icloud.com rdar://131836301
-    bool shouldSilenceWindowResizeEventsDuringApplicationSnapshotting = quirksURL.path().contains("mail"_s) || quirksURL.fragmentIdentifier().contains("mail"_s);
-    quirksData.setQuirkState(QuirksData::SiteSpecificQuirk::ShouldSilenceWindowResizeEventsDuringApplicationSnapshotting, shouldSilenceWindowResizeEventsDuringApplicationSnapshotting);
-#endif
-#if PLATFORM(MAC)
-    // icloud.com rdar://26013388
-    bool isNeverRichlyEditableForTouchBarQuirk = quirksURL.path().contains("notes"_s) || quirksURL.fragmentIdentifier().contains("notes"_s);
-    quirksData.setQuirkState(QuirksData::SiteSpecificQuirk::IsNeverRichlyEditableForTouchBarQuirk, isNeverRichlyEditableForTouchBarQuirk);
-#endif
 }
 #endif
 
@@ -2805,60 +2009,16 @@ static void handleCEACStateGovQuirks(QuirksData& quirksData, const URL& quirksUR
     auto topDocumentHost = quirksURL.host();
     if (topDocumentHost == "ceac.state.gov"_s || topDocumentHost.endsWith(".ceac.state.gov"_s)) {
         quirksData.isCEAC = true;
-#if PLATFORM(MAC)
-        // ceac.state.gov https://bugs.webkit.org/show_bug.cgi?id=193478
-        quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsFormControlToBeMouseFocusableQuirk);
-#endif
         // ceac.state.gov https://bugs.webkit.org/show_bug.cgi?id=311383
         quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsScriptToEvaluateBeforeRunningScriptFromURLQuirk);
     }
 }
-
-#if PLATFORM(MAC)
-static void handleMadisonCityK12Quirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL& /* documentURL */)
-{
-    QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("madisoncity.k12.al.us"_s);
-
-    // madisoncity.k12.al.us https://bugs.webkit.org/show_bug.cgi?id=296989
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsFormControlToBeMouseFocusableQuirk);
-}
-
-static void handleTrixEditorQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL&  /* documentURL */)
-{
-    QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("trix-editor.org"_s);
-
-    // trix-editor.org rdar://28242210
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::IsNeverRichlyEditableForTouchBarQuirk);
-}
-
-static void handleWeatherQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL&  /* documentURL */)
-{
-    QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("weather.com"_s);
-
-    // weather.com rdar://139689157
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsFormControlToBeMouseFocusableQuirk);
-}
-
-static void handleWPDevelopmentQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL&  /* documentURL */)
-{
-    QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("wpdevelopment.ca"_s);
-
-    // wpdevelopment.ca rdar://156109518
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsFormControlToBeMouseFocusableQuirk);
-}
-#endif
 
 static void handleThesaurusQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL&  /* documentURL */)
 {
     QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("thesaurus.com"_s);
 
     quirksData.isThesaurus = true;
-#if PLATFORM(IOS_FAMILY)
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsScriptToEvaluateBeforeRunningScriptFromURLQuirk);
-#endif
-#if PLATFORM(COCOA)
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsAnchorToBeMouseFocusableQuirk);
-#endif
 }
 
 static void handleDictionaryQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL&  /* documentURL */)
@@ -2866,12 +2026,6 @@ static void handleDictionaryQuirks(QuirksData& quirksData, const URL& /* quirksU
     QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("dictionary.com"_s);
 
     quirksData.isDictionary = true;
-#if PLATFORM(IOS_FAMILY)
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsScriptToEvaluateBeforeRunningScriptFromURLQuirk);
-#endif
-#if PLATFORM(COCOA)
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsAnchorToBeMouseFocusableQuirk);
-#endif
 }
 
 static void handleTikTokQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL&  /* documentURL */)
@@ -2885,32 +2039,6 @@ static void handleTikTokQuirks(QuirksData& quirksData, const URL& /* quirksURL *
         QuirksData::SiteSpecificQuirk::ShouldDispatchSimulatedMouseEventsAssumeDefaultPreventedQuirk,
     });
 }
-
-#if PLATFORM(IOS_FAMILY)
-static void handleDisneyPlusQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL&  /* documentURL */)
-{
-    QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("disneyplus.com"_s);
-
-    quirksData.enableQuirks({
-        // disneyplus rdar://137613110
-        QuirksData::SiteSpecificQuirk::ShouldHideCoarsePointerCharacteristicsQuirk,
-#if ENABLE(DESKTOP_CONTENT_MODE_QUIRKS)
-        // disneyplus rdar://151715964
-        QuirksData::SiteSpecificQuirk::NeedsZeroMaxTouchPointsQuirk,
-#endif
-    });
-}
-
-static void handleGuardianQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& /* quirksDomainString */, const URL& documentURL)
-{
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::ShouldHideSoftTopScrollEdgeEffectDuringFocusQuirk);
-
-    // theguardian.com rdar://166727225
-    auto documentDomain = RegistrableDomain(documentURL).string();
-    if (documentDomain == "youtube.com"_s || documentDomain == "youtube-nocookie.com"_s)
-        quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsYouTubeEmbedAutoplayQuirk);
-}
-#endif // PLATFORM(IOS_FAMILY)
 
 #if ENABLE(MEDIA_STREAM)
 static void handleCodepenQuirks(QuirksData& quirksData, const URL& quirksURL, const String& /* quirksDomainString */, const URL& /* documentURL */)
@@ -2941,9 +2069,6 @@ static void handleDailyMailCoUkQuirks(QuirksData& quirksData, const URL& /* quir
 static void handleClaudeQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL&  /* documentURL */)
 {
     if (quirksDomainString == "claude.ai"_s) {
-#if PLATFORM(IOS_FAMILY)
-        quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsClaudeSidebarViewportUnitQuirk);
-#endif
 
         // rdar://174779259.
         // The Claude SPA's logout flow leaves some identification cookies behind.
@@ -2953,10 +2078,6 @@ static void handleClaudeQuirks(QuirksData& quirksData, const URL& /* quirksURL *
         quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsLogoutCookieCleanupQuirk);
     }
 
-#if PLATFORM(IOS_FAMILY)
-    if (quirksDomainString == "claude.ai"_s || quirksDomainString == "claude.com"_s)
-        quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsHideSelectionDuringOverflowScrollQuirk);
-#endif
 }
 
 #if ENABLE(TEXT_AUTOSIZING)
@@ -3053,7 +2174,7 @@ static void handleForbesQuirks(QuirksData& quirksData, const URL& /* quirksURL *
 }
 #endif
 
-#if ENABLE(VIDEO_PRESENTATION_MODE) || PLATFORM(IOS_FAMILY)
+#if ENABLE(VIDEO_PRESENTATION_MODE)
 static void handleRedditQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL&  /* documentURL */)
 {
     QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("reddit.com"_s);
@@ -3063,10 +2184,6 @@ static void handleRedditQuirks(QuirksData& quirksData, const URL& /* quirksURL *
     quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::RequiresUserGestureToPauseInPictureInPictureQuirk);
 #endif
 
-#if PLATFORM(IOS_FAMILY)
-    // reddit.com with Sink It extension: rdar://176377447.
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::ShouldDisableScrollAnchoringQuirk);
-#endif
 }
 #endif
 
@@ -3087,18 +2204,9 @@ static void handleAmazonQuirks(QuirksData& quirksData, const URL& /* quirksURL *
     quirksData.enableQuirks({
         // amazon.com rdar://49124529
         QuirksData::SiteSpecificQuirk::ShouldDispatchSimulatedMouseEventsAssumeDefaultPreventedQuirk,
-#if PLATFORM(MAC)
-        // amazon.com rdar://128962002
-        QuirksData::SiteSpecificQuirk::NeedsPrimeVideoUserSelectNoneQuirk,
-#endif
     });
 
-#if PLATFORM(IOS_FAMILY)
-    if (quirksDomainString == "amazon.design"_s)
-        quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsAmazonDesignMenuViewportUnitQuirk);
-#else
     UNUSED_PARAM(quirksDomainString);
-#endif
 }
 
 static void handleBBCQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL&  /* documentURL */)
@@ -3156,14 +2264,6 @@ static void handleESPNQuirks(QuirksData& quirksData, const URL& /* quirksURL */,
     quirksData.isESPN = true;
 
     quirksData.enableQuirks({
-#if PLATFORM(IOS)
-        // espn.com rdar://154903596
-        QuirksData::SiteSpecificQuirk::NeedsPauseBeforeFullscreenExitQuirk,
-#endif
-#if PLATFORM(IOS) || PLATFORM(VISION)
-        // espn.com rdar://problem/95651814
-        QuirksData::SiteSpecificQuirk::AllowLayeredFullscreenVideos,
-#endif
 #if ENABLE(VIDEO_PRESENTATION_MODE)
         // espn.com rdar://problem/73227900
         QuirksData::SiteSpecificQuirk::ShouldDisableEndFullscreenEventWhenEnteringPictureInPictureFromFullscreenQuirk,
@@ -3191,39 +2291,12 @@ static void handleGoogleQuirks(QuirksData& quirksData, const URL& quirksURL, con
             // maps.google.com rdar://152194074
             QuirksData::SiteSpecificQuirk::MayNeedToIgnoreContentObservation,
 #endif
-#if PLATFORM(IOS_FAMILY)
-            // maps.google.com rdar://67358928
-            QuirksData::SiteSpecificQuirk::NeedsGoogleMapsScrollingQuirk,
-#endif
             // maps.google.com https://bugs.webkit.org/show_bug.cgi?id=214945
             QuirksData::SiteSpecificQuirk::ShouldAvoidResizingWhenInputViewBoundsChangeQuirk,
         });
     }
     quirksData.isGoogleDocs = topDocumentHost == "docs.google.com"_s;
     quirksData.setQuirkState(QuirksData::SiteSpecificQuirk::InputMethodUsesCorrectKeyEventOrder, quirksData.isGoogleDocs);
-#if PLATFORM(MAC)
-    quirksData.setQuirkState(QuirksData::SiteSpecificQuirk::InputMethodMustUseCompositionEvents, quirksData.isGoogleDocs);
-#endif
-#if PLATFORM(IOS_FAMILY)
-    if (quirksData.isGoogleDocs) {
-        // docs.google.com rdar://49864669
-        quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::ShouldSuppressAutocorrectionAndAutocapitalizationInHiddenEditableAreasQuirk);
-        // docs.google.com https://bugs.webkit.org/show_bug.cgi?id=199587
-        bool needsDeferKeyDownAndKeyPressTimersUntilNextEditingCommandQuirk = startsWithLettersIgnoringASCIICase(topDocumentPath, "/spreadsheets/"_s);
-        quirksData.setQuirkState(QuirksData::SiteSpecificQuirk::NeedsDeferKeyDownAndKeyPressTimersUntilNextEditingCommandQuirk, needsDeferKeyDownAndKeyPressTimersUntilNextEditingCommandQuirk);
-        bool needsIgnoringInputModeNoneQuirk = startsWithLettersIgnoringASCIICase(topDocumentPath, "/presentation/"_s);
-        quirksData.setQuirkState(QuirksData::SiteSpecificQuirk::ShouldIgnoreInputModeNone, needsIgnoringInputModeNoneQuirk);
-    } else if (topDocumentHost == "mail.google.com"_s) {
-        // mail.google.com rdar://49403416
-        quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsGMailOverflowScrollQuirk);
-    } else if (topDocumentHost == "translate.google.com"_s) {
-        quirksData.enableQuirks({
-            // translate.google.com rdar://106539018
-            QuirksData::SiteSpecificQuirk::NeedsGoogleTranslateScrollingQuirk,
-            QuirksData::SiteSpecificQuirk::NeedsScriptToEvaluateBeforeRunningScriptFromURLQuirk,
-        });
-    }
-#endif
     // docs.google.com rdar://59893415
     quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::MaybeBypassBackForwardCache);
 #if ENABLE(TOUCH_EVENTS) || ENABLE(TOUCH_EVENT_REGIONS)
@@ -3234,10 +2307,6 @@ static void handleGoogleQuirks(QuirksData& quirksData, const URL& quirksURL, con
 #if ENABLE(MEDIA_STREAM)
     if (topDocumentHost == "meet.google.com"_s)
         quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::ShouldEnableCameraBackgroundPlayback);
-#endif
-#if PLATFORM(MAC)
-    // docs.google.com https://bugs.webkit.org/show_bug.cgi?id=161984
-    quirksData.setQuirkState(QuirksData::SiteSpecificQuirk::IsTouchBarUpdateSuppressedForHiddenContentEditableQuirk, quirksData.isGoogleDocs);
 #endif
 }
 
@@ -3372,10 +2441,6 @@ static void handleLiveQuirks(QuirksData& quirksData, const URL& quirksURL, const
     // outlook.live.com: rdar://152277211
     quirksData.setQuirkState(QuirksData::SiteSpecificQuirk::MayNeedToIgnoreContentObservation, quirksData.isOutlook);
 #endif
-#if PLATFORM(IOS_FAMILY)
-    // live.com: rdar://167489768
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsChromeOSNavigatorUserAgentQuirk);
-#endif
     // live.com rdar://52116170
     quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::ShouldAvoidResizingWhenInputViewBoundsChangeQuirk);
 #if ENABLE(TOUCH_EVENTS)
@@ -3385,11 +2450,6 @@ static void handleLiveQuirks(QuirksData& quirksData, const URL& quirksURL, const
     // Microsoft office online generates data URLs with incorrect padding on Safari only (rdar://114573089).
     bool shouldDisableDataURLPaddingValidation = topDocumentHost.endsWith("officeapps.live.com"_s) || topDocumentHost.endsWith("onedrive.live.com"_s);
     quirksData.setQuirkState(QuirksData::SiteSpecificQuirk::ShouldDisableDataURLPaddingValidation, shouldDisableDataURLPaddingValidation);
-#if PLATFORM(MAC)
-    // onedrive.live.com rdar://26013388
-    bool isNeverRichlyEditableForTouchBarQuirk = topDocumentHost == "onedrive.live.com"_s;
-    quirksData.setQuirkState(QuirksData::SiteSpecificQuirk::IsNeverRichlyEditableForTouchBarQuirk, isNeverRichlyEditableForTouchBarQuirk);
-#endif
 }
 
 static void handleMarcusQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL&  /* documentURL */)
@@ -3399,10 +2459,6 @@ static void handleMarcusQuirks(QuirksData& quirksData, const URL& /* quirksURL *
     quirksData.enableQuirks({
         // Marcus: <rdar://101086391>.
         QuirksData::SiteSpecificQuirk::ShouldExposeShowModalDialog,
-#if PLATFORM(IOS_FAMILY)
-        // marcus.com rdar://102959860
-        QuirksData::SiteSpecificQuirk::ShouldNavigatorPluginsBeEmpty,
-#endif
     });
 }
 
@@ -3413,16 +2469,6 @@ static void handleMediumQuirks(QuirksData& quirksData, const URL& /* quirksURL *
     // medium.com rdar://50457837
     quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::ShouldDispatchSyntheticMouseEventsWhenModifyingSelectionQuirk);
 }
-
-#if PLATFORM(IOS_FAMILY)
-static void handleMicrosoftCloudQuirks(QuirksData& quirksData, const URL& quirksURL, const String& /* quirksDomainString */, const URL& /* documentURL */)
-{
-    auto topDocumentHost = quirksURL.host();
-    // m365.cloud.microsoft rdar://157794706
-    bool shouldAllowPopupFromMicrosoftOfficeToOneDrive = topDocumentHost.endsWithIgnoringASCIICase("m365.cloud.microsoft"_s);
-    quirksData.setQuirkState(QuirksData::SiteSpecificQuirk::ShouldAllowPopupFromMicrosoftOfficeToOneDrive, shouldAllowPopupFromMicrosoftOfficeToOneDrive);
-}
-#endif
 
 static void handleMenloSecurityQuirks(QuirksData& quirksData, const URL& quirksURL, const String& /* quirksDomainString */, const URL& /* documentURL */)
 {
@@ -3436,21 +2482,8 @@ static void handleMenloSecurityQuirks(QuirksData& quirksData, const URL& quirksU
 
 static void NODELETE handleNBAQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL& /* documentURL */)
 {
-#if PLATFORM(IOS_FAMILY)
-    QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("nba.com"_s);
-
-    quirksData.isNBA = true;
-
-    // rdar://147429596
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsScriptToEvaluateBeforeRunningScriptFromURLQuirk);
-
-#if PLATFORM(IOS)
-    quirksData.setQuirkState(QuirksData::SiteSpecificQuirk::ShouldEnterNativeFullscreenWhenCallingElementRequestFullscreen, PAL::currentUserInterfaceIdiomIsSmallScreen());
-#endif
-#else
     UNUSED_PARAM(quirksData);
     UNUSED_PARAM(quirksDomainString);
-#endif
 }
 
 static void handleNFLQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL&  /* documentURL */)
@@ -3476,13 +2509,6 @@ static void handleNetflixQuirks(QuirksData& quirksData, const URL& /* quirksURL 
     quirksData.enableQuirks({
         // netflix.com https://bugs.webkit.org/show_bug.cgi?id=173030
         QuirksData::SiteSpecificQuirk::NeedsSeekingSupportDisabledQuirk,
-#if PLATFORM(VISION)
-        QuirksData::SiteSpecificQuirk::NeedsNowPlayingFullscreenSwapQuirk,
-#endif
-#if PLATFORM(IOS) || PLATFORM(VISION)
-        // netflix.com rdar://178545839
-        QuirksData::SiteSpecificQuirk::NeedsNetflixVolumeSliderQuirk,
-#endif
 #if ENABLE(TOUCH_EVENTS)
         // netflix.com https://bugs.webkit.org/show_bug.cgi?id=304608
         QuirksData::SiteSpecificQuirk::ShouldDispatchPointerOutAndLeaveAfterHandlingSyntheticClick
@@ -3606,10 +2632,6 @@ static void handleVimeoQuirks(QuirksData& quirksData, const URL& /* quirksURL */
     quirksData.enableQuirks({
         // vimeo.com rdar://56996057
         QuirksData::SiteSpecificQuirk::MaybeBypassBackForwardCache,
-#if PLATFORM(IOS_FAMILY)
-        // vimeo.com rdar://55759025
-        QuirksData::SiteSpecificQuirk::NeedsPreloadAutoQuirk,
-#endif
 #if ENABLE(VIDEO_PRESENTATION_MODE)
         // vimeo.com: rdar://problem/73227900
         QuirksData::SiteSpecificQuirk::ShouldDisableEndFullscreenEventWhenEnteringPictureInPictureFromFullscreenQuirk,
@@ -3621,14 +2643,6 @@ static void handleVimeoQuirks(QuirksData& quirksData, const URL& /* quirksURL */
         QuirksData::SiteSpecificQuirk::BlocksReturnToFullscreenFromPictureInPictureQuirk,
 #endif
     });
-
-#if PLATFORM(IOS_FAMILY)
-    // Vimeo.com has incorrect layout on iOS on certain videos with wider
-    // aspect ratios than the device's screen in landscape mode.
-    // (Ref: rdar://116531089)
-    if (PAL::currentUserInterfaceIdiomIsSmallScreen())
-        quirksData.shouldDisableElementFullscreen = true;
-#endif
 
 }
 
@@ -3678,20 +2692,6 @@ static void handleTwitterXQuirks(QuirksData& quirksData, const URL& /* quirksURL
     QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("x.com"_s);
 
     quirksData.enableQuirks({
-#if PLATFORM(VISION)
-        // x.com: rdar://132850672
-        QuirksData::SiteSpecificQuirk::ShouldDisableFullscreenVideoAspectRatioAdaptiveSizingQuirk,
-#endif
-#if PLATFORM(IOS) || PLATFORM(VISION)
-        // x.com video embeds have controls that are too tiny and
-        // show page behind fullscreen.
-        // (Ref: rdar://121473410)
-        QuirksData::SiteSpecificQuirk::ShouldSilenceMediaQueryListChangeEvents,
-        // x.com: rdar://problem/58804852 and rdar://problem/61731801
-        QuirksData::SiteSpecificQuirk::ShouldSilenceWindowResizeEventsDuringApplicationSnapshotting,
-        // x.com: rdar://175565114
-        QuirksData::SiteSpecificQuirk::ShouldAvoidProgrammaticScrollClampingQuirk,
-#endif
 #if ENABLE(VIDEO_PRESENTATION_MODE)
         // x.com: rdar://73369869
         QuirksData::SiteSpecificQuirk::RequiresUserGestureToLoadInPictureInPictureQuirk,
@@ -3714,28 +2714,9 @@ static void handleYouTubeQuirks(QuirksData& quirksData, const URL& quirksURL, co
         QuirksData::SiteSpecificQuirk::NeedsScrollbarWidthThinDisabledQuirk,
         // youtube.com rdar://66242343
         QuirksData::SiteSpecificQuirk::NeedsVP9FullRangeFlagQuirk,
-#if PLATFORM(COCOA)
-        QuirksData::SiteSpecificQuirk::NeedsYouTubeCaptionQuirk,
-#endif
-#if PLATFORM(IOS) || PLATFORM(VISION)
-        // youtube.com: rdar://110097836
-        QuirksData::SiteSpecificQuirk::ShouldSilenceResizeObservers,
-#endif
     });
 
     [[maybe_unused]] auto topDocumentHost = quirksURL.host();
-
-#if PLATFORM(IOS_FAMILY)
-    // YouTube.com does not provide AirPlay controls in fullscreen
-    // (Ref: rdar://121471373)
-    quirksData.shouldDisableElementFullscreen = PAL::currentUserInterfaceIdiomIsSmallScreen();
-    if (topDocumentHost == "www.youtube.com"_s) {
-        quirksData.enableQuirks({
-            // youtube.com rdar://49582231
-            QuirksData::SiteSpecificQuirk::NeedsYouTubeOverflowScrollQuirk
-        });
-    }
-#endif
 
 #if ENABLE(TWO_PHASE_CLICKS)
     if (topDocumentHost == "www.youtube.com"_s) {
@@ -3744,17 +2725,6 @@ static void handleYouTubeQuirks(QuirksData& quirksData, const URL& quirksURL, co
             QuirksData::SiteSpecificQuirk::NeedsYouTubeMouseOutQuirk
         });
     }
-#endif
-
-#if PLATFORM(IOS_FAMILY)
-    if (WTF::IOSApplication::isTubular())
-        quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::ShouldSuppressMediaSessionPauseActionOnInterruption);
-#endif
-
-#if PLATFORM(VISION) && ENABLE(FULLSCREEN_API)
-    // Lens.app rdar://178769976
-    if (WTF::IOSApplication::isLensApp())
-        quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::RequiresUserGestureToPlayInFullscreenQuirk);
 #endif
 
     UNUSED_PARAM(quirksURL);
@@ -3768,20 +2738,7 @@ static void handleZillowQuirks(QuirksData& quirksData, const URL& quirksURL, con
     bool topDocumentHostIsZillow = quirksURL.host() == "www.zillow.com"_s;
     quirksData.setQuirkState(QuirksData::SiteSpecificQuirk::ShouldAvoidScrollingWhenFocusedContentIsVisibleQuirk, topDocumentHostIsZillow);
     quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsZillowFloorplanMarginQuirk);
-#if PLATFORM(IOS) || PLATFORM(VISION)
-    // rdar://110097836
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::ShouldSilenceResizeObservers);
-#endif
 }
-
-#if PLATFORM(MAC)
-static void handleZomatoQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL&  /* documentURL */)
-{
-    QUIRKS_EARLY_RETURN_IF_NOT_DOMAIN("zomato.com"_s);
-
-    quirksData.enableQuirk(QuirksData::SiteSpecificQuirk::NeedsZomatoEmailLoginLabelQuirk);
-}
-#endif
 
 static void handleZoomQuirks(QuirksData& quirksData, const URL& /* quirksURL */, const String& quirksDomainString, const URL&  /* documentURL */)
 {
@@ -3812,27 +2769,6 @@ void Quirks::determineRelevantQuirks()
     RELEASE_ASSERT(m_document);
     m_quirksData = { };
 
-#if PLATFORM(IOS_FAMILY)
-    static const bool shouldDisableLazyIframeLoadingQuirk = !linkedOnOrAfterSDKWithBehavior(SDKAlignedBehavior::NoUNIQLOLazyIframeLoadingQuirk) && WTF::IOSApplication::isUNIQLOApp();
-    static const bool needsResettingTransitionCancelsRunningTransitionQuirk = !linkedOnOrAfterSDKWithBehavior(SDKAlignedBehavior::ResettingTransitionCancelsRunningTransitionQuirk) && WTF::IOSApplication::isDOFUSTouch();
-
-    m_quirksData.setQuirkState(QuirksData::SiteSpecificQuirk::ShouldDisableLazyIframeLoadingQuirk, shouldDisableLazyIframeLoadingQuirk);
-
-    // DOFUS Touch app (rdar://112679186)
-    m_quirksData.setQuirkState(QuirksData::SiteSpecificQuirk::NeedsResettingTransitionCancelsRunningTransitionQuirk, needsResettingTransitionCancelsRunningTransitionQuirk);
-#endif
-
-#if PLATFORM(MAC)
-    static const bool shouldDisablePushStateFilePathRestrictions = WTF::MacApplication::isMimeoPhotoProject();
-
-    // Push state file path restrictions break Mimeo Photo Plugin (rdar://112445672).
-    m_quirksData.setQuirkState(QuirksData::SiteSpecificQuirk::ShouldDisablePushStateFilePathRestrictions, shouldDisablePushStateFilePathRestrictions);
-#endif
-
-#if PLATFORM(COCOA)
-    m_quirksData.setQuirkState(QuirksData::SiteSpecificQuirk::NeedsYouTubeCaptionQuirk, isYoutubeEmbedDomain());
-#endif
-
     auto quirksURL = topDocumentURL();
     if (quirksURL.isEmpty())
         return;
@@ -3844,19 +2780,12 @@ void Quirks::determineRelevantQuirks()
     using QuirkHandler = void (*)(QuirksData& quirksData, const URL& quirksURL, const String& quirksDomainString, const URL& documentURL);
     using DispatchMap = HashMap<String, QuirkHandler>;
     static NeverDestroyed<DispatchMap> dispatchMap = DispatchMap({
-#if PLATFORM(IOS) || PLATFORM(VISION)
-        { "365scores"_s, &handle365ScoresQuirks },
-#endif
 #if ENABLE(MEDIA_STREAM)
         { "actesting"_s, &handleACTestingQuirks },
 #endif
         { "airindiaexpress"_s, &handleAirIndiaExpressQuirks },
         { "amazon"_s, &handleAmazonQuirks },
         { "apple"_s, &handleAppleQuirks },
-#if PLATFORM(IOS_FAMILY)
-        { "as"_s, &handleASQuirks },
-        { "att"_s, &handleATTQuirks },
-#endif
         { "bbc"_s, &handleBBCQuirks },
 #if ENABLE(MEDIA_STREAM)
         { "codepen"_s, &handleCodepenQuirks },
@@ -3865,12 +2794,6 @@ void Quirks::determineRelevantQuirks()
         { "bestbuy"_s, &handleBestBuyQuirks },
         { "bing"_s, &handleBingQuirks },
         { "bungalow"_s, &handleBungalowQuirks },
-#if PLATFORM(IOS_FAMILY)
-        { "cbssports"_s, &handleCBSSportsQuirks },
-        { "cnn"_s, &handleCNNQuirks },
-        { "digitaltrends"_s, &handleDigitalTrendsQuirks },
-        { "discord"_s, &handleDiscordQuirks },
-#endif
 #if ENABLE(CONTENT_CHANGE_OBSERVER)
         { "steampowered"_s, &handleSteamQuirks },
 #endif
@@ -3878,17 +2801,11 @@ void Quirks::determineRelevantQuirks()
         { "t-mobile"_s, &handleTMobileQuirks },
         { "descript"_s, &handleDescriptQuirks },
         { "dictionary"_s, &handleDictionaryQuirks },
-#if PLATFORM(IOS_FAMILY)
-        { "disneyplus"_s, &handleDisneyPlusQuirks },
-#endif
         { "ea"_s, &handleEAQuirks },
         { "espn"_s, &handleESPNQuirks },
         { "facebook"_s, &handleFacebookQuirks },
 #if ENABLE(VIDEO_PRESENTATION_MODE)
         { "forbes"_s, &handleForbesQuirks },
-#endif
-#if PLATFORM(IOS_FAMILY)
-        { "gizmodo"_s, &handleGizmodoQuirks },
 #endif
         { "google"_s, &handleGoogleQuirks },
         { "hbomax"_s, &handleHBOMaxQuirks },
@@ -3905,49 +2822,28 @@ void Quirks::determineRelevantQuirks()
         { "travelocity"_s, &handleExpediaGroupQuirks },
         { "wotif"_s, &handleExpediaGroupQuirks },
         { "hulu"_s, &handleHuluQuirks },
-#if PLATFORM(IOS_FAMILY) || PLATFORM(MAC)
-        { "icloud"_s, &handleICloudQuirks },
-#endif
         { "iheart"_s, &handleIHeartQuirks },
         { "imdb"_s, &handleIMDBQuirks },
         { "instagram"_s, &handleInstagramQuirks },
         { "invideo"_s, &handleInVideoQuirks },
         { "linkedin"_s, &handleLinkedInQuirks },
         { "live"_s, &handleLiveQuirks },
-#if PLATFORM(MAC)
-        { "madisoncityk12"_s, &handleMadisonCityK12Quirks },
-#endif
-#if PLATFORM(IOS_FAMILY)
-        { "mailchimp"_s, &handleMailChimpQuirks },
-#endif
         { "marcus"_s, &handleMarcusQuirks },
         { "medium"_s, &handleMediumQuirks },
-#if PLATFORM(IOS_FAMILY)
-        { "cloud"_s, &handleMicrosoftCloudQuirks },
-#endif
         { "menlosecurity"_s, &handleMenloSecurityQuirks },
         { "messenger"_s, &handleFacebookMessengerQuirks },
         { "netflix"_s, &handleNetflixQuirks },
         { "nba"_s, &handleNBAQuirks },
         { "nfl"_s, &handleNFLQuirks },
         { "nhl"_s, &handleNHLQuirks },
-#if PLATFORM(IOS) || PLATFORM(VISION)
-        { "nytimes"_s, &handleNYTimesQuirks },
-#endif
         { "pandora"_s, &handlePandoraQuirks },
         { "pinterest"_s, &handlePinterestQuirks },
         { "premierleague"_s, &handlePremierLeagueQuirks },
-#if PLATFORM(IOS_FAMILY)
-        { "ralphlauren"_s, &handleRalphLaurenQuirks },
-#endif
-#if ENABLE(VIDEO_PRESENTATION_MODE) || PLATFORM(IOS_FAMILY)
+#if ENABLE(VIDEO_PRESENTATION_MODE)
         { "reddit"_s, &handleRedditQuirks },
 #endif
         { "scribd"_s, &handleScribdQuirks },
         { "sfusd"_s, &handleSFUSDQuirks },
-#if PLATFORM(IOS_FAMILY)
-        { "slack"_s, &handleSlackQuirks },
-#endif
         { "sharepoint"_s, &handleSharePointQuirks },
         { "soundcloud"_s, &handleSoundCloudQuirks },
 #if ENABLE(TOUCH_EVENTS)
@@ -3955,14 +2851,8 @@ void Quirks::determineRelevantQuirks()
 #endif
         { "spotify"_s, &handleSpotifyQuirks },
         { "state"_s, &handleCEACStateGovQuirks },
-#if PLATFORM(IOS_FAMILY)
-        { "theguardian"_s, &handleGuardianQuirks },
-#endif
         { "thesaurus"_s, &handleThesaurusQuirks },
         { "tiktok"_s, &handleTikTokQuirks },
-#if PLATFORM(MAC)
-        { "trix-editor"_s, &handleTrixEditorQuirks },
-#endif
 #if ENABLE(PICTURE_IN_PICTURE_API)
         { "twitch"_s, &handleTwitchQuirks },
 #endif
@@ -3973,17 +2863,8 @@ void Quirks::determineRelevantQuirks()
         { "walmart"_s, &handleWalmartQuirks },
 #endif
         { "wikipedia"_s, &handleWikipediaQuirks },
-#if PLATFORM(MAC)
-        { "weather"_s, &handleWeatherQuirks },
-#endif
-#if PLATFORM(IOS_FAMILY) && ENABLE(DESKTOP_CONTENT_MODE_QUIRKS)
-        { "webex"_s, &handleScriptToEvaluateBeforeRunningScriptFromURLQuirk },
-#endif
         { "weebly"_s, &handleWeeblyQuirks },
         { "workspaces"_s, &handleWorkspacesQuirks },
-#if PLATFORM(MAC)
-        { "wpdevelopment"_s, &handleWPDevelopmentQuirks },
-#endif
         { "x"_s, &handleTwitterXQuirks },
         { "yahoo"_s, &handleYahooQuirks },
 #if ENABLE(TEXT_AUTOSIZING)
@@ -3991,9 +2872,6 @@ void Quirks::determineRelevantQuirks()
 #endif
         { "youtube"_s, &handleYouTubeQuirks },
         { "zillow"_s, &handleZillowQuirks },
-#if PLATFORM(MAC)
-        { "zomato"_s, &handleZomatoQuirks },
-#endif
         { "zoom"_s, &handleZoomQuirks },
         { "dailymail"_s, &handleDailyMailCoUkQuirks },
         { "claude"_s, &handleClaudeQuirks },

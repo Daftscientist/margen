@@ -180,10 +180,6 @@ WTF_EXPORT_PRIVATE void fastEnableMiniMode(bool forceMiniMode = false);
 
 WTF_EXPORT_PRIVATE void fastDisableScavenger();
 
-#if HAVE(QOS_CLASSES)
-WTF_EXPORT_PRIVATE void fastSetScavengerThreadQOSClass(unsigned);
-#endif
-
 // allocate with guard pages at a rate of 1/guardMallocRate
 WTF_EXPORT_PRIVATE void forceEnablePGM(uint16_t guardMallocRate);
 

@@ -5,6 +5,7 @@
 //! are added in the order `flatc` generates (largest fields first, then from the last field to the
 //! first), so a snapshot without images encodes to exactly the bytes the C++ encoder writes.
 
+use alloc::vec::Vec;
 use crate::model::{Insets, Rect, Snapshot};
 use crate::sections::Sections;
 use crate::wire::builder::{Builder, Offset};

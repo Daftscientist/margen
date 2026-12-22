@@ -29,11 +29,6 @@
 #include <wtf/Vector.h>
 #include <wtf/text/WTFString.h>
 
-#if PLATFORM(COCOA)
-#import <CoreFoundation/CoreFoundation.h>
-#import <wtf/RetainPtr.h>
-#endif
-
 namespace WTF {
 
 enum class ShouldMinimizeLanguages : bool { No, Yes };
@@ -61,16 +56,6 @@ WTF_EXPORT_PRIVATE void removeLanguageChangeObserver(void* context);
 WTF_EXPORT_PRIVATE String displayNameForLanguageLocale(const String&);
 
 Vector<String> platformUserPreferredLanguages(ShouldMinimizeLanguages = ShouldMinimizeLanguages::Yes);
-
-#if PLATFORM(COCOA)
-bool canMinimizeLanguages();
-WTF_EXPORT_PRIVATE void listenForLanguageChangeNotifications();
-RetainPtr<CFArrayRef> minimizedLanguagesFromLanguages(CFArrayRef);
-#endif
-
-#if PLATFORM(HAIKU)
-WTF_EXPORT_PRIVATE void listenForLanguageChangeNotifications();
-#endif
 
 } // namespace WTF
 

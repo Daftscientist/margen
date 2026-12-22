@@ -61,9 +61,6 @@ struct QuirksData {
     bool isZoom : 1 { false };
 
     enum class SiteSpecificQuirk {
-#if PLATFORM(IOS) || PLATFORM(VISION)
-        AllowLayeredFullscreenVideos,
-#endif
 #if ENABLE(FULLSCREEN_API) && ENABLE(VIDEO_PRESENTATION_MODE)
         BlocksEnteringStandardFullscreenFromPictureInPictureQuirk,
         BlocksReturnToFullscreenFromPictureInPictureQuirk,
@@ -73,10 +70,6 @@ struct QuirksData {
         ImplicitMuteWhenVolumeSetToZero,
         InputMethodUsesCorrectKeyEventOrder,
         InputMethodMustUseCompositionEvents,
-#if PLATFORM(MAC)
-        IsNeverRichlyEditableForTouchBarQuirk,
-        IsTouchBarUpdateSuppressedForHiddenContentEditableQuirk,
-#endif
         MaybeBypassBackForwardCache,
 #if ENABLE(TWO_PHASE_CLICKS)
         MayNeedToIgnoreContentObservation,
@@ -85,46 +78,14 @@ struct QuirksData {
         NeedsBodyScrollbarWidthNoneDisabledQuirk,
         NeedsCanPlayAfterSeekedQuirk,
         NeedsChromeMediaControlsPseudoElementQuirk,
-#if PLATFORM(COCOA)
-        NeedsCNNCaptionQuirk,
-#endif
         NeedsLogoutCookieCleanupQuirk,
-#if PLATFORM(IOS_FAMILY)
-        NeedsAmazonDesignMenuViewportUnitQuirk,
-        NeedsClaudeSidebarViewportUnitQuirk,
-        NeedsHideSelectionDuringOverflowScrollQuirk,
-#endif
         NeedsCustomUserAgentData,
-#if PLATFORM(IOS_FAMILY)
-        NeedsDeferKeyDownAndKeyPressTimersUntilNextEditingCommandQuirk,
-#endif
         NeedsFacebookRemoveNotSupportedQuirk,
-#if PLATFORM(COCOA)
-        NeedsAnchorToBeMouseFocusableQuirk,
-        NeedsFormControlToBeMouseFocusableQuirk,
-#endif
-#if PLATFORM(IOS_FAMILY)
-        NeedsFullscreenDisplayNoneQuirk,
-        NeedsFullscreenObjectFitQuirk,
-        NeedsGMailOverflowScrollQuirk,
-        NeedsGoogleMapsScrollingQuirk,
-        NeedsGoogleTranslateScrollingQuirk,
-#endif
-#if PLATFORM(IOS) || PLATFORM(VISION)
-        NeedsNetflixVolumeSliderQuirk,
-#endif
         NeedsExpediaGroupAnimationQuirk,
         NeedsMediaRewriteRangeRequestQuirk,
         NeedsMozillaFileTypeForDataTransferQuirk,
         NeedsNavigatorUserAgentDataQuirk,
         NeedsNowPlayingFullscreenSwapQuirk,
-#if PLATFORM(IOS_FAMILY)
-        NeedsPauseBeforeFullscreenExitQuirk,
-        NeedsPreloadAutoQuirk,
-#endif
-#if PLATFORM(MAC)
-        NeedsPrimeVideoUserSelectNoneQuirk,
-#endif
         NeedsResettingTransitionCancelsRunningTransitionQuirk,
         NeedsReuseLiveRangeForSelectionUpdateQuirk,
         NeedsScriptToEvaluateBeforeRunningScriptFromURLQuirk,
@@ -135,22 +96,10 @@ struct QuirksData {
         NeedsVP9FullRangeFlagQuirk,
         NeedsVideoShouldMaintainAspectRatioQuirk,
         NeedsWebKitMediaTextTrackDisplayQuirk,
-#if PLATFORM(COCOA)
-        NeedsYouTubeCaptionQuirk,
-#endif
-#if PLATFORM(IOS_FAMILY)
-        NeedsYouTubeEmbedAutoplayQuirk,
-#endif
 #if ENABLE(TWO_PHASE_CLICKS)
         NeedsYouTubeMouseOutQuirk,
 #endif
-#if PLATFORM(IOS_FAMILY)
-        NeedsYouTubeOverflowScrollQuirk,
-#endif
         NeedsZeroMaxTouchPointsQuirk,
-#if PLATFORM(MAC)
-        NeedsZomatoEmailLoginLabelQuirk,
-#endif
 #if ENABLE(VIDEO_PRESENTATION_MODE)
         RequiresUserGestureToLoadInPictureInPictureQuirk,
         RequiresUserGestureToPauseInPictureInPictureQuirk,
@@ -159,9 +108,6 @@ struct QuirksData {
         RequiresUserGestureToPlayInFullscreenQuirk,
 #endif
         ReturnNullPictureInPictureElementDuringFullscreenChangeQuirk,
-#if PLATFORM(IOS_FAMILY)
-        ShouldAllowPopupFromMicrosoftOfficeToOneDrive,
-#endif
         ShouldAutoplayWebAudioForArbitraryUserGestureQuirk,
         ShouldAvoidProgrammaticScrollClampingQuirk,
         ShouldAvoidResizingWhenInputViewBoundsChangeQuirk,
@@ -178,17 +124,11 @@ struct QuirksData {
         ShouldDisableEndFullscreenEventWhenEnteringPictureInPictureFromFullscreenQuirk,
 #endif
         ShouldDisableFetchMetadata,
-#if PLATFORM(VISION)
-        ShouldDisableFullscreenVideoAspectRatioAdaptiveSizingQuirk,
-#endif
 #if ENABLE(MEDIA_STREAM)
         ShouldDisableImageCaptureQuirk,
         ShouldAllowMediaStreamTrackSerializationQuirk,
 #endif
         ShouldDisableLazyIframeLoadingQuirk,
-#if PLATFORM(IOS_FAMILY)
-        ShouldDisablePointerEventsQuirk,
-#endif
         ShouldDisablePushStateFilePathRestrictions,
         ShouldDisableScrollAnchoringQuirk,
 #if ENABLE(THREADED_ANIMATIONS)
@@ -223,12 +163,6 @@ struct QuirksData {
 #if ENABLE(FLIP_SCREEN_DIMENSIONS_QUIRKS)
         ShouldFlipScreenDimensionsQuirk,
 #endif
-#if PLATFORM(IOS_FAMILY)
-        ShouldHideCoarsePointerCharacteristicsQuirk,
-        ShouldHideSoftTopScrollEdgeEffectDuringFocusQuirk,
-        ShouldIgnoreAriaForFastPathContentObservationCheckQuirk,
-        ShouldIgnoreInputModeNone,
-#endif
         ShouldIgnorePlaysInlineRequirementQuirk,
 #if ENABLE(TEXT_AUTOSIZING)
         ShouldIgnoreTextAutoSizingQuirk,
@@ -239,9 +173,6 @@ struct QuirksData {
         ShouldUseDynamicViewportUnitsAsDefaultQuirk,
 #endif
         ShouldLayOutAtMinimumWindowWidthWhenIgnoringScalingConstraintsQuirk,
-#if PLATFORM(IOS_FAMILY)
-        ShouldNavigatorPluginsBeEmpty,
-#endif
 #if ENABLE(TOUCH_EVENTS) || ENABLE(TOUCH_EVENT_REGIONS)
         ShouldPreventDispatchOfTouchEventQuirk,
 #endif
@@ -250,22 +181,8 @@ struct QuirksData {
         ShouldReportDocumentAsVisibleIfActivePIPQuirk,
 #endif
         ShouldUseLegacySelectPopoverDismissalBehaviorInDataActivationQuirk,
-#if PLATFORM(IOS_FAMILY)
-        ShouldUseLayoutViewportForClientRectsQuirk,
-        ShouldSilenceWindowResizeEventsDuringApplicationSnapshotting,
-#endif
-#if PLATFORM(IOS) || PLATFORM(VISION)
-        ShouldSilenceMediaQueryListChangeEvents,
-        ShouldSilenceResizeObservers,
-#endif
-#if PLATFORM(IOS_FAMILY)
-        ShouldSuppressAutocorrectionAndAutocapitalizationInHiddenEditableAreasQuirk,
-#endif
 #if ENABLE(DESKTOP_CONTENT_MODE_QUIRKS)
         ShouldSupportHoverMediaQueriesQuirk,
-#endif
-#if PLATFORM(IOS_FAMILY)
-        ShouldSynthesizeTouchEventsAfterNonSyntheticClickQuirk,
 #endif
 #if ENABLE(CONTENT_CHANGE_OBSERVER)
         ShouldTreatAddingMouseOutEventListenerAsContentChange,
@@ -276,10 +193,6 @@ struct QuirksData {
         NeedsInstagramResizingReelsQuirk,
         NeedsYahooVolumeSliderQuirk,
         NeedsZillowFloorplanMarginQuirk,
-#if PLATFORM(IOS_FAMILY)
-        NeedsChromeOSNavigatorUserAgentQuirk,
-        ShouldSendFakeTouchForceChangeEvent,
-#endif
         ShouldLimitHLSPlaybackRate,
         ShouldDeferIntersectionObserversDuringResize,
         ShouldSuppressHLSSubtitles,

@@ -1,10 +1,11 @@
 //! Font descriptions: what a piece of text asks of its fonts (families, size, weight, width, style, locale), as
 //! WebKit's `FontCascadeDescription` holds and compares it.
 
+use alloc::{borrow::ToOwned, string::String, vec::Vec};
 use crate::engine::{on_engine_thread, take_string, Native};
 use crate::matching::{FontRequest, RawRequest};
 use crate::script::Script;
-use std::os::raw::c_char;
+use core::ffi::c_char;
 use crate::sys::*;
 
 /// One entry of a `font-family` list.

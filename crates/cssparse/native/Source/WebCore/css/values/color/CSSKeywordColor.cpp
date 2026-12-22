@@ -33,10 +33,6 @@
 #include "StyleColorOptions.h"
 #include <wtf/OptionSet.h>
 
-#if PLATFORM(COCOA)
-#include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
-#endif
-
 namespace WebCore {
 namespace CSS {
 
@@ -73,11 +69,7 @@ bool isSystemColorKeyword(CSSValueID id)
 SUPPRESS_NODELETE bool isDeprecatedSystemColorKeyword(CSSValueID id)
 {
     if (id == CSSValueText)
-#if PLATFORM(COCOA)
-        return !linkedOnOrAfterSDKWithBehavior(SDKAlignedBehavior::NoTextValueForCSSColor);
-#else
         return false;
-#endif
 
     // https://drafts.csswg.org/css-color-4/#deprecated-system-colors
     return (id >= CSSValueActiveborder && id <= CSSValueWindowtext) || id == CSSValueMenu;

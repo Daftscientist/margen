@@ -67,7 +67,7 @@ void PasswordInputType::restoreFormControlState(const FormControlState&)
 
 bool PasswordInputType::shouldUseInputMethod() const
 {
-#if PLATFORM(GTK) || PLATFORM(WPE)
+#if PLATFORM(GTK)
     // Input methods are enabled for the password field in GTK and WPE ports
     // because the input methods are notified that the active editable element
     // is a password field.

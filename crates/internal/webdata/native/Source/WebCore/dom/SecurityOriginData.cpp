@@ -35,10 +35,6 @@
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringToIntegerConversion.h>
 
-#if PLATFORM(COCOA)
-#include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
-#endif
-
 namespace WebCore {
 
 String SecurityOriginData::toString() const
@@ -192,14 +188,7 @@ bool SecurityOriginData::shouldTreatAsOpaqueOrigin(const URL& url)
 
     // https://url.spec.whatwg.org/#origin with some additions
     if (url.hasSpecialScheme()
-#if PLATFORM(COCOA)
-        || !linkedOnOrAfterSDKWithBehavior(SDKAlignedBehavior::NullOriginForNonSpecialSchemedURLs)
-        || url.protocolIs("applewebdata"_s)
-        || url.protocolIs("x-apple-ql-id"_s)
-        || url.protocolIs("x-apple-ql-id2"_s)
-        || url.protocolIs("x-apple-ql-magic"_s)
-#endif
-#if PLATFORM(GTK) || PLATFORM(WPE)
+#if PLATFORM(GTK)
         || url.protocolIs("resource"_s)
 #endif
 #if ENABLE(PDFJS)

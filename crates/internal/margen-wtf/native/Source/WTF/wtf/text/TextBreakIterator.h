@@ -21,7 +21,6 @@
 
 #pragma once
 
-#include <mutex>
 #include <optional>
 #include <ranges>
 #include <wtf/NeverDestroyed.h>
@@ -29,19 +28,11 @@
 #include <wtf/text/StringView.h>
 #include <wtf/text/icu/TextBreakIteratorICU.h>
 
-#if PLATFORM(COCOA)
-#include <wtf/text/cf/TextBreakIteratorCF.h>
-#else
 #include <wtf/text/NullTextBreakIterator.h>
-#endif
 
 namespace WTF {
 
-#if PLATFORM(COCOA)
-typedef TextBreakIteratorCF TextBreakIteratorPlatform;
-#else
 typedef NullTextBreakIterator TextBreakIteratorPlatform;
-#endif
 
 class TextBreakIteratorCache;
 

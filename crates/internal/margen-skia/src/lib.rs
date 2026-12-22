@@ -19,6 +19,10 @@
 //! font and measure a glyph), so a host or a dependent can check its Skia build. The painting and font crates use
 //! Skia from their own C++.
 
+#![no_std]
+
+extern crate alloc;
+
 pub mod probe;
 
 /// The crate's C functions, generated from `include/margen/skia.h` (see `margen_build::Ffi`): the two probes

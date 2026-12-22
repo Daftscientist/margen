@@ -50,23 +50,6 @@ void DeviceOrientationController::didChangeDeviceOrientation(DeviceOrientationDa
     dispatchDeviceEvent(DeviceOrientationEvent::create(eventNames().deviceorientationEvent, orientation));
 }
 
-#if PLATFORM(IOS_FAMILY)
-
-// FIXME: We should look to reconcile the iOS and non-iOS differences with this class
-// so that we can either remove these functions or remove the PLATFORM(IOS_FAMILY)-guard.
-
-void DeviceOrientationController::suspendUpdates()
-{
-    m_client->stopUpdating();
-}
-
-void DeviceOrientationController::resumeUpdates()
-{
-    if (hasListeners())
-        m_client->startUpdating();
-}
-
-#else
 
 bool DeviceOrientationController::hasLastData()
 {
@@ -79,7 +62,6 @@ RefPtr<Event> DeviceOrientationController::getLastEvent()
     return DeviceOrientationEvent::create(eventNames().deviceorientationEvent, orientation.get());
 }
 
-#endif // PLATFORM(IOS_FAMILY)
 
 
 DeviceClient& DeviceOrientationController::client()

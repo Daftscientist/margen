@@ -76,9 +76,6 @@ struct ViewportArguments {
     enum class Type : uint8_t {
         // These are ordered in increasing importance.
         Implicit,
-#if PLATFORM(IOS_FAMILY)
-        ImageDocument,
-#endif
         ViewportMeta,
     } type;
 

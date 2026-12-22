@@ -11,7 +11,7 @@ The stripped engine (HTML and CSS only) is finished and is split into crates, bo
 | Crate | State |
 |---|---|
 | `margen-build`, `margen-wtf`, `webnames`, `webdata`, `gfxtypes`, `resload`, `margen-skia`, `textshape` (values and font backend), `imgcodec`, `cssparse`, `htmlparse` | Build and pass their tests on their own |
-| `margen-platform`, `margen-host-std`, `margen-host-test` | Part 1 of the platforms work (2026-12-21): everything the engine takes from the operating system comes through one `no_std` interface a host implements; WTF's threads, locks, clocks, pages, stack bounds and random bytes use it. What is left, per file, is in [STUBS.md](STUBS.md) ("platforms") |
+| `margen-platform`, `margen-host-std`, `margen-host-test` | Parts 1 and 2 of the platforms work (2026-12-21 and 2026-12-22): everything the engine takes from the operating system comes through one `no_std` interface a host implements; WTF's threads, locks, clocks, pages, stack bounds and random bytes use it, every crate's own Rust is `no_std`, and the whole chain builds without the default host. What is left, per file, is in [STUBS.md](STUBS.md) ("platforms" and "platforms, part 2") |
 | `webleaf`, `leaf-compare` | Rust libraries for text encodings, Unicode algorithms, font reading and URLs behind one cargo feature each, measured against what WebKit uses (2026-12-21). The engine does not use them yet |
 | `rendertree` | v0: the contract between the render stages, with tests. The renderer classes are not in it yet |
 | `docshot` | The snapshot format and codec, in pure Rust, with tests |
@@ -80,6 +80,7 @@ Work is done in small work items, each on its own branch with an independent rev
 | Tidy | Outdated docs, the old generator and old logos removed; `boxpaint` without recursion | Merged (#135) |
 | Leaf libraries | `webleaf` and `leaf-compare`: Rust libraries measured against WebKit's | Merged (#136) |
 | Platforms, part 1 | `margen-platform`, the std and test hosts, WTF on the platform interface, the ratchet that stops new operating-system use in the core | Merged (#137) |
+| Platforms, part 2 | The crates' Rust on `core` and `alloc`, the default host passed on by every crate, WebKit's code reduced to the one configuration it is built in, `WTF::callOnce` in place of `std::call_once`; the ratchet falls from 2910 to 1175 | In review (`agent/platforms-2`) |
 | Security | Fuzz targets, sanitizer runs, the tool that maps WebKit's security fixes to the crates' files; then the two bugs the fuzzers found, fixed | Merged (#138, #139) |
 | Size budget | Per-crate and engine size report, budgets and a check | Merged (#140) |
 | API documentation | `margen-docgen`, `docs/reference`, the guides and the site, published to GitHub Pages from `main` by the docs workflow | In review |

@@ -22,7 +22,15 @@
 //! assert_eq!(response.max_age(), Some(60.0));
 //! ```
 
-use std::os::raw::c_char;
+#![no_std]
+
+extern crate alloc;
+// A form's file entries name their file by its path on the host's file system, which only `std` can spell (the
+// engine reads the file when the form is sent; docs/STUBS.md, "FormData file lengths"). The one use of `std` here.
+extern crate std;
+
+use alloc::{borrow::ToOwned, string::String, vec::Vec};
+use core::ffi::c_char;
 use std::path::{Path, PathBuf};
 
 // The native code needs WTF and the WebCore base; make sure their static library is part of the link.
@@ -53,7 +61,7 @@ unsafe fn take_bytes(ptr: *mut u8, len: usize) -> Vec<u8> {
     if ptr.is_null() {
         return Vec::new();
     }
-    let out = std::slice::from_raw_parts(ptr, len).to_vec();
+    let out = core::slice::from_raw_parts(ptr, len).to_vec();
     margen_resload_bytes_free(ptr);
     out
 }
@@ -66,7 +74,7 @@ unsafe fn take_string_bytes(ptr: *mut c_char, len: usize) -> Vec<u8> {
     if ptr.is_null() {
         return Vec::new();
     }
-    let out = std::slice::from_raw_parts(ptr.cast::<u8>(), len).to_vec();
+    let out = core::slice::from_raw_parts(ptr.cast::<u8>(), len).to_vec();
     margen_resload_string_free(ptr);
     out
 }
@@ -107,7 +115,7 @@ impl<T> Native<T> {
     }
 
     fn null() -> Self {
-        Native(std::ptr::null_mut())
+        Native(core::ptr::null_mut())
     }
 
     fn ptr(self) -> *mut T {
@@ -123,8 +131,8 @@ impl<T> Clone for Native<T> {
 
 impl<T> Copy for Native<T> {}
 
-impl<T> std::fmt::Debug for Native<T> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl<T> core::fmt::Debug for Native<T> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         write!(f, "{:p}", self.0)
     }
 }
@@ -783,7 +791,7 @@ pub struct DataUrl {
 pub fn decode_data_url(url: &str) -> Option<DataUrl> {
     let url = url.to_owned();
     on_engine_thread(move || {
-        let (mut media_type, mut media_type_len, mut len) = (std::ptr::null_mut(), 0, 0);
+        let (mut media_type, mut media_type_len, mut len) = (core::ptr::null_mut(), 0, 0);
         let (ptr, url_len) = text(&url);
         // SAFETY: the shim returns malloc'ed copies, or null.
         let body = unsafe { margen_resload_decode_data_url(ptr, url_len, &mut media_type, &mut media_type_len, &mut len) };

@@ -34,7 +34,7 @@
 #include <mutex>
 #include <unordered_map>
 
-#if BENABLE(MALLOC_HEAP_BREAKDOWN) || BOS(DARWIN)
+#if BENABLE(MALLOC_HEAP_BREAKDOWN)
 #include <malloc/malloc.h>
 #endif
 
@@ -69,14 +69,14 @@ public:
     static SystemHeap* tryGetIfShouldSupplantBmalloc();
     static SystemHeap* getExisting();
 
-#if BENABLE(MALLOC_HEAP_BREAKDOWN) || BOS(DARWIN)
+#if BENABLE(MALLOC_HEAP_BREAKDOWN)
     malloc_zone_t* zone() const { return m_zone; };
 #endif
 
 private:
     static SystemHeap* tryGetSlow();
 
-#if BENABLE(MALLOC_HEAP_BREAKDOWN) || BOS(DARWIN)
+#if BENABLE(MALLOC_HEAP_BREAKDOWN)
     malloc_zone_t* m_zone;
 #endif
 

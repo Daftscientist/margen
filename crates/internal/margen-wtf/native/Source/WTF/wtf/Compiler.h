@@ -127,16 +127,6 @@
 
 /* COMPILER(MSVC) - Microsoft Visual C++ */
 
-#if defined(_MSC_VER)
-
-#define WTF_COMPILER_MSVC 1
-
-#if _MSC_VER < 1910
-#error "Please use a newer version of Visual Studio. WebKit requires VS2017 or newer to compile."
-#endif
-
-#endif
-
 #if !COMPILER(CLANG)
 #define WTF_COMPILER_QUIRK_CONSIDERS_UNREACHABLE_CODE 1
 #endif
@@ -304,7 +294,7 @@
 // written for 64-bit may fail to tail call on 32-bit.
 // It also doesn't work on ppc64le: https://github.com/llvm/llvm-project/issues/98859
 // and on Windows: https://github.com/llvm/llvm-project/issues/116568
-#if !defined(MUST_TAIL_CALL) && COMPILER(CLANG) && __SIZEOF_POINTER__ == 8 && defined(__cplusplus) && COMPILER_HAS_CPP_ATTRIBUTE(clang::musttail) && !defined(__powerpc__) && !defined(_WIN32)
+#if !defined(MUST_TAIL_CALL) && COMPILER(CLANG) && __SIZEOF_POINTER__ == 8 && defined(__cplusplus) && COMPILER_HAS_CPP_ATTRIBUTE(clang::musttail) && !defined(__powerpc__)
 #define MUST_TAIL_CALL [[clang::musttail]]
 #define HAVE_MUST_TAIL_CALL 1
 #endif
@@ -576,7 +566,7 @@
 // FIXME: Disabled for Windows build, clang-cl 21 MS ABI mangler crashes on
 // [[clang::annotate_type]] on template functions with deduced return types.
 // https://github.com/llvm/llvm-project/issues/191590
-#if COMPILER(APPLE_CLANG) || defined(CLANG_WEBKIT_BRANCH) || (defined(__clang__) && !defined(_MSC_VER) && (!defined __clang_major__ || __clang_major__ >= 21))
+#if COMPILER(APPLE_CLANG) || defined(CLANG_WEBKIT_BRANCH) || defined(__clang__) && ((!defined __clang_major__) || __clang_major__ >= 21)
 #define SUPPRESS_UNCOUNTED_LAMBDA_CAPTURE \
     IGNORE_CLANG_STATIC_ANALYZER_WARNINGS_ATTRIBUTE("webkit.UncountedLambdaCapturesChecker")
 #define SUPPRESS_UNRETAINED_LOCAL \

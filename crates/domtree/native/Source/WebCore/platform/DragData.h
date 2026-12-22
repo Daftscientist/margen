@@ -36,19 +36,7 @@
 #include <wtf/Vector.h>
 #include <wtf/text/WTFString.h>
 
-#if PLATFORM(MAC)
-
-#ifdef __OBJC__ 
-#import <Foundation/Foundation.h>
-#import <AppKit/NSDragging.h>
-typedef id <NSDraggingInfo> DragDataRef;
-#else
-typedef void* DragDataRef;
-#endif
-
-#elif PLATFORM(WIN)
-typedef struct IDataObject* DragDataRef;
-#elif PLATFORM(GTK) || PLATFORM(WPE)
+#if PLATFORM(GTK)
 namespace WebCore {
 class SelectionData;
 }
@@ -68,10 +56,6 @@ enum class DragApplicationFlags : uint8_t {
 
 class PasteboardContext;
 
-#if PLATFORM(WIN)
-using DragDataMap = HashMap<unsigned, Vector<String>>;
-#endif
-
 class DragData {
 public:
     enum FilenameConversionPolicy { DoNotConvertFilenames, ConvertFilenames };
@@ -81,23 +65,11 @@ public:
     WEBCORE_EXPORT DragData(DragDataRef, const IntPoint& clientPosition, const IntPoint& globalPosition, OptionSet<DragOperation>, OptionSet<DragApplicationFlags> = { }, OptionSet<DragDestinationAction> = anyDragDestinationAction(), std::optional<PageIdentifier> pageID = std::nullopt);
 
     WEBCORE_EXPORT DragData(
-#if PLATFORM(COCOA)
-        const String& dragStorageName,
-#endif
         const IntPoint& clientPosition, const IntPoint& globalPosition, OptionSet<DragOperation>, OptionSet<DragApplicationFlags> = { }, OptionSet<DragDestinationAction> = anyDragDestinationAction(), std::optional<PageIdentifier> pageID = std::nullopt);
 
-#if PLATFORM(COCOA)
-    WEBCORE_EXPORT DragData(const String& dragStorageName, const IntPoint& clientPosition, const IntPoint& globalPosition, const Vector<String>&, Vector<String>&& /* promisedFileMIMETypes */, OptionSet<DragOperation>, OptionSet<DragApplicationFlags> = { }, OptionSet<DragDestinationAction> = anyDragDestinationAction(), std::optional<PageIdentifier> pageID = std::nullopt);
-#endif
     // This constructor should used only by WebKit2 IPC because DragData
     // is initialized by the decoder and not in the constructor.
     DragData() = default;
-#if PLATFORM(WIN)
-    WEBCORE_EXPORT DragData(const DragDataMap&, const IntPoint& clientPosition, const IntPoint& globalPosition, OptionSet<DragOperation> sourceOperationMask, OptionSet<DragApplicationFlags> = { }, std::optional<PageIdentifier> pageID = std::nullopt);
-    const DragDataMap& dragDataMap();
-    void getDragFileDescriptorData(int& size, String& pathname);
-    void getDragFileContentData(int size, void* dataBlob);
-#endif
     const IntPoint& clientPosition() const LIFETIME_BOUND { return m_clientPosition; }
     const IntPoint& globalPosition() const LIFETIME_BOUND { return m_globalPosition; }
     void setClientPosition(const IntPoint& clientPosition) { m_clientPosition = clientPosition; }
@@ -121,11 +93,6 @@ public:
     void setPromisedFileMIMETypes(Vector<String>&& types) { m_promisedFileMIMETypes = WTF::move(types); }
     const Vector<String>& promisedFileMIMETypes() const LIFETIME_BOUND { return m_promisedFileMIMETypes; }
     void disallowFileAccess();
-#if PLATFORM(COCOA)
-    const String& pasteboardName() const LIFETIME_BOUND { return m_pasteboardName; }
-    bool containsURLTypeIdentifier() const;
-    bool containsPromise() const;
-#endif
 
     bool NODELETE shouldMatchStyleOnDrop() const;
 
@@ -143,12 +110,6 @@ private:
     Vector<String> m_promisedFileMIMETypes;
     OptionSet<DragDestinationAction> m_dragDestinationActionMask;
     std::optional<PageIdentifier> m_pageID;
-#if PLATFORM(COCOA)
-    String m_pasteboardName;
-#endif
-#if PLATFORM(WIN)
-    DragDataMap m_dragDataMap;
-#endif
     bool m_disallowFileAccess { false };
 };
     

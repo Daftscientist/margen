@@ -57,7 +57,6 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(ImageDocument);
 
 using namespace HTMLNames;
 
-#if !PLATFORM(IOS_FAMILY)
 class ImageEventListener final : public EventListener {
 public:
     static Ref<ImageEventListener> create(ImageDocument& document) { return adoptRef(*new ImageEventListener(document)); }
@@ -74,7 +73,6 @@ private:
 
     WeakPtr<ImageDocument, WeakPtrImplWithEventTargetData> m_document;
 };
-#endif
 
 class ImageDocumentParser final : public RawDataDocumentParser {
 public:
@@ -220,9 +218,7 @@ ImageDocument::ImageDocument(DocumentHost& host, const Settings& settings, const
     : HTMLDocument(HostConstruction { }, &host, settings, url, { }, { DocumentClass::Image })
     , m_imageElement(nullptr)
     , m_imageSizeIsKnown(false)
-#if !PLATFORM(IOS_FAMILY)
     , m_didShrinkImage(false)
-#endif
     , m_shouldShrinkImage(settings.shrinksStandaloneImagesToFit() && host.isMainFrame())
 {
     setCompatibilityMode(DocumentCompatibilityMode::NoQuirksMode);
@@ -266,13 +262,8 @@ void ImageDocument::createDocumentStructure()
     imageElement->setLoadManually(false);
     
     if (m_shouldShrinkImage) {
-#if PLATFORM(IOS_FAMILY)
-        // Set the viewport to be in device pixels (rather than the default of 980).
-        processViewport("width=device-width,viewport-fit=cover"_s, ViewportArguments::Type::ImageDocument);
-#else
         Ref listener = ImageEventListener::create(*this);
         imageElement->addEventListener(eventNames().clickEvent, WTF::move(listener));
-#endif
     }
 
     m_imageElement = imageElement.get();
@@ -292,21 +283,11 @@ void ImageDocument::imageUpdated()
     m_imageSizeIsKnown = true;
 
     if (m_shouldShrinkImage) {
-#if PLATFORM(IOS_FAMILY)
-        FloatSize screenSize = pageHost()->styleEnvironment().screenSize();
-        if (imageSize.width() > screenSize.width())
-            processViewport(makeString("width="_s, imageSize.width().toInt(), ",viewport-fit=cover"_s), ViewportArguments::Type::ImageDocument);
-
-        if (pageHost())
-            pageHost()->uiClient().imageOrMediaDocumentSizeChanged(IntSize(imageSize.width(), imageSize.height()));
-#else
         // Call didChangeViewSize for its side effect of sizing the image.
         didChangeViewSize();
-#endif
     }
 }
 
-#if !PLATFORM(IOS_FAMILY)
 float ImageDocument::scale()
 {
     if (!m_imageElement)
@@ -456,7 +437,6 @@ bool ImageEventListener::operator==(const EventListener& other) const
     // All ImageEventListener objects compare as equal; OK since there is only one per document.
     return other.type() == ImageEventListenerType;
 }
-#endif
 
 // --------
 

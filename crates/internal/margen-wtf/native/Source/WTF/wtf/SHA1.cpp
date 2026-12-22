@@ -43,30 +43,6 @@
 
 namespace WTF {
 
-#if PLATFORM(COCOA)
-
-SHA1::SHA1()
-{
-ALLOW_DEPRECATED_DECLARATIONS_BEGIN
-    CC_SHA1_Init(&m_context);
-ALLOW_DEPRECATED_DECLARATIONS_END
-}
-
-void SHA1::addBytes(std::span<const std::byte> input)
-{
-ALLOW_DEPRECATED_DECLARATIONS_BEGIN
-    CC_SHA1_Update(&m_context, input.data(), input.size());
-ALLOW_DEPRECATED_DECLARATIONS_END
-}
-
-void SHA1::computeHash(Digest& hash)
-{
-ALLOW_DEPRECATED_DECLARATIONS_BEGIN
-    CC_SHA1_Final(hash.data(), &m_context);
-ALLOW_DEPRECATED_DECLARATIONS_END
-}
-
-#else
 
 // A straightforward SHA-1 implementation based on RFC 3174.
 // http://www.ietf.org/rfc/rfc3174.txt
@@ -206,7 +182,6 @@ void SHA1::reset()
     m_buffer.fill(0);
 }
 
-#endif
 
 void SHA1::addUTF8Bytes(StringView string)
 {

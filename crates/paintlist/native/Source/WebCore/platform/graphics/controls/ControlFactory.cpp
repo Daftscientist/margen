@@ -34,14 +34,12 @@ namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(ControlFactory);
 
-#if !PLATFORM(COCOA)
 // The installed paint backend chooses the platform controls (the Skia backend: Adwaita; the null backend: EmptyControlFactory), so the
 // choice is made at run time and this crate does not link any platform's control painting.
 Ref<ControlFactory> ControlFactory::create()
 {
     return paintBackend().createControlFactory();
 }
-#endif
 
 ControlFactory& ControlFactory::singleton()
 {

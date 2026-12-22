@@ -8,20 +8,27 @@ repository.workspace = true
 links = "margen_cssstyle"
 build = "build.rs"
 
+[features]
+default = ["std-host"]
+# Links margen-host-std, the ready-made platform host on Rust's std (Linux, macOS, Windows), through margen-wtf.
+# Turn default features off to build with no operating-system host and install one of your own
+# (margen_platform::install); every Margen crate passes the feature on to the crates it uses.
+std-host = ["margen-wtf/std-host", "domtree/std-host", "svgdom/std-host", "cssparse/std-host", "textshape/std-host", "resload/std-host"]
+
 [dependencies]
-margen-wtf = { path = "../internal/margen-wtf" }
+margen-wtf = { path = "../internal/margen-wtf", default-features = false }
 # The DOM: documents, elements, shadow trees and the layer registry the style layer registers with.
-domtree = { path = "../domtree" }
+domtree = { path = "../domtree", default-features = false }
 # The SVG element classes (presentation attributes, the SVG style reads of the DOM's style layer) and the style, render-input
 # and animation data headers that svgdom, the lowest crate that includes them, holds. markdom comes with it.
-svgdom = { path = "../svgdom" }
+svgdom = { path = "../svgdom", default-features = false }
 # The CSS model: parsed style sheets, rules, selectors, CSS values and the style value types.
-cssparse = { path = "../cssparse" }
+cssparse = { path = "../cssparse", default-features = false }
 # Fonts: font descriptions, the font cache and font cascades that computed font styles resolve to. Skia's headers, which
 # the font headers include, come through it.
-textshape = { path = "../support/textshape" }
+textshape = { path = "../support/textshape", default-features = false }
 # Cached images and fonts that style images and @font-face sources hold.
-resload = { path = "../support/resload" }
+resload = { path = "../support/resload", default-features = false }
 
 [dev-dependencies]
 # The tests parse HTML documents into the DOM.

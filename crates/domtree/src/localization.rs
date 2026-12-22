@@ -49,7 +49,8 @@
 //! The same functions are available to C hosts in `margen/localization.h` (this crate's include directory,
 //! `DEP_MARGEN_DOMTREE_INCLUDE` for crates that depend on it).
 
-use std::ffi::c_void;
+use alloc::{boxed::Box, string::{String, ToString}};
+use core::ffi::c_void;
 
 use margen_abi::{callback, Str};
 
@@ -112,7 +113,7 @@ pub struct LocaleData {
 impl LocaleData {
     /// Locale data with the digits `0` to `9` and nothing else, to fill in with `..LocaleData::with_ascii_digits()`.
     pub fn with_ascii_digits() -> LocaleData {
-        LocaleData { digits: Some(std::array::from_fn(|digit| digit.to_string())), ..LocaleData::default() }
+        LocaleData { digits: Some(core::array::from_fn(|digit| digit.to_string())), ..LocaleData::default() }
     }
 }
 
@@ -146,7 +147,7 @@ pub fn set_user_strings(provider: impl UserStrings) {
 /// Remove the user-strings provider: the engine shows its English strings again.
 pub fn clear_user_strings() {
     // SAFETY: null removes the provider.
-    unsafe { sys::margen_localization_set_user_strings(std::ptr::null()) };
+    unsafe { sys::margen_localization_set_user_strings(core::ptr::null()) };
 }
 
 /// Install a locale provider, replacing any other. The previous one is dropped once no call into it is in progress.
@@ -161,12 +162,12 @@ pub fn set_locale_provider(provider: impl LocaleProvider) {
 /// Remove the locale provider: the engine uses the plain locale again.
 pub fn clear_locale_provider() {
     // SAFETY: null removes the provider.
-    unsafe { sys::margen_localization_set_locale_provider(std::ptr::null()) };
+    unsafe { sys::margen_localization_set_locale_provider(core::ptr::null()) };
 }
 
 /// A borrowed engine string as `&str`: `None` for null. The engine passes valid UTF-8.
 fn text<'a>(s: Str<'a>) -> Option<&'a str> {
-    s.as_bytes().map(|bytes| std::str::from_utf8(bytes).unwrap_or_default())
+    s.as_bytes().map(|bytes| core::str::from_utf8(bytes).unwrap_or_default())
 }
 
 unsafe extern "C" fn translate_trampoline(

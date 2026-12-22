@@ -241,8 +241,4 @@ using __thisIsHereToForceASemicolonAfterThisMacro UNUSED_TYPE_ALIAS = int
     WTF_MAKE_CONFIGURABLE_ALLOCATED_IMPL(alloc, alloc) \
 using __thisIsHereToForceASemicolonAfterThisMacro UNUSED_TYPE_ALIAS = int
 
-#if OS(DARWIN)
-#define WTF_PRIVATE_INLINE __private_extern__ inline __attribute__((always_inline))
-#else
 #define WTF_PRIVATE_INLINE inline __attribute__((always_inline))
-#endif

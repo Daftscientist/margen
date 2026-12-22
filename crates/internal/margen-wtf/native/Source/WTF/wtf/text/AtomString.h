@@ -116,14 +116,6 @@ public:
     RetainPtr<NSString> createNSString() const { return m_string.createNSString(); }
 #endif
 
-#if OS(WINDOWS)
-    AtomString(const wchar_t* characters, unsigned length)
-        : AtomString({ ucharFrom(characters), length }) { }
-
-    AtomString(const wchar_t* characters)
-        : AtomString(characters, characters ? wcslen(characters) : 0) { }
-#endif
-
     // AtomString::fromUTF8 will return a null string if the input data contains invalid UTF-8 sequences.
     static AtomString fromUTF8(std::span<const char>);
     static AtomString fromUTF8(const char*);

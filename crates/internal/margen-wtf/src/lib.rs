@@ -12,6 +12,14 @@
 //!
 //! The WebCore and PAL globals have no Rust API; the crate's tests drive them through the small C interface
 //! in `shim/webcore_base_ffi.cpp`.
+//!
+//! The crate is `no_std` with `alloc`: its threads, locks and clocks come from [`margen_platform`]. With the
+//! default feature `std-host` it links margen-host-std, the ready-made host on Rust's `std`; without it the
+//! program installs a host of its own ([`margen_platform::install`]) before using the engine.
+
+#![no_std]
+
+extern crate alloc;
 
 pub mod engine;
 mod host_loop;
@@ -25,7 +33,7 @@ pub mod sys {
     include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 }
 
-pub use host_loop::{Activity, AttachError, Dispatcher, HostLoop, Observer, Timer};
+pub use host_loop::{Activity, AttachError, Dispatcher, HostLoop, LoopTime, Observer, Timer};
 
 /// True when the native library is linked in (always).
 pub const LINKED: bool = true;

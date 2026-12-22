@@ -1,6 +1,7 @@
 //! Consistency checks on a snapshot's columns.
 
-use std::fmt;
+use alloc::{format, string::String};
+use core::fmt;
 
 use crate::model::Snapshot;
 use crate::sections::Sections;
@@ -30,9 +31,9 @@ impl fmt::Display for ValidationError {
     }
 }
 
-impl std::error::Error for ValidationError {}
+impl core::error::Error for ValidationError {}
 
-type Result = std::result::Result<(), ValidationError>;
+type Result = core::result::Result<(), ValidationError>;
 
 fn fail(message: String) -> Result {
     Err(ValidationError::new(message))
@@ -113,7 +114,7 @@ impl Snapshot {
     /// reference (string, node, box, style, line, transform, clip, attribute and property
     /// ranges) points at an existing row; node and box trees are in pre-order with a single
     /// root; text runs have `start <= end`.
-    pub fn validate(&self) -> std::result::Result<(), ValidationError> {
+    pub fn validate(&self) -> core::result::Result<(), ValidationError> {
         let s = self;
         let needs_boxes = Sections::STYLES | Sections::FRAGMENTS | Sections::IMAGES;
         if s.sections.intersects(needs_boxes) && !s.sections.contains(Sections::BOXES) {

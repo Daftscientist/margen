@@ -46,11 +46,6 @@ public:
     // This is the epoch. So, x.secondsSinceEpoch() should be the same as x - ContinuousTime().
     constexpr ContinuousTime() = default;
 
-#if OS(DARWIN)
-    WTF_EXPORT_PRIVATE static ContinuousTime fromMachContinuousTime(uint64_t);
-    WTF_EXPORT_PRIVATE uint64_t toMachContinuousTime() const;
-#endif
-
     WTF_EXPORT_PRIVATE static ContinuousTime now();
 
     WTF_EXPORT_PRIVATE void dump(PrintStream&) const;

@@ -25,17 +25,8 @@
 
 #include <wtf/Platform.h>
 
-#if PLATFORM(COCOA)
-#define USE_FILE_LOCK 1
-#endif
-
 #include "PlatformExportMacros.h"
 #include <pal/ExportMacros.h>
-
-// Using CMake with Unix makefiles does not use prefix headers.
-#if PLATFORM(MAC) && defined(BUILDING_WITH_CMAKE)
-#include "WebCorePrefix.h"
-#endif
 
 #ifdef __cplusplus
 

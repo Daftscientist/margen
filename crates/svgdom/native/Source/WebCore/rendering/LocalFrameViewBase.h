@@ -367,12 +367,7 @@ public:
     void NODELETE didDestroyRenderTree();
     WEBCORE_EXPORT void scrollbarStyleDidChange();
     void scrollbarWidthChanged(ScrollbarWidth) override;
-#if PLATFORM(IOS_FAMILY)
-    bool useCustomFixedPositionLayoutRect() const;
-    IntRect customFixedPositionLayoutRect() const { return m_customFixedPositionLayoutRect; }
-#else
     bool useCustomFixedPositionLayoutRect() const { return false; }
-#endif
 
 protected:
     friend class IntegratedFrameViewLayout;
@@ -433,10 +428,6 @@ protected:
     bool m_needsDeferredPositionScrollbarLayers { false };
     bool m_speculativeTilingEnabled { false };
     bool m_hasFlippedBlockRenderers { false };
-#if PLATFORM(IOS_FAMILY)
-    bool m_useCustomFixedPositionLayoutRect { false };
-    IntRect m_customFixedPositionLayoutRect;
-#endif
 
 private:
     // The original paintContents() body (G5 V), reached only through FrameViewPaintClient.

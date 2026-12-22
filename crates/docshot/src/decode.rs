@@ -1,5 +1,6 @@
 //! FlatBuffers bytes to a snapshot.
 
+use alloc::{borrow::ToOwned, format, vec::Vec};
 use crate::model::{ImageKind, Insets, Matrix, NodeKind, Pseudo, Rect, Snapshot, Viewport};
 use crate::schema;
 use crate::sections::Sections;
@@ -12,7 +13,7 @@ impl From<WireError> for DecodeError {
     }
 }
 
-type Result<T> = std::result::Result<T, DecodeError>;
+type Result<T> = core::result::Result<T, DecodeError>;
 
 /// Check the identifier and read the version without decoding anything else.
 pub(crate) fn read_version(bytes: &[u8]) -> Result<Version> {
@@ -104,7 +105,7 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<Snapshot> {
     };
 
     for (row, raw) in root.strings(field::STRINGS)?.unwrap_or_default().into_iter().enumerate() {
-        let text = std::str::from_utf8(raw)
+        let text = core::str::from_utf8(raw)
             .map_err(|_| DecodeError::Malformed(format!("string {row} is not valid UTF-8")))?;
         s.strings.push(text.to_owned());
     }

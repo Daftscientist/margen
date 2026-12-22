@@ -1,6 +1,7 @@
 //! Transforms: WebCore's `AffineTransform` (2D), `TransformationMatrix` (3D, with perspective) and the CSS
 //! transform functions (`TransformOperations`), composed and interpolated by the engine.
 
+use alloc::{string::String, vec::Vec};
 use crate::ffi;
 use crate::geometry::{Point, Rect};
 

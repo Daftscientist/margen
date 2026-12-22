@@ -46,7 +46,8 @@ void* margen_platform_pages_allocate(size_t size, size_t alignment);
 void margen_platform_pages_release(void* start, size_t size, size_t alignment);
 /* The contents of these whole pages are no longer needed: they read as zero afterwards and stay allocated. */
 void margen_platform_pages_discard(void* start, size_t size);
-/* Changes access to whole pages if the host can; false when it cannot (no memory protection). */
+/* Changes access to whole pages (of an allocation above, or a page-aligned global such as WTF's configuration page)
+   if the host can; false when it cannot (no memory protection). */
 bool margen_platform_pages_protect(void* start, size_t size, bool readable, bool writable);
 
 /* The calling thread's stack: from *limit (lowest usable address) up to *origin (where it starts). When the host

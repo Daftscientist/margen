@@ -47,11 +47,6 @@ WTF_EXPORT_PRIVATE void callOnMainThread(Function<void()>&&);
 WTF_EXPORT_PRIVATE void callOnMainThreadAndWait(NOESCAPE Function<void()>&&);
 WTF_EXPORT_PRIVATE void ensureOnMainThread(Function<void()>&&); // Sync if called on main thread, async otherwise.
 
-#if PLATFORM(COCOA)
-WTF_EXPORT_PRIVATE void dispatchAsyncOnMainThreadWithWebThreadLockIfNeeded(void (^block)());
-WTF_EXPORT_PRIVATE void callOnWebThreadOrDispatchAsyncOnMainThread(void (^block)());
-#endif
-
 WTF_EXPORT_PRIVATE bool NODELETE isMainThread();
 
 WTF_EXPORT_PRIVATE bool canCurrentThreadAccessThreadLocalData(Thread&);
@@ -106,11 +101,6 @@ using WTF::isUIThread;
 using WTF::isWebThread;
 using WTF::mainRunLoop;
 using WTF::mainThread;
-
-#if PLATFORM(COCOA)
-using WTF::dispatchAsyncOnMainThreadWithWebThreadLockIfNeeded;
-using WTF::callOnWebThreadOrDispatchAsyncOnMainThread;
-#endif
 
 #if USE(WEB_THREAD)
 using WTF::initializeWebThread;

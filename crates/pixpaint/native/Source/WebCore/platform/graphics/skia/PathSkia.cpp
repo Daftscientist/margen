@@ -32,7 +32,7 @@
 #include "Path.h"
 #include "PathStream.h"
 #include "SkiaConversions.h"
-#include <mutex>
+#include <wtf/Threading.h>
 #include <numbers>
 
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
@@ -63,8 +63,8 @@ Ref<PathSkia> PathSkia::create(SkPath&& skPath)
 PlatformPathPtr PathSkia::emptyPlatformPath()
 {
     static LazyNeverDestroyed<SkPath> emptyPath;
-    static std::once_flag onceFlag;
-    std::call_once(onceFlag, [] {
+    static OnceFlag onceFlag;
+    callOnce(onceFlag, [] {
         emptyPath.construct();
     });
     return &emptyPath.get();

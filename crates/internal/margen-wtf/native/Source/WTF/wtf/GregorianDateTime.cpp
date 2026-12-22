@@ -28,11 +28,7 @@
 
 #include <wtf/DateMath.h>
 
-#if OS(WINDOWS)
-#include <windows.h>
-#else
 #include <time.h>
-#endif
 
 namespace WTF {
 
@@ -61,34 +57,6 @@ GregorianDateTime::GregorianDateTime(double ms, LocalTimeOffset localTime)
 
 void GregorianDateTime::setToCurrentLocalTime()
 {
-#if OS(WINDOWS)
-    SYSTEMTIME systemTime;
-    GetLocalTime(&systemTime);
-    TIME_ZONE_INFORMATION timeZoneInformation;
-    DWORD timeZoneId = GetTimeZoneInformation(&timeZoneInformation);
-
-    LONG bias = 0;
-    if (timeZoneId != TIME_ZONE_ID_INVALID) {
-        bias = timeZoneInformation.Bias;
-        if (timeZoneId == TIME_ZONE_ID_DAYLIGHT)
-            bias += timeZoneInformation.DaylightBias;
-        else if ((timeZoneId == TIME_ZONE_ID_STANDARD) || (timeZoneId == TIME_ZONE_ID_UNKNOWN))
-            bias += timeZoneInformation.StandardBias;
-        else
-            ASSERT(0);
-    }
-
-    m_year = systemTime.wYear;
-    m_month = systemTime.wMonth - 1;
-    m_monthDay = systemTime.wDay;
-    m_yearDay = dayInYear(m_year, m_month, m_monthDay);
-    m_weekDay = systemTime.wDayOfWeek;
-    m_hour = systemTime.wHour;
-    m_minute = systemTime.wMinute;
-    m_second = systemTime.wSecond;
-    m_utcOffsetInMinute = -bias;
-    m_isDST = timeZoneId == TIME_ZONE_ID_DAYLIGHT ? 1 : 0;
-#else
     tm localTM;
     time_t localTime = time(0);
 #if HAVE(LOCALTIME_R)
@@ -110,7 +78,6 @@ void GregorianDateTime::setToCurrentLocalTime()
     m_utcOffsetInMinute = localTM.tm_gmtoff / secondsPerMinute;
 #else
     m_utcOffsetInMinute = calculateLocalTimeOffset(localTime * msPerSecond).offset / msPerMinute;
-#endif
 #endif
 }
 

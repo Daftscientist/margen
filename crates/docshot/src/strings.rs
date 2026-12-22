@@ -1,6 +1,7 @@
 //! Building the string table without duplicates.
 
-use std::collections::HashMap;
+use alloc::collections::BTreeMap;
+use alloc::{borrow::ToOwned, string::String, vec::Vec};
 
 /// Collects strings for [`Snapshot::strings`](crate::Snapshot::strings), storing each distinct
 /// string once and handing out its index.
@@ -16,7 +17,7 @@ use std::collections::HashMap;
 #[derive(Clone, Debug, Default)]
 pub struct StringTable {
     strings: Vec<String>,
-    index: HashMap<String, u32>,
+    index: BTreeMap<String, u32>,
 }
 
 impl StringTable {
@@ -27,7 +28,7 @@ impl StringTable {
     /// Start from an existing table (for example a decoded snapshot's). Later duplicates in
     /// `strings` keep their rows but `intern` returns the first.
     pub fn from_strings(strings: Vec<String>) -> StringTable {
-        let mut index = HashMap::with_capacity(strings.len());
+        let mut index = BTreeMap::new();
         for (i, s) in strings.iter().enumerate() {
             index.entry(s.clone()).or_insert(i as u32);
         }

@@ -59,12 +59,7 @@
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringBuilder.h>
 
-#if PLATFORM(COCOA)
-#include "DataDetection.h"
-#include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
-#endif
-
-#if USE(SYSTEM_PREVIEW) || (ENABLE(DATA_DETECTION) && PLATFORM(IOS_FAMILY))
+#if USE(SYSTEM_PREVIEW)
 #include "DocumentPage.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
@@ -103,7 +98,7 @@ bool HTMLAnchorElement::supportsFocus() const
 
 bool HTMLAnchorElement::isMouseFocusable() const
 {
-#if !(PLATFORM(GTK) || PLATFORM(WPE))
+#if !PLATFORM(GTK)
     // Only allow links with tabIndex or contentEditable to be mouse focusable.
     if (isLink() && !protect(document())->quirks().needsAnchorToBeMouseFocusable())
         return HTMLElement::supportsFocus();
@@ -391,15 +386,6 @@ void HTMLAnchorElement::handleClick(Event& event)
     url.append(StringView(attributeWithoutSynchronization(hrefAttr).string()).trim(isASCIIWhitespace));
     appendServerMapMousePosition(url, event);
     URL completedURL = document->encodingParseURL(url.toString());
-
-#if ENABLE(DATA_DETECTION) && PLATFORM(IOS_FAMILY)
-    if (DataDetection::canPresentDataDetectorsUIForElement(*this)) {
-        if (RefPtr page = document->page()) {
-            if (page->chrome().client().showDataDetectorsUIForElement(*this, event))
-                return;
-        }
-    }
-#endif
 
     AtomString downloadAttribute;
     if (document->settings().downloadAttributeEnabled()) {

@@ -35,7 +35,7 @@
 #include "FontCascade.h"
 #include <wtf/NeverDestroyed.h>
 
-#if PLATFORM(GTK) || PLATFORM(WPE)
+#if PLATFORM(GTK)
 #include "SystemSettings.h"
 #endif
 
@@ -50,7 +50,7 @@ Theme& Theme::singleton()
 
 ThemeAdwaita::ThemeAdwaita()
 {
-#if PLATFORM(GTK) || PLATFORM(WPE)
+#if PLATFORM(GTK)
     refreshSettings();
 
     // Note that Theme is NeverDestroy'd so the destructor will never be called to disconnect this.
@@ -58,10 +58,10 @@ ThemeAdwaita::ThemeAdwaita()
         if (state.reducedMotion || state.interfaceContrast)
             this->refreshSettings();
     }, this);
-#endif // PLATFORM(GTK) || PLATFORM(WPE)
+#endif
 }
 
-#if PLATFORM(GTK) || PLATFORM(WPE)
+#if PLATFORM(GTK)
 
 void ThemeAdwaita::refreshSettings()
 {
@@ -72,7 +72,7 @@ void ThemeAdwaita::refreshSettings()
         m_preferredContrast = preferredContrast.value();
 }
 
-#endif // PLATFORM(GTK) || PLATFORM(WPE)
+#endif
 
 void ThemeAdwaita::setAccentColor(const Color& color)
 {

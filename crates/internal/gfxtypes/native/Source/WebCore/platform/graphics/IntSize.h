@@ -37,20 +37,6 @@
 typedef struct CGSize CGSize;
 #endif
 
-#if PLATFORM(MAC)
-typedef struct CGSize NSSize;
-#endif
-
-#if PLATFORM(IOS_FAMILY)
-#ifndef NSSize
-#define NSSize CGSize
-#endif
-#endif
-
-#if PLATFORM(WIN)
-typedef struct tagSIZE SIZE;
-#endif
-
 namespace WTF {
 class TextStream;
 }
@@ -169,11 +155,6 @@ public:
 #if USE(CG)
     WEBCORE_EXPORT explicit IntSize(const CGSize&); // don't do this implicitly since it's lossy
     WEBCORE_EXPORT operator CGSize() const;
-#endif
-
-#if PLATFORM(WIN)
-    WEBCORE_EXPORT IntSize(const SIZE&);
-    WEBCORE_EXPORT operator SIZE() const;
 #endif
 
     WEBCORE_EXPORT String toJSONString() const;

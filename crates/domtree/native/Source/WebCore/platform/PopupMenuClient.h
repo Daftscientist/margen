@@ -49,25 +49,12 @@ public:
     virtual PopupMenuStyle menuStyle() const = 0;
     virtual int listSize() const = 0;
     virtual void popupDidHide() = 0;
-#if PLATFORM(WPE)
-    virtual void showFallbackPopupMenu() { };
-#endif
     virtual bool itemIsSeparator(unsigned listIndex) const = 0;
     virtual bool itemIsLabel(unsigned listIndex) const = 0;
     virtual bool itemIsSelected(unsigned listIndex) const = 0;
     virtual bool shouldPopOver() const = 0;
-#if !PLATFORM(COCOA)
     virtual void setTextFromItem(unsigned listIndex) = 0;
-#endif
 
-#if PLATFORM(WIN)
-    virtual int clientInsetLeft() const = 0;
-    virtual int clientInsetRight() const = 0;
-    virtual LayoutUnit clientPaddingLeft() const = 0;
-    virtual LayoutUnit clientPaddingRight() const = 0;
-    virtual FontSelector* fontSelector() const = 0;
-    virtual HostWindow* hostWindow() const = 0;
-#endif
 };
 
 }

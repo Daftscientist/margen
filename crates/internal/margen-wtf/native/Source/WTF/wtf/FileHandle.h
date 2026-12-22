@@ -31,9 +31,7 @@
 #include <wtf/Markable.h>
 #include <wtf/OptionSet.h>
 
-#if OS(WINDOWS)
-#include <wtf/win/Win32Handle.h>
-#elif OS(UNIX)
+#if OS(UNIX)
 #include <sys/types.h>
 #endif
 
@@ -46,22 +44,10 @@ class MappedFileData;
 enum class FileOpenMode : uint8_t;
 enum class MappedFileMode : bool;
 
-#if OS(WINDOWS)
-typedef HANDLE PlatformFileHandle;
-const PlatformFileHandle invalidPlatformFileHandle = INVALID_HANDLE_VALUE;
-typedef FILE_ID_128 PlatformFileID;
-
-struct Win32HandleMarkableTraits {
-    static bool isEmptyValue(HANDLE value) { return value == invalidPlatformFileHandle; }
-    static HANDLE emptyValue() { return invalidPlatformFileHandle; }
-};
-using PlatformHandleTraits = Win32HandleMarkableTraits;
-#else
 typedef int PlatformFileHandle;
 const PlatformFileHandle invalidPlatformFileHandle = -1;
 typedef ino_t PlatformFileID;
 using PlatformHandleTraits = IntegralMarkableTraits<int, invalidPlatformFileHandle>;
-#endif
 
 enum class FileSeekOrigin {
     Beginning,

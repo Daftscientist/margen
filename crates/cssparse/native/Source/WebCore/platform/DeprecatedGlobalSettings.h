@@ -56,20 +56,6 @@ public:
     static bool trackingPreventionEnabled() { return singleton().m_trackingPreventionEnabled; }
     WEBCORE_EXPORT static void NODELETE setTrackingPreventionEnabled(bool);
 
-#if PLATFORM(IOS_FAMILY)
-    WEBCORE_EXPORT static void setAudioSessionCategoryOverride(unsigned);
-    static unsigned audioSessionCategoryOverride();
-
-    WEBCORE_EXPORT static void setNetworkInterfaceName(const String&);
-    static const String& networkInterfaceName() { return singleton().m_networkInterfaceName; }
-
-    static void setDisableScreenSizeOverride(bool flag) { singleton().m_disableScreenSizeOverride = flag; }
-    static bool disableScreenSizeOverride() { return singleton().m_disableScreenSizeOverride; }
-
-    static void setShouldOptOutOfNetworkStateObservation(bool flag) { singleton().m_shouldOptOutOfNetworkStateObservation = flag; }
-    static bool shouldOptOutOfNetworkStateObservation() { return singleton().m_shouldOptOutOfNetworkStateObservation; }
-#endif
-
 #if USE(AUDIO_SESSION)
     WEBCORE_EXPORT static void NODELETE setShouldManageAudioSessionCategory(bool);
     WEBCORE_EXPORT static bool NODELETE shouldManageAudioSessionCategory();
@@ -142,12 +128,6 @@ private:
 
     bool m_mockScrollbarsEnabled { false };
     bool m_usesOverlayScrollbars { false };
-
-#if PLATFORM(IOS_FAMILY)
-    String m_networkInterfaceName;
-    bool m_shouldOptOutOfNetworkStateObservation { false };
-    bool m_disableScreenSizeOverride { false };
-#endif
 
     bool m_lowPowerVideoAudioBufferSizeEnabled { false };
     bool m_trackingPreventionEnabled { false };

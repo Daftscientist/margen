@@ -27,6 +27,7 @@
 #include "ProcessIdentifier.h"
 
 #include <wtf/MainThread.h>
+#include <wtf/Threading.h>
 
 namespace WebCore {
 namespace Process {
@@ -48,8 +49,8 @@ void setIdentifier(ProcessIdentifier processIdentifier)
 
 ProcessIdentifier identifier()
 {
-    static std::once_flag onceFlag;
-    std::call_once(onceFlag, [] {
+    static OnceFlag onceFlag;
+    callOnce(onceFlag, [] {
         if (!globalIdentifier)
             globalIdentifier = generateIdentifier();
     });

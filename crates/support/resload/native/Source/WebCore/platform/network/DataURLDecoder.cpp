@@ -39,28 +39,13 @@
 #include <wtf/text/Base64.h>
 #include <wtf/text/MakeString.h>
 
-#if PLATFORM(COCOA)
-#include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
-#endif
-
 namespace WebCore {
 namespace DataURLDecoder {
 
 static bool shouldRemoveFragmentIdentifier(const String& mediaType)
 {
-#if PLATFORM(COCOA)
-    if (!linkedOnOrAfterSDKWithBehavior(SDKAlignedBehavior::DataURLFragmentRemoval))
-        return false;
-
-    // HLS uses # in the middle of the manifests.
-    return !equalLettersIgnoringASCIICase(mediaType, "video/mpegurl"_s)
-        && !equalLettersIgnoringASCIICase(mediaType, "audio/mpegurl"_s)
-        && !equalLettersIgnoringASCIICase(mediaType, "application/x-mpegurl"_s)
-        && !equalLettersIgnoringASCIICase(mediaType, "vnd.apple.mpegurl"_s);
-#else
     UNUSED_PARAM(mediaType);
     return true;
-#endif
 }
 
 static WorkQueue& decodeQueueSingleton()

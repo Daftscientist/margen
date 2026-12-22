@@ -48,18 +48,6 @@
 #include <wtf/ExportMacros.h>
 #include <wtf/StdIntExtras.h>
 
-#if OS(ANDROID)
-#include <android/log.h>
-#endif
-
-#if OS(DARWIN)
-#include <wtf/spi/darwin/ReasonSPI.h>
-#endif
-
-#if USE(OS_LOG)
-#include <os/log.h>
-#endif
-
 #if ENABLE(JOURNALD_LOG)
 #define SD_JOURNAL_SUPPRESS_LOCATION
 #include <systemd/sd-journal.h>
@@ -112,11 +100,7 @@
 
 #define WTF_PRETTY_FUNCTION __PRETTY_FUNCTION__
 
-#if USE(CF)
-#define WTF_ATTRIBUTE_NSSTRING(formatStringArgument, extraArguments) __attribute__((__format__(__NSString__, formatStringArgument, extraArguments)))
-#else
 #define WTF_ATTRIBUTE_NSSTRING WTF_ATTRIBUTE_PRINTF
-#endif
 
 #define WTF_ATTRIBUTE_PRINTF(formatStringArgument, extraArguments) __attribute__((__format__(printf, formatStringArgument, extraArguments)))
 
@@ -125,13 +109,6 @@
 #else
 #define WTF_ATTRIBUTE_PRINTF_MATCHES(formatStringArgument, formatStringTemplate)
 #endif
-
-#if PLATFORM(IOS_FAMILY)
-/* For a project that uses WTF but has no config.h, we need to explicitly set the export defines here. */
-#ifndef WTF_EXPORT_PRIVATE
-#define WTF_EXPORT_PRIVATE
-#endif
-#endif // PLATFORM(IOS_FAMILY)
 
 /* These helper functions are always declared, but not necessarily always defined if the corresponding function is disabled. */
 
@@ -173,9 +150,6 @@ typedef struct {
     WTFLogChannelState state;
     const char* name;
     WTFLogLevel level;
-#if !RELEASE_LOG_DISABLED && USE(OS_LOG)
-    SUPPRESS_UNRETAINED_MEMBER __unsafe_unretained os_log_t osLogChannel;
-#endif
 } WTFLogChannel;
 
 typedef struct {
@@ -191,12 +165,6 @@ typedef struct {
 
 #if PLATFORM(GTK)
 #define LOG_CHANNEL_WEBKIT_SUBSYSTEM "WebKitGTK"
-#elif PLATFORM(WPE)
-#define LOG_CHANNEL_WEBKIT_SUBSYSTEM "WPEWebKit"
-#elif PLATFORM(PLAYSTATION)
-#define LOG_CHANNEL_WEBKIT_SUBSYSTEM "SceNKWebKit"
-#elif PLATFORM(WIN)
-#define LOG_CHANNEL_WEBKIT_SUBSYSTEM "WebKitWin"
 #else
 #define LOG_CHANNEL_WEBKIT_SUBSYSTEM "com.apple.WebKit"
 #endif
@@ -205,13 +173,8 @@ typedef struct {
     extern WTFLogChannel LOG_CHANNEL(name);
 
 #if !defined(DEFINE_LOG_CHANNEL)
-#if USE(OS_LOG)
-#define DEFINE_LOG_CHANNEL_WITH_DETAILS(name, initialState, level) \
-    WTFLogChannel LOG_CHANNEL(name) = { initialState, #name, level, OS_LOG_DEFAULT };
-#else
 #define DEFINE_LOG_CHANNEL_WITH_DETAILS(name, initialState, level) \
     WTFLogChannel LOG_CHANNEL(name) = { initialState, #name, level };
-#endif
 #endif
 
 // This file is included from C (not C++) files, so we can't say things like WTFLogChannelState::Off.
@@ -338,19 +301,7 @@ WTF_EXPORT_PRIVATE bool WTFIsDebuggerAttached(void);
 
 #ifndef CRASH
 
-#if defined(NDEBUG) && (OS(DARWIN) || PLATFORM(PLAYSTATION))
-// Crash with a SIGTRAP i.e EXC_BREAKPOINT.
-// We are not using __builtin_trap because it is only guaranteed to abort, but not necessarily
-// trigger a SIGTRAP. Instead, we use inline asm to ensure that we trigger the SIGTRAP.
-#define CRASH() do { \
-    WTFBreakpointTrap(); \
-    __builtin_unreachable(); \
-} while (0)
-#define CRASH_UNDER_CONSTEXPR_CONTEXT() do { \
-    WTFBreakpointTrapUnderConstexprContext(); \
-    __builtin_unreachable(); \
-} while (0)
-#elif !ENABLE(DEVELOPER_MODE) && !OS(DARWIN)
+#if !ENABLE(DEVELOPER_MODE)
 #ifdef __cplusplus
 #define CRASH() std::abort()
 #define CRASH_UNDER_CONSTEXPR_CONTEXT() WTFBreakpointTrapUnderConstexprContext()
@@ -404,11 +355,6 @@ WTF_EXPORT_PRIVATE NO_RETURN_DUE_TO_CRASH void NODELETE WTFCrashWithSecurityImpl
   These macros are compiled out of release builds.
   Expressions inside them are evaluated in debug builds only.
 */
-
-#if OS(WINDOWS)
-/* FIXME: Change to use something other than ASSERT to avoid this conflict with the underlying platform */
-#undef ASSERT
-#endif
 
 /* This header may be used in C code so we cannot rely on [[unlikely]]. */
 /* Use [[likely]] / [[unlikely]] in WebKit, do not call this macro outside this header. */
@@ -700,15 +646,9 @@ static constexpr bool unreachableForValue = false;
 
 /* RELEASE_LOG */
 
-#if USE(OS_LOG)
-#define PUBLIC_LOG    "{public}"
-#define PRIVATE_LOG   "{private}"
-#define SENSITIVE_LOG "{sensitive}"
-#else
 #define PUBLIC_LOG    ""
 #define PRIVATE_LOG   ""
 #define SENSITIVE_LOG ""
-#endif
 
 // Convenience macros.
 #define PUBLIC_LOG_STRING    PUBLIC_LOG    "s"
@@ -731,58 +671,6 @@ static constexpr bool unreachableForValue = false;
 
 #define RELEASE_LOG_WITH_LEVEL(channel, level, ...) ((void)0)
 #define RELEASE_LOG_WITH_LEVEL_IF(isAllowed, channel, level, ...) do { if (isAllowed) RELEASE_LOG_WITH_LEVEL(channel, level, __VA_ARGS__); } while (0)
-
-#elif USE(OS_LOG)
-
-#define RELEASE_LOG(channel, ...) WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN SUPPRESS_UNCOUNTED_LOCAL os_log(LOG_CHANNEL(channel).osLogChannel, __VA_ARGS__) WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
-#define RELEASE_LOG_ERROR(channel, ...) WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN SUPPRESS_UNCOUNTED_LOCAL os_log_error(LOG_CHANNEL(channel).osLogChannel, __VA_ARGS__) WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
-#define RELEASE_LOG_FAULT(channel, ...) WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN SUPPRESS_UNCOUNTED_LOCAL os_log_fault(LOG_CHANNEL(channel).osLogChannel, __VA_ARGS__) WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
-#define RELEASE_LOG_FAULT_WITH_PAYLOAD(channel, format, ...) do { \
-    RELEASE_LOG_ERROR(channel, format __VA_OPT__(, SAFE_PRINTF_TYPE(__VA_ARGS__))); \
-    std::array<char, 1024> buffer { }; \
-    SAFE_SPRINTF(std::span { buffer }, format, __VA_ARGS__); \
-    os_fault_with_payload(OS_REASON_WEBKIT, 0, nullptr, 0, buffer.data(), 0); \
-} while (0)
-#define RELEASE_LOG_INFO(channel, ...) WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN SUPPRESS_UNCOUNTED_LOCAL os_log_info(LOG_CHANNEL(channel).osLogChannel, __VA_ARGS__) WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
-#define RELEASE_LOG_DEBUG(channel, ...) WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN SUPPRESS_UNCOUNTED_LOCAL os_log_debug(LOG_CHANNEL(channel).osLogChannel, __VA_ARGS__) WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
-#define RELEASE_LOG_WITH_LEVEL(channel, logLevel, ...) do { \
-    if (LOG_CHANNEL(channel).level >= (logLevel)) \
-WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN \
-        SUPPRESS_UNCOUNTED_LOCAL os_log(LOG_CHANNEL(channel).osLogChannel, __VA_ARGS__); \
-WTF_ALLOW_UNSAFE_BUFFER_USAGE_END \
-} while (0)
-
-#define RELEASE_LOG_WITH_LEVEL_IF(isAllowed, channel, logLevel, ...) do { \
-    if ((isAllowed) && LOG_CHANNEL(channel).level >= (logLevel)) \
-WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN \
-        SUPPRESS_UNCOUNTED_LOCAL os_log(LOG_CHANNEL(channel).osLogChannel, __VA_ARGS__); \
-WTF_ALLOW_UNSAFE_BUFFER_USAGE_END \
-} while (0)
-
-#elif OS(ANDROID)
-
-#define LOG_ANDROID_SEND(channel, priority, fmt, ...) do { \
-    auto& logChannel = LOG_CHANNEL(channel); \
-    if (logChannel.state != WTFLogChannelState::Off) \
-        __android_log_print(ANDROID_LOG_ ## priority, LOG_CHANNEL_WEBKIT_SUBSYSTEM, "[%s] " fmt, logChannel.name, ##__VA_ARGS__); \
-} while (0)
-
-#define RELEASE_LOG(channel, ...) LOG_ANDROID_SEND(channel, VERBOSE, __VA_ARGS__)
-#define RELEASE_LOG_ERROR(channel, ...) LOG_ANDROID_SEND(channel, ERROR, __VA_ARGS__)
-#define RELEASE_LOG_FAULT(channel, ...) LOG_ANDROID_SEND(channel, FATAL, __VA_ARGS__)
-#define RELEASE_LOG_FAULT_WITH_PAYLOAD(channel, format, ...) RELEASE_LOG_FAULT(channel, format __VA_OPT__(, SAFE_PRINTF_TYPE(__VA_ARGS__)))
-#define RELEASE_LOG_INFO(channel, ...) LOG_ANDROID_SEND(channel, INFO, __VA_ARGS__)
-#define RELEASE_LOG_DEBUG(channel, ...) LOG_ANDROID_SEND(channel, DEBUG, __VA_ARGS__)
-
-#define RELEASE_LOG_WITH_LEVEL(channel, logLevel, ...) do { \
-    if (LOG_CHANNEL(channel).level >= (logLevel)) \
-        LOG_ANDROID_SEND(channel, VERBOSE, __VA_ARGS__); \
-} while (0)
-
-#define RELEASE_LOG_WITH_LEVEL_IF(isAllowed, channel, logLevel, ...) do { \
-    if ((isAllowed) && LOG_CHANNEL(channel).level >= (logLevel)) \
-        LOG_ANDROID_SEND(channel, VERBOSE, __VA_ARGS__); \
-} while (0)
 
 #elif ENABLE(JOURNALD_LOG)
 
@@ -979,11 +867,7 @@ WTF_EXPORT_PRIVATE NO_RETURN_DUE_TO_CRASH NOT_TAIL_CALLED void WTFCrashWithInfoI
 WTF_EXPORT_PRIVATE NO_RETURN_DUE_TO_CRASH NOT_TAIL_CALLED void WTFCrashWithInfoImpl(int line, const char* file, const char* function, UCPURegister reason, UCPURegister misc1, UCPURegister misc2);
 WTF_EXPORT_PRIVATE NO_RETURN_DUE_TO_CRASH NOT_TAIL_CALLED void WTFCrashWithInfoImpl(int line, const char* file, const char* function, UCPURegister reason, UCPURegister misc1);
 WTF_EXPORT_PRIVATE NO_RETURN_DUE_TO_CRASH NOT_TAIL_CALLED void WTFCrashWithInfoImpl(int line, const char* file, const char* function, UCPURegister reason);
-#if !ASAN_ENABLED && (OS(DARWIN) || PLATFORM(PLAYSTATION)) && (CPU(X86_64) || CPU(ARM64))
-NO_RETURN_DUE_TO_CRASH ALWAYS_INLINE void WTFCrashWithInfo(int line, const char* file, const char* function);
-#else
 NO_RETURN_DUE_TO_CRASH NOT_TAIL_CALLED void WTFCrashWithInfo(int line, const char* file, const char* function);
-#endif
 
 template<typename T>
 ALWAYS_INLINE UCPURegister wtfCrashArg(T* arg) { return reinterpret_cast<UCPURegister>(arg); }
@@ -1033,32 +917,16 @@ NO_RETURN_DUE_TO_CRASH ALWAYS_INLINE void WTFCrashWithInfo(int line, const char*
     WTFCrashWithInfoImpl(line, file, function, wtfCrashArg(reason), wtfCrashArg(misc1), wtfCrashArg(misc2), wtfCrashArg(misc3), wtfCrashArg(misc4), wtfCrashArg(misc5), wtfCrashArg(misc6));
 }
 
-#if !ASAN_ENABLED && (OS(DARWIN) || PLATFORM(PLAYSTATION)) && (CPU(X86_64) || CPU(ARM64))
-
-NO_RETURN_DUE_TO_CRASH ALWAYS_INLINE void WTFCrashWithInfo(int line, const char* file, const char* function)
-{
-    UCPURegister x0Value = static_cast<UCPURegister>(static_cast<int64_t>(line));
-    UCPURegister x1Value = reinterpret_cast<UCPURegister>(file);
-    UCPURegister x2Value = reinterpret_cast<UCPURegister>(function);
-    register UCPURegister x0GPR __asm__(CRASH_ARG_GPR0) = x0Value;
-    register UCPURegister x1GPR __asm__(CRASH_ARG_GPR1) = x1Value;
-    register UCPURegister x2GPR __asm__(CRASH_ARG_GPR2) = x2Value;
-    __asm__ volatile (WTF_FATAL_CRASH_INST : : "r"(x0GPR), "r"(x1GPR), "r"(x2GPR));
-    __builtin_unreachable();
-}
-
-#else
 
 inline void WTFCrashWithInfo(int, const char*, const char*)
 // optnone prevents inlining so a breakpoint here sees the crash site in its arguments; it costs ~3.6 MB, so GTK/WPE production builds skip it.
-#if COMPILER(CLANG) && (ENABLE(DEVELOPER_MODE) || !(PLATFORM(GTK) || PLATFORM(WPE)))
+#if COMPILER(CLANG) && (ENABLE(DEVELOPER_MODE) || !PLATFORM(GTK))
     __attribute__((optnone))
 #endif
 {
     CRASH();
 }
 
-#endif
 
 namespace WTF {
 inline void isIntegralOrPointerType() { }
@@ -1069,10 +937,6 @@ void isIntegralOrPointerType(T, Types... types)
     static_assert(std::is_integral<T>::value || std::is_enum<T>::value || std::is_pointer<T>::value, "All types need to be std::bit_cast-able to integral type for logging");
     isIntegralOrPointerType(types...);
 }
-
-#if PLATFORM(COCOA) || OS(ANDROID)
-WTF_EXPORT_PRIVATE void NODELETE disableForwardingVPrintfStdErrToOSLog();
-#endif
 
 } // namespace WTF
 
@@ -1116,15 +980,7 @@ inline void compilerFenceForCrash()
 
 #endif /* __cplusplus */
 
-#if OS(DARWIN)
-#define CRASH_WITH_EXTRA_SECURITY_IMPLICATION_AND_INFO(abortReason, abortMsg, ...) do { \
-        if (g_wtfConfig.useSpecialAbortForExtraSecurityImplications) \
-            abort_with_reason(OS_REASON_WEBKIT, abortReason, abortMsg, OS_REASON_FLAG_SECURITY_SENSITIVE); \
-        CRASH_WITH_INFO(__VA_ARGS__); \
-    } while (false)
-#else
 #define CRASH_WITH_EXTRA_SECURITY_IMPLICATION_AND_INFO(abortReason, abortMsg, ...) CRASH_WITH_INFO(__VA_ARGS__)
-#endif
 
 /* UNREACHABLE_FOR_PLATFORM */
 

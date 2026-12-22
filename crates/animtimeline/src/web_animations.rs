@@ -6,6 +6,7 @@
 //! attribute names (`marginLeft`, `cssFloat`) are accepted too when you give keyframes. The engine's own errors are the
 //! web's: [`AnimationError::name`] is `"TypeError"` for a bad offset or easing.
 
+use alloc::{string::{String, ToString}, vec::Vec};
 use crate::sys::*;
 use crate::{result, run, take, time, Animation, AnimationError};
 use domtree::Node;

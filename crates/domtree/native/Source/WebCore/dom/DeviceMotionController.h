@@ -43,13 +43,6 @@ public:
     explicit DeviceMotionController(DeviceMotionClient&);
     virtual ~DeviceMotionController() = default;
 
-#if PLATFORM(IOS_FAMILY)
-    // FIXME: We should look to reconcile the iOS and OpenSource differences with this class
-    // so that we can either remove these methods or remove the PLATFORM(IOS_FAMILY)-guard.
-    void suspendUpdates();
-    void resumeUpdates();
-#endif
-
     void didChangeDeviceMotion(DeviceMotionData*);
 
     bool hasLastData() override;

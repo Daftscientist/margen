@@ -53,12 +53,6 @@
 #include "StylePreferredSize.h"
 #include "TextControlInnerElements.h"
 #include "UserAgentParts.h"
-#if PLATFORM(WIN)
-// The Windows-only block below (clientPaddingLeft/Right, hostWindow) still downcasts to the search field renderer: a disabled-flag
-// seam (H1 deviations, docs/cut/G3-design.md). Its includes stay inside the same #if, so the default configuration sees no render header.
-#include "RenderObjectInlines.h"
-#include "RenderSearchField.h"
-#endif
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -95,7 +89,6 @@ void SearchInputType::valueChanged(unsigned listIndex, bool fireEvents)
 
 String SearchInputType::itemText(unsigned listIndex) const
 {
-#if !PLATFORM(IOS_FAMILY)
     int size = listSize();
     if (size == 1) {
         ASSERT(!listIndex);
@@ -103,13 +96,10 @@ String SearchInputType::itemText(unsigned listIndex) const
     }
     if (!listIndex)
         return searchMenuRecentSearchesText();
-#endif
     if (itemIsSeparator(listIndex))
         return String();
-#if !PLATFORM(IOS_FAMILY)
     if (static_cast<int>(listIndex) == (size - 1))
         return searchMenuClearRecentSearchesText();
-#endif
     return m_recentSearches[listIndex - 1].string;
 }
 
@@ -145,47 +135,6 @@ PopupMenuStyle SearchInputType::menuStyle() const
     );
 }
 
-#if PLATFORM(WIN)
-int SearchInputType::clientInsetLeft() const
-{
-    // Inset the menu by the radius of the cap on the left so that
-    // it only runs along the straight part of the bezel.
-    return height() / 2;
-}
-
-int SearchInputType::clientInsetRight() const
-{
-    // Inset the menu by the radius of the cap on the right so that
-    // it only runs along the straight part of the bezel (unless it needs
-    // to be wider).
-    return height() / 2;
-}
-
-LayoutUnit SearchInputType::clientPaddingLeft() const
-{
-    CheckedPtr renderer = dynamicDowncast<RenderSearchField>(element()->renderer());
-    return renderer ? renderer->clientPaddingLeft() : 0_lu;
-}
-
-LayoutUnit SearchInputType::clientPaddingRight() const
-{
-    CheckedPtr renderer = dynamicDowncast<RenderSearchField>(element()->renderer());
-    return renderer ? renderer->clientPaddingRight() : 0_lu;
-}
-
-FontSelector* SearchInputType::fontSelector() const
-{
-    return protect(protect(element())->document())->fontSelector();
-}
-
-HostWindow* SearchInputType::hostWindow() const
-{
-    if (CheckedPtr renderer = dynamicDowncast<RenderSearchField>(protect(element())->renderer()))
-        return renderer->hostWindow();
-    return nullptr;
-}
-#endif
-
 int SearchInputType::listSize() const
 {
     // If there are no recent searches, then our menu will have 1 "No recent searches" item.
@@ -217,16 +166,13 @@ bool SearchInputType::itemIsSelected(unsigned) const
     return false;
 }
 
-#if !PLATFORM(COCOA)
 void SearchInputType::setTextFromItem(unsigned listIndex)
 {
     protect(element())->setValue(itemText(listIndex));
 }
-#endif
 
 void SearchInputType::addSearchResult()
 {
-#if !PLATFORM(IOS_FAMILY)
     RefPtr inputElement = element();
     if (inputElement->maxResults() <= 0)
         return;
@@ -251,7 +197,6 @@ void SearchInputType::addSearchResult()
     const AtomString& name = inputElement->attributeWithoutSynchronization(nameAttr);
     if (auto* renderer = inputElement->rendererHandle())
         renderer->updateSearchPopup(name, m_recentSearches);
-#endif
 }
 
 static void updateResultButtonPseudoType(SearchFieldResultsButtonElement& resultButton, int maxResults)

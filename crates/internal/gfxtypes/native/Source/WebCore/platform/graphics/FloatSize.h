@@ -32,18 +32,9 @@
 #include <WebCore/IntPoint.h>
 #include <wtf/MathExtras.h>
 
-#if PLATFORM(IOS_FAMILY)
-#include <CoreGraphics/CoreGraphics.h>
-#include <wtf/JSONValues.h>
-#endif
-
 #if USE(CG)
 typedef struct CGSize CGSize;
 #endif
-
-#if PLATFORM(MAC)
-typedef struct CGSize NSSize;
-#endif // PLATFORM(MAC)
 
 namespace WTF {
 class TextStream;
