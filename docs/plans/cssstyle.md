@@ -155,6 +155,41 @@ What is left, in the order it is likely to be wanted:
    version change; CSSOM-only rule edits are not seen until then.
 6. Style sheets inserted before the style layer is registered are lost; `domtree` could keep the candidates.
 
+Items 1, 2 and 5 are done since; the next section has the list as it stands.
+
+## Status, 2026-12-22 (the live CSSOM, branch agent/cssom-live)
+
+The CSS object model works on the crate's own engine, through WebKit's own objects. The decisions are in
+[DECISIONS.md](../DECISIONS.md) ("cssstyle: the live CSSOM without a render tree"), the limits in
+[STUBS.md](../STUBS.md) ("cssstyle: the CSSOM"), the API in the crate's [README](../../crates/cssstyle/README.md).
+
+- `getComputedStyle()` through the DOM (item 1 above). `StyleDOMServices` answers its `computed*` operations from the
+  computed style, with `Style::ComputedStyleSerializer`, when no composer provider is installed; with one (the
+  integrated engine) it still forwards, so used values stay the composer's. `CSSComputedStyleDeclaration` and
+  `computedStyleMap()` work unchanged on top. No new file: the code is in `StyleDOMServices.cpp`.
+- `matchMedia()` change events. `Style::setStandaloneViewport` evaluates the document's media query lists after it
+  drops the styles, so listeners fire on resize, colour scheme, media type, zoom and pixel ratio changes.
+- The crate's C functions and Rust API (`cssstyle::cssom`) hand out WebCore's objects as owning handles: style sheets
+  (`document.styleSheets`, `new CSSStyleSheet()`, `replaceSync`, `adoptedStyleSheets`), rules of every kind with their
+  parts, declaration blocks, computed and typed values, `matchMedia()` with listeners, and the `CSS` namespace. They
+  take the prefix `margen_cssstyle_`, which no generated binding produces, so they can link beside the generated
+  `cssom` group. The names follow the `Window` design of BINDINGS.md; the free functions become its methods once
+  `Window` and `Document` exist.
+- Tests: `tests/computed.rs` (7), `tests/sheets.rs` (8) and `tests/conditional.rs` (11) beside the earlier
+  `cssom.rs`, `environment.rs` and `style.rs`, and a doctest of the `cssom` module: 60 in all. Of "Tests to add",
+  pseudo-elements, `@layer`, `@property` and container query absence are covered (a size query does not match; whether
+  it evaluates as unknown is not visible from the CSSOM).
+
+What is left, in the order it is likely to be wanted:
+
+1. The web-platform-tests areas `cssom`, `css-conditional`, `css-variables` and `mediaqueries` in the engine job, with
+   a baseline. The lists are in `scripts/verify/` (outside this crate); `css-cascade` is there already.
+2. `Window` and `Document` objects for the public API, and `attachShadow()` in the Rust API (shadow roots work in the
+   C functions).
+3. `CSSStyleSheet.replace()` and `@import`, once scripts and fetching on the `Window` exist (DECISIONS, 2026-12-21).
+4. Container size queries, which need layout.
+5. The rest of the list above: items 3, 4 and 6, and precise invalidation in place of dropping cached styles.
+
 ## Dependencies to cut
 
 ### DOM style layer implementation reaches stylecompose

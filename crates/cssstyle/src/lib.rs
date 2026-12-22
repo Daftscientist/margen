@@ -20,8 +20,11 @@
 //! ```
 //!
 //! A document keeps up with changes made after its style was read: edits to the tree, to attributes and to `<style>` text,
-//! and the CSSOM's own edits ([`cssom`]): inserting and deleting rules, changing declarations, disabling a sheet. The next
-//! [`computed_value`] resolves again whatever the change touched.
+//! and the CSSOM's own edits ([`cssom`]): inserting and deleting rules, changing declarations, disabling a sheet,
+//! adopting constructed sheets. The next [`computed_value`] resolves again whatever the change touched. The [`cssom`]
+//! module is the web's CSS object model on the same engine objects: `getComputedStyle()`, `document.styleSheets`,
+//! `new CSSStyleSheet()` and `adoptedStyleSheets`, rules of every kind, `matchMedia()` with its change events and the
+//! `CSS` namespace.
 //!
 //! Every function runs after [`STYLE_LAYER`]. Ensure it (or call [`set_viewport`] or [`set_environment`]) before inserting
 //! style sheets into a document: a style sheet inserted while no style layer is registered is not seen later.
@@ -242,11 +245,14 @@ pub fn computed_value(element: &Node, property: &str) -> Result<String, StyleErr
 /// cssom::set_adopted_style_sheets(&doc.node(), &[theme]).unwrap();
 /// assert_eq!(style.property_value("color"), "rgb(0, 128, 0)");
 ///
-/// // matchMedia, measured against the environment.
+/// // matchMedia, measured against the environment, and told when the answer changes.
 /// let wide = cssom::match_media(&doc, "(min-width: 700px)").unwrap();
 /// assert!(wide.matches());
+/// let (sender, changes) = std::sync::mpsc::channel();
+/// let _listener = wide.add_change_listener(move |change| sender.send(change.matches).unwrap());
 /// cssstyle::set_viewport(&doc, 600, 600);
 /// assert!(!wide.matches());
+/// assert_eq!(changes.try_recv(), Ok(false));
 /// ```
 pub mod cssom {
     use super::*;
@@ -903,7 +909,8 @@ pub mod cssom {
 
         /// `addEventListener("change", listener)`: `listener` runs, on the engine thread, each time the answer changes,
         /// which happens when the environment changes ([`set_environment`](crate::set_environment),
-        /// [`set_viewport`](crate::set_viewport)). It stays added while the list lives, until it is removed.
+        /// [`set_viewport`](crate::set_viewport)). It stays added until it is removed or the last handle to the list
+        /// is dropped: no script engine keeps the list alive.
         pub fn add_change_listener(&self, listener: impl FnMut(&MediaQueryListChange) + Send + 'static) -> ChangeListener {
             let raw = self.raw;
             let context = NativePtr::new(Box::into_raw(Box::new(Box::new(listener) as ChangeCallback)));

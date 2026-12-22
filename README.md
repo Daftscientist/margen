@@ -95,6 +95,8 @@ assert_eq!(cssstyle::computed_value(&p, "width").unwrap(), "80px");
 assert_eq!(cssstyle::computed_value(&p, "color").unwrap(), "rgb(0, 128, 0)");
 ```
 
+The crate's CSS object model has the web's names in snake case: `cssstyle::cssom::get_computed_style(&p, "")`, `style_sheets(&doc.node())`, `StyleSheet::new` with `replace_sync`, `set_adopted_style_sheets` and `match_media` with a change listener ([crates/cssstyle/README.md](crates/cssstyle/README.md#rust-api)). Their names are those of the target API below.
+
 ```bash
 cargo test -p cssstyle     # this example and the crate's other tests
 cargo test -p boxlayout    # layout: box positions, sizes and text lines
@@ -137,7 +139,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 |---|---|
 | **1. Document**<br>`htmlparse`, `markdom`, `domtree`, `svgdom` | **Done** (2026-12-17). Parse, query, change and serialize HTML with no style or layout code linked. SVG elements and their attributes, no SVG drawing yet |
 | **2. Style**<br>`cssparse` | **Done.** Style sheets, rules, selectors and values |
-| `cssstyle` | **First part.** Selector matching, the cascade and computed style, measured against the screen you give (viewport, zoom, pixel ratio, dark or print) and kept up to date with CSSOM edits |
+| `cssstyle` | **First part.** Selector matching, the cascade and computed style, measured against the screen you give (viewport, zoom, pixel ratio, dark or print) and kept up to date with CSSOM edits. The CSS object model works on the engine (2026-12-22): `getComputedStyle()`, `document.styleSheets`, constructed and adopted sheets, rules of every kind, `matchMedia()` with change events, `@layer`, `@supports`, `@property` and `CSS.registerProperty()`. Values are computed values, not used values, until layout feeds them back; nothing is fetched, so `@import` and `<link>` sheets do not load |
 | `animtimeline` | **First part.** CSS animations and transitions, and animations your program makes (`animate()`), stepped by the time your program gives |
 | `stylecompose` | Planned |
 | **3. Layout**<br>`boxlayout` | **First part.** Block and inline layout, floats and line breaking, without a render tree. Tables, flex and grid are not built yet |
