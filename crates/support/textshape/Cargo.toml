@@ -1,6 +1,6 @@
 [package]
 name = "textshape"
-description = "WebKit's font layer: font descriptions and matching, generic families per script, the font cache and system fallback through fontconfig, font cascades, glyph lookup and text shaping with HarfBuzz, on Skia's fonts"
+description = "WebKit's font layer: font descriptions and matching, generic families per script, ordered in-memory fonts and fallback, font cascades, glyph lookup and text shaping with HarfBuzz, on Skia's fonts"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -16,6 +16,7 @@ default = ["std-host"]
 std-host = ["margen-wtf/std-host", "gfxtypes/std-host", "webnames/std-host", "paintlist/std-host", "resload/std-host"]
 
 [dependencies]
+margen-fonts = { path = "../margen-fonts" }
 margen-wtf = { path = "../../internal/margen-wtf", default-features = false }
 # Geometry and colours (Color in FontPaletteValues, FloatPoint in GlyphBuffer, TabSize and WritingMode in TextRun).
 gfxtypes = { path = "../../internal/gfxtypes", default-features = false }
@@ -25,7 +26,7 @@ webnames = { path = "../../internal/webnames", default-features = false }
 # contexts draw glyphs of, and the text drawing code (FontCascadePaint.cpp: drawText, emphasis marks, the glyph display
 # lists) draws through paintlist's GraphicsContext and records with its display list recorder; glyph outlines are its Paths.
 paintlist = { path = "../../paintlist", default-features = false }
-# Skia's fonts: typefaces found through fontconfig and loaded with FreeType, which the font backend measures and shapes.
+# Skia's fonts: typefaces loaded from memory with FreeType, which the font backend measures and shapes.
 margen-skia = { path = "../../internal/margen-skia" }
 # SharedBuffer: font files and font tables are bytes in a SharedBuffer (web fonts, OpenType tables, WOFF).
 resload = { path = "../resload", default-features = false }
@@ -34,3 +35,7 @@ resload = { path = "../resload", default-features = false }
 margen-build = { path = "../../internal/margen-build" }
 cc = { version = "1", features = ["parallel"] }
 pkg-config = "0.3"
+
+[dev-dependencies]
+margen-host-test.workspace = true
+margen-platform = { path = "../../internal/margen-platform" }

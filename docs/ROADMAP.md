@@ -10,9 +10,10 @@ The stripped engine (HTML and CSS only) is finished and is split into crates, bo
 
 | Crate | State |
 |---|---|
-| `margen-build`, `margen-wtf`, `webnames`, `webdata`, `gfxtypes`, `resload`, `margen-skia`, `textshape` (values and font backend), `imgcodec`, `cssparse`, `htmlparse` | Build and pass their tests on their own |
+| `margen-build`, `margen-wtf`, `webnames`, `webdata`, `gfxtypes`, `resload`, `margen-skia`, `imgcodec`, `cssparse`, `htmlparse` | Build and pass their tests on their own |
 | `margen-platform`, `margen-host-std`, `margen-host-test` | Parts 1 and 2 of the platforms work (2026-12-21 and 2026-12-22): everything the engine takes from the operating system comes through one `no_std` interface a host implements; WTF's threads, locks, clocks, pages, stack bounds and random bytes use it, every crate's own Rust is `no_std`, and the whole chain builds without the default host. What is left, per file, is in [STUBS.md](STUBS.md) ("platforms" and "platforms, part 2") |
 | `webleaf`, `leaf-compare` | Rust libraries for text encodings, Unicode algorithms, font reading and URLs behind one cargo feature each, measured against what WebKit uses (2026-12-21). The engine does not use them yet |
+| `margen-fonts`, `textshape` | The Rust crates shape, measure and draw text from [bundled fonts](FONTS.md) by default. Rust and C callers can supply ordered font sources, including installed fonts by request. Window bindings, web font fetching and moving the whole-engine reference runner to this list remain open |
 | `rendertree` | v0: the contract between the render stages, with tests. The renderer classes are not in it yet |
 | `docshot` | The snapshot format and codec, in pure Rust, with tests |
 | `margen-abi`, `margen-bindgen` | The C ABI runtime and the WebIDL-to-C/C++/Rust generator, with tests. Not yet connected to the engine crates. The packages in `bindings/` for Bun, Node, Python, Go, C# and Swift run in CI against a test double and one conformance suite; the supported languages are Rust, C, C++, Python and Bun |
@@ -27,7 +28,7 @@ The stripped engine (HTML and CSS only) is finished and is split into crates, bo
 | `stylecompose` | The crate exists (2026-12-22) and owns the style composer: WebKit's tree resolver, render tree updater and the document's update driver. It tests its boundary on its own; the code is built with the whole engine, where the engine job tests it: a change made through the web's API restyles and rebuilds only what it touches, and the next `getBoundingClientRect()` reflects it; the reference tests of generated content, pseudo-elements, list markers and `display` are in its suites. Its own build and Rust API wait for `rendertree` with renderers ([plans/stylecompose.md](plans/stylecompose.md)). The render tree's renderers have been split into tree, layout and paint parts, family by family, as the preparation for `rendertree` v1: blocks, layers, grid, text and inline, controls, flex, tables, the SVG shapes and containers (both engines), SVG resources and SVG text are done (2026-12-18 to 2026-12-22; [STUBS.md](STUBS.md), "G5" sections) |
 | Everything else | Planned (`paintcompose`, `axtree`, `pagerun`); each has a plan in [`plans/`](plans/) |
 
-So 32 crates exist, 2 of them platform hosts. Preparation ("prep") work, which cuts the wrong-direction dependencies out of the old code before a crate takes it over, has merged for `pixpaint`, `stylecompose`, `paintcompose`, `cssstyle`, `imgcodec`, `webdata`, `textshape`, `resload`, `paintlist`, `animtimeline`, `pagerun`, `boxlayout`, `gfxtypes` and `axtree`.
+So 33 crates exist, 2 of them platform hosts. Preparation ("prep") work, which cuts the wrong-direction dependencies out of the old code before a crate takes it over, has merged for `pixpaint`, `stylecompose`, `paintcompose`, `cssstyle`, `imgcodec`, `webdata`, `textshape`, `resload`, `paintlist`, `animtimeline`, `pagerun`, `boxlayout`, `gfxtypes` and `axtree`.
 
 ## Stages
 

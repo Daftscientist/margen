@@ -78,11 +78,12 @@ fn header_names(crate_dir: &Path) -> BTreeSet<String> {
 #[test]
 fn includes_stay_inside_the_crate_and_below_it() {
     let mut allowed = header_names(&crate_dir());
+    allowed.insert("font_set.h".into());
     for below in ["margen-wtf", "gfxtypes", "webnames", "resload", "webdata", "paintlist"] {
         allowed.extend(header_names(&sibling(below)));
     }
     let mut problems = Vec::new();
-    for file in native_files(&crate_dir()).into_iter().chain(["../shim/textshape_ffi.cpp".to_string()]) {
+    for file in native_files(&crate_dir()).into_iter().chain(["../shim/textshape_ffi.cpp".to_string(), "../shim/fonts_ffi.cpp".to_string(), "../src/MemoryFonts.cpp".to_string()]) {
         let text = fs::read_to_string(crate_dir().join("native").join(&file)).unwrap();
         // Conditional blocks for other ports (Core Text, Cocoa, Windows, Cairo, and FreeType's own font code, which
         // the Skia port replaces) are not compiled here; their includes are skipped. Each entry says whether the

@@ -1,10 +1,7 @@
-//! Fonts: a font description turned into installed fonts (WebKit's `FontCascade`, through its `FontCache` and
-//! fontconfig), glyph lookup with fallback, and text measured and shaped by the engine's two shapers.
-//!
-//! Which fonts exist is fontconfig's answer: the system's fonts, or the ones a configuration named in
-//! `FONTCONFIG_FILE` lists. The crate reads that configuration once, the first time a font is looked up.
+//! WebCore font cascades over a snapshot of the active font list.
 
 use alloc::{borrow::ToOwned, string::String, vec::Vec};
+use crate::{FontList, FontSet};
 use crate::description::FontDescription;
 use crate::engine::{on_engine_thread, take_string, Native};
 use core::ffi::c_char;
@@ -74,13 +71,13 @@ fn paintlist_font(font: *const paintlist::sys::margen_paintlist_font) -> PaintFo
     PaintFontPtr(font)
 }
 
-/// A font description resolved to fonts: the families of its list that are installed, in order, then the fonts
-/// fontconfig offers for characters none of them has. No web fonts take part.
+/// A description resolved against one font set. CSS families take precedence,
+/// then fallback searches the set in source order.
 ///
 /// ```no_run
 /// use textshape::{Family, FontCascade, FontDescription};
 /// let mut description = FontDescription::new();
-/// description.set_families(&[Family::Named("DejaVu Sans".into())]);
+/// description.set_families(&[Family::Named("Noto Sans".into())]);
 /// description.set_size(16.0, 16.0);
 /// let cascade = FontCascade::new(&description);
 /// println!("{} is {}px wide", "Hello", cascade.width("Hello"));
@@ -88,6 +85,7 @@ fn paintlist_font(font: *const paintlist::sys::margen_paintlist_font) -> PaintFo
 #[derive(Debug)]
 pub struct FontCascade {
     native: Native<margen_textshape_cascade>,
+    fonts: FontSet,
 }
 
 fn string_result(f: impl FnOnce(&mut usize) -> *mut c_char) -> Option<String> {
@@ -100,14 +98,23 @@ impl FontCascade {
     /// The cascade for a copy of `description`; later changes to the description do not reach it.
     pub fn new(description: &FontDescription) -> Self {
         let description = description.native();
-        Self { native: on_engine_thread(move || Native(unsafe { margen_textshape_cascade_new(description.ptr()) })) }
+        on_engine_thread(move || Self {
+            fonts: FontSet::current(),
+            native: Native(unsafe { margen_textshape_cascade_new(description.ptr()) }),
+        })
+    }
+
+    /// Build a cascade over an explicit list. For several cascades sharing
+    /// a list, open one [`FontSet`] and call [`Self::new`] inside [`FontSet::run`].
+    pub fn with_fonts(description: &FontDescription, list: &FontList) -> Self {
+        FontSet::new(list).run(|| Self::new(description))
     }
 
     /// The primary font as a font to draw with: a graphics context (paintlist) draws glyphs of it, and a display list
     /// that records them keeps it alive.
     pub fn primary_paint_font(&self) -> paintlist::PaintFont {
         let native = self.native;
-        let font = on_engine_thread(move || paintlist_font(unsafe { margen_textshape_cascade_primary_paint_font(native.ptr()) }));
+        let font = self.fonts.run(move || paintlist_font(unsafe { margen_textshape_cascade_primary_paint_font(native.ptr()) }));
         // SAFETY: the shim took a reference for us, which the PaintFont now owns.
         unsafe { paintlist::PaintFont::from_raw(font.0) }
     }
@@ -115,7 +122,7 @@ impl FontCascade {
     /// The primary font: the first family of the list that is installed, else the font cache's last resort font.
     pub fn primary_font(&self) -> FontInfo {
         let native = self.native;
-        on_engine_thread(move || {
+        self.fonts.run(move || {
             let mut info = RawFontInfo::default();
             let family = string_result(|len| unsafe { margen_textshape_cascade_primary_font(native.ptr(), &mut info, len) }).unwrap_or_default();
             FontInfo {
@@ -132,10 +139,10 @@ impl FontCascade {
     }
 
     /// The glyph `character` is drawn with: from the first font of the list that has it, else from a fallback font
-    /// fontconfig finds. `None` when no installed font has the character.
+    /// in the same set. `None` when no font has the character.
     pub fn glyph(&self, character: char) -> Option<GlyphInfo> {
         let native = self.native;
-        on_engine_thread(move || {
+        self.fonts.run(move || {
             let mut glyph = 0;
             let family = string_result(|len| unsafe { margen_textshape_cascade_glyph(native.ptr(), character as u32, &mut glyph, len) })?;
             Some(GlyphInfo { glyph, family })
@@ -146,7 +153,7 @@ impl FontCascade {
     pub fn shaper(&self, text: &str) -> Shaper {
         let native = self.native;
         let text = text.to_owned();
-        match on_engine_thread(move || unsafe { margen_textshape_cascade_code_path(native.ptr(), text.as_ptr().cast(), text.len()) }) {
+        match self.fonts.run(move || unsafe { margen_textshape_cascade_code_path(native.ptr(), text.as_ptr().cast(), text.len()) }) {
             0 => Shaper::Simple,
             1 => Shaper::Complex,
             _ => Shaper::SimpleWithGlyphOverflow,
@@ -162,7 +169,7 @@ impl FontCascade {
     pub fn width_in_direction(&self, text: &str, rtl: bool) -> f32 {
         let native = self.native;
         let text = text.to_owned();
-        on_engine_thread(move || unsafe { margen_textshape_cascade_width(native.ptr(), text.as_ptr().cast(), text.len(), rtl) })
+        self.fonts.run(move || unsafe { margen_textshape_cascade_width(native.ptr(), text.as_ptr().cast(), text.len(), rtl) })
     }
 
     /// Draws `text` into `context` as the engine paints a run of text (`FontCascade::drawText`): shaped by the shaper
@@ -174,7 +181,7 @@ impl FontCascade {
         let context = context.native_context();
         let text = text.to_owned();
         // SAFETY: the cascade and the context are alive for the call.
-        on_engine_thread(move || unsafe {
+        self.fonts.run(move || unsafe {
             margen_textshape_cascade_draw_text(native.ptr(), context.get(), text.as_ptr().cast(), text.len(), rtl, origin.x, origin.y)
         })
     }
@@ -184,7 +191,7 @@ impl FontCascade {
     pub fn shape(&self, text: &str, shaper: Shaper, rtl: bool) -> ShapedRun {
         let native = self.native;
         let text = text.to_owned();
-        on_engine_thread(move || unsafe {
+        self.fonts.run(move || unsafe {
             let run = margen_textshape_cascade_shape(native.ptr(), text.as_ptr().cast(), text.len(), rtl, shaper == Shaper::Complex);
             let count = margen_textshape_shaped_run_count(run);
             let mut glyphs = Vec::with_capacity(count);
@@ -203,12 +210,12 @@ impl FontCascade {
 impl Drop for FontCascade {
     fn drop(&mut self) {
         let native = self.native;
-        on_engine_thread(move || unsafe { margen_textshape_cascade_free(native.ptr()) });
+        self.fonts.run(move || unsafe { margen_textshape_cascade_free(native.ptr()) });
     }
 }
 
-/// The family name of the installed font the font cache finds for `family`, spelled as the font spells it, or
-/// `None` when no installed font belongs to the family. Family names match case-insensitively.
+/// The family name of the available font the font cache finds for `family`, spelled as the font spells it, or
+/// `None` when no available font belongs to the family. Family names match case-insensitively.
 pub fn installed_family(family: &str) -> Option<String> {
     let family = family.to_owned();
     on_engine_thread(move || string_result(|len| unsafe { margen_textshape_installed_family(family.as_ptr().cast(), family.len(), len) }))

@@ -43,3 +43,7 @@ lto = false
 [profile.release-lto]
 inherits = "release"
 lto = "thin"
+
+[workspace.dependencies]
+# Test harnesses can supply different font catalogues without touching the machine.
+margen-host-test = { path = "crates/hosts/margen-host-test" }

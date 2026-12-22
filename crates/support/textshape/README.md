@@ -1,43 +1,41 @@
 # textshape
 
-WebKit's font layer: font descriptions, font matching, installed fonts through fontconfig, font cascades with fallback, and the two shapers that measure and shape text.
+WebKit's font descriptions, CSS face matching, font cascades and text shaping. Layout uses the widths it measures. Drawing sends the same runs through [paintlist](../../paintlist/README.md) to a recorder or a backend such as [pixpaint](../../pixpaint/README.md).
 
-A support crate. The pipeline crates pull it in; you rarely name it yourself.
+## Choosing fonts
 
-## What it is
-
-When the CSS parser reads `font: italic bold 16px "DejaVu Sans", sans-serif`, the result is a font description: a family list, a size, a weight, a width, a slope, a locale and many smaller settings. This crate holds that description and the rules that operate on it (CSS font matching, relative weights, generic families per script, `font-size-adjust`, font feature settings, text spacing classes), and the backend that turns it into fonts and glyphs: the font cache, Skia typefaces, font cascades with fallback, glyph lookup, and the simple and HarfBuzz shapers. It measures and shapes text, and draws it through [`paintlist`](../../paintlist/README.md)'s drawing calls (`FontCascade::draw_text`); the pixels come from whichever paint backend the program installs, such as [`pixpaint`](../../pixpaint/README.md).
-
-It is the one crate here that reads files: fontconfig reads its configuration and the font files it lists. Which fonts are installed is fontconfig's answer, read once when the first font is looked up. Set `FONTCONFIG_FILE` to use a configuration of your own.
-
-## What it takes and gives
-
-| Takes | Gives |
-|---|---|
-| A requested weight, width and slope, and the faces of a family | The face CSS font matching picks |
-| A BCP 47 locale, and generic family settings per script | The script, and the family for a generic family |
-| A font description and the installed fonts | A font cascade: its primary font and metrics, and the font and glyph for each character |
-| A text and a font cascade | The width layout uses, and the shaped glyphs with their advances, string offsets and fonts |
-
-## Rust API
-
-The Rust API is a window onto the engine for tests and tools; the crates above use the C++ types directly. It is in [src/lib.rs](src/lib.rs): `select_face`, `bolder_weight`, `lighter_weight`, `script_for_locale`, `GenericFamilies`, `FontDescription`, `size_adjust_aspect`, `feature_settings`, `spacing_class`, `installed_family`, and `FontCascade` with `width`, `shape` and `shaper`. All calls run on the process's one engine thread ([`margen_wtf::engine`](../../internal/margen-wtf/README.md#the-engine-thread)).
+By default every cascade uses the [bundled fonts](../../../docs/FONTS.md), even on a machine with no installed fonts. The CSS family list says what the page asks for. A `FontList` says which faces the page can use, in fallback order.
 
 ```rust
-use textshape::{select_face, FaceCapabilities, FontRequest};
-let faces = [
-    FaceCapabilities::fixed(400.0, 100.0, 0.0),
-    FaceCapabilities::fixed(700.0, 100.0, 0.0),
-];
-let bold = FontRequest { weight: 600.0, ..FontRequest::default() };
-assert_eq!(select_face(bold, &faces), Some(1));
+use textshape::{Family, FontCascade, FontDescription, FontList, FontSet};
+
+let mut style = FontDescription::new();
+style.set_families(&[Family::Generic("-webkit-sans-serif".into())]);
+style.set_size(16.0, 16.0);
+let text = FontCascade::new(&style);
+assert_eq!(text.primary_font().family, "Noto Sans");
+assert_eq!(text.glyph('ש').unwrap().family, "Noto Sans Hebrew");
+
+// Explicitly allow installed fonts after the bundle.
+let mut sources = FontList::default();
+sources.add_system();
+let fonts = FontSet::new(&sources);
+let width = fonts.run(|| FontCascade::new(&style).width("Hello"));
+assert!(width > 0.0);
 ```
 
-## Crates it pulls in
+Open one `FontSet` for repeated work. `FontSet::run` selects it for an engine job, including calls from other crates. Each Rust cascade keeps the set it started with. For one cascade use `FontCascade::with_fonts(&style, &sources)`. `installed_family` checks the active set. The [C example](../../../docs/FONTS.md#c) shows how a binding selects a set.
 
-[`margen-wtf`](../../internal/margen-wtf/README.md), [`gfxtypes`](../../internal/gfxtypes/README.md), [`paintlist`](../../paintlist/README.md) (the drawing calls text is drawn with), [`webnames`](../../internal/webnames/README.md) (generic family names), [`resload`](../resload/README.md) (`SharedBuffer` for font data) and [`margen-skia`](../../internal/margen-skia/README.md) (Skia's typefaces and fontconfig font manager). The build asks pkg-config for fontconfig, FreeType and HarfBuzz.
+## What it measures
 
-Its C++ is listed in [native/sources.txt](native/sources.txt); [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKit. Edit the files here.
+| Input | Result |
+|---|---|
+| A weight, width and slope, and the faces of a family | The face CSS matching picks |
+| A BCP 47 locale and generic family settings | The script and the family for a generic name |
+| A description and a font set | The primary font and its metrics, then a font and glyph for each character |
+| Text and a cascade | A width, shaped glyphs, advances, UTF-16 offsets and font names |
+
+The [Rust API](src/lib.rs) runs on the [engine thread](../../internal/margen-wtf/README.md#the-engine-thread). WebCore selects the simple shaper or HarfBuzz. The simple shaper can include a zero-width entry for a trailing UTF-16 surrogate.
 
 ## Build and test
 
@@ -45,4 +43,6 @@ Its C++ is listed in [native/sources.txt](native/sources.txt); [native/PROVENANC
 cargo test -p textshape
 ```
 
-Setup is described once, in [CONTRIBUTING.md](../../../CONTRIBUTING.md#setup). The tests run the backend over two fonts in [tests/data](tests/data), installed through a private fontconfig configuration so no system font takes part: Ahem, whose glyphs are one em wide so widths are exact, and Noto Sans Devanagari. [tests/boundary.rs](tests/boundary.rs) checks that the native code includes only this crate's headers and those of the crates above.
+See [setup](../../../CONTRIBUTING.md#setup). The [Cargo build](tests/cargo/build.rs) uses WebCore's [native sources](native/sources.txt) with the [in-memory Skia manager](src/MemoryFonts.cpp). It uses [margen-fonts](../margen-fonts/README.md), [margen-skia](../../internal/margen-skia/README.md), [gfxtypes](../../internal/gfxtypes/README.md), [webnames](../../internal/webnames/README.md), [resload](../resload/README.md), paintlist and margen-wtf. Skia still links fontconfig. Textshape ignores `FONTCONFIG_FILE`.
+
+[Two-host tests](tests/determinism.rs) compare glyphs and advances for a multilingual page. [Font set tests](tests/font_sets.rs) alternate live cascades. [Shaping tests](tests/fonts.rs) use a private list of [two faces](tests/data/README.md) to check exact metrics, conjuncts and recorded glyphs. [Boundary tests](tests/boundary.rs) check source ownership and includes.

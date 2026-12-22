@@ -29,9 +29,9 @@
   <img alt="Compiler: clang 20" src="https://img.shields.io/badge/clang-20-353C2D?logo=llvm&logoColor=white&labelColor=181B17">
   <br>
   <!-- readme-stats:begin -->
-  <img alt="32 crates" src="https://img.shields.io/badge/crates-32-536F0A?labelColor=181B17">
-  <img alt="690 test functions in the crates" src="https://img.shields.io/badge/tests-690-536F0A?labelColor=181B17">
-  <img alt="1,021,339 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C021%2C339-536F0A?labelColor=181B17">
+  <img alt="33 crates" src="https://img.shields.io/badge/crates-33-536F0A?labelColor=181B17">
+  <img alt="697 test functions in the crates" src="https://img.shields.io/badge/tests-697-536F0A?labelColor=181B17">
+  <img alt="1,022,559 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C022%2C559-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-22" src="https://img.shields.io/badge/counted-2026--12--22-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
   <br>
@@ -54,7 +54,7 @@
   <sub><a href="crates/htmlparse/README.md">htmlparse</a> · <a href="crates/markdom/README.md">markdom</a> · <a href="crates/domtree/README.md">domtree</a> · <a href="crates/svgdom/README.md">svgdom</a> · <a href="crates/cssparse/README.md">cssparse</a> · <a href="crates/cssstyle/README.md">cssstyle</a> · <a href="crates/animtimeline/README.md">animtimeline</a> · <a href="crates/stylecompose/README.md">stylecompose</a> · <a href="crates/rendertree/README.md">rendertree</a> · <a href="crates/boxlayout/README.md">boxlayout</a> · <a href="crates/boxpaint/README.md">boxpaint</a> · <a href="crates/paintlist/README.md">paintlist</a> · <a href="crates/pixpaint/README.md">pixpaint</a> · <a href="crates/docshot/README.md">docshot</a></sub>
 </p>
 
-> **Early development, not released.** 32 crates exist, 2 of them platform hosts. The DOM works on its own, the first parts of style, layout, animation and drawing work, and simple pages already go all the way from HTML to a PNG ([example](examples/html-to-png/README.md)). Painting every kind of page and live interaction are still planned. No language binding runs on the engine yet: the packages for Bun, Node, Python, Go, C# and Swift are tested in CI against a test double. Margen is meant to be used from Rust, C, C++, Python and Bun. See [Status](#status).
+> **Early development, not released.** 33 crates exist, 2 of them platform hosts. Text is laid out from a [bundled font set](docs/FONTS.md), so the same page gives the same result on every computer. The DOM works on its own, the first parts of style, layout, animation and drawing work, and simple pages already go all the way from HTML to a PNG ([example](examples/html-to-png/README.md)). Painting every kind of page and live interaction are still planned. No language binding runs on the engine yet: the packages for Bun, Node, Python, Go, C# and Swift are tested in CI against a test double. Margen is meant to be used from Rust, C, C++, Python and Bun. See [Status](#status).
 
 ## Contents
 
@@ -81,7 +81,9 @@ Margen is WebKit's WebCore with everything that isn't HTML and CSS taken out (no
 
 ## Quick look
 
-**What runs today.** Each crate has a small Rust API, which its tests use. This is the documentation example of `cssstyle`, which runs as one of its tests: parse a page, find an element with a selector, and read its computed style for an 800 by 600 viewport.
+**What runs today.** The Rust crates can lay out and draw text without any fonts installed. They use the [bundled fonts](docs/FONTS.md) by default. You can supply an ordered list of your own or opt into the host's installed fonts.
+
+Each crate has a small Rust API, which its tests use. This is the documentation example of `cssstyle`, which runs as one of its tests: parse a page, find an element with a selector, and read its computed style for an 800 by 600 viewport.
 
 ```rust
 use domtree::Document;
@@ -135,7 +137,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 
 ## Status
 
-32 crates exist today (13 crates you use, and `stylecompose`, which owns its code but has no API until it builds on its own; the rest are support crates, internal plumbing and tools, and the 2 platform hosts in [`crates/hosts/`](crates/hosts/README.md)); 3 more crates are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
+33 crates exist today (13 crates you use, and `stylecompose`, which owns its code but has no API until it builds on its own; the rest are support crates, internal plumbing and tools, and the 2 platform hosts in [`crates/hosts/`](crates/hosts/README.md)); 3 more crates are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
 
 | Crates | State |
 |---|---|
@@ -156,7 +158,8 @@ Each of these uses only the crates it needs. They are what Margen is being built
 | **API documentation**<br>[`docs/reference/`](docs/reference/README.md), [`docs/site/`](docs/site/README.md), [`margen-docgen`](crates/internal/margen-docgen/README.md) | **First part.** A reference page for every one of the 194 interfaces in Rust, C, C++, Python and Bun, with each language's signatures generated from the WebIDL, whether each member is available (1,430 of the web interfaces' 2,030 members are generated in the C ABI, and each of the others says why not), and a specification link on every member. 25 interfaces are described in full in our own words, among them `Window`, `Document`, `Node`, `Element`, `HTMLElement`, `CSSStyleDeclaration`, `DOMTokenList`, `Event`, `EventTarget`, `DOMRect`, the engines and the output functions; a coverage page counts the rest (399 of 1,460 members described). Guides for each language and a C memory guide. Every example is compiled (C, C++) or parsed (Rust, Python, Bun) in CI against the generated declarations; none runs yet, since no binding runs on the engine. The site has search, light and dark themes, and Markdown and `llms.txt` copies for agents; the [docs workflow](.github/workflows/docs.yml) builds it and publishes it to GitHub Pages from `main` |
 | **Security checks**<br>[`fuzz/`](fuzz/README.md), [`SECURITY.md`](SECURITY.md) | **Working.** Seven fuzz targets (HTML and XML parsing, CSS parsing, selector matching, style computation) and sanitizer runs of the crates' tests run on Depot; they found two memory-safety bugs in the crates' glue code, both fixed ([what they found](docs/FUZZING.md)). Layout, painting, images, fonts and the bindings are not fuzzed yet. A tool maps WebKit's security fixes to the crates' files |
 | **Platforms**<br>[`margen-platform`](crates/internal/margen-platform/README.md), [`crates/hosts/`](crates/hosts/README.md) | **Parts 1 and 2 done.** What the engine takes from the operating system (clocks, random bytes, memory pages, stack bounds, and optionally threads, locks and fonts) comes through one `no_std` interface that a host implements: `margen-host-std` for Linux, macOS and Windows, `margen-host-test` with no operating system. WebKit's base library uses it, every crate's own Rust is `no_std`, and turning off default features builds the whole chain without the default host. Files, time zones, ICU, memory queries, logging and font discovery still use the operating system, listed per file, and a check fails on any new use ([how](docs/ARCHITECTURE.md#the-platform-what-the-engine-takes-from-outside)). The C++ is built and tested on Linux only |
-| **Support and internal**<br>[`support/`](crates/support/README.md), [`internal/`](crates/internal/README.md) | **Done.** Fonts and text, image decoding, resource loading, WebKit's base library, Skia and the build and binding tools build and pass their tests; `engine-tests` checks twelve crates together. `webleaf`, Rust libraries measured against WebKit's, is not used by the engine yet |
+| **Fonts and text**<br>[`margen-fonts`](crates/support/margen-fonts/README.md), [`textshape`](crates/support/textshape/README.md) | **Working** (Rust and C). Text is shaped, measured and drawn from bundled fonts by default (sans, serif and monospace with Latin, Greek and Cyrillic, plus Arabic, Hebrew, Devanagari, Chinese, Japanese, Korean and emoji), never from the computer's installed fonts unless you ask: the same page gives the same glyphs and advances on any machine. You can pass your own ordered list of files, directories and bytes. The [coverage table](docs/FONTS.md#what-ships) lists what ships. The `fonts=` setting of the Window, and `@font-face` loading, are planned |
+| **Support and internal**<br>[`support/`](crates/support/README.md), [`internal/`](crates/internal/README.md) | **Done.** Image decoding, resource loading, WebKit's base library, Skia and the build and binding tools build and pass their tests; `engine-tests` checks twelve crates together. `webleaf`, Rust libraries measured against WebKit's, is not used by the engine yet |
 | **Release size**<br>[Measurements and budgets](docs/SIZE.md) | The Size workflow measures library archives and the stripped HTML-to-PNG and integrated engine programs on Depot. The engine uses system ICU |
 
 **Checks that run on Depot.** The engine job, the fuzzers and sanitizers, and the size report build C++ on [Depot](https://depot.dev). Their GitHub workflows need the repository's `DEPOT_TOKEN` secret (the `DEPOT_PROJECT` and `DEPOT_ORG` variables are set), which is not set yet: the engine and size workflows fail for lack of it, and the fuzz and sanitizer jobs skip themselves. Until then these checks run by hand with the scripts in [`scripts/`](scripts/README.md) (`margen-build`, `margen-engine`, `margen-fuzz`, `margen-sanitize`).
@@ -230,7 +233,7 @@ The IDL for all of these except Canvas is still in the tree. Canvas was removed 
 
 ## The crates
 
-Margen is a pipeline. Pick the step you want to stop at; the crates before it come in through Cargo. Each crate compiles its own slice of WebKit's C++ ([how](docs/ARCHITECTURE.md)), and nothing does network or file I/O: when a crate needs bytes (a stylesheet, an image, a font) it asks your code.
+Margen is a pipeline. Pick the step you want to stop at; the crates before it come in through Cargo. Each crate that uses WebKit compiles its own slice of C++ ([how](docs/ARCHITECTURE.md)). The host supplies external data. For example, when a crate needs bytes (a stylesheet, an image, a font) it asks your code.
 
 ### 1. HTML into a document
 

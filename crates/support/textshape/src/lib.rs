@@ -1,12 +1,10 @@
 //! WebKit's font layer, below the CSS parser. It holds the font values (font descriptions, choosing a face within a
 //! family, the generic families an application configures per script, which script a locale uses,
 //! font-size-adjust, font feature settings, the character classes of CSS text spacing, the text run and glyph
-//! buffer types) and the font backend that turns them into fonts: the font cache, which finds installed fonts
-//! through fontconfig and loads them with Skia, the font cascade with its fallback, glyph lookup, and the two
-//! shapers that measure text, one glyph per character for simple text and HarfBuzz for complex scripts.
-//!
-//! Every answer comes from WebCore's own C++, so it is exactly the engine's. The crate measures and shapes text; it
-//! draws nothing (the code that paints glyphs stays with the graphics context, above it).
+//! buffer types) and the font backend that turns them into fonts: a cascade over an ordered list of fonts,
+//! glyph lookup and the simple and HarfBuzz shapers. Drawing goes through paintlist.
+//! The default list contains only bundled fonts. Use [`FontList`] to assemble sources
+//! and [`FontSet::run`] to select them for a job.
 //!
 //! ```
 //! use textshape::{select_face, FaceCapabilities, FontRequest};
@@ -34,12 +32,13 @@ extern crate webnames;
 mod description;
 mod engine;
 mod families;
+mod font_set;
 mod fonts;
 mod matching;
 mod script;
 mod text;
 
-/// The crate's C functions, generated from `include/margen/textshape.h` (see `margen_build::Ffi`). The safe API is
+/// The crate's C functions, generated from `include/margen/textshape.h` and `src/font_set.h` (see `margen_build::Ffi`). The safe API is
 /// built on them; they are public for the crates above, whose generated declarations name the types they share.
 #[doc(hidden)]
 #[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
@@ -49,6 +48,8 @@ pub mod sys {
 
 pub use description::{family_name_hash, family_names_equal, Family, FontDescription};
 pub use families::{GenericFamilies, GenericFamily};
+pub use font_set::FontSet;
+pub use margen_fonts::FontList;
 pub use fonts::{installed_family, FontCascade, FontInfo, GlyphInfo, ShapedGlyph, ShapedRun, Shaper};
 pub use matching::{bolder_weight, lighter_weight, select_face, FaceCapabilities, FontRequest, BOLD_WEIGHT, ITALIC_SLOPE, NORMAL_WEIGHT, NORMAL_WIDTH};
 pub use script::{script_for_locale, Script};
