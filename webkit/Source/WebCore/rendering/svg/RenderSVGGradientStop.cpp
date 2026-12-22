@@ -30,6 +30,8 @@
 #include "SVGGradientElement.h"
 #include "SVGNames.h"
 #include "SVGStopElement.h"
+#include <WebCore/SVGResourceStageClients.h>
+#include <WebCore/SVGResourceStageState.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -71,10 +73,13 @@ void RenderSVGGradientStop::styleDidChange(Style::Difference diff, const Style::
     downcast<LegacyRenderSVGResourceContainer>(*renderer).removeAllClientsFromCacheAndMarkForInvalidation();
 }
 
+// Forwarding members: the original signatures stay here (vtable slots and every caller outside the halves). The bodies
+// are the <name>Implementation members, defined in layout/algorithms/g5/svg-res/RenderSVGGradientStopLayout.cpp and
+// reached through the typed families of rendering/stage/svg-res/SVGResourceStageClients.h.
+
 void RenderSVGGradientStop::layout()
 {
-    StackStats::LayoutCheckPoint layoutCheckPoint;
-    clearNeedsLayout();
+    svgResourceLayoutClient(*this).layout(*this);
 }
 
 SVGGradientElement* RenderSVGGradientStop::gradientElement()

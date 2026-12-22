@@ -99,6 +99,14 @@ private:
 
     EnumeratedArray<RepaintRectCalculation, FloatRect, RepaintRectCalculation::Accurate> m_clipBoundaries;
     WeakHashMap<const RenderObject, std::unique_ptr<ClipperData>, SingleThreadWeakPtrImpl> m_clipperMap;
+
+    // G5 S1B and S2B. The original bodies of the members above that LegacyRenderSVGResourceClipper executes through the
+    // typed paint families (rendering/stage/svg-res/SVGResourceStageClients.h). The members keep their signatures and
+    // forward to the family; the bodies are defined in paint/g5/svg-res/ and called only by IntegratedSVGResourcePaint
+    // (in the family files there).
+    friend class IntegratedSVGResourcePaint;
+
+    OptionSet<ApplyResult> applyResourceImplementation(RenderElement& renderer, const Style::ComputedStyle&, GraphicsContext*& context, OptionSet<RenderSVGResourceMode> resourceMode);
 };
 
 }

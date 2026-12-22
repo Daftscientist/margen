@@ -2,10 +2,14 @@
 #include "config.h"
 #include "RenderStageServices.h"
 namespace WebCore {
+void installSVGResourceLayoutFamily(RenderStageServices&);
+void installSVGResourcePaintFamily(RenderStageServices&);
 void installSVGTextLayoutFamily(RenderStageServices&);
 void installSVGTextPaintFamily(RenderStageServices&);
 static void installSVGStages(RenderStageServices& services, Document&)
 {
+    installSVGResourceLayoutFamily(services);
+    installSVGResourcePaintFamily(services);
     installSVGTextLayoutFamily(services);
     installSVGTextPaintFamily(services);
 }

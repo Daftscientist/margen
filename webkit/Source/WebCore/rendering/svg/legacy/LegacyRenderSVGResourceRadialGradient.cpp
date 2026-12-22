@@ -23,6 +23,8 @@
 #include "LegacyRenderSVGResourceRadialGradient.h"
 
 #include "LegacyRenderSVGResourceRadialGradientInlines.h"
+#include <WebCore/SVGResourceStageClients.h>
+#include <WebCore/SVGResourceStageState.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -62,14 +64,13 @@ float LegacyRenderSVGResourceRadialGradient::focalRadius(const RadialGradientAtt
     return SVGLengthContext::resolveLength(protect(radialGradientElement()).ptr(), attributes.gradientUnits(), attributes.fr());
 }
 
+// Forwarding members: the original signatures stay here (vtable slots and every caller outside the halves). The bodies
+// are the <name>Implementation members, defined in paint/g5/svg-res/LegacyRenderSVGResourceRadialGradientPaint.cpp and
+// reached through the typed families of rendering/stage/svg-res/SVGResourceStageClients.h.
+
 Ref<Gradient> LegacyRenderSVGResourceRadialGradient::buildGradient(const Style::ComputedStyle& style) const
 {
-    return Gradient::create(
-        Gradient::RadialData { focalPoint(m_attributes), centerPoint(m_attributes), focalRadius(m_attributes), radius(m_attributes), 1 },
-        gradientColorInterpolationMethod(),
-        platformSpreadMethodFromSVGType(m_attributes.spreadMethod()),
-        stopsByApplyingColorFilter(m_attributes.stops(), style),
-        false);
+    return svgResourcePaintClient(*this).buildGradient(*this, style);
 }
 
 }

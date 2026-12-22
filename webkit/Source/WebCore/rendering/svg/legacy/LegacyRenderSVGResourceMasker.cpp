@@ -30,6 +30,8 @@
 #include "LegacyRenderSVGResourceMaskerInlines.h"
 #include "SVGRenderingContext.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include <WebCore/SVGResourceStageClients.h>
+#include <WebCore/SVGResourceStageState.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -54,120 +56,13 @@ void LegacyRenderSVGResourceMasker::removeClientFromCache(RenderElement& client)
     m_masker.remove(client);
 }
 
-auto LegacyRenderSVGResourceMasker::applyResource(RenderElement& renderer, const Style::ComputedStyle&, GraphicsContext*& context, OptionSet<RenderSVGResourceMode> resourceMode) -> OptionSet<ApplyResult>
+// Forwarding members: the original signatures stay here (vtable slots and every caller outside the halves). The bodies
+// are the <name>Implementation members, defined in paint/g5/svg-res/LegacyRenderSVGResourceMaskerPaint.cpp and reached
+// through the typed families of rendering/stage/svg-res/SVGResourceStageClients.h.
+
+auto LegacyRenderSVGResourceMasker::applyResource(RenderElement& renderer, const Style::ComputedStyle& a1, GraphicsContext*& context, OptionSet<RenderSVGResourceMode> resourceMode) -> OptionSet<ApplyResult>
 {
-    ASSERT(context);
-    ASSERT_UNUSED(resourceMode, !resourceMode);
-
-    auto result = m_masker.ensure(renderer, [] {
-        return makeUnique<MaskerData>();
-    });
-
-    bool missingMaskerData = result.isNewEntry;
-    MaskerData* maskerData = result.iterator->value.get();
-    AffineTransform absoluteTransform = SVGRenderingContext::calculateTransformationToOutermostCoordinateSystem(renderer);
-    FloatRect decoratedBounds = renderer.decoratedBoundingBox();
-
-    // Masks define a clipping region via x/y/width/height attributes.
-    // We need to get the effective area to mask.
-    SVGRenderSupport::applyResourceEffectsToRect(renderer, decoratedBounds);
-
-    // Ignore 2D rotation, as it doesn't affect the size of the mask.
-    FloatSize scale(absoluteTransform.xScale(), absoluteTransform.yScale());
-
-    // Determine scale factor for the mask. The size of intermediate ImageBuffers shouldn't be bigger than kMaxFilterSize.
-    ImageBuffer::sizeNeedsClamping(decoratedBounds.size(), scale);
-
-    if (!maskerData->maskImage && !decoratedBounds.isEmpty()) {
-        auto maskColorSpace = DestinationColorSpace::SRGB();
-        auto drawColorSpace = DestinationColorSpace::SRGB();
-
-        if (style().colorInterpolation() == ColorInterpolation::LinearRGB) {
-#if USE(CG) || USE(SKIA)
-            maskColorSpace = DestinationColorSpace::LinearSRGB();
-#endif
-            drawColorSpace = DestinationColorSpace::LinearSRGB();
-        }
-        // FIXME (149470): This image buffer should not be unconditionally unaccelerated. Making it match the context breaks alpha masking, though.
-        maskerData->maskImage = context->createScaledImageBuffer(decoratedBounds, scale, maskColorSpace, RenderingMode::Unaccelerated);
-        if (!maskerData->maskImage)
-            return { };
-
-        if (!drawContentIntoMaskImage(maskerData, drawColorSpace, &renderer))
-            maskerData->maskImage = nullptr;
-    }
-
-    if (!maskerData->maskImage)
-        return { };
-
-    SVGRenderingContext::clipToImageBuffer(*context, decoratedBounds, scale, maskerData->maskImage, missingMaskerData);
-    return { ApplyResult::ResourceApplied };
-}
-
-bool LegacyRenderSVGResourceMasker::drawContentIntoMaskImage(MaskerData* maskerData, const DestinationColorSpace& colorSpace, RenderObject* object)
-{
-    RefPtr maskImage = maskerData->maskImage;
-    auto& maskImageContext = maskImage->context();
-    auto objectBoundingBox = object->objectBoundingBox();
-
-    if (!drawContentIntoContext(maskImageContext, objectBoundingBox))
-        return false;
-
-#if !USE(CG) && !USE(SKIA)
-    maskImage->transformToColorSpace(colorSpace);
-#else
-    UNUSED_PARAM(colorSpace);
-#endif
-
-    // Create the luminance mask.
-    if (style().maskType() == MaskType::Luminance)
-        maskImage->convertToLuminanceMask();
-
-    return true;
-}
-
-bool LegacyRenderSVGResourceMasker::drawContentIntoContext(GraphicsContext& context, const FloatRect& objectBoundingBox)
-{
-    // Eventually adjust the mask image context according to the target objectBoundingBox.
-    AffineTransform maskContentTransformation;
-
-    Ref maskElement = this->maskElement();
-    if (maskElement->maskContentUnits() == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX) {
-        maskContentTransformation.translate(objectBoundingBox.location());
-        maskContentTransformation.scale(objectBoundingBox.size());
-        context.concatCTM(maskContentTransformation);
-    }
-
-    // Draw the content into the ImageBuffer.
-    for (Ref child : childrenOfType<SVGElement>(maskElement)) {
-        CheckedPtr renderer = child->renderer();
-        if (!renderer)
-            continue;
-        if (renderer->needsLayout())
-            return false;
-        const CheckedRef style = renderer->style();
-        if (style->display() == Style::DisplayType::None)
-            continue;
-        SVGRenderingContext::renderSubtreeToContext(context, *renderer, maskContentTransformation);
-    }
-
-    return true;
-}
-
-bool LegacyRenderSVGResourceMasker::drawContentIntoContext(GraphicsContext& context, const FloatRect& destinationRect, const FloatRect& sourceRect, ImagePaintingOptions options)
-{
-    GraphicsContextStateSaver stateSaver(context);
-
-    context.setCompositeOperation(options.compositeOperator(), options.blendMode());
-
-    context.translate(destinationRect.location());
-
-    if (destinationRect.size() != sourceRect.size())
-        context.scale(destinationRect.size() / sourceRect.size());
-
-    context.translate(-sourceRect.location());
-
-    return drawContentIntoContext(context, { { }, destinationRect.size() });
+    return svgResourcePaintClient(*this).applyResource(*this, renderer, a1, context, resourceMode);
 }
 
 void LegacyRenderSVGResourceMasker::calculateMaskContentRepaintRect(RepaintRectCalculation repaintRectCalculation)

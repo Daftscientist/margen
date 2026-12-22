@@ -55,6 +55,16 @@ protected:
     ColorInterpolationMethod gradientColorInterpolationMethod() const;
 
     RefPtr<Gradient> m_gradient;
+
+private:
+    // G5 S1B and S2B. The original bodies of the members above that RenderSVGResourceGradient executes through the
+    // typed paint families (rendering/stage/svg-res/SVGResourceStageClients.h). The members keep their signatures and
+    // forward to the family; the bodies are defined in paint/g5/svg-res/ and called only by IntegratedSVGResourcePaint
+    // (in the family files there).
+    friend class IntegratedSVGResourcePaint;
+
+    bool prepareFillOperationImplementation(GraphicsContext& context, const RenderLayerModelObject& targetRenderer, const Style::ComputedStyle& style);
+    bool prepareStrokeOperationImplementation(GraphicsContext& context, const RenderLayerModelObject& targetRenderer, const Style::ComputedStyle& style);
 };
 
 }
