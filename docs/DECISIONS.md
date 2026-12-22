@@ -1872,7 +1872,7 @@ Package thread-safety-bindings; decided by the worker, following docs/BINDINGS.m
 - **Handles are `Send` and `Sync`, closures are `Send`.** `Handle<I>` in `margen-abi`, every generated Rust handle and the `Window` can be moved and shared; the closures a callback takes must be `Send` because they may run on any thread that dispatches. The `Rc` and `RefCell` in the shared suite's Rust runner became `Arc` and `Mutex`.
 - **`margen_init_document_thread()` stays as the way for a program to give the engine its own thread** (its WebKit main thread). Calls from other threads then fail with `InvalidStateError` instead of being handed over, because there is no thread to hand them to.
 - **The test double lets one thread at a time in** (a recursive lock), runs jobs on a thread of its own, and counts no wrong-thread calls, so that the suite's threading cases and each language's own thread tests mean the same against the double as against the engine.
-- **Release stays two ways.** Every binding releases at once, through the hand-over, because that is correct on any thread. `margen_release_later` and `margen_drain_release_queue` remain for a host that must not wait, and the shared suite's queue case stays in C and C++ and is not applicable in Rust and Python, with the reason in the case file.
+- **Release stays two ways.** Every binding releases at once, through the hand-over, because that is correct on any thread (Python's cycle collector is the exception, below). `margen_release_later` and `margen_drain_release_queue` remain for a host that must not wait, and the shared suite's queue case stays in C and C++ and is not applicable in Rust and Python, with the reason in the case file.
 
 **Alternatives.**
 
@@ -1916,4 +1916,14 @@ Package thread-safety-bindings; decided by the worker, for the owner to confirm.
 - **A panic inside `batch` is resumed on the calling thread** in Rust, as C++ rethrows an exception and Python raises it.
 
 **Alternatives.** Making the creating thread the document thread and running other threads' calls when it next calls into the library: rejected, a program that waits for its workers would deadlock. A lock around the engine, run on whichever thread calls: rejected above (atom strings belong to one thread).
+
+## 2026-12-22: what review of the any-thread work changed
+
+Package thread-safety-bindings; decided by the worker.
+
+- **`engine::run` reaches a waiting engine thread.** While the engine thread waits for a callback it reads only the queue of the call that caused it, so a Rust job asked for inside the callback (a new `Window`, `margen::init`, any crate's Rust API) waited for ever in the engine's own queue. `margen-abi` tells `margen-wtf` how to reach the engine thread then (`engine::set_waiting_route`).
+- **`engine::post` queues on the engine thread too,** as `margen_post_to_document_thread` says, except on a thread the program adopted, which has no queue. A job of `margen_run_on_document_thread` started inside a callback has its callbacks on the engine thread, like any other such job.
+- **A copy that takes no reference must not release one.** On a thread the engine cannot be reached from, `retain` returns null: Rust's `clone` panics, and a C++ copy is empty, like a moved-from handle.
+- **Go and C# keep every wrapper alive until its call returns** (`runtime.KeepAlive`, `GC.KeepAlive`): their finalisers run on another thread, which would otherwise release an object a call is using.
+- **Python queues what its cycle collector finds.** A release waits for the engine, and a collection runs on whichever thread happens to allocate, perhaps holding a lock a listener wants. The package queues those releases and the next call makes them. A wrapper whose last name goes away is still released at once. Using `margen_release_later` instead was rejected: its queue needs a call that drains it, and the package's own queue keeps `free_user_data` on a Python thread. Posting the release to the engine thread was rejected: it would call Python from that thread, at interpreter exit too.
 

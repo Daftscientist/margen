@@ -5,6 +5,7 @@
 
 use margen::dom::Document;
 use margen::{Window, WindowInit};
+use std::panic::AssertUnwindSafe;
 use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
@@ -30,6 +31,14 @@ fn a_thread_of_the_programs_own_can_be_the_document_thread() {
     let id = |document: &Document| document.query_selector("p").unwrap().unwrap().id();
     assert_eq!(id(&window.document()), "mine");
     assert_eq!(window.batch(id).unwrap(), "mine");
+
+    // Copying a handle there would take no reference and still release one: it panics instead.
+    let (document, copy) = (window.document(), window.clone());
+    assert!(elsewhere(move || std::panic::catch_unwind(AssertUnwindSafe(|| document.clone())).is_err()));
+    assert!(elsewhere(move || std::panic::catch_unwind(AssertUnwindSafe(|| copy.clone())).is_err()));
+    let batched = window.clone();
+    assert!(elsewhere(move || batched.batch(|_| ()).is_err()), "batch reports that it cannot run, without panicking");
+    assert_eq!(id(&window.document()), "mine");
 
     let document = window.document();
     let error = elsewhere(move || document.query_selector("p").err()).expect("a call from another thread fails");

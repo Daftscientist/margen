@@ -244,6 +244,9 @@ namespace {
 struct Work {
     JobFunction function;
     void* context;
+    // For work the document thread runs: a job given to margen_run_on_document_thread, whose callbacks run on the
+    // document thread like the job itself, and not on the thread waiting for it.
+    bool direct { false };
     // Whether the work has run. Set under the session's lock; the waiting thread may also read it without, while it spins.
     std::atomic<bool> finished { false };
     // What the thread that ran the work recorded, for the thread that asked for it.
@@ -298,6 +301,15 @@ void runWork(Work& work)
     work.stringLength = lastStringLength;
 }
 
+// Run, on the document thread, work that the thread waiting in `session` asked for. The callbacks it causes go back to
+// that thread, unless the work is a job of margen_run_on_document_thread.
+void runForCaller(Session& session, Work& work)
+{
+    Session* previous = std::exchange(engineSession, work.direct ? nullptr : &session);
+    runWork(work);
+    engineSession = previous;
+}
+
 // Give the waiting thread what the work recorded.
 void takeResult(Work& work)
 {
@@ -311,7 +323,7 @@ void takeResult(Work& work)
 
 // Wait until `work` has finished, running the items `queue` gets meanwhile on this thread. The queue is the session's
 // `forCaller` on the caller's thread (callbacks) and its `forEngine` on the document thread (nested calls).
-void waitFor(Session& session, Work& work, WTF::Vector<Work*> Session::* queue, bool runWorkItself)
+void waitFor(Session& session, Work& work, WTF::Vector<Work*> Session::* queue, bool runForEngine)
 {
     // A call that takes a few microseconds is over before a sleeping thread has been woken, so look a little first.
     for (int spin = 0; spin < spinLimit && !work.finished.load(std::memory_order_acquire); ++spin) {
@@ -325,8 +337,8 @@ void waitFor(Session& session, Work& work, WTF::Vector<Work*> Session::* queue, 
             Work* item = items[0];
             items.removeAt(0);
             session.lock.unlock();
-            if (runWorkItself)
-                runWork(*item);
+            if (runForEngine)
+                runForCaller(session, *item);
             else
                 item->function(item->context);
             session.lock.lock();
@@ -343,8 +355,6 @@ void waitFor(Session& session, Work& work, WTF::Vector<Work*> Session::* queue, 
 struct Launch {
     WTF::Ref<Session> session;
     Work* work;
-    // The work runs on the document thread for its own sake (margen_run_on_document_thread), so its callbacks do too.
-    bool direct;
 };
 
 // Calls on their way to the document thread; the engine thread stays awake a moment after a call while there are none.
@@ -356,10 +366,8 @@ void runLaunch(void* pointer)
     auto* launch = static_cast<Launch*>(pointer);
     WTF::Ref<Session> session = WTF::move(launch->session);
     Work* work = launch->work;
-    Session* previous = std::exchange(engineSession, launch->direct ? nullptr : session.ptr());
     delete launch;
-    runWork(*work);
-    engineSession = previous;
+    runForCaller(session.get(), *work);
     // The caller owns the work and may return as soon as it sees it finished: it is not touched after this. The session
     // is kept alive by the reference taken above.
     session->lock.lock();
@@ -373,11 +381,17 @@ void runLaunch(void* pointer)
     }
 }
 
+bool runWhileEngineWaits(JobFunction, void*);
+
 bool handOver(JobFunction function, void* context, bool direct)
 {
     if (testing())
         handedOverCalls.fetch_add(1, std::memory_order_relaxed);
-    Work work { function, context };
+    // Rust code reaches the engine through margen-wtf's queue, which the document thread is not reading while it waits
+    // for one of this thread's callbacks. Say how to reach it then; no callback can be delivered before this.
+    static const bool routed = (margen_abi_set_waiting_route(runWhileEngineWaits), true);
+    static_cast<void>(routed);
+    Work work { function, context, direct };
     if (Session* session = callerSession) {
         // Called from inside a callback this thread is running for the document thread: it is waiting for us, so the
         // call goes to it directly.
@@ -390,7 +404,7 @@ bool handOver(JobFunction function, void* context, bool direct)
         return true;
     }
     auto session = Session::create();
-    auto* launch = new Launch { session.copyRef(), &work, direct };
+    auto* launch = new Launch { session.copyRef(), &work };
     callerSession = session.ptr();
     incomingLaunches.fetch_add(1, std::memory_order_relaxed);
     if (!margen_abi_post_to_engine_thread(runLaunch, launch)) {
@@ -404,6 +418,13 @@ bool handOver(JobFunction function, void* context, bool direct)
     callerSession = nullptr;
     takeResult(work);
     return true;
+}
+
+// Run function(context) on the document thread if it is waiting for this one, which is then running a callback for it.
+// False, running nothing, if it is not.
+bool runWhileEngineWaits(JobFunction function, void* context)
+{
+    return callerSession && handOver(function, context, false);
 }
 
 } // namespace

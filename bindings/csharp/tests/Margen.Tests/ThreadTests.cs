@@ -170,6 +170,42 @@ public class ManyThreadTests : EngineTest
     }
 
     [Fact]
+    public void AWrapperIsNotFinalizedWhileItsCallRuns()
+    {
+        // Temporaries: after their handle is read nothing refers to these wrappers, while the string arguments are still
+        // being converted. Collections forced from another thread must not release an object a call is about to use.
+        var document = TestWindows.NewDocument();
+        var root = document.CreateElement("div");
+        var text = new string('x', 4096);
+        using var stop = new CancellationTokenSource();
+        var collector = new Thread(() =>
+        {
+            while (!stop.IsCancellationRequested)
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+            }
+        });
+        collector.Start();
+        try
+        {
+            for (var n = 0; n < 500; n++)
+            {
+                document.CreateElement("p").SetAttribute("data-long", text);
+                Assert.Null(document.CreateElement("p").GetAttribute(text));
+                var appended = root.AppendChild(document.CreateElement("span"));
+                Assert.Equal("SPAN", Element.Downcast(appended)!.TagName);
+                Assert.Equal("EM", document.CreateElement("em").TagName);
+            }
+        }
+        finally
+        {
+            stop.Cancel();
+            collector.Join();
+        }
+    }
+
+    [Fact]
     public void AnObjectMayBeDisposedOnAnyThread()
     {
         var document = TestWindows.NewDocument();

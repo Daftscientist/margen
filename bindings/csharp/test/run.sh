@@ -21,3 +21,9 @@ rm -f "$report"
 env "$path_var=$tmp${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" MARGEN_CONFORMANCE_REPORT="$report" \
     dotnet test tests/Margen.Tests/Margen.Tests.csproj --logger "console;verbosity=detailed" "$@"
 python3 "$here/../conformance/check.py" csharp "$report"
+# A wrapper finalized while its own call runs only happens in optimized code (a debug or first-tier build keeps every
+# local alive to the end of its method), so that test runs a second time, fully optimized.
+if [ $# -eq 0 ]; then
+    env "$path_var=$tmp${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" DOTNET_TieredCompilation=0 \
+        dotnet test tests/Margen.Tests/Margen.Tests.csproj -c Release --filter FullyQualifiedName~IsNotFinalizedWhileItsCallRuns
+fi

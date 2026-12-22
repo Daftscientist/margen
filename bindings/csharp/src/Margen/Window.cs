@@ -37,5 +37,13 @@ public sealed unsafe class Window : MargenObject
     }
 
     /// <summary><c>window.document</c>: the window's document.</summary>
-    public Document Document => Document.Wrap(WindowNative.margen_window_document(Handle))!;
+    public Document Document
+    {
+        get
+        {
+            var document = WindowNative.margen_window_document(Handle);
+            GC.KeepAlive(this); // or the finalizer could release the window while the call is using it
+            return Document.Wrap(document)!;
+        }
+    }
 }

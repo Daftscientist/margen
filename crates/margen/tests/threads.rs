@@ -227,3 +227,31 @@ fn a_panic_in_a_batch_reaches_the_caller_and_the_window_goes_on_working() {
     assert_eq!(payload.downcast_ref::<&str>(), Some(&"from the batch"));
     assert!(window.batch(|document| document.query_selector("p").unwrap().is_some()).unwrap());
 }
+
+/// A listener runs on the thread that dispatched, while the document thread waits for it. Everything must still work
+/// there, what goes through the engine's own queue (a new window, `init`, another crate's API) included.
+#[test]
+fn a_listener_on_any_thread_can_make_windows_and_use_other_crates() {
+    let _turn = turn();
+    let (sender, receiver) = std::sync::mpsc::channel();
+    // A thread of its own, so that a deadlock fails the test instead of hanging it.
+    thread::spawn(move || {
+        let window = window("<div id=a></div>");
+        let target = window.document().query_selector("#a").unwrap().unwrap();
+        let done = Arc::new(AtomicUsize::new(0));
+        let count = done.clone();
+        let listener = EventListener::new(move |_| {
+            assert!(margen::init());
+            let other = Window::new(WindowInit { html: Some("<p>inside</p>".into()), ..Default::default() }).unwrap();
+            assert_eq!(other.document().query_selector("p").unwrap().unwrap().text_content().as_deref(), Some("inside"));
+            markdom::XmlDocument::new("about:blank", false).parse("<a/>").unwrap();
+            assert!(margen_wtf::engine::run(margen_wtf::engine::is_engine_thread));
+            count.fetch_add(1, Ordering::SeqCst);
+        });
+        target.add_event_listener("ping", Some(&listener), None).unwrap();
+        target.dispatch_event(&Event::new("ping", None).unwrap()).unwrap();
+        sender.send(done.load(Ordering::SeqCst)).unwrap();
+    });
+    let heard = receiver.recv_timeout(std::time::Duration::from_secs(60)).expect("the listener returned: no deadlock");
+    assert_eq!(heard, 1);
+}

@@ -249,3 +249,87 @@ fn what_a_call_costs_on_and_off_the_document_thread() {
     println!("margen-abi per call: on the document thread {on:.0} ns, from another thread {off:.0} ns ({:.0}x)", off / on);
     assert!(off < 1_000_000.0, "a hand-over takes {off} ns");
 }
+
+/// Fails instead of hanging when `f` never returns: a deadlock shows as this message.
+fn within_a_minute<R: Send + 'static>(f: impl FnOnce() -> R + Send + 'static) -> R {
+    let (sender, receiver) = std::sync::mpsc::channel();
+    thread::spawn(move || sender.send(f()));
+    receiver.recv_timeout(std::time::Duration::from_secs(60)).expect("the call returned: no deadlock")
+}
+
+/// Rust crates reach the engine through `margen_wtf::engine::run`, whose queue the document thread does not read while
+/// it waits for a callback. From inside one, the job has to go to the waiting document thread directly.
+#[test]
+fn rust_work_asked_for_inside_a_callback_reaches_the_engine_thread() {
+    let _turn = turn();
+    let seen = within_a_minute(|| {
+        let object = new_object("reentry").unwrap();
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let log = seen.clone();
+        set_callback(&object, move |target, value| {
+            log.lock().unwrap().push((value, thread::current().id()));
+            if value != 1 {
+                return;
+            }
+            let (there, document) = margen_wtf::engine::run(|| {
+                // A callback caused by Rust work asked for here still runs on the thread that asked.
+                fire(target, 2).unwrap();
+                (margen_abi::is_document_thread(), thread::current().id())
+            });
+            assert!(there);
+            log.lock().unwrap().push((3, document));
+        });
+        fire(&object, 1).unwrap();
+        clear_callback(&object);
+        let caller = thread::current().id();
+        let seen = seen.lock().unwrap().clone();
+        seen.into_iter().map(|(value, id)| (value, id == caller)).collect::<Vec<_>>()
+    });
+    assert_eq!(seen, [(1, true), (2, true), (3, false)], "both callbacks on the caller's thread, the job on the engine's");
+}
+
+#[test]
+fn a_job_started_inside_a_callback_has_its_callbacks_on_the_document_thread() {
+    let _turn = turn();
+    let seen = within_a_minute(|| {
+        let object = new_object("nested job").unwrap();
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let log = seen.clone();
+        set_callback(&object, move |target, value| {
+            log.lock().unwrap().push((value, margen_abi::is_document_thread()));
+            if value != 1 {
+                return;
+            }
+            margen_abi::run_on_document_thread(|| fire(target, 2).unwrap()).expect("the job runs");
+            // Back in the outer call, callbacks are the caller's again.
+            fire(target, 3).unwrap();
+        });
+        fire(&object, 1).unwrap();
+        clear_callback(&object);
+        let seen = seen.lock().unwrap().clone();
+        seen
+    });
+    assert_eq!(seen, [(1, false), (2, true), (3, false)]);
+}
+
+#[test]
+fn a_job_posted_from_the_document_thread_runs_after_the_current_one() {
+    let _turn = turn();
+    let order = within_a_minute(|| {
+        let order = Arc::new(Mutex::new(Vec::new()));
+        let (first, second) = (order.clone(), order.clone());
+        let (sender, receiver) = std::sync::mpsc::channel();
+        margen_abi::run_on_document_thread(move || {
+            assert!(margen_abi::post_to_document_thread(move || {
+                second.lock().unwrap().push("posted");
+                sender.send(()).unwrap();
+            }));
+            first.lock().unwrap().push("poster");
+        })
+        .expect("the job runs");
+        receiver.recv().unwrap();
+        let order = order.lock().unwrap().clone();
+        order
+    });
+    assert_eq!(order, ["poster", "posted"], "post returns at once, on the document thread too");
+}

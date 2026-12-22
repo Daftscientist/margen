@@ -872,7 +872,7 @@ fn emit_handle(o: &mut String, m: &Model, h: &str, consts: &[(String, String, Ty
     }
     let _ = writeln!(o, "}}\n");
     let _ = writeln!(o, "impl Drop for {name} {{\n    fn drop(&mut self) {{\n        unsafe {{ ffi::{c}_release(self.0.as_ptr()) }}\n    }}\n}}\n");
-    let _ = writeln!(o, "impl Clone for {name} {{\n    fn clone(&self) -> Self {{\n        unsafe {{ ffi::{c}_retain(self.0.as_ptr()) }};\n        {name}(self.0)\n    }}\n}}\n");
+    let _ = writeln!(o, "impl Clone for {name} {{\n    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):\n    /// a copy that took no reference would release one too many.\n    fn clone(&self) -> Self {{\n        let second = unsafe {{ ffi::{c}_retain(self.0.as_ptr()) }};\n        assert!(!second.is_null(), \"{name} cloned on a thread the engine cannot be reached from\");\n        {name}(self.0)\n    }}\n}}\n");
     // Identity, as `===` in JavaScript: two handles are equal when they are the same engine object.
     let _ = writeln!(
         o,

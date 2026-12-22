@@ -70,8 +70,8 @@ pub struct TestRootInterface;
 unsafe impl Interface for TestRootInterface {
     type Raw = margen_test_root;
     const NAME: &'static str = "TestRoot";
-    unsafe fn retain(raw: *mut margen_test_root) {
-        margen_test_root_retain(raw);
+    unsafe fn retain(raw: *mut margen_test_root) -> *mut margen_test_root {
+        margen_test_root_retain(raw)
     }
     unsafe fn release(raw: *mut margen_test_root) {
         margen_test_root_release(raw);
@@ -83,8 +83,8 @@ pub struct TestObjectInterface;
 unsafe impl Interface for TestObjectInterface {
     type Raw = margen_test_object;
     const NAME: &'static str = "TestObject";
-    unsafe fn retain(raw: *mut margen_test_object) {
-        margen_test_object_retain(raw);
+    unsafe fn retain(raw: *mut margen_test_object) -> *mut margen_test_object {
+        margen_test_object_retain(raw)
     }
     unsafe fn release(raw: *mut margen_test_object) {
         margen_test_object_release(raw);

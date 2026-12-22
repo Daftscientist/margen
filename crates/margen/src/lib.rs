@@ -206,9 +206,11 @@ impl Window {
     }
 
     /// `window.document`.
+    ///
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread).
     pub fn document(&self) -> dom::Document {
         // SAFETY: a new reference to the window's document.
-        unsafe { dom::Document::from_owned(sys::margen_window_document(self.0.as_ptr()).cast()) }.expect("a window always has a document")
+        unsafe { dom::Document::from_owned(sys::margen_window_document(self.0.as_ptr()).cast()) }.expect("the document thread can be reached from this thread")
     }
 
     /// `window.innerWidth`.
@@ -247,8 +249,8 @@ impl Window {
     /// calls in a row cost one hand-over instead of one each. Fails with `InvalidStateError` only when the engine cannot
     /// run it (`margen_wtf::engine::adopt` was used). A panic in `f` is resumed on the calling thread.
     pub fn batch<R: Send>(&self, f: impl FnOnce(&dom::Document) -> R + Send) -> Result<R, DomException> {
-        let document = self.document();
-        margen_abi::run_on_document_thread(move || f(&document)).ok_or_else(engine_unavailable)
+        // The document is fetched inside the job: a direct call there, and not attempted when the job cannot run.
+        margen_abi::run_on_document_thread(move || f(&self.document())).ok_or_else(engine_unavailable)
     }
 
     /// The raw handle, for the C functions of `margen/window.h`. The window keeps its reference.
@@ -263,8 +265,12 @@ unsafe impl Send for Window {}
 unsafe impl Sync for Window {}
 
 impl Clone for Window {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread): a
+    /// copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { sys::margen_window_retain(self.0.as_ptr()) };
+        // SAFETY: the window is live while `self` exists.
+        let second = unsafe { sys::margen_window_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "a Window cloned on a thread the engine cannot be reached from");
         Window(self.0)
     }
 }

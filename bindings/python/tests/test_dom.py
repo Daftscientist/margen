@@ -43,7 +43,10 @@ _td.margen_testing_enable()
 
 
 def live_objects():
+    """The engine's live objects once everything unreachable is gone: what the collector finds is released by the next
+    call into the library, which this makes."""
     gc.collect()
+    margen.drain_release_queue()
     return _td.margen_testing_live_objects()
 
 

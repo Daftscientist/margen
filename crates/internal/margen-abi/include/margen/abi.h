@@ -358,8 +358,12 @@ MARGEN_API bool margen_run_on_document_thread(margen_job_fn job, void* context);
 
 /*
  * Queue job(context) for the document thread and return at once. The job runs after the jobs and calls queued
- * before it; there is no result. Returns false, without queuing the job, if the document thread cannot run it. For
- * programs that must not block (an event loop that completes a promise or a future from the job).
+ * before it, also when the caller is the document thread; there is no result. Returns false, without queuing the job,
+ * if the document thread cannot run it. For programs that must not block (an event loop that completes a promise or a
+ * future from the job).
+ *
+ * Two exceptions. A call made before the library has started its thread waits for it to start. On a document thread the
+ * program chose itself (margen_init_document_thread) nothing reads a queue, so the job runs at once, in place.
  */
 MARGEN_API bool margen_post_to_document_thread(margen_job_fn job, void* context);
 

@@ -43,6 +43,7 @@ class Lifetime(Common):
             del holder
             self.assertEqual(_live(), 2, "a cycle is not freed by reference counting")
             gc.collect()
+            margen.drain_release_queue()   # what the collector finds is released by the next call into the library
             self.assertEqual(_live(), 1, "the cycle collector found it and the wrapper released its reference")
             del document
         finally:

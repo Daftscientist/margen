@@ -6,6 +6,9 @@
 // Names are the web platform's (Element, AppendChild). What each call does is what the web platform specifies; the
 // notes below only say how it maps to C#. Objects are released when they are disposed or garbage collected. Failing
 // calls throw DomException (or a subclass). Where the web platform has an optional argument, leave it out or pass null.
+//
+// The GC.KeepAlive after each native call is needed: the call gets the raw handle, so nothing else need refer to the
+// wrapper, and its finalizer (on another thread) could otherwise release the object while the call is using it.
 
 #nullable enable
 #pragma warning disable CS0108, CS0109 // a derived interface's Wrap and Downcast hide the parent's on purpose
@@ -276,6 +279,8 @@ public unsafe class EventTarget : MargenObject
     {
         using var arena = new Arena();
         Runtime.Check(EventTargetNative.margen_event_target_add_event_listener(Handle, arena.Str(type_), listener?.Handle ?? IntPtr.Zero, AddEventListenerOptionsOrBool.ToNative(options, arena)));
+        GC.KeepAlive(this);
+        GC.KeepAlive(listener);
     }
 
     /// <summary>
@@ -291,6 +296,8 @@ public unsafe class EventTarget : MargenObject
         using var arena = new Arena();
         ArgumentNullException.ThrowIfNull(event_);
         Runtime.Check(EventTargetNative.margen_event_target_dispatch_event(Handle, event_.Handle, out var result));
+        GC.KeepAlive(this);
+        GC.KeepAlive(event_);
         return result != 0;
     }
 
@@ -340,7 +347,9 @@ public unsafe class Node : EventTarget
     {
         ArgumentNullException.ThrowIfNull(other);
         var cast = NodeNative.margen_node_downcast(other.Handle);
-        return cast == IntPtr.Zero ? null : Wrap(NodeNative.margen_node_retain(cast));
+        var result = cast == IntPtr.Zero ? null : Wrap(NodeNative.margen_node_retain(cast));
+        GC.KeepAlive(other); // `cast` borrows its reference until the retain
+        return result;
     }
 
     /// <summary><c>readonly attribute DOMString nodeName</c></summary>
@@ -349,6 +358,7 @@ public unsafe class Node : EventTarget
         get
         {
             var result = NodeNative.margen_node_node_name(Handle);
+            GC.KeepAlive(this);
             return Runtime.TakeString(result);
         }
     }
@@ -359,6 +369,7 @@ public unsafe class Node : EventTarget
         get
         {
             var result = NodeNative.margen_node_first_child(Handle);
+            GC.KeepAlive(this);
             return Node.Wrap(result);
         }
     }
@@ -369,6 +380,8 @@ public unsafe class Node : EventTarget
         using var arena = new Arena();
         ArgumentNullException.ThrowIfNull(node);
         Runtime.Check(NodeNative.margen_node_append_child(Handle, node.Handle, out var result));
+        GC.KeepAlive(this);
+        GC.KeepAlive(node);
         return Node.Wrap(result)!;
     }
 
@@ -384,6 +397,7 @@ public unsafe class Node : EventTarget
     {
         using var arena = new Arena();
         Runtime.Check(NodeNative.margen_node_has_child_nodes(Handle, out var result));
+        GC.KeepAlive(this);
         return result != 0;
     }
 
@@ -439,7 +453,9 @@ public unsafe class Element : Node
     {
         ArgumentNullException.ThrowIfNull(other);
         var cast = ElementNative.margen_element_downcast(other.Handle);
-        return cast == IntPtr.Zero ? null : Wrap(ElementNative.margen_element_retain(cast));
+        var result = cast == IntPtr.Zero ? null : Wrap(ElementNative.margen_element_retain(cast));
+        GC.KeepAlive(other); // `cast` borrows its reference until the retain
+        return result;
     }
 
     /// <summary><c>readonly attribute DOMString tagName</c></summary>
@@ -448,6 +464,7 @@ public unsafe class Element : Node
         get
         {
             var result = ElementNative.margen_element_tag_name(Handle);
+            GC.KeepAlive(this);
             return Runtime.TakeString(result);
         }
     }
@@ -458,12 +475,14 @@ public unsafe class Element : Node
         get
         {
             var result = ElementNative.margen_element_id(Handle);
+            GC.KeepAlive(this);
             return Runtime.TakeString(result);
         }
         set
         {
             using var arena = new Arena();
             Runtime.Check(ElementNative.margen_element_set_id(Handle, arena.Str(value)));
+            GC.KeepAlive(this);
         }
     }
 
@@ -472,6 +491,7 @@ public unsafe class Element : Node
     {
         using var arena = new Arena();
         Runtime.Check(ElementNative.margen_element_get_attribute(Handle, arena.Str(qualifiedName), out var result));
+        GC.KeepAlive(this);
         return Runtime.TakeNullableString(result);
     }
 
@@ -487,6 +507,7 @@ public unsafe class Element : Node
     {
         using var arena = new Arena();
         Runtime.Check(ElementNative.margen_element_set_attribute(Handle, arena.Str(qualifiedName), arena.Str(value)));
+        GC.KeepAlive(this);
     }
 
     /// <summary>
@@ -502,6 +523,7 @@ public unsafe class Element : Node
         get
         {
             var result = ElementNative.margen_element_class_list(Handle);
+            GC.KeepAlive(this);
             return DOMTokenList.Wrap(result)!;
         }
     }
@@ -539,7 +561,9 @@ public unsafe class Document : Node
     {
         ArgumentNullException.ThrowIfNull(other);
         var cast = DocumentNative.margen_document_downcast(other.Handle);
-        return cast == IntPtr.Zero ? null : Wrap(DocumentNative.margen_document_retain(cast));
+        var result = cast == IntPtr.Zero ? null : Wrap(DocumentNative.margen_document_retain(cast));
+        GC.KeepAlive(other); // `cast` borrows its reference until the retain
+        return result;
     }
 
     /// <summary><c>[CallWith=CurrentDocument] constructor()</c></summary>
@@ -551,6 +575,7 @@ public unsafe class Document : Node
     {
         using var arena = new Arena();
         Runtime.Check(DocumentNative.margen_document_new(document?.Handle ?? IntPtr.Zero, out var result));
+        GC.KeepAlive(document);
         return result;
     }
 
@@ -559,6 +584,7 @@ public unsafe class Document : Node
     {
         using var arena = new Arena();
         Runtime.Check(DocumentNative.margen_document_create_element(Handle, arena.Str(localName), StringOrElementCreationOptions.ToNative(options, arena), out var result));
+        GC.KeepAlive(this);
         return Element.Wrap(result)!;
     }
 
@@ -620,6 +646,7 @@ public unsafe class Event : MargenObject
         get
         {
             var result = EventNative.margen_event_type(Handle);
+            GC.KeepAlive(this);
             return Runtime.TakeString(result);
         }
     }
@@ -630,6 +657,7 @@ public unsafe class Event : MargenObject
         get
         {
             var result = EventNative.margen_event_bubbles(Handle);
+            GC.KeepAlive(this);
             return result != 0;
         }
     }
@@ -640,6 +668,7 @@ public unsafe class Event : MargenObject
         get
         {
             var result = EventNative.margen_event_current_target(Handle);
+            GC.KeepAlive(this);
             return EventTarget.Wrap(result);
         }
     }
@@ -741,6 +770,7 @@ public unsafe class DOMTokenList : MargenObject
         get
         {
             var result = DOMTokenListNative.margen_dom_token_list_length(Handle);
+            GC.KeepAlive(this);
             return result;
         }
     }
@@ -751,6 +781,7 @@ public unsafe class DOMTokenList : MargenObject
         get
         {
             var result = DOMTokenListNative.margen_dom_token_list_value(Handle);
+            GC.KeepAlive(this);
             return Runtime.TakeString(result);
         }
     }
@@ -760,6 +791,7 @@ public unsafe class DOMTokenList : MargenObject
     {
         using var arena = new Arena();
         Runtime.Check(DOMTokenListNative.margen_dom_token_list_add(Handle, arena.StrSlice(tokens)));
+        GC.KeepAlive(this);
     }
 
     /// <summary>

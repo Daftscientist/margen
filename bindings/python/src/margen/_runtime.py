@@ -7,18 +7,21 @@ Nothing here is specific to one interface. It implements, for Python, the rules 
 * a failing call returns a status, and the message is read right after it (section 9);
 * a callback is a function pointer plus user data that the engine frees once (section 8);
 * any thread may call anything: the library hands a call to the document thread, and the GIL is released while the call
-  waits, because ctypes releases it around every foreign call (section 18).
+  waits, because ctypes releases it around every foreign call (section 18). The one thing that never waits is Python's
+  cycle collector: what it finds is released by the next call (see `release_handle`).
 
 The generated modules (`dom.py`, ...) import from here; application code does not.
 """
 
 import ctypes
 import ctypes.util
+import gc
 import itertools
 import os
 import sys
 import threading
 import traceback
+from collections import deque
 from ctypes import POINTER, byref, c_bool, c_int32, c_size_t, c_uint32, c_void_p
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional
@@ -165,6 +168,8 @@ class Function:
         return function
 
     def __call__(self, *args):
+        if _collected:
+            _release_collected()
         function = self._function or self._resolve()
         return function(*args)
 
@@ -183,8 +188,8 @@ _drain_release_queue = Function("margen_drain_release_queue", [], c_size_t)
 
 
 def drain_release_queue() -> int:
-    """Runs the releases that `margen_release_later` queued, and returns how many. Python itself never queues: a handle
-    dropped on any thread is released at once, through the hand-over. It is here for code that calls
+    """Runs the releases that `margen_release_later` queued, and returns how many; like every call, it first makes the
+    releases the cycle collector found. Python itself never uses the library's queue: it is here for code that calls
     `margen_release_later` itself."""
     return _drain_release_queue()
 
@@ -301,10 +306,46 @@ def check(status: int) -> None:
 # Handles
 # ---------------------------------------------------------------------------------------------------------------------
 
+# A release is a call, and a call from another thread waits for the engine. The cycle collector runs finalizers on
+# whichever thread happened to allocate, at any point: that thread may hold a lock (a logging handler's, say) that a
+# listener on a third thread is waiting for while the engine waits for the listener. Waiting there would leave all three
+# stuck, so what the collector finds is queued and the next call into the library releases it. A wrapper whose last name
+# goes away (`del`, the end of a function) is released at once, as a call at that line would be.
+_collector = threading.local()
+_collected: "deque[tuple]" = deque()   # (release function, pointer); appending and popping are atomic
+
+
+def _on_collection(phase: str, _info: dict) -> None:
+    _collector.running = phase == "start"
+
+
+gc.callbacks.append(_on_collection)
+
+
 def release_handle(pointer: int, release: Function) -> None:
-    """Drops one reference. On any thread: a release from another thread (a finalizer in a thread pool, say) is handed
-    to the document thread, and this thread waits for it with the interpreter lock released."""
-    release(pointer)
+    """Drops one reference. On any thread: a release from another thread is handed to the document thread, and this thread
+    waits for it with the interpreter lock released. Inside a garbage collection it is queued instead, and nothing waits."""
+    if getattr(_collector, "running", False):
+        _collected.append((release, pointer))
+    else:
+        release(pointer)
+
+
+def _release_collected() -> None:
+    # Releasing can drop a callback's closure and with it more wrappers, whose releases come back here: the loop below
+    # takes what they queue, so they must not start a loop of their own.
+    if getattr(_collector, "releasing", False) or getattr(_collector, "running", False):
+        return
+    _collector.releasing = True
+    try:
+        while True:
+            try:
+                release, pointer = _collected.popleft()
+            except IndexError:
+                return
+            (release._function or release._resolve())(pointer)
+    finally:
+        _collector.releasing = False
 
 
 class Handle:

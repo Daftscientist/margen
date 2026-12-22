@@ -117,7 +117,7 @@ MARGEN_API margen_string margen_last_error_message(void);
 typedef void (*margen_free_fn)(void* user_data);
 
 /* Releasing handles from another thread (section 18): margen_release_later is thread-safe and queues the call;
- * margen_drain_release_queue runs the queued releases, returns how many, and must be called on the document thread. */
+ * margen_drain_release_queue runs the queued releases, returns how many, and like every call may be made on any thread. */
 MARGEN_API void margen_release_later(void* handle, void (*release)(void* handle));
 MARGEN_API size_t margen_drain_release_queue(void);
 

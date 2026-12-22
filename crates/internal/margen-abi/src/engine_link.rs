@@ -5,6 +5,40 @@
 //! `margen-wtf` is Rust. These functions are how the C++ reaches it.
 
 use core::ffi::c_void;
+use margen_platform::sync::OnceLock;
+use margen_wtf::engine::EngineJob;
+
+/// The C++ runtime's `route` (`margen_abi_set_waiting_route` in `cxx/engine_link.h`).
+type Route = unsafe extern "C" fn(job: unsafe extern "C" fn(*mut c_void), context: *mut c_void) -> bool;
+
+static ROUTE: OnceLock<Route> = OnceLock::new();
+
+/// Lets `margen_wtf::engine::run` work inside a callback. While the engine thread waits for a callback to return, it
+/// reads only the queue of the call that caused the callback, so a Rust job asked for on the callback's thread has to
+/// go that way.
+#[no_mangle]
+pub extern "C" fn margen_abi_set_waiting_route(route: Route) {
+    let _ = ROUTE.set(route);
+    margen_wtf::engine::set_waiting_route(through_waiting_call);
+}
+
+fn through_waiting_call(job: EngineJob) -> Result<(), EngineJob> {
+    unsafe extern "C" fn run(context: *mut c_void) {
+        // SAFETY: `context` is the slot below, which lives until the route returns.
+        let slot = unsafe { &mut *context.cast::<Option<EngineJob>>() };
+        if let Some(job) = slot.take() {
+            job(); // catches its own panics (margen_wtf::engine::run), so nothing unwinds into the C++
+        }
+    }
+    let Some(route) = ROUTE.get() else { return Err(job) };
+    let mut slot = Some(job);
+    // SAFETY: the route calls `run` at most once, with the slot, and returns after it has finished.
+    unsafe { route(run, (&mut slot as *mut Option<EngineJob>).cast()) };
+    match slot {
+        Some(job) => Err(job),
+        None => Ok(()),
+    }
+}
 
 /// A context pointer that may cross to the engine thread: the C++ side keeps the object it points to alive until
 /// the job has finished.

@@ -12,7 +12,7 @@ import time
 import unittest
 from pathlib import Path
 
-from test_dom import Common, live_objects, margen
+from test_dom import Common, _td, live_objects, margen
 
 
 def in_threads(count, work):
@@ -150,6 +150,58 @@ class Finalizers(Common):
         gc.collect()
         self.assertEqual(live_objects(), 1)
         del document
+
+    def test_the_collector_queues_releases_and_the_next_call_makes_them(self):
+        document = margen.Window().document
+        gc.disable()
+        try:
+            cycle = {"element": document.create_element("div")}
+            cycle["self"] = cycle
+            del cycle
+            gc.collect()
+            self.assertEqual(_td.margen_testing_live_objects(), 2, "the collection made no call")
+        finally:
+            gc.enable()
+        self.assertIsNone(document.first_child)
+        self.assertEqual(_td.margen_testing_live_objects(), 1, "the next call released what the collection found")
+        del document
+
+    def test_a_collection_under_a_lock_does_not_wait_for_a_listener_that_wants_the_lock(self):
+        """The engine waits for a listener, the listener for a lock, and the holder of the lock is collecting garbage
+        that holds wrappers: the collection must not wait for the engine."""
+        document = margen.Window().document
+        target = document.create_element("div")
+        lock = threading.Lock()
+        inside_listener = threading.Event()
+
+        def listener(event):
+            inside_listener.set()
+            with lock:
+                pass
+
+        target.add_event_listener("ping", margen.EventListener(listener))
+        dispatcher = threading.Thread(target=lambda: target.dispatch_event(margen.Event("ping")), daemon=True)
+
+        def collect_while_holding_the_lock():
+            with lock:
+                dispatcher.start()
+                inside_listener.wait(30)
+                gc.collect()
+
+        gc.disable()
+        try:
+            cycle = {"element": document.create_element("p")}
+            cycle["self"] = cycle
+            del cycle
+            holder = threading.Thread(target=collect_while_holding_the_lock, daemon=True)
+            holder.start()
+            holder.join(60)
+            self.assertFalse(holder.is_alive(), "the collection waited for the engine: deadlock")
+            dispatcher.join(60)
+            self.assertFalse(dispatcher.is_alive())
+        finally:
+            gc.enable()
+        del target, document
 
 
 class Interpreter(Common):

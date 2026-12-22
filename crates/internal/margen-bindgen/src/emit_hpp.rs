@@ -932,7 +932,7 @@ fn handle_class(o: &mut String, s: &Scope, h: &str, methods: &[Method], consts: 
             let _ = writeln!(o, "class {h} {{\npublic:\n    using c_type = {c};\n");
             let _ = writeln!(o, "    /* Takes over a reference the caller owns. */\n    static {h} from_owned({c}* raw) noexcept {{ return {h}(raw); }}");
             let _ = writeln!(o, "    /* Takes a new reference to a borrowed handle. */\n    static {h} from_borrowed({c}* raw) noexcept {{ return {h}(raw ? {c}_retain(raw) : nullptr); }}\n");
-            let _ = writeln!(o, "    {h}(const {h}& other) noexcept\n        : m_raw(other.m_raw)\n    {{\n        if (m_raw)\n            {c}_retain(static_cast<{c}*>(m_raw));\n    }}");
+            let _ = writeln!(o, "    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of\n       the program is the document thread): a copy that took no reference would release one too many. */\n    {h}(const {h}& other) noexcept\n        : m_raw(other.m_raw)\n    {{\n        if (m_raw)\n            m_raw = {c}_retain(static_cast<{c}*>(m_raw));\n    }}");
             let _ = writeln!(o, "    {h}({h}&& other) noexcept\n        : m_raw(std::exchange(other.m_raw, nullptr))\n    {{\n    }}");
             let _ = writeln!(o, "    {h}& operator=(const {h}& other) noexcept\n    {{\n        {h} copy(other);\n        std::swap(m_raw, copy.m_raw);\n        return *this;\n    }}");
             let _ = writeln!(o, "    {h}& operator=({h}&& other) noexcept\n    {{\n        std::swap(m_raw, other.m_raw);\n        return *this;\n    }}");

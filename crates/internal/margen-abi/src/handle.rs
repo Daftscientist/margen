@@ -14,20 +14,21 @@ use core::ptr::NonNull;
 /// unsafe impl margen_abi::Interface for NodeInterface {
 ///     type Raw = margen_node;
 ///     const NAME: &'static str = "Node";
-///     unsafe fn retain(raw: *mut margen_node) { margen_node_retain(raw); }
+///     unsafe fn retain(raw: *mut margen_node) -> *mut margen_node { margen_node_retain(raw) }
 ///     unsafe fn release(raw: *mut margen_node) { margen_node_release(raw); }
 /// }
 /// ```
 ///
 /// # Safety
-/// `retain` must add one reference and `release` drop one, for any live handle of type `Raw`.
+/// For any live handle of type `Raw`, `retain` must add one reference and return the handle, or add none and return
+/// null; `release` must drop one.
 pub unsafe trait Interface: 'static {
     /// The opaque C type (`margen_node`).
     type Raw;
     /// The WebIDL name, for `Debug`.
     const NAME: &'static str;
-    /// `margen_<interface>_retain`.
-    unsafe fn retain(raw: *mut Self::Raw);
+    /// `margen_<interface>_retain`: null when no reference was taken.
+    unsafe fn retain(raw: *mut Self::Raw) -> *mut Self::Raw;
     /// `margen_<interface>_release`.
     unsafe fn release(raw: *mut Self::Raw);
 }
@@ -60,13 +61,13 @@ impl<I: Interface> Handle<I> {
         NonNull::new(raw).map(|raw| Handle { raw, _marker: PhantomData })
     }
 
-    /// Add a reference to a borrowed handle (a callback argument, say) and own that. `None` for null.
+    /// Add a reference to a borrowed handle (a callback argument, say) and own that. `None` for null, and on a thread
+    /// the engine cannot be reached from.
     ///
     /// # Safety
     /// `raw` must be null or a live handle of interface `I`.
     pub unsafe fn from_borrowed(raw: *mut I::Raw) -> Option<Self> {
-        let raw = NonNull::new(raw)?;
-        I::retain(raw.as_ptr());
+        let raw = NonNull::new(I::retain(NonNull::new(raw)?.as_ptr()))?;
         Some(Handle { raw, _marker: PhantomData })
     }
 
@@ -106,9 +107,12 @@ impl<I: Interface> Drop for Handle<I> {
 }
 
 impl<I: Interface> Clone for Handle<I> {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread): a
+    /// copy that took no reference would release one too many.
     fn clone(&self) -> Self {
         // SAFETY: the handle is live while `self` exists.
-        unsafe { I::retain(self.raw.as_ptr()) };
+        let second = unsafe { I::retain(self.raw.as_ptr()) };
+        assert!(!second.is_null(), "{} cloned on a thread the engine cannot be reached from", I::NAME);
         Handle { raw: self.raw, _marker: PhantomData }
     }
 }

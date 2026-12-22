@@ -66,11 +66,14 @@ func {{name.idl}}From(other {{root.name.idl}}Like) *{{name.idl}} {
 		return nil
 	}
 	cast := C.{{downcast_fn}}((*C.{{root.c}})(target))
-	runtime.KeepAlive(other)
+	if cast != nil {
+		cast = C.{{own_retain_fn}}(cast)
+	}
+	runtime.KeepAlive(other) // the cast borrows its reference until the retain
 	if cast == nil {
 		return nil
 	}
-	return wrap{{name.idl}}(C.{{own_retain_fn}}(cast))
+	return wrap{{name.idl}}(cast)
 }
 {{/downcast_fn}}
 {{#constructor}}
@@ -133,6 +136,9 @@ func (self *{{name.idl}}) Set{{name.pascal}}({{>goparams}}) error {
 	a.pin()
 	status := C.{{c_name}}((*C.{{c}})(self.obj.ptr), {{#params}}{{>gocallarg}}{{/params}})
 	runtime.KeepAlive(self)
+{{#params}}
+	{{>gokeep}}
+{{/params}}
 	return check(status)
 }
 {{/kind==setter}}

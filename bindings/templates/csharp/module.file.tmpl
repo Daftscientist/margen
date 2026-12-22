@@ -6,6 +6,9 @@
 // Names are the web platform's (Element, AppendChild). What each call does is what the web platform specifies; the
 // notes below only say how it maps to C#. Objects are released when they are disposed or garbage collected. Failing
 // calls throw DomException (or a subclass). Where the web platform has an optional argument, leave it out or pass null.
+//
+// The GC.KeepAlive after each native call is needed: the call gets the raw handle, so nothing else need refer to the
+// wrapper, and its finalizer (on another thread) could otherwise release the object while the call is using it.
 
 #nullable enable
 #pragma warning disable CS0108, CS0109 // a derived interface's Wrap and Downcast hide the parent's on purpose

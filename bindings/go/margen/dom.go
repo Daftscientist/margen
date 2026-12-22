@@ -309,11 +309,14 @@ func NodeFrom(other EventTargetLike) *Node {
 		return nil
 	}
 	cast := C.margen_node_downcast((*C.margen_event_target)(target))
-	runtime.KeepAlive(other)
+	if cast != nil {
+		cast = C.margen_node_retain(cast)
+	}
+	runtime.KeepAlive(other) // the cast borrows its reference until the retain
 	if cast == nil {
 		return nil
 	}
-	return wrapNode(C.margen_node_retain(cast))
+	return wrapNode(cast)
 }
 
 // NodeName is `readonly attribute DOMString nodeName`.
@@ -407,11 +410,14 @@ func ElementFrom(other EventTargetLike) *Element {
 		return nil
 	}
 	cast := C.margen_element_downcast((*C.margen_event_target)(target))
-	runtime.KeepAlive(other)
+	if cast != nil {
+		cast = C.margen_element_retain(cast)
+	}
+	runtime.KeepAlive(other) // the cast borrows its reference until the retain
 	if cast == nil {
 		return nil
 	}
-	return wrapElement(C.margen_element_retain(cast))
+	return wrapElement(cast)
 }
 
 // TagName is `readonly attribute DOMString tagName`.
@@ -517,11 +523,14 @@ func DocumentFrom(other EventTargetLike) *Document {
 		return nil
 	}
 	cast := C.margen_document_downcast((*C.margen_event_target)(target))
-	runtime.KeepAlive(other)
+	if cast != nil {
+		cast = C.margen_document_retain(cast)
+	}
+	runtime.KeepAlive(other) // the cast borrows its reference until the retain
 	if cast == nil {
 		return nil
 	}
-	return wrapDocument(C.margen_document_retain(cast))
+	return wrapDocument(cast)
 }
 
 // NewDocument is `[CallWith=CurrentDocument] constructor()`.
