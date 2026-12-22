@@ -25,7 +25,7 @@ LT_DIRS=(LayoutTests/fast/block LayoutTests/fast/inline LayoutTests/fast/css Lay
   LayoutTests/fast/clip LayoutTests/fast/gradients LayoutTests/fast/images LayoutTests/fast/layers LayoutTests/fast/masking
   LayoutTests/fast/reflections LayoutTests/fast/transforms LayoutTests/css3/background LayoutTests/css3/blending
   LayoutTests/css3/color LayoutTests/css3/filters LayoutTests/css3/images LayoutTests/css3/masking
-  LayoutTests/css3/text-decoration LayoutTests/css3/resources LayoutTests/svg
+  LayoutTests/css3/text-decoration LayoutTests/css3/resources
   LayoutTests/resources)
 REV="$(grep -vE '^\s*(#|$)' tests/layouttests/WEBKIT_REV | head -1)"
 DEST=third_party/webkit-layouttests

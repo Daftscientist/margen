@@ -71,8 +71,7 @@ bool LegacyRenderSVGViewportContainer::calculateLocalTransform()
     if (!m_needsTransformUpdate)
         return false;
 
-    m_elementTransform = protect(svgSVGElement())->animatedLocalTransform();
-    m_localToParentTransform = m_elementTransform * AffineTransform::makeTranslation(toFloatSize(m_viewport.location())) * viewportTransform();
+    m_localToParentTransform = AffineTransform::makeTranslation(toFloatSize(m_viewport.location())) * viewportTransform();
     m_needsTransformUpdate = false;
     return true;
 }
@@ -84,11 +83,11 @@ AffineTransform LegacyRenderSVGViewportContainer::viewportTransform() const
 
 bool LegacyRenderSVGViewportContainer::pointIsInsideViewportClip(const FloatPoint& pointInParent)
 {
-    // Respect the viewport clip (which is in parent coords, before the element's own transform)
+    // Respect the viewport clip (which is in parent coords)
     if (!SVGRenderSupport::isOverflowHidden(*this))
         return true;
 
-    return m_viewport.contains(valueOrDefault(m_elementTransform.inverse()).mapPoint(pointInParent));
+    return m_viewport.contains(pointInParent);
 }
 
 void LegacyRenderSVGViewportContainer::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)

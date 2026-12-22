@@ -27,7 +27,7 @@
 
 namespace WebCore {
 
-// This is used for non-root <svg> elements and <marker> elements, which have no local transform in SVG 1.1
+// This is used for non-root <svg> elements and <marker> elements, neither of which are SVGTransformable
 // thus we inherit from LegacyRenderSVGContainer instead of LegacyRenderSVGTransformableContainer
 class LegacyRenderSVGViewportContainer final : public LegacyRenderSVGContainer {
     WTF_MAKE_TZONE_ALLOCATED(LegacyRenderSVGViewportContainer);
@@ -67,7 +67,6 @@ private:
     bool m_needsTransformUpdate : 1 { true };
 
     FloatRect m_viewport;
-    AffineTransform m_elementTransform; // Of the transform attribute or property. It moves the viewport too.
     mutable AffineTransform m_localToParentTransform;
 
     // G5 S1A and S2A. The original bodies of the layout and paint members above. LegacyRenderSVGViewportContainer runs them through the typed

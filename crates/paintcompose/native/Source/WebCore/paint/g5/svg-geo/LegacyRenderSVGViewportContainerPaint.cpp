@@ -40,19 +40,8 @@ namespace WebCore {
 
 void LegacyRenderSVGViewportContainer::applyViewportClipImplementation(PaintInfo& paintInfo)
 {
-    if (!SVGRenderSupport::isOverflowHidden(*this))
-        return;
-
-    if (m_elementTransform.isIdentity()) {
+    if (SVGRenderSupport::isOverflowHidden(*this))
         paintInfo.context().clip(m_viewport);
-        return;
-    }
-
-    // The context is in the parent's coordinates here, and the element's transform moves its viewport.
-    Path viewport;
-    viewport.addRect(m_viewport);
-    viewport.transform(m_elementTransform);
-    paintInfo.context().clipPath(viewport);
 }
 
 void LegacyRenderSVGViewportContainer::paintImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset)

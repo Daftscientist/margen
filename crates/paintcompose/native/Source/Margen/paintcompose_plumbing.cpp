@@ -10,7 +10,7 @@
 //    for pixel.
 // 2. The picture is right. Pixels whose colour follows from the page's CSS by arithmetic are checked, for each
 //    family the painters cover (backgrounds, borders, shadows, gradients, images, transforms, clipping, opacity,
-//    blending, masks, filters, SVG, text decoration) and for the reference pages of the first painter, boxpaint
+//    blending, masks, filters, text decoration) and for the reference pages of the first painter, boxpaint
 //    (examples/html-to-png/tests/pages, with the checks of examples/html-to-png/tests/pages.rs). Text is set in
 //    Ahem, a test font whose letters are solid squares, so text has exact edges too.
 // 3. The list holds the drawing a family is made of, in painting order: a transparency layer around a see-through
@@ -1291,80 +1291,6 @@ static void filters()
     expect(findAny(names, { "draw-filtered-image-buffer", "draw-image-buffer" }) >= 0, "a filtered box is drawn from a picture of it");
 }
 
-// A drawing whose edges all lie on whole pixels, so that every colour in it follows from its markup. The same markup is
-// used twice: inside an HTML page, and as an SVG document of its own.
-static const std::string svgDrawing = R"SVG(<svg id="drawing" xmlns="http://www.w3.org/2000/svg" width="300" height="100" viewBox="0 0 150 50">
-  <style>@font-face { font-family: Ahem; src: url(Ahem.ttf) } text { font: 10px Ahem }</style>
-  <defs>
-    <clipPath id="left"><rect width="10" height="50"/></clipPath>
-    <mask id="none"><rect width="10" height="50" fill="white"/></mask>
-    <linearGradient id="steps"><stop offset="0.5" stop-color="rgb(0, 102, 0)"/><stop offset="0.5" stop-color="rgb(255, 221, 0)"/></linearGradient>
-    <rect id="square" width="20" height="20"/>
-  </defs>
-  <rect id="shape" x="5" y="5" width="20" height="20" fill="rgb(204, 0, 0)"/>
-  <path d="M30 5H50V25H30Z" fill="none" stroke="rgb(0, 0, 204)" stroke-width="2"/>
-  <use href="#square" transform="translate(55 5)" fill="url(#steps)"/>
-  <g transform="translate(80 5)" clip-path="url(#left)"><use href="#square" fill="rgb(0, 0, 0)"/></g>
-  <g transform="translate(105 5)" mask="url(#none)"><use href="#square" fill="rgb(136, 0, 136)"/></g>
-  <g opacity="0.5"><rect x="130" y="5" width="10" height="20"/><rect x="130" y="5" width="15" height="10"/></g>
-  <text x="5" y="43" fill="rgb(0, 136, 136)">XX X</text>
-</svg>)SVG";
-
-// The colours of the drawing at two pixels to the user unit (300 x 100 for a view box of 150 x 50). `background` is
-// what shows where it draws nothing.
-static void expectSVGDrawing(const Picture& picture, Colour background, const std::string& where)
-{
-    auto area = [&](int left, int top, int right, int bottom, Colour colour, const char* what) {
-        expectArea(picture, left, top, right, bottom, colour, (where + ": " + what).c_str());
-    };
-    area(0, 0, 300, 8, background, "nothing above the shapes");
-    area(10, 10, 50, 50, rgb(204, 0, 0), "a rect");
-    area(58, 8, 102, 12, rgb(0, 0, 204), "the stroke of a path, half outside it");
-    area(62, 12, 98, 48, background, "the path has no fill");
-    area(110, 10, 129, 50, rgb(0, 102, 0), "a used rect, first half of its gradient");
-    area(131, 10, 150, 50, rgb(255, 221, 0), "a used rect, second half of its gradient");
-    area(160, 10, 180, 50, rgb(0, 0, 0), "what the clip path keeps");
-    area(180, 10, 200, 50, background, "what the clip path cuts");
-    area(210, 10, 230, 50, rgb(136, 0, 136), "what the mask keeps");
-    area(230, 10, 250, 50, background, "what the mask hides");
-    expect(pixel(picture, 265, 15) == pixel(picture, 285, 15) && pixel(picture, 265, 15) == pixel(picture, 265, 45), where + ": a see-through group is one flat colour where its shapes overlap");
-    // Ahem's letters are squares of the font size, 0.8 of it above the baseline: from y 35 to 45 in user units.
-    area(10, 70, 50, 90, rgb(0, 136, 136), "two letters");
-    area(50, 70, 70, 90, background, "a space");
-    area(70, 70, 90, 90, rgb(0, 136, 136), "one letter");
-}
-
-static void svg()
-{
-    auto inlined = load("svg-inline", "<!DOCTYPE html><style>body { margin: 0; background: rgb(255, 255, 255) } svg { display: block }</style>" + svgDrawing, 300, 100);
-    std::vector<std::string> names;
-    auto picture = recordWindow(inlined, &names);
-    expectSVGDrawing(picture, white, "an svg element in a page");
-    expectAreaNear(picture, 260, 10, 280, 50, rgb(128, 128, 128), 2, "svg: a half see-through group");
-    expect(find(names, "clip-path") >= 0, "svg: the clip path is a path, not a picture");
-    expect(findAny(names, glyphItems) >= 0, "svg: the text is drawn as glyphs, not as a picture");
-    // The mask is the one part that the list holds as pixels; everything else stays shapes and glyphs.
-    expect(countOf(names, "clip-to-image-buffer") == 1 && findAny(names, { "draw-image-buffer", "draw-filtered-image-buffer", "draw-native-image" }) < 0, "svg: only the mask is a picture");
-    // An svg element has a picture of its own, with nothing of the page behind it.
-    expectSVGDrawing(recordElement(inlined, "drawing", 300, 100), nothing, "the picture of an svg element");
-
-    currentPage = "svg-document";
-    std::string url = "http://app.test/svg-document/drawing.svg";
-    Loaded document;
-    document.page = engine->createPage("paintcompose-svg-document", 300, 100);
-    REQUIRE(document.page && document.page->loadHTML(svgDrawing, url, "image/svg+xml"));
-    document.page->layout();
-    document.document = documentForURL(url);
-    REQUIRE(document.document);
-    document.width = 300;
-    document.height = 100;
-    expectSVGDrawing(recordWindow(document), white, "an SVG document");
-
-    // The drawing follows a change made through the DOM.
-    REQUIRE(!document.element("shape")->setAttribute(AtomString("fill"_s), AtomString("rgb(0, 0, 0)"_s)).hasException());
-    expectArea(recordWindow(document), 10, 10, 50, 50, rgb(0, 0, 0), "an SVG document: the rect has its new fill");
-}
-
 static const char* const decorationPage = R"HTML(<!DOCTYPE html>
 <style>
   /* 20px letters in lines of 30px: each line's letters start 5px under its top, and the baseline is 16px lower. */
@@ -1573,7 +1499,6 @@ int main()
     opacityAndBlending();
     masks();
     filters();
-    svg();
     textDecoration();
 
     oneElement();

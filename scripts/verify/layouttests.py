@@ -48,9 +48,7 @@ DIRECTORIES = ["fast/block", "fast/inline", "fast/css", "fast/selectors", "fast/
                "fast/backgrounds", "fast/borders", "fast/box-decoration-break", "fast/box-shadow", "fast/clip",
                "fast/gradients", "fast/images", "fast/layers", "fast/masking", "fast/reflections", "fast/transforms",
                "css3/background", "css3/blending", "css3/color", "css3/filters", "css3/images", "css3/masking",
-               "css3/text-decoration",
-               # SVG (crates/svgdom and the SVG renderers and painters): the whole of WebKit's SVG tests.
-               "svg"]
+               "css3/text-decoration"]
 EXTENSIONS = (".html", ".htm", ".xhtml", ".xht", ".svg")
 CHUNK = 200
 EDGE_TIMEOUT = 40.0

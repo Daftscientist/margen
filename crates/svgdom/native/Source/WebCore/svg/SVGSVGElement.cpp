@@ -383,7 +383,6 @@ AffineTransform SVGSVGElement::localCoordinateSpaceTransform(CTMScope mode) cons
     AffineTransform transform;
     if (!isOutermostSVGSVGElement()) {
         SVGLengthContext lengthContext(this);
-        transform = animatedLocalTransform();
         transform.translate(x().value(lengthContext), y().value(lengthContext));
     } else if (mode == CTMScope::ScreenScope)
         transform = DOMLayerRegistry::render().svg().screenScopeTransform(*this, viewBoxTransform);
