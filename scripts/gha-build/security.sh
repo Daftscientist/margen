@@ -180,7 +180,7 @@ report_fuzz() {
     line=$(grep -m1 "^$target " "$out/results.txt")
     case "$line" in
       "") status=1; echo "::error::$target has no result" ;;
-      *" executions=0 "*) status=1; echo "::error::$target ran no input"; tail -15 "$out/logs/$target.log" ;;
+      *" exit=0 executions=0 "*) status=1; echo "::error::$target ran no input"; tail -15 "$out/logs/$target.log" ;;
       *" exit=0 "*" artifacts=0 "*) ;;
       *)
         status=1; echo "::error::$target failed (inputs in artifacts/)"
