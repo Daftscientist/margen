@@ -9,7 +9,8 @@
 //! - no crate below the render tree includes one of its headers;
 //! - the render tree includes only its own headers, headers of the crates below it, and the headers recorded in
 //!   `unclaimed-headers.tsv` (still in `webkit/`) and `upper-headers.tsv` (headers of the layout engine and the
-//!   drawing vocabulary that the tree files still name). Both lists only shrink.
+//!   drawing vocabulary that the tree files still name). Both lists only shrink, and every row says which crate the
+//!   header belongs to and why the render tree still includes it.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -66,6 +67,10 @@ const NEVER_BUILT: [&str; 15] = [
 /// Where the render tree's code is, under native/: the renderers, the tree builder, the renderer factory and the
 /// stage contract in rendering/, and the line and box iterators that the tree reads from a block's lines.
 const TREE: [&str; 2] = ["Source/WebCore/rendering/", "Source/WebCore/layout/integration/inline/"];
+
+/// The crates of the layer table in docs/ARCHITECTURE.md that hold no engine code yet. A row of
+/// `unclaimed-headers.tsv` may name one of them as the crate that is to hold a header.
+const PLANNED: [&str; 2] = ["paintcompose", "pagerun"];
 
 /// The crate's test on the whole engine: three files of one program, built by the engine job, and not translation
 /// units of the render tree. As a test of the whole engine, they may include any header of it.
@@ -260,17 +265,32 @@ fn includes(text: &str) -> Vec<Include> {
     out
 }
 
-/// The rows of a header list (`unclaimed-headers.tsv`, `upper-headers.tsv`): the first two columns of every line
-/// that is not a comment, the header's file name and where it is.
-fn header_rows(list: &str) -> BTreeMap<String, String> {
+/// A row of a header list.
+struct HeaderRow {
+    /// Where the header is under webkit/ (`unclaimed-headers.tsv` only).
+    place: Option<String>,
+    /// The crate that holds the header (`upper-headers.tsv`), or that is to hold it (`unclaimed-headers.tsv`).
+    owner: String,
+    /// Why the render tree still includes it, and what removes the include.
+    reason: String,
+}
+
+/// The rows of a header list, by the header's file name. `unclaimed-headers.tsv` has the columns header, where it is,
+/// owner, reason and the files that include it; `upper-headers.tsv` the same without where it is. The last column is
+/// for readers and is not checked.
+fn header_rows(list: &str) -> BTreeMap<String, HeaderRow> {
+    let with_place = list == "unclaimed-headers.tsv";
     let text = fs::read_to_string(crate_dir().join(list)).unwrap();
     let mut rows = BTreeMap::new();
     for line in text.lines().filter(|l| !l.starts_with('#') && !l.trim().is_empty()) {
-        let mut columns = line.split('\t');
+        let mut columns = line.split('\t').map(str::trim);
         let name = columns.next().unwrap().to_string();
-        let place = columns.next().unwrap_or_default().to_string();
+        let place = if with_place { Some(columns.next().unwrap_or_default().to_string()) } else { None };
+        let owner = columns.next().unwrap_or_default().to_string();
+        let reason = columns.next().unwrap_or_default().to_string();
         assert!(name.ends_with(".h") && !name.contains('/'), "{list}: {name} is not a header file name");
-        assert!(rows.insert(name.clone(), place).is_none(), "{list} lists {name} twice");
+        assert!(!owner.is_empty() && !reason.is_empty(), "{list}: the row of {name} needs an owner and a reason");
+        assert!(rows.insert(name.clone(), HeaderRow { place, owner, reason }).is_none(), "{list} lists {name} twice");
     }
     rows
 }
@@ -457,7 +477,7 @@ fn the_render_tree_includes_only_what_is_below_it() {
                 Some(found) if found.contains("rendertree") || found.iter().any(|c| BELOW.contains(c)) => {}
                 Some(found) => {
                     let owners = found.iter().copied().collect::<Vec<_>>().join(",");
-                    if upper.get(header).is_some_and(|recorded| *recorded == owners) {
+                    if upper.get(header).is_some_and(|row| row.owner == owners) {
                         reaching_up.insert(header.to_string());
                     } else {
                         failures.push(format!("{file}: {name} belongs to {owners}, which is not below the render tree"));
@@ -486,6 +506,34 @@ fn the_render_tree_includes_only_what_is_below_it() {
         waiting.len(),
         reaching_up.len()
     );
+}
+
+#[test]
+fn every_listed_header_has_an_owner_and_a_reason() {
+    // header_rows fails on a row with an empty owner or reason; this checks what the columns say.
+    let crates = native_crates();
+    for (header, row) in header_rows("unclaimed-headers.tsv") {
+        let place = row.place.as_deref().unwrap();
+        assert!(
+            place.starts_with("Source/") && place.ends_with(&format!("/{header}")),
+            "unclaimed-headers.tsv: {header} is at {place}, which is not a path under webkit/ that ends in its name"
+        );
+        assert!(
+            crates.contains_key(&row.owner) || PLANNED.contains(&row.owner.as_str()),
+            "unclaimed-headers.tsv: {header} is to go to {}, which is neither a crate nor a planned one",
+            row.owner
+        );
+        assert!(row.reason.len() >= 20, "unclaimed-headers.tsv: say why the render tree includes {header}");
+    }
+    for (header, row) in header_rows("upper-headers.tsv") {
+        // the_render_tree_includes_only_what_is_below_it checks the owner against the crates that hold the header.
+        assert!(
+            row.owner.split(',').all(|owner| crates.contains_key(owner) && !BELOW.contains(&owner)),
+            "upper-headers.tsv: {header} is listed as {}, which is not a crate above the render tree",
+            row.owner
+        );
+        assert!(row.reason.len() >= 20, "upper-headers.tsv: say why the render tree includes {header}");
+    }
 }
 
 #[test]

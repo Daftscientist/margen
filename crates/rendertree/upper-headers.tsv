@@ -1,32 +1,34 @@
 # Headers the render tree includes that belong to a crate the render tree must not depend on: the layout engine
 # (boxlayout) and the drawing vocabulary (paintlist). These are what the G5 split left in the tree files' headers:
-# the line layout state that a block still holds by value, and the drawing types (GraphicsContext, ImageBuffer,
-# Gradient) that the SVG resource and image renderers still name (docs/STUBS.md, the "G5" sections). The tree's
-# objects reference no symbol of the layout or paint halves; these are includes, not calls.
-# tests/boundary.rs fails when a render tree file includes a header of such a crate that is not listed here. Delete a
-# row when its header is no longer included (the test prints the rows it finds stale); never add one.
+# the line layout state that a block still holds by value, and the drawing types (ImageBuffer, Gradient, Pattern) that
+# the SVG resource and image renderers still keep (docs/STUBS.md, the "G5" sections). The tree's objects reference
+# no symbol of the layout or paint halves; these are includes, not calls. Each row says why the include is still
+# there and what removes it.
+# tests/boundary.rs fails when a render tree file includes a header of such a crate that is not listed here, and when
+# a row has no reason. Delete a row when its header is no longer included (the test prints the rows it finds stale);
+# never add one.
 #
-# header	the crate that owns it	the render tree files that include it
-BlockFormattingState.h	boxlayout	LayoutIntegrationLineLayout.h
-BreakablePositions.h	boxlayout	LegacyInlineTextBox.cpp
-CornerShapeUtilities.h	paintlist	BorderShape.cpp
-FEColorMatrix.h	paintlist	RenderLayer.cpp
-FEMerge.h	paintlist	RenderLayer.cpp
-FilterEffect.h	paintlist	LegacyRenderSVGResourceFilter.cpp, RenderSVGResourceFilterPrimitive.cpp
-FilterResults.h	paintlist	LegacyRenderSVGResourceFilter.h
-Gradient.h	paintlist	LegacyRenderSVGPath.cpp, LegacyRenderSVGResourceGradient.h, LegacyRenderSVGResourceLinearGradient.h, LegacyRenderSVGResourceRadialGradient.h, RenderLayer.cpp, RenderSVGPath.cpp and 2 more
-GraphicsContext.h	paintlist	LegacyInlineTextBox.cpp, LegacyRenderSVGContainer.cpp, LegacyRenderSVGEllipse.cpp, LegacyRenderSVGEllipse.h, LegacyRenderSVGForeignObject.cpp, LegacyRenderSVGImage.cpp and 35 more
-GraphicsContextStateSaver.h	paintlist	LegacyRenderSVGPath.cpp, LegacyRenderSVGRect.cpp, RenderSVGRect.cpp
-GraphicsContextSwitcher.h	paintlist	LegacyRenderSVGResourceFilter.h
-Image.h	paintlist	LegacyRenderSVGResourceMasker.cpp, RenderImage.h, RenderSVGResourceMarker.cpp, RenderSVGResourceMasker.cpp
-ImageBuffer.h	paintlist	LegacyInlineTextBox.cpp, LegacyRenderSVGResourceClipper.h, LegacyRenderSVGResourceGradient.h, LegacyRenderSVGResourceMasker.h, LegacyRenderSVGResourcePattern.h, RenderSVGImage.cpp and 5 more
-InlineContentCache.h	boxlayout	RenderBlockFlow.cpp
-InlineDamage.h	boxlayout	LayoutIntegrationLineLayout.cpp, LayoutIntegrationLineLayout.h
-InlineDisplayBoxInlines.h	boxlayout	InlineIteratorBoxModernPathInlines.h, LayoutIntegrationLayerPaintScope.cpp, LayoutIntegrationLineLayout.cpp
-InlineFormattingConstraints.h	boxlayout	LayoutIntegrationLineLayout.h
-InlineFormattingContext.h	boxlayout	LayoutIntegrationLineLayout.h
-LayoutState.h	boxlayout	LayoutIntegrationLineLayout.h
-NativeImage.h	paintlist	LegacyRenderSVGResourcePattern.cpp, RenderSVGResourceMasker.cpp, RenderSVGResourcePaintServer.cpp, RenderSVGResourcePattern.cpp
-NullGraphicsContext.h	paintlist	RenderImageResource.cpp, SVGRenderTreeAsText.cpp
-Pattern.h	paintlist	LegacyRenderSVGResourcePattern.h, RenderSVGResourcePattern.h
-SourceGraphic.h	paintlist	RenderLayer.cpp
+# header	the crate that holds it	why the render tree includes it	the render tree files that include it
+BlockFormattingState.h	boxlayout	LayoutIntegration::LineLayout holds the inline layout state of a block by value; goes when that state is held behind the stage contract	LayoutIntegrationLineLayout.h
+BreakablePositions.h	boxlayout	Nothing of it is used where it is included; the include is being removed	LegacyInlineTextBox.cpp
+CornerShapeUtilities.h	paintlist	BorderShape.cpp builds the path of corner-shape borders with the corner shape maths; the maths belongs with the shape geometry below the tree	BorderShape.cpp
+FEColorMatrix.h	paintlist	Nothing of it is used where it is included; the include is being removed	RenderLayer.cpp
+FEMerge.h	paintlist	Nothing of it is used where it is included; the include is being removed	RenderLayer.cpp
+FilterEffect.h	paintlist	SVG filter primitive renderers name the filter effects they configure; filter building goes with the SVG filter paint half	LegacyRenderSVGResourceFilter.cpp, RenderSVGResourceFilterPrimitive.cpp
+FilterResults.h	paintlist	LegacyRenderSVGResourceFilter.h keeps the filter results of each client by value; filter painting state	LegacyRenderSVGResourceFilter.h
+Gradient.h	paintlist	SVG gradient resources cache the gradient they built per client by value; gradient building goes with the SVG paint server half	LegacyRenderSVGPath.cpp, LegacyRenderSVGResourceGradient.h, LegacyRenderSVGResourceLinearGradient.h, LegacyRenderSVGResourceRadialGradient.h, RenderLayer.cpp, RenderSVGPath.cpp and 2 more
+GraphicsContext.h	paintlist	SVG renderers and resources name the graphics context in paint and clip signatures; a forward declaration is enough	LegacyInlineTextBox.cpp, LegacyRenderSVGContainer.cpp, LegacyRenderSVGEllipse.cpp, LegacyRenderSVGEllipse.h, LegacyRenderSVGForeignObject.cpp, LegacyRenderSVGImage.cpp and 35 more
+GraphicsContextStateSaver.h	paintlist	Nothing of it is used where it is included; the include is being removed	LegacyRenderSVGPath.cpp, LegacyRenderSVGRect.cpp, RenderSVGRect.cpp
+GraphicsContextSwitcher.h	paintlist	LegacyRenderSVGResourceFilter.h keeps the context switcher of each client by value; filter painting state	LegacyRenderSVGResourceFilter.h
+Image.h	paintlist	RenderImage.h names Image in inline members; goes when they move out of the header	LegacyRenderSVGResourceMasker.cpp, RenderImage.h, RenderSVGResourceMarker.cpp, RenderSVGResourceMasker.cpp
+ImageBuffer.h	paintlist	SVG resources (clipper, masker, gradient, pattern) and RenderSVGImage cache image buffers by value; the cache goes with the SVG paint half	LegacyInlineTextBox.cpp, LegacyRenderSVGResourceClipper.h, LegacyRenderSVGResourceGradient.h, LegacyRenderSVGResourceMasker.h, LegacyRenderSVGResourcePattern.h, RenderSVGImage.cpp and 5 more
+InlineContentCache.h	boxlayout	RenderBlockFlow keeps the inline content cache of its lines; goes when the line layout state is held behind the stage contract	RenderBlockFlow.cpp
+InlineDamage.h	boxlayout	LayoutIntegration::LineLayout keeps the damage of its inline content by value; goes when that state is held behind the stage contract	LayoutIntegrationLineLayout.cpp, LayoutIntegrationLineLayout.h
+InlineDisplayBoxInlines.h	boxlayout	Inline accessors of svgdom's InlineDisplayBox that boxlayout holds; they belong beside InlineDisplayBox.h	InlineIteratorBoxModernPathInlines.h, LayoutIntegrationLayerPaintScope.cpp, LayoutIntegrationLineLayout.cpp
+InlineFormattingConstraints.h	boxlayout	LayoutIntegration::LineLayout holds the inline formatting constraints by value; goes when that state is held behind the stage contract	LayoutIntegrationLineLayout.h
+InlineFormattingContext.h	boxlayout	LayoutIntegration::LineLayout names the inline formatting context in members; goes when that state is held behind the stage contract	LayoutIntegrationLineLayout.h
+LayoutState.h	boxlayout	LayoutIntegration::LineLayout holds the layout state of its formatting contexts; goes when that state is held behind the stage contract	LayoutIntegrationLineLayout.h
+NativeImage.h	paintlist	Nothing of it is used where it is included; the include is being removed	LegacyRenderSVGResourcePattern.cpp, RenderSVGResourceMasker.cpp, RenderSVGResourcePaintServer.cpp, RenderSVGResourcePattern.cpp
+NullGraphicsContext.h	paintlist	RenderImageResource.cpp and the SVG tree dump ask an image for its size through a null graphics context	RenderImageResource.cpp, SVGRenderTreeAsText.cpp
+Pattern.h	paintlist	SVG pattern resources cache the pattern they built per client by value; pattern building goes with the SVG paint server half	LegacyRenderSVGResourcePattern.h, RenderSVGResourcePattern.h
+SourceGraphic.h	paintlist	Nothing of it is used where it is included; the include is being removed	RenderLayer.cpp
