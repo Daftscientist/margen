@@ -8,8 +8,10 @@
 //! response against CORS, and applies it as a browser does. It never opens a socket or a file. The bytes come from
 //! the host, through one [`Hook`]: `load(request) -> response`, answered at once or later.
 //!
-//! - [`Load`] is the engine a window is given (`Load(hook, cors=True, csp=True)` in every language). Without it,
-//!   nothing loads but `data:` URLs and inline style.
+//! - [`Load`] is the engine a window is to be given (`Load(hook, cors=True, csp=True)`). Without it, nothing loads
+//!   but `data:` URLs and inline style. The engine side, `shim/HostResourceRequester` (feature `engine`), is the
+//!   document's requester that does the CSP and CORS checks and applies the answers; attaching it to a `Window`
+//!   document is the `margen` crate's part and is not done yet (docs/LOADING.md, "What works today").
 //! - [`hook`] has the ways to make a hook: [`hook::from_fn`] (answers at once), [`hook::from_future`] (an `async`
 //!   function), or any type that implements [`Hook`] and answers through the [`Reply`] when it likes.
 //! - [`Controls`] wraps any hook in allow and deny [`Rule`]s, private-address blocking (on by default), [`Limits`],
