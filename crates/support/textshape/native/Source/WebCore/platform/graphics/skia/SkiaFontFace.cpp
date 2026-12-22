@@ -60,12 +60,14 @@ void skiaGlyphAdvances(const SkFont& font, std::span<const SkGlyphID> glyphs, st
     // divided by a power of two there is no rounding, and advances without hinting scale from there to any size. Skia takes
     // those with slight hinting too, which is the default.
     // Skia itself measures text above 256px at 64px and scales the result up (SkStrikeSpec::MakeCanonicalized), also
-    // with stronger hinting, so that text is always measured here.
+    // with stronger hinting, so that text is measured here too.
+    // Without subpixel positions the caller rounds an advance to whole pixels. Those stay as Skia gives them: an exact
+    // half would round to another pixel than in WebKit, whose test results are made in this mode.
     constexpr SkScalar largestExactlyMeasuredSize = 256;
     auto size = font.getSize();
     SkScalar measuredSize = font.getTypeface() ? font.getTypeface()->getUnitsPerEm() : 0;
     bool advancesAreHinted = font.getEdging() == SkFont::Edging::kAlias || font.getHinting() > SkFontHinting::kSlight;
-    bool scales = !advancesAreHinted || size > largestExactlyMeasuredSize;
+    bool scales = font.isSubpixel() && (!advancesAreHinted || size > largestExactlyMeasuredSize);
     if (!scales || measuredSize <= 0) {
         font.getWidths({ glyphs.data(), glyphs.size() }, { advances.data(), advances.size() });
         return;

@@ -70,8 +70,8 @@ WEBCORE_EXPORT bool isSkiaFontBackendInstalled();
 // The key every object of this backend answers to backendKey() with.
 FontBackendKey skiaFontBackendKey();
 
-// The horizontal advances of glyphs at the size of the font, not rounded: SkFont::getWidths() without the rounding of the
-// font's scale. Shaping and font metrics both measure with this, so they agree.
+// The horizontal advances of glyphs at the size of the font, not rounded: SkFont::getWidths(), without the rounding of
+// the font's scale when the font has subpixel positions. Shaping and font metrics both measure with this, so they agree.
 void skiaGlyphAdvances(const SkFont&, std::span<const SkGlyphID>, std::span<SkScalar> advances);
 
 // The face the default font and the generic family `serif` use. The bundled fonts include it; with fontconfig it is

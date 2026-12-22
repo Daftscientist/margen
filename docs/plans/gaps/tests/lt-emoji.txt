@@ -1,6 +1,9 @@
 layouttest	fast/text/emoji-gender-3.html
 layouttest	fast/text/emoji-gender-4.html
+layouttest	fast/text/emoji-gender-5.html
 layouttest	fast/text/emoji-gender-6.html
+layouttest	fast/text/emoji-gender-8.html
+layouttest	fast/text/emoji-gender-9.html
 layouttest	fast/text/emoji-gender.html
 layouttest	fast/text/emoji-overlap.html
 layouttest	fast/text/emoji-single-parent-family-2.html
