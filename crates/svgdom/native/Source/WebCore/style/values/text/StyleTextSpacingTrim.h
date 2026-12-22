@@ -31,10 +31,14 @@ namespace WebCore {
 namespace Style {
 
 // <'text-spacing-trim'> = space-all | normal | space-first | trim-start | trim-both | trim-all | auto
-// FIXME: Only `space-all`, `trim-all` and `auto` are currently supported.
+// Text shaping acts on `trim-all` only; the other values are laid out like `space-all`.
 // https://drafts.csswg.org/css-text-4/#propdef-text-spacing-trim
 struct TextSpacingTrim {
     constexpr TextSpacingTrim(CSS::Keyword::SpaceAll) : value { WebCore::TextSpacingTrim::TrimType::SpaceAll } { }
+    constexpr TextSpacingTrim(CSS::Keyword::Normal) : value { WebCore::TextSpacingTrim::TrimType::Normal } { }
+    constexpr TextSpacingTrim(CSS::Keyword::SpaceFirst) : value { WebCore::TextSpacingTrim::TrimType::SpaceFirst } { }
+    constexpr TextSpacingTrim(CSS::Keyword::TrimStart) : value { WebCore::TextSpacingTrim::TrimType::TrimStart } { }
+    constexpr TextSpacingTrim(CSS::Keyword::TrimBoth) : value { WebCore::TextSpacingTrim::TrimType::TrimBoth } { }
     constexpr TextSpacingTrim(CSS::Keyword::TrimAll) : value { WebCore::TextSpacingTrim::TrimType::TrimAll } { }
     constexpr TextSpacingTrim(CSS::Keyword::Auto) : value { WebCore::TextSpacingTrim::TrimType::Auto } { }
 
