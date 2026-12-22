@@ -1,0 +1,2 @@
+wpt-case	css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'initial'
+wpt-case	css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'initial'

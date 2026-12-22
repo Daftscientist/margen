@@ -483,3 +483,23 @@ fn values_the_newer_drafts_leave_out() {
     assert_rejects("cursor", &["radial-gradient(red, blue), pointer", "light-dark(linear-gradient(red), none), pointer"]);
     assert_rejects("opacity", &["auto"]);
 }
+
+#[test]
+fn text_autospace_and_its_size() {
+    // The keywords are written in one order, whatever the order in the source.
+    assert_serializes(
+        "text-autospace",
+        &[
+            ("ideograph-numeric ideograph-alpha", "ideograph-alpha ideograph-numeric"),
+            ("replace punctuation ideograph-alpha", "ideograph-alpha punctuation replace"),
+            ("insert ideograph-numeric", "ideograph-numeric insert"),
+        ],
+    );
+    assert_round_trips("text-autospace", &["normal", "auto", "no-autospace", "ideograph-alpha", "punctuation", "insert", "replace"]);
+    assert_rejects(
+        "text-autospace",
+        &["none", "insert replace", "normal insert", "auto ideograph-alpha", "no-autospace punctuation", "punctuation punctuation"],
+    );
+    assert_round_trips("text-autospace-size", &["0", "0.125", "2", "-1"]);
+    assert_rejects("text-autospace-size", &["auto", "1px", "10%", "1 2"]);
+}

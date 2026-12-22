@@ -100,6 +100,7 @@ StylePropertyShorthand textBoxShorthand();
 StylePropertyShorthand textDecorationShorthand();
 StylePropertyShorthand textDecorationSkipShorthand();
 StylePropertyShorthand textEmphasisShorthand();
+StylePropertyShorthand textSpacingShorthand();
 StylePropertyShorthand textWrapShorthand();
 StylePropertyShorthand timelineTriggerActivationRangeShorthand();
 StylePropertyShorthand timelineTriggerActiveRangeShorthand();
