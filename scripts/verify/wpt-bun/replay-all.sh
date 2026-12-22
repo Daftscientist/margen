@@ -6,22 +6,34 @@
 # (docs/TESTING.md, "One test suite, five languages"):
 #
 #   scripts/verify/wpt-bun/replay-all.sh LIBRARY TRACES OUT [PAGES]
+#   scripts/verify/wpt-bun/replay-all.sh --build LIBRARY        only build the replayers
 #
 # LIBRARY is libmargen.so (cargo build --release -p margen), TRACES the directory of traces that the Bun part of
 # scripts/verify/wpt.py wrote (--traces), OUT the results (replay.py's replay.tsv, summary.json, mismatches.txt) and
-# the replayers' build. PAGES optionally names a file listing the pages to replay. Run from the repository's root; needs
+# the replayers' build, unless REPLAYERS, in the environment, names another directory for that: replayers that --build
+# left there are used as they are (they find LIBRARY where it was then). PAGES optionally names a file listing the pages to replay. Run from the repository's root; needs
 # a C and a C++ compiler, Python 3.9 or newer, and cargo. Exit status 1 when a replayer did not build or any language
 # differs from Bun.
 set -eu
-[ $# -ge 3 ] || { echo "usage: replay-all.sh LIBRARY TRACES OUT [PAGES]" >&2; exit 2; }
+usage() { echo "usage: replay-all.sh LIBRARY TRACES OUT [PAGES] | REPLAYERS=DIR replay-all.sh --build LIBRARY" >&2; exit 2; }
+only_build=
+if [ "${1:-}" = --build ]; then
+  [ $# = 2 ] && [ -n "${REPLAYERS:-}" ] || usage
+  only_build=1; shift
+else
+  [ $# -ge 3 ] || usage
+fi
 root=$(pwd)
 library=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
-traces=$2
-out=$3
+traces=${2:-}
+out=${3:-}
 pages=${4:-}
-mkdir -p "$out/build"
-build=$(cd "$out/build" && pwd)
+build=${REPLAYERS:-$out/build}
+mkdir -p "$build"
+build=$(cd "$build" && pwd)
 here=$root/scripts/verify/wpt-bun
+
+build_replayers() {
 python3 "$here/replaygen.py" "$build"
 
 includes="-I$root/crates/margen/include -I$root/crates/margen/webapi -I$root/crates/domtree/webapi \
@@ -61,6 +73,11 @@ cp "$root/Cargo.lock" "$build/rust/"
 MARGEN_REPLAY_CALLS=$build/rust_calls.rs cargo build --release --quiet \
   --manifest-path "$build/rust/Cargo.toml" --target-dir "$root/target"
 cp "$root/target/release/margen-replay" "$build/replay-rust"
+touch "$build/complete"
+}
+
+if [ -n "$only_build" ]; then rm -f "$build/complete"; build_replayers; exit 0; fi
+[ -n "${REPLAYERS:-}" ] && [ -f "$build/complete" ] || build_replayers
 
 set -- --traces "$traces" --out "$out" \
   --replayer "python=env PYTHONPATH=$root/bindings/python/src MARGEN_LIBRARY=$library python3 $root/bindings/python/tests/replay/replay.py" \

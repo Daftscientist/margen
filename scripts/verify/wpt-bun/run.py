@@ -79,6 +79,19 @@ UNFINISHED = "Timed out, or never started because an earlier test did not end"
 OTHER = "The engine gave another answer than the test expects"
 
 
+def parse_shard(text):
+    """(I, N) of "I/N", the I-th of N parts, counted from 1."""
+    match = re.fullmatch(r"(\d+)/(\d+)", text)
+    if not match or not 1 <= int(match.group(1)) <= int(match.group(2)):
+        sys.exit("a shard is I/N with 1 <= I <= N, not %r" % text)
+    return int(match.group(1)), int(match.group(2))
+
+
+def shard_of(pages, index, count):
+    """The index-th of count parts: every count-th page, so that a directory of slow pages is spread over the parts."""
+    return pages[index - 1::count]
+
+
 def _scope_module():
     import importlib.util
     spec = importlib.util.spec_from_file_location("wpt_scope", os.path.join(ROOT, "scripts", "verify", "wpt-scope.py"))
@@ -256,15 +269,21 @@ def run_all(pages, library, wpt, out, traces=None, workers=None, bun=None):
             results.append(future.result())
             if i % 500 == 0:
                 print("  bun: %d of %d pages (%.0f s)" % (i, len(pages), time.time() - start), flush=True)
-    results.sort(key=lambda r: r["page"])
+    for result in results:
+        if traces and not is_enrolled(result) and os.path.exists(os.path.join(traces, trace_name(result["page"]))):
+            os.remove(os.path.join(traces, trace_name(result["page"])))   # only enrolled tests are replayed
+    return write_results(results, out, "%.0f s with %d workers" % (time.time() - start, workers))
+
+
+def write_results(results, out, took):
+    """Writes the result files of the pages' results (see the module comment); returns ({id: status}, [page results])."""
+    results = sorted(results, key=lambda r: r["page"])
     rows = collections.OrderedDict()
     not_run = []
     for result in results:
         rows.update(rows_of(result))
         if not is_enrolled(result):
             not_run.append(result)
-            if traces and os.path.exists(os.path.join(traces, trace_name(result["page"]))):
-                os.remove(os.path.join(traces, trace_name(result["page"])))   # only enrolled tests are replayed
     with open(os.path.join(out, "bun-not-run.tsv"), "w", encoding="utf-8") as f:
         f.write("# page\tharness status\treason\n")
         for result in not_run:
@@ -288,7 +307,7 @@ def run_all(pages, library, wpt, out, traces=None, workers=None, bun=None):
         f.write("pages enrolled: %d; not enrolled: %d where no test came to a result, %d that did not test the engine\n" % (
             len(results) - len(not_run), len(not_run) - ran, ran))
         f.writelines("not passing: %6d tests in %4d pages: %s\n" % (n, in_pages, cause) for cause, n, in_pages in causes)
-        f.write("time: %.0f s with %d workers\n" % (time.time() - start, workers))
+        f.write("time: %s\n" % took)
     return rows, results
 
 
@@ -314,6 +333,9 @@ def selftest():
         failing("d", 'assert_equals: expected "1" but got "2"')]}
     assert {c: n for c, n, _ in count_causes([page, dict(page, page="d.html", tests=[test("z", "NOTRUN")])])} == {
         CAUSES[2][0]: 1, CAUSES[1][0]: 1, CAUSES[0][0]: 1, UNFINISHED: 1, OTHER: 1}
+    # The parts of a sharded run are all the pages, each once.
+    pages = ["%d.html" % i for i in range(11)]
+    assert sorted(p for i in range(1, 5) for p in shard_of(pages, i, 4)) == sorted(pages) and parse_shard("2/4") == (2, 4)
     print("run.py: selftest passed")
     return 0
 

@@ -25,7 +25,7 @@ FROM toolchain AS job
 WORKDIR /src
 COPY . .
 ARG DEPOT_ORG
-ARG STEPS=fetch,build,bun,replay
+ARG STEPS=fetch,build,replayers,bun,replay
 ARG PAGES=
 ARG UPDATE=
 ARG KEEP=

@@ -6,12 +6,12 @@ How Margen is tested, what runs on a pull request, and where the results stand. 
 
 | Check | Runs on | What it checks |
 |---|---|---|
-| [Checks workflow](../.github/workflows/checks.yml) | Every push and pull request, on GitHub's runners | Every file has one owner, Markdown links resolve, the Cargo workspace matches its lock file, the checking tools pass their self-tests, the README's web-platform-tests numbers match the result files |
+| [Checks workflow](../.github/workflows/checks.yml) | Every push and pull request, on GitHub's runners | Every file has one owner, Markdown links resolve, the Cargo workspace matches its lock file, the checking tools pass their self-tests, the README's web-platform-tests numbers and replay table match the result files |
 | Crate tests, [`scripts/margen-build`](../scripts/margen-build) | By hand, on Depot | Each crate builds on its own and passes its Rust tests |
 | [Engine workflow](../.github/workflows/engine.yml), [`scripts/margen-engine`](../scripts/margen-engine) | Every pull request to `main`, every push to `main`, on Depot | The whole engine: built, linked and tested end to end, as described below |
-| Script tests, [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) | By hand, on Depot | The web-platform-tests that are scripts, run under Bun on the engine, and their calls replayed in Python, Rust, C and C++ ([below](#one-test-suite-five-languages)) |
+| Script tests, [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) | Every pull request to `main`, every push to `main`, on Depot, as a job of the [engine workflow](../.github/workflows/engine.yml) | The web-platform-tests that are scripts, run under Bun on the engine, and their calls replayed in Python, Rust, C and C++ ([below](#one-test-suite-five-languages)) |
 
-The engine workflow, like the size and security workflows, builds C++ on Depot, so it needs the repository's `DEPOT_TOKEN` secret and `DEPOT_PROJECT` variable (`DEPOT_ORG` for the compiler cache and the fuzzers). They are not set yet. Until they are, the engine and size workflows fail for lack of them, the fuzz and sanitizer jobs skip themselves, and the results below come from running the same scripts by hand.
+The engine workflow, like the size and security workflows, builds C++ on Depot, so it needs the repository's `DEPOT_TOKEN` secret and `DEPOT_PROJECT` variable (`DEPOT_ORG` for the compiler cache, the script tests and the fuzzers). They are not set yet. Until they are, the engine and size workflows fail for lack of them, the fuzz and sanitizer jobs skip themselves, and the results below come from running the same scripts by hand.
 
 ## The engine job
 
@@ -175,7 +175,7 @@ scripts/verify/wpt-bun/margen-wpt-bun --keep                   # also bring back
 scripts/verify/wpt-bun/margen-wpt-bun --update-baseline        # also write the baseline with this run's rows
 ```
 
-The job runs on a Depot builder and needs what `scripts/margen-engine` needs. It builds `libmargen.so` from the crates, not the whole engine, and takes about 7 to 9 minutes with a warm cache. It fails when a test of the baseline stops passing, or when a language differs from Bun. **It is run by hand today**: no GitHub workflow starts it yet. The engine job has no Bun, so it reports this part of the baseline as not checked and compares the rest.
+The job runs on a Depot builder and needs what `scripts/margen-engine` needs. It builds `libmargen.so` from the crates, not the whole engine, and takes about 7 to 9 minutes with a warm cache. It fails when a test of the baseline stops passing, or when a language differs from Bun. The [engine workflow](../.github/workflows/engine.yml) runs it as a job of its own, beside the engine job. The engine job has no Bun, so it reports this part of the baseline as not checked and compares the rest.
 
 ### Running a page under Bun
 

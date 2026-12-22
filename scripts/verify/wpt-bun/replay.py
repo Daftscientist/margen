@@ -750,27 +750,33 @@ def main():
                     stopped[language][diverged] += 1
             if i % 1000 == 0:
                 print("  replay: %d of %d traces" % (i, len(jobs)), flush=True)
+    return write_results(args.out, rows, problems, lacking, stopped, [language for language, _ in replayers])
+
+
+def write_results(out, rows, problems, lacking, stopped, languages):
+    """Writes the result files (see the module comment) and prints the table; returns the exit status. rows are the lines of
+    replay.tsv; lacking and stopped count, per language, the functions not in its API and where replays stopped."""
     rows.sort()
-    with open(os.path.join(args.out, "replay.tsv"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out, "replay.tsv"), "w", encoding="utf-8") as f:
         f.write("# page\tlanguage\t%s\n" % "\t".join(COLUMNS))
         for row in rows:
             f.write("\t".join(str(x) for x in row) + "\n")
-    with open(os.path.join(args.out, "mismatches.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out, "mismatches.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(problems) + ("\n" if problems else ""))
-    with open(os.path.join(args.out, "not-in-api.tsv"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out, "not-in-api.tsv"), "w", encoding="utf-8") as f:
         f.write("# language\tC function\tsteps\ttests whose replay stopped there\n")
-        for language, _ in replayers:
+        for language in languages:
             for fn in sorted(set(lacking[language]) | set(stopped[language]), key=lambda n: (-stopped[language][n], -lacking[language][n], n)):
                 f.write("%s\t%s\t%d\t%d\n" % (language, fn, lacking[language][fn], stopped[language][fn]))
     totals = {}
-    for language, _ in replayers:
+    for language in languages:
         mine = [r for r in rows if r[1] == language]
         total = {c: sum(r[2 + i] for r in mine) for i, c in enumerate(COLUMNS)}
         total["traces"] = len(mine)
         total["traces_with_mismatches"] = sum(1 for r in mine if r[2 + COLUMNS.index("mismatches")])
         total["traces_complete"] = sum(1 for r in mine if r[2 + COLUMNS.index("translated")] == r[2])
         totals[language] = total
-    with open(os.path.join(args.out, "summary.json"), "w") as f:
+    with open(os.path.join(out, "summary.json"), "w") as f:
         json.dump(totals, f, indent=1, sort_keys=True)
     print("%-8s %8s %12s %12s %10s %10s %12s %12s %8s %10s" % (
         "language", "traces", "engine", "translated", "callbacks", "js-only", "not in API", "not reached", "known",
@@ -781,7 +787,7 @@ def main():
             t["not_in_api"], t["not_reached"], t["known"], t["mismatches"]))
     unknown = [p for p in problems if not p.endswith("\t(known)")]
     if unknown:
-        print("first differences (all in %s):" % os.path.join(args.out, "mismatches.txt"))
+        print("first differences (all in %s):" % os.path.join(out, "mismatches.txt"))
         for p in unknown[:15]:
             print("  " + p)
     return 1 if any(t["mismatches"] for t in totals.values()) else 0

@@ -13,6 +13,13 @@
 #   forks. A build from an empty cache takes about an hour and a half on a standard runner.
 # Either way the results are kept as the engine-results artifact and shown in the job summary.
 #
+# The script tests (docs/TESTING.md, "One test suite, five languages") are jobs of their own, always on GitHub-hosted runners and
+# without any secret: the web-platform-tests that are scripts run under Bun, and their calls are replayed in Python, Rust, C and
+# C++. They need libmargen, built from the crates, and not the whole engine, so they run beside the engine job:
+# script-build builds the library and the replayers once, script-tests runs the pages in equal parts side by side, and
+# script-results checks that the parts are the whole and compares it with the baseline. The compiler cache and the
+# web-platform-tests checkout are kept in the GitHub Actions cache. scripts/verify/wpt-bun/ci.sh has the steps.
+#
 # After a merge to main, the readme job writes the web-platform-tests results into README.md (badge and per-area
 # table, scripts/verify/wpt-readme.py) and commits the change.
 name: Engine
@@ -114,6 +121,199 @@ jobs:
     with:
       mode: engine
       artifact: engine-results
+
+  script-build:
+    name: Build libmargen for the script tests
+    runs-on: ubuntu-24.04
+    # From an empty compiler cache the build takes about an hour on a standard runner.
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      # The toolchain image is kept on ghcr.io (scripts/gha-build/runner.sh image).
+      packages: write
+      # For deleting the older compiler caches.
+      actions: write
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          # The checkout is mounted into the build container: keep the token out of .git/config.
+          persist-credentials: false
+
+      - name: Choose a disk with room
+        env:
+          CACHE_NAME: shared
+        run: scripts/gha-build/runner.sh prepare 25
+
+      - name: Get the toolchain image
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: scripts/gha-build/runner.sh image cargo
+
+      - name: Name the caches
+        id: keys
+        run: |
+          echo "compiler=$(scripts/verify/wpt-bun/ci.sh key compiler)" >> "$GITHUB_OUTPUT"
+          echo "checkout=$(scripts/verify/wpt-bun/ci.sh key checkout)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the compiler cache
+        id: compiler
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.WORK }}/sccache
+          key: wpt-bun-compiler-${{ steps.keys.outputs.compiler }}
+          restore-keys: wpt-bun-compiler-
+
+      - name: Restore the web-platform-tests checkout
+        id: checkout
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.WORK }}/wpt
+          key: wpt-bun-checkout-${{ steps.keys.outputs.checkout }}
+
+      - name: Build the library and the replayers
+        id: build
+        run: scripts/verify/wpt-bun/ci.sh build
+
+      - name: Save the compiler cache
+        # Of a build that failed or was stopped under a name of its own: an entry is never replaced, and this one is not whole.
+        if: always() && steps.compiler.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.WORK }}/sccache
+          key: wpt-bun-compiler-${{ steps.build.outcome == 'success' && steps.keys.outputs.compiler || format('part-{0}-{1}', github.run_id, github.run_attempt) }}
+
+      - name: Save the web-platform-tests checkout
+        # The jobs below read it.
+        if: steps.checkout.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.WORK }}/wpt
+          key: wpt-bun-checkout-${{ steps.keys.outputs.checkout }}
+
+      - name: Delete older compiler caches
+        # The two newest of this ref are enough; the repository's cache space is shared.
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/caches?key=wpt-bun-compiler-&ref=$GITHUB_REF&sort=created_at&direction=desc&per_page=100" \
+            -q '.actions_caches[2:][] | .id' | while read -r id; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches/$id" && echo "deleted cache $id"
+          done
+
+      - name: Hand the programs to the test jobs
+        uses: actions/upload-artifact@v4
+        with:
+          name: script-test-programs
+          path: ${{ env.WORK }}/programs.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: script-build-logs
+          path: ${{ env.WORK }}/out
+          if-no-files-found: ignore
+          retention-days: 7
+
+  script-tests:
+    name: Run the script tests under Bun and replay them in each language (${{ matrix.part }} of 6)
+    needs: script-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      # A part that fails does not hide what the others find.
+      fail-fast: false
+      matrix:
+        # script-results fails when a part is missing, so this list and the 6 in this job must agree.
+        part: [1, 2, 3, 4, 5, 6]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Choose a disk with room
+        env:
+          CACHE_NAME: shared
+        run: scripts/gha-build/runner.sh prepare 15
+
+      - name: Get the toolchain image
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: scripts/gha-build/runner.sh image cargo
+
+      - name: Name the checkout's cache
+        id: keys
+        run: echo "checkout=$(scripts/verify/wpt-bun/ci.sh key checkout)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the web-platform-tests checkout
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.WORK }}/wpt
+          key: wpt-bun-checkout-${{ steps.keys.outputs.checkout }}
+
+      - name: Fetch the programs
+        uses: actions/download-artifact@v4
+        with:
+          name: script-test-programs
+          path: ${{ env.WORK }}
+
+      - name: Run the pages and the replays
+        run: scripts/verify/wpt-bun/ci.sh test ${{ matrix.part }}/6
+
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: script-tests-part-${{ matrix.part }}
+          path: ${{ env.WORK }}/out
+          if-no-files-found: ignore
+          retention-days: 7
+
+  script-results:
+    name: Check the script tests as a whole
+    needs: [script-build, script-tests]
+    # Also when a part failed: the summary shows what the others found, and this job fails too.
+    if: "!cancelled() && needs.script-build.result == 'success'"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Fetch the parts' results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: script-tests-part-*
+          path: parts
+
+      - name: Put the parts together and compare them with the baseline
+        run: |
+          mkdir -p results
+          python3 -I scripts/verify/wpt-bun/combine.py --out results parts/* 2>&1 | tee results/combine.txt
+          exit "${PIPESTATUS[0]}"
+
+      - name: Summarize the results
+        if: always()
+        run: scripts/verify/wpt-bun/ci.sh summary results >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: script-test-results
+          path: results
+          if-no-files-found: ignore
+          retention-days: 30
 
   readme:
     name: Update the README's web-platform-tests results

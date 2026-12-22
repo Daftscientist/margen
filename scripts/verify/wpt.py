@@ -21,7 +21,7 @@ Writes to --out:
 Exit status 1 when a case the baseline lists as PASS does not pass, or a baseline case is missing from the run.
 
 Usage: scripts/verify/wpt.py --out DIR [--workers N] [--update-baseline] [--bun auto|require|off|only]
-                             [--traces DIR] [--pages FILE]       (BUILD_DIR selects the build tree)
+                             [--traces DIR] [--pages FILE | --shard I/N]       (BUILD_DIR selects the build tree)
 
 --bun auto (the default) runs the Bun part when `bun` is on PATH and MARGEN_LIBRARY names libmargen.so. When it cannot
 run, the run says so and compares the other two parts only; results.tsv then has the Bun part's tests with their status
@@ -29,7 +29,9 @@ in the baseline, for the README's metrics, and the job that has Bun checks them 
 `require` fails at once without them, `off` runs the other two parts only and leaves the Bun part's tests out of the
 comparison, and `only` runs the Bun part alone (the other two need the integrated engine's build). --traces writes each
 Bun page's trace of calls into the C interface, for the binding replayers. --pages runs the listed Bun pages only (with
---bun only).
+--bun only). --shard I/N (with --bun only) runs the I-th of N equal parts of the Bun pages, to spread them over machines:
+each part is compared with the baseline's rows of its own pages, and scripts/verify/wpt-bun/combine.py puts the parts
+together and checks that none is missing.
 With --bun only, --update-baseline changes only the Bun part's rows, and adds new rows; no other row changes.
 """
 import argparse
@@ -272,7 +274,13 @@ def main():
                     help="whether the testharness.js pages run under Bun (see above)")
     ap.add_argument("--traces", help="with the Bun part: write each page's trace of C calls into this directory")
     ap.add_argument("--pages", help="with --bun only: run these Bun pages (one per line) instead of all of them")
+    ap.add_argument("--shard", help="with --bun only: I/N, run the I-th of N parts of the Bun pages")
     args = ap.parse_args()
+    if (args.pages or args.shard) and args.bun != "only":
+        ap.error("--pages and --shard need --bun only")
+    if args.pages and args.shard:
+        ap.error("--pages and --shard exclude each other")
+    shard = _bun_runner().parse_shard(args.shard) if args.shard else None
     os.makedirs(args.out, exist_ok=True)
     start = time.time()
 
@@ -300,6 +308,10 @@ def main():
     if args.pages:
         with open(args.pages) as f:
             pages = [line.strip() for line in f if line.strip() and not line.startswith("#")]
+    if shard:
+        pages = _bun_runner().shard_of(selected, *shard)
+        with open(os.path.join(args.out, "bun-shard.json"), "w") as f:
+            json.dump({"shard": shard[0], "of": shard[1], "pages": len(pages), "selected": len(selected)}, f)
     bun_files = set(selected) | set(pages)
     scope = _scope()
     is_bun_test = lambda test: scope.test_file_of(test) in bun_files  # noqa: E731
@@ -351,7 +363,7 @@ def main():
     baseline = read_baseline()
     if args.bun == "auto" and not bun_ran:
         baseline = {t: s for t, s in baseline.items() if t not in carried}
-    elif args.bun == "off" or (args.bun == "only" and args.pages):
+    elif args.bun == "off" or (args.bun == "only" and (args.pages or shard)):
         # Compare only what this run could have run.
         owned = (lambda t: not is_bun_test(t)) if args.bun == "off" else (lambda t: scope.test_file_of(t) in set(pages))
         baseline = {t: s for t, s in baseline.items() if owned(t)}

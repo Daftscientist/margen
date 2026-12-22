@@ -1,6 +1,6 @@
 # The web-platform-tests subset
 
-The part of [web-platform-tests](https://web-platform-tests.org/) (WPT) that Margen runs, with a pass/fail baseline. It has two halves: the areas the integrated engine runs on every pull request, and the script tests that run as written under Bun. Its results are the table in the [README](../../README.md#web-platform-tests-results); how it fits with the other checks is in [docs/TESTING.md](../../docs/TESTING.md).
+The part of [web-platform-tests](https://web-platform-tests.org/) (WPT) that Margen runs, with a pass/fail baseline. It has two halves, both run on every pull request: the areas the integrated engine runs, and the script tests that run as written under Bun. Its results are the table in the [README](../../README.md#web-platform-tests-results); how it fits with the other checks is in [docs/TESTING.md](../../docs/TESTING.md).
 
 | File | What it is |
 |---|---|
@@ -32,7 +32,7 @@ The CSS modules read for the CSSOM, computed-style and animation areas are liste
 
 ## The script tests run under Bun
 
-[`scripts/verify/wpt-bun/run.py`](../../scripts/verify/wpt-bun/run.py) runs each page in its own Bun process, with a Margen window and document as the globals of its scripts. [docs/TESTING.md](../../docs/TESTING.md#running-a-page-under-bun) explains how. They need Bun and `libmargen.so`, which the integrated engine's job does not have, so they have a job of their own, run by hand:
+[`scripts/verify/wpt-bun/run.py`](../../scripts/verify/wpt-bun/run.py) runs each page in its own Bun process, with a Margen window and document as the globals of its scripts. [docs/TESTING.md](../../docs/TESTING.md#running-a-page-under-bun) explains how. They need Bun and `libmargen.so`, which the integrated engine's job does not have, so they have a job of their own in the [engine workflow](../../.github/workflows/engine.yml), which is this command:
 
 ```bash
 scripts/verify/wpt-bun/margen-wpt-bun                       # compares with the baseline, and replays the calls in each language

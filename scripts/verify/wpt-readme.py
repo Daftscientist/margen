@@ -151,8 +151,10 @@ DEFINITIONS = (
 def measured_line(revision, commit, date):
     where = "commit [`%s`](%s/commit/%s)" % (commit[:8], REPO, commit) if commit else "this checkout"
     return ("Measured on %s at %s, against web-platform-tests `%s`, by the [engine workflow](.github/workflows/engine.yml), "
-            "which updates this table on every merge to `main`. What each area contains and how the tests run without a "
-            "JavaScript engine: [docs/TESTING.md](docs/TESTING.md)." % (date, where, revision[:8]))
+            "which updates this table on every merge to `main`. The script tests that run in Bun are the exception: their "
+            "results are those of [the baseline](tests/wpt/baseline.tsv), which "
+            "[`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun) measured and the same workflow checks on every run. "
+            "What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md)." % (date, where, revision[:8]))
 
 
 def replace(text, name, content):

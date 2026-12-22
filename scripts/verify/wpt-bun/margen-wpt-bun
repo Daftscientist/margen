@@ -5,7 +5,7 @@
 # margen-wpt-bun: runs the web-platform-tests testharness.js pages under Bun on the real engine, on a Depot builder
 # (wpt-bun.Dockerfile, steps in job.sh), and the binding replays of their traces. Prints one line per step.
 #
-#   scripts/verify/wpt-bun/margen-wpt-bun [--steps fetch,build,bun,replay] [--pages a.html,b.html] [--update-baseline]
+#   scripts/verify/wpt-bun/margen-wpt-bun [--steps fetch,build,replayers,bun,replay] [--pages a.html,b.html] [--update-baseline]
 #                                         [--keep]
 #
 # Setup as for scripts/margen-build (the Depot CLI, `depot login`, and depot.json or DEPOT_PROJECT). Output in
@@ -13,9 +13,12 @@
 # bun-not-run.tsv), replay/ and, with --update-baseline, baseline.tsv (copy it to tests/wpt/baseline.tsv). --keep also
 # brings back libmargen.so and every trace, to replay a page on this machine (replay-all.sh). Exit status 0 only if
 # every step passed.
+#
+# Backend (MARGEN_BUILDER, docs/BUILDING.md): depot, also when unset. It cannot build on GitHub Actions from a checkout: there the
+# engine workflow's script-tests jobs run the same steps (ci.sh), on every pull request to main or when started by hand.
 set -uo pipefail
 tool=margen-wpt-bun
-steps=fetch,build,bun,replay; pages=; update=; keep=
+steps=fetch,build,replayers,bun,replay; pages=; update=; keep=
 while [ $# -gt 0 ]; do
   case $1 in
     --steps) steps=$2; shift 2;;
@@ -25,6 +28,12 @@ while [ $# -gt 0 ]; do
     *) echo "usage: $0 [--steps LIST] [--pages LIST] [--update-baseline] [--keep]" >&2; exit 2;;
   esac
 done
+case "${MARGEN_BUILDER:-depot}" in
+  depot) ;;
+  gha) echo "$tool: builds on Depot only. On GitHub Actions the engine workflow runs the same steps: open a pull request, or push the" \
+         "branch and run 'gh workflow run engine.yml --ref BRANCH' (docs/TESTING.md)." >&2; exit 2;;
+  *) echo "$tool: MARGEN_BUILDER must be depot or gha, not '$MARGEN_BUILDER'" >&2; exit 2;;
+esac
 # shellcheck source=../../depot-env.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../depot-env.sh"
 mkdir -p build && exec 9>build/.margen-wpt-bun.lock && flock 9
