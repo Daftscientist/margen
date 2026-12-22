@@ -5,8 +5,9 @@
 //
 //     node docs/site/checks/phone.mjs target/margen-docs [width...]
 //
-// Fails if a page is wider than the screen, if something sticks out of it, if a button or a menu link is too small for a
-// thumb, or if a page asks for a file that is not there or throws an error. The default width is 390 pixels.
+// Fails if a page is wider than the screen, if something sticks out of it, if a page asks for a file that is not there or
+// throws an error, or, up to 960 pixels, where the menu is a drawer, if a button or a link of the menu is too small for a
+// thumb. The default width is 390 pixels.
 
 import { readdir } from "node:fs/promises";
 import { openBrowser, serve } from "./browser.mjs";
@@ -47,7 +48,7 @@ await Promise.all(Array.from({ length: 6 }, async () => {
     const [width, page] = next;
     await tab.size(width, 844);
     await tab.go(site.url + page);
-    const problems = [...await tab.run(`(${look})(${THUMB})`), ...tab.errors.splice(0).map((e) => `error: ${e}`)];
+    const problems = [...await tab.run(`(${look})(${width <= 960 ? THUMB : 0})`), ...tab.errors.splice(0).map((e) => `error: ${e}`)];
     if (problems.length) {
       failed += 1;
       console.log(`${page} at ${width} pixels:\n  ${[...new Set(problems)].slice(0, 8).join("\n  ")}`);

@@ -30,6 +30,7 @@ main > section > h2 { font-size: clamp(2.1rem, 4.2vw, 3.6rem); line-height: 1.04
 .ed { background: var(--ink); color: #EEF4DA; border-radius: 24px; overflow: hidden; box-shadow: 0 34px 60px -26px rgba(30, 45, 0, .65); position: relative; z-index: 3; }
 .tab { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 8px 0 20px; font-weight: 550; border-bottom: 1px solid #323A24; color: #C9D3AE; }
 .tab img { width: 21px; height: 21px; object-fit: contain; }
+.tab img[src$="rust.svg"] { filter: invert(1); }
 .read { margin-left: auto; min-height: 44px; display: flex; align-items: center; padding: 0 15px; border-radius: 13px; background: var(--acid); color: var(--ink); font-size: 15px; font-weight: 650; white-space: nowrap; transition: background .2s; }
 .read:hover { background: #D3F26B; }
 .lines { position: relative; }

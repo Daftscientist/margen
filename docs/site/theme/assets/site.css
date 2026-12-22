@@ -13,16 +13,16 @@
 }
 
 :root {
-  --bg: #fff; --text: #1B2112; --mut: #5A644C; --moss: #4F6B08; --leaf: #F2F7E4; --hair: #E3EACF;
+  --bg: #fff; --text: #1B2112; --mut: #5A644C; --moss: #4F6B08; --leaf: #F2F7E4; --hair: #E3EACF; --black-logo: none; --chosen: inset 0 0 0 2.5px #1B2112; --code: #1B2112;
   /* These stay the same in the dark: they are the colours of things, not of the page. */
   --ink: #1B2112; --acid: #B9E03F; --coral: #FF6B45; --sun: #FFE27A; --peach: #FFC9A3; --plum: #DCCDF6; --mint: #C5EBD9;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
   --ease: cubic-bezier(.2, .85, .2, 1);
   --bar: 64px;
 }
-:root[data-theme=dark] { color-scheme: dark; --bg: #14190D; --text: #F0F5E1; --mut: #AEBA94; --moss: #B9E03F; --leaf: #222A17; --hair: #303A20; }
+:root[data-theme=dark] { color-scheme: dark; --bg: #14190D; --text: #F0F5E1; --mut: #AEBA94; --moss: #B9E03F; --leaf: #222A17; --hair: #303A20; --black-logo: invert(1); --chosen: 0 0 0 3px #B9E03F; --code: #0D1108; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme=light]) { color-scheme: dark; --bg: #14190D; --text: #F0F5E1; --mut: #AEBA94; --moss: #B9E03F; --leaf: #222A17; --hair: #303A20; }
+  :root:not([data-theme=light]) { color-scheme: dark; --bg: #14190D; --text: #F0F5E1; --mut: #AEBA94; --moss: #B9E03F; --leaf: #222A17; --hair: #303A20; --black-logo: invert(1); --chosen: 0 0 0 3px #B9E03F; --code: #0D1108; }
 }
 :root[data-theme=light] { color-scheme: light; }
 
@@ -60,8 +60,8 @@ html:not(.js) :is(.find, .theme, .copy, .thumb button) { display: none; }
 .top .find span, .top .find kbd { display: none; }
 .theme, .github { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; }
 .github img { width: 25px; height: 25px; }
-:root[data-theme=dark] .github img { filter: invert(1); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .github img { filter: invert(1); } }
+/* The logos of GitHub and Rust are black */
+.github img, .jobs img[src$="rust.svg"] { filter: var(--black-logo); }
 
 /* Search */
 dialog { color: var(--text); background: var(--bg); border: 0; }
@@ -92,8 +92,7 @@ dialog::backdrop { background: rgba(20, 25, 13, .55); }
 .languages a { display: grid; justify-items: center; align-content: center; gap: 5px; min-height: 64px; border-radius: 14px; font-size: 13px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--hair); background: #fff; color: var(--ink); transition: box-shadow .2s; }
 .languages img { width: 24px; height: 24px; object-fit: contain; }
 .languages a:hover { box-shadow: inset 0 0 0 2px var(--acid); }
-.languages [aria-current] { box-shadow: inset 0 0 0 3px var(--ink); }
-:root[data-theme=dark] .languages [aria-current] { box-shadow: inset 0 0 0 3px var(--moss), 0 0 0 1px var(--moss); }
+.languages [aria-current] { box-shadow: var(--chosen); }
 .pages h2 { font-size: 15px; letter-spacing: 0; margin: 26px 12px 6px; }
 .pages ul { list-style: none; }
 .pages li a, .pages summary, .elsewhere a { display: flex; align-items: center; flex-wrap: wrap; min-height: 44px; padding: 4px 12px; border-radius: 11px; color: var(--mut); font-weight: 500; }
@@ -150,16 +149,15 @@ thead th { padding: 0 14px 10px 0; }
 .toc { display: none; }
 
 /* Code */
-.code { margin-top: 20px; border-radius: 20px; background: var(--ink); color: #EEF4DA; overflow: hidden; }
-:root[data-theme=dark] .code, :root[data-theme=dark] .sig { background: #0D1108; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) :is(.code, .sig) { background: #0D1108; } }
+.code { margin-top: 20px; border-radius: 20px; background: var(--code); color: #EEF4DA; overflow: hidden; }
 .code-head { display: flex; align-items: center; min-height: 48px; padding: 2px 4px 0 18px; font-size: 14.5px; font-weight: 550; color: #C9D3AE; }
 .file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .copy { margin-left: auto; min-height: 44px; min-width: 64px; padding: 0 14px; border-radius: 14px; font-size: 14.5px; font-weight: 600; color: #EEF4DA; transition: background .2s; }
 .copy:hover { background: #333D22; }
 .code :focus-visible, .sig:focus-visible { outline-color: var(--acid); outline-offset: -3px; border-radius: 16px; }
 .code pre, .sig { overflow-x: auto; overscroll-behavior-x: contain; tab-size: 4; font-size: 13.5px; line-height: 1.65; }
-.code > pre { padding: 4px 18px 18px; }
+/* A soft light at an edge says that the code goes on there. It moves away when you reach the end. */
+.code > pre { padding: 4px 18px 18px; background: linear-gradient(90deg, var(--code) 40%, transparent) 0 0 / 44px 100% local no-repeat, linear-gradient(270deg, var(--code) 40%, transparent) 100% 0 / 44px 100% local no-repeat, linear-gradient(90deg, rgba(238, 244, 218, .13), transparent) 0 0 / 16px 100% no-repeat, linear-gradient(270deg, rgba(238, 244, 218, .13), transparent) 100% 0 / 16px 100% no-repeat; }
 .code > pre:only-child { padding-top: 18px; }
 .out { border-top: 1px solid #333D22; padding: 12px 18px 16px; }
 .out span { font-size: 14px; font-weight: 600; color: var(--acid); }
@@ -199,6 +197,8 @@ thead th { padding: 0 14px 10px 0; }
 
 /* A language's home, the list of a reference, and the page for a wrong address */
 .start { display: grid; gap: 10px; margin-top: 22px; }
+.start + .cards { margin-top: 10px; }
+.start + .cards li:only-child { grid-column: 1 / -1; }
 .go-first { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 20px; border-radius: 22px; background: var(--acid); color: var(--ink); transition: translate .3s var(--ease); }
 .go-first.two { background: #FF8767; } .go-first.three { background: var(--sun); }
 .go-first b { font-size: 22px; font-weight: 650; letter-spacing: -.02em; }
@@ -230,7 +230,7 @@ thead th { padding: 0 14px 10px 0; }
 .member h3 a:first-child:hover { text-decoration: underline; text-underline-offset: .25em; }
 .member:target h3 a:first-child { background: var(--acid); color: var(--ink); border-radius: 6px; box-shadow: 0 0 0 6px var(--acid); }
 .badge { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 11px; border-radius: 9px; background: var(--sun); color: var(--ink); font: 600 13.5px/1.3 "Instrument Sans", system-ui, sans-serif; letter-spacing: 0; }
-.sig { margin-top: 14px; padding: 14px 18px; border-radius: 16px; background: var(--ink); color: #EEF4DA; }
+.sig { margin-top: 14px; padding: 14px 18px; border-radius: 16px; background: var(--code); color: #EEF4DA; white-space: pre-wrap; overflow-wrap: anywhere; }
 .member dl { margin-top: 14px; }
 .member dt { font-weight: 650; font-size: 15px; margin-top: 12px; }
 .member dd { font-size: 16px; }
@@ -355,9 +355,8 @@ a.yes:hover::before { scale: 1.18; }
   .menu > .find, .thumb { display: none; }
   .languages { gap: 4px; }
   .languages a { min-height: 58px; border-radius: 12px; font-size: 12px; letter-spacing: -.01em; }
-  .languages [aria-current] { box-shadow: inset 0 0 0 2px var(--ink); }
   .languages img { width: 20px; height: 20px; }
-  .pages li a, .pages summary, .elsewhere a { min-height: 36px; padding-block: 6px; font-size: 16px; }
+  .pages li a, .pages summary, .elsewhere a { font-size: 16px; }
   .doc main { padding: 34px 0 90px; }
   .doc .foot { padding-bottom: 28px; }
   .cols { grid-template-columns: 1fr 1.5fr; gap: 40px; }
@@ -376,4 +375,6 @@ a.yes:hover::before { scale: 1.18; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* A mouse needs less room than a thumb */
+@media (min-width: 961px) and (pointer: fine) { .pages li a, .pages summary, .elsewhere a { min-height: 36px; padding-block: 6px; } }
 @media print { .top, .menu, .thumb, .toc, .foot, .neighbours, .copy { display: none !important; } }

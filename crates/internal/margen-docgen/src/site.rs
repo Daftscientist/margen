@@ -107,12 +107,12 @@ fn language_home(docs: &Docs, lang: Lang) -> Piece {
     let mut html = format!("<div class=\"start\"><a class=\"go-first\" href=\"install.html\"><b>Install</b><span>Get it running</span></a><a class=\"go-first two\" href=\"quickstart.html\"><b>Quickstart</b><span>Your first page</span></a><a class=\"go-first three\" href=\"reference/index.html\"><b>Reference</b><span>{} calls</span></a></div>", status::calls(docs, lang));
     let mut md = String::from("- [Install](install.md)\n- [Quickstart](quickstart.md)\n- [Reference](reference/index.md)\n");
     let mut headings = Vec::new();
-    let mut group = "";
+    // What else belongs to the start (the helpers of C) follows the three tiles, without a heading.
+    let mut group = "Start";
+    html.push_str("<ul class=\"cards\">");
     for guide in docs.guides.iter().filter(|g| g.lang == Some(lang) && !matches!(g.slug.as_str(), "index" | "install" | "quickstart")) {
-        if guide.group != group && guide.group != "Cookbook" && guide.group != "Start" {
-            if !group.is_empty() {
-                html.push_str("</ul>");
-            }
+        if guide.group != group && guide.group != "Cookbook" {
+            html.push_str("</ul>");
             group = &guide.group;
             let title = if group == "Tasks" { "What do you want to do?" } else { group };
             let id = markdown::slug(title);
@@ -124,7 +124,7 @@ fn language_home(docs: &Docs, lang: Lang) -> Piece {
         writeln!(md, "- [{}]({}.md): {}", guide.title, guide.slug, guide.summary).unwrap();
     }
     html.push_str("</ul>");
-    Piece::Html { html, markdown: md, headings }
+    Piece::Html { html: html.replace("<ul class=\"cards\"></ul>", ""), markdown: md, headings }
 }
 
 /// The links to this page in every language, or to the language's home where it has no such page.

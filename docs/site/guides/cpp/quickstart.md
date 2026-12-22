@@ -6,7 +6,7 @@ summary: Open a page, change it and read its style.
 short: A small program that opens a page, changes it and prints the colour that wins.
 ---
 
-Save this as `quickstart.cpp` next to your `CMakeLists.txt`.
+Save this as `quickstart.cpp` next to your `CMakeLists.txt`. [Install](install.md) has the commands that build and run it.
 
 {{program quickstart}}
 

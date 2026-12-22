@@ -6,7 +6,7 @@ summary: Open a page, change it and print it.
 short: A small program that opens a page, changes a heading and prints the result.
 ---
 
-Save this as `quickstart.c`.
+Save this as `quickstart.c`. [Install](install.md) has the commands that build and run it.
 
 {{program quickstart}}
 
