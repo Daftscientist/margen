@@ -30,11 +30,14 @@
 #include "InlineFormattingContext.h"
 #include "InlineSoftLineBreakItem.h"
 #include "LayoutBoxGeometry.h"
+#include "LayoutInlineTextBox.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "TextFlags.h"
 #include "TextUtil.h"
 #include <ranges>
+#include <unicode/uchar.h>
 #include <wtf/TZoneMallocInlines.h>
+#include <wtf/unicode/CharacterNames.h>
 
 namespace WebCore {
 namespace Layout {
@@ -343,6 +346,28 @@ void Line::appendInlineBoxEnd(const InlineItem& inlineItem, const Style::Compute
     }
 }
 
+enum class TrailingContent : uint8_t { CollapsibleWhitespace, BidiControlOnly, Other };
+static TrailingContent trailingContentIgnoringBidiControls(const Line::Run& run)
+{
+    ASSERT(run.isText());
+    // https://drafts.csswg.org/css-text-3/#white-space-phase-1
+    // Bidi formatting characters are ignored when collapsing whitespace, e.g. [text][ ][right-to-left override][ ]
+    auto& inlineTextBox = downcast<InlineTextBox>(run.layoutBox());
+    auto content = StringView { inlineTextBox.content() }.substring(run.textContent().start, run.textContent().length);
+    if (content.is8Bit())
+        return TrailingContent::Other;
+    auto length = content.length();
+    while (length && u_hasBinaryProperty(content[length - 1], UCHAR_BIDI_CONTROL))
+        --length;
+    if (!length)
+        return TrailingContent::BidiControlOnly;
+    if (length == content.length() || TextUtil::shouldPreserveSpacesAndTabs(inlineTextBox))
+        return TrailingContent::Other;
+    auto lastCharacter = content[length - 1];
+    auto isCollapsibleWhitespace = lastCharacter == space || lastCharacter == tabCharacter || (lastCharacter == newlineCharacter && !TextUtil::shouldPreserveNewline(inlineTextBox));
+    return isCollapsibleWhitespace ? TrailingContent::CollapsibleWhitespace : TrailingContent::Other;
+}
+
 void Line::appendText(const InlineTextItem& inlineTextItem, const Style::ComputedStyle& style, InlineLayoutUnit logicalWidth, std::optional<Line::ShapingBoundary> shapingBoundary)
 {
     auto willCollapseCompletely = [&] {
@@ -361,8 +386,14 @@ void Line::appendText(const InlineTextItem& inlineTextItem, const Style::Compute
             // https://drafts.csswg.org/css-text-3/#white-space-phase-1
             // Any collapsible space immediately following another collapsible space—even one outside the boundary of the inline containing that space,
             // provided both spaces are within the same inline formatting context—is collapsed to have zero advance width.
-            if (run.isText())
-                return run.hasCollapsibleTrailingWhitespace();
+            if (run.isText()) {
+                if (run.hasCollapsibleTrailingWhitespace())
+                    return true;
+                auto trailingContent = trailingContentIgnoringBidiControls(run);
+                if (trailingContent == TrailingContent::BidiControlOnly)
+                    continue;
+                return trailingContent == TrailingContent::CollapsibleWhitespace;
+            }
             ASSERT(run.isListMarker() || run.isLineSpanningInlineBoxStart() || run.isInlineBoxStart() || run.isInlineBoxEnd() || run.isWordBreakOpportunity() || run.isOutOfFlow());
         }
         // Leading whitespace.
@@ -384,6 +415,10 @@ void Line::appendText(const InlineTextItem& inlineTextItem, const Style::Compute
             return true;
         if (lastRun.hasCollapsedTrailingWhitespace())
             return true;
+        if (lastRun.textContent().start + lastRun.textContent().length != inlineTextItem.start()) {
+            // Whitespace collapsed between this content and the last run (e.g. after a bidi formatting character).
+            return true;
+        }
         if (style.fontCascade().wordSpacing()
             && (inlineTextItem.isWordSeparator() || (lastRun.isWordSeparator() && lastRun.bidiLevel() != UBIDI_DEFAULT_LTR)))
             return true;
