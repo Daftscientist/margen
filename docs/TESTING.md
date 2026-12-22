@@ -107,7 +107,7 @@ A reftest is a page with a reference page that must look the same (`rel=match`) 
 
 **A pass.** A test passes when every `rel=mismatch` reference differs and at least one `rel=match` reference is equal and, if that reference has references of its own, they hold too. References may loop back: `text-indent-115.xht` matches a reference that matches a second one that matches the first again. Reaching a file that is already on the chain ends the chain there, so a loop passes when every comparison in it passes, and a failing comparison or a mismatch that holds the wrong way inside a loop still fails the test.
 
-**Which directories.** The script names the directories it scans: 39 modules of `css/`, `html/rendering/`, `svg/` and `web-animations/`. Since 2026-12-22 [`scripts/fetch-wpt.sh`](../scripts/fetch-wpt.sh) also fetches every other directory in the [scope](#the-scope), 35 of them in `css/`, for the script tests that run under Bun. Their reftests are not in the full tier, which would otherwise have grown without anyone deciding so. A directory joins by being added to the script's list, with its rows of `excluded.tsv`.
+**Which directories.** The script names the directories it scans: 39 modules of `css/`, `html/rendering/`, `svg/` and `web-animations/`. Since 2026-12-22 [`scripts/fetch-wpt.sh`](../scripts/fetch-wpt.sh) also fetches every other directory in the [scope](#the-scope), 35 of them in `css/`, for the script tests that run under Bun. Their reftests are not in the full tier, which would otherwise have grown without anyone deciding so. The list includes `css-borders` and `compositing` (286 reftests), which the engine job's painting area already ran and `fetch-suites.sh` fetched; with a checkout made by `fetch-wpt.sh` alone they are new to the full tier. A directory joins by being added to the script's list, with its rows of `excluded.tsv`.
 
 **The quick sample.** [`tests/reftests/quick.txt`](../tests/reftests/quick.txt) is a fixed sample. When the manifest is regenerated it keeps the sample and drops only the tests that are no longer selected; `--resample-quick` draws it again.
 
@@ -245,11 +245,11 @@ A step the language's API does not have cannot be made. If it might have changed
 | Language | Test pages replayed | Replayed to the end | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Known differences | Mismatches |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Python | 9,695 | 0 | 47,807 | 33 | 918,818 | 9,038,036 | 0 | 0 |
-| Rust | 9,695 | 9,695 | 9,085,843 | 1,517 | 918,818 | 0 | 1,713 | 0 |
-| C | 9,695 | 9,695 | 9,085,843 | 1,517 | 918,818 | 0 | 1,768 | 0 |
-| C++ | 9,695 | 9,695 | 9,085,843 | 1,517 | 918,818 | 0 | 1,595 | 0 |
+| Rust | 9,695 | 9,695 | 9,085,843 | 1,517 | 918,818 | 0 | 1,486 | 0 |
+| C | 9,695 | 9,695 | 9,085,843 | 1,517 | 918,818 | 0 | 1,553 | 0 |
+| C++ | 9,695 | 9,695 | 9,085,843 | 1,517 | 918,818 | 0 | 1,774 | 0 |
 
-Replayed on 2026-12-22 at commit [`f834ec24`](https://github.com/Daftscientist/margen/commit/f834ec243fd9436900f3da14ae776d2ff2b512ae) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,768 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
+Replayed on 2026-12-22 at commit [`20dd2681`](https://github.com/Daftscientist/margen/commit/20dd26819f1ed6d757ca1d1a86b93ff18f7fe5e7) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,774 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
 Not in the callbacks column: up to 145 deliveries of mutation records per language, where the replay called the function itself, as a host's event loop does.
 **Python is only sampled.** Its package holds a small part of the API, so it can make 0.5% of the calls, and none of its replays reach the end of their page; its mismatches count only the calls it made. The full API is planned.
 <!-- replay-results:end -->

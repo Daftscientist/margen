@@ -156,7 +156,7 @@ Most of those tests are JavaScript. [Bun](https://bun.sh) runs them once, on Mar
 | C | 9,695 | 9,085,843 | 1,517 | 918,818 | 0 | 0 |
 | C++ | 9,695 | 9,085,843 | 1,517 | 918,818 | 0 | 0 |
 
-Replayed on 2026-12-22 at commit [`f834ec24`](https://github.com/Daftscientist/margen/commit/f834ec243fd9436900f3da14ae776d2ff2b512ae) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,768 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
+Replayed on 2026-12-22 at commit [`20dd2681`](https://github.com/Daftscientist/margen/commit/20dd26819f1ed6d757ca1d1a86b93ff18f7fe5e7) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,774 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
 **Python is only sampled.** Its package holds a small part of the API, so it can make 0.5% of the calls, and none of its replays reach the end of their page; its mismatches count only the calls it made. The full API is planned.
 <!-- replay-results:end -->
 
@@ -166,7 +166,7 @@ Replayed on 2026-12-22 at commit [`f834ec24`](https://github.com/Daftscientist/m
   <!-- readme-stats:begin -->
   <img alt="38 crates" src="https://img.shields.io/badge/crates-38-536F0A?labelColor=181B17">
   <img alt="860 test functions in the crates" src="https://img.shields.io/badge/tests-860-536F0A?labelColor=181B17">
-  <img alt="1,151,123 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C151%2C123-536F0A?labelColor=181B17">
+  <img alt="1,151,124 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C151%2C124-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-22" src="https://img.shields.io/badge/counted-2026--12--22-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>
