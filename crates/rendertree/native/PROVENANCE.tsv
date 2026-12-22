@@ -477,6 +477,8 @@ native/Source/WebCore/rendering/ScrollbarUpdateScope.cpp	webkit/Source/WebCore/r
 native/Source/WebCore/rendering/ScrollbarUpdateScope.h	webkit/Source/WebCore/rendering/ScrollbarUpdateScope.h	identical	-	-
 native/Source/WebCore/rendering/ScrollingNodeLayers.h	webkit/Source/WebCore/rendering/ScrollingNodeLayers.h	added	-	eee8bb36 Define lower-layer G1 service interfaces and null provider
 native/Source/WebCore/rendering/ScrollingNodeRegistry.h	webkit/Source/WebCore/rendering/ScrollingNodeRegistry.h	added	-	74789ad4 Z-B interface: remove operations without a lower-layer caller; d179b966 P0b: give scrolling registries an owned layer hit-test lock; eee8bb36 Define lower-layer G1 service interfaces and null provider
+native/Source/WebCore/rendering/StandaloneFrameView.cpp	-	added	-	-
+native/Source/WebCore/rendering/StandaloneFrameView.h	-	added	-	-
 native/Source/WebCore/rendering/StyleImageRenderer.cpp	webkit/Source/WebCore/rendering/StyleImageRenderer.cpp	added	-	0c6c1573 stylecompose: boundary cuts and the order of work before the crate (renderers first) (#115)
 native/Source/WebCore/rendering/StyleImageRenderer.h	webkit/Source/WebCore/rendering/StyleImageRenderer.h	added	-	0c6c1573 stylecompose: boundary cuts and the order of work before the crate (renderers first) (#115)
 native/Source/WebCore/rendering/StyleImageRendererCache.h	-	added	-	-

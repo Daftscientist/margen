@@ -273,6 +273,7 @@ WebCore/ScrollingEffectsController.h	Source/WebCore/platform/ScrollingEffectsCon
 WebCore/ScrollingMomentumCalculator.h	Source/WebCore/platform/ScrollingMomentumCalculator.h
 WebCore/ScrollingNodeLayers.h	Source/WebCore/rendering/ScrollingNodeLayers.h
 WebCore/ScrollingNodeRegistry.h	Source/WebCore/rendering/ScrollingNodeRegistry.h
+WebCore/StandaloneFrameView.h	Source/WebCore/rendering/StandaloneFrameView.h
 WebCore/StyleComputedValueAdapter.h	Source/WebCore/rendering/style-inputs/StyleComputedValueAdapter.h
 WebCore/StyleImageRenderer.h	Source/WebCore/rendering/StyleImageRenderer.h
 WebCore/StyleImageRendererCache.h	Source/WebCore/rendering/StyleImageRendererCache.h

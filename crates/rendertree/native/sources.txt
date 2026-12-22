@@ -141,6 +141,7 @@ native/Source/WebCore/rendering/RenderWidget.cpp
 native/Source/WebCore/rendering/ScrollAnchoringController.cpp
 native/Source/WebCore/rendering/ScrollSnapOffsetsInfo.cpp
 native/Source/WebCore/rendering/ScrollbarUpdateScope.cpp
+native/Source/WebCore/rendering/StandaloneFrameView.cpp
 native/Source/WebCore/rendering/StyleImageRenderer.cpp
 native/Source/WebCore/rendering/StyleableRenderAdapter.cpp
 native/Source/WebCore/rendering/SubtreeScrollbarChangesState.cpp

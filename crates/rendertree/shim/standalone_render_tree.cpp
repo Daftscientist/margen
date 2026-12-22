@@ -43,7 +43,7 @@
 #include "StyleResolveForDocument.h"
 #include "Text.h"
 #include "RenderWidget.h"
-#include "standalone_frame_view.h"
+#include "StandaloneFrameView.h"
 #include <wtf/HashMap.h>
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>

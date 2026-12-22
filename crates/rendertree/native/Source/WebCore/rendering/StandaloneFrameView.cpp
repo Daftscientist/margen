@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
-#include "standalone_frame_view.h"
+#include "StandaloneFrameView.h"
 
 #include "DocumentInlines.h"
 #include "RenderTreeAsText.h"
