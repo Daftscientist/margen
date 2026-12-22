@@ -134,6 +134,29 @@ class BuildScript(unittest.TestCase):
             subprocess.run(["./build-tests"], cwd=work, check=True)
 
 
+class Verify(unittest.TestCase):
+    def test_a_release_with_a_missing_or_changed_file_is_refused(self):
+        version = package.workspace_version()
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+
+            def command(name):
+                return subprocess.run([sys.executable, package.HERE / "package.py", name, "--folder", folder], capture_output=True, text=True)
+
+            names = package.release_files(version)
+            self.assertIn(f"margen-{version}.tgz", names)
+            for name in names:
+                (folder / name).write_text(name)
+            self.assertNotEqual(command("verify").returncode, 0, "no SHA256SUMS yet")
+            command("sums")
+            self.assertEqual(command("verify").returncode, 0)
+            (folder / names[0]).write_text("something else")
+            self.assertIn(names[0], command("verify").stderr)
+            (folder / names[0]).unlink()
+            command("sums")
+            self.assertIn(f"lacks {names[0]}", command("verify").stderr)
+
+
 class Configuration(unittest.TestCase):
     def test_the_targets_are_complete(self):
         for target, config in package.CONFIG["targets"].items():
