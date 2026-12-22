@@ -29,9 +29,9 @@
   <img alt="Compiler: clang 20" src="https://img.shields.io/badge/clang-20-353C2D?logo=llvm&logoColor=white&labelColor=181B17">
   <br>
   <!-- readme-stats:begin -->
-  <img alt="36 crates" src="https://img.shields.io/badge/crates-36-536F0A?labelColor=181B17">
-  <img alt="792 test functions in the crates" src="https://img.shields.io/badge/tests-792-536F0A?labelColor=181B17">
-  <img alt="1,117,187 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C117%2C187-536F0A?labelColor=181B17">
+  <img alt="37 crates" src="https://img.shields.io/badge/crates-37-536F0A?labelColor=181B17">
+  <img alt="830 test functions in the crates" src="https://img.shields.io/badge/tests-830-536F0A?labelColor=181B17">
+  <img alt="1,123,682 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C123%2C682-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-22" src="https://img.shields.io/badge/counted-2026--12--22-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
   <br>
