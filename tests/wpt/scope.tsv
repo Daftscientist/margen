@@ -1,0 +1,450 @@
+# Which web-platform-tests (WPT) directories Margen's coverage metric counts (tests/wpt/README.md, docs/TESTING.md).
+#
+# One line per WPT directory, relative to the root of the checkout at the revision in tests/reftests/WPT_REV: every
+# top-level directory, and the subdirectories whose status differs from their parent's. A file belongs to the line
+# with the longest matching path. Columns, separated by tabs:
+#   path     the directory
+#   status   in     Margen implements it, or will in the first goal and painting: its tests are applicable
+#            later  undecided, or held for the owner (browsing hooks, the loader's policies, scrolling and editing, paged
+#                   media, accessibility): counted as out of scope until decided, and moved to "in" when it is
+#            out    Margen will not do it (no JavaScript engine, media, WebGL, WebRTC, service workers, the network
+#                   stack, device hardware), or the directory holds support files and no tests
+#   area     for "in": the row of the README's table the directory's tests are counted under; "-" otherwise
+#   tests    for "in": the number of applicable tests in the directory (files of subdirectories with their own line are
+#            not counted here); "-" otherwise. Written by scripts/verify/wpt-scope.py --write, which counts the
+#            files of the pinned checkout by the rule in its description and in docs/TESTING.md; --check recounts them
+#   reason   one line, with the decision it follows from, by key:
+#              [goal]       DECISIONS.md, "The first goal is everything up to layout, in five languages"
+#              [scripts]    DECISIONS.md, "fonts, style sheets and other resources, and scripts" (scripts do not run)
+#              [nobrowser]  DECISIONS.md, "no browser layer; the engine's loader asks the host, and browsing is hooks"
+#              [target]     DECISIONS.md, "the target is general web compatibility, from the best available components"
+#              [core]       DECISIONS.md, "the core is fully OS- and architecture-independent"
+# Sorted by path.
+path	status	area	tests	reason
+FileAPI	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+IndexedDB	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+WebCryptoAPI	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+accelerometer	out	-	-	device sensors and hardware are not planned
+accessibility	later	-	-	accessibility trees come after painting (axtree, [goal])
+accname	later	-	-	accessibility trees come after painting (axtree, [goal])
+acid	in	CSS block and inline layout	3	[goal] the Acid2 and Acid3 pages test rendering and the DOM
+ai	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+ambient-light	out	-	-	device sensors and hardware are not planned
+animation-worklet	out	-	-	a JavaScript worklet API; no JavaScript engine
+annotation-model	out	-	-	not engine behaviour: data models, validators and legacy submissions
+annotation-protocol	out	-	-	not engine behaviour: data models, validators and legacy submissions
+annotation-vocab	out	-	-	not engine behaviour: data models, validators and legacy submissions
+apng	in	Images	2	[goal] image decoding: imgcodec
+appmanifest	out	-	-	a feature of a browser application, not of an engine
+aria	later	-	-	accessibility trees come after painting (axtree, [goal])
+audio-output	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+audio-session	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+autoplay-policy-detection	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+avif	later	-	-	AVIF and JPEG XL decoding are not yet decided with the image backend
+background-fetch	out	-	-	service workers and the features built on them are not planned
+background-sync	out	-	-	service workers and the features built on them are not planned
+badging	out	-	-	a feature of a browser application, not of an engine
+battery-status	out	-	-	device sensors and hardware are not planned
+beacon	out	-	-	the network stack is the host's job, not the engine's ([core])
+bluetooth	out	-	-	device sensors and hardware are not planned
+captured-mouse-events	out	-	-	a feature of a browser application, not of an engine
+clear-site-data	out	-	-	the network stack is the host's job, not the engine's ([core])
+client-hints	out	-	-	the network stack is the host's job, not the engine's ([core])
+clipboard-apis	later	-	-	a browser window feature (the View layer), not decided
+close-watcher	later	-	-	a browser window feature (the View layer), not decided
+common	out	-	-	support files, tools and tests of the test suite itself, with no engine tests
+compat	in	CSS cascade, values and syntax	41	[target] the -webkit- aliases a browser must support to be compatible
+compression	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+compute-pressure	out	-	-	device sensors and hardware are not planned
+conformance-checkers	out	-	-	not engine behaviour: data models, validators and legacy submissions
+connection-allowlist	out	-	-	the network stack is the host's job, not the engine's ([core])
+console	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+contacts	out	-	-	device sensors and hardware are not planned
+container-timing	out	-	-	performance timing APIs are the host's
+content-dpr	out	-	-	not engine behaviour: data models, validators and legacy submissions
+content-index	out	-	-	service workers and the features built on them are not planned
+content-security-policy	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
+contenteditable	later	-	-	editing, focus and interaction belong to pagerun, which comes after painting ([goal])
+cookies	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
+cookiestore	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
+core-aam	later	-	-	accessibility trees come after painting (axtree, [goal])
+cors	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
+cpu-performance	out	-	-	device sensors and hardware are not planned
+credential-management	out	-	-	a feature of a browser application, not of an engine
+css/CSS1	in	CSS block and inline layout	0	[goal] CSS 1 and 2: block, inline, float, position, table
+css/CSS2	in	CSS block and inline layout	6397	[goal] CSS 1 and 2: block, inline, float, position, table
+css/WOFF2	later	-	-	web font decoding is not yet decided with the font backend
+css/compositing	in	CSS painting and effects	84	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/css-align	in	CSS block and inline layout	306	[goal] box layout properties
+css/css-anchor-position	in	CSS block and inline layout	552	[goal] box layout properties
+css/css-animations	in	Animations and transitions	214	[goal] animations, transitions and timing: animtimeline
+css/css-backgrounds	in	CSS painting and effects	654	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/css-borders	in	CSS painting and effects	431	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/css-box	in	CSS block and inline layout	95	[goal] box layout properties
+css/css-break	in	CSS flexbox, grid, tables and columns	1375	[goal] flex, grid, table and column layout: boxlayout
+css/css-cascade	in	CSS cascade, values and syntax	153	[goal] parsing, cascade, values and conditions: cssparse and cssstyle
+css/css-color	in	CSS painting and effects	396	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/css-color-adjust	in	CSS painting and effects	41	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/css-color-hdr	in	CSS painting and effects	4	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/css-conditional	in	CSS cascade, values and syntax	474	[goal] parsing, cascade, values and conditions: cssparse and cssstyle
+css/css-contain	in	CSS block and inline layout	602	[goal] box layout properties
+css/css-content	in	CSS block and inline layout	84	[goal] box layout properties
+css/css-counter-styles	in	CSS block and inline layout	271	[goal] box layout properties
+css/css-device-adapt	later	-	-	the viewport belongs to a host's window, not decided
+css/css-display	in	CSS block and inline layout	269	[goal] box layout properties
+css/css-easing	in	Animations and transitions	15	[goal] animations, transitions and timing: animtimeline
+css/css-env	in	CSS cascade, values and syntax	13	[goal] parsing, cascade, values and conditions: cssparse and cssstyle
+css/css-exclusions	out	-	-	no shipping browser engine implements it
+css/css-flexbox	in	CSS flexbox, grid, tables and columns	1449	[goal] flex, grid, table and column layout: boxlayout
+css/css-font-loading	in	CSS text and fonts	35	[goal] text, fonts and writing modes: textshape
+css/css-fonts	in	CSS text and fonts	576	[goal] text, fonts and writing modes: textshape
+css/css-forced-color-adjust	in	CSS painting and effects	4	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/css-forms	in	CSS painting and effects	26	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/css-gaps	in	CSS flexbox, grid, tables and columns	650	[goal] flex, grid, table and column layout: boxlayout
+css/css-gcpm	later	-	-	paged media is not part of the first goal ([goal])
+css/css-grid	in	CSS flexbox, grid, tables and columns	2583	[goal] flex, grid, table and column layout: boxlayout
+css/css-highlight-api	in	CSS painting and effects	141	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/css-image-animation	in	CSS painting and effects	23	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/css-images	in	CSS painting and effects	541	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/css-inline	in	CSS block and inline layout	271	[goal] box layout properties
+css/css-layout-api	out	-	-	a JavaScript worklet API; no JavaScript engine
+css/css-link-params	later	-	-	[nobrowser] navigation and loading are hooks the owner has not decided
+css/css-lists	in	CSS block and inline layout	254	[goal] box layout properties
+css/css-logical	in	CSS block and inline layout	92	[goal] box layout properties
+css/css-masking	in	CSS painting and effects	465	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/css-mixins	in	CSS cascade, values and syntax	66	[goal] parsing, cascade, values and conditions: cssparse and cssstyle
+css/css-motion-path	in	CSS painting and effects	1	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/css-multicol	in	CSS flexbox, grid, tables and columns	731	[goal] flex, grid, table and column layout: boxlayout
+css/css-namespaces	in	CSS cascade, values and syntax	0	[goal] parsing, cascade, values and conditions: cssparse and cssstyle
+css/css-navigation	later	-	-	[nobrowser] navigation and loading are hooks the owner has not decided
+css/css-nesting	in	CSS cascade, values and syntax	47	[goal] parsing, cascade, values and conditions: cssparse and cssstyle
+css/css-overflow	in	CSS block and inline layout	1040	[goal] box layout properties
+css/css-overscroll-behavior	later	-	-	scrolling belongs to pagerun, which comes after painting ([goal])
+css/css-page	later	-	-	paged media is not part of the first goal ([goal])
+css/css-paint-api	out	-	-	a JavaScript worklet API; no JavaScript engine
+css/css-painting	in	CSS painting and effects	1	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/css-parser-api	out	-	-	no shipping browser engine implements it
+css/css-position	in	CSS block and inline layout	403	[goal] box layout properties
+css/css-properties-values-api	in	CSS cascade, values and syntax	126	[goal] parsing, cascade, values and conditions: cssparse and cssstyle
+css/css-pseudo	in	CSS selectors	368	[goal] selectors and pseudo-elements: cssparse and cssstyle
+css/css-rhythm	in	CSS block and inline layout	35	[goal] box layout properties
+css/css-round-display	out	-	-	no shipping browser engine implements it
+css/css-ruby	in	CSS text and fonts	181	[goal] text, fonts and writing modes: textshape
+css/css-scroll-anchoring	later	-	-	scrolling belongs to pagerun, which comes after painting ([goal])
+css/css-scroll-snap	later	-	-	scrolling belongs to pagerun, which comes after painting ([goal])
+css/css-scrollbars	later	-	-	scrolling belongs to pagerun, which comes after painting ([goal])
+css/css-shadow	in	CSS selectors	208	[goal] selectors and pseudo-elements: cssparse and cssstyle
+css/css-shapes	in	CSS painting and effects	392	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/css-size-adjust	in	CSS text and fonts	5	[goal] text, fonts and writing modes: textshape
+css/css-sizing	in	CSS block and inline layout	841	[goal] box layout properties
+css/css-speech	out	-	-	speech output is not planned
+css/css-style-attr	in	CSS cascade, values and syntax	16	[goal] parsing, cascade, values and conditions: cssparse and cssstyle
+css/css-syntax	in	CSS cascade, values and syntax	48	[goal] parsing, cascade, values and conditions: cssparse and cssstyle
+css/css-tables	in	CSS flexbox, grid, tables and columns	361	[goal] flex, grid, table and column layout: boxlayout
+css/css-text	in	CSS text and fonts	1978	[goal] text, fonts and writing modes: textshape
+css/css-text-decor	in	CSS text and fonts	396	[goal] text, fonts and writing modes: textshape
+css/css-transforms	in	CSS painting and effects	936	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/css-transitions	in	Animations and transitions	147	[goal] animations, transitions and timing: animtimeline
+css/css-typed-om	in	CSSOM and CSSOM View	379	[goal] the CSS object model the bindings expose
+css/css-ui	in	CSS painting and effects	1084	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/css-values	in	CSS cascade, values and syntax	528	[goal] parsing, cascade, values and conditions: cssparse and cssstyle
+css/css-variables	in	CSS cascade, values and syntax	252	[goal] parsing, cascade, values and conditions: cssparse and cssstyle
+css/css-view-transitions	in	Animations and transitions	549	[goal] animations, transitions and timing: animtimeline
+css/css-viewport	later	-	-	the viewport belongs to a host's window, not decided
+css/css-will-change	in	CSS block and inline layout	53	[goal] box layout properties
+css/css-writing-modes	in	CSS text and fonts	1270	[goal] text, fonts and writing modes: textshape
+css/css-zoom	in	CSS block and inline layout	1	[goal] box layout properties
+css/cssom	in	CSSOM and CSSOM View	305	[goal] the CSS object model the bindings expose
+css/cssom-view	in	CSSOM and CSSOM View	254	[goal] the CSS object model the bindings expose
+css/fetching	later	-	-	[nobrowser] navigation and loading are hooks the owner has not decided
+css/fill-stroke	in	CSS painting and effects	11	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/filter-effects	in	CSS painting and effects	432	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/geometry	in	CSSOM and CSSOM View	28	[goal] the CSS object model the bindings expose
+css/mediaqueries	in	CSS cascade, values and syntax	96	[goal] parsing, cascade, values and conditions: cssparse and cssstyle
+css/motion	in	CSS painting and effects	151	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/printing	later	-	-	paged media is not part of the first goal ([goal])
+css/reference	out	-	-	support files of the tests
+css/selectors	in	CSS selectors	551	[goal] selectors and pseudo-elements: cssparse and cssstyle
+css/support	out	-	-	support files of the tests
+cssom	in	CSSOM and CSSOM View	2	[goal] the CSS object model the bindings expose
+custom-elements	in	DOM	224	[goal] custom element registry and reactions are part of the DOM
+delegated-ink	out	-	-	a feature of a browser application, not of an engine
+density-size-correction	later	-	-	not yet decided
+deprecation-reporting	out	-	-	the network stack is the host's job, not the engine's ([core])
+device-bound-session-credentials	out	-	-	a feature of a browser application, not of an engine
+device-memory	out	-	-	device sensors and hardware are not planned
+device-posture	out	-	-	device sensors and hardware are not planned
+digital-credentials	out	-	-	a feature of a browser application, not of an engine
+direct-sockets	out	-	-	the network stack is the host's job, not the engine's ([core])
+docs	out	-	-	support files, tools and tests of the test suite itself, with no engine tests
+document-picture-in-picture	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+document-policy	out	-	-	a feature of a browser application, not of an engine
+dom	in	DOM	609	[goal] DOM tree, ranges, traversal, observers: domtree and markdom
+dom/events	in	Events, selection and observers	183	[goal] DOM event dispatch
+domparsing	in	HTML parsing and serialization	100	[goal] innerHTML, DOMParser and XMLSerializer: htmlparse and markdom
+domxpath	in	DOM	37	[goal] XPath is part of WebCore's DOM
+dpub-aam	later	-	-	accessibility trees come after painting (axtree, [goal])
+dpub-aria	later	-	-	accessibility trees come after painting (axtree, [goal])
+ecmascript	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+editing	later	-	-	editing, focus and interaction belong to pagerun, which comes after painting ([goal])
+element-timing	out	-	-	performance timing APIs are the host's
+encoding	later	-	-	not yet decided
+encoding-detection	later	-	-	not yet decided
+encrypted-media	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+entries-api	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+event-timing	out	-	-	performance timing APIs are the host's
+eventsource	out	-	-	the network stack is the host's job, not the engine's ([core])
+eyedropper	out	-	-	a feature of a browser application, not of an engine
+fedcm	out	-	-	a feature of a browser application, not of an engine
+fenced-frame	out	-	-	a feature of a browser application, not of an engine
+fetch	out	-	-	the network stack is the host's job, not the engine's ([core])
+file-system-access	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+focus	later	-	-	editing, focus and interaction belong to pagerun, which comes after painting ([goal])
+font-access	out	-	-	local fonts are given to the engine by the host ([core])
+fonts	out	-	-	support files, tools and tests of the test suite itself, with no engine tests
+forced-colors-mode	later	-	-	forced colours are a host setting, not decided
+fs	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+fullscreen	later	-	-	a browser window feature (the View layer), not decided
+gamepad	out	-	-	device sensors and hardware are not planned
+generic-sensor	out	-	-	device sensors and hardware are not planned
+geolocation	out	-	-	device sensors and hardware are not planned
+geolocation-sensor	out	-	-	device sensors and hardware are not planned
+gif	in	Images	1	[goal] image decoding: imgcodec
+gpc	out	-	-	the network stack is the host's job, not the engine's ([core])
+graphics-aam	later	-	-	accessibility trees come after painting (axtree, [goal])
+graphics-aria	later	-	-	accessibility trees come after painting (axtree, [goal])
+gyroscope	out	-	-	device sensors and hardware are not planned
+hr-time	out	-	-	performance timing APIs are the host's
+hsts	out	-	-	the network stack is the host's job, not the engine's ([core])
+html	in	HTML elements and rendering	0	[goal] HTML elements, attributes and rendering; the subdirectories that differ are listed below
+html-aam	later	-	-	accessibility trees come after painting (axtree, [goal])
+html-longdesc	later	-	-	accessibility trees come after painting (axtree, [goal])
+html-media-capture	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+html-ruby-extensions	in	CSS text and fonts	84	[goal] ruby layout
+html/anonymous-iframe	out	-	-	HTTP response header policies need a server and browsing contexts
+html/browsers	later	-	-	[nobrowser] windows, history, origins and sandboxing are browsing hooks the owner has not decided
+html/canvas	later	-	-	canvas is an optional API in the README's table, not decided
+html/capability-delegation	out	-	-	HTTP response header policies need a server and browsing contexts
+html/cross-origin-embedder-policy	out	-	-	HTTP response header policies need a server and browsing contexts
+html/cross-origin-opener-policy	out	-	-	HTTP response header policies need a server and browsing contexts
+html/document-isolation-policy	out	-	-	HTTP response header policies need a server and browsing contexts
+html/dom	in	HTML elements and rendering	372	[goal] reflection of HTML element attributes in the DOM
+html/editing	later	-	-	editing, focus and interaction belong to pagerun, which comes after painting ([goal])
+html/iana	out	-	-	HTTP response header policies need a server and browsing contexts
+html/infrastructure	in	HTML elements and rendering	10	[goal] common DOM interfaces and microsyntaxes
+html/infrastructure/fetching-resources	later	-	-	[nobrowser] the loader hook is not decided
+html/infrastructure/safe-passing-of-structured-data	out	-	-	structured clone needs a JavaScript engine
+html/infrastructure/urls	later	-	-	URL parsing is the url crate decision, not yet taken (leaf libraries entry)
+html/interaction	later	-	-	editing, focus and interaction belong to pagerun, which comes after painting ([goal])
+html/links	later	-	-	[nobrowser] the loader hook is not decided
+html/meta	out	-	-	support files and tools of the tests
+html/obsolete	in	HTML elements and rendering	20	[goal] obsolete elements and attributes still render
+html/rendering	in	HTML elements and rendering	527	[goal] how HTML elements are rendered: the user agent style sheet and presentational hints
+html/rendering/interactive-media	later	-	-	editing and interactive widgets need page input, which comes after painting ([goal])
+html/resources	out	-	-	support files and tools of the tests
+html/semantics	in	HTML elements and rendering	1654	[goal] HTML elements: forms, tables, text, sections, popovers, dialogs
+html/semantics/embedded-content/bfcache	later	-	-	[nobrowser] frames, embedded documents and objects are loaded through hooks the owner has not decided
+html/semantics/embedded-content/media-elements	out	-	-	audio and video are not planned
+html/semantics/embedded-content/the-audio-element	out	-	-	audio and video are not planned
+html/semantics/embedded-content/the-embed-element	later	-	-	[nobrowser] frames, embedded documents and objects are loaded through hooks the owner has not decided
+html/semantics/embedded-content/the-frame-element	later	-	-	[nobrowser] frames, embedded documents and objects are loaded through hooks the owner has not decided
+html/semantics/embedded-content/the-iframe-element	later	-	-	[nobrowser] frames, embedded documents and objects are loaded through hooks the owner has not decided
+html/semantics/embedded-content/the-object-element	later	-	-	[nobrowser] frames, embedded documents and objects are loaded through hooks the owner has not decided
+html/semantics/embedded-content/the-persistentwidget-element	out	-	-	a proposal with no implementation in WebKit
+html/semantics/embedded-content/the-video-element	out	-	-	audio and video are not planned
+html/semantics/links	later	-	-	[nobrowser] frames, embedded documents and objects are loaded through hooks the owner has not decided
+html/semantics/menu	out	-	-	a proposal with no implementation in WebKit
+html/semantics/permission-element	out	-	-	the permission element belongs to a browser's permission system
+html/semantics/scripting-1	out	-	-	[scripts] scripts do not run, so script execution cannot be tested
+html/syntax	in	HTML parsing and serialization	266	[goal] HTML parsing and serialization: htmlparse
+html/the-xhtml-syntax	in	HTML parsing and serialization	15	[goal] the XML syntax of HTML: markdom
+html/tools	out	-	-	support files and tools of the tests
+html/user-activation	later	-	-	editing, focus and interaction belong to pagerun, which comes after painting ([goal])
+html/webappapis	later	-	-	[scripts] timers, the event loop and script APIs need a script host, not decided
+html/webappapis/atob	out	-	-	[scripts] these are JavaScript runtime APIs
+html/webappapis/dynamic-markup-insertion	in	HTML parsing and serialization	164	[goal] document.open, write and close change the parser's input
+html/webappapis/microtask-queuing	out	-	-	[scripts] these are JavaScript runtime APIs
+html/webappapis/scripting	out	-	-	[scripts] these are JavaScript runtime APIs
+html/webappapis/structured-clone	out	-	-	[scripts] these are JavaScript runtime APIs
+html/webappapis/the-windoworworkerglobalscope-mixin	out	-	-	[scripts] these are JavaScript runtime APIs
+html/webappapis/timers	out	-	-	[scripts] these are JavaScript runtime APIs
+html/webappapis/user-prompts	out	-	-	dialogs of a browser's window
+https-upgrades	out	-	-	the network stack is the host's job, not the engine's ([core])
+idle-detection	out	-	-	device sensors and hardware are not planned
+imagebitmap-renderingcontext	later	-	-	canvas is an optional API in the README's table, not decided
+images	out	-	-	support files, tools and tests of the test suite itself, with no engine tests
+import-maps	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+inert	in	HTML elements and rendering	29	[goal] the inert attribute: DOM and rendering
+infrastructure	out	-	-	support files, tools and tests of the test suite itself, with no engine tests
+input-device-capabilities	later	-	-	editing, focus and interaction belong to pagerun, which comes after painting ([goal])
+input-events	later	-	-	editing, focus and interaction belong to pagerun, which comes after painting ([goal])
+installedapp	out	-	-	a feature of a browser application, not of an engine
+interfaces	out	-	-	support files, tools and tests of the test suite itself, with no engine tests
+intersection-observer	in	Events, selection and observers	163	[goal] selection, UI events, pointer events and observers: domtree and pagerun
+intervention-reporting	out	-	-	the network stack is the host's job, not the engine's ([core])
+is-input-pending	out	-	-	a feature of a browser application, not of an engine
+jpegxl	later	-	-	AVIF and JPEG XL decoding are not yet decided with the image backend
+js	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+js-self-profiling	out	-	-	a feature of a browser application, not of an engine
+keyboard-lock	out	-	-	device sensors and hardware are not planned
+keyboard-map	out	-	-	device sensors and hardware are not planned
+largest-contentful-paint	out	-	-	performance timing APIs are the host's
+layout-instability	out	-	-	performance timing APIs are the host's
+loading	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
+long-animation-frame	out	-	-	performance timing APIs are the host's
+longtask-timing	out	-	-	performance timing APIs are the host's
+magnetometer	out	-	-	device sensors and hardware are not planned
+managed	out	-	-	a feature of a browser application, not of an engine
+mathml	later	-	-	MathML layout is not yet decided
+mathml-aam	later	-	-	accessibility trees come after painting (axtree, [goal])
+measure-memory	out	-	-	a feature of a browser application, not of an engine
+media	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+media-capabilities	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+media-playback-quality	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+media-source	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+mediacapture-extensions	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+mediacapture-fromelement	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+mediacapture-handle	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+mediacapture-image	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+mediacapture-insertable-streams	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+mediacapture-record	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+mediacapture-region	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+mediacapture-streams	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+mediasession	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+merchant-validation	out	-	-	payments are not planned
+mimesniff	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
+mixed-content	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
+mst-content-hint	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+nav-tracking-mitigations	out	-	-	a feature of a browser application, not of an engine
+navigation-api	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
+navigation-timing	out	-	-	performance timing APIs are the host's
+netinfo	out	-	-	the network stack is the host's job, not the engine's ([core])
+network-error-logging	out	-	-	the network stack is the host's job, not the engine's ([core])
+notifications	out	-	-	service workers and the features built on them are not planned
+old-tests	out	-	-	not engine behaviour: data models, validators and legacy submissions
+orientation-event	out	-	-	device sensors and hardware are not planned
+orientation-sensor	out	-	-	device sensors and hardware are not planned
+page-lifecycle	later	-	-	a browser window feature (the View layer), not decided
+page-visibility	later	-	-	a browser window feature (the View layer), not decided
+paint-timing	out	-	-	performance timing APIs are the host's
+payment-method-basic-card	out	-	-	payments are not planned
+payment-method-id	out	-	-	payments are not planned
+payment-method-manifest	out	-	-	payments are not planned
+payment-request	out	-	-	payments are not planned
+performance-timeline	out	-	-	performance timing APIs are the host's
+periodic-background-sync	out	-	-	service workers and the features built on them are not planned
+permissions	out	-	-	a feature of a browser application, not of an engine
+permissions-policy	out	-	-	a feature of a browser application, not of an engine
+permissions-request	out	-	-	a feature of a browser application, not of an engine
+permissions-revoke	out	-	-	a feature of a browser application, not of an engine
+picture-in-picture	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+png	in	Images	65	[goal] image decoding: imgcodec
+pointerevents	in	Events, selection and observers	189	[goal] selection, UI events, pointer events and observers: domtree and pagerun
+pointerlock	out	-	-	a feature of a browser application, not of an engine
+preload	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
+presentation-api	out	-	-	a feature of a browser application, not of an engine
+print	later	-	-	paged media is not part of the first goal ([goal])
+private-click-measurement	out	-	-	a feature of a browser application, not of an engine
+proximity	out	-	-	device sensors and hardware are not planned
+push-api	out	-	-	service workers and the features built on them are not planned
+quirks	in	HTML elements and rendering	54	[goal] quirks mode behaviour of parsing and style
+referrer-policy	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
+remote-playback	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+reporting	out	-	-	the network stack is the host's job, not the engine's ([core])
+requestidlecallback	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+resize-observer	in	Events, selection and observers	41	[goal] selection, UI events, pointer events and observers: domtree and pagerun
+resource-timing	out	-	-	performance timing APIs are the host's
+resources	out	-	-	support files, tools and tests of the test suite itself, with no engine tests
+sanitizer-api	later	-	-	not yet decided
+savedata	out	-	-	the network stack is the host's job, not the engine's ([core])
+scheduler	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+screen-capture	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+screen-details	out	-	-	a feature of a browser application, not of an engine
+screen-orientation	out	-	-	device sensors and hardware are not planned
+screen-wake-lock	out	-	-	device sensors and hardware are not planned
+scroll-animations	in	Animations and transitions	291	[goal] the Web Animations API and scroll-driven animations: animtimeline
+scroll-performance-timing	out	-	-	performance timing APIs are the host's
+scroll-to-text-fragment	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
+secure-contexts	out	-	-	a feature of a browser application, not of an engine
+secure-payment-confirmation	out	-	-	payments are not planned
+selection	in	Events, selection and observers	189	[goal] selection, UI events, pointer events and observers: domtree and pagerun
+serial	out	-	-	device sensors and hardware are not planned
+server-timing	out	-	-	the network stack is the host's job, not the engine's ([core])
+service-workers	out	-	-	service workers and the features built on them are not planned
+shadow-dom	in	DOM	387	[goal] shadow trees are part of the DOM
+shape-detection	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+signed-exchange	out	-	-	the network stack is the host's job, not the engine's ([core])
+soft-navigation-heuristics	out	-	-	performance timing APIs are the host's
+speculation-rules	out	-	-	a feature of a browser application, not of an engine
+speech-api	out	-	-	speech output is not planned
+storage	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
+storage-access-api	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
+streams	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+subapps	out	-	-	a feature of a browser application, not of an engine
+subresource-integrity	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
+svg	in	SVG	883	[goal] SVG documents and the SVG DOM: svgdom and paint
+svg-aam	later	-	-	accessibility trees come after painting (axtree, [goal])
+svg/animations	in	Animations and transitions	327	[goal] SMIL animation of SVG: animtimeline
+third_party	out	-	-	support files, tools and tests of the test suite itself, with no engine tests
+timing-entrytypes-registry	out	-	-	performance timing APIs are the host's
+tools	out	-	-	support files, tools and tests of the test suite itself, with no engine tests
+touch-events	later	-	-	editing, focus and interaction belong to pagerun, which comes after painting ([goal])
+trust-tokens	out	-	-	a feature of a browser application, not of an engine
+trusted-types	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+ua-client-hints	out	-	-	the network stack is the host's job, not the engine's ([core])
+uievents	in	Events, selection and observers	70	[goal] selection, UI events, pointer events and observers: domtree and pagerun
+upgrade-insecure-requests	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
+url	later	-	-	URL parsing is the url crate decision, not yet taken (leaf libraries entry)
+urlpattern	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+user-timing	out	-	-	performance timing APIs are the host's
+vibration	out	-	-	device sensors and hardware are not planned
+video-rvfc	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+viewport	later	-	-	the viewport belongs to a host's window, not decided
+viewport-segments	later	-	-	the viewport belongs to a host's window, not decided
+virtual-keyboard	out	-	-	device sensors and hardware are not planned
+visual-viewport	later	-	-	the viewport belongs to a host's window, not decided
+wai-aria	later	-	-	accessibility trees come after painting (axtree, [goal])
+wasm	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+web-animations	in	Animations and transitions	208	[goal] the Web Animations API and scroll-driven animations: animtimeline
+web-based-payment-handler	out	-	-	payments are not planned
+web-bundle	out	-	-	the network stack is the host's job, not the engine's ([core])
+web-extensions	out	-	-	a feature of a browser application, not of an engine
+web-install	out	-	-	a feature of a browser application, not of an engine
+web-locks	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+web-monetization	out	-	-	payments are not planned
+web-nfc	out	-	-	device sensors and hardware are not planned
+web-otp	out	-	-	device sensors and hardware are not planned
+web-share	out	-	-	a feature of a browser application, not of an engine
+webaudio	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+webauthn	out	-	-	a feature of a browser application, not of an engine
+webcodecs	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+webdriver	out	-	-	a feature of a browser application, not of an engine
+webgl	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+webgpu	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+webhid	out	-	-	device sensors and hardware are not planned
+webidl	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+webmcp	out	-	-	an agent protocol of a browser; not planned
+webmessaging	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+webmidi	out	-	-	device sensors and hardware are not planned
+webnn	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+webrtc	out	-	-	real-time communication is not planned
+webrtc-encoded-transform	out	-	-	real-time communication is not planned
+webrtc-extensions	out	-	-	real-time communication is not planned
+webrtc-ice	out	-	-	real-time communication is not planned
+webrtc-identity	out	-	-	real-time communication is not planned
+webrtc-priority	out	-	-	real-time communication is not planned
+webrtc-stats	out	-	-	real-time communication is not planned
+webrtc-svc	out	-	-	real-time communication is not planned
+websockets	out	-	-	the network stack is the host's job, not the engine's ([core])
+webstorage	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
+webtransport	out	-	-	the network stack is the host's job, not the engine's ([core])
+webusb	out	-	-	device sensors and hardware are not planned
+webvtt	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+webxr	out	-	-	graphics, audio, video, machine learning and XR APIs are not planned
+window-management	out	-	-	a feature of a browser application, not of an engine
+workers	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
+worklets	out	-	-	a JavaScript worklet API; no JavaScript engine
+x-frame-options	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
+xhr	out	-	-	the network stack is the host's job, not the engine's ([core])
+xml	in	HTML parsing and serialization	9	[goal] XML parsing: markdom
+xml/xslt	out	-	-	XSLT is a separate processor; not planned
