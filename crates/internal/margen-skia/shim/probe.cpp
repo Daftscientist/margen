@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 //
 // C entry points that use the built Skia end to end, wrapped by src/probe.rs: a raster surface drawn into and read

@@ -1,10 +1,10 @@
 /*
  * TEST DOUBLE. Not shipped.
  *
- * Functions that exist only in the test double, so a language test can look at what the library did. The real library
- * has nothing like them.
+ * Functions a language test uses to look at what the library did. The margen_testdouble_* ones exist only here; the
+ * margen_testing_* ones are also in the real library.
  *
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: MIT OR Apache-2.0
  */
 
 #ifndef MARGEN_TESTDOUBLE_H
@@ -31,6 +31,15 @@ MARGEN_API int32_t margen_testdouble_on_document_thread(void);
 
 /* Number of API calls (other than release_later and drain) made from a thread other than the document thread. */
 MARGEN_API int32_t margen_testdouble_wrong_thread_calls(void);
+
+/* The test support functions of the real library (margen/abi.h, "Test support"), with the same meaning, so that one
+ * language test reads the counters of either library. The test double always counts; margen_testing_enable does
+ * nothing. */
+MARGEN_API void margen_testing_enable(void);
+MARGEN_API int32_t margen_testing_live_objects(void);
+MARGEN_API int32_t margen_testing_live_strings(void);
+MARGEN_API int32_t margen_testing_pending_releases(void);
+MARGEN_API int32_t margen_testing_wrong_thread_calls(void);
 
 #ifdef __cplusplus
 }

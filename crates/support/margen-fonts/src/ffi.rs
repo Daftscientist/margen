@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! See include/margen/fonts.h. Handles are live boxes, exclusively borrowed
 //! for mutations. Non-null buffers must be readable for the supplied length.
 use super::{bundled, FontList};

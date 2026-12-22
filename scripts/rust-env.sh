@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # Source this: puts the project Rust toolchain on PATH.
 # Preferred: the project-local toolchain in third_party/rust (a symlink to the main checkout's copy in worktrees).

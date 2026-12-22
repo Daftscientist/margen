@@ -2,7 +2,7 @@
 
 How to build, test and change Margen. Read the [README](README.md) for what the project is and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it is put together.
 
-Contents: [Ways to help](#ways-to-help) · [Setup](#setup) · [Building and testing a crate](#building-and-testing-a-crate) · [Changing engine code](#changing-engine-code) · [Checks](#checks) · [Branches and pull requests](#branches-and-pull-requests) · [The README's pictures and numbers](#the-readmes-pictures-and-numbers) · [Repository map](#repository-map)
+Contents: [Ways to help](#ways-to-help) · [Setup](#setup) · [Building and testing a crate](#building-and-testing-a-crate) · [Changing engine code](#changing-engine-code) · [Checks](#checks) · [Licensing of your contribution](#licensing-of-your-contribution) · [Branches and pull requests](#branches-and-pull-requests) · [The README's pictures and numbers](#the-readmes-pictures-and-numbers) · [Repository map](#repository-map)
 
 ## Ways to help
 
@@ -54,9 +54,10 @@ python3 scripts/check-one-owner.py   # every file is in one crate only, and gone
 python3 scripts/check-deps.py        # each crate depends only on what docs/ARCHITECTURE.md allows it
 scripts/margen-build <the crates you touched and the crates above them>
 python3 scripts/check-doc-links.py   # if you changed any Markdown: links and anchors resolve
+python3 scripts/crate-licence.py     # licences: REUSE.toml, docs/licences.tsv and each crate's `license` are current
 ```
 
-Every push and every pull request also runs the [Checks workflow](.github/workflows/checks.yml) on GitHub: the one-owner check, the link check, the Cargo workspace against its lock file, and the self-tests of the checking tools (including the one of the tool that carries WebKit's upstream fixes into the crates, [`scripts/upstream-sync.py`](scripts/upstream-sync.py)). It does not build or test the crates, because compiling the engine's C++ takes too long there; `scripts/margen-build` does that.
+Every push and every pull request also runs the [Checks workflow](.github/workflows/checks.yml) on GitHub: the one-owner check, the licence checks (`reuse lint` and `scripts/crate-licence.py`), the link check, the Cargo workspace against its lock file, and the self-tests of the checking tools (including the one of the tool that carries WebKit's upstream fixes into the crates, [`scripts/upstream-sync.py`](scripts/upstream-sync.py)). It does not build or test the crates, because compiling the engine's C++ takes too long there; `scripts/margen-build` does that.
 
 If you changed a parser, selector matching or style computation, also run the sanitizers and the fuzzers on the crates concerned (both run remotely on Depot, set up as `scripts/margen-build` is):
 
@@ -72,6 +73,18 @@ Every pull request to `main` also runs the [engine workflow](.github/workflows/e
 To check that an edited engine file still compiles, especially one in `webkit/` that no crate builds yet, run `scripts/margen-vendor --syntax-check <file>`. It runs `-fsyntax-only` on Depot against a tree rebuilt from the crates and `webkit/`; it does not regenerate or copy anything into the crates. Files that already fail are listed in `scripts/native/syntax-baseline.txt`.
 
 The reference-build check, [`scripts/check-quick.sh`](scripts/check-quick.sh), builds the whole engine with CMake and runs the quick reftest sample. Since the crates hold their own code, the whole engine is no longer in `webkit/`, so that check runs only on the tree as it was before (see [scripts/README.md](scripts/README.md#the-reference-build-whole-engine-cmake)).
+
+## Licensing of your contribution
+
+Margen is licensed file by file ([LICENSE.md](LICENSE.md), [docs/LICENSING.md](docs/LICENSING.md)). What you write is licensed the way the file you add or change already is:
+
+- **New files that you write** (Rust, scripts, tests, documents, C headers and glue) are **`MIT OR Apache-2.0`**, the project's licence for its own code. Start the file with
+  a comment holding `MIT OR Apache-2.0` as the `SPDX-License-Identifier` and `<year> Margen contributors` as the `SPDX-FileCopyrightText` (the first lines of any script show how) (a Markdown file or a data file needs no header: [`REUSE.toml`](REUSE.toml) covers it).
+- **Changes to a file that came from WebKit or another project** stay under that file's licence, and its header and copyright notices stay as they are. Say in your pull request which file you changed.
+- **Do not copy code into a new file** from WebKit, a browser engine or any other project unless its licence allows it and you keep its notice. Code written from the specifications, without reading a copyleft implementation, is how a crate stays free of the LGPL ([docs/DECISIONS.md](docs/DECISIONS.md), "when a crate may be rewritten in Rust, and how the licence stays clean").
+- **A new file with a licence notice of its own** (code taken from elsewhere) needs its row in the licence files: run `python3 scripts/crate-licence.py --write` and commit what it changes.
+
+**Inbound is outbound.** By contributing, you agree that your contribution is licensed under the licence of the file it goes into, and, for a new file, under `MIT OR Apache-2.0`. You keep your copyright. There is no separate contributor agreement; instead each commit carries a sign-off, the [Developer Certificate of Origin](https://developercertificate.org/): you add the line `Signed-off-by: Your Name <you@example.com>` with `git commit -s`, and by it you state that you wrote the change or have the right to submit it under that licence. Reviewers check for the sign-off; there is no automated check yet. Work that the maintainers do, or have their coding agents do, is contributed on the same terms.
 
 ## Branches and pull requests
 

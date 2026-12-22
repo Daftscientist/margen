@@ -5,7 +5,7 @@ import "fmt"
 // DOMException is a failed web API call. In a browser a failing DOM call throws a DOMException; the C ABI reports the
 // same failure as a status code (docs/BINDINGS.md section 9) and the bindings return it as an error:
 //
-//	_, err := document.CreateElement("not a name")
+//	_, err := document.CreateElement("not a name", nil)
 //	var exception *margen.DOMException
 //	if errors.As(err, &exception) {
 //		exception.Code    // 5, the number DOMException.code has in every browser

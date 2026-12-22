@@ -12,6 +12,7 @@ members = [
     "crates/docshot",
     "crates/domtree",
     "crates/htmlparse",
+    "crates/margen",
     "crates/markdom",
     "crates/paintlist",
     "crates/pixpaint",
@@ -29,7 +30,7 @@ exclude = ["webkit", "third_party", "build"]
 [workspace.package]
 version = "0.0.1"
 edition = "2021"
-license = "LGPL-2.1-or-later"
+license = "MIT OR Apache-2.0"
 repository = "https://github.com/Daftscientist/margen"
 
 [profile.release]

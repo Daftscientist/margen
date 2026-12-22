@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # G7 gate (docs/cut/G7-design.md section 5): link (5.1), include (5.2) and partition (5.4) on the build in
 # BUILD_DIR (default build/cut), which must hold the engine archives and the Margen tool objects. The parity

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 //
 // margen/abi_glue.h: the C++ side of margen/abi.h, for the glue that implements Margen's C functions on top of
@@ -22,11 +22,13 @@
 
 #include <margen/abi.h>
 
+#include <atomic>
 #include <concepts>
 #include <span>
 #include <type_traits>
 #include <utility>
 #include <wtf/Assertions.h>
+#include <wtf/Function.h>
 #include <wtf/Ref.h>
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
@@ -34,8 +36,37 @@
 #include <wtf/text/AtomString.h>
 #include <wtf/text/WTFString.h>
 
-// Debug builds check that the calling thread is the document thread (see "Threads" in margen/abi.h).
-#define MARGEN_ASSERT_DOCUMENT_THREAD() ASSERT(margen_is_document_thread())
+// Debug builds check that the calling thread is the document thread (see "Threads" in margen/abi.h). While the test
+// counters are on (margen_testing_enable), every build also counts a call made from another thread.
+#define MARGEN_ASSERT_DOCUMENT_THREAD() \
+    do { \
+        ASSERT(margen_is_document_thread()); \
+        margen::abi::noteCall(); \
+    } while (0)
+
+namespace margen::abi {
+
+// ---- Test support (see "Test support" in margen/abi.h) ---------------------------------------------------------
+
+// True once margen_testing_enable() has run. One relaxed load, so the glue can ask on every call.
+extern std::atomic<bool> testingEnabled;
+inline bool testing() { return testingEnabled.load(std::memory_order_relaxed); }
+
+void countWrongThreadCall();
+
+// Called by every function that takes or returns a handle: while counting, a call from a thread other than the
+// document thread is counted.
+inline void noteCall()
+{
+    if (testing() && !margen_is_document_thread()) [[unlikely]]
+        countWrongThreadCall();
+}
+
+// While counting, remembers an object that a function returned: margen_testing_live_objects counts it, once per
+// `key` (the object's address), for as long as `alive` returns true.
+void trackObject(const void* key, WTF::Function<bool()>&& alive);
+
+} // namespace margen::abi
 
 namespace margen::abi {
 

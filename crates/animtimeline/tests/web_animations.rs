@@ -150,6 +150,243 @@ fn bad_arguments_fail_as_they_do_on_the_web() {
     assert_eq!(properties, vec![vec!["opacity".to_string()], vec!["opacity".to_string()]]);
 }
 
+/// The name of the exception of a failed call, `None` when it succeeded.
+fn failure<T>(result: Result<T, animtimeline::AnimationError>) -> Option<&'static str> {
+    result.err().map(|error| error.name())
+}
+
+/// The Web IDL conversion of a `double` member refuses NaN and the infinities; `Element.animate()` and `updateTiming()` then
+/// throw a TypeError. `check` makes the timing with the value in the member under test.
+fn assert_refuses_non_finite(member: &str, check: impl Fn(f64) -> Timing) {
+    let doc = document(PAGE);
+    let a = element(&doc, "#a");
+    let animation = animate(&a, &fade(), &lasting(1000.0)).unwrap();
+    for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let options = AnimateOptions { timing: check(value), ..AnimateOptions::default() };
+        assert_eq!(failure(animate(&a, &fade(), &options)), Some("TypeError"), "animate() with {member} {value}");
+        assert_eq!(failure(animation.update_timing(&check(value))), Some("TypeError"), "updateTiming() with {member} {value}");
+    }
+    // Nothing was made or changed by the refused calls.
+    assert_eq!(element_animations(&a).len(), 1);
+    assert_eq!(animation.effect_timing().unwrap().delay, 0.0);
+    assert_eq!(animation.effect_timing().unwrap().end_delay, 0.0);
+    assert_eq!(animation.effect_timing().unwrap().iteration_start, 0.0);
+}
+
+#[test]
+fn a_delay_must_be_a_finite_number() {
+    let _test = begin("a_delay_must_be_a_finite_number");
+    assert_refuses_non_finite("delay", |value| Timing { delay: Some(value), ..Timing::default() });
+}
+
+#[test]
+fn an_end_delay_must_be_a_finite_number() {
+    let _test = begin("an_end_delay_must_be_a_finite_number");
+    assert_refuses_non_finite("endDelay", |value| Timing { end_delay: Some(value), ..Timing::default() });
+}
+
+#[test]
+fn an_iteration_start_must_be_a_finite_number() {
+    let _test = begin("an_iteration_start_must_be_a_finite_number");
+    assert_refuses_non_finite("iterationStart", |value| Timing { iteration_start: Some(value), ..Timing::default() });
+}
+
+#[test]
+fn the_members_that_may_be_infinite_still_are() {
+    let _test = begin("the_members_that_may_be_infinite_still_are");
+    let doc = document(PAGE);
+    let a = element(&doc, "#a");
+    // `iterations` and `duration` are unrestricted doubles: infinity is a valid value for both, and a negative delay is fine.
+    let timing = Timing { iterations: Some(f64::INFINITY), duration: Some(Duration::Millis(f64::INFINITY)), delay: Some(-100.0), end_delay: Some(-50.0), ..Timing::default() };
+    let animation = animate(&a, &fade(), &AnimateOptions { timing, ..AnimateOptions::default() }).unwrap();
+    let timing = animation.effect_timing().unwrap();
+    assert_eq!(timing.iterations, f64::INFINITY);
+    assert_eq!(timing.delay, -100.0);
+    assert_eq!(timing.end_delay, -50.0);
+}
+
+/// Strings that are not a CSS `<easing-function>`: the web's `gInvalidEasings`, and the CSS-wide keywords and `var()`, which
+/// a computed value may be but an easing argument may not.
+const NOT_EASINGS: [&str; 24] = [
+    "",
+    "7",
+    "test",
+    "initial",
+    "inherit",
+    "unset",
+    "revert",
+    "unrecognized",
+    "var(--x)",
+    "ease-in-out, ease-out",
+    "cubic-bezier(1.1, 0, 1, 1)",
+    "cubic-bezier(0, 0, 1.1, 1)",
+    "cubic-bezier(-0.1, 0, 1, 1)",
+    "cubic-bezier(0, 0, -0.1, 1)",
+    "cubic-bezier(0.1, 0, 4, 0.4)",
+    "steps(-1, start)",
+    "steps(0.1, start)",
+    "steps(0, end)",
+    "steps(3, nowhere)",
+    "steps(-3, end)",
+    "function (a){return a}",
+    "function (x){return x}",
+    "function(x, y){return 0.3}",
+    "linear(0, 1) 5",
+];
+
+#[test]
+fn an_effect_easing_must_be_an_easing_function() {
+    let _test = begin("an_effect_easing_must_be_an_easing_function");
+    let doc = document(PAGE);
+    let a = element(&doc, "#a");
+    let animation = animate(&a, &fade(), &lasting(1000.0)).unwrap();
+    for easing in NOT_EASINGS {
+        let timing = Timing { easing: Some(easing.to_string()), ..Timing::default() };
+        let options = AnimateOptions { timing: timing.clone(), ..AnimateOptions::default() };
+        assert_eq!(failure(animate(&a, &fade(), &options)), Some("TypeError"), "animate() with easing {easing:?}");
+        assert_eq!(failure(animation.update_timing(&timing)), Some("TypeError"), "updateTiming() with easing {easing:?}");
+    }
+    assert_eq!(element_animations(&a).len(), 1);
+    assert_eq!(animation.effect_timing().unwrap().easing, "linear");
+}
+
+#[test]
+fn a_keyframe_easing_must_be_an_easing_function() {
+    let _test = begin("a_keyframe_easing_must_be_an_easing_function");
+    let doc = document(PAGE);
+    let a = element(&doc, "#a");
+    let animation = animate(&a, &fade(), &lasting(1000.0)).unwrap();
+    for easing in NOT_EASINGS {
+        // An empty keyframe easing means `linear` for a keyframe the host leaves the easing of, so it is not tested here.
+        if easing.is_empty() {
+            continue;
+        }
+        let keyframes = vec![Keyframe::at(0.0).easing(easing).property("opacity", "0"), Keyframe::at(1.0).property("opacity", "1")];
+        assert_eq!(failure(animate(&a, &keyframes, &lasting(1000.0))), Some("TypeError"), "animate() with keyframe easing {easing:?}");
+        assert_eq!(failure(animation.set_keyframes(&keyframes)), Some("TypeError"), "setKeyframes() with keyframe easing {easing:?}");
+    }
+    assert_eq!(element_animations(&a).len(), 1);
+}
+
+#[test]
+fn the_easing_functions_of_css_easing_are_accepted() {
+    let _test = begin("the_easing_functions_of_css_easing_are_accepted");
+    let doc = document(PAGE);
+    let a = element(&doc, "#a");
+    let animation = animate(&a, &fade(), &lasting(1000.0)).unwrap();
+    for easing in [
+        "linear", "ease", "ease-in", "ease-out", "ease-in-out", "step-start", "step-end", "steps(3)", "steps(3, start)", "steps(3, jump-both)",
+        "steps(2, jump-none)", "cubic-bezier(0.1, 5, 0.23, 0)", "cubic-bezier(0, -2, 1, 3)", "linear(0, 0.5 50%, 1)",
+    ] {
+        let timing = Timing { easing: Some(easing.to_string()), ..Timing::default() };
+        let options = AnimateOptions { timing: timing.clone(), ..AnimateOptions::default() };
+        assert_eq!(failure(animate(&a, &fade(), &options)), None, "animate() with easing {easing:?}");
+        assert_eq!(failure(animation.update_timing(&timing)), None, "updateTiming() with easing {easing:?}");
+        let keyframes = vec![Keyframe::at(0.0).easing(easing).property("opacity", "0"), Keyframe::at(1.0).property("opacity", "1")];
+        assert_eq!(failure(animation.set_keyframes(&keyframes)), None, "setKeyframes() with keyframe easing {easing:?}");
+    }
+}
+
+/// A value of an enumeration of the C ABI that is not one of its members (a fill mode, a direction or a composite operation)
+/// is a TypeError, as a string that is not a member of the web's enumeration is. Rust cannot make such a value, so this test
+/// calls the C functions.
+#[test]
+fn the_c_abi_refuses_enumeration_values_that_are_not_members() {
+    use animtimeline::sys::*;
+    use core::ffi::CStr;
+    use margen_wtf::engine::NativePtr;
+
+    let _test = begin("the_c_abi_refuses_enumeration_values_that_are_not_members");
+    let doc = document(PAGE);
+    let a = element(&doc, "#a");
+    let target = NativePtr::new(a.as_ptr());
+
+    // Everything runs on the engine thread. A result is the web's name of the exception of a call (None: it succeeded).
+    let results: Vec<(&str, Option<String>)> = animtimeline::ANIMATION_LAYER.run(move || {
+        let element = target.get();
+        let name = |code: i32| (code != 0).then(|| unsafe { CStr::from_ptr(margen_animation_exception_name(code - 1)) }.to_str().unwrap().to_string());
+        let timing = |present: u32, fill: i32, direction: i32| margen_timing {
+            present,
+            delay: 0.0,
+            end_delay: 0.0,
+            iteration_start: 0.0,
+            iterations: 1.0,
+            duration: 1000.0,
+            fill,
+            direction,
+            easing: core::ptr::null(),
+            easing_len: 0,
+        };
+        let keyframe = |composite: i32| margen_keyframe { has_offset: 0, offset: 0.0, easing: core::ptr::null(), easing_len: 0, composite, properties: core::ptr::null(), property_count: 0 };
+        // element.animate() with one keyframe; the animation it makes is kept in `made` while there is one.
+        let mut made: *mut margen_animation = core::ptr::null_mut();
+        let mut animate = |timing: margen_timing, keyframe_composite: i32, effect_composite: i32| {
+            let keyframes = [keyframe(keyframe_composite)];
+            let request = margen_animate_request {
+                keyframes: keyframes.as_ptr(),
+                keyframe_count: 1,
+                timing,
+                composite: effect_composite,
+                id: core::ptr::null(),
+                id_len: 0,
+                pseudo_element: core::ptr::null(),
+                pseudo_element_len: 0,
+                play: 0,
+            };
+            let mut out: *mut margen_animation = core::ptr::null_mut();
+            let code = unsafe { margen_animation_animate(element, &request, &mut out) };
+            if !made.is_null() {
+                unsafe { margen_animation_release(made) };
+            }
+            made = out;
+            name(code)
+        };
+
+        let mut results = vec![
+            // Members in range make an animation.
+            ("animate() with every member in range", animate(timing(4 | 128, 4, 3), 3, 2)),
+            // Each member out of range is refused: a fill, a direction, the composite of a keyframe and of the effect.
+            ("animate() with fill 5", animate(timing(4, 5, 0), 0, 0)),
+            ("animate() with fill -1", animate(timing(4, -1, 0), 0, 0)),
+            ("animate() with direction 4", animate(timing(128, 0, 4), 0, 0)),
+            ("animate() with keyframe composite 4", animate(timing(0, 0, 0), 4, 0)),
+            ("animate() with effect composite 3", animate(timing(0, 0, 0), 0, 3)),
+            // A member that is not marked present is not looked at.
+            ("animate() with out-of-range members not present", animate(timing(0, 99, 99), 0, 0)),
+        ];
+        // updateTiming() and setKeyframes() on that animation.
+        assert!(!made.is_null());
+        results.push(("updateTiming() with fill 5", name(unsafe { margen_animation_update_timing(made, &timing(4, 5, 0)) })));
+        results.push(("updateTiming() with direction 4", name(unsafe { margen_animation_update_timing(made, &timing(128, 0, 4)) })));
+        results.push(("updateTiming() with members in range", name(unsafe { margen_animation_update_timing(made, &timing(4 | 128, 2, 1)) })));
+        let bad = [keyframe(9)];
+        results.push(("setKeyframes() with composite 9", name(unsafe { margen_animation_set_keyframes(made, bad.as_ptr(), 1) })));
+        let good = [keyframe(2)];
+        results.push(("setKeyframes() with composite 2", name(unsafe { margen_animation_set_keyframes(made, good.as_ptr(), 1) })));
+        unsafe { margen_animation_release(made) };
+        results
+    });
+    let results: Vec<(&str, Option<&str>)> = results.iter().map(|(label, outcome)| (*label, outcome.as_deref())).collect();
+    let refused = Some("TypeError");
+    assert_eq!(
+        results,
+        vec![
+            ("animate() with every member in range", None),
+            ("animate() with fill 5", refused),
+            ("animate() with fill -1", refused),
+            ("animate() with direction 4", refused),
+            ("animate() with keyframe composite 4", refused),
+            ("animate() with effect composite 3", refused),
+            ("animate() with out-of-range members not present", None),
+            ("updateTiming() with fill 5", refused),
+            ("updateTiming() with direction 4", refused),
+            ("updateTiming() with members in range", None),
+            ("setKeyframes() with composite 9", refused),
+            ("setKeyframes() with composite 2", None),
+        ]
+    );
+}
+
 #[test]
 fn an_effects_timing_is_read_and_updated() {
     let _test = begin("an_effects_timing_is_read_and_updated");

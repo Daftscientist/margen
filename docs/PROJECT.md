@@ -331,7 +331,7 @@ The Margen library (layers in section 1) plus tools: `Source/Margen/` (API), a h
 8. Custom elements are parse-only in Phase 1.
 9. Fuzzing budget (about 20 minutes per harness) and sanitizer scope are adequate for "no issues".
 10. FlatBuffers (with a JSON debug view) as the snapshot binary format (4.16).
-11. Margen-authored code is licensed LGPL-2.1-or-later, copyright "Margen contributors" (`docs/LICENSING.md`); revisit before the first release.
+11. Margen-authored code was licensed LGPL-2.1-or-later, copyright "Margen contributors". **Superseded 2026-12-22:** what Margen's contributors write is `MIT OR Apache-2.0`, WebKit's files keep their own licences, and each file's licence is recorded (`docs/LICENSING.md`, `docs/DECISIONS.md` "licensing is per file").
 12. Git commits carry a local placeholder author identity; set the real one before publishing.
 
 ---
@@ -358,7 +358,7 @@ The Margen library (layers in section 1) plus tools: `Source/Margen/` (API), a h
 16. Scope pick A confirmed ("ok"): Phase 1 delivers Core (snapshot v0 plus layout fragments), Graphics (raster), Runtime and View; display list, SVG and PDF follow as Phase 1b.
 17. Name: **Margen**, "an HTML/CSS engine based on WebKit", with layers Core, Graphics, Runtime, View. Rename applied 2026-11-19 (`DECISIONS.md`).
 18. Repository: private GitHub repository `margen` under the user's account, to be flipped public at the first release (allowed; see `docs/LICENSING.md`). The planning transcript stays out of the repository; machine-specific details stay out of tracked docs.
-19. Licensing: "make sure it's all done appropriately in terms of licencing". Done as `docs/LICENSING.md`, `LICENSE.md`, `NOTICE.md`; Margen-authored code under LGPL-2.1-or-later (assumed, section 10).
+19. Licensing: "make sure it's all done appropriately in terms of licencing". Done as `docs/LICENSING.md`, `LICENSE.md`, `NOTICE.md`; Margen-authored code under LGPL-2.1-or-later (assumed, section 10; **superseded 2026-12-22** by the per-file model: `MIT OR Apache-2.0` for the project's own code, see item 11).
 20. Snapshot format: user is familiar with Chromium and deferred ("is snapshot the best format in JSON and binary? ... can we think of a better method"). Chosen: columnar tables with interning, modelled on Chromium's `DOMSnapshot`, FlatBuffers plus JSON debug view (4.16).
 
 2026-12-16:

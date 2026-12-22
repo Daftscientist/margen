@@ -18,7 +18,9 @@ examples=${1:-target/margen-doc-examples}
 editor=crates/internal/margen-docgen/generated/editor
 here=$(dirname "$0")
 jobs=${JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}
-include="-I crates/internal/margen-abi/include -I crates/internal/margen-bindgen/generated -I $editor/c"
+# margen-bindgen's headers: in the webapi/ directory of the crate that compiles each group, or in its generated/.
+include="-I crates/internal/margen-abi/include -I crates/domtree/webapi -I crates/markdom/webapi -I crates/cssstyle/webapi"
+include="$include -I crates/internal/margen-bindgen/generated -I $editor/c"
 # Reading a value into a variable and not using it is what most examples show, so unused variables are not errors.
 quiet="-Wno-unused-variable -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-function"
 cc_cmd="${CC:-cc} -std=c11 -Wall -Wextra -Werror $quiet -fsyntax-only $include"

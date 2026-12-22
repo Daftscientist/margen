@@ -1,4 +1,6 @@
 file	moved_from	webkitgtk_2_54_3	pristine_path	margen_commits
+native/Source/WebCore/dom/DOMStringMap.h	webkit/Source/WebCore/dom/DOMStringMap.h	identical	-	-
+native/Source/WebCore/html/ValidityState.h	webkit/Source/WebCore/html/ValidityState.h	identical	-	-
 native/Source/WebCore/Modules/highlight/Highlight.h	webkit/Source/WebCore/Modules/highlight/Highlight.h	modified	webkit/Source/WebCore/Modules/highlight/Highlight.h	041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform)
 native/Source/WebCore/Modules/highlight/HighlightRegistry.h	webkit/Source/WebCore/Modules/highlight/HighlightRegistry.h	modified	webkit/Source/WebCore/Modules/highlight/HighlightRegistry.h	041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform)
 native/Source/WebCore/Modules/highlight/HighlightVisibility.h	webkit/Source/WebCore/Modules/highlight/HighlightVisibility.h	identical	-	-

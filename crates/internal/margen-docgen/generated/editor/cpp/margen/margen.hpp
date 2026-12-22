@@ -9088,12 +9088,11 @@ public:
      */
     std::optional<CaretPosition> caret_position_from_point(double x, double y, const CaretPositionFromPointOptions& options = {});
     /**
-     * The host part of the document's URL. Setting it is an old way for pages on sibling subdomains to share access;
-     * Margen follows the specification's checks.
+     * The host part of the document's URL. Setting it is an old way for pages on sibling subdomains to share access.
+     *
+     * @note only reading it is in Margen's API. Setting it is implemented in WebKit's page runtime, which no crate compiles yet; it comes with `pagerun` (docs/STUBS.md, "Bindings on the real engine").
      *
      * @return the host, or the empty string for documents with no host (such as `about:blank`).
-     *
-     * @throws margen::DomException setting it raises `SecurityError` (`margen::DomException` named `SecurityError`) when the new value is not a suffix of the current host, and in documents with no host.
      *
      * @par Example
      * ```cpp
@@ -9105,94 +9104,6 @@ public:
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/domain
      */
     std::string domain() const;
-    /**
-     * The host part of the document's URL. Setting it is an old way for pages on sibling subdomains to share access;
-     * Margen follows the specification's checks.
-     *
-     * @return the host, or the empty string for documents with no host (such as `about:blank`).
-     *
-     * @throws margen::DomException setting it raises `SecurityError` (`margen::DomException` named `SecurityError`) when the new value is not a suffix of the current host, and in documents with no host.
-     *
-     * @par Example
-     * ```cpp
-     * auto host = document.domain();
-     * ```
-     *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#domain
-     * @see https://html.spec.whatwg.org/#dom-document-domain
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/domain
-     */
-    void set_domain(std::string_view value);
-    /**
-     * The address of the page that linked to this one. A Margen window is never reached by following a link, so this is the
-     * empty string.
-     *
-     * @return the empty string.
-     *
-     * @par Example
-     * ```cpp
-     * auto from = document.referrer();
-     * ```
-     *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#referrer
-     * @see https://html.spec.whatwg.org/#dom-document-referrer
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/referrer
-     */
-    std::string referrer() const;
-    /**
-     * The cookies of the document's address, as one `name=value; name=value` string. Margen keeps no cookies of its own:
-     * cookie storage is one of the browsing hooks a host will supply, which are still being designed. Until then, reading
-     * gives the empty string and setting has no lasting effect.
-     *
-     * @return the cookies as one string.
-     *
-     * @throws margen::DomException `SecurityError` (`margen::DomException` named `SecurityError`) for documents that cannot have cookies (such as `about:blank` or a `data:` URL).
-     *
-     * @par Example
-     * ```cpp
-     * auto cookies = document.cookie();
-     * ```
-     *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#cookie
-     * @see https://html.spec.whatwg.org/#dom-document-cookie
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/cookie
-     */
-    std::string cookie() const;
-    /**
-     * The cookies of the document's address, as one `name=value; name=value` string. Margen keeps no cookies of its own:
-     * cookie storage is one of the browsing hooks a host will supply, which are still being designed. Until then, reading
-     * gives the empty string and setting has no lasting effect.
-     *
-     * @return the cookies as one string.
-     *
-     * @throws margen::DomException `SecurityError` (`margen::DomException` named `SecurityError`) for documents that cannot have cookies (such as `about:blank` or a `data:` URL).
-     *
-     * @par Example
-     * ```cpp
-     * auto cookies = document.cookie();
-     * ```
-     *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#cookie
-     * @see https://html.spec.whatwg.org/#dom-document-cookie
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/cookie
-     */
-    void set_cookie(std::string_view value);
-    /**
-     * When the document was last changed, as its server reported it, in the form `MM/DD/YYYY hh:mm:ss`. Content passed as a
-     * string has no such date, so this is the time the document was made, on the window's clock.
-     *
-     * @return the date and time as a string.
-     *
-     * @par Example
-     * ```cpp
-     * auto modified = document.last_modified();
-     * ```
-     *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#lastModified
-     * @see https://html.spec.whatwg.org/#dom-document-lastmodified
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/lastModified
-     */
-    std::string last_modified() const;
     /**
      * How far loading has got: `"loading"` while the content is being parsed, `"interactive"` once parsing is done, and
      * `"complete"` once every resource the page asked for has arrived (or failed). A window made from a string with nothing
@@ -9500,21 +9411,6 @@ public:
      */
     void writeln(std::initializer_list<std::string_view> text = {});
     /**
-     * Whether this document, or something inside it, has focus.
-     *
-     * @return true if the document's window is focused and the focus is in this document.
-     *
-     * @par Example
-     * ```cpp
-     * auto focused = document.has_focus();
-     * ```
-     *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#hasFocus
-     * @see https://html.spec.whatwg.org/#dom-document-hasfocus
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/hasFocus
-     */
-    bool has_focus();
-    /**
      * Whether the whole document is editable, as if every element had `contenteditable`. Set it to `"on"` or `"off"`; other
      * values are ignored.
      *
@@ -9548,98 +9444,6 @@ public:
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/designMode
      */
     void set_design_mode(std::string_view value);
-    /**
-     * Runs an editing command (`"bold"`, `"insertText"`, `"delete"`, ...) on the current selection in editable content
-     * (`contenteditable` elements, or the whole document with `designMode`). This is an old API that each browser implements a
-     * little differently; Margen behaves as WebKit does.
-     *
-     * @return true if the command ran, false if it is unknown or not possible here.
-     *
-     * @par Example
-     * ```cpp
-     * auto done = document.exec_command("bold");
-     * ```
-     *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#execCommand
-     * @see https://html.spec.whatwg.org/#dom-document-execcommand
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/execCommand
-     */
-    bool exec_command(std::string_view command_id, bool show_ui = false, std::optional<std::string_view> value = std::nullopt);
-    /**
-     * Whether an editing command could run now, on the current selection.
-     *
-     * @return true if `execCommand` with this command would do something.
-     *
-     * @par Example
-     * ```cpp
-     * auto enabled = document.query_command_enabled("bold");
-     * ```
-     *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#queryCommandEnabled
-     * @see https://html.spec.whatwg.org/#dom-document-querycommandenabled
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandEnabled
-     */
-    bool query_command_enabled(std::string_view command_id);
-    /**
-     * Whether an editing command's state is mixed for the current selection (part bold, part not).
-     *
-     * @return true if the state is mixed.
-     *
-     * @par Example
-     * ```cpp
-     * auto mixed = document.query_command_indeterm("bold");
-     * ```
-     *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#queryCommandIndeterm
-     * @see https://html.spec.whatwg.org/#dom-document-querycommandindeterm
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandIndeterm
-     */
-    bool query_command_indeterm(std::string_view command_id);
-    /**
-     * Whether an editing command's state is on for the current selection (the selection is bold, for `"bold"`).
-     *
-     * @return true if it is on.
-     *
-     * @par Example
-     * ```cpp
-     * auto bold = document.query_command_state("bold");
-     * ```
-     *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#queryCommandState
-     * @see https://html.spec.whatwg.org/#dom-document-querycommandstate
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandState
-     */
-    bool query_command_state(std::string_view command_id);
-    /**
-     * Whether the editing command is one this engine knows.
-     *
-     * @return true if it is supported.
-     *
-     * @par Example
-     * ```cpp
-     * auto supported = document.query_command_supported("insertText");
-     * ```
-     *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#queryCommandSupported
-     * @see https://html.spec.whatwg.org/#dom-document-querycommandsupported
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandSupported
-     */
-    bool query_command_supported(std::string_view command_id);
-    /**
-     * The value of an editing command for the current selection, such as the font name for `"fontName"`.
-     *
-     * @return the value as a string, or the empty string if the command has none.
-     *
-     * @par Example
-     * ```cpp
-     * auto font = document.query_command_value("fontName");
-     * ```
-     *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#queryCommandValue
-     * @see https://html.spec.whatwg.org/#dom-document-querycommandvalue
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandValue
-     */
-    std::string query_command_value(std::string_view command_id);
     /**
      * The `text` attribute of `<body>`: the default text colour in old HTML. Obsolete; use CSS `color` instead.
      *

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Ordered font sources. Only an explicit host source asks for the host's catalogue.
 #![no_std]
 #![deny(unsafe_op_in_unsafe_fn)]

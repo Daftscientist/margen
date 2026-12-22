@@ -6,7 +6,7 @@
  * language packages are tested with: EventTarget, Node, Element, Document, Event, EventListener and DOMTokenList.
  * margen_testdouble.c implements it in a few hundred lines of plain C; it does not parse or render anything.
  *
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: MIT OR Apache-2.0
  */
 
 #ifndef MARGEN_DOM_H
@@ -77,6 +77,12 @@ typedef struct margen_add_event_listener_options {
 } margen_add_event_listener_options;
 MARGEN_API void margen_add_event_listener_options_default(margen_add_event_listener_options* out);
 
+/* WebKit's ElementCreationOptions has no member the engine reads, so the struct is only its size. */
+typedef struct margen_element_creation_options {
+    size_t struct_size;   /* sizeof(margen_element_creation_options) */
+} margen_element_creation_options;
+MARGEN_API void margen_element_creation_options_default(margen_element_creation_options* out);
+
 /* ---- Unions (section 7) ---- */
 
 typedef enum margen_add_event_listener_options_or_bool_tag {
@@ -91,6 +97,19 @@ typedef struct margen_add_event_listener_options_or_bool {
         bool bool_value;
     } value;
 } margen_add_event_listener_options_or_bool;
+
+typedef enum margen_string_or_element_creation_options_tag {
+    MARGEN_STRING_OR_ELEMENT_CREATION_OPTIONS_STRING = 0,
+    MARGEN_STRING_OR_ELEMENT_CREATION_OPTIONS_ELEMENT_CREATION_OPTIONS = 1,
+} margen_string_or_element_creation_options_tag;
+
+typedef struct margen_string_or_element_creation_options {
+    margen_string_or_element_creation_options_tag tag;
+    union {
+        margen_str string;
+        const margen_element_creation_options* element_creation_options;
+    } value;
+} margen_string_or_element_creation_options;
 
 /* ---- Callback interface (section 8) ---- */
 
@@ -108,8 +127,7 @@ MARGEN_API margen_status margen_event_target_dispatch_event(margen_event_target*
 
 /* ---- Event ---- */
 
-MARGEN_API margen_status margen_event_new(margen_document* document, margen_str type, const margen_event_init* init,
-                                          margen_event** result);
+MARGEN_API margen_status margen_event_new(margen_str type, const margen_event_init* init, margen_event** result);
 MARGEN_API margen_string margen_event_type(margen_event* self);
 MARGEN_API bool margen_event_bubbles(margen_event* self);
 MARGEN_API margen_event_target* margen_event_current_target(margen_event* self);   /* nullable, new reference */
@@ -123,8 +141,11 @@ MARGEN_API margen_status margen_node_has_child_nodes(margen_node* self, bool* re
 
 /* ---- Document ---- */
 
-MARGEN_API margen_status margen_document_new(margen_document** result);
+/* `document` is the document the constructor runs in ([CallWith=CurrentDocument]). The engine needs one; the test
+ * double accepts NULL, so that a language without a Window can make its first document. */
+MARGEN_API margen_status margen_document_new(margen_document* document, margen_document** result);
 MARGEN_API margen_status margen_document_create_element(margen_document* self, margen_str local_name,
+                                                        const margen_string_or_element_creation_options* options,
                                                         margen_element** result);
 
 /* ---- Element ---- */

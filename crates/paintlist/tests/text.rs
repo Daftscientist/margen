@@ -4,30 +4,12 @@
 
 use gfxtypes::{Point, Rect};
 use paintlist::{GraphicsContext, Recorder, TextOptions, TextPainting};
-use std::path::PathBuf;
-use std::sync::OnceLock;
 use textshape::{Family, FontCascade, FontDescription, Shaper};
 
-/// Point fontconfig at a configuration that lists only Ahem, before the first font lookup of the test process (the
-/// font cache reads the configuration once, when it is created).
+/// The tests rely on the bundled Ahem, picked by name.
 fn ahem(size: f32) -> FontCascade {
-    // The Skia font backend, which finds fonts through fontconfig.
+    // The Skia font backend.
     textshape::install();
-    static CONFIG: OnceLock<PathBuf> = OnceLock::new();
-    CONFIG.get_or_init(|| {
-        let fonts = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data");
-        let dir = std::env::temp_dir().join(format!("paintlist-fonts-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).expect("create the fontconfig directory");
-        let config = dir.join("fonts.conf");
-        let text = format!(
-            "<?xml version=\"1.0\"?>\n<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">\n<fontconfig>\n  <dir>{}</dir>\n  <cachedir>{}</cachedir>\n</fontconfig>\n",
-            fonts.display(),
-            dir.join("cache").display()
-        );
-        std::fs::write(&config, text).expect("write fonts.conf");
-        std::env::set_var("FONTCONFIG_FILE", &config);
-        config
-    });
     let mut description = FontDescription::new();
     description.set_families(&[Family::Named("Ahem".into())]);
     description.set_size(size, size);

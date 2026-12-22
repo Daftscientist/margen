@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # Isolation test for one crate: it must build and pass its tests from a copy of the workspace that contains
 # only the crate and its dependencies (no webkit/ tree, no engine build), and its linked test binary must not

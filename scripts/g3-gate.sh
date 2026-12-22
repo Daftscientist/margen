@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # G3 link and include gate (docs/cut/G3-design.md section 5): domtree, markdom and svgdom (O2) against the
 # forbidden set G3-F, with the lower crates (cssparse: the css model, the name tables and the parser; resload; for svgdom also domtree) as a boundary that is

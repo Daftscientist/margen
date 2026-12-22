@@ -3,7 +3,7 @@ name = "markdom"
 description = "WebKit's HTML tree builder and XML parser, building a domtree document from markup, usable on its own: no style, layout, painting or loading"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license = "LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)"
 repository.workspace = true
 links = "margen_markdom"
 build = "build.rs"
@@ -13,13 +13,15 @@ default = ["std-host"]
 # Links margen-host-std, the ready-made platform host on Rust's std (Linux, macOS, Windows), through margen-wtf.
 # Turn default features off to build with no operating-system host and install one of your own
 # (margen_platform::install); every Margen crate passes the feature on to the crates it uses.
-std-host = ["margen-wtf/std-host", "cssparse/std-host", "htmlparse/std-host", "domtree/std-host"]
+std-host = ["margen-wtf/std-host", "cssparse/std-host", "htmlparse/std-host", "domtree/std-host", "margen-abi/std-host"]
 
 [dependencies]
 margen-wtf = { path = "../internal/margen-wtf", default-features = false }
 cssparse = { path = "../cssparse", default-features = false }
 htmlparse = { path = "../htmlparse", default-features = false }
 domtree = { path = "../domtree", default-features = false }
+# The C ABI conventions the generated web API (webapi/, margen/html.h) follows: strings, handles, errors, callbacks.
+margen-abi = { path = "../internal/margen-abi", default-features = false }
 
 [build-dependencies]
 margen-build = { path = "../internal/margen-build" }

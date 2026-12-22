@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
 #include "config.h"
-#include "MargenGlue.h"
+#include "glue/MargenGlue.h"
 
 #include "DOMException.h"
 #include <cstdlib>

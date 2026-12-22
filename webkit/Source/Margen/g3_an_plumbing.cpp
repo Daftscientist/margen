@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 // Internal G3 AN check: the animation layer (DocumentAnimationLayer) and the document and element animation
 // extensions preserve timing, ownership and query behavior through the installed production document resolvers.

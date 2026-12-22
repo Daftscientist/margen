@@ -110,7 +110,8 @@ def event_listener_new(ctx, args):
 # The operations of the suite. Each takes the context, the receiver (None for those without one) and the resolved
 # arguments.
 OPERATIONS = {
-    "Document.new": lambda ctx, on, a: margen.Document(),
+    # A new, empty HTML document: the one a window without content holds (the window itself is dropped at once).
+    "Document.new": lambda ctx, on, a: margen.Window().document,
     "Document.createElement": lambda ctx, on, a: on.create_element(*a),
     "Node.nodeName": lambda ctx, on, a: on.node_name,
     "Node.firstChild": lambda ctx, on, a: on.first_child,
@@ -140,10 +141,10 @@ OPERATIONS = {
     "dropOnOtherThread": None,   # takes a variable name: handled by the interpreter
     "release": None,
     "liveObjects": lambda ctx, on, a: live_objects(),
-    "liveStrings": lambda ctx, on, a: _td.margen_testdouble_live_strings(),
+    "liveStrings": lambda ctx, on, a: _td.margen_testing_live_strings(),
     "liveCallbacks": lambda ctx, on, a: sum(1 for ref in ctx.callbacks if ref() is not None),
-    "pendingReleases": lambda ctx, on, a: _td.margen_testdouble_pending_releases(),
-    "wrongThreadCalls": lambda ctx, on, a: _td.margen_testdouble_wrong_thread_calls(),
+    "pendingReleases": lambda ctx, on, a: _td.margen_testing_pending_releases(),
+    "wrongThreadCalls": lambda ctx, on, a: _td.margen_testing_wrong_thread_calls(),
     "drainReleaseQueue": lambda ctx, on, a: margen.drain_release_queue(),
     "collect": lambda ctx, on, a: collect(ctx),
     "abiVersion": lambda ctx, on, a: margen.ABI_VERSION,
@@ -233,8 +234,8 @@ def run_case(case):
             if live_objects() == 0:
                 break
         assert live_objects() == 0, f"{live_objects()} engine objects leaked"
-        assert _td.margen_testdouble_live_strings() == 0, "strings leaked"
-        assert _td.margen_testdouble_wrong_thread_calls() == 0, "calls were made off the document thread"
+        assert _td.margen_testing_live_strings() == 0, "strings leaked"
+        assert _td.margen_testing_wrong_thread_calls() == 0, "calls were made off the document thread"
     finally:
         sys.stderr = saved_stderr
         ctx.vars.clear()

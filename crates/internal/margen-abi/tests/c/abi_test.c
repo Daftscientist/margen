@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: MIT OR Apache-2.0
  * Copyright (c) 2026 Margen contributors
  *
  * The runtime tested from C, the way a C program uses it: through margen/abi.h and the test interface of
@@ -147,6 +147,16 @@ static void test_strings(void)
     joined = margen_test_join(none);
     CHECK(string_is(joined, ""));
     margen_string_free(joined);
+
+    /* copied into the caller's memory and freed in one call; null and empty write nothing */
+    CHECK(margen_test_object_set_name(object, margen_str_from_cstr("copied")) == MARGEN_OK);
+    name = margen_test_object_name(object);
+    char copy[8] = "-------";
+    margen_string_copy_and_free(name, copy);
+    CHECK(memcmp(copy, "copied-", 7) == 0);
+    margen_string null_string = { NULL, 0 };
+    margen_string_copy_and_free(null_string, copy);
+    CHECK(memcmp(copy, "copied-", 7) == 0);
 
     margen_test_object_release(object);
 }

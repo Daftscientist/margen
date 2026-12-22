@@ -1,7 +1,7 @@
 /*
  * The entry point of the Node addon: Node calls napi_register_module_v1 when the addon is loaded.
  *
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: MIT OR Apache-2.0
  */
 
 #include "node_runtime.h"
@@ -20,8 +20,12 @@ napi_value napi_register_module_v1(napi_env env, napi_value exports)
         napi_throw_error(env, NULL, "the Margen library speaks a different version of the C ABI than these bindings");
         return NULL;
     }
+    if (!margen_init()) {
+        napi_throw_error(env, NULL, "Margen can be used from one thread only (docs/BINDINGS.md, section 18)");
+        return NULL;
+    }
     if (!margen_js_claim_document_thread(env) || !margen_js_register_runtime(env, exports)
-        || !margen_js_register_dom(env, exports))
+        || !margen_js_register_dom(env, exports) || !margen_js_register_window(env, exports))
         return NULL;
     return exports;
 }

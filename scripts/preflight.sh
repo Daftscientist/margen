@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # Verifies the machine can build and test the whole-engine reference build (the CMake build from Phase 1).
 # Exit 0 only when every REQUIRED check passes.

@@ -6,6 +6,11 @@
 #![allow(clippy::all, unused_imports, unused_mut, unused_variables, dead_code, non_camel_case_types)]
 
 use super::runtime::{self, ffi as ffi_runtime, *};
+use alloc::borrow::ToOwned;
+use alloc::boxed::Box;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+use alloc::{format, vec};
 use super::dom::*;
 
 /// The C declarations of `margen/ui_events.h`.
@@ -302,15 +307,15 @@ pub mod ffi {
 
 /// interface `ClipboardEvent`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct ClipboardEvent(std::ptr::NonNull<ffi::margen_clipboard_event>);
+pub struct ClipboardEvent(core::ptr::NonNull<ffi::margen_clipboard_event>);
 
 unsafe impl Handle for ClipboardEvent {
     type Raw = ffi::margen_clipboard_event;
     unsafe fn from_owned(raw: *mut ffi::margen_clipboard_event) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(ClipboardEvent)
+        core::ptr::NonNull::new(raw).map(ClipboardEvent)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_clipboard_event) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_clipboard_event_retain(raw)).map(ClipboardEvent)
+        core::ptr::NonNull::new(ffi::margen_clipboard_event_retain(raw)).map(ClipboardEvent)
     }
     fn as_raw(&self) -> *mut ffi::margen_clipboard_event {
         self.0.as_ptr()
@@ -354,7 +359,7 @@ impl PartialEq for ClipboardEvent {
 
 impl Eq for ClipboardEvent {}
 
-impl std::ops::Deref for ClipboardEvent {
+impl core::ops::Deref for ClipboardEvent {
     type Target = Event;
     fn deref(&self) -> &Event {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -364,15 +369,15 @@ impl std::ops::Deref for ClipboardEvent {
 
 /// interface `CompositionEvent`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CompositionEvent(std::ptr::NonNull<ffi::margen_composition_event>);
+pub struct CompositionEvent(core::ptr::NonNull<ffi::margen_composition_event>);
 
 unsafe impl Handle for CompositionEvent {
     type Raw = ffi::margen_composition_event;
     unsafe fn from_owned(raw: *mut ffi::margen_composition_event) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CompositionEvent)
+        core::ptr::NonNull::new(raw).map(CompositionEvent)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_composition_event) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_composition_event_retain(raw)).map(CompositionEvent)
+        core::ptr::NonNull::new(ffi::margen_composition_event_retain(raw)).map(CompositionEvent)
     }
     fn as_raw(&self) -> *mut ffi::margen_composition_event {
         self.0.as_ptr()
@@ -416,7 +421,7 @@ impl PartialEq for CompositionEvent {
 
 impl Eq for CompositionEvent {}
 
-impl std::ops::Deref for CompositionEvent {
+impl core::ops::Deref for CompositionEvent {
     type Target = UiEvent;
     fn deref(&self) -> &UiEvent {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -426,15 +431,15 @@ impl std::ops::Deref for CompositionEvent {
 
 /// interface `FocusEvent`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct FocusEvent(std::ptr::NonNull<ffi::margen_focus_event>);
+pub struct FocusEvent(core::ptr::NonNull<ffi::margen_focus_event>);
 
 unsafe impl Handle for FocusEvent {
     type Raw = ffi::margen_focus_event;
     unsafe fn from_owned(raw: *mut ffi::margen_focus_event) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(FocusEvent)
+        core::ptr::NonNull::new(raw).map(FocusEvent)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_focus_event) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_focus_event_retain(raw)).map(FocusEvent)
+        core::ptr::NonNull::new(ffi::margen_focus_event_retain(raw)).map(FocusEvent)
     }
     fn as_raw(&self) -> *mut ffi::margen_focus_event {
         self.0.as_ptr()
@@ -478,7 +483,7 @@ impl PartialEq for FocusEvent {
 
 impl Eq for FocusEvent {}
 
-impl std::ops::Deref for FocusEvent {
+impl core::ops::Deref for FocusEvent {
     type Target = UiEvent;
     fn deref(&self) -> &UiEvent {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -488,15 +493,15 @@ impl std::ops::Deref for FocusEvent {
 
 /// interface `InputEvent`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct InputEvent(std::ptr::NonNull<ffi::margen_input_event>);
+pub struct InputEvent(core::ptr::NonNull<ffi::margen_input_event>);
 
 unsafe impl Handle for InputEvent {
     type Raw = ffi::margen_input_event;
     unsafe fn from_owned(raw: *mut ffi::margen_input_event) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(InputEvent)
+        core::ptr::NonNull::new(raw).map(InputEvent)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_input_event) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_input_event_retain(raw)).map(InputEvent)
+        core::ptr::NonNull::new(ffi::margen_input_event_retain(raw)).map(InputEvent)
     }
     fn as_raw(&self) -> *mut ffi::margen_input_event {
         self.0.as_ptr()
@@ -540,7 +545,7 @@ impl PartialEq for InputEvent {
 
 impl Eq for InputEvent {}
 
-impl std::ops::Deref for InputEvent {
+impl core::ops::Deref for InputEvent {
     type Target = UiEvent;
     fn deref(&self) -> &UiEvent {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -550,15 +555,15 @@ impl std::ops::Deref for InputEvent {
 
 /// interface `KeyboardEvent`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct KeyboardEvent(std::ptr::NonNull<ffi::margen_keyboard_event>);
+pub struct KeyboardEvent(core::ptr::NonNull<ffi::margen_keyboard_event>);
 
 unsafe impl Handle for KeyboardEvent {
     type Raw = ffi::margen_keyboard_event;
     unsafe fn from_owned(raw: *mut ffi::margen_keyboard_event) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(KeyboardEvent)
+        core::ptr::NonNull::new(raw).map(KeyboardEvent)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_keyboard_event) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_keyboard_event_retain(raw)).map(KeyboardEvent)
+        core::ptr::NonNull::new(ffi::margen_keyboard_event_retain(raw)).map(KeyboardEvent)
     }
     fn as_raw(&self) -> *mut ffi::margen_keyboard_event {
         self.0.as_ptr()
@@ -610,7 +615,7 @@ impl PartialEq for KeyboardEvent {
 
 impl Eq for KeyboardEvent {}
 
-impl std::ops::Deref for KeyboardEvent {
+impl core::ops::Deref for KeyboardEvent {
     type Target = UiEvent;
     fn deref(&self) -> &UiEvent {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -620,15 +625,15 @@ impl std::ops::Deref for KeyboardEvent {
 
 /// interface `MouseEvent`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct MouseEvent(std::ptr::NonNull<ffi::margen_mouse_event>);
+pub struct MouseEvent(core::ptr::NonNull<ffi::margen_mouse_event>);
 
 unsafe impl Handle for MouseEvent {
     type Raw = ffi::margen_mouse_event;
     unsafe fn from_owned(raw: *mut ffi::margen_mouse_event) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(MouseEvent)
+        core::ptr::NonNull::new(raw).map(MouseEvent)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_mouse_event) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_mouse_event_retain(raw)).map(MouseEvent)
+        core::ptr::NonNull::new(ffi::margen_mouse_event_retain(raw)).map(MouseEvent)
     }
     fn as_raw(&self) -> *mut ffi::margen_mouse_event {
         self.0.as_ptr()
@@ -676,7 +681,7 @@ impl PartialEq for MouseEvent {
 
 impl Eq for MouseEvent {}
 
-impl std::ops::Deref for MouseEvent {
+impl core::ops::Deref for MouseEvent {
     type Target = UiEvent;
     fn deref(&self) -> &UiEvent {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -686,15 +691,15 @@ impl std::ops::Deref for MouseEvent {
 
 /// interface `TextEvent`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct TextEvent(std::ptr::NonNull<ffi::margen_text_event>);
+pub struct TextEvent(core::ptr::NonNull<ffi::margen_text_event>);
 
 unsafe impl Handle for TextEvent {
     type Raw = ffi::margen_text_event;
     unsafe fn from_owned(raw: *mut ffi::margen_text_event) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(TextEvent)
+        core::ptr::NonNull::new(raw).map(TextEvent)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_text_event) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_text_event_retain(raw)).map(TextEvent)
+        core::ptr::NonNull::new(ffi::margen_text_event_retain(raw)).map(TextEvent)
     }
     fn as_raw(&self) -> *mut ffi::margen_text_event {
         self.0.as_ptr()
@@ -738,7 +743,7 @@ impl PartialEq for TextEvent {
 
 impl Eq for TextEvent {}
 
-impl std::ops::Deref for TextEvent {
+impl core::ops::Deref for TextEvent {
     type Target = UiEvent;
     fn deref(&self) -> &UiEvent {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -748,15 +753,15 @@ impl std::ops::Deref for TextEvent {
 
 /// interface `UIEvent`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct UiEvent(std::ptr::NonNull<ffi::margen_ui_event>);
+pub struct UiEvent(core::ptr::NonNull<ffi::margen_ui_event>);
 
 unsafe impl Handle for UiEvent {
     type Raw = ffi::margen_ui_event;
     unsafe fn from_owned(raw: *mut ffi::margen_ui_event) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(UiEvent)
+        core::ptr::NonNull::new(raw).map(UiEvent)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_ui_event) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_ui_event_retain(raw)).map(UiEvent)
+        core::ptr::NonNull::new(ffi::margen_ui_event_retain(raw)).map(UiEvent)
     }
     fn as_raw(&self) -> *mut ffi::margen_ui_event {
         self.0.as_ptr()
@@ -800,7 +805,7 @@ impl PartialEq for UiEvent {
 
 impl Eq for UiEvent {}
 
-impl std::ops::Deref for UiEvent {
+impl core::ops::Deref for UiEvent {
     type Target = Event;
     fn deref(&self) -> &Event {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -810,15 +815,15 @@ impl std::ops::Deref for UiEvent {
 
 /// interface `WheelEvent`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct WheelEvent(std::ptr::NonNull<ffi::margen_wheel_event>);
+pub struct WheelEvent(core::ptr::NonNull<ffi::margen_wheel_event>);
 
 unsafe impl Handle for WheelEvent {
     type Raw = ffi::margen_wheel_event;
     unsafe fn from_owned(raw: *mut ffi::margen_wheel_event) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(WheelEvent)
+        core::ptr::NonNull::new(raw).map(WheelEvent)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_wheel_event) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_wheel_event_retain(raw)).map(WheelEvent)
+        core::ptr::NonNull::new(ffi::margen_wheel_event_retain(raw)).map(WheelEvent)
     }
     fn as_raw(&self) -> *mut ffi::margen_wheel_event {
         self.0.as_ptr()
@@ -868,7 +873,7 @@ impl PartialEq for WheelEvent {
 
 impl Eq for WheelEvent {}
 
-impl std::ops::Deref for WheelEvent {
+impl core::ops::Deref for WheelEvent {
     type Target = MouseEvent;
     fn deref(&self) -> &MouseEvent {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -911,7 +916,7 @@ impl CompositionEventInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_composition_event_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_composition_event_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_composition_event_init>::uninit();
             ffi::margen_composition_event_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.bubbles = self.bubbles;
@@ -960,7 +965,7 @@ impl FocusEventInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_focus_event_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_focus_event_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_focus_event_init>::uninit();
             ffi::margen_focus_event_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.bubbles = self.bubbles;
@@ -1015,7 +1020,7 @@ impl InputEventInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_input_event_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_input_event_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_input_event_init>::uninit();
             ffi::margen_input_event_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.bubbles = self.bubbles;
@@ -1108,7 +1113,7 @@ impl KeyboardEventInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_keyboard_event_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_keyboard_event_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_keyboard_event_init>::uninit();
             ffi::margen_keyboard_event_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.bubbles = self.bubbles;
@@ -1213,7 +1218,7 @@ impl MouseEventInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_mouse_event_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_mouse_event_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_mouse_event_init>::uninit();
             ffi::margen_mouse_event_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.bubbles = self.bubbles;
@@ -1273,7 +1278,7 @@ impl UiEventInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_ui_event_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_ui_event_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_ui_event_init>::uninit();
             ffi::margen_ui_event_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.bubbles = self.bubbles;
@@ -1381,7 +1386,7 @@ impl WheelEventInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_wheel_event_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_wheel_event_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_wheel_event_init>::uninit();
             ffi::margen_wheel_event_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.bubbles = self.bubbles;
@@ -1421,8 +1426,8 @@ impl CompositionEvent {
         unsafe {
             let mut arena = Arena::default();
             let d2 = event_init_dict.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_composition_event>::uninit();
-            check(ffi::margen_composition_event_new(str_arg(type_), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_composition_event>::uninit();
+            check(ffi::margen_composition_event_new(str_arg(type_), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(CompositionEvent::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -1444,8 +1449,8 @@ impl FocusEvent {
         unsafe {
             let mut arena = Arena::default();
             let d2 = event_init_dict.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_focus_event>::uninit();
-            check(ffi::margen_focus_event_new(str_arg(type_), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_focus_event>::uninit();
+            check(ffi::margen_focus_event_new(str_arg(type_), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(FocusEvent::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -1467,8 +1472,8 @@ impl InputEvent {
         unsafe {
             let mut arena = Arena::default();
             let d2 = event_init_dict.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_input_event>::uninit();
-            check(ffi::margen_input_event_new(str_arg(type_), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_input_event>::uninit();
+            check(ffi::margen_input_event_new(str_arg(type_), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(InputEvent::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -1501,7 +1506,7 @@ impl InputEvent {
     /// `InputEvent.sequence<StaticRange> getTargetRanges()`
     pub fn get_target_ranges(&self) -> Result<Vec<StaticRange>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_static_range_array>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_static_range_array>::uninit();
             check(ffi::margen_input_event_get_target_ranges(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok({ let v: Vec<_> = (0..result.len).map(|i| StaticRange::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_static_range_array_free(result); v })
@@ -1516,8 +1521,8 @@ impl KeyboardEvent {
         unsafe {
             let mut arena = Arena::default();
             let d2 = event_init_dict.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_keyboard_event>::uninit();
-            check(ffi::margen_keyboard_event_new(str_arg(type_), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_keyboard_event>::uninit();
+            check(ffi::margen_keyboard_event_new(str_arg(type_), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(KeyboardEvent::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -1598,7 +1603,7 @@ impl KeyboardEvent {
     /// `KeyboardEvent.boolean getModifierState(DOMString keyArg)`
     pub fn get_modifier_state(&self, key_arg: &str) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_keyboard_event_get_modifier_state(self.as_raw(), str_arg(key_arg), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -1637,8 +1642,8 @@ impl MouseEvent {
         unsafe {
             let mut arena = Arena::default();
             let d2 = event_init_dict.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_mouse_event>::uninit();
-            check(ffi::margen_mouse_event_new(str_arg(type_), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_mouse_event>::uninit();
+            check(ffi::margen_mouse_event_new(str_arg(type_), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(MouseEvent::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -1735,7 +1740,7 @@ impl MouseEvent {
     /// `MouseEvent.boolean getModifierState(DOMString keyArg)`
     pub fn get_modifier_state(&self, key_arg: &str) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_mouse_event_get_modifier_state(self.as_raw(), str_arg(key_arg), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -1833,8 +1838,8 @@ impl UiEvent {
         unsafe {
             let mut arena = Arena::default();
             let d2 = event_init_dict.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_ui_event>::uninit();
-            check(ffi::margen_ui_event_new(str_arg(type_), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_ui_event>::uninit();
+            check(ffi::margen_ui_event_new(str_arg(type_), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(UiEvent::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -1896,8 +1901,8 @@ impl WheelEvent {
         unsafe {
             let mut arena = Arena::default();
             let d2 = event_init_dict.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_wheel_event>::uninit();
-            check(ffi::margen_wheel_event_new(str_arg(type_), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_wheel_event>::uninit();
+            check(ffi::margen_wheel_event_new(str_arg(type_), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(WheelEvent::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }

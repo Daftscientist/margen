@@ -3,7 +3,7 @@ name = "margen-build"
 description = "Build-script helper for Margen native crates: compiler flags, include roots and forwarding headers for vendored WebKit sources, and the Rust declarations generated from each crate's C header"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license = "MIT OR Apache-2.0"
 repository.workspace = true
 
 [dependencies]

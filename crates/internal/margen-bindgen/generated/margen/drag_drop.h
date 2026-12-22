@@ -9,9 +9,9 @@
 #ifndef MARGEN_DRAG_DROP_H
 #define MARGEN_DRAG_DROP_H
 
-#include "common.h"
-#include "dom.h"
-#include "ui_events.h"
+#include <margen/common.h>
+#include <margen/dom.h>
+#include <margen/ui_events.h>
 
 #ifdef __cplusplus
 extern "C" {

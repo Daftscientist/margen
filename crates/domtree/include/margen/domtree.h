@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: MIT OR Apache-2.0
  * Copyright (c) 2026 Margen contributors
  *
  * margen/domtree.h: the C functions of the . crate.
@@ -138,6 +138,14 @@ void margen_dom_text_control_set_value(margen_dom_node* node, const char* data, 
 void margen_dom_text_control_set_inner_text(margen_dom_node* node, const char* data, size_t length);
 
 char* margen_dom_text_control_value(margen_dom_node* node, size_t* length);
+
+/*
+ * The web API (margen/dom.h, generated in webapi/): the same node as a handle of the web API's Node interface, a new
+ * reference that is released with margen_node_release. It lets a program built on this crate's functions call the
+ * generated web API on its nodes. Only the type is named here: margen/dom.h defines it.
+ */
+struct margen_node;
+struct margen_node* margen_dom_node_web(margen_dom_node* node);
 
 #ifdef __cplusplus
 }

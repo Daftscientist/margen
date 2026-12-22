@@ -101,8 +101,8 @@ func TestABIVersion(t *testing.T) {
 func TestCreateAndNavigate(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument())
-		div := must(document.CreateElement("div"))
+		document := must(margen.NewDocument(nil))
+		div := must(document.CreateElement("div", nil))
 		equal(t, div.TagName(), "DIV", "tag name")
 		equal(t, div.FirstChild() == nil, true, "no child yet")
 		same := must(document.AppendChild(div))
@@ -116,8 +116,8 @@ func TestCreateAndNavigate(t *testing.T) {
 func TestHandlesAreReleasedWhenCollected(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument())
-		must(document.CreateElement("div"))
+		document := must(margen.NewDocument(nil))
+		must(document.CreateElement("div", nil))
 		equal(t, testdouble.LiveObjects(), 2, "document and element")
 	})
 	settle(t, 0, "the wrappers are unreachable now")
@@ -127,8 +127,8 @@ func TestTheTreeKeepsChildrenAlive(t *testing.T) {
 	leakCheck(t)
 	var child *margen.Node
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument())
-		must(document.AppendChild(must(document.CreateElement("p"))))
+		document := must(margen.NewDocument(nil))
+		must(document.AppendChild(must(document.CreateElement("p", nil))))
 		child = document.FirstChild()
 	})
 	settle(t, 1, "the wrapper alone keeps the detached element alive: the document owned it, nothing else did")
@@ -139,8 +139,8 @@ func TestTheTreeKeepsChildrenAlive(t *testing.T) {
 func TestDowncastAndUpcast(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument())
-		element := must(document.CreateElement("span"))
+		document := must(margen.NewDocument(nil))
+		element := must(document.CreateElement("span", nil))
 		asNode := must(document.AppendChild(element))
 		again := margen.ElementFrom(asNode)
 		equal(t, again != nil, true, "the node is an element")
@@ -158,7 +158,7 @@ func TestDowncastAndUpcast(t *testing.T) {
 func TestNilIsNotAnObject(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument())
+		document := must(margen.NewDocument(nil))
 		defer func() {
 			equal(t, recover() != nil, true, "a nil argument panics with a clear message")
 		}()
@@ -169,7 +169,7 @@ func TestNilIsNotAnObject(t *testing.T) {
 func TestStringsRoundTripUTF8(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		div := must(must(margen.NewDocument()).CreateElement("div"))
+		div := must(must(margen.NewDocument(nil)).CreateElement("div", nil))
 		text := "héllo 世界 \U0001F600"
 		ok(div.SetId(text))
 		equal(t, div.Id(), text, "id")
@@ -187,10 +187,10 @@ func TestStringsRoundTripUTF8(t *testing.T) {
 func TestStringsArePassedWithTheirLength(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument())
-		must(document.CreateElement("a"))
+		document := must(margen.NewDocument(nil))
+		must(document.CreateElement("a", nil))
 		// The test double checks every byte of a name. If the binding stopped at the NUL ("a") this would succeed.
-		_, err := document.CreateElement("a\x00b")
+		_, err := document.CreateElement("a\x00b", nil)
 		equal(t, errors.Is(err, margen.ErrInvalidCharacter), true, "a NUL inside a name is rejected")
 	})
 }
@@ -198,7 +198,7 @@ func TestStringsArePassedWithTheirLength(t *testing.T) {
 func TestSequencesOfStrings(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		div := must(must(margen.NewDocument()).CreateElement("div"))
+		div := must(must(margen.NewDocument(nil)).CreateElement("div", nil))
 		classes := div.ClassList()
 		ok(classes.Add("a", "b", "a"))
 		equal(t, classes.Value(), "a b", "value")
@@ -212,8 +212,8 @@ func TestSequencesOfStrings(t *testing.T) {
 func TestErrors(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument())
-		_, err := document.CreateElement("not a name")
+		document := must(margen.NewDocument(nil))
+		_, err := document.CreateElement("not a name", nil)
 		var exception *margen.DOMException
 		equal(t, errors.As(err, &exception), true, "a *DOMException")
 		equal(t, errors.Is(err, margen.ErrInvalidCharacter), true, "errors.Is by code")
@@ -223,13 +223,13 @@ func TestErrors(t *testing.T) {
 		equal(t, exception.Message, "The string contains invalid characters.", "message")
 		equal(t, err.Error(), "InvalidCharacterError: The string contains invalid characters.", "text")
 
-		parent := must(document.CreateElement("div"))
-		child := must(document.CreateElement("div"))
+		parent := must(document.CreateElement("div", nil))
+		child := must(document.CreateElement("div", nil))
 		must(parent.AppendChild(child))
 		_, err = child.AppendChild(parent)
 		equal(t, errors.Is(err, margen.ErrHierarchyRequest), true, "hierarchy request")
 
-		err = must(document.CreateElement("p")).ClassList().Add("")
+		err = must(document.CreateElement("p", nil)).ClassList().Add("")
 		equal(t, errors.Is(err, margen.ErrSyntax), true, "syntax error")
 	})
 }
@@ -237,7 +237,7 @@ func TestErrors(t *testing.T) {
 func TestAFailedCallChangesNothing(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		classes := must(must(margen.NewDocument()).CreateElement("div")).ClassList()
+		classes := must(must(margen.NewDocument(nil)).CreateElement("div", nil)).ClassList()
 		ok(classes.Add("ok"))
 		err := classes.Add("fine", "has space")
 		equal(t, errors.Is(err, margen.ErrInvalidCharacter), true, "rejected")
@@ -248,10 +248,9 @@ func TestAFailedCallChangesNothing(t *testing.T) {
 func TestDictionaries(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument())
-		plain := must(margen.NewEvent(document, "click", nil))
+		plain := must(margen.NewEvent("click", nil))
 		equal(t, plain.Bubbles(), false, "no dictionary: the defaults")
-		bubbling := must(margen.NewEvent(document, "click", &margen.EventInit{Bubbles: true}))
+		bubbling := must(margen.NewEvent("click", &margen.EventInit{Bubbles: true}))
 		equal(t, bubbling.Bubbles(), true, "bubbles")
 		equal(t, bubbling.Type(), "click", "type")
 		defaults := margen.DefaultAddEventListenerOptions()
@@ -263,8 +262,8 @@ func TestDictionaries(t *testing.T) {
 func TestUnionsTakeADictionaryABooleanOrNothing(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument())
-		div := must(document.CreateElement("div"))
+		document := must(margen.NewDocument(nil))
+		div := must(document.CreateElement("div", nil))
 		var calls []string
 		listener := margen.NewEventListener(func(event *margen.Event) { calls = append(calls, event.Type()) })
 		ok(div.AddEventListener("a", listener, margen.AddEventListenerOptions{Once: true}))
@@ -272,7 +271,7 @@ func TestUnionsTakeADictionaryABooleanOrNothing(t *testing.T) {
 		ok(div.AddEventListener("c", listener, nil))
 		ok(div.AddEventListener("d", nil, nil))
 		for _, name := range []string{"a", "a", "b"} {
-			must(div.DispatchEvent(must(margen.NewEvent(document, name, nil))))
+			must(div.DispatchEvent(must(margen.NewEvent(name, nil))))
 		}
 		equal(t, fmt.Sprint(calls), "[a b]", "'a' was once; 'b' ran once")
 	})
@@ -281,15 +280,15 @@ func TestUnionsTakeADictionaryABooleanOrNothing(t *testing.T) {
 func TestTheListenerReceivesTheEvent(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument())
-		div := must(document.CreateElement("div"))
+		document := must(margen.NewDocument(nil))
+		div := must(document.CreateElement("div", nil))
 		var seen []string
 		// The function must not hold div: the engine keeps the function alive as long as div lives, so the pair would
 		// never be freed (docs/BINDINGS.md section 2). It gets the target from the event instead.
 		ok(div.AddEventListener("click", margen.NewEventListener(func(event *margen.Event) {
 			seen = append(seen, event.Type(), fmt.Sprint(event.CurrentTarget() != nil))
 		}), nil))
-		handled := must(div.DispatchEvent(must(margen.NewEvent(document, "click", nil))))
+		handled := must(div.DispatchEvent(must(margen.NewEvent("click", nil))))
 		equal(t, handled, true, "not cancelled")
 		equal(t, fmt.Sprint(seen), "[click true]", "what the listener saw")
 	})
@@ -299,10 +298,10 @@ func TestAnEventMayBeKeptAfterTheCallback(t *testing.T) {
 	leakCheck(t)
 	var kept *margen.Event
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument())
-		div := must(document.CreateElement("div"))
+		document := must(margen.NewDocument(nil))
+		div := must(document.CreateElement("div", nil))
 		ok(div.AddEventListener("x", margen.NewEventListener(func(event *margen.Event) { kept = event }), nil))
-		must(div.DispatchEvent(must(margen.NewEvent(document, "x", nil))))
+		must(div.DispatchEvent(must(margen.NewEvent("x", nil))))
 		equal(t, kept.Type(), "x", "the wrapper holds a reference of its own")
 	})
 	kept = nil
@@ -314,15 +313,15 @@ func TestAPanicInAListenerIsReportedAndDispatchGoesOn(t *testing.T) {
 	margen.SetCallbackPanicHandler(func(value any) { reported = append(reported, value) })
 	defer margen.SetCallbackPanicHandler(nil)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument())
-		div := must(document.CreateElement("div"))
+		document := must(margen.NewDocument(nil))
+		div := must(document.CreateElement("div", nil))
 		var order []string
 		ok(div.AddEventListener("x", margen.NewEventListener(func(*margen.Event) {
 			order = append(order, "bad")
 			panic("boom")
 		}), nil))
 		ok(div.AddEventListener("x", margen.NewEventListener(func(*margen.Event) { order = append(order, "good") }), nil))
-		must(div.DispatchEvent(must(margen.NewEvent(document, "x", nil))))
+		must(div.DispatchEvent(must(margen.NewEvent("x", nil))))
 		equal(t, fmt.Sprint(order), "[bad good]", "the second listener still ran")
 	})
 	equal(t, fmt.Sprint(reported), "[boom]", "the panic was reported")
@@ -335,8 +334,8 @@ func TestTheCallbackIsFreedWithTheListener(t *testing.T) {
 	leakCheck(t)
 	var freed atomic.Bool
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument())
-		div := must(document.CreateElement("div"))
+		document := must(margen.NewDocument(nil))
+		div := must(document.CreateElement("div", nil))
 		marker := new(finalizable)
 		runtime.SetFinalizer(marker, func(*finalizable) { freed.Store(true) })
 		ok(div.AddEventListener("x", margen.NewEventListener(func(*margen.Event) { _ = marker }), nil))
@@ -354,13 +353,13 @@ func TestTheCallbackIsFreedWithTheListener(t *testing.T) {
 func TestAListenerMayChangeTheTree(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument())
-		div := must(document.CreateElement("div"))
+		document := must(margen.NewDocument(nil))
+		div := must(document.CreateElement("div", nil))
 		ok(div.AddEventListener("x", margen.NewEventListener(func(event *margen.Event) {
 			target := margen.NodeFrom(event.CurrentTarget())
-			must(target.AppendChild(must(document.CreateElement("i"))))
+			must(target.AppendChild(must(document.CreateElement("i", nil))))
 		}), nil))
-		must(div.DispatchEvent(must(margen.NewEvent(document, "x", nil))))
+		must(div.DispatchEvent(must(margen.NewEvent("x", nil))))
 		equal(t, must(div.HasChildNodes()), true, "the listener added a child")
 	})
 }
@@ -368,8 +367,8 @@ func TestAListenerMayChangeTheTree(t *testing.T) {
 func TestAReleaseOnAnotherThreadIsQueuedThenRunOnTheDocumentThread(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument())
-		must(document.CreateElement("div"))
+		document := must(margen.NewDocument(nil))
+		must(document.CreateElement("div", nil))
 	})
 	// The finalizer runs on a goroutine of the runtime's, not on the document thread: it must queue the release.
 	deadline := time.Now().Add(5 * time.Second)

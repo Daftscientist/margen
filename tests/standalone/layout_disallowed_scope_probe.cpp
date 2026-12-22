@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 // Assertion-enabled consumer of the lower header alone (G3 Z, PR #56 review M3): opens nested LayoutDisallowedScopes as
 // HTMLTextFormControlElement::setInnerTextValue does. It links with nothing from rendering/, so the scope's assertion

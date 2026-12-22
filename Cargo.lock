@@ -183,6 +183,7 @@ dependencies = [
  "cssparse",
  "domtree",
  "fontcore",
+ "margen-abi",
  "margen-build",
  "margen-wtf",
  "markdom",
@@ -615,6 +616,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
+name = "margen"
+version = "0.0.1"
+dependencies = [
+ "cc",
+ "cssstyle",
+ "domtree",
+ "margen-abi",
+ "margen-build",
+ "margen-platform",
+ "margen-wtf",
+ "markdom",
+ "serde_json",
+ "svgdom",
+]
+
+[[package]]
 name = "margen-abi"
 version = "0.0.1"
 dependencies = [
@@ -698,6 +715,7 @@ dependencies = [
  "cssparse",
  "domtree",
  "htmlparse",
+ "margen-abi",
  "margen-build",
  "margen-wtf",
  "pkg-config",

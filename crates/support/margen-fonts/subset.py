@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 """Rebuild Noto subsets from verified local originals with fontTools 4.60.1.
 
 Run python3 subset.py DIRECTORY with the sources listed in sources.sha256.

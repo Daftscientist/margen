@@ -17,6 +17,8 @@ void margen_add_event_listener_options_or_bool_go_set_add_event_listener_options
 
 void margen_add_event_listener_options_or_bool_go_set_bool_value(margen_add_event_listener_options_or_bool* value, bool member);
 
+void margen_string_or_element_creation_options_go_set_element_creation_options(margen_string_or_element_creation_options* value, const margen_element_creation_options* member);
+
 /* Makes the EventListener whose callback calls the Go function that user_data names. */
 margen_event_listener* margen_go_event_listener_new(uintptr_t user_data);
 

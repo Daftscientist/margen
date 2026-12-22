@@ -499,15 +499,24 @@ pub(crate) fn function_body(m: &Model, f: &Function) -> String {
         );
         return o;
     }
+    // A DOMString result that is not nullable is never null in C (section 3): WebCore's null string, which an absent
+    // attribute gives, is the empty string there, as it is in JavaScript.
+    let non_null_string = matches!(f.ret, Ty::Str { .. });
     if f.status {
         if f.ret == Ty::Undefined {
             let _ = writeln!(o, "    return call([&]() -> decltype(auto) {{ return {call}; }});");
+        } else if non_null_string {
+            let _ = writeln!(o, "    if (!result)\n        return nullArgument(\"result\");");
+            let _ = writeln!(o, "    if (auto s = callResult<margen_string>([&]() -> decltype(auto) {{ return {call}; }}, result))\n        return s;");
+            let _ = writeln!(o, "    *result = nonNull(*result);\n    return MARGEN_OK;");
         } else {
             let _ = writeln!(o, "    if (!result)\n        return nullArgument(\"result\");");
             let _ = writeln!(o, "    return callResult<{}>([&]() -> decltype(auto) {{ return {call}; }}, result);", abi::c_out(&f.ret));
         }
     } else if f.ret == Ty::Undefined {
         let _ = writeln!(o, "    {call};");
+    } else if non_null_string {
+        let _ = writeln!(o, "    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) {{ return {call}; }}));");
     } else {
         let _ = writeln!(o, "    return callDirect<{}>([&]() -> decltype(auto) {{ return {call}; }});", abi::c_out(&f.ret));
     }
@@ -521,7 +530,7 @@ pub fn group_header(m: &Model, plan: &Plan, decls: &Decls, engine: &Engine, g: G
     let info = groups::info(g);
     let mut o = String::new();
     let _ = writeln!(o, "/*\n * Margen web API C ABI: C++ conversions of the `{}` group, shared with the groups above it.\n *\n * {}\n * SPDX-License-Identifier: LGPL-2.1-or-later\n */\n\n#pragma once\n", info.name, emit_c::BANNER);
-    let _ = writeln!(o, "#include \"MargenGlue.h\"\n#include \"margen/{}.h\"", info.name);
+    let _ = writeln!(o, "#include \"glue/MargenGlue.h\"\n#include \"margen/{}.h\"", info.name);
     for dep in &d.deps {
         let _ = writeln!(o, "#include \"glue/{}.h\"", groups::info(*dep).name);
     }

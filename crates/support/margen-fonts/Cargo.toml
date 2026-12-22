@@ -3,7 +3,7 @@ name = "margen-fonts"
 description = "Margen's bundled fonts and ordered font sources for textshape"
 version.workspace = true
 edition.workspace = true
-license = "LGPL-2.1-or-later AND OFL-1.1 AND CC0-1.0"
+license = "CC0-1.0 AND OFL-1.1 AND (MIT OR Apache-2.0)"
 repository.workspace = true
 links = "margen_fonts"
 

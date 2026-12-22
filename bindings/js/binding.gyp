@@ -6,7 +6,7 @@
   "targets": [
     {
       "target_name": "margen",
-      "sources": ["addon/addon.c", "addon/node_runtime.c", "addon/dom_addon.c"],
+      "sources": ["addon/addon.c", "addon/node_runtime.c", "addon/dom_addon.c", "addon/window_addon.c"],
       "include_dirs": ["addon", "<!(echo ${MARGEN_INCLUDE_DIR:-/usr/local/include})"],
       "libraries": ["-L<!(echo ${MARGEN_LIB_DIR:-/usr/local/lib})", "-lmargen", "-Wl,-rpath,<!(echo ${MARGEN_LIB_DIR:-/usr/local/lib})"],
       "cflags": ["-std=c11", "-fvisibility=hidden"]

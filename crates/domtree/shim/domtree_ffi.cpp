@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 //
 // C ABI over WebKit's DOM tree (Document, nodes, attributes, mutation, selectors, serialisation) with no style, render, page-runtime or
@@ -33,6 +33,9 @@
 #include <wtf/text/AtomString.h>
 #include <wtf/text/CString.h>
 #include <wtf/text/WTFString.h>
+
+// The web API's handles and their conversions (margen/dom.h, generated in webapi/), for margen_dom_node_web.
+#include "glue/dom.h"
 
 // A node handle of margen/domtree.h is the engine's Node.
 namespace WebCore {
@@ -335,6 +338,11 @@ char* margen_dom_text_control_value(Node* node, size_t* length)
     if (auto* area = dynamicDowncast<HTMLTextAreaElement>(*node))
         return copyOut(area->value(), length);
     return nullptr;
+}
+
+struct margen_node* margen_dom_node_web(Node* node)
+{
+    return margen::glue::toHandle<margen_node>(*node);
 }
 
 } // extern "C"

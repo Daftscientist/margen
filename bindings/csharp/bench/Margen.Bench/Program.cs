@@ -54,12 +54,12 @@ internal static class Program
     private static void Main()
     {
         Library.Initialize();   // this thread is the document thread
-        var document = new Document();
+        var document = new Document(null);
         var element = document.CreateElement("div");
         document.AppendChild(element);
         var target = document.CreateElement("span");
         target.AddEventListener("ping", new EventListener(_ => { }));
-        var evt = new Event(document, "ping");
+        var evt = new Event("ping");
 
         var cases = new (string Name, Action<int> Operation)[]
         {

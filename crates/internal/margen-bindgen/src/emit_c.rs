@@ -78,9 +78,11 @@ pub fn header(m: &Model, plan: &Plan, decls: &Decls, g: Group) -> String {
     let _ = writeln!(o, "/*\n * Margen web API C ABI: {}.\n *\n * Group `{}`, exported by the `{}` crate. {BANNER}\n * Design: docs/BINDINGS.md.\n * SPDX-License-Identifier: LGPL-2.1-or-later\n */\n", info.title, info.name, info.crate_name);
     let guard = header_guard(g);
     let _ = writeln!(o, "#ifndef {guard}\n#define {guard}\n");
-    let _ = writeln!(o, "#include \"common.h\"");
+    // Angle brackets: the headers of the groups below live in the crates that export them, each found through its
+    // crate's include directory, not next to this file.
+    let _ = writeln!(o, "#include <margen/common.h>");
     for dep in &d.deps {
-        let _ = writeln!(o, "#include \"{}.h\"", groups::info(*dep).name);
+        let _ = writeln!(o, "#include <margen/{}.h>", groups::info(*dep).name);
     }
     let _ = writeln!(o, "\n#ifdef __cplusplus\nextern \"C\" {{\n#endif\n");
 

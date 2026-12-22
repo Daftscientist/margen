@@ -91,7 +91,7 @@ The table lists the layers from lowest to highest. Dependencies point toward low
 | | `animtimeline` | CSS animations, transitions and the Web Animations timeline (optional). Runs on the time the host gives, with no clock or timer; asks the render tree through an interface whose defaults answer as for an element without a box, so without a render tree it animates style alone (first part) | yes |
 | Render | `rendertree` | The tree of boxes built from DOM and style; scroll positions. So far only the contract between the render stages (v0) | yes |
 | | `boxlayout` | Layout: block, inline, flex, grid, tables, text lines. So far the layout formatting contexts (block and inline layout, floats, line breaking), laying out documents that have no render tree from the DOM and computed style (first part) | yes |
-| | `boxpaint` | Paints boxes that were laid out without a render tree: from boxes with their geometry and the style painting reads to drawing commands in CSS painting order (backgrounds, borders, text runs, floats, `z-index`, clips). New code in safe Rust on `core` and `alloc`, with no dependencies: its input and output are plain data, so it uses no other crate and the program joins it to `boxlayout` below and `paintlist` above ([`examples/html-to-png`](../examples/html-to-png/README.md)). First part | yes |
+| `boxpaint` | Paints boxes that were laid out without a render tree: from boxes with their geometry and the style painting reads to drawing commands in CSS painting order (backgrounds, borders, text runs, floats, `z-index`, clips). New code in safe Rust on `core` and `alloc`, with no dependencies: its input and output are plain data, so it uses no other crate and the program joins it to `boxlayout` below and `paintlist` above ([`examples/html-to-png`](../examples/html-to-png/README.md)). First part | yes |
 | | `stylecompose` | Keeps style and the box tree in step as the document changes: WebKit's tree resolver, render tree updater and the document's update driver. So far the crate owns this code and tests its boundary; the code is built and tested with the whole engine, and builds on its own once `rendertree` holds the renderers | yes |
 | | `paintcompose` | Paints a laid-out document into a display list, including scrollbars | |
 | Extras | `axtree` | The accessibility tree. Platform bridges (AT-SPI, UI Automation, NSAccessibility) are host adapters | |
@@ -102,8 +102,9 @@ Outside the layers:
 
 | Crate | Contents |
 |---|---|
+| `margen` | The public entry point above the layers: the `Window` (a document made from content and the settings of a browser window, with the engines a program lists), the web API of the crates below it in Rust, and `libmargen`, the one C library that C, C++, Python and Bun load. It owns only the `Window`'s code; the web API it exports is compiled by the crates that own its C++ |
 | `margen-abi` | The C ABI runtime that generated bindings share: handles, strings, errors, callbacks, threads |
-| `margen-bindgen` | A host tool that generates C headers, C++ glue and Rust wrappers from WebIDL; no crate links it |
+| `margen-bindgen` | A host tool that generates C headers, C++ glue, Rust wrappers and the C++ layer from WebIDL; no crate links it |
 | `webleaf` | Leaf libraries from the Rust ecosystem (text encodings, Unicode algorithms, font reading, URLs) behind one cargo feature each, on by default only where they measured at least as good as what WebKit uses ([leaf-components.md](cut/leaf-components.md)). `no_std`, no OS code; nothing in the engine uses it yet |
 | `leaf-compare` | Tests only: the same standards data through `webdata` and `webleaf`, side by side |
 | `margen-host-std` | The ready-made platform host for Linux, macOS and Windows, on Rust's `std` ([`crates/hosts/`](../crates/hosts/README.md)). `margen-wtf` links it by default |
@@ -138,8 +139,9 @@ The DOM keeps what the paint layer draws as handles it only passes on. A loaded 
 | `margen-host-std` | `margen-platform` | — | — |
 | `margen-host-test` | `margen-platform` | — | — |
 | `margen-wtf` | `margen-platform`, `margen-host-std` | — | — |
-| `margen-abi` | `margen-wtf` | — | — |
+| `margen-abi` | `margen-wtf`, `margen-platform` | — | — |
 | `margen-bindgen` | — | — | — |
+| `margen-docgen` | `margen-bindgen` | — | — |
 | `margen-skia` | `fontconfig` | — | — |
 | `margen-fonts` | `margen-platform` | — | — |
 | `gfxtypes` | `margen-wtf` | — | — |
@@ -155,12 +157,14 @@ The DOM keeps what the paint layer draws as handles it only passes on. A loaded 
 | `htmlparse` | `margen-wtf`, `webnames` | `cssparse`, `margen-skia`, `pixpaint`, `paintlist`, `fontconfig` | — |
 | `cssparse` | `margen-wtf`, `webnames`, `webdata`, `gfxtypes`, `fontvalues`, `resload` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `domtree` | `margen-wtf`, `margen-abi`, `webnames`, `webdata`, `resload`, `htmlparse`, `cssparse`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
-| `markdom` | `margen-wtf`, `htmlparse`, `cssparse`, `domtree` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `markdom` | `margen-wtf`, `margen-abi`, `htmlparse`, `cssparse`, `domtree` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `svgdom` | `margen-wtf`, `cssparse`, `domtree`, `markdom` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
-| `cssstyle` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `cssstyle` | `margen-wtf`, `margen-abi`, `resload`, `cssparse`, `domtree`, `markdom`, `svgdom`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `animtimeline` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `rendertree` | `margen-wtf`, `cssparse`, `svgdom` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `boxlayout` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `margen` | `margen-platform`, `margen-wtf`, `margen-abi`, `domtree`, `markdom`, `svgdom`, `cssstyle` | — | — |
+| `stylecompose` | — | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `boxpaint` | — | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `docshot` | — | — | — |
 | `engine-tests` | — | — | — |
@@ -237,14 +241,14 @@ The [engine-tests](../crates/internal/engine-tests/README.md) crate checks this 
 
 ## Web APIs in other languages
 
-Margen has no JavaScript engine. Instead, the APIs that JavaScript sees (DOM, CSSOM, events, observers and the rest; the list is in the [README](../README.md#web-apis-in-any-language)) will be generated from WebKit's WebIDL files into a C ABI, and from there into language packages.
+Margen has no JavaScript engine. Instead, the APIs that JavaScript sees (DOM, CSSOM, events, observers and the rest; the list is in the [README](../README.md#web-apis-in-any-language)) are generated from WebKit's WebIDL files into a C ABI, and from there into language packages.
 
 - **Source.** The `.idl` files under `webkit/Source/WebCore` define each interface exactly as browsers expose it. `margen-bindgen` reads them, in WebKit's dialect, and writes C instead of JavaScript bindings (WebKit's own generator scripts in `webkit/Source/WebCore/bindings/scripts/` are not used).
 - **Shape.** Objects are opaque handles with explicit reference counting; attributes become getter and setter functions; callbacks (event listeners, observer callbacks) are function pointers with a user-data pointer; errors are returned, not thrown.
 - **Per crate.** Each crate exports the interfaces it implements, so a program gets exactly the APIs of the crates it links.
 - **Languages.** Rust, C, C++, Python and Bun are the supported languages. Rust wrappers are generated on top of the C ABI, C++ is a header-only layer over it, and the other languages bind the same C ABI with their own foreign function interface. Packages for Node, Go, C# and Swift are kept building but are not promised.
 
-The design is written in [BINDINGS.md](BINDINGS.md). The generator, [`margen-bindgen`](../crates/internal/margen-bindgen/README.md), and the packages in [`bindings/`](../bindings/README.md) exist and are tested against a stand-in library; none runs on the engine yet, because the engine crates do not export the generated interfaces yet (see the [roadmap](ROADMAP.md)).
+The design is written in [BINDINGS.md](BINDINGS.md). The generator is [`margen-bindgen`](../crates/internal/margen-bindgen/README.md). Since 2026-12-22 the groups whose crates are built run on the engine: `domtree` compiles the DOM, `markdom` the HTML elements and `cssstyle` the CSS object model, and the [`margen`](../crates/margen/README.md) crate puts them behind a `Window` in Rust and in `libmargen`, which C, C++ and the supported packages in [`bindings/`](../bindings/README.md) (Python, Bun) load. The other groups are generated and wait for their crates (see the [roadmap](ROADMAP.md)).
 
 ## Building
 
