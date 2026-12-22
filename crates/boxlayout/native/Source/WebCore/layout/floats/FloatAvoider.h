@@ -45,6 +45,7 @@ public:
     void NODELETE setBlockStart(LayoutUnit);
     void resetInlineStart() { m_absoluteTopLeft.setX(initialInlineStart()); }
 
+    bool NODELETE overflowsContainingBlock() const;
     // CSS 2.2 9.5.1 rule 7: a left float may not stick out at the right edge, unless it is already as far to the left as possible (and the mirror for right floats).
     bool NODELETE overflowsContainingBlockWhileConstrainedByFloats() const;
 
@@ -53,19 +54,17 @@ public:
     LayoutUnit inlineEnd() const;
 
     bool isStartAligned() const { return m_isStartAligned; }
+    bool isFloatingBox() const { return m_isFloatingPositioned; }
 
 private:
     LayoutUnit borderBoxWidth() const { return m_borderBoxWidth; }
     LayoutUnit NODELETE initialInlineStart() const;
-    bool NODELETE overflowsContainingBlock() const;
 
     LayoutUnit marginBefore() const { return m_margin.vertical.before; }
     LayoutUnit marginAfter() const { return m_margin.vertical.after; }
     LayoutUnit marginStart() const { return m_margin.horizontal.start; }
     LayoutUnit marginEnd() const { return m_margin.horizontal.end; }
     LayoutUnit marginBoxWidth() const { return marginStart() + borderBoxWidth() + marginEnd(); }
-
-    bool isFloatingBox() const { return m_isFloatingPositioned; }
 
 private:
     // These coordinate values are relative to the formatting root's border box.

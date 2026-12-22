@@ -1663,8 +1663,13 @@ bool RenderBlockFlow::marginBeforeEstimateForChild(RenderBox& child, LayoutUnit&
             // Whether a box needs clearance depends on where its margins would take it (CSS 2.2, 9.5.2). If they take it past
             // the floats there is no clearance. Otherwise clearance keeps its margins from collapsing with ours.
             if (estimatingBlock.needsClearanceWithMarginBefore(*grandchildBox, marginInfo, positiveMarginBefore, negativeMarginBefore)) {
-                positiveMarginBefore = positiveMarginBeforeGrandchild;
-                negativeMarginBefore = negativeMarginBeforeGrandchild;
+                // A block only knows the floats that reach below its own top. When it is only a negative margin of the grandchild that
+                // takes it above the end of the float, the estimate keeps that margin. Without it the block would be laid out below
+                // the float and would not find out that the grandchild needs clearance.
+                if (estimatingBlock.needsClearanceWithMarginBefore(*grandchildBox, marginInfo, positiveMarginBeforeGrandchild, negativeMarginBeforeGrandchild)) {
+                    positiveMarginBefore = positiveMarginBeforeGrandchild;
+                    negativeMarginBefore = negativeMarginBeforeGrandchild;
+                }
                 return false;
             }
 
@@ -2858,8 +2863,9 @@ LayoutUnit RenderBlockFlow::computedClearDeltaForChild(RenderBox& child, LayoutU
                     startInset = std::min(startInset, startOffsetForLine(newLogicalTop, childLogicalHeight) - startOffsetForContent());
                     return childBorderBoxLogicalWidth <= std::max(0_lu, availableLogicalWidthForContent() - startInset - std::min(endInset, 0_lu));
                 }
-                // The border box has to end before the float, whatever the end margin is.
-                endInset = endOffsetForLine(newLogicalTop, childLogicalHeight) - endOffsetForContent();
+                // The border box has to end before the float, whatever the end margin is. A float that is wider than the container takes
+                // all of its room, not more: a box without any width still fits, as it does next to such a float on the start side.
+                endInset = std::min(endOffsetForLine(newLogicalTop, childLogicalHeight) - endOffsetForContent(), availableLogicalWidthForContent());
                 return childBorderBoxLogicalWidth <= availableLogicalWidthForContent() - startInset - endInset;
             };
             if (fitsNextToFloat()) {

@@ -78,6 +78,7 @@ public:
     const PlacedFloats::Item* inlineEnd() const;
     bool intersects(const FloatAvoider&) const;
     bool intersects(BoxGeometry::HorizontalEdges) const;
+    bool blocksOverflowOf(const FloatAvoider&) const;
     bool containsFloatFromFormattingContext() const;
     PositionInContextRoot NODELETE highestBlockAxisPosition() const { return m_highestBlockAxisPosition; }
     PositionInContextRoot lowestBlockAxisPosition() const;
@@ -183,7 +184,7 @@ static FloatPair::InlineStartEndIndex findAvailablePosition(FloatAvoider& floatA
             floatAvoider.resetInlineStart();
         floatAvoider.setBlockStart(inlineStartEndFloatPair.highestBlockAxisPosition());
 
-        if (!inlineStartEndFloatPair.intersects(floatAvoider) && !floatAvoider.overflowsContainingBlockWhileConstrainedByFloats())
+        if (!inlineStartEndFloatPair.intersects(floatAvoider) && !floatAvoider.overflowsContainingBlockWhileConstrainedByFloats() && !inlineStartEndFloatPair.blocksOverflowOf(floatAvoider))
             return *innerMostInlineStartAndEnd;
 
         // Is this float pair is outside of our containing block's content box? In some cases we _may_ overlap them.
@@ -678,6 +679,24 @@ bool NODELETE FloatPair::intersects(BoxGeometry::HorizontalEdges containingBlock
         return true;
 
     return false;
+}
+
+bool FloatPair::blocksOverflowOf(const FloatAvoider& floatAvoider) const
+{
+    ASSERT(!m_floatPair.isEmpty());
+    // CSS 2.2 9.5.1 rule 3: the right edge of a left float may not be to the right of the left edge of a right float next to it.
+    // A float that is wider than its containing block can stick out past a float of the other side without overlapping it.
+    if (!floatAvoider.isFloatingBox() || !floatAvoider.overflowsContainingBlock())
+        return false;
+
+    auto* oppositeFloat = floatAvoider.isStartAligned() ? inlineEnd() : inlineStart();
+    if (!oppositeFloat)
+        return false;
+
+    auto oppositeRect = oppositeFloat->absoluteRectWithMargin();
+    if (floatAvoider.blockStart() < oppositeRect.top() || floatAvoider.blockStart() >= oppositeRect.bottom())
+        return false;
+    return floatAvoider.isStartAligned() ? floatAvoider.inlineEnd() > oppositeRect.left() : floatAvoider.inlineStart() < oppositeRect.right();
 }
 
 bool FloatPair::containsFloatFromFormattingContext() const
