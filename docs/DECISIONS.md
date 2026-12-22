@@ -1449,3 +1449,20 @@ Package bindings-engine; decided by the worker, following docs/BINDINGS.md "The 
 - Make the runner call the C API. Rejected: the runner exercises the engine's own entry points (`bindingsUpdateTiming`, `setKeyframesFromHost`), which the bindings of a script engine would call.
 
 **Also decided here.** A helper call that sits inside a JavaScript comment is not a test: the case reader blanks comments before it reads the calls, so a commented-out `test_valid_value(...)` is not a case that nothing can pass.
+
+## 2026-12-22: overflow: clip stays clip next to a scrolling axis, and what three computed-value groups turned out to be (gap-style-builder)
+
+**Context.** The conformance-gap list handed three groups to one package on the reading that they were small faults of the style builder: computed values that keep a keyword (9 tests), `overflow: clip` next to a scrolling axis (6) and em lengths copied with `inherit` (3). Reading each failure line and the code showed that only the second was a style fault.
+
+**Decision.**
+- **`clip` stays `clip` next to a scrolling axis.** The style adjuster used to turn `overflow: clip` into `hidden` when the other axis was `scroll`, `auto` or `hidden`. It now keeps it (CSS Overflow 4; the tests at the pinned web-platform-tests revision expect "clip scroll", "auto clip", "clip hidden" and the like unchanged). `visible` is still reset to `auto` next to a scrolling axis, so "visible hidden" computes to "auto hidden" and "clip visible" stays "clip visible". The clip axis is clipped and does not scroll; the other axis is the scroll container.
+- **A logical background-position keyword resolves at computed-value time.** `x-start`, `x-end`, `y-start` and `y-end` become the physical offset (0% or 100%) for the writing mode, alone or in a list. The four tests that expect a lone `x-start` to stay "x-start" are left failing: the same file expects `0.5em, x-start, x-end` to compute to "20px, 0%, 100%", which the engine passes, and a rule that keeps a keyword alone and resolves it in a list cannot be implemented without special-casing the length of the list.
+- **The three `margin` and `padding` inherit reftests are font tests.** Inherited em and percentage lengths are computed correctly (a cssstyle test pins them); the tests end one or two pixel rows low because the CI machine's default serif font, Noto Serif, has a larger descent than the font the tests assume. They are listed with the other default-font tests.
+- **`font-size-adjust: from-font` is a runner fault.** The three tests read a web font that `margen_wpt` does not load; they have a group of their own.
+
+**Alternatives.**
+- Keep turning `clip` into `hidden` and mark the six tests as known failures. Rejected: the specification changed, and the tests follow it.
+- Keep a lone logical keyword in the computed value and resolve it in lists. Rejected for the reason above; keeping the keyword everywhere would break the passing list case and make the computed value depend on the writing mode at used-value time.
+- Make `hasPotentiallyScrollableOverflow` test both axes in this change. Not done: it is in `svgdom`, outside the package; the one-line change is in [STUBS.md](STUBS.md#cssstyle-overflow-clip-next-to-a-scrolling-axis-2026-12-22).
+
+**Result.** 6 more tests pass in the engine job (web-platform-tests 14,789 to 14,795 of 16,112), with no regression in either baseline.

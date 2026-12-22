@@ -8659,20 +8659,20 @@ css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-marg
 css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "padding-box calc(100px - 100px)" should set the property value	PASS
 css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "padding-box" should set the property value	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'auto auto'	PASS
-css/css-overflow/parsing/overflow-computed.html | Property overflow value 'auto clip'	FAIL
+css/css-overflow/parsing/overflow-computed.html | Property overflow value 'auto clip'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'auto visible'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'auto'	PASS
-css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip auto'	FAIL
+css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip auto'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip clip'	PASS
-css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip hidden'	FAIL
-css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip scroll'	FAIL
+css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip hidden'	PASS
+css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip scroll'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip visible'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip'	PASS
-css/css-overflow/parsing/overflow-computed.html | Property overflow value 'hidden clip'	FAIL
+css/css-overflow/parsing/overflow-computed.html | Property overflow value 'hidden clip'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'hidden visible'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'hidden'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'scroll auto'	PASS
-css/css-overflow/parsing/overflow-computed.html | Property overflow value 'scroll clip'	FAIL
+css/css-overflow/parsing/overflow-computed.html | Property overflow value 'scroll clip'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'scroll visible'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'scroll'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'visible auto'	PASS

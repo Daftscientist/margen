@@ -36,7 +36,7 @@
   <!-- readme-stats:end -->
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="WPT conformance 91.8%: 14,789 of 16,112 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-91.8%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT conformance 91.8%: 14,795 of 16,112 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-91.8%25-536F0A?labelColor=181B17"></a>
   <a href="#web-platform-tests-results"><img alt="WPT coverage 10.3%: 4,208 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-10.3%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
@@ -170,7 +170,7 @@ A curated subset of [web-platform-tests](https://web-platform-tests.org/), run a
 | HTML elements and rendering | 0 | 0 | n/a | 0 | 2,666 | 0.0% |
 | CSS selectors | 390 | 491 | 79.4% | 247 | 1,127 | 21.9% |
 | CSS cascade, values and syntax | 401 | 417 | 96.2% | 409 | 1,860 | 22.0% |
-| CSS block and inline layout | 4,799 | 5,397 | 88.9% | 3,113 | 11,569 | 26.9% |
+| CSS block and inline layout | 4,805 | 5,397 | 89.0% | 3,113 | 11,569 | 26.9% |
 | CSS flexbox, grid, tables and columns | 1,114 | 1,236 | 90.1% | 67 | 7,149 | 0.9% |
 | CSS text and fonts | 1,297 | 1,586 | 81.8% | 178 | 4,525 | 3.9% |
 | CSS painting and effects | 1,290 | 1,371 | 94.1% | 96 | 5,818 | 1.7% |
@@ -179,7 +179,7 @@ A curated subset of [web-platform-tests](https://web-platform-tests.org/), run a
 | SVG | 0 | 0 | n/a | 0 | 883 | 0.0% |
 | Events, selection and observers | 0 | 0 | n/a | 0 | 835 | 0.0% |
 | Images | 0 | 0 | n/a | 0 | 68 | 0.0% |
-| **All** | **14,789** | **16,112** | **91.8%** | **4,208** | **41,030** | **10.3%** |
+| **All** | **14,795** | **16,112** | **91.8%** | **4,208** | **41,030** | **10.3%** |
 
 Measured on 2026-12-22 at commit [`ca509a15`](https://github.com/Daftscientist/margen/commit/ca509a152231f9663ec2f8eebdc9cc0f65c6c3fe), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->

@@ -629,3 +629,14 @@ The engine turns on a CSS property that WebKit ships behind an off-by-default fl
 | `text-justify` | Parsed and computed; justification does not read it and always behaves as `auto`. Removed when inline layout reads it. |
 | `scrollbar-color` | Parsed, computed and animated; WebKit's Adwaita scrollbar painter reads it, and no test here checks the painted colours. |
 | `display: ruby`, `ruby-base`, `ruby-text` and the two-keyword forms in author style sheets | On, with WebKit's ruby layout. No stub. |
+
+## cssstyle: overflow: clip next to a scrolling axis (2026-12-22)
+
+`overflow: clip` now stays `clip` when the other axis scrolls (docs/DECISIONS.md, 2026-12-22 "overflow: clip stays clip next to a scrolling axis"), so a box can have one scrolling axis and one `clip` axis. Code written for the old pairing still assumes both axes are `clip`/`visible` or neither is. What that leaves, and the other computed values that differ from the specification:
+
+| What | Status |
+|---|---|
+| `RenderElement::hasPotentiallyScrollableOverflow()` (`crates/svgdom/native/Source/WebCore/rendering/RenderElementInlines.h`) tests only the x axis | With "overflow: clip scroll" or "overflow: clip hidden" it answers false, so the box is not a scroll container for programmatic scrolling, scroll anchoring and the layers that ask. Paint is not affected (a page with "clip scroll" paints the same pixels as "hidden scroll"). The change: test both axes, `return hasNonVisibleOverflow() && (scrolls(style().overflowX()) \|\| scrolls(style().overflowY()));` with `scrolls` meaning "not `clip` and not `visible`". Applied, the whole engine job passes. Removed when that change is made in `svgdom`. |
+| `font-style: oblique 14deg` computes to "oblique" | `Style::FontStyle` does not remember that an angle was written ([gap group css-computed-value-keywords](plans/gaps/css-computed-value-keywords.md)). |
+| `text-align-last: match-parent` computes to the parent's value | The keyword is resolved when the style is built, as for `text-align`; the test expects it kept ([same group](plans/gaps/css-computed-value-keywords.md)). |
+| `background-position-x` with a lone `x-start`, `x-end` (and `-y`) computes to 0% or 100% | Deliberate: the keyword resolves to a physical offset, in a list as alone; four tests that expect the keyword alone fail by it (docs/DECISIONS.md, same entry). |
