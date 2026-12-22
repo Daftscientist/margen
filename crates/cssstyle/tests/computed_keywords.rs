@@ -93,3 +93,79 @@ fn overflow_clip_stays_clip_next_to_a_scrolling_axis() {
         ("overflow", "hidden visible", "hidden auto"),
     ]);
 }
+
+#[test]
+fn anchor_center_is_a_value_of_the_self_properties_only() {
+    // css/css-align/parsing/align-items-invalid.html and justify-items-invalid.html. The cssparse crate parses without the
+    // anchor positioning setting, which turns the keyword off everywhere, so this is checked on a document.
+    check(&[
+        ("align-self", "anchor-center", "anchor-center"),
+        ("align-self", "safe anchor-center", "safe anchor-center"),
+        ("justify-self", "anchor-center", "anchor-center"),
+        ("justify-self", "unsafe anchor-center", "unsafe anchor-center"),
+        ("align-items", "safe center", "safe center"),
+        ("justify-items", "safe center", "safe center"),
+    ]);
+    for property in ["align-items", "justify-items"] {
+        let initial = computed(property, "");
+        for value in ["anchor-center", "safe anchor-center", "unsafe anchor-center"] {
+            assert_eq!(computed(property, value), initial, "{property}: {value}");
+        }
+    }
+}
+
+#[test]
+fn an_oblique_angle_equal_to_the_default_is_kept() {
+    check(&[
+        ("font-style", "oblique", "oblique"),
+        ("font-style", "oblique 14deg", "oblique 14deg"),
+        ("font-style", "oblique calc(7deg * 2)", "oblique 14deg"),
+        ("font-style", "oblique 10deg", "oblique 10deg"),
+        ("font-style", "oblique 0deg", "normal"),
+        ("font-style", "italic", "italic"),
+    ]);
+    assert_eq!(computed_in_child("font-style: oblique 14deg", "", "font-style"), "oblique 14deg");
+    assert_eq!(computed_in_child("font-style: oblique 14deg", "font-style: oblique", "font-style"), "oblique");
+    assert_eq!(computed_in_child("font-style: oblique", "font-style: oblique 14deg", "font-style"), "oblique 14deg");
+}
+
+#[test]
+fn the_font_shorthand_has_no_value_for_an_oblique_angle() {
+    // The computed shorthand is empty when a longhand has a value it cannot express, and 14deg is such an angle like any other.
+    for angle in ["oblique 10deg", "oblique 14deg"] {
+        assert_eq!(computed_in_child(&format!("font-style: {angle}"), "", "font"), "", "font-style: {angle}");
+    }
+    let keyword = computed_in_child("font-style: oblique", "", "font");
+    assert!(keyword.starts_with("oblique "), "{keyword:?}");
+}
+
+#[test]
+fn text_align_last_keeps_match_parent() {
+    check(&[("text-align-last", "match-parent", "match-parent"), ("text-align-last", "justify", "justify")]);
+    for parent in ["auto", "start", "end", "right", "match-parent"] {
+        let parent_style = format!("text-align-last: {parent}");
+        assert_eq!(computed_in_child(&parent_style, "text-align-last: match-parent", "text-align-last"), "match-parent");
+        assert_eq!(computed_in_child(&parent_style, "", "text-align-last"), parent);
+        assert_eq!(computed_in_child(&parent_style, "text-align-last: initial", "text-align-last"), "auto");
+    }
+}
+
+#[test]
+fn place_content_with_one_baseline_computes_to_baseline_start() {
+    check(&[("place-content", "baseline", "baseline start"), ("place-content", "last baseline", "last baseline start")]);
+}
+
+#[test]
+fn palette_mix_computes_its_percentages() {
+    // css/css-fonts/parsing/palette-mix-computed.html
+    check(&[
+        ("font-palette", "palette-mix(in oklab, 30% --foo, normal)", "palette-mix(--foo 30%, normal 70%)"),
+        ("font-palette", "palette-mix(in lch longer hue, light 10%, dark)", "palette-mix(in lch longer hue, light 10%, dark 90%)"),
+        ("font-palette", "palette-mix(in srgb, dark calc(50%), light)", "palette-mix(in srgb, dark, light)"),
+        ("font-palette", "palette-mix(in srgb, dark calc(10%), light calc(80%))", "palette-mix(in srgb, dark 10%, light 80%)"),
+        ("font-palette", "palette-mix(light calc(sign(1rem - 1px) * 10%), dark 40%)", "palette-mix(light 10%, dark 40%)"),
+        ("font-palette", "palette-mix(in srgb, dark, light, --foo)", "palette-mix(in srgb, dark, light, --foo)"),
+        ("font-palette", "palette-mix(palette-mix(in srgb, light 30%, normal) 20%, dark)", "palette-mix(palette-mix(in srgb, light 30%, normal 70%) 20%, dark 80%)"),
+    ]);
+    assert_eq!(computed_in_child("font-palette: palette-mix(light 30%, dark)", "", "font-palette"), "palette-mix(light 30%, dark 70%)");
+}
