@@ -1141,6 +1141,10 @@ Owner: the five stages were too coarse (fetch should not be HTTP; navigate is ma
 **Why.** The first goal needs a render tree that a host can build and inspect without pulling in layout or painting; moving only what is really layout or paint keeps the bodies byte-identical and the review small, and a one-line classification per file records why the rest stays.
 
 
+## 2026-12-22: a visited link is matched by :not(:link)
+
+Since #191 a rule that looks at a link's state inside `:is()`, `:where()` or `:not()` is matched once per link state. `fast/selectors/061.html` has a visited link and the rule `:not(:link) { background-color: lime }`, and says "This anchor should have a green background". WebKit's dump has red, Margen now has green. The visited colour is painted and shown in the dump, and script still reads the unvisited one.
+
 ## 2026-12-22: white space where a dump disagrees with the web-platform-tests
 
 Two of WebKit's render tree dumps stopped matching when the inline layout work (#189) landed. Both differences are kept:

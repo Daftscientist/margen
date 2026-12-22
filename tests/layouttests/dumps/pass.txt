@@ -665,7 +665,6 @@ fast/selectors/056.html
 fast/selectors/058.html
 fast/selectors/059.html
 fast/selectors/060.html
-fast/selectors/061.html
 fast/selectors/062.html
 fast/selectors/063.html
 fast/selectors/064.html
