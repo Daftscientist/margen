@@ -21,6 +21,26 @@
 //! assert_eq!(style.get_property_value("color").unwrap(), "rgb(102, 51, 153)");
 //! ```
 //!
+//! With [`Engine::Layout`] elements have geometry, in the viewport the window was given:
+//!
+//! ```
+//! use margen::cssom_view::{ElementCssomView, HtmlElementCssomView};
+//! use margen::{html::HtmlElement, Engine, Window, WindowInit};
+//!
+//! let window = Window::new(WindowInit {
+//!     html: Some("<!doctype html><style>body { margin: 10px } div { width: 50%; height: 40px }</style><div></div>".into()),
+//!     width: 800,
+//!     engines: vec![Engine::Style, Engine::Layout],
+//!     ..Default::default()
+//! })
+//! .unwrap();
+//! let div = window.document().query_selector("div").unwrap().unwrap();
+//! let rect = div.get_bounding_client_rect().unwrap();
+//! assert_eq!((rect.x(), rect.y(), rect.width(), rect.height()), (10.0, 10.0, 390.0, 40.0));
+//! div.set_attribute("style", "margin-top: 25px").unwrap();
+//! assert_eq!(HtmlElement::downcast(&div).unwrap().offset_top().unwrap(), 25);
+//! ```
+//!
 //! # Threads
 //!
 //! Any thread can use anything. The engine runs on one thread of its own, the document thread, which starts with the
@@ -65,8 +85,8 @@
 //!
 //! Nothing is fetched and no script runs: style sheets, fonts and images named by URL are not loaded (inline `<style>`,
 //! `style` attributes and `data:` URLs apply), and `<script>` elements stay in the document as inert elements. The
-//! engines a window runs are the ones you list: [`Engine::Style`] for computed styles. [`Engine::Layout`] is not part
-//! of this crate yet and is refused.
+//! engines a window runs are the ones you list: [`Engine::Style`] for computed styles and [`Engine::Layout`] for
+//! geometry. A member that needs an engine the window does not run fails with an error that says what to add.
 
 #![no_std]
 
@@ -78,6 +98,9 @@ use core::ptr::NonNull;
 
 use margen_abi::Str;
 
+mod layout;
+
+pub use boxlayout::web::cssom_view;
 pub use cssstyle::web::{cssom, dom, html, runtime};
 pub use runtime::DomException;
 
@@ -88,7 +111,7 @@ pub mod sys {
 }
 
 /// Starts the engine thread, if it is not running yet, and sets the engine up on it: the name tables, the DOM, the HTML
-/// and XML parsers, the style engine. Any thread may call it, and any number of times. Returns false only if the engine
+/// and XML parsers, the style engine, fonts and the layout engine. Any thread may call it, and any number of times. Returns false only if the engine
 /// cannot run, because a thread of the program's own took the document thread (`margen_wtf::engine::adopt`).
 /// [`Window::new`] calls it for you.
 pub fn init() -> bool {
@@ -97,8 +120,11 @@ pub fn init() -> bool {
     // namespace it needs.
     margen_platform::thread::catch_panic(|| {
         margen_wtf::engine::run(|| {
+            // Before the first font is made, which computing a style can do.
+            textshape::install();
             markdom::MARKUP_LAYER.ensure();
             cssstyle::STYLE_LAYER.ensure();
+            layout::register();
         })
     })
     .is_ok()
@@ -115,8 +141,10 @@ pub extern "C" fn margen_init() -> bool {
 pub enum Engine {
     /// Computed styles (`getComputedStyle`), from the `cssstyle` crate.
     Style,
-    /// Geometry, from the `boxlayout` crate; needs [`Engine::Style`]. Not part of this crate yet: refused with
-    /// `NotSupportedError`.
+    /// Geometry (`getBoundingClientRect`, `offsetTop`, `clientWidth` and the like: [`cssom_view`]), from the `boxlayout`
+    /// crate; needs [`Engine::Style`]. The document is laid out when geometry is asked for, and again after it changed.
+    /// When it holds something the engine cannot lay out yet (a flex container, for example), those members fail with a
+    /// `NotSupportedError` that names it.
     Layout,
 }
 
