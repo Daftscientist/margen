@@ -39,7 +39,7 @@ Merged so far:
 - Source packages A1 (#49), V (#57), A2 (#53), B1 (#60) and B2 (#65). They moved about 4.5k lines into layout/algorithms/g5/{a1,a2,b1,b2,v}.
 - B3 is done on agent/g5-b3 (see the status at the end of this file). B4 has only its wiring commit (origin/g5-b4). (2026-12-18: B3 merged as #118; B4 is done on agent/g5-b4, see the status at the end of this file.)
 
-Not started: I1, I2, F, G, T, M, C1, C2, E, S1B, S1C, S2B, L1, L2, L3, H, Q, D, U, then R, N1, N2 and Z. p0-stages.tsv still has 514 files marked mixed.
+Not started: I1, I2, F, G, T, M, C1, C2, E, L1, L2, L3, H, Q, D, U, then R, N1, N2 and Z. p0-stages.tsv still has 514 files marked mixed.
 
 Latest gate numbers (docs/cut/g5/b2-results.md): boxlayout stage at 6,453,526 plain bytes with 78 init-aware seams (B 69, compose 8, P 1). The rendertree stage is at 12,655,793 bytes with 979 seams.
 
