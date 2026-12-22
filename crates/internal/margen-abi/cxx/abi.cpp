@@ -381,16 +381,14 @@ void runLaunch(void* pointer)
     }
 }
 
+// Run function(context) on the document thread if it is waiting for this one, which is then running a callback for it.
+// False, running nothing, if it is not.
 bool runWhileEngineWaits(JobFunction, void*);
 
 bool handOver(JobFunction function, void* context, bool direct)
 {
     if (testing())
         handedOverCalls.fetch_add(1, std::memory_order_relaxed);
-    // Rust code reaches the engine through margen-wtf's queue, which the document thread is not reading while it waits
-    // for one of this thread's callbacks. Say how to reach it then; no callback can be delivered before this.
-    static const bool routed = (margen_abi_set_waiting_route(runWhileEngineWaits), true);
-    static_cast<void>(routed);
     Work work { function, context, direct };
     if (Session* session = callerSession) {
         // Called from inside a callback this thread is running for the document thread: it is waiting for us, so the
@@ -405,23 +403,23 @@ bool handOver(JobFunction function, void* context, bool direct)
     }
     auto session = Session::create();
     auto* launch = new Launch { session.copyRef(), &work };
-    callerSession = session.ptr();
     incomingLaunches.fetch_add(1, std::memory_order_relaxed);
-    if (!margen_abi_post_to_engine_thread(runLaunch, launch)) {
+    if (!margen_abi_post_to_engine_thread(runLaunch, launch, runWhileEngineWaits)) {
         incomingLaunches.fetch_sub(1, std::memory_order_relaxed);
-        callerSession = nullptr;
         delete launch;
         setLastError(MARGEN_INVALID_STATE_ERR, WTF::String::fromLatin1("the engine cannot run this call: the document thread belongs to another thread of the program, which must make all calls itself"));
         return false;
     }
+    // Only now is this thread one the document thread may be waiting for. Posting the first call of a process waits for
+    // the engine thread to start, through margen_wtf::engine::run, which would take the waiting route if this were set
+    // already and wait for a session nobody is serving yet.
+    callerSession = session.ptr();
     waitFor(session.get(), work, &Session::forCaller, false);
     callerSession = nullptr;
     takeResult(work);
     return true;
 }
 
-// Run function(context) on the document thread if it is waiting for this one, which is then running a callback for it.
-// False, running nothing, if it is not.
 bool runWhileEngineWaits(JobFunction function, void* context)
 {
     return callerSession && handOver(function, context, false);
@@ -568,7 +566,7 @@ bool margen_run_on_document_thread(margen_job_fn job, void* context)
 bool margen_post_to_document_thread(margen_job_fn job, void* context)
 {
     ASSERT(job);
-    return margen_abi_post_to_engine_thread(job, context);
+    return margen_abi_post_to_engine_thread(job, context, margen::abi::runWhileEngineWaits);
 }
 
 size_t margen_drain_release_queue(void)

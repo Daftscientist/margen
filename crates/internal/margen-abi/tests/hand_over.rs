@@ -292,7 +292,7 @@ fn rust_work_asked_for_inside_a_callback_reaches_the_engine_thread() {
 fn a_job_started_inside_a_callback_has_its_callbacks_on_the_document_thread() {
     let _turn = turn();
     let seen = within_a_minute(|| {
-        let object = new_object("nested job").unwrap();
+        let object = new_object("nested-job").unwrap();
         let seen = Arc::new(Mutex::new(Vec::new()));
         let log = seen.clone();
         set_callback(&object, move |target, value| {

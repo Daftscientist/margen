@@ -8,19 +8,11 @@ use core::ffi::c_void;
 use margen_platform::sync::OnceLock;
 use margen_wtf::engine::EngineJob;
 
-/// The C++ runtime's `route` (`margen_abi_set_waiting_route` in `cxx/engine_link.h`).
+/// The C++ runtime's way to the engine thread while that thread waits for the caller (`cxx/engine_link.h`).
 type Route = unsafe extern "C" fn(job: unsafe extern "C" fn(*mut c_void), context: *mut c_void) -> bool;
 
+/// Set by the first hand-over, which comes before any callback.
 static ROUTE: OnceLock<Route> = OnceLock::new();
-
-/// Lets `margen_wtf::engine::run` work inside a callback. While the engine thread waits for a callback to return, it
-/// reads only the queue of the call that caused the callback, so a Rust job asked for on the callback's thread has to
-/// go that way.
-#[no_mangle]
-pub extern "C" fn margen_abi_set_waiting_route(route: Route) {
-    let _ = ROUTE.set(route);
-    margen_wtf::engine::set_waiting_route(through_waiting_call);
-}
 
 fn through_waiting_call(job: EngineJob) -> Result<(), EngineJob> {
     unsafe extern "C" fn run(context: *mut c_void) {
@@ -51,8 +43,16 @@ unsafe impl Send for Context {}
 /// itself, because it must stay free to run callbacks on the waiting thread meanwhile. Returns false, running
 /// nothing, when the engine thread cannot run it: another thread of the program adopted the engine, or the thread
 /// that is WebKit's main thread is not the engine thread.
+///
+/// It also lets `margen_wtf::engine::run` work inside a callback: while the engine thread waits for a callback to
+/// return, it reads only the queue of the call that caused it, so a Rust job asked for on the callback's thread has to
+/// go by `waiting_route`.
 #[no_mangle]
-pub unsafe extern "C" fn margen_abi_post_to_engine_thread(job: unsafe extern "C" fn(*mut c_void), context: *mut c_void) -> bool {
+pub unsafe extern "C" fn margen_abi_post_to_engine_thread(job: unsafe extern "C" fn(*mut c_void), context: *mut c_void, waiting_route: Route) -> bool {
+    ROUTE.get_or_init(|| {
+        margen_wtf::engine::set_waiting_route(through_waiting_call);
+        waiting_route
+    });
     let context = Context(context);
     margen_platform::thread::catch_panic(move || {
         margen_wtf::engine::post(move || {
