@@ -256,11 +256,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static AbortController from_borrowed(margen_abort_controller* raw) noexcept { return AbortController(raw ? margen_abort_controller_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     AbortController(const AbortController& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_abort_controller_retain(static_cast<margen_abort_controller*>(m_raw));
+            m_raw = margen_abort_controller_retain(static_cast<margen_abort_controller*>(m_raw));
     }
     AbortController(AbortController&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -313,11 +315,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static EventTarget from_borrowed(margen_event_target* raw) noexcept { return EventTarget(raw ? margen_event_target_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     EventTarget(const EventTarget& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_event_target_retain(static_cast<margen_event_target*>(m_raw));
+            m_raw = margen_event_target_retain(static_cast<margen_event_target*>(m_raw));
     }
     EventTarget(EventTarget&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -403,11 +407,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static AbstractRange from_borrowed(margen_abstract_range* raw) noexcept { return AbstractRange(raw ? margen_abstract_range_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     AbstractRange(const AbstractRange& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_abstract_range_retain(static_cast<margen_abstract_range*>(m_raw));
+            m_raw = margen_abstract_range_retain(static_cast<margen_abstract_range*>(m_raw));
     }
     AbstractRange(AbstractRange&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -740,11 +746,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static Event from_borrowed(margen_event* raw) noexcept { return Event(raw ? margen_event_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     Event(const Event& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_event_retain(static_cast<margen_event*>(m_raw));
+            m_raw = margen_event_retain(static_cast<margen_event*>(m_raw));
     }
     Event(Event&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -866,11 +874,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static DOMImplementation from_borrowed(margen_dom_implementation* raw) noexcept { return DOMImplementation(raw ? margen_dom_implementation_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     DOMImplementation(const DOMImplementation& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_dom_implementation_retain(static_cast<margen_dom_implementation*>(m_raw));
+            m_raw = margen_dom_implementation_retain(static_cast<margen_dom_implementation*>(m_raw));
     }
     DOMImplementation(DOMImplementation&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -931,11 +941,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static DOMTokenList from_borrowed(margen_dom_token_list* raw) noexcept { return DOMTokenList(raw ? margen_dom_token_list_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     DOMTokenList(const DOMTokenList& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_dom_token_list_retain(static_cast<margen_dom_token_list*>(m_raw));
+            m_raw = margen_dom_token_list_retain(static_cast<margen_dom_token_list*>(m_raw));
     }
     DOMTokenList(DOMTokenList&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -1640,11 +1652,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static EventListener from_borrowed(margen_event_listener* raw) noexcept { return EventListener(raw ? margen_event_listener_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     EventListener(const EventListener& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_event_listener_retain(static_cast<margen_event_listener*>(m_raw));
+            m_raw = margen_event_listener_retain(static_cast<margen_event_listener*>(m_raw));
     }
     EventListener(EventListener&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -1699,11 +1713,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static HTMLCollection from_borrowed(margen_html_collection* raw) noexcept { return HTMLCollection(raw ? margen_html_collection_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     HTMLCollection(const HTMLCollection& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_html_collection_retain(static_cast<margen_html_collection*>(m_raw));
+            m_raw = margen_html_collection_retain(static_cast<margen_html_collection*>(m_raw));
     }
     HTMLCollection(HTMLCollection&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -1758,11 +1774,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static MutationObserver from_borrowed(margen_mutation_observer* raw) noexcept { return MutationObserver(raw ? margen_mutation_observer_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     MutationObserver(const MutationObserver& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_mutation_observer_retain(static_cast<margen_mutation_observer*>(m_raw));
+            m_raw = margen_mutation_observer_retain(static_cast<margen_mutation_observer*>(m_raw));
     }
     MutationObserver(MutationObserver&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -1821,11 +1839,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static MutationRecord from_borrowed(margen_mutation_record* raw) noexcept { return MutationRecord(raw ? margen_mutation_record_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     MutationRecord(const MutationRecord& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_mutation_record_retain(static_cast<margen_mutation_record*>(m_raw));
+            m_raw = margen_mutation_record_retain(static_cast<margen_mutation_record*>(m_raw));
     }
     MutationRecord(MutationRecord&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -1892,11 +1912,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static NamedNodeMap from_borrowed(margen_named_node_map* raw) noexcept { return NamedNodeMap(raw ? margen_named_node_map_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     NamedNodeMap(const NamedNodeMap& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_named_node_map_retain(static_cast<margen_named_node_map*>(m_raw));
+            m_raw = margen_named_node_map_retain(static_cast<margen_named_node_map*>(m_raw));
     }
     NamedNodeMap(NamedNodeMap&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -1961,11 +1983,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static NodeFilter from_borrowed(margen_node_filter* raw) noexcept { return NodeFilter(raw ? margen_node_filter_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     NodeFilter(const NodeFilter& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_node_filter_retain(static_cast<margen_node_filter*>(m_raw));
+            m_raw = margen_node_filter_retain(static_cast<margen_node_filter*>(m_raw));
     }
     NodeFilter(NodeFilter&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -2052,11 +2076,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static NodeIterator from_borrowed(margen_node_iterator* raw) noexcept { return NodeIterator(raw ? margen_node_iterator_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     NodeIterator(const NodeIterator& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_node_iterator_retain(static_cast<margen_node_iterator*>(m_raw));
+            m_raw = margen_node_iterator_retain(static_cast<margen_node_iterator*>(m_raw));
     }
     NodeIterator(NodeIterator&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -2119,11 +2145,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static NodeList from_borrowed(margen_node_list* raw) noexcept { return NodeList(raw ? margen_node_list_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     NodeList(const NodeList& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_node_list_retain(static_cast<margen_node_list*>(m_raw));
+            m_raw = margen_node_list_retain(static_cast<margen_node_list*>(m_raw));
     }
     NodeList(NodeList&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -2364,11 +2392,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static TreeWalker from_borrowed(margen_tree_walker* raw) noexcept { return TreeWalker(raw ? margen_tree_walker_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     TreeWalker(const TreeWalker& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_tree_walker_retain(static_cast<margen_tree_walker*>(m_raw));
+            m_raw = margen_tree_walker_retain(static_cast<margen_tree_walker*>(m_raw));
     }
     TreeWalker(TreeWalker&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -2477,11 +2507,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static DOMStringMap from_borrowed(margen_dom_string_map* raw) noexcept { return DOMStringMap(raw ? margen_dom_string_map_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     DOMStringMap(const DOMStringMap& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_dom_string_map_retain(static_cast<margen_dom_string_map*>(m_raw));
+            m_raw = margen_dom_string_map_retain(static_cast<margen_dom_string_map*>(m_raw));
     }
     DOMStringMap(DOMStringMap&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -2536,11 +2568,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static FormData from_borrowed(margen_form_data* raw) noexcept { return FormData(raw ? margen_form_data_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     FormData(const FormData& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_form_data_retain(static_cast<margen_form_data*>(m_raw));
+            m_raw = margen_form_data_retain(static_cast<margen_form_data*>(m_raw));
     }
     FormData(FormData&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -5609,11 +5643,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static ValidityState from_borrowed(margen_validity_state* raw) noexcept { return ValidityState(raw ? margen_validity_state_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     ValidityState(const ValidityState& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_validity_state_retain(static_cast<margen_validity_state*>(m_raw));
+            m_raw = margen_validity_state_retain(static_cast<margen_validity_state*>(m_raw));
     }
     ValidityState(ValidityState&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -5684,11 +5720,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static CSSRule from_borrowed(margen_css_rule* raw) noexcept { return CSSRule(raw ? margen_css_rule_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     CSSRule(const CSSRule& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_css_rule_retain(static_cast<margen_css_rule*>(m_raw));
+            m_raw = margen_css_rule_retain(static_cast<margen_css_rule*>(m_raw));
     }
     CSSRule(CSSRule&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -5907,11 +5945,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static CSSStyleDeclaration from_borrowed(margen_css_style_declaration* raw) noexcept { return CSSStyleDeclaration(raw ? margen_css_style_declaration_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     CSSStyleDeclaration(const CSSStyleDeclaration& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_css_style_declaration_retain(static_cast<margen_css_style_declaration*>(m_raw));
+            m_raw = margen_css_style_declaration_retain(static_cast<margen_css_style_declaration*>(m_raw));
     }
     CSSStyleDeclaration(CSSStyleDeclaration&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -6434,11 +6474,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static CSSRuleList from_borrowed(margen_css_rule_list* raw) noexcept { return CSSRuleList(raw ? margen_css_rule_list_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     CSSRuleList(const CSSRuleList& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_css_rule_list_retain(static_cast<margen_css_rule_list*>(m_raw));
+            m_raw = margen_css_rule_list_retain(static_cast<margen_css_rule_list*>(m_raw));
     }
     CSSRuleList(CSSRuleList&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -6585,11 +6627,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static StyleSheet from_borrowed(margen_style_sheet* raw) noexcept { return StyleSheet(raw ? margen_style_sheet_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     StyleSheet(const StyleSheet& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_style_sheet_retain(static_cast<margen_style_sheet*>(m_raw));
+            m_raw = margen_style_sheet_retain(static_cast<margen_style_sheet*>(m_raw));
     }
     StyleSheet(StyleSheet&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -6745,11 +6789,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static MediaList from_borrowed(margen_media_list* raw) noexcept { return MediaList(raw ? margen_media_list_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     MediaList(const MediaList& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_media_list_retain(static_cast<margen_media_list*>(m_raw));
+            m_raw = margen_media_list_retain(static_cast<margen_media_list*>(m_raw));
     }
     MediaList(MediaList&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))
@@ -6810,11 +6856,13 @@ public:
     /* Takes a new reference to a borrowed handle. */
     static StyleSheetList from_borrowed(margen_style_sheet_list* raw) noexcept { return StyleSheetList(raw ? margen_style_sheet_list_retain(raw) : nullptr); }
 
+    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of
+       the program is the document thread): a copy that took no reference would release one too many. */
     StyleSheetList(const StyleSheetList& other) noexcept
         : m_raw(other.m_raw)
     {
         if (m_raw)
-            margen_style_sheet_list_retain(static_cast<margen_style_sheet_list*>(m_raw));
+            m_raw = margen_style_sheet_list_retain(static_cast<margen_style_sheet_list*>(m_raw));
     }
     StyleSheetList(StyleSheetList&& other) noexcept
         : m_raw(std::exchange(other.m_raw, nullptr))

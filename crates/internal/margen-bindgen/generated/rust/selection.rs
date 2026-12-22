@@ -127,8 +127,11 @@ impl Drop for Selection {
 }
 
 impl Clone for Selection {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_selection_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_selection_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "Selection cloned on a thread the engine cannot be reached from");
         Selection(self.0)
     }
 }

@@ -350,8 +350,11 @@ impl Drop for ClipboardEvent {
 }
 
 impl Clone for ClipboardEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_clipboard_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_clipboard_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "ClipboardEvent cloned on a thread the engine cannot be reached from");
         ClipboardEvent(self.0)
     }
 }
@@ -417,8 +420,11 @@ impl Drop for CompositionEvent {
 }
 
 impl Clone for CompositionEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_composition_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_composition_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CompositionEvent cloned on a thread the engine cannot be reached from");
         CompositionEvent(self.0)
     }
 }
@@ -484,8 +490,11 @@ impl Drop for FocusEvent {
 }
 
 impl Clone for FocusEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_focus_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_focus_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "FocusEvent cloned on a thread the engine cannot be reached from");
         FocusEvent(self.0)
     }
 }
@@ -551,8 +560,11 @@ impl Drop for InputEvent {
 }
 
 impl Clone for InputEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_input_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_input_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "InputEvent cloned on a thread the engine cannot be reached from");
         InputEvent(self.0)
     }
 }
@@ -626,8 +638,11 @@ impl Drop for KeyboardEvent {
 }
 
 impl Clone for KeyboardEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_keyboard_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_keyboard_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "KeyboardEvent cloned on a thread the engine cannot be reached from");
         KeyboardEvent(self.0)
     }
 }
@@ -697,8 +712,11 @@ impl Drop for MouseEvent {
 }
 
 impl Clone for MouseEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_mouse_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_mouse_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "MouseEvent cloned on a thread the engine cannot be reached from");
         MouseEvent(self.0)
     }
 }
@@ -764,8 +782,11 @@ impl Drop for TextEvent {
 }
 
 impl Clone for TextEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_text_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_text_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "TextEvent cloned on a thread the engine cannot be reached from");
         TextEvent(self.0)
     }
 }
@@ -831,8 +852,11 @@ impl Drop for UiEvent {
 }
 
 impl Clone for UiEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_ui_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_ui_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "UiEvent cloned on a thread the engine cannot be reached from");
         UiEvent(self.0)
     }
 }
@@ -904,8 +928,11 @@ impl Drop for WheelEvent {
 }
 
 impl Clone for WheelEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_wheel_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_wheel_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "WheelEvent cloned on a thread the engine cannot be reached from");
         WheelEvent(self.0)
     }
 }

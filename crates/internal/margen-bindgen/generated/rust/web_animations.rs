@@ -793,8 +793,11 @@ impl Drop for Animation {
 }
 
 impl Clone for Animation {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_animation_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_animation_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "Animation cloned on a thread the engine cannot be reached from");
         Animation(self.0)
     }
 }
@@ -856,8 +859,11 @@ impl Drop for AnimationEffect {
 }
 
 impl Clone for AnimationEffect {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_animation_effect_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_animation_effect_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "AnimationEffect cloned on a thread the engine cannot be reached from");
         AnimationEffect(self.0)
     }
 }
@@ -915,8 +921,11 @@ impl Drop for AnimationEvent {
 }
 
 impl Clone for AnimationEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_animation_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_animation_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "AnimationEvent cloned on a thread the engine cannot be reached from");
         AnimationEvent(self.0)
     }
 }
@@ -982,8 +991,11 @@ impl Drop for AnimationPlaybackEvent {
 }
 
 impl Clone for AnimationPlaybackEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_animation_playback_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_animation_playback_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "AnimationPlaybackEvent cloned on a thread the engine cannot be reached from");
         AnimationPlaybackEvent(self.0)
     }
 }
@@ -1045,8 +1057,11 @@ impl Drop for AnimationTimeline {
 }
 
 impl Clone for AnimationTimeline {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_animation_timeline_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_animation_timeline_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "AnimationTimeline cloned on a thread the engine cannot be reached from");
         AnimationTimeline(self.0)
     }
 }
@@ -1104,8 +1119,11 @@ impl Drop for CssAnimation {
 }
 
 impl Clone for CssAnimation {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_animation_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_animation_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssAnimation cloned on a thread the engine cannot be reached from");
         CssAnimation(self.0)
     }
 }
@@ -1171,8 +1189,11 @@ impl Drop for CssTransition {
 }
 
 impl Clone for CssTransition {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_transition_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_transition_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssTransition cloned on a thread the engine cannot be reached from");
         CssTransition(self.0)
     }
 }
@@ -1238,8 +1259,11 @@ impl Drop for DocumentTimeline {
 }
 
 impl Clone for DocumentTimeline {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_document_timeline_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_document_timeline_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DocumentTimeline cloned on a thread the engine cannot be reached from");
         DocumentTimeline(self.0)
     }
 }
@@ -1305,8 +1329,11 @@ impl Drop for KeyframeEffect {
 }
 
 impl Clone for KeyframeEffect {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_keyframe_effect_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_keyframe_effect_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "KeyframeEffect cloned on a thread the engine cannot be reached from");
         KeyframeEffect(self.0)
     }
 }
@@ -1372,8 +1399,11 @@ impl Drop for ScrollTimeline {
 }
 
 impl Clone for ScrollTimeline {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_scroll_timeline_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_scroll_timeline_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "ScrollTimeline cloned on a thread the engine cannot be reached from");
         ScrollTimeline(self.0)
     }
 }
@@ -1439,8 +1469,11 @@ impl Drop for TransitionEvent {
 }
 
 impl Clone for TransitionEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_transition_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_transition_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "TransitionEvent cloned on a thread the engine cannot be reached from");
         TransitionEvent(self.0)
     }
 }
@@ -1506,8 +1539,11 @@ impl Drop for ViewTimeline {
 }
 
 impl Clone for ViewTimeline {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_view_timeline_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_view_timeline_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "ViewTimeline cloned on a thread the engine cannot be reached from");
         ViewTimeline(self.0)
     }
 }

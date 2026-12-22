@@ -155,8 +155,11 @@ impl Drop for DataTransfer {
 }
 
 impl Clone for DataTransfer {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_data_transfer_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_data_transfer_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DataTransfer cloned on a thread the engine cannot be reached from");
         DataTransfer(self.0)
     }
 }
@@ -210,8 +213,11 @@ impl Drop for DataTransferItem {
 }
 
 impl Clone for DataTransferItem {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_data_transfer_item_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_data_transfer_item_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DataTransferItem cloned on a thread the engine cannot be reached from");
         DataTransferItem(self.0)
     }
 }
@@ -265,8 +271,11 @@ impl Drop for DataTransferItemList {
 }
 
 impl Clone for DataTransferItemList {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_data_transfer_item_list_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_data_transfer_item_list_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DataTransferItemList cloned on a thread the engine cannot be reached from");
         DataTransferItemList(self.0)
     }
 }
@@ -324,8 +333,11 @@ impl Drop for DragEvent {
 }
 
 impl Clone for DragEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_drag_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_drag_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DragEvent cloned on a thread the engine cannot be reached from");
         DragEvent(self.0)
     }
 }

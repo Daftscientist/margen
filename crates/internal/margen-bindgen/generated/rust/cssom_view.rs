@@ -565,8 +565,11 @@ impl Drop for CaretPosition {
 }
 
 impl Clone for CaretPosition {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_caret_position_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_caret_position_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CaretPosition cloned on a thread the engine cannot be reached from");
         CaretPosition(self.0)
     }
 }
@@ -620,8 +623,11 @@ impl Drop for DomMatrix {
 }
 
 impl Clone for DomMatrix {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_dom_matrix_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_dom_matrix_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DomMatrix cloned on a thread the engine cannot be reached from");
         DomMatrix(self.0)
     }
 }
@@ -683,8 +689,11 @@ impl Drop for DomMatrixReadOnly {
 }
 
 impl Clone for DomMatrixReadOnly {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_dom_matrix_read_only_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_dom_matrix_read_only_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DomMatrixReadOnly cloned on a thread the engine cannot be reached from");
         DomMatrixReadOnly(self.0)
     }
 }
@@ -738,8 +747,11 @@ impl Drop for DomPoint {
 }
 
 impl Clone for DomPoint {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_dom_point_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_dom_point_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DomPoint cloned on a thread the engine cannot be reached from");
         DomPoint(self.0)
     }
 }
@@ -801,8 +813,11 @@ impl Drop for DomPointReadOnly {
 }
 
 impl Clone for DomPointReadOnly {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_dom_point_read_only_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_dom_point_read_only_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DomPointReadOnly cloned on a thread the engine cannot be reached from");
         DomPointReadOnly(self.0)
     }
 }
@@ -856,8 +871,11 @@ impl Drop for DomQuad {
 }
 
 impl Clone for DomQuad {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_dom_quad_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_dom_quad_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DomQuad cloned on a thread the engine cannot be reached from");
         DomQuad(self.0)
     }
 }
@@ -911,8 +929,11 @@ impl Drop for DomRect {
 }
 
 impl Clone for DomRect {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_dom_rect_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_dom_rect_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DomRect cloned on a thread the engine cannot be reached from");
         DomRect(self.0)
     }
 }
@@ -974,8 +995,11 @@ impl Drop for DomRectList {
 }
 
 impl Clone for DomRectList {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_dom_rect_list_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_dom_rect_list_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DomRectList cloned on a thread the engine cannot be reached from");
         DomRectList(self.0)
     }
 }
@@ -1029,8 +1053,11 @@ impl Drop for DomRectReadOnly {
 }
 
 impl Clone for DomRectReadOnly {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_dom_rect_read_only_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_dom_rect_read_only_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DomRectReadOnly cloned on a thread the engine cannot be reached from");
         DomRectReadOnly(self.0)
     }
 }

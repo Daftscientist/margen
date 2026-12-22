@@ -148,8 +148,11 @@ impl Drop for IntersectionObserver {
 }
 
 impl Clone for IntersectionObserver {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_intersection_observer_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_intersection_observer_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "IntersectionObserver cloned on a thread the engine cannot be reached from");
         IntersectionObserver(self.0)
     }
 }
@@ -203,8 +206,11 @@ impl Drop for IntersectionObserverEntry {
 }
 
 impl Clone for IntersectionObserverEntry {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_intersection_observer_entry_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_intersection_observer_entry_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "IntersectionObserverEntry cloned on a thread the engine cannot be reached from");
         IntersectionObserverEntry(self.0)
     }
 }

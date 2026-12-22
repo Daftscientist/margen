@@ -1385,8 +1385,11 @@ impl Drop for AbortController {
 }
 
 impl Clone for AbortController {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_abort_controller_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_abort_controller_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "AbortController cloned on a thread the engine cannot be reached from");
         AbortController(self.0)
     }
 }
@@ -1444,8 +1447,11 @@ impl Drop for AbortSignal {
 }
 
 impl Clone for AbortSignal {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_abort_signal_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_abort_signal_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "AbortSignal cloned on a thread the engine cannot be reached from");
         AbortSignal(self.0)
     }
 }
@@ -1507,8 +1513,11 @@ impl Drop for AbstractRange {
 }
 
 impl Clone for AbstractRange {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_abstract_range_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_abstract_range_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "AbstractRange cloned on a thread the engine cannot be reached from");
         AbstractRange(self.0)
     }
 }
@@ -1566,8 +1575,11 @@ impl Drop for Attr {
 }
 
 impl Clone for Attr {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_attr_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_attr_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "Attr cloned on a thread the engine cannot be reached from");
         Attr(self.0)
     }
 }
@@ -1633,8 +1645,11 @@ impl Drop for CdataSection {
 }
 
 impl Clone for CdataSection {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_cdata_section_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_cdata_section_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CdataSection cloned on a thread the engine cannot be reached from");
         CdataSection(self.0)
     }
 }
@@ -1700,8 +1715,11 @@ impl Drop for CharacterData {
 }
 
 impl Clone for CharacterData {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_character_data_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_character_data_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CharacterData cloned on a thread the engine cannot be reached from");
         CharacterData(self.0)
     }
 }
@@ -1767,8 +1785,11 @@ impl Drop for Comment {
 }
 
 impl Clone for Comment {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_comment_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_comment_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "Comment cloned on a thread the engine cannot be reached from");
         Comment(self.0)
     }
 }
@@ -1834,8 +1855,11 @@ impl Drop for CustomEvent {
 }
 
 impl Clone for CustomEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_custom_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_custom_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CustomEvent cloned on a thread the engine cannot be reached from");
         CustomEvent(self.0)
     }
 }
@@ -1897,8 +1921,11 @@ impl Drop for DomImplementation {
 }
 
 impl Clone for DomImplementation {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_dom_implementation_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_dom_implementation_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DomImplementation cloned on a thread the engine cannot be reached from");
         DomImplementation(self.0)
     }
 }
@@ -1952,8 +1979,11 @@ impl Drop for DomTokenList {
 }
 
 impl Clone for DomTokenList {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_dom_token_list_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_dom_token_list_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DomTokenList cloned on a thread the engine cannot be reached from");
         DomTokenList(self.0)
     }
 }
@@ -2011,8 +2041,11 @@ impl Drop for Document {
 }
 
 impl Clone for Document {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_document_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_document_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "Document cloned on a thread the engine cannot be reached from");
         Document(self.0)
     }
 }
@@ -2078,8 +2111,11 @@ impl Drop for DocumentFragment {
 }
 
 impl Clone for DocumentFragment {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_document_fragment_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_document_fragment_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DocumentFragment cloned on a thread the engine cannot be reached from");
         DocumentFragment(self.0)
     }
 }
@@ -2145,8 +2181,11 @@ impl Drop for DocumentType {
 }
 
 impl Clone for DocumentType {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_document_type_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_document_type_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DocumentType cloned on a thread the engine cannot be reached from");
         DocumentType(self.0)
     }
 }
@@ -2212,8 +2251,11 @@ impl Drop for Element {
 }
 
 impl Clone for Element {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "Element cloned on a thread the engine cannot be reached from");
         Element(self.0)
     }
 }
@@ -2283,8 +2325,11 @@ impl Drop for Event {
 }
 
 impl Clone for Event {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "Event cloned on a thread the engine cannot be reached from");
         Event(self.0)
     }
 }
@@ -2338,8 +2383,11 @@ impl Drop for EventListener {
 }
 
 impl Clone for EventListener {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_event_listener_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_event_listener_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "EventListener cloned on a thread the engine cannot be reached from");
         EventListener(self.0)
     }
 }
@@ -2393,8 +2441,11 @@ impl Drop for EventTarget {
 }
 
 impl Clone for EventTarget {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_event_target_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_event_target_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "EventTarget cloned on a thread the engine cannot be reached from");
         EventTarget(self.0)
     }
 }
@@ -2448,8 +2499,11 @@ impl Drop for HtmlCollection {
 }
 
 impl Clone for HtmlCollection {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_collection_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_collection_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlCollection cloned on a thread the engine cannot be reached from");
         HtmlCollection(self.0)
     }
 }
@@ -2503,8 +2557,11 @@ impl Drop for MutationObserver {
 }
 
 impl Clone for MutationObserver {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_mutation_observer_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_mutation_observer_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "MutationObserver cloned on a thread the engine cannot be reached from");
         MutationObserver(self.0)
     }
 }
@@ -2558,8 +2615,11 @@ impl Drop for MutationRecord {
 }
 
 impl Clone for MutationRecord {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_mutation_record_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_mutation_record_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "MutationRecord cloned on a thread the engine cannot be reached from");
         MutationRecord(self.0)
     }
 }
@@ -2613,8 +2673,11 @@ impl Drop for NamedNodeMap {
 }
 
 impl Clone for NamedNodeMap {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_named_node_map_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_named_node_map_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "NamedNodeMap cloned on a thread the engine cannot be reached from");
         NamedNodeMap(self.0)
     }
 }
@@ -2708,8 +2771,11 @@ impl Drop for Node {
 }
 
 impl Clone for Node {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_node_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_node_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "Node cloned on a thread the engine cannot be reached from");
         Node(self.0)
     }
 }
@@ -2803,8 +2869,11 @@ impl Drop for NodeFilter {
 }
 
 impl Clone for NodeFilter {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_node_filter_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_node_filter_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "NodeFilter cloned on a thread the engine cannot be reached from");
         NodeFilter(self.0)
     }
 }
@@ -2858,8 +2927,11 @@ impl Drop for NodeIterator {
 }
 
 impl Clone for NodeIterator {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_node_iterator_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_node_iterator_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "NodeIterator cloned on a thread the engine cannot be reached from");
         NodeIterator(self.0)
     }
 }
@@ -2913,8 +2985,11 @@ impl Drop for NodeList {
 }
 
 impl Clone for NodeList {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_node_list_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_node_list_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "NodeList cloned on a thread the engine cannot be reached from");
         NodeList(self.0)
     }
 }
@@ -2972,8 +3047,11 @@ impl Drop for ProcessingInstruction {
 }
 
 impl Clone for ProcessingInstruction {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_processing_instruction_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_processing_instruction_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "ProcessingInstruction cloned on a thread the engine cannot be reached from");
         ProcessingInstruction(self.0)
     }
 }
@@ -3055,8 +3133,11 @@ impl Drop for Range {
 }
 
 impl Clone for Range {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_range_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_range_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "Range cloned on a thread the engine cannot be reached from");
         Range(self.0)
     }
 }
@@ -3122,8 +3203,11 @@ impl Drop for ShadowRoot {
 }
 
 impl Clone for ShadowRoot {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_shadow_root_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_shadow_root_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "ShadowRoot cloned on a thread the engine cannot be reached from");
         ShadowRoot(self.0)
     }
 }
@@ -3189,8 +3273,11 @@ impl Drop for StaticRange {
 }
 
 impl Clone for StaticRange {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_static_range_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_static_range_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "StaticRange cloned on a thread the engine cannot be reached from");
         StaticRange(self.0)
     }
 }
@@ -3256,8 +3343,11 @@ impl Drop for Text {
 }
 
 impl Clone for Text {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_text_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_text_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "Text cloned on a thread the engine cannot be reached from");
         Text(self.0)
     }
 }
@@ -3319,8 +3409,11 @@ impl Drop for TreeWalker {
 }
 
 impl Clone for TreeWalker {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_tree_walker_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_tree_walker_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "TreeWalker cloned on a thread the engine cannot be reached from");
         TreeWalker(self.0)
     }
 }
@@ -3378,8 +3471,11 @@ impl Drop for XmlDocument {
 }
 
 impl Clone for XmlDocument {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_xml_document_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_xml_document_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "XmlDocument cloned on a thread the engine cannot be reached from");
         XmlDocument(self.0)
     }
 }

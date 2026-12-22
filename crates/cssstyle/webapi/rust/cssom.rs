@@ -527,8 +527,11 @@ impl Drop for CssConditionRule {
 }
 
 impl Clone for CssConditionRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_condition_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_condition_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssConditionRule cloned on a thread the engine cannot be reached from");
         CssConditionRule(self.0)
     }
 }
@@ -594,8 +597,11 @@ impl Drop for CssContainerRule {
 }
 
 impl Clone for CssContainerRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_container_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_container_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssContainerRule cloned on a thread the engine cannot be reached from");
         CssContainerRule(self.0)
     }
 }
@@ -661,8 +667,11 @@ impl Drop for CssCounterStyleRule {
 }
 
 impl Clone for CssCounterStyleRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_counter_style_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_counter_style_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssCounterStyleRule cloned on a thread the engine cannot be reached from");
         CssCounterStyleRule(self.0)
     }
 }
@@ -728,8 +737,11 @@ impl Drop for CssFontFaceDescriptors {
 }
 
 impl Clone for CssFontFaceDescriptors {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_font_face_descriptors_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_font_face_descriptors_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssFontFaceDescriptors cloned on a thread the engine cannot be reached from");
         CssFontFaceDescriptors(self.0)
     }
 }
@@ -795,8 +807,11 @@ impl Drop for CssFontFaceRule {
 }
 
 impl Clone for CssFontFaceRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_font_face_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_font_face_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssFontFaceRule cloned on a thread the engine cannot be reached from");
         CssFontFaceRule(self.0)
     }
 }
@@ -862,8 +877,11 @@ impl Drop for CssFontFeatureValuesRule {
 }
 
 impl Clone for CssFontFeatureValuesRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_font_feature_values_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_font_feature_values_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssFontFeatureValuesRule cloned on a thread the engine cannot be reached from");
         CssFontFeatureValuesRule(self.0)
     }
 }
@@ -929,8 +947,11 @@ impl Drop for CssFontPaletteValuesRule {
 }
 
 impl Clone for CssFontPaletteValuesRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_font_palette_values_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_font_palette_values_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssFontPaletteValuesRule cloned on a thread the engine cannot be reached from");
         CssFontPaletteValuesRule(self.0)
     }
 }
@@ -996,8 +1017,11 @@ impl Drop for CssFunctionDeclarations {
 }
 
 impl Clone for CssFunctionDeclarations {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_function_declarations_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_function_declarations_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssFunctionDeclarations cloned on a thread the engine cannot be reached from");
         CssFunctionDeclarations(self.0)
     }
 }
@@ -1063,8 +1087,11 @@ impl Drop for CssFunctionDescriptors {
 }
 
 impl Clone for CssFunctionDescriptors {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_function_descriptors_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_function_descriptors_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssFunctionDescriptors cloned on a thread the engine cannot be reached from");
         CssFunctionDescriptors(self.0)
     }
 }
@@ -1130,8 +1157,11 @@ impl Drop for CssFunctionRule {
 }
 
 impl Clone for CssFunctionRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_function_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_function_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssFunctionRule cloned on a thread the engine cannot be reached from");
         CssFunctionRule(self.0)
     }
 }
@@ -1197,8 +1227,11 @@ impl Drop for CssGroupingRule {
 }
 
 impl Clone for CssGroupingRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_grouping_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_grouping_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssGroupingRule cloned on a thread the engine cannot be reached from");
         CssGroupingRule(self.0)
     }
 }
@@ -1264,8 +1297,11 @@ impl Drop for CssImportRule {
 }
 
 impl Clone for CssImportRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_import_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_import_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssImportRule cloned on a thread the engine cannot be reached from");
         CssImportRule(self.0)
     }
 }
@@ -1331,8 +1367,11 @@ impl Drop for CssKeyframeRule {
 }
 
 impl Clone for CssKeyframeRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_keyframe_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_keyframe_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssKeyframeRule cloned on a thread the engine cannot be reached from");
         CssKeyframeRule(self.0)
     }
 }
@@ -1398,8 +1437,11 @@ impl Drop for CssKeyframesRule {
 }
 
 impl Clone for CssKeyframesRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_keyframes_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_keyframes_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssKeyframesRule cloned on a thread the engine cannot be reached from");
         CssKeyframesRule(self.0)
     }
 }
@@ -1465,8 +1507,11 @@ impl Drop for CssLayerBlockRule {
 }
 
 impl Clone for CssLayerBlockRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_layer_block_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_layer_block_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssLayerBlockRule cloned on a thread the engine cannot be reached from");
         CssLayerBlockRule(self.0)
     }
 }
@@ -1532,8 +1577,11 @@ impl Drop for CssLayerStatementRule {
 }
 
 impl Clone for CssLayerStatementRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_layer_statement_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_layer_statement_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssLayerStatementRule cloned on a thread the engine cannot be reached from");
         CssLayerStatementRule(self.0)
     }
 }
@@ -1599,8 +1647,11 @@ impl Drop for CssMediaRule {
 }
 
 impl Clone for CssMediaRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_media_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_media_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssMediaRule cloned on a thread the engine cannot be reached from");
         CssMediaRule(self.0)
     }
 }
@@ -1666,8 +1717,11 @@ impl Drop for CssNamespaceRule {
 }
 
 impl Clone for CssNamespaceRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_namespace_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_namespace_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssNamespaceRule cloned on a thread the engine cannot be reached from");
         CssNamespaceRule(self.0)
     }
 }
@@ -1733,8 +1787,11 @@ impl Drop for CssNestedDeclarations {
 }
 
 impl Clone for CssNestedDeclarations {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_nested_declarations_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_nested_declarations_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssNestedDeclarations cloned on a thread the engine cannot be reached from");
         CssNestedDeclarations(self.0)
     }
 }
@@ -1800,8 +1857,11 @@ impl Drop for CssPageDescriptors {
 }
 
 impl Clone for CssPageDescriptors {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_page_descriptors_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_page_descriptors_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssPageDescriptors cloned on a thread the engine cannot be reached from");
         CssPageDescriptors(self.0)
     }
 }
@@ -1867,8 +1927,11 @@ impl Drop for CssPageRule {
 }
 
 impl Clone for CssPageRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_page_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_page_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssPageRule cloned on a thread the engine cannot be reached from");
         CssPageRule(self.0)
     }
 }
@@ -1934,8 +1997,11 @@ impl Drop for CssPositionTryDescriptors {
 }
 
 impl Clone for CssPositionTryDescriptors {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_position_try_descriptors_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_position_try_descriptors_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssPositionTryDescriptors cloned on a thread the engine cannot be reached from");
         CssPositionTryDescriptors(self.0)
     }
 }
@@ -2001,8 +2067,11 @@ impl Drop for CssPositionTryRule {
 }
 
 impl Clone for CssPositionTryRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_position_try_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_position_try_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssPositionTryRule cloned on a thread the engine cannot be reached from");
         CssPositionTryRule(self.0)
     }
 }
@@ -2068,8 +2137,11 @@ impl Drop for CssPropertyRule {
 }
 
 impl Clone for CssPropertyRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_property_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_property_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssPropertyRule cloned on a thread the engine cannot be reached from");
         CssPropertyRule(self.0)
     }
 }
@@ -2157,8 +2229,11 @@ impl Drop for CssRule {
 }
 
 impl Clone for CssRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssRule cloned on a thread the engine cannot be reached from");
         CssRule(self.0)
     }
 }
@@ -2212,8 +2287,11 @@ impl Drop for CssRuleList {
 }
 
 impl Clone for CssRuleList {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_rule_list_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_rule_list_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssRuleList cloned on a thread the engine cannot be reached from");
         CssRuleList(self.0)
     }
 }
@@ -2271,8 +2349,11 @@ impl Drop for CssScopeRule {
 }
 
 impl Clone for CssScopeRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_scope_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_scope_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssScopeRule cloned on a thread the engine cannot be reached from");
         CssScopeRule(self.0)
     }
 }
@@ -2338,8 +2419,11 @@ impl Drop for CssStartingStyleRule {
 }
 
 impl Clone for CssStartingStyleRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_starting_style_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_starting_style_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssStartingStyleRule cloned on a thread the engine cannot be reached from");
         CssStartingStyleRule(self.0)
     }
 }
@@ -2401,8 +2485,11 @@ impl Drop for CssStyleDeclaration {
 }
 
 impl Clone for CssStyleDeclaration {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_style_declaration_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_style_declaration_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssStyleDeclaration cloned on a thread the engine cannot be reached from");
         CssStyleDeclaration(self.0)
     }
 }
@@ -2460,8 +2547,11 @@ impl Drop for CssStyleProperties {
 }
 
 impl Clone for CssStyleProperties {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_style_properties_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_style_properties_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssStyleProperties cloned on a thread the engine cannot be reached from");
         CssStyleProperties(self.0)
     }
 }
@@ -2527,8 +2617,11 @@ impl Drop for CssStyleRule {
 }
 
 impl Clone for CssStyleRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_style_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_style_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssStyleRule cloned on a thread the engine cannot be reached from");
         CssStyleRule(self.0)
     }
 }
@@ -2594,8 +2687,11 @@ impl Drop for CssStyleSheet {
 }
 
 impl Clone for CssStyleSheet {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_style_sheet_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_style_sheet_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssStyleSheet cloned on a thread the engine cannot be reached from");
         CssStyleSheet(self.0)
     }
 }
@@ -2661,8 +2757,11 @@ impl Drop for CssSupportsRule {
 }
 
 impl Clone for CssSupportsRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_supports_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_supports_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssSupportsRule cloned on a thread the engine cannot be reached from");
         CssSupportsRule(self.0)
     }
 }
@@ -2728,8 +2827,11 @@ impl Drop for CssViewTransitionRule {
 }
 
 impl Clone for CssViewTransitionRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_view_transition_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_view_transition_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssViewTransitionRule cloned on a thread the engine cannot be reached from");
         CssViewTransitionRule(self.0)
     }
 }
@@ -2791,8 +2893,11 @@ impl Drop for MediaList {
 }
 
 impl Clone for MediaList {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_media_list_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_media_list_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "MediaList cloned on a thread the engine cannot be reached from");
         MediaList(self.0)
     }
 }
@@ -2846,8 +2951,11 @@ impl Drop for StyleSheet {
 }
 
 impl Clone for StyleSheet {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_style_sheet_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_style_sheet_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "StyleSheet cloned on a thread the engine cannot be reached from");
         StyleSheet(self.0)
     }
 }
@@ -2901,8 +3009,11 @@ impl Drop for StyleSheetList {
 }
 
 impl Clone for StyleSheetList {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_style_sheet_list_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_style_sheet_list_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "StyleSheetList cloned on a thread the engine cannot be reached from");
         StyleSheetList(self.0)
     }
 }

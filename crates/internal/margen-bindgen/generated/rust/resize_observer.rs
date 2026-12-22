@@ -177,8 +177,11 @@ impl Drop for ResizeObserver {
 }
 
 impl Clone for ResizeObserver {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_resize_observer_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_resize_observer_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "ResizeObserver cloned on a thread the engine cannot be reached from");
         ResizeObserver(self.0)
     }
 }
@@ -232,8 +235,11 @@ impl Drop for ResizeObserverEntry {
 }
 
 impl Clone for ResizeObserverEntry {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_resize_observer_entry_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_resize_observer_entry_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "ResizeObserverEntry cloned on a thread the engine cannot be reached from");
         ResizeObserverEntry(self.0)
     }
 }
@@ -287,8 +293,11 @@ impl Drop for ResizeObserverSize {
 }
 
 impl Clone for ResizeObserverSize {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_resize_observer_size_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_resize_observer_size_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "ResizeObserverSize cloned on a thread the engine cannot be reached from");
         ResizeObserverSize(self.0)
     }
 }
