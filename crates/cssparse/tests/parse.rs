@@ -187,6 +187,93 @@ fn property_names_that_are_not_ascii_or_are_too_long_are_rejected() {
 }
 
 #[test]
+fn alpha_function_needs_an_origin_color_and_a_slash_and_an_alpha() {
+    // alpha() is relative colour syntax: "from <color> / <alpha-value>", and the alpha may be none or use the alpha keyword.
+    for value in [
+        "alpha(from red / 0.5)",
+        "alpha(from red / none)",
+        "alpha(from red / 50%)",
+        // A sum is serialized with its number first.
+        "alpha(from red / calc(0.25 + alpha))",
+        "alpha(from alpha(from red / 0.5) / alpha)",
+    ] {
+        assert_eq!(parse_value("color", value).as_deref(), Some(value), "{value}");
+    }
+    // Without "/ <alpha-value>" there is nothing to replace, at the top or in the origin; with a bad alpha there is nothing either.
+    for value in [
+        "alpha(from red)",
+        "alpha(from currentcolor)",
+        "alpha(from rgba(255, 0, 0, 0.3))",
+        "alpha(from alpha(from currentcolor / 0.5))",
+        "alpha(from alpha(from currentcolor) / 0.5)",
+        "alpha(red / 0.5)",
+        "alpha(from red /)",
+        "alpha(from red / r)",
+        "alpha(from red / 0.5 0.5)",
+    ] {
+        assert_eq!(parse_value("color", value), None, "{value}");
+    }
+}
+
+#[test]
+fn cross_fade_takes_images_with_optional_percentages_in_either_order() {
+    // The percentage is serialized after the image, a bare colour stays a bare colour and image() stays image().
+    for (written, serialized) in [
+        ("cross-fade( 1% red, green)", "cross-fade(red 1%, green)"),
+        ("cross-fade(1% red , green)", "cross-fade(red 1%, green)"),
+        ("cross-fade(1% red, green )", "cross-fade(red 1%, green)"),
+        ("cross-fade(red 33%, white 33%, blue)", "cross-fade(red 33%, white 33%, blue)"),
+        ("cross-fade(red)", "cross-fade(red)"),
+        ("cross-fade(image(green), red)", "cross-fade(image(green), red)"),
+        ("cross-fade(red 1%, cross-fade(red 2%, green))", "cross-fade(red 1%, cross-fade(red 2%, green))"),
+        ("cross-fade(calc(10% + 5%) red, blue)", "cross-fade(red 15%, blue)"),
+        (
+            "cross-fade(blue, linear-gradient(90deg, rgb(2, 0, 36) 0%, rgb(0, 212, 255) 100%))",
+            "cross-fade(blue, linear-gradient(90deg, rgb(2, 0, 36) 0%, rgb(0, 212, 255) 100%))",
+        ),
+    ] {
+        assert_eq!(parse_value("background-image", written).as_deref(), Some(serialized), "{written}");
+    }
+}
+
+#[test]
+fn cross_fade_rejects_what_the_grammar_does_not_allow() {
+    for value in [
+        "cross-fade()",
+        "cross-fade(none)",
+        "cross-fade(auto blue, 50% red)",
+        "cross-fade(1px red, green)",
+        "cross-fade(calc(1% + 1px) red, green)",
+        "cross-fade(-1% red, green)",
+        "cross-fade(101% red, green)",
+        "cross-fade(1% 2% red, green)",
+        "cross-fade(red 1% 2%, green)",
+        // The three-argument form of the first draft belongs to the prefixed function only.
+        "cross-fade(linear-gradient(red, blue), linear-gradient(blue, red), 50%)",
+    ] {
+        assert_eq!(parse_value("background-image", value), None, "{value}");
+    }
+}
+
+#[test]
+fn prefixed_cross_fade_keeps_the_grammar_of_the_first_draft() {
+    assert_eq!(
+        parse_value("background-image", "-webkit-cross-fade(linear-gradient(red, blue), none, 25%)").as_deref(),
+        Some("-webkit-cross-fade(linear-gradient(red, blue), none, 0.25)")
+    );
+    assert_eq!(parse_value("background-image", "-webkit-cross-fade(red 1%, green)"), None);
+}
+
+#[test]
+fn light_dark_inside_image_set_takes_images_and_not_strings() {
+    // A string is a URL in an image-set() option, and only there: the images of light-dark() are not options.
+    assert!(parse_value("background-image", "image-set(\"a.png\" 1x)").is_some());
+    assert!(parse_value("background-image", "image-set(light-dark(linear-gradient(red, blue), image(red)) 1x)").is_some());
+    assert_eq!(parse_value("background-image", "image-set(light-dark(\"light.png\", \"dark.png\") 1x)"), None);
+    assert_eq!(parse_value("background-image", "light-dark(\"light.png\", \"dark.png\")"), None);
+}
+
+#[test]
 fn symbols_function_is_a_list_style_type() {
     let list_style_type = |value: &str| parse_value("list-style-type", value);
     // The type is kept except for symbolic, the default.

@@ -43,6 +43,7 @@ struct RelativeAlphaColor {
     using Alpha = GetCSSColorParseTypeWithCalcAndSymbolsComponentResult<Descriptor, 0>;
 
     Color origin;
+    // The parser always sets it (alpha() requires "/ <alpha-value>"); when empty, the result is the origin unchanged.
     std::optional<Alpha> alpha;
 
     bool operator==(const RelativeAlphaColor&) const;

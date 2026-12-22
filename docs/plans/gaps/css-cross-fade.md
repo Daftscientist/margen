@@ -8,17 +8,21 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | style |
 | Crates | `cssparse`, `cssstyle`, `pixpaint` |
 | Effort estimate | 2 days |
+| Status | done (2026-12-22) |
 | How sure the cause is | checked (test, failure line and engine code read) |
 
 ### Cause
 
-background-image does not accept cross-fade(&lt;mix>? &lt;image> , &lt;mix>? &lt;image> ...) in the current syntax (percentages first, more than two images, nested), and image-set(light-dark(...)) is accepted where it must be rejected.
+The consumer read `cross-fade()` as `cross-fade( <image> , <image> , <number | percentage> )`, the grammar of the first draft that only `-webkit-cross-fade()` keeps. None of the seven valid cases is in it. The eighth case, `image-set(light-dark("light.png", "dark.png") 1x)`, was accepted because an image-set() option reads a bare string as a URL and `light-dark()` handed that permission on to its two images.
 
-### Brief
+### What was done
 
-1. Update the cross-fade consumer to the CSS Images 4 grammar and serialization; reject light-dark() inside image-set().
+1. `cross-fade( <cf-image># )` with `<cf-image> = <percentage [0,100]>? && [ <image> | <color> ]` is read by `consumeCrossFade`; the first-draft grammar stays in `consumeWebkitCrossFade`.
+2. `CSSCrossfadeValue` keeps the entries (what the value serializes as) and derives the same blend as nested pairs with a progress, so `cssstyle` and the painter are unchanged. The weights follow CSS Images 4; the conversion and the three-argument form that the unprefixed function no longer reads are in [DECISIONS.md](../../DECISIONS.md#2026-12-22-cross-fade-and-alpha-follow-the-current-drafts-the-paint-model-keeps-two-images-gap-css-values). The computed value of a cross-fade of more than two images is a nested one, recorded in [STUBS.md](../../STUBS.md).
+3. `light-dark()` strips the permission for bare strings before it reads its images.
+4. Tests in `crates/cssparse/tests/parse.rs`: the valid and invalid forms, the prefixed form and the `image-set(light-dark(...))` cases.
 
-Note: Seven valid cases and one invalid case.
+Result in the engine job: all 8 cases pass, the five invalid cases that passed before still pass (web-platform-tests 14,436 to 14,469 of 16,112 with the 25 alpha() cases, +33 in all; LayoutTests unchanged at 926 of 1,108; no regression). The CSS Images reftests of `cross-fade()` (`css/css-images/cross-fade-*.html`) are not in the engine job's scope, so the painting of the nested pairs for the new forms was not run there.
 
 ### Done when
 

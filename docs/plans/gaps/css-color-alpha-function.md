@@ -8,20 +8,23 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | style |
 | Crates | `cssparse`, `cssstyle` |
 | Effort estimate | 2 days |
-| How sure the cause is | probable (test and failure line read; engine code not traced to the line) |
+| Status | done (2026-12-22) |
+| How sure the cause is | checked (the failure lines of all 25 cases and the engine code read) |
 
 ### Cause
 
-alpha(from &lt;color> / &lt;alpha-value>) is accepted for the colour property but evaluated as if it were rgba(): the computed values come out in rgb()/rgba() form instead of the color(srgb ...) serialization the tests expect, "none" and out-of-range alpha are not carried through, and the forms without "/ &lt;alpha>" (alpha(from red)) are wrongly accepted.
+Two causes, both in `cssparse`:
 
-### Brief
+- **Computed values (20 cases).** alpha() was parsed and resolved as its own function, but the result was `origin.colorWithAlpha(alpha)`: for an origin kept as 8-bit sRGB (`red`, `rgb(...)`, `rebeccapurple`) the result was again 8-bit sRGB and serialized as `rgb()`/`rgba()`, with the alpha rounded to 1/255 (`0.501961` after a round trip through `rgb(from alpha(from red / 0.5) r g b / alpha)`), and `none` could not be stored (`alpha(from red / none)` became `rgba(255, 0, 0, 0)`). The `alpha` keyword also read a missing alpha as 0, so `alpha(from rgb(0 255 0 / none) / alpha)` lost the `none`. The five cases that already passed had an origin in a color space with floating point components.
+- **Invalid forms (5 cases).** The parser accepted `alpha(from <color>)` with no `/ <alpha-value>` (it stored an empty alpha and the result was the origin), so `alpha(from red)`, `alpha(from rgba(255, 0, 0, 0.3))`, `alpha(from currentcolor)` and the two nested forms were valid.
 
-1. Check which alias the parser maps alpha() to; implement alpha() as its own relative-colour function with the none handling of CSS Color 5.
-2. Make the forms without a "/ alpha" part invalid.
+### What was done
 
-Note: 25 cases: 5 that must be rejected and 20 computed values.
+1. The parser requires `/ <alpha-value>` (`consumeRelativeAlphaColorFunction`).
+2. `CSSRelativeAlphaColorResolver.cpp` replaces the alpha of the origin in the origin's own color space and components, widening 8-bit sRGB to floating point sRGB first, and sets the color() serialization flag. When the new alpha is exactly the `alpha` keyword the origin's alpha is handed on as it is, `none` included; inside an expression it reads as 0, as the channel keywords of the other relative colors do. The choice is in [DECISIONS.md](../../DECISIONS.md#2026-12-22-cross-fade-and-alpha-follow-the-current-drafts-the-paint-model-keeps-two-images-gap-css-values).
+3. Tests in `crates/cssparse/tests/parse.rs` (`alpha_function_needs_an_origin_color_and_a_slash_and_an_alpha`).
 
-Start by running the tests of this group in the engine job (`scripts/margen-engine --steps build,wpt,layouttests`) and reading the first failure line of three of them, to confirm the cause above before you change code.
+Result in the engine job: all 25 cases pass (web-platform-tests 14,436 to 14,469 of 16,112 with the 8 cross-fade cases, +33 in all; LayoutTests unchanged at 926 of 1,108; no regression). `crates/cssstyle/.../StyleExtractorCustom.h` needed no change.
 
 ### Done when
 

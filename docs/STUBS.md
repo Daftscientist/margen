@@ -673,3 +673,9 @@ The engine turns on a CSS property that WebKit ships behind an off-by-default fl
 | `loadHTML` keeps a byte order mark as text | A page that starts with a UTF-8 byte order mark gets a text node for it, where a browser's decoder drops it. The engine test drops it before loading (`fast/text/bidi-embedding-pop-and-push-same-2.html` starts with one) | The same loader change |
 | Two display files of the render tree are in `boxlayout` | `layout/formattingContexts/inline/display/InlineDisplayBoxInlines.h` and `InlineDisplayContent.cpp` are classified as tree code (docs/cut/g5/modern-stages.tsv) but were placed in `boxlayout` before this package; `InlineDisplayBoxInlines.h` is one of the 23 upper headers | Moving them to `rendertree`, with `boxlayout` reaching them through the render tree's include roots |
 | Removed on purpose: the branches of other ports | The iOS, macOS, Cocoa and Windows branches in 30 moved files (among them `RenderBox.cpp`, `RenderLayer.cpp`, `RenderObject.cpp`, the form controls' renderers and native metrics, and `HitTestResult.cpp`'s video controls), and the redesigned text cursor of macOS in `CaretRectComputation.h` (the caret is 1 pixel wide, as it always was in this port) | Not restored: Margen is built in one configuration ([DECISIONS.md](DECISIONS.md), "OS-agnostic core, part 2") |
+
+## Conformance gaps: CSS values (2026-12-22)
+
+| What | Status |
+|---|---|
+| The computed value of a cross-fade() of more than two images | Style computation paints and computes a cross-fade as two images and a progress, so the entries the author wrote (`cross-fade(red 30%, white 30%, blue)`) are held as nested pairs for it, and `getComputedStyle()` returns the nested pairs in the same grammar (`cross-fade(cross-fade(red 50%, white 50%) 60%, blue 40%)` and so on, with `none` left out), not the author's list. The pixels are the same. Removed when `cssstyle` and `pixpaint` take the list of entries. |

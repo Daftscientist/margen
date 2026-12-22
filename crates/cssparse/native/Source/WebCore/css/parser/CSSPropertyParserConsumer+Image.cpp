@@ -40,6 +40,7 @@
 #include "CSSPaintImageValue.h"
 #include "CSSParserContext.h"
 #include "CSSParserTokenRange.h"
+#include "CSSPrimitiveNumericTypes+EvaluateCalc.h"
 #include "CSSPrimitiveNumericTypes.h"
 #include "CSSPropertyParserConsumer+AngleDefinitions.h"
 #include "CSSPropertyParserConsumer+AnglePercentageDefinitions.h"
@@ -975,14 +976,72 @@ template<CSSValueID Name> static RefPtr<CSSValue> consumeConicGradient(CSSParser
 
 // MARK: <cross-fade()>
 
-static RefPtr<CSSValue> consumeCrossFade(CSSParserTokenRange& args, CSS::PropertyParserState& state, CSSValueID functionId)
+// <cf-image> = <percentage [0,100]>? && [ <image> | <color> ]
+static std::optional<CSSCrossfadeValue::Entry> consumeCrossFadeImage(CSSParserTokenRange& args, CSS::PropertyParserState& state)
 {
-    // FIXME: The current CSS Images spec has a pretty different construction than is being parsed here:
+    using Percentage = CSSCrossfadeValue::Percentage;
+
+    // The weights are worked out when the value is made, so a percentage has to be known now: a calc() of percentages is
+    // evaluated here, and a percentage that cannot be (which no valid calc() of percentages is) makes the entry invalid.
+    bool isInvalid = false;
+    auto consumePercentage = [&]() -> std::optional<Percentage> {
+        auto percentage = MetaConsumer<Percentage>::consume(args, state);
+        if (!percentage)
+            return std::nullopt;
+        auto evaluated = CSS::evaluateCalcIfNoConversionDataRequired(*percentage, CSSCalcSymbolTable { });
+        if (!evaluated.isRaw()) {
+            isInvalid = true;
+            return std::nullopt;
+        }
+        return evaluated;
+    };
+
+    // The percentage may come before or after the image.
+    auto percentage = consumePercentage();
+
+    // A color is held as a color image, the value image() makes. Only a color written as itself serializes as itself.
+    RefPtr<CSSValue> image;
+    bool isBareColor = false;
+    auto rangeBeforeImage = args;
+    image = consumeImage(args, state);
+    if (!image) {
+        args = rangeBeforeImage;
+        auto color = consumeUnresolvedColor(args, state);
+        if (!color)
+            return std::nullopt;
+        image = RefPtr<CSSValue> { CSSColorImageValue::create(WTF::move(*color)) };
+        isBareColor = true;
+    }
+
+    if (!percentage)
+        percentage = consumePercentage();
+    if (isInvalid)
+        return std::nullopt;
+
+    return CSSCrossfadeValue::Entry { image.releaseNonNull(), isBareColor, WTF::move(percentage) };
+}
+
+static RefPtr<CSSValue> consumeCrossFade(CSSParserTokenRange& args, CSS::PropertyParserState& state)
+{
+    // cross-fade() = cross-fade( <cf-image># )
+    // https://drafts.csswg.org/css-images-4/#funcdef-cross-fade
+
+    Vector<CSSCrossfadeValue::Entry> entries;
+    do {
+        auto entry = consumeCrossFadeImage(args, state);
+        if (!entry)
+            return nullptr;
+        entries.append(WTF::move(*entry));
+    } while (consumeCommaIncludingWhitespace(args));
+
+    return CSSCrossfadeValue::create(WTF::move(entries));
+}
+
+static RefPtr<CSSValue> consumeWebkitCrossFade(CSSParserTokenRange& args, CSS::PropertyParserState& state)
+{
+    // -webkit-cross-fade() = -webkit-cross-fade( [ <image> | none ], [ <image> | none ], [ <number [0,1]> | <percentage [0,100]> ] )
     //
-    //    cross-fade() = cross-fade( <cf-image># )
-    //    <cf-image> = <percentage [0,100]>? && [ <image> | <color> ]
-    //
-    //  https://drafts.csswg.org/css-images-4/#funcdef-cross-fade
+    // This is the grammar of the first draft of cross-fade(). The unprefixed function has the grammar of the current draft above.
 
     auto fromImageValueOrNone = consumeImageOrNone(args, state);
     if (!fromImageValueOrNone || !consumeCommaIncludingWhitespace(args))
@@ -999,7 +1058,7 @@ static RefPtr<CSSValue> consumeCrossFade(CSSParserTokenRange& args, CSS::Propert
         fromImageValueOrNone.releaseNonNull(),
         toImageValueOrNone.releaseNonNull(),
         WTF::move(*numberOrPercentage),
-        functionId == CSSValueWebkitCrossFade
+        true
     );
 }
 
@@ -1028,6 +1087,10 @@ static RefPtr<CSSValue> consumeColorImage(CSSParserTokenRange& args, CSS::Proper
 
 static RefPtr<CSSValue> consumeLightDarkImage(CSSParserTokenRange& args, CSS::PropertyParserState& state, OptionSet<AllowedImageType> allowedImageTypes)
 {
+    // light-dark() takes <image>s. A bare string is an image only where the context says it is a URL (the options of
+    // image-set()), and that does not reach inside light-dark(): image-set(light-dark("a.png", "b.png") 1x) is invalid.
+    allowedImageTypes = allowedImageTypes - AllowedImageType::RawStringAsURL;
+
     auto lightValueOrNone = consumeImageOrNone(args, state, allowedImageTypes);
     if (!lightValueOrNone || !consumeCommaIncludingWhitespace(args))
         return nullptr;
@@ -1233,9 +1296,9 @@ RefPtr<CSSValue> consumeImage(CSSParserTokenRange& range, CSS::PropertyParserSta
         case CSSValueRepeatingConicGradient:
             return consumeGeneratedImage([&](auto& args) { return consumeConicGradient<CSSValueRepeatingConicGradient>(args, state); });
         case CSSValueWebkitCrossFade:
-            return consumeGeneratedImage([&](auto& args) { return consumeCrossFade(args, state, functionId); });
+            return consumeGeneratedImage([&](auto& args) { return consumeWebkitCrossFade(args, state); });
         case CSSValueCrossFade:
-            return consumeGeneratedImage([&](auto& args) { return consumeCrossFade(args, state, functionId); });
+            return consumeGeneratedImage([&](auto& args) { return consumeCrossFade(args, state); });
         case CSSValueWebkitNamedImage:
             return consumeGeneratedImage([&](auto& args) { return consumeWebkitNamedImage(args); });
         case CSSValueImage:
