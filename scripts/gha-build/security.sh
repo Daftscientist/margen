@@ -154,6 +154,7 @@ report_sanitize() {
     line=$(grep -m1 "^$crate " "$out/results.txt" 2>/dev/null)
     case "$line" in
       "") status=1; echo "::error::$crate has no result" ;;
+      *" test=OK "*" tests_passed=0 "*) status=1; echo "::error::$crate ran no test" ;;
       *" build=OK "*" test=OK "*" sanitizer_reports=0") ;;
       *OUT-OF-TIME*) status=1; echo "::error::$crate was not finished in the time of this run; what was compiled is cached, so run the job again" ;;
       *" build=FAIL "*)
