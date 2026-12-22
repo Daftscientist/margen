@@ -26,7 +26,7 @@ The stripped engine (HTML and CSS only) is finished and is split into crates, bo
 | Everything else | Planned (`stylecompose`, `paintcompose`, `axtree`, `pagerun`); each has a plan in [`plans/`](plans/) |
 | `stylecompose` | Not a crate yet: it builds and updates renderers, so it follows `rendertree` with renderers. Its second set of boundary cuts is done (2026-12-18); the order of the work before it is in [plans/stylecompose.md](plans/stylecompose.md). The render tree's renderers have been split into tree, layout and paint parts, family by family, as the preparation for `rendertree` v1: blocks, layers, grid, text and inline, controls, flex and tables are done (2026-12-18 to 2026-12-21; [STUBS.md](STUBS.md), "G5" sections) |
 
-So 28 crates and 2 platform hosts exist. Preparation ("prep") work, which cuts the wrong-direction dependencies out of the old code before a crate takes it over, has merged for `pixpaint`, `stylecompose`, `paintcompose`, `cssstyle`, `imgcodec`, `webdata`, `textshape`, `resload`, `paintlist`, `animtimeline`, `pagerun`, `boxlayout`, `gfxtypes` and `axtree`.
+So 30 crates exist, 2 of them platform hosts. Preparation ("prep") work, which cuts the wrong-direction dependencies out of the old code before a crate takes it over, has merged for `pixpaint`, `stylecompose`, `paintcompose`, `cssstyle`, `imgcodec`, `webdata`, `textshape`, `resload`, `paintlist`, `animtimeline`, `pagerun`, `boxlayout`, `gfxtypes` and `axtree`.
 
 ## Stages
 

@@ -30,3 +30,6 @@ python3 docs/assets/pipeline.py       # pipeline-light.svg and pipeline-dark.svg
 The SVG files come out the same on every machine.
 
 GitHub shows the light or the dark file to match the reader's theme, because the README names both in a `<picture>` element.
+
+
+**Phone layout.** `pipeline.py` also writes `pipeline-narrow-light.svg` and `pipeline-narrow-dark.svg`, the same pipeline stacked vertically. The README serves them through a `<picture>` with a `max-width: 520px` media query, so phones get the stacked graphic and wider screens the desktop one.
