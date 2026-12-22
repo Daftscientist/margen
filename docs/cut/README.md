@@ -53,7 +53,7 @@ Each gate separates one layer from the layers above it. Status below is taken fr
 | G2 | The CSS model (stylesheet, rule, selector and value parsing) from the DOM, the loader and everything above. Also the resource cache (`resload`) from the loading runtime | `cssparse`; `webnames` and `resload` planned | **Done.** Z (#55) and L (#58) merged: zero seams for both the CSS model and the resource cache. `cssparse` builds and passes its tests on its own |
 | G3 | The DOM from style, rendering, SVG, animation and accessibility | `domtree`, `markdom`, `svgdom` | **Done as far as it can go.** Z2 merged (#61); its gate passes with zero seams. The three crates compile but their tests do not link yet, because some code they call belongs to crates that do not exist yet |
 | G4 | Style resolution from the render tree. The glue that runs style and builds renderers moves to a compose layer above both | `cssstyle`, `stylecompose` | **Partly done.** P0 to P11b merged, except P12 (the crate). R (relocation) is unfinished and kept as tag `wip/g4-r`. Z not started |
-| G5 | The render tree and layout from the page runtime and from paint backends | `rendertree`, `boxlayout` | **Partly done.** P0, A1, A2, V, B1, B2 merged (last: #65). B3 and B4 unfinished (tags). The inline, line layout, flex and later packages not started |
+| G5 | The render tree and layout from the page runtime and from paint backends | `rendertree`, `boxlayout` | **Partly done.** P0, A1, A2, V, B1, B2, B3 and B4 merged (last: #118 and #119). The inline, line layout, flex and later packages not started |
 | G6 | Painting: a backend-free drawing vocabulary and display list, separate from the Skia raster | `gfxtypes`, `paintlist`, `pixpaint`, `textshape`, `imgcodec`, `margen-skia` | **Started.** Only P0 (interfaces and gate tooling, #25) merged |
 | G7 | The top: the page runtime as its own layer, accessibility, snapshots, and proof that the reference tests pass through the crates | `pagerun`, `axtree`, `docshot`, `stylecompose`, `paintcompose` | **Started.** P0 (#24) and P0A (accessibility interfaces, #28) merged |
 
@@ -111,12 +111,12 @@ The ownership tables here decided which crate holds a file when they named one. 
 
 ## Unfinished work kept as tags
 
-Three packages were in progress when the old branches were cleaned up on 2026-12-16. They never merged. Each is kept as a git tag so the crate that needs it can pick it up.
+Three packages were in progress when the old branches were cleaned up on 2026-12-16. They never merged. Each is kept as a git tag. `wip/g4-r` can be picked up by the crate that needs it; the other two were done again from a newer `main` and merged, so their tags are only a record.
 
-| Tag | What it was | Picked up by |
+| Tag | What it was | State |
 |---|---|---|
-| `wip/g4-r` | G4 R: moving style contracts, animation types and DOM bridges into their final directories, and removing the temporary compatibility entries left by earlier G4 packages | `cssstyle` |
-| `wip/g5-b3` | G5 B3: splitting block layout algorithms, floats and positioning out of the render-tree classes, behind layout and paint services | `rendertree`, `boxlayout` |
-| `wip/g5-b4` | G5 B4: one commit of wiring only (build entries, interface headers, empty source files) for the block-flow layout step. No implementation | `rendertree` |
+| `wip/g4-r` | G4 R: moving style contracts, animation types and DOM bridges into their final directories, and removing the temporary compatibility entries left by earlier G4 packages | Not merged; to be picked up by `cssstyle` |
+| `wip/g5-b3` | G5 B3: splitting block layout algorithms, floats and positioning out of the render-tree classes, behind layout and paint services | Redone and merged as [#118](g5/b3-results.md) |
+| `wip/g5-b4` | G5 B4: one commit of wiring only (build entries, interface headers, empty source files) for the block-flow layout step. No implementation | Redone and merged as [#119](g5/b4-results.md) |
 
-To look at one: `git log main..wip/g5-b3`. These are based on an older `main` and will need rebasing or reapplying.
+To look at one: `git log main..wip/g4-r`. The tags are based on an older `main` and will need rebasing or reapplying.

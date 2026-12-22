@@ -110,7 +110,7 @@ Hand-written pages used to check the demo viewer, `margen-view`.
 
 ## Fuzz reproducers (`fuzz/`)
 
-Fuzzing feeds the HTML and CSS parsers large amounts of generated input to find crashes and hangs ([`docs/FUZZING.md`](../docs/FUZZING.md); [`scripts/run-fuzz.sh`](../scripts/run-fuzz.sh) runs it, with a separate sanitizer build). These are the inputs from the whole-engine build that existed before the crates; the fuzzers of the crates are in [`fuzz/`](../fuzz/README.md) at the top of the repository and keep their own regression inputs. When the older harness finds a problem, the input that triggered it is kept here.
+Fuzzing feeds the HTML and CSS parsers large amounts of generated input to find crashes and hangs ([`docs/FUZZING.md`](../docs/FUZZING.md); [`scripts/run-fuzz.sh`](../scripts/run-fuzz.sh) runs it, with a separate sanitizer build). These are the inputs from the whole-engine build that existed before the crates; the fuzzers of the crates are in [`fuzz/`](../fuzz/README.md) at the top of the repository and keep their own regression inputs. Those have no open findings: the two the first runs found are fixed (#139) and their inputs are in `fuzz/regressions/`, so the crates' `fuzz/regressions-open/` folder is gone. The folder below, `tests/fuzz/regressions-open/`, belongs to the older harness and still holds one open finding. When the older harness finds a problem, the input that triggered it is kept here.
 
 | Directory | What it holds |
 |---|---|
