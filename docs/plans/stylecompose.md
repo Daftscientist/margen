@@ -2,6 +2,38 @@
 
 > Written on 2026-12-16 from the state of the tree at that time; line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. In particular: there is no `margen` facade, `hostbridge`, `pageview` or `margen-tools` crate (where this plan gives them files or work, that goes to the crate that uses it, and each crate defines its own small host interface); `platsupport` content goes into `margen-wtf`; and the branch `rust-workspace` is now `main`. Effort estimates are rough working hours.
 
+## Status 2026-12-22 (package stylecompose): the crate exists and owns the composer; it links on its own after rendertree version 1
+
+The crate `crates/stylecompose` exists. It owns the composer's 31 files (15 translation units, about 9,100 lines), moved with `git mv` from `webkit/Source/WebCore/stylecompose` to the same paths under `crates/stylecompose/native`, with their records. The decision is in [DECISIONS.md](../DECISIONS.md), "2026-12-22: stylecompose is a crate now"; it replaces the first point of the decision of 2026-12-18 below (no crate before the renderers) and keeps the rest.
+
+What changed since 2026-12-18 is how the code is built and tested. The crates are the source of truth, `webkit/` holds only code no crate has claimed, and the engine job builds every crate's files with the rest of the engine and tests the result on every pull request. So the composer is compiled and tested from its crate today, and what waits for the renderers is only the crate's own Cargo build.
+
+**What works** (the brief: WebKit's own `Style::TreeResolver`, `RenderTreeUpdater` and invalidation, no Stylo; a change restyles only what changed and updates the render tree):
+
+- On the whole engine, all of it. The crate's engine test, `native/Source/Margen/stylecompose_plumbing.cpp`, changes a page through the web's own calls (`classList`, `setAttribute`, `textContent`, `appendChild`, `remove`, `insertRule`, `deleteRule`, `<style>` text) and reads `getBoundingClientRect()` after each: the next read has the new geometry. On a list of 200 elements it counts the work: a one-element change gives a style update of one element with all renderers kept; a class no rule reads starts no style pass; `display: none` removes one renderer; a class read by a descendant selector restyles its three matches and not the 197 other children; an inherited property restyles all of them in place. The parts are checked one by one by the existing programs `margen_g4_p3_plumbing` (invalidation), `margen_g4_p5_plumbing` (used values), `margen_g4_p9_plumbing` (transitions and animations started by a style change) and `margen_g4_p11_plumbing` (the pipeline, generated content, interleaved layout).
+- In the crate alone, its boundary ([tests/boundary.rs](../../crates/stylecompose/tests/boundary.rs), 4 tests): every file recorded once; no other crate includes a composer header or names `StyleCompose::` in code; the composer includes only its own headers, headers of the crates below it (not `boxlayout`), and the headers listed in [unclaimed-headers.tsv](../../crates/stylecompose/unclaimed-headers.tsv).
+
+**What does not work yet**, with the reason ([STUBS.md](../STUBS.md), "stylecompose (2026-12-22)"):
+
+- `cargo build -p stylecompose` compiles none of the C++, and the crate has no Rust API. The composer's includes reach 38 headers that no crate owns: 36 are renderer and render tree builder headers under `rendering/`, one is `platform/ScrollAnimator.h`, one `Modules/highlight/AppHighlightStorage.h`. Linking needs the renderer classes themselves (287 `.cpp` under `rendering/`, of which the G5 packages are splitting the layout and paint halves off).
+- A program built from the crates is therefore live in the correct but not the incremental way: `cssstyle`'s renderer-free driver resolves style when it is read and drops what it cached when the document changes, and `boxlayout` lays the document out anew on each call. WebKit's invalidation cannot be used without a render tree: `Node::invalidateStyle` returns at once unless the document has a living render tree.
+- The engine test's build target is not in the engine's build list yet, and the area's reference tests are not in the engine job's lists; both lists are outside this package (see "Outside this package" below).
+
+**Order from here**:
+
+1. `rendertree` version 1 ([plans/rendertree.md](rendertree.md)): the renderer classes after the G5 family splits, the render tree builder, the element renderer factory, `RenderTreeTeardown`. Each header it takes leaves `unclaimed-headers.tsv`; the boundary test prints the rows that can go.
+2. The three boundary cuts under "Remaining" in the status of 2026-12-18, which are still open and are in `webkit/` files: `RenderDocumentExtension` owning the composer's driver and pending update; the update driver's view half (hit testing, caret from a point, event regions, scroll animations, page boxes), which goes to `pagerun`; `rendering/editing/EditingStyle.cpp` using the used-value extractor.
+3. This crate's build: a `build.rs` like `animtimeline`'s over `native/sources.txt`; dependencies `rendertree`, `animtimeline`, `cssstyle`; registration as the document update driver in place of `cssstyle`'s renderer-free one; then the Rust API and the tests of "Tests to add" (render tree shape, incremental updates counted through the API, parity with the renderer-free driver).
+4. The `Window`'s liveness goes through this crate from then on: a change is recorded, and `get_bounding_client_rect` updates style, render tree and layout for what changed.
+
+**Outside this package** (reported to the hub, not edited here):
+
+- `webkit/Source/Margen/CMakeLists.txt`: the target `margen_stylecompose_plumbing` (eight lines, like `margen_g4_p11_plumbing`). With it the engine job ran 16 of 16 plumbing programs green on 2026-12-22.
+- `scripts/verify/wpt.py`, `tests/wpt/`: a reftest area for the composer's part of the box tree (`css/css-content/`, `css/css-pseudo/`, `css/css-lists/`, `css/css-display/`, `css/CSS2/generate/`, `css/CSS2/lists/`): 598 tests, 394 passing in a trial run, no regression in the others. `scripts/verify/layouttests.py`, `tests/layouttests/`: `fast/css-generated-content`, `fast/lists` and `fast/dynamic`, by the same rule as the directories already there.
+- `docs/ARCHITECTURE.md`: the layer table's row for `stylecompose` and the crate count.
+
+**Done in this package**: the move and the records; the crate with its boundary test and the list of unclaimed headers; the engine test; four branches of ports Margen does not build removed from the composer (iOS device motion includes, the Mac accessibility call after render tree creation, the Cocoa include and the iOS Mail tree depth), so the crate starts at zero in the core-portability ratchet (`scripts/check-core-portable.py`); the documents. Checks: `margen-build stylecompose` green (4 tests); the engine job green with no regression against the baselines (15 plumbing programs, 29 feature tests, 11,142 of 12,465 web-platform-tests, 903 of 1,074 LayoutTests); `check-one-owner` (2,133 translation units in 19 crates), `check-ffi`, `check-core-portable`.
+
 ## Status 2026-12-18 (package stylecompose-crate): the crate waits for renderers; second cut set
 
 The crate is still not created, and creating it is not the next step: first the render tree must have its renderers (rendertree version 1). The decision and its reasons are in [DECISIONS.md](../DECISIONS.md), "The style composer becomes a crate after the render tree has renderers". In short:
