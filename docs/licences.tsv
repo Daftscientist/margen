@@ -11508,6 +11508,8 @@ webkit/Source/WebCore/accessibility/AXCoreObject.cpp	BSD-3-Clause	permissive	hea
 webkit/Source/WebCore/accessibility/AXCoreObject.h	BSD-2-Clause	permissive	header	webkit	-
 webkit/Source/WebCore/accessibility/AXCrossProcessSearch.cpp	BSD-2-Clause	permissive	header	webkit	-
 webkit/Source/WebCore/accessibility/AXCrossProcessSearch.h	BSD-2-Clause	permissive	header	webkit	-
+webkit/Source/WebCore/accessibility/AXDetachedRuntimeHost.cpp	LGPL-2.1-or-later	copyleft	tag	webkit	-
+webkit/Source/WebCore/accessibility/AXDetachedRuntimeHost.h	LGPL-2.1-or-later	copyleft	tag	webkit	-
 webkit/Source/WebCore/accessibility/AXGeometryManager.cpp	BSD-2-Clause	permissive	header	webkit	-
 webkit/Source/WebCore/accessibility/AXGeometryManager.h	BSD-2-Clause	permissive	header	webkit	-
 webkit/Source/WebCore/accessibility/AXID.h	BSD-2-Clause	permissive	header	webkit	-
