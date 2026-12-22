@@ -1876,4 +1876,4 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 - `normal` for `text-autospace` only, with the LayoutTest taken off its list. Rejected for now: it changes the width of every mixed line for one test, and the shorthand's test would still fail. The work it needs is in the brief of group 102.
 - Rejecting the values that layout does not act on. Rejected, as in "new CSS values are accepted before layout acts on them" of the same day; [STUBS.md](STUBS.md) lists them.
 
-**Result.** 90 of the 92 tests of groups 7 and 92 pass in the engine job with the package's patch, with no regression in the web-platform-tests or the LayoutTests. The two that remain are [group 102](plans/gaps/css-text-spacing-initial-values.md).
+**Result.** 90 of the 92 tests of groups 7 and 92 pass in the engine job, with no regression in the web-platform-tests or the LayoutTests. The two that remain are [group 102](plans/gaps/css-text-spacing-initial-values.md).

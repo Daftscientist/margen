@@ -61,4 +61,4 @@ The cause was right. 77 of 79 tests pass in the engine job; the other two are th
 - `text-spacing` is a shorthand of `text-spacing-trim` and `text-autospace`. It is written as the empty string when only one of the two is `auto`, which the shorthand cannot say.
 - Text set upright with `text-combine-upright` gets no space from `text-autospace`.
 - `punctuation` and `replace` are kept for the computed value: layout does not act on `punctuation`, and treats `replace` like `insert` ([STUBS.md](../../STUBS.md#css-feature-flags-2026-12-22)).
-- The font values, the shaping, the value types and the builder are outside the package's paths; they came as the package's needs-outside patch.
+- The spacing of a font is in `fontvalues` (`TextSpacing.h`, `FontDescription.h`), what shaping does with it in `fontcore`, the value types in `svgdom` and the style builder in `cssstyle`.
