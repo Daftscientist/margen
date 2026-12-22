@@ -27,8 +27,13 @@
 #include "StyleCounterReset.h"
 
 #include "CSSCustomIdentValue.h"
+#include "CSSFunctionValue.h"
+#include "CSSPrimitiveValue.h"
+#include "CSSValuePair.h"
 #include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericTypes+CSSValueConversion.h"
+#include "StylePrimitiveNumericTypes+CSSValueCreation.h"
+#include "StylePrimitiveNumericTypes+Serialization.h"
 #include "StyleValueTypes+CSSValueConversion.h"
 
 namespace WebCore {
@@ -40,14 +45,68 @@ using namespace CSS::Literals;
 
 auto CSSValueConversion<CounterResetValue>::operator()(BuilderState& state, const CSSValue& value) -> CounterResetValue
 {
-    auto pair = requiredPairDowncast<CSSCustomIdentValue, CSSPrimitiveValue>(state, value);
-    if (!pair)
-        return { CustomIdent { emptyAtom() }, 1_css_integer };
+    // The value is one of:
+    //   <counter-name> <integer>        a pair
+    //   reversed( <counter-name> ) <integer>   a pair
+    //   reversed( <counter-name> )      a reversed counter without a value, the function alone
+    // (see consumeCounterReset).
 
-    return {
-        toStyleFromCSSValue<CustomIdent>(state, pair->first),
-        toStyleFromCSSValue<Integer<>>(state, pair->second),
+    auto reversedCounter = [&](const CSSValue& reversedFunction, std::optional<Integer<>>&& integer) -> CounterResetValue {
+        auto arguments = requiredFunctionDowncast<CSSValueReversed, CSSCustomIdentValue, 1>(state, reversedFunction);
+        if (!arguments)
+            return { CustomIdent { emptyAtom() }, true, WTF::move(integer) };
+        return { toStyleFromCSSValue<CustomIdent>(state, *arguments->begin()), true, WTF::move(integer) };
     };
+
+    if (value.isFunctionValue())
+        return reversedCounter(value, std::nullopt);
+
+    RefPtr pair = requiredDowncast<CSSValuePair>(state, value);
+    if (!pair)
+        return { CustomIdent { emptyAtom() }, false, 1_css_integer };
+
+    auto integer = requiredDowncast<CSSPrimitiveValue>(state, pair->second());
+    if (!integer)
+        return { CustomIdent { emptyAtom() }, false, 1_css_integer };
+
+    if (pair->first().isFunctionValue())
+        return reversedCounter(pair->first(), toStyleFromCSSValue<Integer<>>(state, *integer));
+
+    auto name = requiredDowncast<CSSCustomIdentValue>(state, pair->first());
+    if (!name)
+        return { CustomIdent { emptyAtom() }, false, 1_css_integer };
+
+    return { toStyleFromCSSValue<CustomIdent>(state, *name), false, toStyleFromCSSValue<Integer<>>(state, *integer) };
+}
+
+auto CSSValueCreation<CounterResetValue>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const CounterResetValue& value) -> Ref<CSSValue>
+{
+    Ref name = createCSSValue(pool, style, value.name);
+    if (value.isReversed)
+        name = CSSFunctionValue::create(CSSValueReversed, WTF::move(name));
+
+    if (!value.value)
+        return name;
+
+    CSSValueListBuilder list;
+    list.append(WTF::move(name));
+    list.append(createCSSValue(pool, style, *value.value));
+    return CSS::makeListCSSValue<SerializationSeparatorType::Space>(WTF::move(list));
+}
+
+void Serialize<CounterResetValue>::operator()(StringBuilder& builder, const CSS::SerializationContext& context, const Style::ComputedStyle& style, const CounterResetValue& value)
+{
+    if (value.isReversed) {
+        builder.append("reversed("_s);
+        serializationForCSS(builder, context, style, value.name);
+        builder.append(')');
+    } else
+        serializationForCSS(builder, context, style, value.name);
+
+    if (value.value) {
+        builder.append(' ');
+        serializationForCSS(builder, context, style, *value.value);
+    }
 }
 
 } // namespace Style
