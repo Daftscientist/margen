@@ -537,6 +537,7 @@ fast/inline/hidpi-root-inlinebox-integral-rounding-table-simple.html
 fast/inline/hidpi-rtl-text-does-not-fit-line-and-gets-cut-off.html
 fast/inline/hidpi-slow-path-text-on-subpixel-position.html
 fast/inline/hidpi-underline-under-superscript.html
+fast/inline/hyphenation-when-overflow-wrap-is-break-word.html
 fast/inline/ideographic-baseline-with-block-inside.html
 fast/inline/ideographic-baseline-with-vertical-align.html
 fast/inline/incorrec-text-align-when-inside-inline-box.html
@@ -586,6 +587,7 @@ fast/inline/list-marker-nested-and-collapsed.html
 fast/inline/list-marker-with-streching-line-box.html
 fast/inline/list-marker-with-streching-line-box2.html
 fast/inline/margin-with-float-and-block-in-inline.html
+fast/inline/min-content-width-with-hypens.html
 fast/inline/min-max-width-and-preferred-width.html
 fast/inline/min-width-with-inline-boxes.html
 fast/inline/mismatching-inline-baseline-and-empty-content.html
@@ -617,6 +619,7 @@ fast/inline/overflow-truncate-with-self-painting-layer.html
 fast/inline/overflow-truncate-with-self-painting-layer2.html
 fast/inline/overflow-with-text-ellipsis.html
 fast/inline/overflowing-content-inside-inline-box.html
+fast/inline/overflowing-content-with-hypens.html
 fast/inline/overflowing-inline-box-decoration-in-nowrap.html
 fast/inline/overflowing-inline-end-decoration-with-break-all.html
 fast/inline/padding-ellipsis-right.html
