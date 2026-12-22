@@ -14,7 +14,7 @@ Part 2 was to be steps 3 and 4 of "Order from here" below: the crate's build scr
 
 **Order from here** (replaces steps 1 to 4 below):
 
-1. `rendertree` builds its renderers on its own: its two header lists empty, as recorded in its STUBS rows.
+1. **Done (rendertree v2, 2026-12-22):** `rendertree` builds its renderers on its own; its two header lists are empty, and 8 of the 13 headers below have an owner with it. 5 are left: `AppHighlightStorage.h`, `ContentfulPaintChecker.h`, `RenderLayerCompositor.h`, `TextIterator.h` and `StyleQueryFactsAdapter.h`.
 2. Owners for the 13 headers this crate still waits for, or the includes cut. The render tree's own adapters (`StyleableRenderAdapter.h`, `G4AnchorGeometry.h`, `StyleQueryFactsAdapter.h`, `StyleRenderValueOverloads.h`) and the view-transition renderers belong below the composer. The update driver's view half (`ScrollAnimator.h`, `AppHighlightStorage.h`, `TextIterator.h`, `ContentfulPaintChecker.h`, `RenderLayerCompositor.h`) leaves the composer with the cut "DocumentUpdateDriver is a fat interface" (step 2 of the older order below). `PositionedLayoutConstraints.h` and `RenderLayoutState.h` are layout's: if they go to `boxlayout`, the composer's includes of them must be cut, because the composer does not depend on the layout engine.
 3. This crate's build, dependencies and registration, as step 3 below.
 4. `Layout` on the `Window` (`boxlayout` part 2, [plans/boxlayout.md](boxlayout.md)), then the `margen` crate registers the composer for windows that run it, and this crate's tests check through the `Window` in Rust what `margen_stylecompose_plumbing` checks on the whole engine.

@@ -1055,12 +1055,14 @@ layout/formattingContexts/inline/IntrinsicWidthHandler.cpp @header:RenderStyleGe
 layout/formattingContexts/inline/RangeBasedLineBuilder.cpp @header:RenderStyleGetters
 layout/formattingContexts/inline/TextOnlySimpleLineBuilder.cpp @header:RenderStyleGetters
 layout/formattingContexts/inline/display/InlineDisplayContent.cpp
+layout/formattingContexts/inline/display/InlineDisplayContentLines.cpp
 layout/formattingContexts/inline/display/InlineDisplayContentBuilder.cpp @header:RenderStyleGetters
 layout/formattingContexts/inline/display/InlineDisplayLineBuilder.cpp @header:RenderStyleGetters
 layout/formattingContexts/inline/invalidation/InlineInvalidation.cpp @header:RenderStyleGetters
 layout/formattingContexts/inline/ruby/RubyFormattingContext.cpp @header:RenderStyleGetters
 layout/formattingContexts/inline/text/TextBreakingPositionCache.cpp @header:RenderStyleGetters
 layout/formattingContexts/inline/text/TextUtil.cpp @header:RenderStyleGetters
+layout/formattingContexts/inline/text/TextUtilSimplifiedMeasuring.cpp @header:RenderStyleGetters
 layout/formattingContexts/table/TableFormattingContext.cpp @header:RenderStyleGetters
 layout/formattingContexts/table/TableFormattingGeometry.cpp @header:RenderStyleGetters
 layout/formattingContexts/table/TableFormattingQuirks.cpp @header:RenderStyleGetters
@@ -1087,6 +1089,7 @@ layout/integration/inline/LayoutIntegrationInlineContentPainter.cpp @header:Rend
 layout/integration/inline/LayoutIntegrationLineLayout.cpp @header:RenderStyleGetters
 layout/integration/inline/LayoutIntegrationPagination.cpp @header:RenderStyleGetters
 layout/layouttree/LayoutBox.cpp @header:RenderStyleGetters
+layout/layouttree/LayoutBoxQueries.cpp @header:RenderStyleGetters
 layout/layouttree/LayoutBoxGeometry.cpp
 layout/layouttree/LayoutElementBox.cpp @header:RenderStyleGetters
 layout/layouttree/LayoutInitialContainingBlock.cpp
@@ -1191,6 +1194,7 @@ page/FrameDestructionObserver.cpp
 platform/network/FrameIdentifier.cpp
 page/FrameSnapshotting.cpp @header:RenderStyleGetters @cost:6
 page/FrameTree.cpp
+rendering/FilterPainter.cpp @no-unify
 rendering/FrameView.cpp @header:RenderStyleGetters @cost:6
 page/ImageAnalysisQueue.cpp
 page/ImageOverlayController.cpp @header:RenderStyleGetters @cost:6
@@ -1328,13 +1332,16 @@ paint/g5/c/RenderListItemPaint.cpp @no-unify
 paint/g5/c/RenderListMarkerPaint.cpp @no-unify
 paint/g5/c/RenderScrollbarPartPaint.cpp @no-unify
 paint/g5/e/RenderImagePaint.cpp @no-unify
+paint/g5/e/StyleImageRendererPaint.cpp @no-unify
 paint/g5/e/RenderReplacedPaint.cpp @no-unify
 paint/g5/e/RenderReplicaPaint.cpp @no-unify
+paint/g5/e/RenderViewTransitionCapturePaint.cpp @no-unify
 paint/g5/e/RenderWidgetPaint.cpp @no-unify
 paint/g5/f/RenderFlexibleBoxPaint.cpp @no-unify
 paint/g5/g/RenderGridPaint.cpp @no-unify
 paint/g5/h/RenderLayerCompositing.cpp @no-unify
 paint/g5/h/RenderLayerPaint.cpp @no-unify
+paint/g5/h/FilterPainting.cpp @no-unify
 paint/g5/h/RenderLayerSVGAdditionsPaint.cpp @no-unify
 paint/g5/i1/RenderCombineTextPaint.cpp @no-unify
 paint/g5/i1/RenderInlinePaint.cpp @no-unify
@@ -1379,6 +1386,7 @@ paint/g5/svg-geo/RenderSVGRectPaint.cpp @no-unify
 paint/g5/svg-geo/RenderSVGRootPaint.cpp @no-unify
 paint/g5/svg-geo/RenderSVGShapePaint.cpp @no-unify
 paint/g5/svg-geo/SVGRenderingContextPaint.cpp @no-unify
+paint/g5/svg-geo/SVGRenderSupportPaint.cpp @no-unify
 paint/g5/svg-geo/SvgGeometryPaintFamily.cpp @no-unify
 paint/g5/t/RenderTableCellPaint.cpp @no-unify
 paint/g5/t/RenderTablePaint.cpp @no-unify
@@ -1387,6 +1395,7 @@ paint/g5/t/RenderTableSectionPaint.cpp @no-unify
 paint/g5/ud/EventRegionContextPaint.cpp @no-unify
 paint/g5/ud/RenderTreeAsTextPaint.cpp @no-unify
 paint/g5/v/FrameViewPaint.cpp @no-unify
+paint/g5/v/ScrollViewPaint.cpp @no-unify
 paint/g5/v/FrameViewStyle.cpp @no-unify
 
 platform/BoxExtents.cpp
@@ -1446,6 +1455,7 @@ platform/ScrollSnapAnimatorState.cpp
 platform/ScrollTypes.cpp
 platform/ScrollView.cpp @cost:3
 platform/ScrollableArea.cpp @cost:3
+platform/ScrollPainter.cpp
 platform/Scrollbar.cpp
 platform/ScrollbarTheme.cpp
 platform/ScrollbarThemeComposite.cpp
@@ -1872,6 +1882,7 @@ rendering/RenderButton.cpp @header:RenderStyleGetters @cost:7
 rendering/RenderCombineText.cpp @header:RenderStyleGetters @cost:5
 rendering/RenderCounter.cpp @header:RenderStyleGetters @cost:6
 rendering/RenderDOMServices.cpp @no-unify
+rendering/RenderDocumentExtension.cpp @no-unify
 rendering/RenderDeprecatedFlexibleBox.cpp @header:RenderStyleGetters @cost:7
 rendering/RenderEditingNotifications.cpp
 rendering/RenderElement.cpp @header:RenderStyleGetters @cost:12
@@ -1935,6 +1946,7 @@ rendering/RenderTextFragment.cpp @header:RenderStyleGetters
 rendering/RenderTextLineBoxes.cpp @header:RenderStyleGetters
 rendering/RenderTheme.cpp @header:RenderStyleGetters
 rendering/RenderTreeAsText.cpp @header:RenderStyleGetters
+rendering/RenderTreeTheme.cpp @no-unify
 rendering/RenderTreeOrder.cpp
 rendering/RenderTreeMutationDisallowedScope.cpp
 rendering/RenderVTTCue.cpp @header:RenderStyleGetters
@@ -1961,6 +1973,7 @@ rendering/anchors/G4AnchorGeometry.cpp
 rendering/anchors/G4AnchorScrollSnapshots.cpp
 rendering/editing/EditingLayout.cpp @header:RenderStyleGetters
 rendering/editing/FragmentDirectiveGenerator.cpp
+rendering/editing/HitTestResultEditing.cpp @no-unify
 rendering/editing/MarkupVisualAppearance.cpp @header:RenderStyleGetters
 rendering/editing/PositionIteratorLayout.cpp @header:RenderStyleGetters
 rendering/editing/PositionLayout.cpp @header:RenderStyleGetters
@@ -2041,6 +2054,7 @@ rendering/svg/SVGRenderTreeAsText.cpp @header:RenderStyleGetters
 rendering/svg/SVGRenderingContext.cpp @header:RenderStyleGetters
 rendering/svg/SVGRootInlineBox.cpp
 rendering/svg/SVGTextBoxPainter.cpp @header:RenderStyleGetters
+rendering/svg/SVGTextFragmentGeometry.cpp @no-unify
 rendering/svg/SVGTextChunk.cpp @header:RenderStyleGetters
 rendering/svg/SVGTextChunkBuilder.cpp
 rendering/svg/SVGTextLayoutAttributes.cpp

@@ -28,8 +28,11 @@
 
 #include "ContainerNodeInlines.h"
 #include "ElementChildIteratorInlines.h"
+#include "GraphicsContext.h"
+#include "GraphicsContextStateSaver.h"
 #include "ImageBuffer.h"
 #include "NativeImage.h"
+#include "Pattern.h"
 #include "RenderLayer.h"
 #include "RenderObjectInlines.h"
 #include "RenderSVGModelObjectInlines.h"
@@ -46,7 +49,9 @@ namespace WebCore {
 
 RefPtr<Pattern> RenderSVGResourcePattern::buildPattern(GraphicsContext& context, const RenderLayerModelObject& renderer)
 {
-    RefPtr tileImage = m_imageMap.get(renderer);
+    RefPtr<ImageBuffer> tileImage;
+    if (auto cached = m_imageMap.find(renderer); cached != m_imageMap.end())
+        tileImage = cached->value.get();
     if (!tileImage) {
         collectPatternAttributesIfNeeded();
 
@@ -89,7 +94,7 @@ RefPtr<Pattern> RenderSVGResourcePattern::buildPattern(GraphicsContext& context,
         if (!patternTransform.isIdentity())
             transform = patternTransform * transform;
 
-        m_imageMap.set(renderer, *tileImage);
+        m_imageMap.set(renderer, StageOwnedPtr<ImageBuffer> { tileImage.copyRef() });
         m_transformMap.set(renderer, transform);
     }
 

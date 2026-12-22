@@ -1,5 +1,4 @@
 file	moved_from	webkitgtk_2_54_3	pristine_path	margen_commits
-native/Source/WebCore/platform/GraphicsClient.h	webkit/Source/WebCore/platform/GraphicsClient.h	identical	-	-
 native/Source/WebCore/platform/ProcessIdentity.h	webkit/Source/WebCore/platform/ProcessIdentity.h	identical	-	-
 native/Source/WebCore/platform/graphics/BifurcatedGraphicsContext.cpp	webkit/Source/WebCore/platform/graphics/BifurcatedGraphicsContext.cpp	modified	webkit/Source/WebCore/platform/graphics/BifurcatedGraphicsContext.cpp	de17a8c5 G6 P0: paint backend registry, interfaces and text signatures
 native/Source/WebCore/platform/graphics/BifurcatedGraphicsContext.h	webkit/Source/WebCore/platform/graphics/BifurcatedGraphicsContext.h	modified	webkit/Source/WebCore/platform/graphics/BifurcatedGraphicsContext.h	de17a8c5 G6 P0: paint backend registry, interfaces and text signatures
@@ -7,8 +6,6 @@ native/Source/WebCore/platform/graphics/ByteArrayPixelBuffer.cpp	webkit/Source/W
 native/Source/WebCore/platform/graphics/ByteArrayPixelBuffer.h	webkit/Source/WebCore/platform/graphics/ByteArrayPixelBuffer.h	added	-	238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit
 native/Source/WebCore/platform/graphics/ColorImageGeneratedImage.cpp	webkit/Source/WebCore/platform/graphics/ColorImageGeneratedImage.cpp	identical	webkit/Source/WebCore/platform/graphics/ColorImageGeneratedImage.cpp	-
 native/Source/WebCore/platform/graphics/ColorImageGeneratedImage.h	webkit/Source/WebCore/platform/graphics/ColorImageGeneratedImage.h	identical	webkit/Source/WebCore/platform/graphics/ColorImageGeneratedImage.h	-
-native/Source/WebCore/platform/graphics/CornerShapeUtilities.cpp	webkit/Source/WebCore/platform/graphics/CornerShapeUtilities.cpp	identical	webkit/Source/WebCore/platform/graphics/CornerShapeUtilities.cpp	-
-native/Source/WebCore/platform/graphics/CornerShapeUtilities.h	webkit/Source/WebCore/platform/graphics/CornerShapeUtilities.h	identical	webkit/Source/WebCore/platform/graphics/CornerShapeUtilities.h	-
 native/Source/WebCore/platform/graphics/CrossfadeGeneratedImage.cpp	webkit/Source/WebCore/platform/graphics/CrossfadeGeneratedImage.cpp	identical	webkit/Source/WebCore/platform/graphics/CrossfadeGeneratedImage.cpp	-
 native/Source/WebCore/platform/graphics/CrossfadeGeneratedImage.h	webkit/Source/WebCore/platform/graphics/CrossfadeGeneratedImage.h	identical	webkit/Source/WebCore/platform/graphics/CrossfadeGeneratedImage.h	-
 native/Source/WebCore/platform/graphics/FilterImageBackingStore.h	webkit/Source/WebCore/platform/graphics/FilterImageBackingStore.h	added	-	de17a8c5 G6 P0: paint backend registry, interfaces and text signatures

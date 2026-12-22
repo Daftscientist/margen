@@ -4,6 +4,7 @@
 #include "RenderDOMServices.h"
 
 #include "CachedImage.h"
+#include "EditingLayoutQueries.h"
 #include "LegacyRenderSVGImage.h"
 #include "RenderImage.h"
 #include "RenderImageResource.h"
@@ -35,7 +36,6 @@
 #include "NodeInlines.h"
 #include "NodeRendererInlines.h"
 #include "GeometryUtilities.h"
-#include "PlatformRenderTheme.h"
 #include "PseudoElement.h"
 #include "Range.h"
 #include "RenderBoxInlines.h"
@@ -50,7 +50,7 @@
 #include "RenderSVGDOMUpdates.h"
 #include "RenderSVGInline.h"
 #include "RenderSVGModelObject.h"
-#include "RenderTheme.h"
+#include "RenderTreeTheme.h"
 #include "RenderTreeTeardown.h"
 #include "RenderView.h"
 #include "RenderWidget.h"
@@ -60,7 +60,6 @@
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "SimpleRange.h"
-#include "TextIterator.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleEnvironment.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
@@ -77,7 +76,6 @@
 
 namespace WebCore {
 
-WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderDocumentExtension);
 
 static RenderImageResource* imageLoaderResource(Element& element)
 {
@@ -325,7 +323,7 @@ DocumentLayoutQueries& RenderDOMServices::layoutQueries(Document&)
 
 FormControlTheme& RenderDOMServices::formControlTheme()
 {
-    return RenderTheme::singleton();
+    return RenderTreeTheme::singleton().formControlTheme();
 }
 
 // G3 SV2 (P0b): the SVG element -> renderer operations live in rendering/svg/RenderSVGDOMUpdates.cpp.
@@ -1006,10 +1004,23 @@ void RenderDOMServices::scrollBoxTo(Element& element, const ScrollToOptions& opt
     renderer->setScrollPosition(scrollPosition, scrollPositionChangeOptions);
 }
 
+// The editing layer, installed by the code that has it (setEditingLayout); until then the DOM's own answers without layout.
+static EditingLayoutQueries* installedEditingLayout { nullptr };
+
+void RenderDOMServices::setEditingLayout(EditingLayoutQueries& editingLayout)
+{
+    installedEditingLayout = &editingLayout;
+}
+
+EditingLayoutQueries& RenderDOMServices::editingLayout()
+{
+    return installedEditingLayout ? *installedEditingLayout : nullEditingLayoutQueries();
+}
+
 // The text extraction of Element::innerText after its layout update and the renderer checks.
 String RenderDOMServices::innerTextOfContents(Element& element)
 {
-    return plainText(makeRangeSelectingNodeContents(element), { TextIteratorBehavior::EmitsNewlinesPerInnerTextSpec });
+    return editingLayout().plainText(makeRangeSelectingNodeContents(element), { TextIteratorBehavior::EmitsNewlinesPerInnerTextSpec }, false);
 }
 
 // The part of Element::boundsInRootViewSpace after its layout update.

@@ -26,10 +26,13 @@
 #include "AffineTransform.h"
 #include "FloatRect.h"
 #include "LegacyRenderSVGModelObject.h"
-#include "PaintInfo.h"
+#include "StageOwnedPtr.h"
 
 namespace WebCore {
 
+class ImageBuffer;
+
+struct PaintInfo;
 class RenderImageResource;
 class SVGImageElement;
 
@@ -92,7 +95,7 @@ private:
     FloatRect m_objectBoundingBox;
     FloatRect m_repaintBoundingBox;
     const UniqueRef<RenderImageResource> m_imageResource;
-    RefPtr<ImageBuffer> m_bufferedForeground;
+    StageOwnedPtr<ImageBuffer> m_bufferedForeground;
 
     // G5 S1A and S2A. The original bodies of the layout and paint members above. LegacyRenderSVGImage runs them through the typed
     // families of rendering/stage/svg-geo/SvgGeometryStageClients.h: the members above keep their signatures and forward to

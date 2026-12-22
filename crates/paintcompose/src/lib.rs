@@ -11,15 +11,14 @@
 //! This crate owns that code: the paint half of every renderer family (`native/Source/WebCore/paint/g5/`), the box,
 //! border, background, outline and text painters (`native/Source/WebCore/rendering/*Painter.*`), and the entry that
 //! records a window or one element into a display list (`native/Source/WebCore/paint/compose/`). Six painter files
-//! are not here yet (the painters of one text box, the cache of glyph drawings and a layer's filters): files of the
-//! render tree still include their headers, so they stay unowned until that is cut.
+//! are not here yet (the painters of one text box, the cache of glyph drawings and a layer's filters): the
+//! render tree no longer includes their headers, so they can move here.
 //!
 //! # State
 //!
 //! The crate has **no Rust API yet**, and `cargo build -p paintcompose` compiles none of its C++. The painters are
-//! members of the renderer classes. Those are in `rendertree`, whose own build compiles only its stage contract so
-//! far; until it builds the renderers there is nothing for the painters to link against on their own, and
-//! `unclaimed-headers.tsv` lists the headers they include that no crate owns yet. They are built, linked and tested
+//! members of the renderer classes. Those are in `rendertree`, which builds them on its own since rendertree v2;
+//! what is left is the headers the painters include that no crate owns yet (`unclaimed-headers.tsv`). They are built, linked and tested
 //! as part of the whole engine instead, by the engine job (`scripts/margen-engine`), which every change must keep
 //! green.
 //!

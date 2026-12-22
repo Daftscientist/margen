@@ -45,32 +45,34 @@ class Element;
 class FilterOperations;
 class GraphicsContextSwitcher;
 
-class RenderLayerFilters final : public RefCounted<RenderLayerFilters>, private CachedSVGDocumentClient {
+class RenderLayerFilters final : public LayerFilters, private CachedSVGDocumentClient {
     WTF_MAKE_TZONE_ALLOCATED(RenderLayerFilters);
 public:
     static Ref<RenderLayerFilters> create(RenderLayer&, FloatSize scale);
     virtual ~RenderLayerFilters();
 
-    void detachFromLayer() { m_layer = nullptr; }
+    void detachFromLayer() final { m_layer = nullptr; }
 
     // CachedResourceClient.
-    void ref() const final { RefCounted::ref(); }
-    void deref() const final { RefCounted::deref(); }
+    void ref() const final { LayerFilters::ref(); }
+    void deref() const final { LayerFilters::deref(); }
 
     const LayoutRect& dirtySourceRect() const LIFETIME_BOUND { return m_dirtySourceRect; }
-    void expandDirtySourceRect(const LayoutRect& rect) { m_dirtySourceRect.unite(rect); }
+    void expandDirtySourceRect(const LayoutRect& rect) final { m_dirtySourceRect.unite(rect); }
 
     CSSFilterRenderer* filter() const { return m_filter.get(); }
-    void clearFilter() { m_filter = nullptr; }
+    bool hasFilter() const final { return !!m_filter; }
+    void clearFilter() final { m_filter = nullptr; }
     
     bool NODELETE hasFilterThatMovesPixels() const;
     bool NODELETE hasFilterThatShouldBeRestrictedBySecurityOrigin() const;
     bool hasSourceImage() const;
 
-    void updateReferenceFilterClients(const Style::Filter&);
-    void removeReferenceFilterClients();
+    void updateReferenceFilterClients(const Style::Filter&) final;
+    void removeReferenceFilterClients() final;
 
     static IntOutsets calculateOutsets(RenderElement&, const FloatRect& targetBoundingBox);
+    IntOutsets outsetsFor(RenderElement& renderer, const FloatRect& targetBoundingBox) const final { return calculateOutsets(renderer, targetBoundingBox); }
 
     // Per render
     LayoutRect repaintRect() const { return m_repaintRect; }

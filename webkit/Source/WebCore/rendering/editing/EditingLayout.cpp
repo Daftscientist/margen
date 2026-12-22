@@ -305,20 +305,6 @@ int caretMaxOffset(const Node& node)
     return lastOffsetForEditing(node);
 }
 
-unsigned convertOffsetInTextFragmentToNodeOffset(const RenderObject& renderer, unsigned offset)
-{
-    if (auto* textFragment = dynamicDowncast<RenderTextFragment>(renderer); textFragment && textFragment->firstLetter())
-        return offset + textFragment->start();
-    return offset;
-}
-
-unsigned convertNodeOffsetToOffsetInTextFragment(const RenderObject& renderer, unsigned offset)
-{
-    if (auto* textFragment = dynamicDowncast<RenderTextFragment>(renderer); textFragment && textFragment->firstLetter() && offset >= textFragment->start())
-        return offset - textFragment->start();
-    return offset;
-}
-
 bool lineBreakExistsAtVisiblePosition(const VisiblePosition& position)
 {
     return lineBreakExistsAtPosition(downstream(position.deepEquivalent()));

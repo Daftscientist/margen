@@ -212,6 +212,12 @@ std::pair<Image*, float> CachedImage::brokenImage(float deviceScaleFactor) const
     return provider->brokenImage(deviceScaleFactor);
 }
 
+FloatSize CachedImage::brokenImageSize(float deviceScaleFactor) const
+{
+    auto* provider = CachedImageContentProvider::installed();
+    return provider ? provider->brokenImageSize(deviceScaleFactor) : FloatSize { };
+}
+
 bool CachedImage::willPaintBrokenImage() const
 {
     return errorOccurred() && m_shouldPaintBrokenImage;
@@ -261,6 +267,67 @@ SVGDocument* CachedImage::imageSVGDocument() const
 {
     auto* content = drawnContent();
     return content ? content->svgDocument() : nullptr;
+}
+
+bool CachedImage::imageIsBitmap() const
+{
+    auto* content = drawnContent();
+    return !content || content->isBitmapImage();
+}
+
+bool CachedImage::imageIsSVG() const
+{
+    auto* content = drawnContent();
+    return content && content->isSVGImage();
+}
+
+bool CachedImage::imageIsAnimated() const
+{
+    auto* content = drawnContent();
+    return content && content->isAnimated();
+}
+
+bool CachedImage::imageIsDimensionless() const
+{
+    auto* content = drawnContent();
+    return content && content->isDimensionless();
+}
+
+bool CachedImage::imageHasIntrinsicWidth() const
+{
+    auto* content = drawnContent();
+    return !content || content->hasIntrinsicWidth();
+}
+
+bool CachedImage::imageCurrentFrameIsComplete() const
+{
+    if (auto* content = drawnContent())
+        return content->currentFrameIsComplete();
+    return errorOccurred() && m_shouldPaintBrokenImage;
+}
+
+void CachedImage::scheduleStartImageAnimation()
+{
+    if (RefPtr content = drawnContent())
+        content->scheduleStartAnimation();
+}
+
+void CachedImage::stopImageAnimation()
+{
+    if (RefPtr content = drawnContent())
+        content->stopAnimation();
+}
+
+void CachedImage::resumeImageAnimation()
+{
+    if (RefPtr content = drawnContent())
+        content->resumeAnimation();
+}
+
+void CachedImage::resetImageAnimation()
+{
+    if (RefPtr content = drawnContent())
+        content->resetAnimation();
 }
 
 void CachedImage::imageSubresourcesAreFinished(Document* document, CompletionHandler<void()>&& completionHandler)

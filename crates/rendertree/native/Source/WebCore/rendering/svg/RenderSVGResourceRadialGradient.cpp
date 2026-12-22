@@ -59,7 +59,7 @@ void RenderSVGResourceRadialGradient::collectGradientAttributesIfNeeded()
 // are the <name>Implementation members, defined in paint/g5/svg-res/RenderSVGResourceRadialGradientPaint.cpp and
 // reached through the typed families of rendering/stage/svg-res/SVGResourceStageClients.h.
 
-RefPtr<Gradient> RenderSVGResourceRadialGradient::createGradient(const Style::ComputedStyle& style)
+StageOwnedPtr<Gradient> RenderSVGResourceRadialGradient::createGradient(const Style::ComputedStyle& style)
 {
     return svgResourcePaintClient(*this).createGradient(*this, style);
 }

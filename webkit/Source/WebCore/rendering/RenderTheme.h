@@ -26,6 +26,7 @@
 #include <WebCore/GraphicsContext.h>
 #include <WebCore/PaintInfo.h>
 #include <WebCore/PopupMenuStyle.h>
+#include <WebCore/RenderTreeTheme.h>
 #include <WebCore/ScrollTypes.h>
 #include <WebCore/StyleColor.h>
 #include <WebCore/StyleMinimumSize.h>
@@ -78,7 +79,8 @@ using PaddingBox = MinimallySerializingSpaceSeparatedRectEdges<PaddingEdge>;
 }
 
 // G3 D10: the form-control operations that html calls (html/FormControlTheme.h) are RenderTheme's own members.
-class RenderTheme : public FormControlTheme {
+// What the render tree asks (rendering/RenderTreeTheme.h) is answered here too.
+class RenderTheme : public FormControlTheme, public RenderTreeTheme {
 protected:
     RenderTheme();
     virtual ~RenderTheme();
@@ -97,6 +99,8 @@ public:
 #else
     WEBCORE_EXPORT static RenderTheme& singleton();
 #endif
+
+    FormControlTheme& formControlTheme() final { return *this; }
 
     virtual void purgeCaches();
 
@@ -192,11 +196,11 @@ public:
     virtual bool searchFieldShouldAppearAsTextField(const Style::ComputedStyle&, const Settings&) const { return false; }
 
     // Text selection colors.
-    WEBCORE_EXPORT Color activeSelectionBackgroundColor(OptionSet<StyleColorOptions>) const;
-    WEBCORE_EXPORT Color inactiveSelectionBackgroundColor(OptionSet<StyleColorOptions>) const;
-    virtual Color transformSelectionBackgroundColor(const Color&, OptionSet<StyleColorOptions>) const;
-    Color activeSelectionForegroundColor(OptionSet<StyleColorOptions>) const;
-    Color inactiveSelectionForegroundColor(OptionSet<StyleColorOptions>) const;
+    WEBCORE_EXPORT Color activeSelectionBackgroundColor(OptionSet<StyleColorOptions>) const final;
+    WEBCORE_EXPORT Color inactiveSelectionBackgroundColor(OptionSet<StyleColorOptions>) const final;
+    Color transformSelectionBackgroundColor(const Color&, OptionSet<StyleColorOptions>) const override;
+    Color activeSelectionForegroundColor(OptionSet<StyleColorOptions>) const final;
+    Color inactiveSelectionForegroundColor(OptionSet<StyleColorOptions>) const final;
 
     // List box selection colors
     WEBCORE_EXPORT Color activeListBoxSelectionBackgroundColor(OptionSet<StyleColorOptions>) const;
@@ -257,10 +261,7 @@ public:
     Style::PaddingBox popupInternalPaddingBox(const Style::ComputedStyle&) const override;
     PopupMenuStyle::Size popupMenuSize(const Style::ComputedStyle&, IntRect&) const override { return PopupMenuStyle::Size::Normal; }
 
-    virtual ScrollbarWidth scrollbarWidthStyleForPart(StyleAppearance) { return ScrollbarWidth::Auto; }
 
-    virtual Seconds animationRepeatIntervalForProgressBar(const RenderProgress&) const { return 0_s; }
-    virtual Seconds animationDurationForProgressBar() const { return 0_s; }
     virtual IntRect progressBarRectForBounds(const RenderProgress&, const IntRect& bounds) const { return bounds; }
 
     virtual FloatSize meterSizeForBounds(const RenderMeter&, const FloatRect&) const;
@@ -289,8 +290,6 @@ public:
     bool popsMenuByArrowKeys() const override { return false; }
     bool popsMenuBySpaceOrReturn() const override { return false; }
 
-    virtual String fileListDefaultLabel(bool multipleFilesAllowed) const;
-    virtual String fileListNameForWidth(const FileList*, const FontCascade&, int width, bool multipleFilesAllowed) const;
 
     enum class FileUploadDecorations : bool { SingleFile, MultipleFiles };
     virtual void paintFileUploadIconDecorations(const RenderElement& /*inputRenderer*/, const RenderElement& /*buttonRenderer*/, const PaintInfo&, const FloatRect&, Icon*, FileUploadDecorations) { }
@@ -305,8 +304,6 @@ public:
     virtual bool attachmentShouldAllowWidthToShrink(const RenderAttachment&) const { return false; }
 #endif
 
-    enum class InnerSpinButtonLayout { Vertical, HorizontalUpLeft, HorizontalUpRight };
-    virtual InnerSpinButtonLayout innerSpinButtonLayout(const RenderElement&) const { return InnerSpinButtonLayout::Vertical; }
 
 #if USE(SYSTEM_PREVIEW)
     virtual void paintSystemPreviewBadge(Image&, const PaintInfo&, const FloatRect&);

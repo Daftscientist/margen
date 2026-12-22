@@ -23,6 +23,7 @@
 // assertion instead of a silent default.
 
 #include "RenderStageServices.h"
+#include "StageOwnedPtr.h"
 #include "LegacyRenderSVGResourceClipper.h"
 #include "LegacyRenderSVGResourceContainer.h"
 #include "LegacyRenderSVGResourceFilter.h"
@@ -81,10 +82,10 @@ public:
     virtual bool prepareStrokeOperation(RenderSVGResourceGradient& renderer, GraphicsContext& context, const RenderLayerModelObject& targetRenderer, const Style::ComputedStyle& style) = 0;
 
     // RenderSVGResourceLinearGradient.
-    virtual RefPtr<Gradient> createGradient(RenderSVGResourceLinearGradient& renderer, const Style::ComputedStyle& style) = 0;
+    virtual StageOwnedPtr<Gradient> createGradient(RenderSVGResourceLinearGradient& renderer, const Style::ComputedStyle& style) = 0;
 
     // RenderSVGResourceRadialGradient.
-    virtual RefPtr<Gradient> createGradient(RenderSVGResourceRadialGradient& renderer, const Style::ComputedStyle& style) = 0;
+    virtual StageOwnedPtr<Gradient> createGradient(RenderSVGResourceRadialGradient& renderer, const Style::ComputedStyle& style) = 0;
 
     // RenderSVGResourcePattern.
     virtual bool prepareFillOperation(RenderSVGResourcePattern& renderer, GraphicsContext& context, const RenderLayerModelObject& targetRenderer, const Style::ComputedStyle& style) = 0;
@@ -99,16 +100,17 @@ public:
     // LegacyRenderSVGResourceFilter.
     virtual OptionSet<LegacyRenderSVGResource::ApplyResult> applyResource(LegacyRenderSVGResourceFilter& resource, RenderElement& renderer, const Style::ComputedStyle&, GraphicsContext*& context, OptionSet<RenderSVGResourceMode> resourceMode) = 0;
     virtual void postApplyResource(LegacyRenderSVGResourceFilter& resource, RenderElement& renderer, GraphicsContext*& context, OptionSet<RenderSVGResourceMode> resourceMode, const Path*, const RenderElement*) = 0;
+    virtual void clearEffectResult(SVGFilterRenderer& filter, FilterEffect& effect) = 0;
 
     // LegacyRenderSVGResourceGradient.
     virtual OptionSet<LegacyRenderSVGResource::ApplyResult> applyResource(LegacyRenderSVGResourceGradient& resource, RenderElement& renderer, const Style::ComputedStyle& style, GraphicsContext*& context, OptionSet<RenderSVGResourceMode> resourceMode) = 0;
     virtual void postApplyResource(LegacyRenderSVGResourceGradient& resource, RenderElement& renderer, GraphicsContext*& context, OptionSet<RenderSVGResourceMode> resourceMode, const Path* path, const RenderElement* shape) = 0;
 
     // LegacyRenderSVGResourceLinearGradient.
-    virtual Ref<Gradient> buildGradient(const LegacyRenderSVGResourceLinearGradient& renderer, const Style::ComputedStyle& style) = 0;
+    virtual StageOwnedPtr<Gradient> buildGradient(const LegacyRenderSVGResourceLinearGradient& renderer, const Style::ComputedStyle& style) = 0;
 
     // LegacyRenderSVGResourceRadialGradient.
-    virtual Ref<Gradient> buildGradient(const LegacyRenderSVGResourceRadialGradient& renderer, const Style::ComputedStyle& style) = 0;
+    virtual StageOwnedPtr<Gradient> buildGradient(const LegacyRenderSVGResourceRadialGradient& renderer, const Style::ComputedStyle& style) = 0;
 
     // LegacyRenderSVGResourceMasker.
     virtual OptionSet<LegacyRenderSVGResource::ApplyResult> applyResource(LegacyRenderSVGResourceMasker& resource, RenderElement& renderer, const Style::ComputedStyle&, GraphicsContext*& context, OptionSet<RenderSVGResourceMode> resourceMode) = 0;

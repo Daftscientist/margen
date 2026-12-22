@@ -1534,6 +1534,32 @@ Package bindings-engine; decided by the worker, following docs/BINDINGS.md "The 
 
 **Result.** `margen-build rendertree stylecompose` is green (23 and 5 tests). The engine job is green with no regression against its baselines: 16 of 16 plumbing programs (`margen_g5_plumbing`: 93 of 93 render tree dumps match), 29 of 29 feature tests, 14,860 of 16,112 web-platform-tests, 926 of 1,108 LayoutTests (after rebasing onto #170). `check-one-owner`, `check-core-portable` (1,176 occurrences, unchanged), `check-ffi`, `check-deps` and `check-doc-links` pass.
 
+## 2026-12-22: the render tree builds, links and runs on its own (rendertree v2)
+
+**Problem.** `rendertree` owned the renderers, but its own build compiled one file of them. The tree still included 46 headers from `webkit/` and 23 of `boxlayout` and `paintlist`, and its code called the compositor, painters, layout algorithms and the editor directly. So nothing above it (`stylecompose`) could link, and there was no Rust API for a render tree.
+
+**Decision.**
+
+- **The tree takes what is tree code.** The scroll model of `platform/` (scroll views and areas, scrollbars, their controller, animation and snapping), the adapters between computed style and renderers, the view transition renderers, layout state, anchor geometry and intersection observation move from `webkit/` into the crate. Three files that `rendertree` and `paintlist` share move down to `gfxtypes`; the display box accessors and line queries move from `boxlayout` down to `svgdom`, next to their header.
+- **The rest goes behind the stages.** Painting, compositing, theme drawing, layout algorithms and editing are called through the typed stage families, as the G5 split did for the renderers' own layout and paint functions. The moved bodies are in `paintcompose` and, where they need a header no crate owns, in `webkit/` (`paint/g5/`, `layout/algorithms/g5/`, `rendering/editing/`). State that belongs to a stage but lives in a renderer is held through a pointer whose destructor the stage supplies (`StageOwnedPtr`).
+- **A stage that was never installed is not told anything.** A tree that is only built, read and edited schedules no layout and repaints nothing. A detached stage, or an operation that needs an answer, still stops the program.
+- **The Rust API takes a document.** `RenderTree::build(&Document)`, `update()`, and `Renderer` handles to walk it. Handles stay safe after their renderer is gone. The stage contract's API moved to the module `rendertree::stage`.
+- **The crate has its own small updater.** It resolves each element's style through `cssstyle`, asks the engine's renderer factory and `RenderTreeBuilder` for every change, and compares the whole document on each update.
+
+**Why.** The crate below has to work without the one above, and a tree one can build and read is what makes the crate useful on its own and testable in seconds. The renderers it makes are the engine's; only the walk over the document is new.
+
+**Alternatives.**
+
+- Moving `RenderTreeUpdater` from `stylecompose` into `rendertree`. Rejected: it works on the changes a style recalculation reports, runs animations and interleaves with layout, which is composing.
+- An API over the stage contract with fake renderers, or a tree linked with placeholder definitions. Rejected: it would not be the render tree, and placeholders are not allowed.
+- Installing do-nothing layout and paint stages in a tree without them. Rejected: a stage that says it is there and does nothing would hide a missing one.
+- A tree from a `Window` now. Not possible yet: a window has no `Layout` engine, and output functions take a laid-out window.
+
+**What is not done.** STUBS.md, "rendertree v1": a tree from a `Window`, and the parts of an update that only `stylecompose` does.
+
+**Result.** `margen-build rendertree` is green (39 tests; before, the crate built one file of the tree), and so are 12 other crates it touches or that build on it. The engine job is green with no regression: 17 of 17 plumbing programs (`margen_g5_plumbing`: 93 of 93 render tree dumps match), 29 of 29 feature tests, 19,984 of 21,756 web-platform-tests, 1,440 of 1,682 LayoutTests and 1,031 of 1,060 render tree dump tests exact. `check-one-owner`, `check-deps`, `check-ffi`, `check-core-portable` (1,176 occurrences, unchanged) and `check-doc-links` pass.
+
+
 ## 2026-12-22: axtree preparation, second pass: a tree without a frame, and what accessibility asks instead of doing
 
 Work done in `webkit/` and `crates/domtree` ahead of the `axtree` crate, after the first pass (2026-12-17, above). The crate is still not created; [plans/axtree.md](plans/axtree.md) has the status note.

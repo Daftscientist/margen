@@ -707,47 +707,6 @@ float TextUtil::hangableStopOrCommaEndWidth(const InlineTextItem& inlineTextItem
     return width(inlineTextItem, protect(style.fontCascade()), trailingPosition, trailingPosition + 1, { });
 }
 
-template<typename CharacterType>
-static bool canUseSimplifiedTextMeasuringForCharacters(std::span<const CharacterType> characters, const FontCascade& fontCascade, const Font& primaryFont, bool whitespaceIsCollapsed)
-{
-    for (auto character : characters) {
-        if (!fontCascade.canUseSimplifiedTextMeasuring(character, FontVariant::Auto, whitespaceIsCollapsed, primaryFont))
-            return false;
-    }
-    return true;
-}
-
-bool TextUtil::canUseSimplifiedTextMeasuring(StringView textContent, const FontCascade& fontCascade, bool whitespaceIsCollapsed, const Style::ComputedStyle* firstLineStyle)
-{
-    ASSERT(textContent.is8Bit() || FontCascade::characterRangeCodePath(textContent.span16()) == FontCascade::CodePath::Simple);
-    // FIXME: All these checks should be more fine-grained at the inline item level.
-    if (fontCascade.wordSpacing() || fontCascade.letterSpacing())
-        return false;
-
-#if USE(FONT_VARIANT_VIA_FEATURES)
-    auto fontVariantCaps = fontCascade.fontDescription().variantCaps();
-    if (fontVariantCaps == FontVariantCaps::Small || fontVariantCaps == FontVariantCaps::AllSmall || fontVariantCaps ==  FontVariantCaps::Petite || fontVariantCaps == FontVariantCaps::AllPetite)
-        return false;
-#endif
-
-    // Additional check on the font codepath.
-    auto run = TextRun { textContent };
-    run.setCharacterScanForCodePath(false);
-    if (fontCascade.codePath(run) != FontCascade::CodePath::Simple)
-        return false;
-
-    if (firstLineStyle && fontCascade != firstLineStyle->fontCascade())
-        return false;
-
-    Ref primaryFont = fontCascade.primaryFont();
-    if (primaryFont->syntheticBoldOffset())
-        return false;
-
-    if (textContent.is8Bit())
-        return canUseSimplifiedTextMeasuringForCharacters(textContent.span8(), fontCascade, primaryFont, whitespaceIsCollapsed);
-    return canUseSimplifiedTextMeasuringForCharacters(textContent.span16(), fontCascade, primaryFont, whitespaceIsCollapsed);
-}
-
 bool TextUtil::hasPositionDependentContentWidth(StringView textContent)
 {
     if (textContent.is8Bit())

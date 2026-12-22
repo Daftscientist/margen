@@ -25,11 +25,16 @@
 
 #pragma once
 
-#include "ImageBuffer.h"
-#include "PaintInfo.h"
+#include "AffineTransform.h"
+#include "LayoutRect.h"
+#include "StageOwnedPtr.h"
 
 namespace WebCore {
 
+class GraphicsContext;
+class ImageBuffer;
+
+struct PaintInfo;
 class AffineTransform;
 class FloatRect;
 class RenderElement;
@@ -66,7 +71,7 @@ public:
     bool pathClippingIsEntirelyWithinRendererContents() const { return m_pathClippingIsEntirelyWithinRendererContents; }
 
     static void renderSubtreeToContext(GraphicsContext&, RenderElement&, const AffineTransform&);
-    static void clipToImageBuffer(GraphicsContext&, const FloatRect& targetRect, const FloatSize& scale, RefPtr<ImageBuffer>&, bool safeToClear);
+    static void clipToImageBuffer(GraphicsContext&, const FloatRect& targetRect, const FloatSize& scale, StageOwnedPtr<ImageBuffer>&, bool safeToClear);
 
     static float calculateScreenFontSizeScalingFactor(const RenderObject&);
     static AffineTransform calculateTransformationToOutermostCoordinateSystem(const RenderObject&);
@@ -77,7 +82,7 @@ public:
     }
 
     // Support for the buffered-rendering hint.
-    bool bufferForeground(RefPtr<ImageBuffer>&);
+    bool bufferForeground(StageOwnedPtr<ImageBuffer>&);
 
     const RenderElement* renderer() const { return m_renderer; }
 

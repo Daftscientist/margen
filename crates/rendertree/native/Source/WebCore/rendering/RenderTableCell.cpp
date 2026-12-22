@@ -31,7 +31,6 @@
 #include "ElementInlines.h"
 #include "HTMLNames.h"
 #include "HTMLTableCellElement.h"
-#include "PaintInfo.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderObjectInlines.h"

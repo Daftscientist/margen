@@ -29,6 +29,7 @@
 #include "CollapsedBorderValue.h"
 #include "PaintPhase.h"
 #include "RenderBlock.h"
+#include "StageOwnedPtr.h"
 #include <memory>
 #include <wtf/HashMap.h>
 #include <wtf/Vector.h>
@@ -277,7 +278,7 @@ protected:
     mutable SingleThreadWeakPtr<RenderTableSection> m_foot;
     mutable SingleThreadWeakPtr<RenderTableSection> m_firstBody;
 
-    std::unique_ptr<TableLayout> m_tableLayout;
+    StageOwnedPtr<TableLayout> m_tableLayout;
 
     CollapsedBorderValues m_collapsedBorders;
     const CollapsedBorderValue* m_currentBorder { nullptr };

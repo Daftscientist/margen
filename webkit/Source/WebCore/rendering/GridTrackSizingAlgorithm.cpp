@@ -2187,7 +2187,7 @@ static void removeSubgridMarginBorderPaddingFromTracks(Vector<UniqueRef<GridTrac
 bool GridTrackSizingAlgorithm::copyUsedTrackSizesForSubgrid()
 {
     auto* outer = downcast<RenderGrid>(m_renderGrid->parent());
-    auto& parentAlgo = outer->m_trackSizingAlgorithm;
+    auto& parentAlgo = outer->trackSizingAlgorithm();
     auto direction = GridLayoutFunctions::flowAwareDirectionForParent(*m_renderGrid, *outer, m_direction);
     auto& parentTracks = parentAlgo.tracks(direction);
 

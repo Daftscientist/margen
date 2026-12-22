@@ -27,7 +27,6 @@
 #include "config.h"
 #include "LegacyRenderSVGEllipse.h"
 
-#include "GraphicsContext.h"
 #include "LegacyRenderSVGShapeInlines.h"
 #include "SVGCircleElement.h"
 #include "SVGElementTypeHelpers.h"

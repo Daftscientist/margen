@@ -727,7 +727,7 @@ public:
     void suspendWidgetHierarchyUpdates() final { }
     void resumeWidgetHierarchyUpdates() final { }
     DocumentLayoutQueries& layoutQueries(Document&) final { return m_layoutQueries; }
-    FormControlTheme& formControlTheme() final { return m_formControlTheme; }
+    FormControlTheme& formControlTheme() final { return FormControlThemeBase::baseTheme(); }
     DOMSVGRenderLayer& svg() final { return m_svg; }
     FormControlRendererOperations& formControlRenderers() final { return m_formControlRenderers; }
     EditingLayoutQueries& editingLayout() final { return m_editingLayout; }
@@ -743,7 +743,6 @@ public:
 
 private:
     NullDocumentLayoutQueries m_layoutQueries;
-    NullFormControlTheme m_formControlTheme;
     NullDOMSVGRenderLayer m_svg;
     NullFormControlRendererOperations m_formControlRenderers;
     NullEditingLayoutQueries m_editingLayout;
@@ -828,6 +827,12 @@ HashMap<AtomString, ElementNamespaceProvider*>& namespaceProviders()
 }
 
 } // namespace
+
+FormControlTheme& FormControlThemeBase::baseTheme()
+{
+    static NeverDestroyed<NullFormControlTheme> theme;
+    return theme.get();
+}
 
 DOMStyleLayer& DOMLayerRegistry::style()
 {

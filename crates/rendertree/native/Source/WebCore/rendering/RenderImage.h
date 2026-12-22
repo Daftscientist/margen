@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include <WebCore/Image.h>
+#include <WebCore/ImageTypes.h>
 #include <WebCore/RenderImageResource.h>
 #include <WebCore/RenderReplaced.h>
 #include <wtf/Platform.h>
@@ -80,7 +80,6 @@ public:
     virtual bool shouldDisplayBrokenImageIcon() const;
     bool shouldRespectZeroIntrinsicWidth() const override;
 
-    String accessibilityDescription() const { return imageResource().image()->accessibilityDescription(); }
 
 #if ENABLE(MULTI_REPRESENTATION_HEIC)
     bool isMultiRepresentationHEIC() const;
