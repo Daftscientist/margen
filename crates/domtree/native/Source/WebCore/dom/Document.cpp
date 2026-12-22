@@ -2593,6 +2593,17 @@ AXNotificationSink* Document::ensureAXSink() const
     return m_axSink.get();
 }
 
+void Document::setAXSink(std::unique_ptr<AXNotificationSink> sink)
+{
+    if (hasFrame() || m_axSink) {
+        ASSERT_NOT_REACHED();
+        return;
+    }
+    m_axSink = WTF::move(sink);
+    if (m_axSink)
+        Document::hasEverCreatedAnAXSink = true;
+}
+
 void Document::setVisuallyOrdered()
 {
     m_visuallyOrdered = true;
