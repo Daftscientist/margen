@@ -32,7 +32,7 @@ The job is fast enough for every pull request. On the 64-core builder, compiling
 
 ## Results
 
-Measured on 2026-12-22 by the engine job, on the branches of the last merges to `main` (the figures of the web-platform-tests subset are the README's, which the workflow rewrites after every merge), with the fonts of the CI image.
+Measured on 2026-12-22 by the engine job: the web-platform-tests figures are the README's, which the workflow rewrites after every merge; the build, plumbing and feature-test rows were measured on the stylecompose branch the same day, with the fonts of the CI image.
 
 | Step | Result |
 |---|---|
