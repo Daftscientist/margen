@@ -180,6 +180,7 @@ class Library:
 _JOB = ctypes.CFUNCTYPE(None, c_void_p)
 
 _c = Library({
+    "margen_abi_version": (c_uint32, []),
     "margen_string_free": (None, [OwnedString]),
     "margen_string_array_free": (None, [Array]),
     "margen_last_error_name": (OwnedString, []),

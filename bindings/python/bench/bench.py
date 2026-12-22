@@ -42,7 +42,7 @@ def measure(operation, unit=1):
 
 def main():
     margen.load()
-    abi_version = _runtime.Function("margen_abi_version", [], _runtime.c_int32)
+    abi_version = _runtime._c.margen_abi_version
     document = margen.Window().document
     element = document.create_element("div")
     document.append_child(element)
