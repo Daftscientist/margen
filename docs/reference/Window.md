@@ -131,16 +131,24 @@ media and the `light` colour scheme, with no engines.
 
 `html` is parsed as the document's source, as if it had been loaded from `baseURL` (or `about:blank`), with
 `contentType` deciding how: `text/html` (the default) parses HTML, `application/xhtml+xml` and the XML types parse
-XML. `url` is for content the window loads itself, through a fetch function you will provide; that setting is not
-designed in detail yet, so pass `html` for now. Engines are listed in any order; the window checks that every engine
-has the ones it builds on.
+XML. `url` asks the window to load the document itself, through the `Load` engine's hook, so it needs `Load` in the
+engines. Engines are listed in any order; the window checks that every engine has the ones it builds on.
+
+`fonts` lists where fonts come from, in the order they are tried (see `FontSource`). Left out, the window uses
+Margen's bundled fonts, so the same page lays out the same on every computer; `fonts.system()` adds the machine's
+installed fonts. `userStyleSheets` adds style sheets of your own below the page's, as a browser's user style sheet
+would (a print theme, or defaults for unstyled pages).
+
+Nothing outside the window is touched unless you ask: with no `Load` engine, only inline style and `data:` URLs are
+used, and scripts never run (see `Document`).
 
 Returns: the new window, with its document parsed and, if `Style` and `Layout` are in the list, ready to be styled
 and laid out on first use.
 
 Errors: `TypeError` if neither `html` nor `url` is given, or both are; `SyntaxError` if `url` or `baseURL` is not a
 valid URL; `NotSupportedError` if an engine is missing one it needs, with a message that names what to add (for
-example, `Layout` needs `Style`).
+example, `Layout` needs `Style`, and `url` needs `Load`); `NotFoundError` or `DataError` if a font source cannot be
+read.
 
 Note: `engines` is the only way to choose what runs. Listing an engine twice is allowed and has no extra effect.
 
@@ -467,4 +475,19 @@ static margen_status example(margen_window* window)
     margen_batch_callback callback = { fill, window, NULL };
     return margen_window_batch(window, callback);
 }
+```
+
+## loaded
+
+Waits until every resource the page has asked for so far has arrived (or failed) and been applied: style sheets,
+`@import`, web fonts, images. Call it before reading computed styles, geometry or output if the page loads anything,
+so you see the finished page. A request the page makes later, after a change you make, needs another call.
+
+Note: without a `Load` engine there is nothing to wait for, and it returns at once.
+
+Note: it blocks for now, in every language. An awaitable version (`await window.loaded()` in Python and Bun) comes
+with the promise support of docs/BINDINGS.md section 14.
+
+```example
+window.loaded()
 ```

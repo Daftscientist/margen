@@ -24,6 +24,7 @@ extern "C" {
 typedef struct margen_box_tree margen_box_tree;
 typedef struct margen_layout margen_layout;
 
+
 #ifndef MARGEN_UNION_WINDOW_OR_ELEMENT_DEFINED
 #define MARGEN_UNION_WINDOW_OR_ELEMENT_DEFINED
 typedef enum margen_window_or_element_tag {

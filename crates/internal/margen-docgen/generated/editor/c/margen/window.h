@@ -1,5 +1,5 @@
 /*
- * The designed C API of the `margen` package: Engine, Window.
+ * The designed C API of the `margen` package: Engine, FontSource, fonts, Load, Window.
  *
  * DESIGNED, NOT IMPLEMENTED YET. These declarations follow the public API decided in docs/BINDINGS.md and the
  * ABI rules every generated header follows (docs/BINDINGS.md, sections 2 to 16), so examples can be checked against
@@ -22,6 +22,8 @@ extern "C" {
 
 /* Handle types. Each handle owns one reference; release it with margen_<interface>_release. */
 typedef struct margen_engine margen_engine;
+typedef struct margen_font_source margen_font_source;
+typedef struct margen_load margen_load;
 typedef struct margen_window margen_window;
 
 typedef enum margen_color_scheme {
@@ -35,6 +37,16 @@ typedef enum margen_key_input_type {
     MARGEN_KEY_INPUT_TYPE_UP = 1, /* "up" */
 } margen_key_input_type;
 typedef struct margen_optional_key_input_type { bool has_value; margen_key_input_type value; } margen_optional_key_input_type;
+
+typedef enum margen_load_kind {
+    MARGEN_LOAD_KIND_DOCUMENT = 0, /* "document" */
+    MARGEN_LOAD_KIND_STYLE = 1, /* "style" */
+    MARGEN_LOAD_KIND_FONT = 2, /* "font" */
+    MARGEN_LOAD_KIND_IMAGE = 3, /* "image" */
+    MARGEN_LOAD_KIND_OBJECT = 4, /* "object" */
+    MARGEN_LOAD_KIND_SVG = 5, /* "svg" */
+} margen_load_kind;
+typedef struct margen_optional_load_kind { bool has_value; margen_load_kind value; } margen_optional_load_kind;
 
 typedef enum margen_media_type {
     MARGEN_MEDIA_TYPE_SCREEN = 0, /* "screen" */
@@ -50,10 +62,24 @@ typedef enum margen_pointer_input_type {
 } margen_pointer_input_type;
 typedef struct margen_optional_pointer_input_type { bool has_value; margen_pointer_input_type value; } margen_optional_pointer_input_type;
 
+typedef struct margen_key_input margen_key_input;
+typedef struct margen_load_header margen_load_header;
+typedef struct margen_load_options margen_load_options;
+typedef struct margen_load_request margen_load_request;
+typedef struct margen_load_response margen_load_response;
+typedef struct margen_pointer_input margen_pointer_input;
+typedef struct margen_window_init margen_window_init;
+typedef struct margen_load_header_slice { const margen_load_header* items; size_t len; } margen_load_header_slice;
+
 typedef struct margen_engine_slice { margen_engine* const* items; size_t len; } margen_engine_slice;
 typedef struct margen_engine_array { margen_engine** items; size_t len; } margen_engine_array;
 /* Releases every handle in the array, then the array. */
 MARGEN_API void margen_engine_array_free(margen_engine_array array);
+
+typedef struct margen_font_source_slice { margen_font_source* const* items; size_t len; } margen_font_source_slice;
+typedef struct margen_font_source_array { margen_font_source** items; size_t len; } margen_font_source_array;
+/* Releases every handle in the array, then the array. */
+MARGEN_API void margen_font_source_array_free(margen_font_source_array array);
 
 /* callback BatchCallback. Called on the document thread; arguments are borrowed for the duration of the call. */
 typedef void (*margen_batch_callback_fn)(void* user_data);
@@ -70,6 +96,14 @@ typedef struct margen_frame_request_callback {
     void* user_data;
     margen_free_fn free_user_data; /* called once when the engine drops the callback; may be NULL */
 } margen_frame_request_callback;
+
+/* callback LoadHook. Called on the document thread; arguments are borrowed for the duration of the call. */
+typedef void (*margen_load_hook_fn)(void* user_data, const margen_load_request* request, margen_load_response* out);
+typedef struct margen_load_hook {
+    margen_load_hook_fn invoke;
+    void* user_data;
+    margen_free_fn free_user_data; /* called once when the engine drops the callback; may be NULL */
+} margen_load_hook;
 
 /*
  * dictionary KeyInput {
@@ -98,6 +132,78 @@ typedef struct margen_key_input {
 } margen_key_input;
 /* Sets struct_size and every member to its default. */
 MARGEN_API void margen_key_input_default(margen_key_input* out);
+
+/*
+ * dictionary LoadHeader {
+ *     required ByteString name;
+ *     required ByteString value;
+ * };
+ *
+ * Initialise with margen_load_header_default, then set the members you need.
+ */
+typedef struct margen_load_header {
+    size_t struct_size; /* sizeof(margen_load_header) */
+    margen_str name; /* required */
+    margen_str value; /* required */
+} margen_load_header;
+/* Sets struct_size and every member to its default. */
+MARGEN_API void margen_load_header_default(margen_load_header* out);
+
+/*
+ * dictionary LoadOptions {
+ *     boolean cors = true;
+ *     boolean csp = true;
+ * };
+ *
+ * Initialise with margen_load_options_default, then set the members you need.
+ */
+typedef struct margen_load_options {
+    size_t struct_size; /* sizeof(margen_load_options) */
+    bool cors; /* default: true */
+    bool csp; /* default: true */
+} margen_load_options;
+/* Sets struct_size and every member to its default. */
+MARGEN_API void margen_load_options_default(margen_load_options* out);
+
+/*
+ * dictionary LoadRequest {
+ *     required USVString url;
+ *     required LoadKind kind;
+ *     sequence<LoadHeader> headers = [];
+ * };
+ *
+ * Initialise with margen_load_request_default, then set the members you need.
+ */
+typedef struct margen_load_request {
+    size_t struct_size; /* sizeof(margen_load_request) */
+    margen_str url; /* required */
+    margen_load_kind kind; /* required */
+    margen_load_header_slice headers; /* default: [] */
+} margen_load_request;
+/* Sets struct_size and every member to its default. */
+MARGEN_API void margen_load_request_default(margen_load_request* out);
+
+/*
+ * dictionary LoadResponse {
+ *     unsigned short status = 200;
+ *     DOMString contentType = "";
+ *     sequence<LoadHeader> headers = [];
+ *     sequence<octet> body = [];
+ *     DOMString error;
+ * };
+ *
+ * Initialise with margen_load_response_default, then set the members you need.
+ */
+typedef struct margen_load_response {
+    size_t struct_size; /* sizeof(margen_load_response) */
+    uint16_t status; /* default: 200 */
+    margen_str content_type; /* default: "" */
+    margen_load_header_slice headers; /* default: [] */
+    margen_u8_slice body; /* default: [] */
+    margen_str error; /* absent unless set */
+} margen_load_response;
+/* Sets struct_size and every member to its default. */
+MARGEN_API void margen_load_response_default(margen_load_response* out);
 
 /*
  * dictionary PointerInput {
@@ -142,6 +248,8 @@ MARGEN_API void margen_pointer_input_default(margen_pointer_input* out);
  *     double devicePixelRatio = 1;
  *     MediaType mediaType = "screen";
  *     ColorScheme colorScheme = "light";
+ *     sequence<FontSource> fonts;
+ *     sequence<DOMString> userStyleSheets = [];
  *     sequence<Engine> engines = [];
  * };
  *
@@ -158,6 +266,8 @@ typedef struct margen_window_init {
     double device_pixel_ratio; /* default: 1 */
     margen_media_type media_type; /* default: MARGEN_MEDIA_TYPE_SCREEN */
     margen_color_scheme color_scheme; /* default: MARGEN_COLOR_SCHEME_LIGHT */
+    margen_font_source_slice fonts; /* absent unless set */
+    margen_str_slice user_style_sheets; /* default: [] */
     margen_engine_slice engines; /* default: [] */
 } margen_window_init;
 /* Sets struct_size and every member to its default. */
@@ -227,6 +337,253 @@ MARGEN_API void margen_engine_release(margen_engine* self);
 MARGEN_API margen_string margen_engine_name(margen_engine* self);
 
 /**
+ * Where a window gets fonts from: a font file, a directory of fonts, font data in memory, or the fonts installed on the
+ * machine. You make one with the functions in `fonts` and list them in the window's `fonts` setting, in the order they
+ * should be tried.
+ *
+ * When you leave `fonts` out, the window uses Margen's bundled fonts: a small set with wide coverage of the world's
+ * scripts, shipped in the `margen` package. They are the same on every computer, so a page lays out and paints the same
+ * everywhere. Installed fonts differ from machine to machine, so they are used only if you ask for them with
+ * `fonts.system()`.
+ *
+ * Fonts a page asks for with `@font-face` are loaded through the `Load` engine, like other resources. Font matching,
+ * fallback and shaping are WebKit's; the list of sources is the only input.
+ *
+ * Designed, not implemented yet.
+ *
+ * @note designed in docs/DECISIONS.md ("fonts, style sheets and other resources, and scripts"), not implemented yet.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/FontSource.html
+ * @see https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-fonts-style-sheets-and-other-resources-and-scripts
+ */
+MARGEN_API margen_font_source* margen_font_source_retain(margen_font_source* self);
+MARGEN_API void margen_font_source_release(margen_font_source* self);
+
+/**
+ * The functions that make a `FontSource` for a window's `fonts` setting. Each describes where to find fonts; nothing is
+ * read until the window needs a font.
+ *
+ * Paths are read through the host's file access when the window is made, not by the engine later, and only the files
+ * you name are read.
+ *
+ * Designed, not implemented yet.
+ *
+ * @note designed in docs/DECISIONS.md ("fonts, style sheets and other resources, and scripts"), not implemented yet.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/fonts.html
+ * @see https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-fonts-style-sheets-and-other-resources-and-scripts
+ */
+/**
+ * One font file: TrueType (`.ttf`), OpenType (`.otf`), a collection (`.ttc`) or WOFF and WOFF2.
+ *
+ * Designed, not implemented yet.
+ *
+ * @note path is borrowed for the duration of the call; nothing you pass is kept or freed.
+ *
+ * @note On success *result is a new reference you own: release it with margen_font_source_release (or the release function of any interface it inherits from) exactly once.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @return a `FontSource` for the file.
+ *
+ * @par Errors
+ * `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) when the window is made, if the file cannot be read; `DataError` (`MARGEN_DATA_ERROR`) if it is not a font.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(void)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_font_source* source = NULL;
+ *
+ *     status = margen_fonts_file(margen_str_from_cstr("fonts/Inter-Regular.ttf"), &source);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_font_source_release(source);
+ *     return status;
+ * }
+ * ```
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/fonts.html#file
+ * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+ */
+MARGEN_API margen_status margen_fonts_file(margen_str path, margen_font_source** result);
+
+/**
+ * Every font file in a directory and its subdirectories. Files that are not fonts are skipped.
+ *
+ * Designed, not implemented yet.
+ *
+ * @note path is borrowed for the duration of the call; nothing you pass is kept or freed.
+ *
+ * @note On success *result is a new reference you own: release it with margen_font_source_release (or the release function of any interface it inherits from) exactly once.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @return a `FontSource` for the directory.
+ *
+ * @par Errors
+ * `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) when the window is made, if the directory cannot be read.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(void)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_font_source* source = NULL;
+ *
+ *     status = margen_fonts_directory(margen_str_from_cstr("fonts"), &source);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_font_source_release(source);
+ *     return status;
+ * }
+ * ```
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/fonts.html#directory
+ * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+ */
+MARGEN_API margen_status margen_fonts_directory(margen_str path, margen_font_source** result);
+
+/**
+ * Font data you already have in memory, in any of the formats `file` reads. The data is copied.
+ *
+ * Designed, not implemented yet.
+ *
+ * @note data is borrowed for the duration of the call; nothing you pass is kept or freed.
+ *
+ * @note On success *result is a new reference you own: release it with margen_font_source_release (or the release function of any interface it inherits from) exactly once.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @return a `FontSource` for the data.
+ *
+ * @par Errors
+ * `DataError` (`MARGEN_DATA_ERROR`) when the window is made, if the data is not a font.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/fonts.html#bytes
+ * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+ */
+MARGEN_API margen_status margen_fonts_bytes(margen_u8_slice data, margen_font_source** result);
+
+/**
+ * The fonts installed on the machine, found the way the operating system finds them. Use it when matching the machine's
+ * look matters more than getting the same result everywhere.
+ *
+ * Designed, not implemented yet.
+ *
+ * @note with `system()` the same page can lay out differently on two computers, because they have different fonts.
+ *
+ * @note On success *result is a new reference you own: release it with margen_font_source_release (or the release function of any interface it inherits from) exactly once.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @return a `FontSource` for the installed fonts.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(void)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_font_source* source = NULL;
+ *
+ *     status = margen_fonts_system(&source);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_font_source_release(source);
+ *     return status;
+ * }
+ * ```
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/fonts.html#system
+ * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+ */
+MARGEN_API margen_status margen_fonts_system(margen_font_source** result);
+
+/**
+ * The loading engine. With it in a window's engines, the page's own resources load: style sheets from
+ * `<link rel=stylesheet>` and `@import`, web fonts from `@font-face`, images, `<object>` data and SVG references.
+ * Without it, nothing is loaded except `data:` URLs and inline style (`<style>` elements and `style` attributes), and
+ * every other request fails with an error that says to add `Load`.
+ *
+ * The engine does what a browser's loader does: it decides what the page needs, resolves each URL against the
+ * document's base URL, builds the request, checks the response against CORS and the page's Content-Security-Policy,
+ * and applies what arrives (a style sheet restyles the page, a font lays out the text that uses it again). It never
+ * touches the network or the disk itself. Getting the bytes is your job: you give it a **hook**, a function from a
+ * `LoadRequest` to a `LoadResponse`, and it calls the hook once for each resource.
+ *
+ * That keeps you in control of what a page can reach. A hook can serve files from one directory, call an HTTP client,
+ * answer from a recording, or refuse. Ready-made hooks for files and HTTP will come as separate, optional packages; none
+ * is part of the engine.
+ *
+ * Designed, not implemented yet.
+ *
+ * @note designed in docs/DECISIONS.md ("no browser layer; the engine's loader asks the host"), not implemented yet.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/Load.html
+ * @see https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-no-browser-layer-the-engines-loader-asks-the-host-and-browsing-is-hooks-supersedes-the-browser-group-and-browser-layer-entries
+ */
+MARGEN_API margen_load* margen_load_retain(margen_load* self);
+MARGEN_API void margen_load_release(margen_load* self);
+MARGEN_INLINE margen_engine* margen_load_as_engine(margen_load* self) { return (margen_engine*)self; }
+
+/**
+ * Makes the loading engine with your hook, to put in a window's `engines`. The hook is called on the window's thread,
+ * once per request, with the URL, the kind of resource (`style`, `font`, `image`, ...) and the request headers. It
+ * returns the response: a status, a content type, headers and the body; or a response with `error` set to fail the
+ * request as a network error would.
+ *
+ * The options turn the browser's checks off: `cors: false` accepts cross-origin fonts and other resources that a browser
+ * would refuse without an `Access-Control-Allow-Origin` header, and `csp: false` ignores the page's
+ * Content-Security-Policy. Both are on by default, so a page renders as a browser would render it.
+ *
+ * Designed, not implemented yet.
+ *
+ * @note the hook answers synchronously for now. Asynchronous hooks (an `async def` in Python, a function returning a promise in Bun, a future in Rust) are planned with the completions of docs/BINDINGS.md section 14, which bring back every promise-shaped member. Call `window.loaded()` to wait until every response has been applied before you read styles, geometry or output.
+ *
+ * @note in C the hook writes its answer into `out`, which the engine has filled with the defaults. Strings and byte slices you put there only need to stay valid until the hook returns: the engine copies them.
+ *
+ * @note an exception or panic inside the hook fails that request; it never reaches the engine.
+ *
+ * @note options is borrowed for the duration of the call; nothing you pass is kept or freed.
+ *
+ * @note hook (a margen_load_hook): the engine owns its user_data from the call on and calls free_user_data exactly once, also when the call fails.
+ *
+ * @note On success *result is a new reference you own: release it with margen_load_release (or the release function of any interface it inherits from) exactly once.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @return a `Load` engine.
+ *
+ * @par Example
+ * ```c
+ * // A hook that refuses every request: the page renders with inline style and data: URLs only.
+ * static void refuse_all(void* user_data, const margen_load_request* request, margen_load_response* out)
+ * {
+ *     (void)user_data;
+ *     (void)request;
+ *     out->error = margen_str_from_cstr("this host loads nothing");
+ * }
+ *
+ * static margen_status make_load(margen_load** out)
+ * {
+ *     margen_load_hook hook = { .invoke = refuse_all, .user_data = NULL, .free_user_data = NULL };
+ *     return margen_load_new(hook, NULL, out);
+ * }
+ * ```
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/Load.html#constructor
+ * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+ */
+MARGEN_API margen_status margen_load_new(margen_load_hook hook, const margen_load_options* options, margen_load** result);
+
+/**
  * The one object you create. A `Window` holds a document made from your content, the settings a browser would give a
  * page (viewport size, pixel ratio, media type, colour scheme) and the engines you chose to run on it. From then on you
  * use the standard DOM and CSSOM through its `document`, exactly as a script in a browser would.
@@ -290,9 +647,16 @@ MARGEN_INLINE margen_event_target* margen_window_as_event_target(margen_window* 
  *
  * `html` is parsed as the document's source, as if it had been loaded from `baseURL` (or `about:blank`), with
  * `contentType` deciding how: `text/html` (the default) parses HTML, `application/xhtml+xml` and the XML types parse
- * XML. `url` is for content the window loads itself, through a fetch function you will provide; that setting is not
- * designed in detail yet, so pass `html` for now. Engines are listed in any order; the window checks that every engine
- * has the ones it builds on.
+ * XML. `url` asks the window to load the document itself, through the `Load` engine's hook, so it needs `Load` in the
+ * engines. Engines are listed in any order; the window checks that every engine has the ones it builds on.
+ *
+ * `fonts` lists where fonts come from, in the order they are tried (see `FontSource`). Left out, the window uses
+ * Margen's bundled fonts, so the same page lays out the same on every computer; `fonts.system()` adds the machine's
+ * installed fonts. `userStyleSheets` adds style sheets of your own below the page's, as a browser's user style sheet
+ * would (a print theme, or defaults for unstyled pages).
+ *
+ * Nothing outside the window is touched unless you ask: with no `Load` engine, only inline style and `data:` URLs are
+ * used, and scripts never run (see `Document`).
  *
  * Designed, not implemented yet.
  *
@@ -307,7 +671,7 @@ MARGEN_INLINE margen_event_target* margen_window_as_event_target(margen_window* 
  * @return the new window, with its document parsed and, if `Style` and `Layout` are in the list, ready to be styled and laid out on first use.
  *
  * @par Errors
- * `TypeError` (`MARGEN_TYPE_ERROR`) if neither `html` nor `url` is given, or both are; `SyntaxError` (`MARGEN_SYNTAX_ERR`) if `url` or `baseURL` is not a valid URL; `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if an engine is missing one it needs, with a message that names what to add (for example, `Layout` needs `Style`).
+ * `TypeError` (`MARGEN_TYPE_ERROR`) if neither `html` nor `url` is given, or both are; `SyntaxError` (`MARGEN_SYNTAX_ERR`) if `url` or `baseURL` is not a valid URL; `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if an engine is missing one it needs, with a message that names what to add (for example, `Layout` needs `Style`, and `url` needs `Load`); `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) or `DataError` (`MARGEN_DATA_ERROR`) if a font source cannot be read.
  *
  * @par Example
  * ```c
@@ -757,6 +1121,41 @@ MARGEN_API margen_status margen_window_key(margen_window* self, const margen_key
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_window_batch(margen_window* self, margen_batch_callback callback);
+
+/**
+ * Waits until every resource the page has asked for so far has arrived (or failed) and been applied: style sheets,
+ * `@import`, web fonts, images. Call it before reading computed styles, geometry or output if the page loads anything,
+ * so you see the finished page. A request the page makes later, after a change you make, needs another call.
+ *
+ * Designed, not implemented yet.
+ *
+ * @note without a `Load` engine there is nothing to wait for, and it returns at once.
+ *
+ * @note it blocks for now, in every language. An awaitable version (`await window.loaded()` in Python and Bun) comes with the promise support of docs/BINDINGS.md section 14.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_window* window)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_window_loaded(window);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/Window.html#loaded
+ * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+ */
+MARGEN_API margen_status margen_window_loaded(margen_window* self);
 
 #ifdef __cplusplus
 } /* extern "C" */

@@ -16,7 +16,7 @@ extern "C" {
 #endif
 
 /**
- * The `getSelection` method of `Document`, as the specification defines it.
+ * The document's selection: what is selected, or where the caret is.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -24,8 +24,28 @@ extern "C" {
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the `Selection`, or null if the document has no window.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_selection* selection = NULL;
+ *
+ *     status = margen_document_get_selection(document, &selection);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_selection_release(selection);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#getSelection
  * @see https://w3c.github.io/selection-api/#dom-document-getselection
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getSelection
  */
 margen_status margen_document_get_selection(margen_document* self, margen_selection** result);
 

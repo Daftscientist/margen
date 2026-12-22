@@ -75,6 +75,30 @@ class KeyInput(TypedDict, total=False):
     meta_key: bool
     repeat: bool
 
+class LoadHeader(TypedDict, total=False):
+    """The `LoadHeader` dictionary: a dict with these keys; keys left out take their defaults."""
+    name: Required[str]
+    value: Required[str]
+
+class LoadOptions(TypedDict, total=False):
+    """The `LoadOptions` dictionary: a dict with these keys; keys left out take their defaults."""
+    cors: bool
+    csp: bool
+
+class LoadRequest(TypedDict, total=False):
+    """The `LoadRequest` dictionary: a dict with these keys; keys left out take their defaults."""
+    url: Required[str]
+    kind: Required[LoadKind]
+    headers: Sequence[LoadHeader]
+
+class LoadResponse(TypedDict, total=False):
+    """The `LoadResponse` dictionary: a dict with these keys; keys left out take their defaults."""
+    status: int
+    content_type: str
+    headers: Sequence[LoadHeader]
+    body: Sequence[int]
+    error: str
+
 class MutationObserverInit(TypedDict, total=False):
     """The `MutationObserverInit` dictionary: a dict with these keys; keys left out take their defaults."""
     child_list: bool
@@ -143,6 +167,8 @@ class WindowInit(TypedDict, total=False):
     device_pixel_ratio: float
     media_type: MediaType
     color_scheme: ColorScheme
+    fonts: Sequence[FontSource]
+    user_style_sheets: Sequence[str]
     engines: Sequence[Engine]
 
 AriaNotificationInterrupt = Literal["none", "all", "pending"]
@@ -158,6 +184,8 @@ ColorScheme = Literal["light", "dark"]
 DocumentReadyState = Literal["loading", "interactive", "complete"]
 
 KeyInputType = Literal["down", "up"]
+
+LoadKind = Literal["document", "style", "font", "image", "object", "svg"]
 
 MediaType = Literal["screen", "print"]
 
@@ -921,6 +949,34 @@ class EventTarget:
         """
         ...
 
+class FontSource:
+    """Where a window gets fonts from: a font file, a directory of fonts, font data in memory, or the fonts installed on the
+    machine. You make one with the functions in `fonts` and list them in the window's `fonts` setting, in the order they
+    should be tried.
+
+    When you leave `fonts` out, the window uses Margen's bundled fonts: a small set with wide coverage of the world's
+    scripts, shipped in the `margen` package. They are the same on every computer, so a page lays out and paints the same
+    everywhere. Installed fonts differ from machine to machine, so they are used only if you ask for them with
+    `fonts.system()`.
+
+    Fonts a page asks for with `@font-face` are loaded through the `Load` engine, like other resources. Font matching,
+    fallback and shaping are WebKit's; the list of sources is the only input.
+
+    Designed, not implemented yet.
+
+    Note: designed in docs/DECISIONS.md ("fonts, style sheets and other resources, and scripts"), not implemented yet.
+
+    Example:
+    ```python
+    from margen import Window, fonts
+
+    window = Window(html=html, fonts=[fonts.directory("brand/fonts"), fonts.system()])
+    ```
+
+    See: https://daftscientist.github.io/margen/python/reference/FontSource.html
+    See: https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-fonts-style-sheets-and-other-resources-and-scripts
+    """
+
 class FormData:
     """The `FormData` interface, as the specification defines it.
 
@@ -1501,6 +1557,83 @@ class ValidityState:
         """
         ...
 
+# fonts: The functions that make a `FontSource` for a window's `fonts` setting.
+def file(path: str) -> FontSource:
+    """One font file: TrueType (`.ttf`), OpenType (`.otf`), a collection (`.ttc`) or WOFF and WOFF2.
+
+    Designed, not implemented yet.
+
+    Returns: a `FontSource` for the file.
+
+    Raises: `NotFoundError` (`margen.NotFoundError`) when the window is made, if the file cannot be read; `DataError` (`margen.DataError`) if it is not a font.
+
+    Example:
+    ```python
+    source = file("fonts/Inter-Regular.ttf")
+    ```
+
+    See: https://daftscientist.github.io/margen/python/reference/fonts.html#file
+    See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+    """
+    ...
+def directory(path: str) -> FontSource:
+    """Every font file in a directory and its subdirectories. Files that are not fonts are skipped.
+
+    Designed, not implemented yet.
+
+    Returns: a `FontSource` for the directory.
+
+    Raises: `NotFoundError` (`margen.NotFoundError`) when the window is made, if the directory cannot be read.
+
+    Example:
+    ```python
+    source = directory("fonts")
+    ```
+
+    See: https://daftscientist.github.io/margen/python/reference/fonts.html#directory
+    See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+    """
+    ...
+def bytes(data: Sequence[int]) -> FontSource:
+    """Font data you already have in memory, in any of the formats `file` reads. The data is copied.
+
+    Designed, not implemented yet.
+
+    Returns: a `FontSource` for the data.
+
+    Raises: `DataError` (`margen.DataError`) when the window is made, if the data is not a font.
+
+    Example:
+    ```python
+    from margen import fonts
+
+    source = fonts.bytes(open("fonts/Inter-Regular.ttf", "rb").read())
+    ```
+
+    See: https://daftscientist.github.io/margen/python/reference/fonts.html#bytes
+    See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+    """
+    ...
+def system() -> FontSource:
+    """The fonts installed on the machine, found the way the operating system finds them. Use it when matching the machine's
+    look matters more than getting the same result everywhere.
+
+    Designed, not implemented yet.
+
+    Note: with `system()` the same page can lay out differently on two computers, because they have different fonts.
+
+    Returns: a `FontSource` for the installed fonts.
+
+    Example:
+    ```python
+    source = system()
+    ```
+
+    See: https://daftscientist.github.io/margen/python/reference/fonts.html#system
+    See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+    """
+    ...
+
 class AbortSignal(EventTarget):
     """The `AbortSignal` interface, as the specification defines it.
 
@@ -1648,6 +1781,74 @@ class HTMLOptionsCollection(HTMLCollection):
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLOptionsCollection.html#setItem
         See: https://html.spec.whatwg.org/#dom-htmloptionscollection-setitem
+        """
+        ...
+
+class Load(Engine):
+    """The loading engine. With it in a window's engines, the page's own resources load: style sheets from
+    `<link rel=stylesheet>` and `@import`, web fonts from `@font-face`, images, `<object>` data and SVG references.
+    Without it, nothing is loaded except `data:` URLs and inline style (`<style>` elements and `style` attributes), and
+    every other request fails with an error that says to add `Load`.
+
+    The engine does what a browser's loader does: it decides what the page needs, resolves each URL against the
+    document's base URL, builds the request, checks the response against CORS and the page's Content-Security-Policy,
+    and applies what arrives (a style sheet restyles the page, a font lays out the text that uses it again). It never
+    touches the network or the disk itself. Getting the bytes is your job: you give it a **hook**, a function from a
+    `LoadRequest` to a `LoadResponse`, and it calls the hook once for each resource.
+
+    That keeps you in control of what a page can reach. A hook can serve files from one directory, call an HTTP client,
+    answer from a recording, or refuse. Ready-made hooks for files and HTTP will come as separate, optional packages; none
+    is part of the engine.
+
+    Designed, not implemented yet.
+
+    Note: designed in docs/DECISIONS.md ("no browser layer; the engine's loader asks the host"), not implemented yet.
+
+    See: https://daftscientist.github.io/margen/python/reference/Load.html
+    See: https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-no-browser-layer-the-engines-loader-asks-the-host-and-browsing-is-hooks-supersedes-the-browser-group-and-browser-layer-entries
+    """
+    def __init__(self, hook: Callable[[LoadRequest], LoadResponse], *, cors: bool = True, csp: bool = True) -> None:
+        """Makes the loading engine with your hook, to put in a window's `engines`. The hook is called on the window's thread,
+        once per request, with the URL, the kind of resource (`style`, `font`, `image`, ...) and the request headers. It
+        returns the response: a status, a content type, headers and the body; or a response with `error` set to fail the
+        request as a network error would.
+
+        The options turn the browser's checks off: `cors: false` accepts cross-origin fonts and other resources that a browser
+        would refuse without an `Access-Control-Allow-Origin` header, and `csp: false` ignores the page's
+        Content-Security-Policy. Both are on by default, so a page renders as a browser would render it.
+
+        Designed, not implemented yet.
+
+        Note: the hook answers synchronously for now. Asynchronous hooks (an `async def` in Python, a function returning a promise in Bun, a future in Rust) are planned with the completions of docs/BINDINGS.md section 14, which bring back every promise-shaped member. Call `window.loaded()` to wait until every response has been applied before you read styles, geometry or output.
+
+        Note: in C the hook writes its answer into `out`, which the engine has filled with the defaults. Strings and byte slices you put there only need to stay valid until the hook returns: the engine copies them.
+
+        Note: an exception or panic inside the hook fails that request; it never reaches the engine.
+
+        Returns: a `Load` engine.
+
+        Example:
+        ```python
+        from pathlib import Path
+        from margen import Load, Window
+
+        root = Path("site").resolve()
+
+        def serve_files(request):
+            # Serve only files under ./site, and refuse everything else.
+            if not request["url"].startswith("https://example.com/"):
+                return {"error": "only example.com is served"}
+            path = (root / request["url"].removeprefix("https://example.com/")).resolve()
+            if root not in path.parents or not path.is_file():
+                return {"status": 404}
+            return {"body": path.read_bytes(), "content_type": "text/css" if path.suffix == ".css" else ""}
+
+        window = Window(html=html, base_url="https://example.com/", engines=[Load(serve_files)])
+        window.loaded()
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/Load.html#constructor
+        See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
 
@@ -2525,16 +2726,23 @@ class Window(EventTarget):
     See: https://daftscientist.github.io/margen/python/reference/Window.html
     See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
     """
-    def __init__(self, *, html: str | None = None, url: str | None = None, content_type: str = "text/html", base_url: str | None = None, width: int = 1280, height: int = 720, device_pixel_ratio: float = 1, media_type: MediaType = "screen", color_scheme: ColorScheme = "light", engines: Sequence[Engine] = ()) -> None:
+    def __init__(self, *, html: str | None = None, url: str | None = None, content_type: str = "text/html", base_url: str | None = None, width: int = 1280, height: int = 720, device_pixel_ratio: float = 1, media_type: MediaType = "screen", color_scheme: ColorScheme = "light", fonts: Sequence[FontSource] | None = None, user_style_sheets: Sequence[str] = (), engines: Sequence[Engine] = ()) -> None:
         """Makes a window from a `WindowInit`: the content (`html`, or `url` with `baseURL`), the settings and the engines. Every
         setting has a default, so the smallest window is just some HTML: 1280 by 720 CSS pixels, a pixel ratio of 1, `screen`
         media and the `light` colour scheme, with no engines.
 
         `html` is parsed as the document's source, as if it had been loaded from `baseURL` (or `about:blank`), with
         `contentType` deciding how: `text/html` (the default) parses HTML, `application/xhtml+xml` and the XML types parse
-        XML. `url` is for content the window loads itself, through a fetch function you will provide; that setting is not
-        designed in detail yet, so pass `html` for now. Engines are listed in any order; the window checks that every engine
-        has the ones it builds on.
+        XML. `url` asks the window to load the document itself, through the `Load` engine's hook, so it needs `Load` in the
+        engines. Engines are listed in any order; the window checks that every engine has the ones it builds on.
+
+        `fonts` lists where fonts come from, in the order they are tried (see `FontSource`). Left out, the window uses
+        Margen's bundled fonts, so the same page lays out the same on every computer; `fonts.system()` adds the machine's
+        installed fonts. `userStyleSheets` adds style sheets of your own below the page's, as a browser's user style sheet
+        would (a print theme, or defaults for unstyled pages).
+
+        Nothing outside the window is touched unless you ask: with no `Load` engine, only inline style and `data:` URLs are
+        used, and scripts never run (see `Document`).
 
         Designed, not implemented yet.
 
@@ -2542,7 +2750,7 @@ class Window(EventTarget):
 
         Returns: the new window, with its document parsed and, if `Style` and `Layout` are in the list, ready to be styled and laid out on first use.
 
-        Raises: `TypeError` if neither `html` nor `url` is given, or both are; `SyntaxError` (`margen.DOMSyntaxError`) if `url` or `baseURL` is not a valid URL; `NotSupportedError` (`margen.NotSupportedError`) if an engine is missing one it needs, with a message that names what to add (for example, `Layout` needs `Style`).
+        Raises: `TypeError` if neither `html` nor `url` is given, or both are; `SyntaxError` (`margen.DOMSyntaxError`) if `url` or `baseURL` is not a valid URL; `NotSupportedError` (`margen.NotSupportedError`) if an engine is missing one it needs, with a message that names what to add (for example, `Layout` needs `Style`, and `url` needs `Load`); `NotFoundError` (`margen.NotFoundError`) or `DataError` (`margen.DataError`) if a font source cannot be read.
 
         Example:
         ```python
@@ -2787,6 +2995,26 @@ class Window(EventTarget):
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
+    def loaded(self) -> None:
+        """Waits until every resource the page has asked for so far has arrived (or failed) and been applied: style sheets,
+        `@import`, web fonts, images. Call it before reading computed styles, geometry or output if the page loads anything,
+        so you see the finished page. A request the page makes later, after a change you make, needs another call.
+
+        Designed, not implemented yet.
+
+        Note: without a `Load` engine there is nothing to wait for, and it returns at once.
+
+        Note: it blocks for now, in every language. An awaitable version (`await window.loaded()` in Python and Bun) comes with the promise support of docs/BINDINGS.md section 14.
+
+        Example:
+        ```python
+        window.loaded()
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/Window.html#loaded
+        See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+        """
+        ...
 
 class Attr(Node):
     """The `Attr` interface, as the specification defines it.
@@ -2962,239 +3190,543 @@ class CharacterData(Node):
         ...
 
 class Document(Node):
-    """The `Document` interface, as the specification defines it.
+    """The page itself: the root of the node tree, and the object you start from to find, make and change everything in it.
+    A window's document is `window.document`; it holds the parsed content you gave the window, and its `defaultView` is
+    that window.
+
+    Most of what you do with a document is the same as on the web: find elements (`querySelector`, `getElementById`),
+    make new nodes (`createElement`, `createTextNode`) and read facts about the page (`title`, `URL`, `readyState`).
+    Members that ask about positions on screen (`elementFromPoint`, `caretPositionFromPoint`) need the `Layout` engine;
+    everything else works on a DOM-only window.
+
+    A document never runs scripts in Margen. `<script>` elements are parsed into the tree, so you can read them, but they
+    are not fetched or executed, and `currentScript` is always null. Your own program is the script: it uses the same
+    members a page script would.
+
+    Example:
+    ```python
+    title = document.title
+    main = document.query_selector("main")
+    heading = document.create_element("h1")
+    heading.text_content = "Hello"
+    main.prepend(heading)
+    ```
 
     See: https://daftscientist.github.io/margen/python/reference/Document.html
     See: https://dom.spec.whatwg.org/#interface-document
     See: https://developer.mozilla.org/en-US/docs/Web/API/Document
     """
     def __init__(self, document: Document) -> None:
-        """The `constructor` constructor of `Document`, as the specification defines it.
+        """Makes a new, empty XML document that belongs to no window. It has no children: not even a root element. Use
+        `DOMImplementation.createHTMLDocument` for an empty HTML document, or a `Window` for one with content and engines.
+
+        Note: a document made this way has no window, so `defaultView` is null and members that need an engine raise `NotSupportedError`.
+
+        Returns: a new `Document` with content type `application/xml`.
+
+        Example:
+        ```python
+        doc = Document(document)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#constructor
         See: https://dom.spec.whatwg.org/#dom-document-document
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/Document
         """
         ...
     @property
     def implementation(self) -> DOMImplementation:
-        """The `implementation` property of `Document`, as the specification defines it.
+        """The document's `DOMImplementation`, a small object that makes new documents and doctypes.
+
+        Returns: the same `DOMImplementation` every time.
+
+        Example:
+        ```python
+        implementation = document.implementation
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#implementation
         See: https://dom.spec.whatwg.org/#dom-document-implementation
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/implementation
         """
         ...
     @property
     def url(self) -> str:
-        """The `URL` property of `Document`, as the specification defines it.
+        """The document's address. For a window made from `html`, this is the `baseURL` you gave (or `about:blank`); for one
+        made from `url`, it is that URL.
+
+        Returns: the URL as a string.
+
+        Example:
+        ```python
+        address = document.url
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#URL
         See: https://dom.spec.whatwg.org/#dom-document-url
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/URL
         """
         ...
     @property
     def document_uri(self) -> str:
-        """The `documentURI` property of `Document`, as the specification defines it.
+        """The same value as `URL`. Both names exist on the web for historical reasons.
+
+        Returns: the URL as a string.
+
+        Example:
+        ```python
+        address = document.document_uri
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#documentURI
         See: https://dom.spec.whatwg.org/#dom-document-documenturi
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/documentURI
         """
         ...
     @property
     def compat_mode(self) -> str:
-        """The `compatMode` property of `Document`, as the specification defines it.
+        """Whether the document is in standards mode or quirks mode. A document whose source starts with `<!doctype html>` is in
+        standards mode; one with no doctype or an old one is in quirks mode, where some layout rules follow old browsers.
+
+        Returns: `"CSS1Compat"` in standards mode, `"BackCompat"` in quirks mode.
+
+        Example:
+        ```python
+        mode = document.compat_mode
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#compatMode
         See: https://dom.spec.whatwg.org/#dom-document-compatmode
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/compatMode
         """
         ...
     @property
     def character_set(self) -> str:
-        """The `characterSet` property of `Document`, as the specification defines it.
+        """The character encoding the document was decoded with. Content you pass to a window as a string is already decoded,
+        so this is `"UTF-8"` for it.
+
+        Returns: the encoding's name, such as `"UTF-8"`.
+
+        Example:
+        ```python
+        encoding = document.character_set
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#characterSet
         See: https://dom.spec.whatwg.org/#dom-document-characterset
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/characterSet
         """
         ...
     @property
     def charset(self) -> str:
-        """The `charset` property of `Document`, as the specification defines it.
+        """An older name for `characterSet`.
+
+        Returns: the same value as `characterSet`.
+
+        Example:
+        ```python
+        encoding = document.charset
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#charset
         See: https://dom.spec.whatwg.org/#dom-document-charset
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/charset
         """
         ...
     @property
     def input_encoding(self) -> str:
-        """The `inputEncoding` property of `Document`, as the specification defines it.
+        """An older name for `characterSet`.
+
+        Returns: the same value as `characterSet`.
+
+        Example:
+        ```python
+        encoding = document.input_encoding
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#inputEncoding
         See: https://dom.spec.whatwg.org/#dom-document-inputencoding
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/inputEncoding
         """
         ...
     @property
     def content_type(self) -> str:
-        """The `contentType` property of `Document`, as the specification defines it.
+        """The document's MIME type: the `contentType` the window was made with, such as `text/html` or `application/xhtml+xml`.
+
+        Returns: the MIME type as a string.
+
+        Example:
+        ```python
+        type = document.content_type
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#contentType
         See: https://dom.spec.whatwg.org/#dom-document-contenttype
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/contentType
         """
         ...
     @property
     def doctype(self) -> DocumentType | None:
-        """The `doctype` property of `Document`, as the specification defines it.
+        """The document's `<!doctype>` node, if it has one.
+
+        Returns: the `DocumentType` node, or null.
+
+        Example:
+        ```python
+        doctype = document.doctype
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#doctype
         See: https://dom.spec.whatwg.org/#dom-document-doctype
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/doctype
         """
         ...
     @property
     def document_element(self) -> Element | None:
-        """The `documentElement` property of `Document`, as the specification defines it.
+        """The root element: `<html>` in an HTML document, the outermost element in any other.
+
+        Returns: the root element, or null for a document with no element children.
+
+        Example:
+        ```python
+        root = document.document_element
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#documentElement
         See: https://dom.spec.whatwg.org/#dom-document-documentelement
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/documentElement
         """
         ...
     def create_element(self, local_name: str, options: str | ElementCreationOptions | None = None) -> Element:
-        """The `createElement` method of `Document`, as the specification defines it.
+        """Makes a new element with the given tag name, not yet in the document: add it with `append`, `insertBefore` or similar.
+        In an HTML document the name is lower-cased and the element is in the HTML namespace, so `createElement("DIV")` makes
+        a `<div>` that is an `HTMLDivElement`.
+
+        Returns: the new element.
+
+        Raises: `InvalidCharacterError` (`margen.InvalidCharacterError`) if the name is not a valid element name (it is empty or contains a space, for example).
+
+        Example:
+        ```python
+        item = document.create_element("li")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#createElement
         See: https://dom.spec.whatwg.org/#dom-document-createelement
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement
         """
         ...
     def create_element_ns(self, namespace_uri: str | None, qualified_name: str, options: str | ElementCreationOptions | None = None) -> Element:
-        """The `createElementNS` method of `Document`, as the specification defines it.
+        """Makes a new element in a namespace, such as SVG or MathML. The name may have a prefix (`svg:rect`). Use it to make SVG
+        elements in an HTML document, where `createElement` would make an unknown HTML element instead.
+
+        Returns: the new element.
+
+        Raises: `InvalidCharacterError` (`margen.InvalidCharacterError`) if the name is not valid; `NamespaceError` (`margen.NamespaceError`) if the prefix and namespace do not fit together (a prefix with no namespace, or `xml` with the wrong one).
+
+        Example:
+        ```python
+        circle = document.create_element_ns("http://www.w3.org/2000/svg", "circle")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#createElementNS
         See: https://dom.spec.whatwg.org/#dom-document-createelementns
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createElementNS
         """
         ...
     def get_elements_by_tag_name(self, qualified_name: str) -> HTMLCollection:
-        """The `getElementsByTagName` method of `Document`, as the specification defines it.
+        """Every element with the given tag name, in document order. `"*"` matches every element. The collection is live.
+
+        Returns: an `HTMLCollection`.
+
+        Example:
+        ```python
+        paragraphs = document.get_elements_by_tag_name("p")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#getElementsByTagName
         See: https://dom.spec.whatwg.org/#dom-document-getelementsbytagname
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByTagName
         """
         ...
     def get_elements_by_tag_name_ns(self, namespace_uri: str | None, local_name: str) -> HTMLCollection:
-        """The `getElementsByTagNameNS` method of `Document`, as the specification defines it.
+        """Every element with the given namespace and local name. `"*"` for either matches anything. The collection is live.
+
+        Returns: an `HTMLCollection`.
+
+        Example:
+        ```python
+        circles = document.get_elements_by_tag_name_ns("http://www.w3.org/2000/svg", "circle")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#getElementsByTagNameNS
         See: https://dom.spec.whatwg.org/#dom-document-getelementsbytagnamens
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByTagNameNS
         """
         ...
     def get_elements_by_class_name(self, class_names: str) -> HTMLCollection:
-        """The `getElementsByClassName` method of `Document`, as the specification defines it.
+        """Every element that has all the given classes (separated by spaces, in any order), live.
+
+        Returns: an `HTMLCollection`.
+
+        Example:
+        ```python
+        cards = document.get_elements_by_class_name("card active")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#getElementsByClassName
         See: https://dom.spec.whatwg.org/#dom-document-getelementsbyclassname
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByClassName
         """
         ...
     def create_document_fragment(self) -> DocumentFragment:
-        """The `createDocumentFragment` method of `Document`, as the specification defines it.
+        """Makes an empty `DocumentFragment`: a lightweight container for building several nodes before adding them all at
+        once. Appending a fragment moves its children, not the fragment itself.
+
+        Returns: the new fragment.
+
+        Example:
+        ```python
+        fragment = document.create_document_fragment()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#createDocumentFragment
         See: https://dom.spec.whatwg.org/#dom-document-createdocumentfragment
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createDocumentFragment
         """
         ...
     def create_text_node(self, data: str) -> Text:
-        """The `createTextNode` method of `Document`, as the specification defines it.
+        """Makes a text node holding the given string. The text is used as it is: markup in it is not parsed.
+
+        Returns: the new `Text` node.
+
+        Example:
+        ```python
+        text = document.create_text_node("Saved at 10:42")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#createTextNode
         See: https://dom.spec.whatwg.org/#dom-document-createtextnode
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createTextNode
         """
         ...
     def create_cdata_section(self, data: str) -> CDATASection:
-        """The `createCDATASection` method of `Document`, as the specification defines it.
+        """Makes a CDATA section (`<![CDATA[...]]>`), which exists only in XML documents.
+
+        Returns: the new `CDATASection`.
+
+        Raises: `NotSupportedError` (`margen.NotSupportedError`) in an HTML document; `InvalidCharacterError` (`margen.InvalidCharacterError`) if the data contains `]]>`.
+
+        Example:
+        ```python
+        section = document.create_cdata_section("a < b")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#createCDATASection
         See: https://dom.spec.whatwg.org/#dom-document-createcdatasection
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createCDATASection
         """
         ...
     def create_comment(self, data: str) -> Comment:
-        """The `createComment` method of `Document`, as the specification defines it.
+        """Makes a comment node with the given text.
+
+        Returns: the new `Comment`.
+
+        Example:
+        ```python
+        comment = document.create_comment("generated")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#createComment
         See: https://dom.spec.whatwg.org/#dom-document-createcomment
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createComment
         """
         ...
     def create_processing_instruction(self, target: str, data: str) -> ProcessingInstruction:
-        """The `createProcessingInstruction` method of `Document`, as the specification defines it.
+        """Makes a processing instruction (`<?target data?>`), which belongs in XML documents.
+
+        Returns: the new `ProcessingInstruction`.
+
+        Raises: `InvalidCharacterError` (`margen.InvalidCharacterError`) if the target is not a valid name or the data contains `?>`.
+
+        Example:
+        ```python
+        instruction = document.create_processing_instruction("margen", "generated")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#createProcessingInstruction
         See: https://dom.spec.whatwg.org/#dom-document-createprocessinginstruction
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createProcessingInstruction
         """
         ...
     def import_node(self, node: Node, options: bool | ImportNodeOptions | None = None) -> Node:
-        """The `importNode` method of `Document`, as the specification defines it.
+        """Makes a copy of a node from another document, owned by this one and ready to insert. By default only the node itself
+        is copied. Pass `true` to copy all its descendants too, or an options dictionary, where the copy is deep unless
+        `selfOnly` is set.
+
+        Returns: the copy, not yet in the document.
+
+        Raises: `NotSupportedError` (`margen.NotSupportedError`) if the node is a document or a shadow root.
+
+        Example:
+        ```python
+        copy = document.import_node(node)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#importNode
         See: https://dom.spec.whatwg.org/#dom-document-importnode
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/importNode
         """
         ...
     def adopt_node(self, node: Node) -> Node:
-        """The `adoptNode` method of `Document`, as the specification defines it.
+        """Moves a node from another document to this one: it is removed from its old parent, and from then on belongs to this
+        document. Unlike `importNode`, nothing is copied.
+
+        Returns: the same node.
+
+        Raises: `NotSupportedError` (`margen.NotSupportedError`) if the node is a document; `HierarchyRequestError` (`margen.HierarchyRequestError`) if it is a shadow root.
+
+        Example:
+        ```python
+        adopted = document.adopt_node(node)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#adoptNode
         See: https://dom.spec.whatwg.org/#dom-document-adoptnode
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/adoptNode
         """
         ...
     def create_attribute(self, local_name: str) -> Attr:
-        """The `createAttribute` method of `Document`, as the specification defines it.
+        """Makes an `Attr` node with the given name and an empty value, not attached to any element. Most code uses
+        `element.setAttribute` instead.
+
+        Returns: the new `Attr`.
+
+        Raises: `InvalidCharacterError` (`margen.InvalidCharacterError`) if the name is not valid.
+
+        Example:
+        ```python
+        attribute = document.create_attribute("data-id")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#createAttribute
         See: https://dom.spec.whatwg.org/#dom-document-createattribute
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createAttribute
         """
         ...
     def create_attribute_ns(self, namespace_uri: str | None, qualified_name: str) -> Attr:
-        """The `createAttributeNS` method of `Document`, as the specification defines it.
+        """Makes an `Attr` node in a namespace (for `xlink:href`, for example), not attached to any element.
+
+        Returns: the new `Attr`.
+
+        Raises: `InvalidCharacterError` (`margen.InvalidCharacterError`) if the name is not valid; `NamespaceError` (`margen.NamespaceError`) if the prefix and namespace do not fit together.
+
+        Example:
+        ```python
+        attribute = document.create_attribute_ns("http://www.w3.org/1999/xlink", "xlink:href")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#createAttributeNS
         See: https://dom.spec.whatwg.org/#dom-document-createattributens
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createAttributeNS
         """
         ...
     def create_event(self, type: str) -> Event:
-        """The `createEvent` method of `Document`, as the specification defines it.
+        """The old way to make an event: pass the name of an event interface (`"Event"`, `"MouseEvent"`, `"CustomEvent"`), then
+        call the event's `init...` method before dispatching it. Prefer the event's constructor (`new Event("change")`).
+
+        Returns: a new, uninitialised event of that interface.
+
+        Raises: `NotSupportedError` (`margen.NotSupportedError`) if the name is not an interface this method knows.
+
+        Example:
+        ```python
+        event = document.create_event("Event")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#createEvent
         See: https://dom.spec.whatwg.org/#dom-document-createevent
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createEvent
         """
         ...
     def create_range(self) -> Range:
-        """The `createRange` method of `Document`, as the specification defines it.
+        """Makes a `Range` that starts and ends at the beginning of the document. Move its ends with `setStart` and `setEnd`, or
+        select a node with `selectNode`.
+
+        Returns: the new range.
+
+        Example:
+        ```python
+        range = document.create_range()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#createRange
         See: https://dom.spec.whatwg.org/#dom-document-createrange
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createRange
         """
         ...
     def create_node_iterator(self, root: Node, what_to_show: int = 4294967295, filter: Callable[[Node], int] | None = None) -> NodeIterator:
-        """The `createNodeIterator` method of `Document`, as the specification defines it.
+        """Makes a `NodeIterator` that walks the nodes under `root` in document order, one at a time. `whatToShow` limits it to
+        kinds of node (`NodeFilter.SHOW_ELEMENT`, `SHOW_TEXT`, ...) and an optional filter can accept or skip each one.
+
+        Returns: the new iterator.
+
+        Example:
+        ```python
+        iterator = document.create_node_iterator(root)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#createNodeIterator
         See: https://dom.spec.whatwg.org/#dom-document-createnodeiterator
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createNodeIterator
         """
         ...
     def create_tree_walker(self, root: Node, what_to_show: int = 4294967295, filter: Callable[[Node], int] | None = None) -> TreeWalker:
-        """The `createTreeWalker` method of `Document`, as the specification defines it.
+        """Makes a `TreeWalker`, which moves through the nodes under `root` like a cursor: to the parent, the first or next
+        child, the next sibling. Like `createNodeIterator`, it can be limited by kind of node and by a filter.
+
+        Returns: the new tree walker.
+
+        Example:
+        ```python
+        walker = document.create_tree_walker(root)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#createTreeWalker
         See: https://dom.spec.whatwg.org/#dom-document-createtreewalker
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createTreeWalker
         """
         ...
     @property
     def xml_encoding(self) -> str | None:
-        """The `xmlEncoding` property of `Document`, as the specification defines it.
+        """The encoding named in an XML document's declaration (`<?xml version="1.0" encoding="UTF-8"?>`).
+
+        Returns: the encoding, or null for HTML documents and XML documents that do not name one.
+
+        Example:
+        ```python
+        encoding = document.xml_encoding
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#xmlEncoding
         See: https://dom.spec.whatwg.org/#dom-document-xmlencoding
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlEncoding
         """
         ...
     @property
     def xml_version(self) -> str | None:
-        """The `xmlVersion` property of `Document`, as the specification defines it.
+        """The version in an XML document's declaration. This member is obsolete: the web is removing it.
+
+        Returns: the version (usually `"1.0"`), or null for HTML documents.
+
+        Example:
+        ```python
+        version = document.xml_version
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#xmlVersion
         See: https://dom.spec.whatwg.org/#dom-document-xmlversion
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlVersion
         """
         ...
     @xml_version.setter
@@ -3202,71 +3734,143 @@ class Document(Node):
         ...
     @property
     def xml_standalone(self) -> bool:
-        """The `xmlStandalone` property of `Document`, as the specification defines it.
+        """The `standalone` flag of an XML document's declaration. This member is obsolete: the web is removing it.
+
+        Returns: true if the declaration says `standalone="yes"`.
+
+        Example:
+        ```python
+        standalone = document.xml_standalone
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#xmlStandalone
         See: https://dom.spec.whatwg.org/#dom-document-xmlstandalone
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlStandalone
         """
         ...
     @xml_standalone.setter
     def xml_standalone(self, value: bool) -> None:
         ...
     def caret_range_from_point(self, x: int = 0, y: int = 0) -> Range | None:
-        """The `caretRangeFromPoint` method of `Document`, as the specification defines it.
+        """The text position under a point in the viewport, as a collapsed `Range`: where a caret would go if the user clicked
+        there. The point is in CSS pixels from the top left of the viewport.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Note: `caretPositionFromPoint` is the standard version; this one is a long-standing WebKit and Blink extension.
+
+        Returns: a collapsed range, or null if the point is outside the page or not over anything that holds text positions.
+
+        Example:
+        ```python
+        range = document.caret_range_from_point(120, 48)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#caretRangeFromPoint
         See: https://dom.spec.whatwg.org/#dom-document-caretrangefrompoint
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/caretRangeFromPoint
         """
         ...
     @overload
     def aria_notify(self, announcement: str) -> None:
-        """The `ariaNotify` method of `Document`, as the specification defines it.
+        """Asks assistive technology, such as a screen reader, to announce a message. Margen has no assistive technology attached,
+        so the call is accepted and has no visible effect.
+
+        Example:
+        ```python
+        document.aria_notify("Saved")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#ariaNotify
         See: https://dom.spec.whatwg.org/#dom-document-arianotify
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/ariaNotify
         """
         ...
     @overload
     def aria_notify(self, announcement: str, options: AriaNotifyOptions) -> None:
-        """The `ariaNotify` method of `Document`, as the specification defines it.
+        """Asks assistive technology, such as a screen reader, to announce a message. Margen has no assistive technology attached,
+        so the call is accepted and has no visible effect.
+
+        Example:
+        ```python
+        document.aria_notify("Saved")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#ariaNotify
         See: https://dom.spec.whatwg.org/#dom-document-arianotify
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/ariaNotify
         """
         ...
     @property
     def timeline(self) -> DocumentTimeline:
-        """The `timeline` property of `Document`, as the specification defines it.
+        """The document's default animation timeline. Its current time is the window's clock, so it moves when you call
+        `window.advance(ms)`.
+
+        Returns: the `DocumentTimeline`.
+
+        Example:
+        ```python
+        timeline = document.timeline
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#timeline
         See: https://drafts.csswg.org/web-animations-1/#dom-document-timeline
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/timeline
         """
         ...
     @property
     def scrolling_element(self) -> Element | None:
-        """The `scrollingElement` property of `Document`, as the specification defines it.
+        """The element that scrolls the page as a whole: the root element in standards mode, `<body>` in quirks mode.
 
         Needs the Layout engine (and Style) in the window.
+
+        Returns: that element, or null if it does not exist.
+
+        Example:
+        ```python
+        scroller = document.scrolling_element
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#scrollingElement
         See: https://drafts.csswg.org/cssom-view/#dom-document-scrollingelement
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/scrollingElement
         """
         ...
     def caret_position_from_point(self, x: float, y: float, *, shadow_roots: Sequence[ShadowRoot] = ()) -> CaretPosition | None:
-        """The `caretPositionFromPoint` method of `Document`, as the specification defines it.
+        """The text position under a point in the viewport: the node and the offset in it where a caret would go if the user
+        clicked there. The point is in CSS pixels from the top left of the viewport.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: a `CaretPosition`, or null if the point is outside the page or over nothing that holds text positions.
+
+        Example:
+        ```python
+        position = document.caret_position_from_point(120, 48)
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/Document.html#caretPositionFromPoint
         See: https://drafts.csswg.org/cssom-view/#dom-document-caretpositionfrompoint
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/caretPositionFromPoint
         """
         ...
     @property
     def domain(self) -> str:
-        """The `domain` property of `Document`, as the specification defines it.
+        """The host part of the document's URL. Setting it is an old way for pages on sibling subdomains to share access;
+        Margen follows the specification's checks.
+
+        Returns: the host, or the empty string for documents with no host (such as `about:blank`).
+
+        Raises: setting it raises `SecurityError` (`margen.SecurityError`) when the new value is not a suffix of the current host, and in documents with no host.
+
+        Example:
+        ```python
+        host = document.domain
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#domain
         See: https://html.spec.whatwg.org/#dom-document-domain
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/domain
         """
         ...
     @domain.setter
@@ -3274,18 +3878,39 @@ class Document(Node):
         ...
     @property
     def referrer(self) -> str:
-        """The `referrer` property of `Document`, as the specification defines it.
+        """The address of the page that linked to this one. A Margen window is never reached by following a link, so this is the
+        empty string.
+
+        Returns: the empty string.
+
+        Example:
+        ```python
+        from_ = document.referrer
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#referrer
         See: https://html.spec.whatwg.org/#dom-document-referrer
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/referrer
         """
         ...
     @property
     def cookie(self) -> str:
-        """The `cookie` property of `Document`, as the specification defines it.
+        """The cookies of the document's address, as one `name=value; name=value` string. Margen keeps no cookies of its own:
+        cookie storage is one of the browsing hooks a host will supply, which are still being designed. Until then, reading
+        gives the empty string and setting has no lasting effect.
+
+        Returns: the cookies as one string.
+
+        Raises: `SecurityError` (`margen.SecurityError`) for documents that cannot have cookies (such as `about:blank` or a `data:` URL).
+
+        Example:
+        ```python
+        cookies = document.cookie
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#cookie
         See: https://html.spec.whatwg.org/#dom-document-cookie
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/cookie
         """
         ...
     @cookie.setter
@@ -3293,26 +3918,56 @@ class Document(Node):
         ...
     @property
     def last_modified(self) -> str:
-        """The `lastModified` property of `Document`, as the specification defines it.
+        """When the document was last changed, as its server reported it, in the form `MM/DD/YYYY hh:mm:ss`. Content passed as a
+        string has no such date, so this is the time the document was made, on the window's clock.
+
+        Returns: the date and time as a string.
+
+        Example:
+        ```python
+        modified = document.last_modified
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#lastModified
         See: https://html.spec.whatwg.org/#dom-document-lastmodified
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/lastModified
         """
         ...
     @property
     def ready_state(self) -> DocumentReadyState:
-        """The `readyState` property of `Document`, as the specification defines it.
+        """How far loading has got: `"loading"` while the content is being parsed, `"interactive"` once parsing is done, and
+        `"complete"` once every resource the page asked for has arrived (or failed). A window made from a string with nothing
+        to load is `"complete"` by the time you get it.
+
+        Returns: `"loading"`, `"interactive"` or `"complete"`.
+
+        Example:
+        ```python
+        state = document.ready_state
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#readyState
         See: https://html.spec.whatwg.org/#dom-document-readystate
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/readyState
         """
         ...
     @property
     def title(self) -> str:
-        """The `title` property of `Document`, as the specification defines it.
+        """The text of the document's `<title>` element, with runs of white space collapsed to one space and the ends trimmed.
+        For an SVG document, the text of the root's `<title>` child. Setting it changes that element's text, making a
+        `<title>` in the `<head>` if there is none.
+
+        Returns: the title, or the empty string if the document has none.
+
+        Example:
+        ```python
+        title = document.title
+        document.title = "Report"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#title
         See: https://html.spec.whatwg.org/#dom-document-title
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/title
         """
         ...
     @title.setter
@@ -3320,10 +3975,20 @@ class Document(Node):
         ...
     @property
     def dir(self) -> str:
-        """The `dir` property of `Document`, as the specification defines it.
+        """The text direction of the root element's `dir` attribute: `"ltr"`, `"rtl"` or `"auto"`. Setting it sets the
+        attribute.
+
+        Returns: the direction, or the empty string if the attribute is missing or not a known value.
+
+        Example:
+        ```python
+        direction = document.dir
+        document.dir = "rtl"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#dir
         See: https://html.spec.whatwg.org/#dom-document-dir
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/dir
         """
         ...
     @dir.setter
@@ -3331,10 +3996,21 @@ class Document(Node):
         ...
     @property
     def body(self) -> HTMLElement | None:
-        """The `body` property of `Document`, as the specification defines it.
+        """The document's `<body>` (or outermost `<frameset>`). Setting it replaces the current body, or adds one to the root
+        element.
+
+        Returns: the body element, or null if there is none.
+
+        Raises: setting it raises `HierarchyRequestError` (`margen.HierarchyRequestError`) if the new value is not a `<body>` or `<frameset>` element, or if the document has no root element.
+
+        Example:
+        ```python
+        body = document.body
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#body
         See: https://html.spec.whatwg.org/#dom-document-body
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/body
         """
         ...
     @body.setter
@@ -3342,162 +4018,337 @@ class Document(Node):
         ...
     @property
     def head(self) -> HTMLHeadElement | None:
-        """The `head` property of `Document`, as the specification defines it.
+        """The document's `<head>` element.
+
+        Returns: the head element, or null if there is none.
+
+        Example:
+        ```python
+        head = document.head
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#head
         See: https://html.spec.whatwg.org/#dom-document-head
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/head
         """
         ...
     @property
     def images(self) -> HTMLCollection:
-        """The `images` property of `Document`, as the specification defines it.
+        """Every `<img>` element in the document, in document order. The collection is live: it changes as the document does.
+
+        Returns: an `HTMLCollection`.
+
+        Example:
+        ```python
+        images = document.images
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#images
         See: https://html.spec.whatwg.org/#dom-document-images
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/images
         """
         ...
     @property
     def embeds(self) -> HTMLCollection:
-        """The `embeds` property of `Document`, as the specification defines it.
+        """Every `<embed>` element in the document, live.
+
+        Returns: an `HTMLCollection`.
+
+        Example:
+        ```python
+        embeds = document.embeds
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#embeds
         See: https://html.spec.whatwg.org/#dom-document-embeds
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/embeds
         """
         ...
     @property
     def plugins(self) -> HTMLCollection:
-        """The `plugins` property of `Document`, as the specification defines it.
+        """The same collection as `embeds`, under an older name.
+
+        Returns: an `HTMLCollection` of the `<embed>` elements.
+
+        Example:
+        ```python
+        plugins = document.plugins
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#plugins
         See: https://html.spec.whatwg.org/#dom-document-plugins
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/plugins
         """
         ...
     @property
     def links(self) -> HTMLCollection:
-        """The `links` property of `Document`, as the specification defines it.
+        """Every `<a>` and `<area>` element that has an `href` attribute, in document order, live.
+
+        Returns: an `HTMLCollection`.
+
+        Example:
+        ```python
+        links = document.links
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#links
         See: https://html.spec.whatwg.org/#dom-document-links
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/links
         """
         ...
     @property
     def forms(self) -> HTMLCollection:
-        """The `forms` property of `Document`, as the specification defines it.
+        """Every `<form>` element in the document, live.
+
+        Returns: an `HTMLCollection`.
+
+        Example:
+        ```python
+        forms = document.forms
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#forms
         See: https://html.spec.whatwg.org/#dom-document-forms
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/forms
         """
         ...
     @property
     def scripts(self) -> HTMLCollection:
-        """The `scripts` property of `Document`, as the specification defines it.
+        """Every `<script>` element in the document, live. The scripts are there to read: Margen never runs them.
+
+        Returns: an `HTMLCollection`.
+
+        Example:
+        ```python
+        scripts = document.scripts
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#scripts
         See: https://html.spec.whatwg.org/#dom-document-scripts
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/scripts
         """
         ...
     def get_elements_by_name(self, element_name: str) -> NodeList:
-        """The `getElementsByName` method of `Document`, as the specification defines it.
+        """Every element whose `name` attribute equals the given value (form controls, mostly), in document order. The list is
+        live.
+
+        Returns: a `NodeList`.
+
+        Example:
+        ```python
+        fields = document.get_elements_by_name("email")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#getElementsByName
         See: https://html.spec.whatwg.org/#dom-document-getelementsbyname
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByName
         """
         ...
     @property
     def current_script(self) -> Element | None:
-        """The `currentScript` property of `Document`, as the specification defines it.
+        """On the web, the `<script>` element whose code is running. Margen never runs scripts, so there is none.
+
+        Returns: null.
+
+        Example:
+        ```python
+        script = document.current_script
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#currentScript
         See: https://html.spec.whatwg.org/#dom-document-currentscript
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/currentScript
         """
         ...
     def close(self) -> None:
-        """The `close` method of `Document`, as the specification defines it.
+        """Ends a stream of `document.write` calls started with `document.open`, so the parser finishes the document.
+
+        Raises: `InvalidStateError` (`margen.InvalidStateError`) in an XML document.
+
+        Example:
+        ```python
+        document.close()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#close
         See: https://html.spec.whatwg.org/#dom-document-close
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/close
         """
         ...
     def write(self, *text: str) -> None:
-        """The `write` method of `Document`, as the specification defines it.
+        """Writes markup into the document's parser. On the web this is meant for scripts that run while the page loads. Called
+        on a document that has finished loading, as Margen documents usually have, it first clears the whole document, so it is
+        rarely what you want: use `innerHTML`, `insertAdjacentHTML` or `append` instead.
+
+        Raises: `InvalidStateError` (`margen.InvalidStateError`) in an XML document.
+
+        Example:
+        ```python
+        document.write("<p>Generated</p>")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#write
         See: https://html.spec.whatwg.org/#dom-document-write
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/write
         """
         ...
     def writeln(self, *text: str) -> None:
-        """The `writeln` method of `Document`, as the specification defines it.
+        """The same as `write`, followed by a newline.
+
+        Raises: `InvalidStateError` (`margen.InvalidStateError`) in an XML document.
+
+        Example:
+        ```python
+        document.writeln("<p>Generated</p>")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#writeln
         See: https://html.spec.whatwg.org/#dom-document-writeln
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/writeln
         """
         ...
     def has_focus(self) -> bool:
-        """The `hasFocus` method of `Document`, as the specification defines it.
+        """Whether this document, or something inside it, has focus.
+
+        Returns: true if the document's window is focused and the focus is in this document.
+
+        Example:
+        ```python
+        focused = document.has_focus()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#hasFocus
         See: https://html.spec.whatwg.org/#dom-document-hasfocus
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/hasFocus
         """
         ...
     @property
     def design_mode(self) -> str:
-        """The `designMode` property of `Document`, as the specification defines it.
+        """Whether the whole document is editable, as if every element had `contenteditable`. Set it to `"on"` or `"off"`; other
+        values are ignored.
+
+        Returns: `"on"` or `"off"`.
+
+        Example:
+        ```python
+        mode = document.design_mode
+        document.design_mode = "on"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#designMode
         See: https://html.spec.whatwg.org/#dom-document-designmode
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/designMode
         """
         ...
     @design_mode.setter
     def design_mode(self, value: str) -> None:
         ...
     def exec_command(self, command_id: str, show_ui: bool = False, value: str | None = None) -> bool:
-        """The `execCommand` method of `Document`, as the specification defines it.
+        """Runs an editing command (`"bold"`, `"insertText"`, `"delete"`, ...) on the current selection in editable content
+        (`contenteditable` elements, or the whole document with `designMode`). This is an old API that each browser implements a
+        little differently; Margen behaves as WebKit does.
+
+        Returns: true if the command ran, false if it is unknown or not possible here.
+
+        Example:
+        ```python
+        done = document.exec_command("bold")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#execCommand
         See: https://html.spec.whatwg.org/#dom-document-execcommand
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/execCommand
         """
         ...
     def query_command_enabled(self, command_id: str) -> bool:
-        """The `queryCommandEnabled` method of `Document`, as the specification defines it.
+        """Whether an editing command could run now, on the current selection.
+
+        Returns: true if `execCommand` with this command would do something.
+
+        Example:
+        ```python
+        enabled = document.query_command_enabled("bold")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#queryCommandEnabled
         See: https://html.spec.whatwg.org/#dom-document-querycommandenabled
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandEnabled
         """
         ...
     def query_command_indeterm(self, command_id: str) -> bool:
-        """The `queryCommandIndeterm` method of `Document`, as the specification defines it.
+        """Whether an editing command's state is mixed for the current selection (part bold, part not).
+
+        Returns: true if the state is mixed.
+
+        Example:
+        ```python
+        mixed = document.query_command_indeterm("bold")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#queryCommandIndeterm
         See: https://html.spec.whatwg.org/#dom-document-querycommandindeterm
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandIndeterm
         """
         ...
     def query_command_state(self, command_id: str) -> bool:
-        """The `queryCommandState` method of `Document`, as the specification defines it.
+        """Whether an editing command's state is on for the current selection (the selection is bold, for `"bold"`).
+
+        Returns: true if it is on.
+
+        Example:
+        ```python
+        bold = document.query_command_state("bold")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#queryCommandState
         See: https://html.spec.whatwg.org/#dom-document-querycommandstate
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandState
         """
         ...
     def query_command_supported(self, command_id: str) -> bool:
-        """The `queryCommandSupported` method of `Document`, as the specification defines it.
+        """Whether the editing command is one this engine knows.
+
+        Returns: true if it is supported.
+
+        Example:
+        ```python
+        supported = document.query_command_supported("insertText")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#queryCommandSupported
         See: https://html.spec.whatwg.org/#dom-document-querycommandsupported
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandSupported
         """
         ...
     def query_command_value(self, command_id: str) -> str:
-        """The `queryCommandValue` method of `Document`, as the specification defines it.
+        """The value of an editing command for the current selection, such as the font name for `"fontName"`.
+
+        Returns: the value as a string, or the empty string if the command has none.
+
+        Example:
+        ```python
+        font = document.query_command_value("fontName")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#queryCommandValue
         See: https://html.spec.whatwg.org/#dom-document-querycommandvalue
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandValue
         """
         ...
     @property
     def fg_color(self) -> str:
-        """The `fgColor` property of `Document`, as the specification defines it.
+        """The `text` attribute of `<body>`: the default text colour in old HTML. Obsolete; use CSS `color` instead.
+
+        Returns: the attribute's value, or the empty string.
+
+        Example:
+        ```python
+        color = document.fg_color
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#fgColor
         See: https://html.spec.whatwg.org/#dom-document-fgcolor
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/fgColor
         """
         ...
     @fg_color.setter
@@ -3505,10 +4356,18 @@ class Document(Node):
         ...
     @property
     def link_color(self) -> str:
-        """The `linkColor` property of `Document`, as the specification defines it.
+        """The `link` attribute of `<body>`: the colour of unvisited links in old HTML. Obsolete; use CSS instead.
+
+        Returns: the attribute's value, or the empty string.
+
+        Example:
+        ```python
+        color = document.link_color
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#linkColor
         See: https://html.spec.whatwg.org/#dom-document-linkcolor
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/linkColor
         """
         ...
     @link_color.setter
@@ -3516,10 +4375,18 @@ class Document(Node):
         ...
     @property
     def vlink_color(self) -> str:
-        """The `vlinkColor` property of `Document`, as the specification defines it.
+        """The `vlink` attribute of `<body>`: the colour of visited links in old HTML. Obsolete; use CSS instead.
+
+        Returns: the attribute's value, or the empty string.
+
+        Example:
+        ```python
+        color = document.vlink_color
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#vlinkColor
         See: https://html.spec.whatwg.org/#dom-document-vlinkcolor
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/vlinkColor
         """
         ...
     @vlink_color.setter
@@ -3527,10 +4394,19 @@ class Document(Node):
         ...
     @property
     def alink_color(self) -> str:
-        """The `alinkColor` property of `Document`, as the specification defines it.
+        """The `alink` attribute of `<body>`: the colour of a link while it is being clicked, in old HTML. Obsolete; use CSS
+        instead.
+
+        Returns: the attribute's value, or the empty string.
+
+        Example:
+        ```python
+        color = document.alink_color
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#alinkColor
         See: https://html.spec.whatwg.org/#dom-document-alinkcolor
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/alinkColor
         """
         ...
     @alink_color.setter
@@ -3538,10 +4414,18 @@ class Document(Node):
         ...
     @property
     def bg_color(self) -> str:
-        """The `bgColor` property of `Document`, as the specification defines it.
+        """The `bgcolor` attribute of `<body>`: the page background in old HTML. Obsolete; use CSS `background-color` instead.
+
+        Returns: the attribute's value, or the empty string.
+
+        Example:
+        ```python
+        color = document.bg_color
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#bgColor
         See: https://html.spec.whatwg.org/#dom-document-bgcolor
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/bgColor
         """
         ...
     @bg_color.setter
@@ -3549,164 +4433,359 @@ class Document(Node):
         ...
     @property
     def anchors(self) -> HTMLCollection:
-        """The `anchors` property of `Document`, as the specification defines it.
+        """Every `<a>` element that has a `name` attribute, live. Obsolete: today an element's `id` does this job.
+
+        Returns: an `HTMLCollection`.
+
+        Example:
+        ```python
+        anchors = document.anchors
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#anchors
         See: https://html.spec.whatwg.org/#dom-document-anchors
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/anchors
         """
         ...
     @property
     def applets(self) -> HTMLCollection:
-        """The `applets` property of `Document`, as the specification defines it.
+        """An obsolete collection kept so old code does not break. Browsers no longer support applets.
+
+        Returns: an empty `HTMLCollection`.
+
+        Example:
+        ```python
+        applets = document.applets
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#applets
         See: https://html.spec.whatwg.org/#dom-document-applets
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/applets
         """
         ...
     def clear(self) -> None:
-        """The `clear` method of `Document`, as the specification defines it.
+        """Does nothing. It once cleared the document, and is kept so old code does not break.
+
+        Example:
+        ```python
+        document.clear()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#clear
         See: https://html.spec.whatwg.org/#dom-document-clear
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/clear
         """
         ...
     def capture_events(self) -> None:
-        """The `captureEvents` method of `Document`, as the specification defines it.
+        """Does nothing. It is left over from an old event model, and is kept so old code does not break.
+
+        Example:
+        ```python
+        document.capture_events()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#captureEvents
         See: https://html.spec.whatwg.org/#dom-document-captureevents
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/captureEvents
         """
         ...
     def release_events(self) -> None:
-        """The `releaseEvents` method of `Document`, as the specification defines it.
+        """Does nothing. It is left over from an old event model, and is kept so old code does not break.
+
+        Example:
+        ```python
+        document.release_events()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#releaseEvents
         See: https://html.spec.whatwg.org/#dom-document-releaseevents
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/releaseEvents
         """
         ...
     def get_selection(self) -> Selection | None:
-        """The `getSelection` method of `Document`, as the specification defines it.
+        """The document's selection: what is selected, or where the caret is.
+
+        Returns: the `Selection`, or null if the document has no window.
+
+        Example:
+        ```python
+        selection = document.get_selection()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#getSelection
         See: https://w3c.github.io/selection-api/#dom-document-getselection
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/getSelection
         """
         ...
     @property
     def children(self) -> HTMLCollection:
-        """The `children` property of `Document`, as the specification defines it.
+        """The document's element children. A document has at most one: the root element.
+
+        Returns: a live `HTMLCollection`.
+
+        Example:
+        ```python
+        children = document.children
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#children
         See: https://dom.spec.whatwg.org/#dom-parentnode-children
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/children
         """
         ...
     @property
     def first_element_child(self) -> Element | None:
-        """The `firstElementChild` property of `Document`, as the specification defines it.
+        """The first element child: for a document, the root element.
+
+        Returns: the element, or null.
+
+        Example:
+        ```python
+        root = document.first_element_child
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#firstElementChild
         See: https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/firstElementChild
         """
         ...
     @property
     def last_element_child(self) -> Element | None:
-        """The `lastElementChild` property of `Document`, as the specification defines it.
+        """The last element child: for a document, the root element.
+
+        Returns: the element, or null.
+
+        Example:
+        ```python
+        root = document.last_element_child
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#lastElementChild
         See: https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/lastElementChild
         """
         ...
     @property
     def child_element_count(self) -> int:
-        """The `childElementCount` property of `Document`, as the specification defines it.
+        """The number of element children: 1 for a document with a root element, 0 otherwise.
+
+        Returns: a whole number.
+
+        Example:
+        ```python
+        count = document.child_element_count
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#childElementCount
         See: https://dom.spec.whatwg.org/#dom-parentnode-childelementcount
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/childElementCount
         """
         ...
     def prepend(self, *nodes: Node | str) -> None:
-        """The `prepend` method of `Document`, as the specification defines it.
+        """Inserts nodes or strings before the first child. A string becomes a text node. For a document, the result must still
+        have at most one element and one doctype.
+
+        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if the result would not be a valid document (two root elements, for example).
+
+        Example:
+        ```python
+        comment = document.create_comment("generated")
+        document.prepend(comment)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#prepend
         See: https://dom.spec.whatwg.org/#dom-parentnode-prepend
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/prepend
         """
         ...
     def append(self, *nodes: Node | str) -> None:
-        """The `append` method of `Document`, as the specification defines it.
+        """Inserts nodes or strings after the last child. A string becomes a text node. For a document, the result must still
+        have at most one element and one doctype.
+
+        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if the result would not be a valid document (two root elements, or text at the top level).
+
+        Example:
+        ```python
+        comment = document.create_comment("end")
+        document.append(comment)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#append
         See: https://dom.spec.whatwg.org/#dom-parentnode-append
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/append
         """
         ...
     def replace_children(self, *nodes: Node | str) -> None:
-        """The `replaceChildren` method of `Document`, as the specification defines it.
+        """Removes every child and inserts the given nodes or strings in their place.
+
+        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if the result would not be a valid document.
+
+        Example:
+        ```python
+        root = document.create_element("html")
+        document.replace_children(root)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#replaceChildren
         See: https://dom.spec.whatwg.org/#dom-parentnode-replacechildren
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/replaceChildren
         """
         ...
     def move_before(self, node: Node, child: Node | None) -> None:
-        """The `moveBefore` method of `Document`, as the specification defines it.
+        """Moves a node that is already in this document to a new place among the document's children, before `child` (or at
+        the end for null). Unlike removing and inserting it again, the node keeps its state: focus, running animations and
+        the like are not reset.
+
+        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if the move would make an invalid document or the node is not in the same document; `NotFoundError` (`margen.NotFoundError`) if `child` is not a child of the document.
+
+        Example:
+        ```python
+        document.move_before(node, None)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#moveBefore
         See: https://dom.spec.whatwg.org/#dom-parentnode-movebefore
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/moveBefore
         """
         ...
     def query_selector(self, selectors: str) -> Element | None:
-        """The `querySelector` method of `Document`, as the specification defines it.
+        """The first element in the document, in document order, that matches a CSS selector.
+
+        Returns: the first match, or null.
+
+        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if the selector is not valid CSS.
+
+        Example:
+        ```python
+        main = document.query_selector("main")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#querySelector
         See: https://dom.spec.whatwg.org/#dom-parentnode-queryselector
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelector
         """
         ...
     def query_selector_all(self, selectors: str) -> NodeList:
-        """The `querySelectorAll` method of `Document`, as the specification defines it.
+        """All the elements in the document that match a CSS selector, as a static list: later changes to the document do not
+        change it.
+
+        Returns: a `NodeList` in document order; empty if nothing matches.
+
+        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if the selector is not valid CSS.
+
+        Example:
+        ```python
+        items = document.query_selector_all("li.done")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#querySelectorAll
         See: https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelectorAll
         """
         ...
     def get_element_by_id(self, element_id: str) -> Element | None:
-        """The `getElementById` method of `Document`, as the specification defines it.
+        """The element whose `id` is exactly the given string. IDs should be unique; if several elements share one, the first in
+        document order is returned.
+
+        Returns: the element, or null.
+
+        Example:
+        ```python
+        main = document.get_element_by_id("main")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#getElementById
         See: https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementById
         """
         ...
     @property
     def active_element(self) -> Element | None:
-        """The `activeElement` property of `Document`, as the specification defines it.
+        """The element that has focus. Focus moves when you call `focus()` on an element, or when input you deliver to the window
+        (`pointer`, `key`) moves it, as a click or the Tab key would.
+
+        Returns: the focused element; `<body>` when nothing is focused; null when there is no body either.
+
+        Example:
+        ```python
+        focused = document.active_element
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#activeElement
         See: https://dom.spec.whatwg.org/#dom-documentorshadowroot-activeelement
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/activeElement
         """
         ...
     def element_from_point(self, x: float, y: float) -> Element | None:
-        """The `elementFromPoint` method of `Document`, as the specification defines it.
+        """The topmost element under a point in the viewport, as a click there would hit it. The point is in CSS pixels from the
+        top left of the viewport; elements with `pointer-events: none` are skipped.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Returns: the element, or null if the point is outside the viewport.
+
+        Example:
+        ```python
+        hit = document.element_from_point(120, 48)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#elementFromPoint
         See: https://dom.spec.whatwg.org/#dom-documentorshadowroot-elementfrompoint
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/elementFromPoint
         """
         ...
     def elements_from_point(self, x: float, y: float) -> list[Element]:
-        """The `elementsFromPoint` method of `Document`, as the specification defines it.
+        """Every element under a point in the viewport, from the topmost down to the root element.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Returns: a list of elements; empty if the point is outside the viewport.
+
+        Example:
+        ```python
+        stack = document.elements_from_point(120, 48)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#elementsFromPoint
         See: https://dom.spec.whatwg.org/#dom-documentorshadowroot-elementsfrompoint
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/elementsFromPoint
         """
         ...
     def get_animations(self) -> list[Animation]:
-        """The `getAnimations` method of `Document`, as the specification defines it.
+        """Every animation running on elements of the document: CSS animations, CSS transitions and those started with
+        `element.animate`, in the order they were made.
+
+        Needs the Style engine in the window.
+
+        Returns: a list of `Animation` objects.
+
+        Example:
+        ```python
+        animations = document.get_animations()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#getAnimations
         See: https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/getAnimations
         """
         ...
     @property
     def style_sheets(self) -> StyleSheetList:
-        """The `styleSheets` property of `Document`, as the specification defines it.
+        """The document's style sheets, in document order: one for each `<style>` element and each `<link rel=stylesheet>` that
+        has loaded. Sheets added with `adoptedStyleSheets` are not in this list.
+
+        Note: a `<link rel=stylesheet>` is only loaded if the window can load resources (see the loading guide); until then it is not in the list.
+
+        Returns: a `StyleSheetList`.
+
+        Example:
+        ```python
+        sheets = document.style_sheets
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#styleSheets
         See: https://drafts.csswg.org/cssom/#dom-documentorshadowroot-stylesheets
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/styleSheets
         """
         ...
 
@@ -6202,7 +7281,24 @@ class HTMLDocument(Document):
     """
 
 class HTMLElement(Element):
-    """The `HTMLElement` interface, as the specification defines it.
+    """An element of the HTML namespace: `<div>`, `<p>`, `<button>` and every other HTML tag. Specific tags have their own
+    interfaces that inherit from this one (`HTMLAnchorElement` for `<a>`, `HTMLInputElement` for `<input>`), and an unknown
+    tag is an `HTMLUnknownElement`, which adds nothing.
+
+    On top of `Element`, an HTML element has the HTML Standard's global attributes as properties (`title`, `lang`,
+    `hidden`, `tabIndex`), its inline style (`style`), its `data-*` attributes (`dataset`), focus, popovers and the
+    `offset*` geometry. Most properties reflect an attribute: reading one reads the attribute, setting one writes it.
+
+    `innerText` and the `offset*` members need the `Layout` engine, because they depend on how the element is rendered.
+    Everything else works on a DOM-only window.
+
+    Example:
+    ```python
+    button.title = "Save the form"
+    style = button.style
+    style.set_property("color", "rebeccapurple")
+    button.click()
+    ```
 
     See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html
     See: https://html.spec.whatwg.org/#interface-htmlelement
@@ -6210,10 +7306,19 @@ class HTMLElement(Element):
     """
     @property
     def title(self) -> str:
-        """The `title` property of `HTMLElement`, as the specification defines it.
+        """The `title` attribute: advisory text about the element, which browsers show as a tooltip.
+
+        Returns: the attribute's value, or the empty string.
+
+        Example:
+        ```python
+        hint = element.title
+        element.title = "Opens in a new tab"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#title
         See: https://html.spec.whatwg.org/#dom-title
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/title
         """
         ...
     @title.setter
@@ -6221,10 +7326,20 @@ class HTMLElement(Element):
         ...
     @property
     def lang(self) -> str:
-        """The `lang` property of `HTMLElement`, as the specification defines it.
+        """The `lang` attribute: the language of the element's content, as a BCP 47 tag such as `en` or `pt-BR`. It affects
+        hyphenation, quotes and font choice for the element and its descendants.
+
+        Returns: the attribute's value, or the empty string. It does not look at ancestors: an element with no `lang` of its own gives the empty string even if its parent has one.
+
+        Example:
+        ```python
+        language = element.lang
+        element.lang = "fr"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#lang
         See: https://html.spec.whatwg.org/#dom-lang
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/lang
         """
         ...
     @lang.setter
@@ -6232,10 +7347,18 @@ class HTMLElement(Element):
         ...
     @property
     def translate(self) -> bool:
-        """The `translate` property of `HTMLElement`, as the specification defines it.
+        """Whether translation tools should translate the element's text (the `translate` attribute, inherited from ancestors).
+
+        Returns: true unless this element or the nearest ancestor with the attribute says `translate="no"`.
+
+        Example:
+        ```python
+        translatable = element.translate
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#translate
         See: https://html.spec.whatwg.org/#dom-translate
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/translate
         """
         ...
     @translate.setter
@@ -6243,10 +7366,19 @@ class HTMLElement(Element):
         ...
     @property
     def dir(self) -> str:
-        """The `dir` property of `HTMLElement`, as the specification defines it.
+        """The `dir` attribute: the element's text direction, `"ltr"`, `"rtl"` or `"auto"`.
+
+        Returns: the attribute's value if it is one of those, otherwise the empty string.
+
+        Example:
+        ```python
+        direction = element.dir
+        element.dir = "auto"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#dir
         See: https://html.spec.whatwg.org/#dom-dir
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dir
         """
         ...
     @dir.setter
@@ -6254,7 +7386,15 @@ class HTMLElement(Element):
         ...
     @property
     def cue(self) -> bool:
-        """The `cue` property of `HTMLElement`, as the specification defines it.
+        """A WebKit extension for speech styling, from the CSS Speech module's `cue` property, reflected as an attribute. No
+        other engine has it.
+
+        Returns: the attribute's value, or the empty string.
+
+        Example:
+        ```python
+        cue = element.cue
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#cue
         See: https://html.spec.whatwg.org/#dom-cue
@@ -6265,7 +7405,14 @@ class HTMLElement(Element):
         ...
     @property
     def cuebackground(self) -> bool:
-        """The `cuebackground` property of `HTMLElement`, as the specification defines it.
+        """A WebKit extension for speech styling, related to `cue`. No other engine has it.
+
+        Returns: the attribute's value, or the empty string.
+
+        Example:
+        ```python
+        background = element.cuebackground
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#cuebackground
         See: https://html.spec.whatwg.org/#dom-cuebackground
@@ -6276,28 +7423,55 @@ class HTMLElement(Element):
         ...
     @property
     def hidden(self) -> bool | float | str | None:
-        """The `hidden` property of `HTMLElement`, as the specification defines it.
+        """Whether the element is hidden by the `hidden` attribute. A hidden element gets `display: none` from the default style
+        sheet, so it has no box. Setting it to the string `"until-found"` keeps the content findable by in-page search.
+
+        Returns: true if the attribute is present (or `"until-found"` when it says that).
+
+        Example:
+        ```python
+        element.hidden = True
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#hidden
         See: https://html.spec.whatwg.org/#dom-hidden
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/hidden
         """
         ...
     @hidden.setter
     def hidden(self, value: bool | float | str | None) -> None:
         ...
     def click(self) -> None:
-        """The `click` method of `HTMLElement`, as the specification defines it.
+        """Acts as if the user clicked the element: a `click` event is dispatched to it and bubbles, and the element's activation
+        behaviour runs (a checkbox toggles, a link would be followed, a form button submits). Nothing happens for a disabled
+        form control.
+
+        Note: no pointer moves, and no `pointerdown` or `mouseup` events are sent. To simulate the whole sequence at a position, use `window.pointer(...)`.
+
+        Example:
+        ```python
+        element.click()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#click
         See: https://html.spec.whatwg.org/#dom-click
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/click
         """
         ...
     @property
     def access_key(self) -> str:
-        """The `accessKey` property of `HTMLElement`, as the specification defines it.
+        """The `accessKey` attribute: a keyboard shortcut that focuses or activates the element.
+
+        Returns: the attribute's value, or the empty string.
+
+        Example:
+        ```python
+        key = element.access_key
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#accessKey
         See: https://html.spec.whatwg.org/#dom-accesskey
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/accessKey
         """
         ...
     @access_key.setter
@@ -6305,18 +7479,35 @@ class HTMLElement(Element):
         ...
     @property
     def access_key_label(self) -> str:
-        """The `accessKeyLabel` property of `HTMLElement`, as the specification defines it.
+        """How the element's access key would be shown to the user, with the platform's modifier keys (for example `⌃⌥S`).
+
+        Returns: the label, or the empty string if the element has no access key.
+
+        Example:
+        ```python
+        label = element.access_key_label
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#accessKeyLabel
         See: https://html.spec.whatwg.org/#dom-accesskeylabel
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/accessKeyLabel
         """
         ...
     @property
     def draggable(self) -> bool:
-        """The `draggable` property of `HTMLElement`, as the specification defines it.
+        """Whether the element can be dragged. Links and images can be by default; other elements need `draggable="true"`.
+
+        Returns: true if the element is draggable.
+
+        Example:
+        ```python
+        draggable = element.draggable
+        element.draggable = True
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#draggable
         See: https://html.spec.whatwg.org/#dom-draggable
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/draggable
         """
         ...
     @draggable.setter
@@ -6324,10 +7515,19 @@ class HTMLElement(Element):
         ...
     @property
     def spellcheck(self) -> bool:
-        """The `spellcheck` property of `HTMLElement`, as the specification defines it.
+        """Whether the browser should check spelling in the element's editable text (the `spellcheck` attribute, inherited from
+        ancestors).
+
+        Returns: true if spelling should be checked. Margen has no spelling checker; the value only reports the attribute.
+
+        Example:
+        ```python
+        check = element.spellcheck
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#spellcheck
         See: https://html.spec.whatwg.org/#dom-spellcheck
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/spellcheck
         """
         ...
     @spellcheck.setter
@@ -6335,10 +7535,19 @@ class HTMLElement(Element):
         ...
     @property
     def autocapitalize(self) -> str:
-        """The `autocapitalize` property of `HTMLElement`, as the specification defines it.
+        """The `autocapitalize` attribute: how a virtual keyboard should capitalise text typed into the element: `"off"`,
+        `"none"`, `"on"`, `"sentences"`, `"words"` or `"characters"`.
+
+        Returns: the normalised value, or the empty string if it is not set.
+
+        Example:
+        ```python
+        mode = element.autocapitalize
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#autocapitalize
         See: https://html.spec.whatwg.org/#dom-autocapitalize
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/autocapitalize
         """
         ...
     @autocapitalize.setter
@@ -6346,10 +7555,25 @@ class HTMLElement(Element):
         ...
     @property
     def inner_text(self) -> str:
-        """The `innerText` property of `HTMLElement`, as the specification defines it.
+        """The element's text as it is rendered: hidden content is left out, `<br>` and block boundaries become line breaks, and
+        white space is collapsed as CSS says. Setting it replaces the children with the text, turning line breaks into `<br>`
+        elements.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Note: `textContent` gives every text node, whatever the styling, and needs no engine. Use `innerText` when you want what a reader would see.
+
+        Returns: the rendered text. For an element that is not rendered (it has `display: none`, or is not in the document), the same as `textContent`.
+
+        Example:
+        ```python
+        text = element.inner_text
+        element.inner_text = "Done"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#innerText
         See: https://html.spec.whatwg.org/#dom-innertext
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/innerText
         """
         ...
     @inner_text.setter
@@ -6357,10 +7581,20 @@ class HTMLElement(Element):
         ...
     @property
     def inert(self) -> bool:
-        """The `inert` property of `HTMLElement`, as the specification defines it.
+        """Whether the element and everything in it are inert: they cannot be focused or clicked and are hidden from assistive
+        technology, though they are still drawn.
+
+        Returns: true if the `inert` attribute is present.
+
+        Example:
+        ```python
+        inert = element.inert
+        element.inert = True
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#inert
         See: https://html.spec.whatwg.org/#dom-inert
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/inert
         """
         ...
     @inert.setter
@@ -6368,7 +7602,15 @@ class HTMLElement(Element):
         ...
     @property
     def heading_offset(self) -> int:
-        """The `headingOffset` property of `HTMLElement`, as the specification defines it.
+        """The `headingoffset` attribute, a new HTML feature still being specified: a number from 0 to 8 that shifts the level
+        of the headings inside the element, so an `<h1>` inside can count as an `<h3>`.
+
+        Returns: the offset, 0 when the attribute is missing.
+
+        Example:
+        ```python
+        offset = element.heading_offset
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#headingOffset
         See: https://html.spec.whatwg.org/#dom-headingoffset
@@ -6379,7 +7621,15 @@ class HTMLElement(Element):
         ...
     @property
     def heading_reset(self) -> bool:
-        """The `headingReset` property of `HTMLElement`, as the specification defines it.
+        """The `headingreset` attribute, a new HTML feature still being specified: when present, headings inside the element
+        ignore the offsets of the element's ancestors.
+
+        Returns: true if the attribute is present.
+
+        Example:
+        ```python
+        reset = element.heading_reset
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#headingReset
         See: https://html.spec.whatwg.org/#dom-headingreset
@@ -6389,32 +7639,69 @@ class HTMLElement(Element):
     def heading_reset(self, value: bool) -> None:
         ...
     def show_popover(self, *, source: HTMLElement | None = None) -> None:
-        """The `showPopover` method of `HTMLElement`, as the specification defines it.
+        """Shows a popover element (one with the `popover` attribute) in the top layer, above everything else.
+
+        Raises: `NotSupportedError` (`margen.NotSupportedError`) if the element is not a popover; `InvalidStateError` (`margen.InvalidStateError`) if it is not in the document or is already shown as a dialog.
+
+        Example:
+        ```python
+        element.show_popover()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#showPopover
         See: https://html.spec.whatwg.org/#dom-showpopover
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/showPopover
         """
         ...
     def hide_popover(self) -> None:
-        """The `hidePopover` method of `HTMLElement`, as the specification defines it.
+        """Hides a popover element that is showing. Hiding one that is already hidden does nothing.
+
+        Raises: `NotSupportedError` (`margen.NotSupportedError`) if the element is not a popover; `InvalidStateError` (`margen.InvalidStateError`) if it is not in the document.
+
+        Example:
+        ```python
+        element.hide_popover()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#hidePopover
         See: https://html.spec.whatwg.org/#dom-hidepopover
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/hidePopover
         """
         ...
     def toggle_popover(self, options: TogglePopoverOptions | bool | None = None) -> bool:
-        """The `togglePopover` method of `HTMLElement`, as the specification defines it.
+        """Shows the popover if it is hidden and hides it if it is showing; with a boolean, shows it for true and hides it for
+        false.
+
+        Returns: true if the popover is showing afterwards.
+
+        Raises: `NotSupportedError` (`margen.NotSupportedError`) if the element is not a popover; `InvalidStateError` (`margen.InvalidStateError`) if it is not in the document.
+
+        Example:
+        ```python
+        open = element.toggle_popover()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#togglePopover
         See: https://html.spec.whatwg.org/#dom-togglepopover
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/togglePopover
         """
         ...
     @property
     def popover(self) -> str | None:
-        """The `popover` property of `HTMLElement`, as the specification defines it.
+        """The `popover` attribute, which makes the element a popover: `"auto"` (closes when the user clicks elsewhere or another
+        auto popover opens), `"manual"` or `"hint"`.
+
+        Returns: the normalised value, or null if the element is not a popover.
+
+        Example:
+        ```python
+        kind = element.popover
+        element.popover = "manual"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#popover
         See: https://html.spec.whatwg.org/#dom-popover
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/popover
         """
         ...
     @popover.setter
@@ -6422,10 +7709,23 @@ class HTMLElement(Element):
         ...
     @property
     def outer_text(self) -> str:
-        """The `outerText` property of `HTMLElement`, as the specification defines it.
+        """Reading it gives the same text as `innerText`. Setting it replaces the element itself, not just its children, with the
+        text.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Returns: the rendered text, as `innerText`.
+
+        Raises: setting it raises `NoModificationAllowedError` (`margen.NoModificationAllowedError`) if the element has no parent.
+
+        Example:
+        ```python
+        text = element.outer_text
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#outerText
         See: https://html.spec.whatwg.org/#dom-outertext
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/outerText
         """
         ...
     @outer_text.setter
@@ -6433,7 +7733,15 @@ class HTMLElement(Element):
         ...
     @property
     def webkitdropzone(self) -> str:
-        """The `webkitdropzone` property of `HTMLElement`, as the specification defines it.
+        """An old WebKit attribute that said what can be dropped on the element. It does nothing today; drag and drop is handled
+        with events.
+
+        Returns: the attribute's value, or the empty string.
+
+        Example:
+        ```python
+        zone = element.webkitdropzone
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#webkitdropzone
         See: https://html.spec.whatwg.org/#dom-webkitdropzone
@@ -6444,60 +7752,119 @@ class HTMLElement(Element):
         ...
     @property
     def offset_parent(self) -> Element | None:
-        """The `offsetParent` property of `HTMLElement`, as the specification defines it.
+        """The element that `offsetTop` and `offsetLeft` are measured from: the nearest positioned ancestor, or a table cell,
+        table or `<body>`.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: that element, or null for an element with no box, for `<body>` and `<html>`, and for fixed-position elements.
+
+        Example:
+        ```python
+        parent = element.offset_parent
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#offsetParent
         See: https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetparent
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetParent
         """
         ...
     @property
     def offset_top(self) -> int:
-        """The `offsetTop` property of `HTMLElement`, as the specification defines it.
+        """The distance from the top border edge of `offsetParent` to the top border edge of this element, in CSS pixels, rounded
+        to a whole number.
 
         Needs the Layout engine (and Style) in the window.
 
+        Note: use `getBoundingClientRect` for fractional positions and for elements with transforms.
+
+        Returns: a whole number of CSS pixels; 0 for an element with no box.
+
+        Example:
+        ```python
+        top = element.offset_top
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#offsetTop
         See: https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsettop
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetTop
         """
         ...
     @property
     def offset_left(self) -> int:
-        """The `offsetLeft` property of `HTMLElement`, as the specification defines it.
+        """The distance from the left border edge of `offsetParent` to the left border edge of this element, in CSS pixels,
+        rounded to a whole number.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: a whole number of CSS pixels; 0 for an element with no box.
+
+        Example:
+        ```python
+        left = element.offset_left
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#offsetLeft
         See: https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetleft
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetLeft
         """
         ...
     @property
     def offset_width(self) -> int:
-        """The `offsetWidth` property of `HTMLElement`, as the specification defines it.
+        """The element's width including padding and borders (its border box), in CSS pixels, rounded to a whole number.
+        Transforms are ignored.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: a whole number of CSS pixels; 0 for an element with no box.
+
+        Example:
+        ```python
+        width = element.offset_width
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#offsetWidth
         See: https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetwidth
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetWidth
         """
         ...
     @property
     def offset_height(self) -> int:
-        """The `offsetHeight` property of `HTMLElement`, as the specification defines it.
+        """The element's height including padding and borders (its border box), in CSS pixels, rounded to a whole number.
+        Transforms are ignored.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: a whole number of CSS pixels; 0 for an element with no box.
+
+        Example:
+        ```python
+        height = element.offset_height
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#offsetHeight
         See: https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetheight
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetHeight
         """
         ...
     @property
     def content_editable(self) -> str:
-        """The `contentEditable` property of `HTMLElement`, as the specification defines it.
+        """Whether the user may edit the element's content: `"true"`, `"false"`, `"plaintext-only"`, or `"inherit"` to follow the
+        parent.
+
+        Returns: one of those strings; `"inherit"` when the attribute is missing.
+
+        Raises: setting it raises `SyntaxError` (`margen.DOMSyntaxError`) for any other value.
+
+        Example:
+        ```python
+        editable = element.content_editable
+        element.content_editable = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#contentEditable
         See: https://html.spec.whatwg.org/#dom-contenteditable
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/contentEditable
         """
         ...
     @content_editable.setter
@@ -6505,10 +7872,19 @@ class HTMLElement(Element):
         ...
     @property
     def enter_key_hint(self) -> str:
-        """The `enterKeyHint` property of `HTMLElement`, as the specification defines it.
+        """The `enterkeyhint` attribute: what a virtual keyboard should label its Enter key with: `"enter"`, `"done"`, `"go"`,
+        `"next"`, `"previous"`, `"search"` or `"send"`.
+
+        Returns: the normalised value, or the empty string.
+
+        Example:
+        ```python
+        hint = element.enter_key_hint
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#enterKeyHint
         See: https://html.spec.whatwg.org/#dom-enterkeyhint
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/enterKeyHint
         """
         ...
     @enter_key_hint.setter
@@ -6516,18 +7892,36 @@ class HTMLElement(Element):
         ...
     @property
     def is_content_editable(self) -> bool:
-        """The `isContentEditable` property of `HTMLElement`, as the specification defines it.
+        """Whether the element can be edited now, because of its own `contenteditable`, an ancestor's, or the document's
+        `designMode`.
+
+        Returns: true if the element is editable.
+
+        Example:
+        ```python
+        editable = element.is_content_editable
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#isContentEditable
         See: https://html.spec.whatwg.org/#dom-iscontenteditable
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/isContentEditable
         """
         ...
     @property
     def input_mode(self) -> str:
-        """The `inputMode` property of `HTMLElement`, as the specification defines it.
+        """The `inputmode` attribute: which virtual keyboard suits the element: `"text"`, `"numeric"`, `"decimal"`, `"tel"`,
+        `"email"`, `"url"`, `"search"` or `"none"`.
+
+        Returns: the normalised value, or the empty string.
+
+        Example:
+        ```python
+        mode = element.input_mode
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#inputMode
         See: https://html.spec.whatwg.org/#dom-inputmode
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/inputMode
         """
         ...
     @input_mode.setter
@@ -6535,18 +7929,38 @@ class HTMLElement(Element):
         ...
     @property
     def dataset(self) -> DOMStringMap:
-        """The `dataset` property of `HTMLElement`, as the specification defines it.
+        """The element's `data-*` attributes as a map of names to strings. The names lose their `data-` prefix and become camel
+        case: `data-user-id` is `userId`. Setting or deleting an entry sets or removes the attribute.
+
+        Note: in Python it behaves like a `dict`, in JavaScript like a plain object, in Rust and C++ it has `get`, `set` and `remove`.
+
+        Returns: a `DOMStringMap`, the same object every time.
+
+        Example:
+        ```python
+        data = element.dataset
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#dataset
         See: https://html.spec.whatwg.org/#dom-dataset
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dataset
         """
         ...
     @property
     def nonce(self) -> str:
-        """The `nonce` property of `HTMLElement`, as the specification defines it.
+        """The `nonce` attribute, used by a Content Security Policy to allow one inline style or script. For security, reading it
+        gives the value even after the attribute has been hidden from `getAttribute`, as on the web.
+
+        Returns: the nonce, or the empty string.
+
+        Example:
+        ```python
+        nonce = element.nonce
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#nonce
         See: https://html.spec.whatwg.org/#dom-nonce
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/nonce
         """
         ...
     @nonce.setter
@@ -6554,10 +7968,18 @@ class HTMLElement(Element):
         ...
     @property
     def autofocus(self) -> bool:
-        """The `autofocus` property of `HTMLElement`, as the specification defines it.
+        """Whether the element has the `autofocus` attribute, which focuses it when the page loads.
+
+        Returns: true if the attribute is present.
+
+        Example:
+        ```python
+        autofocus = element.autofocus
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#autofocus
         See: https://html.spec.whatwg.org/#dom-autofocus
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/autofocus
         """
         ...
     @autofocus.setter
@@ -6565,35 +7987,73 @@ class HTMLElement(Element):
         ...
     @property
     def tab_index(self) -> int:
-        """The `tabIndex` property of `HTMLElement`, as the specification defines it.
+        """The element's place in the order the Tab key moves focus. 0 means "in document order", a positive number comes before
+        those, and -1 means "focusable, but not with Tab".
+
+        Returns: the `tabindex` attribute as a number; without the attribute, 0 for elements that are focusable by default (links, buttons, form controls) and -1 for others.
+
+        Example:
+        ```python
+        order = element.tab_index
+        element.tab_index = 0
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#tabIndex
         See: https://html.spec.whatwg.org/#dom-tabindex
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/tabIndex
         """
         ...
     @tab_index.setter
     def tab_index(self, value: int) -> None:
         ...
     def focus(self, *, prevent_scroll: bool = False, focus_visible: bool | None = None) -> None:
-        """The `focus` method of `HTMLElement`, as the specification defines it.
+        """Moves focus to the element, if it can be focused, and fires `focus` and `focusin` on it (and `blur` and `focusout`
+        on the element that had focus). An element that cannot be focused is left alone. The page scrolls to show the element
+        unless `preventScroll` is set in the options.
+
+        Note: an element is focusable if it is a link, a form control, has a `tabindex`, or is editable, and it is rendered. Whether it is rendered needs styles, so on a DOM-only window only the attribute rules apply.
+
+        Example:
+        ```python
+        element.focus()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#focus
         See: https://html.spec.whatwg.org/#dom-focus
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus
         """
         ...
     def blur(self) -> None:
-        """The `blur` method of `HTMLElement`, as the specification defines it.
+        """Removes focus from the element if it has it. Focus goes back to the document's body.
+
+        Example:
+        ```python
+        element.blur()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#blur
         See: https://html.spec.whatwg.org/#dom-blur
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/blur
         """
         ...
     @property
     def style(self) -> CSSStyleProperties:
-        """The `style` property of `HTMLElement`, as the specification defines it.
+        """The element's inline style: the declarations in its `style` attribute, as a `CSSStyleDeclaration` you can read and
+        change. Changing it rewrites the attribute, and the element is restyled the next time styles are needed.
+
+        Note: this is only the inline style. For the value the element ends up with, from every style sheet, use `window.getComputedStyle(element)`.
+
+        Returns: the declaration block, the same object every time.
+
+        Example:
+        ```python
+        style = element.style
+        style.set_property("margin-top", "8px")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#style
         See: https://drafts.csswg.org/cssom/#dom-elementcssinlinestyle-style
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/style
         """
         ...
 

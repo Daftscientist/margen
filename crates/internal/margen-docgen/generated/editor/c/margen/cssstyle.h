@@ -22,6 +22,7 @@ extern "C" {
 /* Handle types. Each handle owns one reference; release it with margen_<interface>_release. */
 typedef struct margen_style margen_style;
 
+
 /**
  * The style engine, from the `margen-cssstyle` package. With it in a window's engines, the window matches selectors,
  * runs the cascade and computes every element's style, so `getComputedStyle` and everything that depends on computed

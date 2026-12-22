@@ -2631,7 +2631,7 @@ double margen_dom_rect_read_only_bottom(margen_dom_rect_read_only* self);
 double margen_dom_rect_read_only_left(margen_dom_rect_read_only* self);
 
 /**
- * The `scrollingElement` property of `Document`, as the specification defines it.
+ * The element that scrolls the page as a whole: the root element in standards mode, `<body>` in quirks mode.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2641,13 +2641,31 @@ double margen_dom_rect_read_only_left(margen_dom_rect_read_only* self);
  *
  * @note Never fails.
  *
+ * @return that element, or null if it does not exist.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* scroller = NULL;
+ *
+ *     scroller = margen_document_scrolling_element(document);
+ *
+ *     margen_element_release(scroller);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#scrollingElement
  * @see https://drafts.csswg.org/cssom-view/#dom-document-scrollingelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/scrollingElement
  */
 margen_element* margen_document_scrolling_element(margen_document* self);
 
 /**
- * The `caretPositionFromPoint` method of `Document`, as the specification defines it.
+ * The text position under a point in the viewport: the node and the offset in it where a caret would go if the user
+ * clicked there. The point is in CSS pixels from the top left of the viewport.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2659,8 +2677,28 @@ margen_element* margen_document_scrolling_element(margen_document* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a `CaretPosition`, or null if the point is outside the page or over nothing that holds text positions.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_caret_position* position = NULL;
+ *
+ *     status = margen_document_caret_position_from_point(document, 120, 48, NULL, &position);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_caret_position_release(position);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#caretPositionFromPoint
  * @see https://drafts.csswg.org/cssom-view/#dom-document-caretpositionfrompoint
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/caretPositionFromPoint
  */
 margen_status margen_document_caret_position_from_point(margen_document* self, double x, double y, const margen_caret_position_from_point_options* options, margen_caret_position** result);
 
@@ -3381,7 +3419,8 @@ margen_status margen_element_current_css_zoom(margen_element* self, double* resu
 margen_status margen_element_scroll_into_view_if_needed(margen_element* self, bool center_if_needed);
 
 /**
- * The `offsetParent` property of `HTMLElement`, as the specification defines it.
+ * The element that `offsetTop` and `offsetLeft` are measured from: the nearest positioned ancestor, or a table cell,
+ * table or `<body>`.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -3391,27 +3430,64 @@ margen_status margen_element_scroll_into_view_if_needed(margen_element* self, bo
  *
  * @note Never fails.
  *
+ * @return that element, or null for an element with no box, for `<body>` and `<html>`, and for fixed-position elements.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* parent = NULL;
+ *
+ *     parent = margen_html_element_offset_parent(element);
+ *
+ *     margen_element_release(parent);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#offsetParent
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetparent
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetParent
  */
 margen_element* margen_html_element_offset_parent(margen_html_element* self);
 
 /**
- * The `offsetTop` property of `HTMLElement`, as the specification defines it.
+ * The distance from the top border edge of `offsetParent` to the top border edge of this element, in CSS pixels, rounded
+ * to a whole number.
  *
  * Needs the Layout engine (and Style) in the window.
+ *
+ * @note use `getBoundingClientRect` for fractional positions and for elements with transforms.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return a whole number of CSS pixels; 0 for an element with no box.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     int32_t top = 0;
+ *
+ *     top = margen_html_element_offset_top(element);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#offsetTop
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsettop
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetTop
  */
 int32_t margen_html_element_offset_top(margen_html_element* self);
 
 /**
- * The `offsetLeft` property of `HTMLElement`, as the specification defines it.
+ * The distance from the left border edge of `offsetParent` to the left border edge of this element, in CSS pixels,
+ * rounded to a whole number.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -3419,13 +3495,30 @@ int32_t margen_html_element_offset_top(margen_html_element* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return a whole number of CSS pixels; 0 for an element with no box.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     int32_t left = 0;
+ *
+ *     left = margen_html_element_offset_left(element);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#offsetLeft
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetleft
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetLeft
  */
 int32_t margen_html_element_offset_left(margen_html_element* self);
 
 /**
- * The `offsetWidth` property of `HTMLElement`, as the specification defines it.
+ * The element's width including padding and borders (its border box), in CSS pixels, rounded to a whole number.
+ * Transforms are ignored.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -3433,13 +3526,30 @@ int32_t margen_html_element_offset_left(margen_html_element* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return a whole number of CSS pixels; 0 for an element with no box.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     int32_t width = 0;
+ *
+ *     width = margen_html_element_offset_width(element);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#offsetWidth
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetwidth
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetWidth
  */
 int32_t margen_html_element_offset_width(margen_html_element* self);
 
 /**
- * The `offsetHeight` property of `HTMLElement`, as the specification defines it.
+ * The element's height including padding and borders (its border box), in CSS pixels, rounded to a whole number.
+ * Transforms are ignored.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -3447,8 +3557,24 @@ int32_t margen_html_element_offset_width(margen_html_element* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return a whole number of CSS pixels; 0 for an element with no box.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     int32_t height = 0;
+ *
+ *     height = margen_html_element_offset_height(element);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#offsetHeight
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetheight
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetHeight
  */
 int32_t margen_html_element_offset_height(margen_html_element* self);
 

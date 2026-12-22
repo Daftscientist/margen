@@ -19,7 +19,24 @@ dictionary WindowInit {
     double devicePixelRatio = 1;
     MediaType mediaType = "screen";
     ColorScheme colorScheme = "light";
+    // The fonts text is laid out with, in order. Left out, the window uses Margen's bundled fonts, so a page looks the
+    // same on every computer; fonts.system() opts into the fonts installed on the machine (docs/DECISIONS.md,
+    // "fonts, style sheets and other resources, and scripts").
+    sequence<FontSource> fonts;
+    // Extra style sheets applied as user style sheets, below the page's own (a print theme, for example).
+    sequence<DOMString> userStyleSheets = [];
     sequence<Engine> engines = [];
+};
+
+// A source of fonts for WindowInit.fonts, made by the functions of the fonts namespace.
+[Package=margen] interface FontSource {
+};
+
+[Package=margen] namespace fonts {
+    FontSource file(USVString path);
+    FontSource directory(USVString path);
+    FontSource bytes(sequence<octet> data);
+    FontSource system();
 };
 
 callback FrameRequestCallback = undefined (double time);
@@ -71,6 +88,7 @@ dictionary KeyInput {
     undefined pointer(PointerInput input);
     undefined key(KeyInput input);
     undefined batch(BatchCallback callback);
+    undefined loaded();
 };
 
 // The engines a window can run. Each comes from its own package and is constructed on its own.
@@ -84,6 +102,43 @@ dictionary KeyInput {
 
 [Package=margen-boxlayout] interface Layout : Engine {
     constructor();
+};
+
+// Loading: the engine decides what a page needs (style sheets, @import, fonts, images, SVG references), builds each
+// request, applies CORS and the page's Content-Security-Policy, and applies each response. Getting the bytes is the
+// host's job, through the hook (docs/DECISIONS.md, "no browser layer; the engine's loader asks the host"). Without a
+// Load engine nothing is loaded but data: URLs and inline style.
+enum LoadKind { "document", "style", "font", "image", "object", "svg" };
+
+dictionary LoadHeader {
+    required ByteString name;
+    required ByteString value;
+};
+
+dictionary LoadRequest {
+    required USVString url;
+    required LoadKind kind;
+    sequence<LoadHeader> headers = [];
+};
+
+dictionary LoadResponse {
+    unsigned short status = 200;
+    DOMString contentType = "";
+    sequence<LoadHeader> headers = [];
+    sequence<octet> body = [];
+    // Set to fail the request: the page sees a network error, and the message is kept for the window's log.
+    DOMString error;
+};
+
+callback LoadHook = LoadResponse (LoadRequest request);
+
+dictionary LoadOptions {
+    boolean cors = true;
+    boolean csp = true;
+};
+
+[Package=margen] interface Load : Engine {
+    constructor(LoadHook hook, optional LoadOptions options = {});
 };
 
 // Output: the box tree, the display list and pixels.

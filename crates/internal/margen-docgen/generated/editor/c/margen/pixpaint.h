@@ -22,6 +22,8 @@ extern "C" {
 /* Handle types. Each handle owns one reference; release it with margen_<interface>_release. */
 typedef struct margen_image margen_image;
 
+typedef struct margen_rasterize_options margen_rasterize_options;
+
 /*
  * dictionary RasterizeOptions {
  *     double scale = 1;

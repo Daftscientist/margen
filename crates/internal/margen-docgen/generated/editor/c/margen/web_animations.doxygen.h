@@ -528,7 +528,8 @@ margen_string margen_css_animation_animation_name(margen_css_animation* self);
 margen_string margen_css_transition_transition_property(margen_css_transition* self);
 
 /**
- * The `timeline` property of `Document`, as the specification defines it.
+ * The document's default animation timeline. Its current time is the window's clock, so it moves when you call
+ * `window.advance(ms)`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -536,13 +537,33 @@ margen_string margen_css_transition_transition_property(margen_css_transition* s
  *
  * @note Never fails.
  *
+ * @return the `DocumentTimeline`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_document_timeline* timeline = NULL;
+ *
+ *     timeline = margen_document_get_timeline(document);
+ *
+ *     margen_document_timeline_release(timeline);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#timeline
  * @see https://drafts.csswg.org/web-animations-1/#dom-document-timeline
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/timeline
  */
 margen_document_timeline* margen_document_get_timeline(margen_document* self);
 
 /**
- * The `getAnimations` method of `Document`, as the specification defines it.
+ * Every animation running on elements of the document: CSS animations, CSS transitions and those started with
+ * `element.animate`, in the order they were made.
+ *
+ * Needs the Style engine in the window.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -550,8 +571,28 @@ margen_document_timeline* margen_document_get_timeline(margen_document* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a list of `Animation` objects.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_animation_array animations = { NULL, 0 };
+ *
+ *     status = margen_document_get_animations(document, &animations);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_animation_array_free(animations);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#getAnimations
  * @see https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getAnimations
  */
 margen_status margen_document_get_animations(margen_document* self, margen_animation_array* result);
 

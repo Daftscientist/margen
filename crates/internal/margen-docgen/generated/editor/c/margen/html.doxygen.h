@@ -85,7 +85,8 @@ margen_status margen_dom_string_map_set_named_item(margen_dom_string_map* self, 
 margen_status margen_dom_string_map_delete_named_property(margen_dom_string_map* self, margen_str name);
 
 /**
- * The `domain` property of `Document`, as the specification defines it.
+ * The host part of the document's URL. Setting it is an old way for pages on sibling subdomains to share access;
+ * Margen follows the specification's checks.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -93,13 +94,34 @@ margen_status margen_dom_string_map_delete_named_property(margen_dom_string_map*
  *
  * @note Never fails.
  *
+ * @return the host, or the empty string for documents with no host (such as `about:blank`).
+ *
+ * @par Errors
+ * setting it raises `SecurityError` (`MARGEN_SECURITY_ERR`) when the new value is not a suffix of the current host, and in documents with no host.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string host = { NULL, 0 };
+ *
+ *     host = margen_document_domain(document);
+ *
+ *     margen_string_free(host);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#domain
  * @see https://html.spec.whatwg.org/#dom-document-domain
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/domain
  */
 margen_string margen_document_domain(margen_document* self);
 
 /**
- * The `domain` property of `Document`, as the specification defines it.
+ * The host part of the document's URL. Setting it is an old way for pages on sibling subdomains to share access;
+ * Margen follows the specification's checks.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -107,13 +129,34 @@ margen_string margen_document_domain(margen_document* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the host, or the empty string for documents with no host (such as `about:blank`).
+ *
+ * @par Errors
+ * setting it raises `SecurityError` (`MARGEN_SECURITY_ERR`) when the new value is not a suffix of the current host, and in documents with no host.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string host = { NULL, 0 };
+ *
+ *     host = margen_document_domain(document);
+ *
+ *     margen_string_free(host);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#domain
  * @see https://html.spec.whatwg.org/#dom-document-domain
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/domain
  */
 margen_status margen_document_set_domain(margen_document* self, margen_str value);
 
 /**
- * The `referrer` property of `Document`, as the specification defines it.
+ * The address of the page that linked to this one. A Margen window is never reached by following a link, so this is the
+ * empty string.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -121,13 +164,32 @@ margen_status margen_document_set_domain(margen_document* self, margen_str value
  *
  * @note Never fails.
  *
+ * @return the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string from = { NULL, 0 };
+ *
+ *     from = margen_document_referrer(document);
+ *
+ *     margen_string_free(from);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#referrer
  * @see https://html.spec.whatwg.org/#dom-document-referrer
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/referrer
  */
 margen_string margen_document_referrer(margen_document* self);
 
 /**
- * The `cookie` property of `Document`, as the specification defines it.
+ * The cookies of the document's address, as one `name=value; name=value` string. Margen keeps no cookies of its own:
+ * cookie storage is one of the browsing hooks a host will supply, which are still being designed. Until then, reading
+ * gives the empty string and setting has no lasting effect.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -135,13 +197,35 @@ margen_string margen_document_referrer(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return the cookies as one string.
+ *
+ * @par Errors
+ * `SecurityError` (`MARGEN_SECURITY_ERR`) for documents that cannot have cookies (such as `about:blank` or a `data:` URL).
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string cookies = { NULL, 0 };
+ *
+ *     cookies = margen_document_cookie(document);
+ *
+ *     margen_string_free(cookies);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#cookie
  * @see https://html.spec.whatwg.org/#dom-document-cookie
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/cookie
  */
 margen_string margen_document_cookie(margen_document* self);
 
 /**
- * The `cookie` property of `Document`, as the specification defines it.
+ * The cookies of the document's address, as one `name=value; name=value` string. Margen keeps no cookies of its own:
+ * cookie storage is one of the browsing hooks a host will supply, which are still being designed. Until then, reading
+ * gives the empty string and setting has no lasting effect.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -149,13 +233,34 @@ margen_string margen_document_cookie(margen_document* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the cookies as one string.
+ *
+ * @par Errors
+ * `SecurityError` (`MARGEN_SECURITY_ERR`) for documents that cannot have cookies (such as `about:blank` or a `data:` URL).
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string cookies = { NULL, 0 };
+ *
+ *     cookies = margen_document_cookie(document);
+ *
+ *     margen_string_free(cookies);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#cookie
  * @see https://html.spec.whatwg.org/#dom-document-cookie
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/cookie
  */
 margen_status margen_document_set_cookie(margen_document* self, margen_str value);
 
 /**
- * The `lastModified` property of `Document`, as the specification defines it.
+ * When the document was last changed, as its server reported it, in the form `MM/DD/YYYY hh:mm:ss`. Content passed as a
+ * string has no such date, so this is the time the document was made, on the window's clock.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -163,25 +268,62 @@ margen_status margen_document_set_cookie(margen_document* self, margen_str value
  *
  * @note Never fails.
  *
+ * @return the date and time as a string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string modified = { NULL, 0 };
+ *
+ *     modified = margen_document_last_modified(document);
+ *
+ *     margen_string_free(modified);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#lastModified
  * @see https://html.spec.whatwg.org/#dom-document-lastmodified
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/lastModified
  */
 margen_string margen_document_last_modified(margen_document* self);
 
 /**
- * The `readyState` property of `Document`, as the specification defines it.
+ * How far loading has got: `"loading"` while the content is being parsed, `"interactive"` once parsing is done, and
+ * `"complete"` once every resource the page asked for has arrived (or failed). A window made from a string with nothing
+ * to load is `"complete"` by the time you get it.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return `"loading"`, `"interactive"` or `"complete"`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_document_ready_state state = 0;
+ *
+ *     state = margen_document_get_ready_state(document);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#readyState
  * @see https://html.spec.whatwg.org/#dom-document-readystate
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/readyState
  */
 margen_document_ready_state margen_document_get_ready_state(margen_document* self);
 
 /**
- * The `title` property of `Document`, as the specification defines it.
+ * The text of the document's `<title>` element, with runs of white space collapsed to one space and the ends trimmed.
+ * For an SVG document, the text of the root's `<title>` child. Setting it changes that element's text, making a
+ * `<title>` in the `<head>` if there is none.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -189,13 +331,36 @@ margen_document_ready_state margen_document_get_ready_state(margen_document* sel
  *
  * @note Never fails.
  *
+ * @return the title, or the empty string if the document has none.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string title = { NULL, 0 };
+ *
+ *     title = margen_document_title(document);
+ *     status = margen_document_set_title(document, margen_str_from_cstr("Report"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(title);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#title
  * @see https://html.spec.whatwg.org/#dom-document-title
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/title
  */
 margen_string margen_document_title(margen_document* self);
 
 /**
- * The `title` property of `Document`, as the specification defines it.
+ * The text of the document's `<title>` element, with runs of white space collapsed to one space and the ends trimmed.
+ * For an SVG document, the text of the root's `<title>` child. Setting it changes that element's text, making a
+ * `<title>` in the `<head>` if there is none.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -203,13 +368,35 @@ margen_string margen_document_title(margen_document* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the title, or the empty string if the document has none.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string title = { NULL, 0 };
+ *
+ *     title = margen_document_title(document);
+ *     status = margen_document_set_title(document, margen_str_from_cstr("Report"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(title);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#title
  * @see https://html.spec.whatwg.org/#dom-document-title
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/title
  */
 margen_status margen_document_set_title(margen_document* self, margen_str value);
 
 /**
- * The `dir` property of `Document`, as the specification defines it.
+ * The text direction of the root element's `dir` attribute: `"ltr"`, `"rtl"` or `"auto"`. Setting it sets the
+ * attribute.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -217,13 +404,35 @@ margen_status margen_document_set_title(margen_document* self, margen_str value)
  *
  * @note Never fails.
  *
+ * @return the direction, or the empty string if the attribute is missing or not a known value.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string direction = { NULL, 0 };
+ *
+ *     direction = margen_document_dir(document);
+ *     status = margen_document_set_dir(document, margen_str_from_cstr("rtl"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(direction);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#dir
  * @see https://html.spec.whatwg.org/#dom-document-dir
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/dir
  */
 margen_string margen_document_dir(margen_document* self);
 
 /**
- * The `dir` property of `Document`, as the specification defines it.
+ * The text direction of the root element's `dir` attribute: `"ltr"`, `"rtl"` or `"auto"`. Setting it sets the
+ * attribute.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -231,13 +440,35 @@ margen_string margen_document_dir(margen_document* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the direction, or the empty string if the attribute is missing or not a known value.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string direction = { NULL, 0 };
+ *
+ *     direction = margen_document_dir(document);
+ *     status = margen_document_set_dir(document, margen_str_from_cstr("rtl"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(direction);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#dir
  * @see https://html.spec.whatwg.org/#dom-document-dir
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/dir
  */
 margen_status margen_document_set_dir(margen_document* self, margen_str value);
 
 /**
- * The `body` property of `Document`, as the specification defines it.
+ * The document's `<body>` (or outermost `<frameset>`). Setting it replaces the current body, or adds one to the root
+ * element.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -245,13 +476,34 @@ margen_status margen_document_set_dir(margen_document* self, margen_str value);
  *
  * @note Never fails.
  *
+ * @return the body element, or null if there is none.
+ *
+ * @par Errors
+ * setting it raises `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if the new value is not a `<body>` or `<frameset>` element, or if the document has no root element.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_element* body = NULL;
+ *
+ *     body = margen_document_body(document);
+ *
+ *     margen_html_element_release(body);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#body
  * @see https://html.spec.whatwg.org/#dom-document-body
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/body
  */
 margen_html_element* margen_document_body(margen_document* self);
 
 /**
- * The `body` property of `Document`, as the specification defines it.
+ * The document's `<body>` (or outermost `<frameset>`). Setting it replaces the current body, or adds one to the root
+ * element.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -259,13 +511,33 @@ margen_html_element* margen_document_body(margen_document* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the body element, or null if there is none.
+ *
+ * @par Errors
+ * setting it raises `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if the new value is not a `<body>` or `<frameset>` element, or if the document has no root element.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_element* body = NULL;
+ *
+ *     body = margen_document_body(document);
+ *
+ *     margen_html_element_release(body);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#body
  * @see https://html.spec.whatwg.org/#dom-document-body
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/body
  */
 margen_status margen_document_set_body(margen_document* self, margen_html_element* value);
 
 /**
- * The `head` property of `Document`, as the specification defines it.
+ * The document's `<head>` element.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -273,13 +545,30 @@ margen_status margen_document_set_body(margen_document* self, margen_html_elemen
  *
  * @note Never fails.
  *
+ * @return the head element, or null if there is none.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_head_element* head = NULL;
+ *
+ *     head = margen_document_head(document);
+ *
+ *     margen_html_head_element_release(head);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#head
  * @see https://html.spec.whatwg.org/#dom-document-head
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/head
  */
 margen_html_head_element* margen_document_head(margen_document* self);
 
 /**
- * The `images` property of `Document`, as the specification defines it.
+ * Every `<img>` element in the document, in document order. The collection is live: it changes as the document does.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -287,13 +576,30 @@ margen_html_head_element* margen_document_head(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return an `HTMLCollection`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_collection* images = NULL;
+ *
+ *     images = margen_document_images(document);
+ *
+ *     margen_html_collection_release(images);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#images
  * @see https://html.spec.whatwg.org/#dom-document-images
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/images
  */
 margen_html_collection* margen_document_images(margen_document* self);
 
 /**
- * The `embeds` property of `Document`, as the specification defines it.
+ * Every `<embed>` element in the document, live.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -301,13 +607,30 @@ margen_html_collection* margen_document_images(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return an `HTMLCollection`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_collection* embeds = NULL;
+ *
+ *     embeds = margen_document_embeds(document);
+ *
+ *     margen_html_collection_release(embeds);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#embeds
  * @see https://html.spec.whatwg.org/#dom-document-embeds
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/embeds
  */
 margen_html_collection* margen_document_embeds(margen_document* self);
 
 /**
- * The `plugins` property of `Document`, as the specification defines it.
+ * The same collection as `embeds`, under an older name.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -315,13 +638,30 @@ margen_html_collection* margen_document_embeds(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return an `HTMLCollection` of the `<embed>` elements.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_collection* plugins = NULL;
+ *
+ *     plugins = margen_document_plugins(document);
+ *
+ *     margen_html_collection_release(plugins);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#plugins
  * @see https://html.spec.whatwg.org/#dom-document-plugins
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/plugins
  */
 margen_html_collection* margen_document_plugins(margen_document* self);
 
 /**
- * The `links` property of `Document`, as the specification defines it.
+ * Every `<a>` and `<area>` element that has an `href` attribute, in document order, live.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -329,13 +669,30 @@ margen_html_collection* margen_document_plugins(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return an `HTMLCollection`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_collection* links = NULL;
+ *
+ *     links = margen_document_links(document);
+ *
+ *     margen_html_collection_release(links);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#links
  * @see https://html.spec.whatwg.org/#dom-document-links
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/links
  */
 margen_html_collection* margen_document_links(margen_document* self);
 
 /**
- * The `forms` property of `Document`, as the specification defines it.
+ * Every `<form>` element in the document, live.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -343,13 +700,30 @@ margen_html_collection* margen_document_links(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return an `HTMLCollection`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_collection* forms = NULL;
+ *
+ *     forms = margen_document_forms(document);
+ *
+ *     margen_html_collection_release(forms);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#forms
  * @see https://html.spec.whatwg.org/#dom-document-forms
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/forms
  */
 margen_html_collection* margen_document_forms(margen_document* self);
 
 /**
- * The `scripts` property of `Document`, as the specification defines it.
+ * Every `<script>` element in the document, live. The scripts are there to read: Margen never runs them.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -357,13 +731,31 @@ margen_html_collection* margen_document_forms(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return an `HTMLCollection`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_collection* scripts = NULL;
+ *
+ *     scripts = margen_document_scripts(document);
+ *
+ *     margen_html_collection_release(scripts);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#scripts
  * @see https://html.spec.whatwg.org/#dom-document-scripts
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/scripts
  */
 margen_html_collection* margen_document_scripts(margen_document* self);
 
 /**
- * The `getElementsByName` method of `Document`, as the specification defines it.
+ * Every element whose `name` attribute equals the given value (form controls, mostly), in document order. The list is
+ * live.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -373,13 +765,33 @@ margen_html_collection* margen_document_scripts(margen_document* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a `NodeList`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_node_list* fields = NULL;
+ *
+ *     status = margen_document_get_elements_by_name(document, margen_str_from_cstr("email"), &fields);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_node_list_release(fields);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#getElementsByName
  * @see https://html.spec.whatwg.org/#dom-document-getelementsbyname
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByName
  */
 margen_status margen_document_get_elements_by_name(margen_document* self, margen_str element_name, margen_node_list** result);
 
 /**
- * The `currentScript` property of `Document`, as the specification defines it.
+ * On the web, the `<script>` element whose code is running. Margen never runs scripts, so there is none.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -387,25 +799,63 @@ margen_status margen_document_get_elements_by_name(margen_document* self, margen
  *
  * @note Never fails.
  *
+ * @return null.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* script = NULL;
+ *
+ *     script = margen_document_current_script(document);
+ *
+ *     margen_element_release(script);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#currentScript
  * @see https://html.spec.whatwg.org/#dom-document-currentscript
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/currentScript
  */
 margen_element* margen_document_current_script(margen_document* self);
 
 /**
- * The `close` method of `Document`, as the specification defines it.
+ * Ends a stream of `document.write` calls started with `document.open`, so the parser finishes the document.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `InvalidStateError` (`MARGEN_INVALID_STATE_ERR`) in an XML document.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_document_close(document);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#close
  * @see https://html.spec.whatwg.org/#dom-document-close
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/close
  */
 margen_status margen_document_close(margen_document* self);
 
 /**
- * The `write` method of `Document`, as the specification defines it.
+ * Writes markup into the document's parser. On the web this is meant for scripts that run while the page loads. Called
+ * on a document that has finished loading, as Margen documents usually have, it first clears the whole document, so it is
+ * rarely what you want: use `innerHTML`, `insertAdjacentHTML` or `append` instead.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -413,13 +863,33 @@ margen_status margen_document_close(margen_document* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `InvalidStateError` (`MARGEN_INVALID_STATE_ERR`) in an XML document.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     margen_str text_items[] = { margen_str_from_cstr("<p>Generated</p>") };
+ *     status = margen_document_write(document, (margen_str_slice){ text_items, 1 });
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#write
  * @see https://html.spec.whatwg.org/#dom-document-write
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/write
  */
 margen_status margen_document_write(margen_document* self, margen_str_slice text);
 
 /**
- * The `writeln` method of `Document`, as the specification defines it.
+ * The same as `write`, followed by a newline.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -427,25 +897,65 @@ margen_status margen_document_write(margen_document* self, margen_str_slice text
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `InvalidStateError` (`MARGEN_INVALID_STATE_ERR`) in an XML document.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     margen_str text_items[] = { margen_str_from_cstr("<p>Generated</p>") };
+ *     status = margen_document_writeln(document, (margen_str_slice){ text_items, 1 });
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#writeln
  * @see https://html.spec.whatwg.org/#dom-document-writeln
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/writeln
  */
 margen_status margen_document_writeln(margen_document* self, margen_str_slice text);
 
 /**
- * The `hasFocus` method of `Document`, as the specification defines it.
+ * Whether this document, or something inside it, has focus.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return true if the document's window is focused and the focus is in this document.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool focused = false;
+ *
+ *     status = margen_document_has_focus(document, &focused);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#hasFocus
  * @see https://html.spec.whatwg.org/#dom-document-hasfocus
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/hasFocus
  */
 margen_status margen_document_has_focus(margen_document* self, bool* result);
 
 /**
- * The `designMode` property of `Document`, as the specification defines it.
+ * Whether the whole document is editable, as if every element had `contenteditable`. Set it to `"on"` or `"off"`; other
+ * values are ignored.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -453,13 +963,35 @@ margen_status margen_document_has_focus(margen_document* self, bool* result);
  *
  * @note Never fails.
  *
+ * @return `"on"` or `"off"`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string mode = { NULL, 0 };
+ *
+ *     mode = margen_document_design_mode(document);
+ *     status = margen_document_set_design_mode(document, margen_str_from_cstr("on"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(mode);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#designMode
  * @see https://html.spec.whatwg.org/#dom-document-designmode
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/designMode
  */
 margen_string margen_document_design_mode(margen_document* self);
 
 /**
- * The `designMode` property of `Document`, as the specification defines it.
+ * Whether the whole document is editable, as if every element had `contenteditable`. Set it to `"on"` or `"off"`; other
+ * values are ignored.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -467,13 +999,36 @@ margen_string margen_document_design_mode(margen_document* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return `"on"` or `"off"`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string mode = { NULL, 0 };
+ *
+ *     mode = margen_document_design_mode(document);
+ *     status = margen_document_set_design_mode(document, margen_str_from_cstr("on"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(mode);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#designMode
  * @see https://html.spec.whatwg.org/#dom-document-designmode
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/designMode
  */
 margen_status margen_document_set_design_mode(margen_document* self, margen_str value);
 
 /**
- * The `execCommand` method of `Document`, as the specification defines it.
+ * Runs an editing command (`"bold"`, `"insertText"`, `"delete"`, ...) on the current selection in editable content
+ * (`contenteditable` elements, or the whole document with `designMode`). This is an old API that each browser implements a
+ * little differently; Margen behaves as WebKit does.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -481,13 +1036,32 @@ margen_status margen_document_set_design_mode(margen_document* self, margen_str 
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return true if the command ran, false if it is unknown or not possible here.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool done = false;
+ *
+ *     status = margen_document_exec_command(document, margen_str_from_cstr("bold"), false, margen_str_from_cstr(NULL), &done);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#execCommand
  * @see https://html.spec.whatwg.org/#dom-document-execcommand
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/execCommand
  */
 margen_status margen_document_exec_command(margen_document* self, margen_str command_id, bool show_ui, margen_str value, bool* result);
 
 /**
- * The `queryCommandEnabled` method of `Document`, as the specification defines it.
+ * Whether an editing command could run now, on the current selection.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -495,13 +1069,32 @@ margen_status margen_document_exec_command(margen_document* self, margen_str com
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return true if `execCommand` with this command would do something.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool enabled = false;
+ *
+ *     status = margen_document_query_command_enabled(document, margen_str_from_cstr("bold"), &enabled);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#queryCommandEnabled
  * @see https://html.spec.whatwg.org/#dom-document-querycommandenabled
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandEnabled
  */
 margen_status margen_document_query_command_enabled(margen_document* self, margen_str command_id, bool* result);
 
 /**
- * The `queryCommandIndeterm` method of `Document`, as the specification defines it.
+ * Whether an editing command's state is mixed for the current selection (part bold, part not).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -509,13 +1102,32 @@ margen_status margen_document_query_command_enabled(margen_document* self, marge
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return true if the state is mixed.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool mixed = false;
+ *
+ *     status = margen_document_query_command_indeterm(document, margen_str_from_cstr("bold"), &mixed);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#queryCommandIndeterm
  * @see https://html.spec.whatwg.org/#dom-document-querycommandindeterm
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandIndeterm
  */
 margen_status margen_document_query_command_indeterm(margen_document* self, margen_str command_id, bool* result);
 
 /**
- * The `queryCommandState` method of `Document`, as the specification defines it.
+ * Whether an editing command's state is on for the current selection (the selection is bold, for `"bold"`).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -523,13 +1135,32 @@ margen_status margen_document_query_command_indeterm(margen_document* self, marg
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return true if it is on.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool bold = false;
+ *
+ *     status = margen_document_query_command_state(document, margen_str_from_cstr("bold"), &bold);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#queryCommandState
  * @see https://html.spec.whatwg.org/#dom-document-querycommandstate
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandState
  */
 margen_status margen_document_query_command_state(margen_document* self, margen_str command_id, bool* result);
 
 /**
- * The `queryCommandSupported` method of `Document`, as the specification defines it.
+ * Whether the editing command is one this engine knows.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -537,13 +1168,32 @@ margen_status margen_document_query_command_state(margen_document* self, margen_
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return true if it is supported.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool supported = false;
+ *
+ *     status = margen_document_query_command_supported(document, margen_str_from_cstr("insertText"), &supported);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#queryCommandSupported
  * @see https://html.spec.whatwg.org/#dom-document-querycommandsupported
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandSupported
  */
 margen_status margen_document_query_command_supported(margen_document* self, margen_str command_id, bool* result);
 
 /**
- * The `queryCommandValue` method of `Document`, as the specification defines it.
+ * The value of an editing command for the current selection, such as the font name for `"fontName"`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -553,13 +1203,33 @@ margen_status margen_document_query_command_supported(margen_document* self, mar
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the value as a string, or the empty string if the command has none.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string font = { NULL, 0 };
+ *
+ *     status = margen_document_query_command_value(document, margen_str_from_cstr("fontName"), &font);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(font);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#queryCommandValue
  * @see https://html.spec.whatwg.org/#dom-document-querycommandvalue
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandValue
  */
 margen_status margen_document_query_command_value(margen_document* self, margen_str command_id, margen_string* result);
 
 /**
- * The `fgColor` property of `Document`, as the specification defines it.
+ * The `text` attribute of `<body>`: the default text colour in old HTML. Obsolete; use CSS `color` instead.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -567,13 +1237,30 @@ margen_status margen_document_query_command_value(margen_document* self, margen_
  *
  * @note Never fails.
  *
+ * @return the attribute's value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string color = { NULL, 0 };
+ *
+ *     color = margen_document_fg_color(document);
+ *
+ *     margen_string_free(color);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#fgColor
  * @see https://html.spec.whatwg.org/#dom-document-fgcolor
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/fgColor
  */
 margen_string margen_document_fg_color(margen_document* self);
 
 /**
- * The `fgColor` property of `Document`, as the specification defines it.
+ * The `text` attribute of `<body>`: the default text colour in old HTML. Obsolete; use CSS `color` instead.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -581,13 +1268,30 @@ margen_string margen_document_fg_color(margen_document* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string color = { NULL, 0 };
+ *
+ *     color = margen_document_fg_color(document);
+ *
+ *     margen_string_free(color);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#fgColor
  * @see https://html.spec.whatwg.org/#dom-document-fgcolor
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/fgColor
  */
 margen_status margen_document_set_fg_color(margen_document* self, margen_str value);
 
 /**
- * The `linkColor` property of `Document`, as the specification defines it.
+ * The `link` attribute of `<body>`: the colour of unvisited links in old HTML. Obsolete; use CSS instead.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -595,13 +1299,30 @@ margen_status margen_document_set_fg_color(margen_document* self, margen_str val
  *
  * @note Never fails.
  *
+ * @return the attribute's value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string color = { NULL, 0 };
+ *
+ *     color = margen_document_link_color(document);
+ *
+ *     margen_string_free(color);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#linkColor
  * @see https://html.spec.whatwg.org/#dom-document-linkcolor
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/linkColor
  */
 margen_string margen_document_link_color(margen_document* self);
 
 /**
- * The `linkColor` property of `Document`, as the specification defines it.
+ * The `link` attribute of `<body>`: the colour of unvisited links in old HTML. Obsolete; use CSS instead.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -609,13 +1330,30 @@ margen_string margen_document_link_color(margen_document* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string color = { NULL, 0 };
+ *
+ *     color = margen_document_link_color(document);
+ *
+ *     margen_string_free(color);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#linkColor
  * @see https://html.spec.whatwg.org/#dom-document-linkcolor
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/linkColor
  */
 margen_status margen_document_set_link_color(margen_document* self, margen_str value);
 
 /**
- * The `vlinkColor` property of `Document`, as the specification defines it.
+ * The `vlink` attribute of `<body>`: the colour of visited links in old HTML. Obsolete; use CSS instead.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -623,13 +1361,30 @@ margen_status margen_document_set_link_color(margen_document* self, margen_str v
  *
  * @note Never fails.
  *
+ * @return the attribute's value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string color = { NULL, 0 };
+ *
+ *     color = margen_document_vlink_color(document);
+ *
+ *     margen_string_free(color);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#vlinkColor
  * @see https://html.spec.whatwg.org/#dom-document-vlinkcolor
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/vlinkColor
  */
 margen_string margen_document_vlink_color(margen_document* self);
 
 /**
- * The `vlinkColor` property of `Document`, as the specification defines it.
+ * The `vlink` attribute of `<body>`: the colour of visited links in old HTML. Obsolete; use CSS instead.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -637,13 +1392,31 @@ margen_string margen_document_vlink_color(margen_document* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string color = { NULL, 0 };
+ *
+ *     color = margen_document_vlink_color(document);
+ *
+ *     margen_string_free(color);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#vlinkColor
  * @see https://html.spec.whatwg.org/#dom-document-vlinkcolor
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/vlinkColor
  */
 margen_status margen_document_set_vlink_color(margen_document* self, margen_str value);
 
 /**
- * The `alinkColor` property of `Document`, as the specification defines it.
+ * The `alink` attribute of `<body>`: the colour of a link while it is being clicked, in old HTML. Obsolete; use CSS
+ * instead.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -651,13 +1424,31 @@ margen_status margen_document_set_vlink_color(margen_document* self, margen_str 
  *
  * @note Never fails.
  *
+ * @return the attribute's value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string color = { NULL, 0 };
+ *
+ *     color = margen_document_alink_color(document);
+ *
+ *     margen_string_free(color);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#alinkColor
  * @see https://html.spec.whatwg.org/#dom-document-alinkcolor
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/alinkColor
  */
 margen_string margen_document_alink_color(margen_document* self);
 
 /**
- * The `alinkColor` property of `Document`, as the specification defines it.
+ * The `alink` attribute of `<body>`: the colour of a link while it is being clicked, in old HTML. Obsolete; use CSS
+ * instead.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -665,13 +1456,30 @@ margen_string margen_document_alink_color(margen_document* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string color = { NULL, 0 };
+ *
+ *     color = margen_document_alink_color(document);
+ *
+ *     margen_string_free(color);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#alinkColor
  * @see https://html.spec.whatwg.org/#dom-document-alinkcolor
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/alinkColor
  */
 margen_status margen_document_set_alink_color(margen_document* self, margen_str value);
 
 /**
- * The `bgColor` property of `Document`, as the specification defines it.
+ * The `bgcolor` attribute of `<body>`: the page background in old HTML. Obsolete; use CSS `background-color` instead.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -679,13 +1487,30 @@ margen_status margen_document_set_alink_color(margen_document* self, margen_str 
  *
  * @note Never fails.
  *
+ * @return the attribute's value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string color = { NULL, 0 };
+ *
+ *     color = margen_document_bg_color(document);
+ *
+ *     margen_string_free(color);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#bgColor
  * @see https://html.spec.whatwg.org/#dom-document-bgcolor
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/bgColor
  */
 margen_string margen_document_bg_color(margen_document* self);
 
 /**
- * The `bgColor` property of `Document`, as the specification defines it.
+ * The `bgcolor` attribute of `<body>`: the page background in old HTML. Obsolete; use CSS `background-color` instead.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -693,13 +1518,30 @@ margen_string margen_document_bg_color(margen_document* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string color = { NULL, 0 };
+ *
+ *     color = margen_document_bg_color(document);
+ *
+ *     margen_string_free(color);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#bgColor
  * @see https://html.spec.whatwg.org/#dom-document-bgcolor
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/bgColor
  */
 margen_status margen_document_set_bg_color(margen_document* self, margen_str value);
 
 /**
- * The `anchors` property of `Document`, as the specification defines it.
+ * Every `<a>` element that has a `name` attribute, live. Obsolete: today an element's `id` does this job.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -707,13 +1549,30 @@ margen_status margen_document_set_bg_color(margen_document* self, margen_str val
  *
  * @note Never fails.
  *
+ * @return an `HTMLCollection`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_collection* anchors = NULL;
+ *
+ *     anchors = margen_document_anchors(document);
+ *
+ *     margen_html_collection_release(anchors);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#anchors
  * @see https://html.spec.whatwg.org/#dom-document-anchors
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/anchors
  */
 margen_html_collection* margen_document_anchors(margen_document* self);
 
 /**
- * The `applets` property of `Document`, as the specification defines it.
+ * An obsolete collection kept so old code does not break. Browsers no longer support applets.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -721,44 +1580,109 @@ margen_html_collection* margen_document_anchors(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return an empty `HTMLCollection`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_collection* applets = NULL;
+ *
+ *     applets = margen_document_applets(document);
+ *
+ *     margen_html_collection_release(applets);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#applets
  * @see https://html.spec.whatwg.org/#dom-document-applets
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/applets
  */
 margen_html_collection* margen_document_applets(margen_document* self);
 
 /**
- * The `clear` method of `Document`, as the specification defines it.
+ * Does nothing. It once cleared the document, and is kept so old code does not break.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_document_clear_member(document);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#clear
  * @see https://html.spec.whatwg.org/#dom-document-clear
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/clear
  */
 margen_status margen_document_clear_member(margen_document* self);
 
 /**
- * The `captureEvents` method of `Document`, as the specification defines it.
+ * Does nothing. It is left over from an old event model, and is kept so old code does not break.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_document_capture_events(document);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#captureEvents
  * @see https://html.spec.whatwg.org/#dom-document-captureevents
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/captureEvents
  */
 margen_status margen_document_capture_events(margen_document* self);
 
 /**
- * The `releaseEvents` method of `Document`, as the specification defines it.
+ * Does nothing. It is left over from an old event model, and is kept so old code does not break.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_document_release_events(document);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#releaseEvents
  * @see https://html.spec.whatwg.org/#dom-document-releaseevents
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/releaseEvents
  */
 margen_status margen_document_release_events(margen_document* self);
 
@@ -3462,7 +4386,40 @@ margen_status margen_html_div_element_set_align(margen_html_div_element* self, m
 
 /**
  * @struct margen_html_element
- * The `HTMLElement` interface, as the specification defines it.
+ * An element of the HTML namespace: `<div>`, `<p>`, `<button>` and every other HTML tag. Specific tags have their own
+ * interfaces that inherit from this one (`HTMLAnchorElement` for `<a>`, `HTMLInputElement` for `<input>`), and an unknown
+ * tag is an `HTMLUnknownElement`, which adds nothing.
+ *
+ * On top of `Element`, an HTML element has the HTML Standard's global attributes as properties (`title`, `lang`,
+ * `hidden`, `tabIndex`), its inline style (`style`), its `data-*` attributes (`dataset`), focus, popovers and the
+ * `offset*` geometry. Most properties reflect an attribute: reading one reads the attribute, setting one writes it.
+ *
+ * `innerText` and the `offset*` members need the `Layout` engine, because they depend on how the element is rendered.
+ * Everything else works on a DOM-only window.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* button)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_css_style_properties* style = NULL;
+ *
+ *     status = margen_html_element_set_title(button, margen_str_from_cstr("Save the form"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     style = margen_html_element_style(button);
+ *     status = margen_css_style_declaration_set_property(margen_css_style_properties_as_css_style_declaration(style), margen_str_from_cstr("color"), margen_str_from_cstr("rebeccapurple"), margen_str_from_cstr(NULL));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     status = margen_html_element_click(button);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_css_style_properties_release(style);
+ *     return status;
+ * }
+ * ```
  *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html
  * @see https://html.spec.whatwg.org/#interface-htmlelement
@@ -3470,7 +4427,7 @@ margen_status margen_html_div_element_set_align(margen_html_div_element* self, m
  */
 
 /**
- * The `title` property of `HTMLElement`, as the specification defines it.
+ * The `title` attribute: advisory text about the element, which browsers show as a tooltip.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3478,13 +4435,34 @@ margen_status margen_html_div_element_set_align(margen_html_div_element* self, m
  *
  * @note Never fails.
  *
+ * @return the attribute's value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string hint = { NULL, 0 };
+ *
+ *     hint = margen_html_element_title(element);
+ *     status = margen_html_element_set_title(element, margen_str_from_cstr("Opens in a new tab"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(hint);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#title
  * @see https://html.spec.whatwg.org/#dom-title
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/title
  */
 margen_string margen_html_element_title(margen_html_element* self);
 
 /**
- * The `title` property of `HTMLElement`, as the specification defines it.
+ * The `title` attribute: advisory text about the element, which browsers show as a tooltip.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3492,13 +4470,35 @@ margen_string margen_html_element_title(margen_html_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string hint = { NULL, 0 };
+ *
+ *     hint = margen_html_element_title(element);
+ *     status = margen_html_element_set_title(element, margen_str_from_cstr("Opens in a new tab"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(hint);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#title
  * @see https://html.spec.whatwg.org/#dom-title
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/title
  */
 margen_status margen_html_element_set_title(margen_html_element* self, margen_str value);
 
 /**
- * The `lang` property of `HTMLElement`, as the specification defines it.
+ * The `lang` attribute: the language of the element's content, as a BCP 47 tag such as `en` or `pt-BR`. It affects
+ * hyphenation, quotes and font choice for the element and its descendants.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3506,13 +4506,35 @@ margen_status margen_html_element_set_title(margen_html_element* self, margen_st
  *
  * @note Never fails.
  *
+ * @return the attribute's value, or the empty string. It does not look at ancestors: an element with no `lang` of its own gives the empty string even if its parent has one.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string language = { NULL, 0 };
+ *
+ *     language = margen_html_element_lang(element);
+ *     status = margen_html_element_set_lang(element, margen_str_from_cstr("fr"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(language);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#lang
  * @see https://html.spec.whatwg.org/#dom-lang
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/lang
  */
 margen_string margen_html_element_lang(margen_html_element* self);
 
 /**
- * The `lang` property of `HTMLElement`, as the specification defines it.
+ * The `lang` attribute: the language of the element's content, as a BCP 47 tag such as `en` or `pt-BR`. It affects
+ * hyphenation, quotes and font choice for the element and its descendants.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3520,37 +4542,90 @@ margen_string margen_html_element_lang(margen_html_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value, or the empty string. It does not look at ancestors: an element with no `lang` of its own gives the empty string even if its parent has one.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string language = { NULL, 0 };
+ *
+ *     language = margen_html_element_lang(element);
+ *     status = margen_html_element_set_lang(element, margen_str_from_cstr("fr"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(language);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#lang
  * @see https://html.spec.whatwg.org/#dom-lang
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/lang
  */
 margen_status margen_html_element_set_lang(margen_html_element* self, margen_str value);
 
 /**
- * The `translate` property of `HTMLElement`, as the specification defines it.
+ * Whether translation tools should translate the element's text (the `translate` attribute, inherited from ancestors).
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return true unless this element or the nearest ancestor with the attribute says `translate="no"`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool translatable = false;
+ *
+ *     translatable = margen_html_element_translate(element);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#translate
  * @see https://html.spec.whatwg.org/#dom-translate
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/translate
  */
 bool margen_html_element_translate(margen_html_element* self);
 
 /**
- * The `translate` property of `HTMLElement`, as the specification defines it.
+ * Whether translation tools should translate the element's text (the `translate` attribute, inherited from ancestors).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return true unless this element or the nearest ancestor with the attribute says `translate="no"`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool translatable = false;
+ *
+ *     translatable = margen_html_element_translate(element);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#translate
  * @see https://html.spec.whatwg.org/#dom-translate
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/translate
  */
 margen_status margen_html_element_set_translate(margen_html_element* self, bool value);
 
 /**
- * The `dir` property of `HTMLElement`, as the specification defines it.
+ * The `dir` attribute: the element's text direction, `"ltr"`, `"rtl"` or `"auto"`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3558,13 +4633,34 @@ margen_status margen_html_element_set_translate(margen_html_element* self, bool 
  *
  * @note Never fails.
  *
+ * @return the attribute's value if it is one of those, otherwise the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string direction = { NULL, 0 };
+ *
+ *     direction = margen_html_element_dir(element);
+ *     status = margen_html_element_set_dir(element, margen_str_from_cstr("auto"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(direction);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#dir
  * @see https://html.spec.whatwg.org/#dom-dir
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dir
  */
 margen_string margen_html_element_dir(margen_html_element* self);
 
 /**
- * The `dir` property of `HTMLElement`, as the specification defines it.
+ * The `dir` attribute: the element's text direction, `"ltr"`, `"rtl"` or `"auto"`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3572,17 +4668,54 @@ margen_string margen_html_element_dir(margen_html_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value if it is one of those, otherwise the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string direction = { NULL, 0 };
+ *
+ *     direction = margen_html_element_dir(element);
+ *     status = margen_html_element_set_dir(element, margen_str_from_cstr("auto"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(direction);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#dir
  * @see https://html.spec.whatwg.org/#dom-dir
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dir
  */
 margen_status margen_html_element_set_dir(margen_html_element* self, margen_str value);
 
 /**
- * The `cue` property of `HTMLElement`, as the specification defines it.
+ * A WebKit extension for speech styling, from the CSS Speech module's `cue` property, reflected as an attribute. No
+ * other engine has it.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
+ *
+ * @return the attribute's value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool cue = false;
+ *
+ *     cue = margen_html_element_cue(element);
+ *
+ *     return status;
+ * }
+ * ```
  *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#cue
  * @see https://html.spec.whatwg.org/#dom-cue
@@ -3590,11 +4723,27 @@ margen_status margen_html_element_set_dir(margen_html_element* self, margen_str 
 bool margen_html_element_cue(margen_html_element* self);
 
 /**
- * The `cue` property of `HTMLElement`, as the specification defines it.
+ * A WebKit extension for speech styling, from the CSS Speech module's `cue` property, reflected as an attribute. No
+ * other engine has it.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
+ *
+ * @return the attribute's value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool cue = false;
+ *
+ *     cue = margen_html_element_cue(element);
+ *
+ *     return status;
+ * }
+ * ```
  *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#cue
  * @see https://html.spec.whatwg.org/#dom-cue
@@ -3602,11 +4751,26 @@ bool margen_html_element_cue(margen_html_element* self);
 margen_status margen_html_element_set_cue(margen_html_element* self, bool value);
 
 /**
- * The `cuebackground` property of `HTMLElement`, as the specification defines it.
+ * A WebKit extension for speech styling, related to `cue`. No other engine has it.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
+ *
+ * @return the attribute's value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool background = false;
+ *
+ *     background = margen_html_element_cuebackground(element);
+ *
+ *     return status;
+ * }
+ * ```
  *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#cuebackground
  * @see https://html.spec.whatwg.org/#dom-cuebackground
@@ -3614,11 +4778,26 @@ margen_status margen_html_element_set_cue(margen_html_element* self, bool value)
 bool margen_html_element_cuebackground(margen_html_element* self);
 
 /**
- * The `cuebackground` property of `HTMLElement`, as the specification defines it.
+ * A WebKit extension for speech styling, related to `cue`. No other engine has it.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
+ *
+ * @return the attribute's value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool background = false;
+ *
+ *     background = margen_html_element_cuebackground(element);
+ *
+ *     return status;
+ * }
+ * ```
  *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#cuebackground
  * @see https://html.spec.whatwg.org/#dom-cuebackground
@@ -3626,7 +4805,8 @@ bool margen_html_element_cuebackground(margen_html_element* self);
 margen_status margen_html_element_set_cuebackground(margen_html_element* self, bool value);
 
 /**
- * The `hidden` property of `HTMLElement`, as the specification defines it.
+ * Whether the element is hidden by the `hidden` attribute. A hidden element gets `display: none` from the default style
+ * sheet, so it has no box. Setting it to the string `"until-found"` keeps the content findable by in-page search.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3634,13 +4814,26 @@ margen_status margen_html_element_set_cuebackground(margen_html_element* self, b
  *
  * @note Never fails.
  *
+ * @return true if the attribute is present (or `"until-found"` when it says that).
+ *
+ * @par Example
+ * ```c
+ * static margen_status hide(margen_html_element* element)
+ * {
+ *     margen_bool_or_f64_or_string value = { .tag = MARGEN_BOOL_OR_F64_OR_STRING_BOOL, .value.bool_value = true };
+ *     return margen_html_element_set_hidden(element, &value);
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#hidden
  * @see https://html.spec.whatwg.org/#dom-hidden
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/hidden
  */
 margen_bool_or_f64_or_string_result margen_html_element_hidden(margen_html_element* self);
 
 /**
- * The `hidden` property of `HTMLElement`, as the specification defines it.
+ * Whether the element is hidden by the `hidden` attribute. A hidden element gets `display: none` from the default style
+ * sheet, so it has no box. Setting it to the string `"until-found"` keeps the content findable by in-page search.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3648,25 +4841,57 @@ margen_bool_or_f64_or_string_result margen_html_element_hidden(margen_html_eleme
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return true if the attribute is present (or `"until-found"` when it says that).
+ *
+ * @par Example
+ * ```c
+ * static margen_status hide(margen_html_element* element)
+ * {
+ *     margen_bool_or_f64_or_string value = { .tag = MARGEN_BOOL_OR_F64_OR_STRING_BOOL, .value.bool_value = true };
+ *     return margen_html_element_set_hidden(element, &value);
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#hidden
  * @see https://html.spec.whatwg.org/#dom-hidden
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/hidden
  */
 margen_status margen_html_element_set_hidden(margen_html_element* self, const margen_bool_or_f64_or_string* value);
 
 /**
- * The `click` method of `HTMLElement`, as the specification defines it.
+ * Acts as if the user clicked the element: a `click` event is dispatched to it and bubbles, and the element's activation
+ * behaviour runs (a checkbox toggles, a link would be followed, a form button submits). Nothing happens for a disabled
+ * form control.
+ *
+ * @note no pointer moves, and no `pointerdown` or `mouseup` events are sent. To simulate the whole sequence at a position, use `window.pointer(...)`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_html_element_click(element);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#click
  * @see https://html.spec.whatwg.org/#dom-click
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/click
  */
 margen_status margen_html_element_click(margen_html_element* self);
 
 /**
- * The `accessKey` property of `HTMLElement`, as the specification defines it.
+ * The `accessKey` attribute: a keyboard shortcut that focuses or activates the element.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3674,13 +4899,30 @@ margen_status margen_html_element_click(margen_html_element* self);
  *
  * @note Never fails.
  *
+ * @return the attribute's value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string key = { NULL, 0 };
+ *
+ *     key = margen_html_element_access_key(element);
+ *
+ *     margen_string_free(key);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#accessKey
  * @see https://html.spec.whatwg.org/#dom-accesskey
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/accessKey
  */
 margen_string margen_html_element_access_key(margen_html_element* self);
 
 /**
- * The `accessKey` property of `HTMLElement`, as the specification defines it.
+ * The `accessKey` attribute: a keyboard shortcut that focuses or activates the element.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3688,13 +4930,30 @@ margen_string margen_html_element_access_key(margen_html_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string key = { NULL, 0 };
+ *
+ *     key = margen_html_element_access_key(element);
+ *
+ *     margen_string_free(key);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#accessKey
  * @see https://html.spec.whatwg.org/#dom-accesskey
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/accessKey
  */
 margen_status margen_html_element_set_access_key(margen_html_element* self, margen_str value);
 
 /**
- * The `accessKeyLabel` property of `HTMLElement`, as the specification defines it.
+ * How the element's access key would be shown to the user, with the platform's modifier keys (for example `⌃⌥S`).
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3702,61 +4961,153 @@ margen_status margen_html_element_set_access_key(margen_html_element* self, marg
  *
  * @note Never fails.
  *
+ * @return the label, or the empty string if the element has no access key.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string label = { NULL, 0 };
+ *
+ *     label = margen_html_element_access_key_label(element);
+ *
+ *     margen_string_free(label);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#accessKeyLabel
  * @see https://html.spec.whatwg.org/#dom-accesskeylabel
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/accessKeyLabel
  */
 margen_string margen_html_element_access_key_label(margen_html_element* self);
 
 /**
- * The `draggable` property of `HTMLElement`, as the specification defines it.
+ * Whether the element can be dragged. Links and images can be by default; other elements need `draggable="true"`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return true if the element is draggable.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool draggable = false;
+ *
+ *     draggable = margen_html_element_draggable(element);
+ *     status = margen_html_element_set_draggable(element, true);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#draggable
  * @see https://html.spec.whatwg.org/#dom-draggable
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/draggable
  */
 bool margen_html_element_draggable(margen_html_element* self);
 
 /**
- * The `draggable` property of `HTMLElement`, as the specification defines it.
+ * Whether the element can be dragged. Links and images can be by default; other elements need `draggable="true"`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return true if the element is draggable.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool draggable = false;
+ *
+ *     draggable = margen_html_element_draggable(element);
+ *     status = margen_html_element_set_draggable(element, true);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#draggable
  * @see https://html.spec.whatwg.org/#dom-draggable
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/draggable
  */
 margen_status margen_html_element_set_draggable(margen_html_element* self, bool value);
 
 /**
- * The `spellcheck` property of `HTMLElement`, as the specification defines it.
+ * Whether the browser should check spelling in the element's editable text (the `spellcheck` attribute, inherited from
+ * ancestors).
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return true if spelling should be checked. Margen has no spelling checker; the value only reports the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool check = false;
+ *
+ *     check = margen_html_element_spellcheck(element);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#spellcheck
  * @see https://html.spec.whatwg.org/#dom-spellcheck
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/spellcheck
  */
 bool margen_html_element_spellcheck(margen_html_element* self);
 
 /**
- * The `spellcheck` property of `HTMLElement`, as the specification defines it.
+ * Whether the browser should check spelling in the element's editable text (the `spellcheck` attribute, inherited from
+ * ancestors).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return true if spelling should be checked. Margen has no spelling checker; the value only reports the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool check = false;
+ *
+ *     check = margen_html_element_spellcheck(element);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#spellcheck
  * @see https://html.spec.whatwg.org/#dom-spellcheck
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/spellcheck
  */
 margen_status margen_html_element_set_spellcheck(margen_html_element* self, bool value);
 
 /**
- * The `autocapitalize` property of `HTMLElement`, as the specification defines it.
+ * The `autocapitalize` attribute: how a virtual keyboard should capitalise text typed into the element: `"off"`,
+ * `"none"`, `"on"`, `"sentences"`, `"words"` or `"characters"`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3764,13 +5115,31 @@ margen_status margen_html_element_set_spellcheck(margen_html_element* self, bool
  *
  * @note Never fails.
  *
+ * @return the normalised value, or the empty string if it is not set.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string mode = { NULL, 0 };
+ *
+ *     mode = margen_html_element_autocapitalize(element);
+ *
+ *     margen_string_free(mode);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#autocapitalize
  * @see https://html.spec.whatwg.org/#dom-autocapitalize
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/autocapitalize
  */
 margen_string margen_html_element_autocapitalize(margen_html_element* self);
 
 /**
- * The `autocapitalize` property of `HTMLElement`, as the specification defines it.
+ * The `autocapitalize` attribute: how a virtual keyboard should capitalise text typed into the element: `"off"`,
+ * `"none"`, `"on"`, `"sentences"`, `"words"` or `"characters"`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3778,13 +5147,36 @@ margen_string margen_html_element_autocapitalize(margen_html_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the normalised value, or the empty string if it is not set.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string mode = { NULL, 0 };
+ *
+ *     mode = margen_html_element_autocapitalize(element);
+ *
+ *     margen_string_free(mode);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#autocapitalize
  * @see https://html.spec.whatwg.org/#dom-autocapitalize
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/autocapitalize
  */
 margen_status margen_html_element_set_autocapitalize(margen_html_element* self, margen_str value);
 
 /**
- * The `innerText` property of `HTMLElement`, as the specification defines it.
+ * The element's text as it is rendered: hidden content is left out, `<br>` and block boundaries become line breaks, and
+ * white space is collapsed as CSS says. Setting it replaces the children with the text, turning line breaks into `<br>`
+ * elements.
+ *
+ * Needs the Layout engine (and Style) in the window.
+ *
+ * @note `textContent` gives every text node, whatever the styling, and needs no engine. Use `innerText` when you want what a reader would see.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3792,13 +5184,40 @@ margen_status margen_html_element_set_autocapitalize(margen_html_element* self, 
  *
  * @note Never fails.
  *
+ * @return the rendered text. For an element that is not rendered (it has `display: none`, or is not in the document), the same as `textContent`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string text = { NULL, 0 };
+ *
+ *     text = margen_html_element_inner_text(element);
+ *     status = margen_html_element_set_inner_text(element, margen_str_from_cstr("Done"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(text);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#innerText
  * @see https://html.spec.whatwg.org/#dom-innertext
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/innerText
  */
 margen_string margen_html_element_inner_text(margen_html_element* self);
 
 /**
- * The `innerText` property of `HTMLElement`, as the specification defines it.
+ * The element's text as it is rendered: hidden content is left out, `<br>` and block boundaries become line breaks, and
+ * white space is collapsed as CSS says. Setting it replaces the children with the text, turning line breaks into `<br>`
+ * elements.
+ *
+ * Needs the Layout engine (and Style) in the window.
+ *
+ * @note `textContent` gives every text node, whatever the styling, and needs no engine. Use `innerText` when you want what a reader would see.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3806,41 +5225,123 @@ margen_string margen_html_element_inner_text(margen_html_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the rendered text. For an element that is not rendered (it has `display: none`, or is not in the document), the same as `textContent`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string text = { NULL, 0 };
+ *
+ *     text = margen_html_element_inner_text(element);
+ *     status = margen_html_element_set_inner_text(element, margen_str_from_cstr("Done"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(text);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#innerText
  * @see https://html.spec.whatwg.org/#dom-innertext
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/innerText
  */
 margen_status margen_html_element_set_inner_text(margen_html_element* self, margen_str value);
 
 /**
- * The `inert` property of `HTMLElement`, as the specification defines it.
+ * Whether the element and everything in it are inert: they cannot be focused or clicked and are hidden from assistive
+ * technology, though they are still drawn.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return true if the `inert` attribute is present.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool inert = false;
+ *
+ *     inert = margen_html_element_inert(element);
+ *     status = margen_html_element_set_inert(element, true);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#inert
  * @see https://html.spec.whatwg.org/#dom-inert
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/inert
  */
 bool margen_html_element_inert(margen_html_element* self);
 
 /**
- * The `inert` property of `HTMLElement`, as the specification defines it.
+ * Whether the element and everything in it are inert: they cannot be focused or clicked and are hidden from assistive
+ * technology, though they are still drawn.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return true if the `inert` attribute is present.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool inert = false;
+ *
+ *     inert = margen_html_element_inert(element);
+ *     status = margen_html_element_set_inert(element, true);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#inert
  * @see https://html.spec.whatwg.org/#dom-inert
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/inert
  */
 margen_status margen_html_element_set_inert(margen_html_element* self, bool value);
 
 /**
- * The `headingOffset` property of `HTMLElement`, as the specification defines it.
+ * The `headingoffset` attribute, a new HTML feature still being specified: a number from 0 to 8 that shifts the level
+ * of the headings inside the element, so an `<h1>` inside can count as an `<h3>`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @return the offset, 0 when the attribute is missing.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     uint32_t offset = 0;
+ *
+ *     status = margen_html_element_heading_offset(element, &offset);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
  *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#headingOffset
  * @see https://html.spec.whatwg.org/#dom-headingoffset
@@ -3848,11 +5349,30 @@ margen_status margen_html_element_set_inert(margen_html_element* self, bool valu
 margen_status margen_html_element_heading_offset(margen_html_element* self, uint32_t* result);
 
 /**
- * The `headingOffset` property of `HTMLElement`, as the specification defines it.
+ * The `headingoffset` attribute, a new HTML feature still being specified: a number from 0 to 8 that shifts the level
+ * of the headings inside the element, so an `<h1>` inside can count as an `<h3>`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
+ *
+ * @return the offset, 0 when the attribute is missing.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     uint32_t offset = 0;
+ *
+ *     status = margen_html_element_heading_offset(element, &offset);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
  *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#headingOffset
  * @see https://html.spec.whatwg.org/#dom-headingoffset
@@ -3860,11 +5380,30 @@ margen_status margen_html_element_heading_offset(margen_html_element* self, uint
 margen_status margen_html_element_set_heading_offset(margen_html_element* self, uint32_t value);
 
 /**
- * The `headingReset` property of `HTMLElement`, as the specification defines it.
+ * The `headingreset` attribute, a new HTML feature still being specified: when present, headings inside the element
+ * ignore the offsets of the element's ancestors.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @return true if the attribute is present.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool reset = false;
+ *
+ *     status = margen_html_element_heading_reset(element, &reset);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
  *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#headingReset
  * @see https://html.spec.whatwg.org/#dom-headingreset
@@ -3872,11 +5411,30 @@ margen_status margen_html_element_set_heading_offset(margen_html_element* self, 
 margen_status margen_html_element_heading_reset(margen_html_element* self, bool* result);
 
 /**
- * The `headingReset` property of `HTMLElement`, as the specification defines it.
+ * The `headingreset` attribute, a new HTML feature still being specified: when present, headings inside the element
+ * ignore the offsets of the element's ancestors.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
+ *
+ * @return true if the attribute is present.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool reset = false;
+ *
+ *     status = margen_html_element_heading_reset(element, &reset);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
  *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#headingReset
  * @see https://html.spec.whatwg.org/#dom-headingreset
@@ -3884,7 +5442,7 @@ margen_status margen_html_element_heading_reset(margen_html_element* self, bool*
 margen_status margen_html_element_set_heading_reset(margen_html_element* self, bool value);
 
 /**
- * The `showPopover` method of `HTMLElement`, as the specification defines it.
+ * Shows a popover element (one with the `popover` attribute) in the top layer, above everything else.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3892,25 +5450,64 @@ margen_status margen_html_element_set_heading_reset(margen_html_element* self, b
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if the element is not a popover; `InvalidStateError` (`MARGEN_INVALID_STATE_ERR`) if it is not in the document or is already shown as a dialog.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_html_element_show_popover(element, NULL);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#showPopover
  * @see https://html.spec.whatwg.org/#dom-showpopover
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/showPopover
  */
 margen_status margen_html_element_show_popover(margen_html_element* self, const margen_show_popover_options* options);
 
 /**
- * The `hidePopover` method of `HTMLElement`, as the specification defines it.
+ * Hides a popover element that is showing. Hiding one that is already hidden does nothing.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if the element is not a popover; `InvalidStateError` (`MARGEN_INVALID_STATE_ERR`) if it is not in the document.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_html_element_hide_popover(element);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#hidePopover
  * @see https://html.spec.whatwg.org/#dom-hidepopover
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/hidePopover
  */
 margen_status margen_html_element_hide_popover(margen_html_element* self);
 
 /**
- * The `togglePopover` method of `HTMLElement`, as the specification defines it.
+ * Shows the popover if it is hidden and hides it if it is showing; with a boolean, shows it for true and hides it for
+ * false.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3918,13 +5515,36 @@ margen_status margen_html_element_hide_popover(margen_html_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return true if the popover is showing afterwards.
+ *
+ * @par Errors
+ * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if the element is not a popover; `InvalidStateError` (`MARGEN_INVALID_STATE_ERR`) if it is not in the document.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool open = false;
+ *
+ *     status = margen_html_element_toggle_popover(element, NULL, &open);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#togglePopover
  * @see https://html.spec.whatwg.org/#dom-togglepopover
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/togglePopover
  */
 margen_status margen_html_element_toggle_popover(margen_html_element* self, const margen_toggle_popover_options_or_bool* options, bool* result);
 
 /**
- * The `popover` property of `HTMLElement`, as the specification defines it.
+ * The `popover` attribute, which makes the element a popover: `"auto"` (closes when the user clicks elsewhere or another
+ * auto popover opens), `"manual"` or `"hint"`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3932,13 +5552,37 @@ margen_status margen_html_element_toggle_popover(margen_html_element* self, cons
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the normalised value, or null if the element is not a popover.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string kind = { NULL, 0 };
+ *
+ *     status = margen_html_element_popover(element, &kind);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     status = margen_html_element_set_popover(element, margen_str_from_cstr("manual"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(kind);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#popover
  * @see https://html.spec.whatwg.org/#dom-popover
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/popover
  */
 margen_status margen_html_element_popover(margen_html_element* self, margen_string* result);
 
 /**
- * The `popover` property of `HTMLElement`, as the specification defines it.
+ * The `popover` attribute, which makes the element a popover: `"auto"` (closes when the user clicks elsewhere or another
+ * auto popover opens), `"manual"` or `"hint"`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3946,13 +5590,39 @@ margen_status margen_html_element_popover(margen_html_element* self, margen_stri
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the normalised value, or null if the element is not a popover.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string kind = { NULL, 0 };
+ *
+ *     status = margen_html_element_popover(element, &kind);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     status = margen_html_element_set_popover(element, margen_str_from_cstr("manual"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(kind);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#popover
  * @see https://html.spec.whatwg.org/#dom-popover
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/popover
  */
 margen_status margen_html_element_set_popover(margen_html_element* self, margen_str value);
 
 /**
- * The `outerText` property of `HTMLElement`, as the specification defines it.
+ * Reading it gives the same text as `innerText`. Setting it replaces the element itself, not just its children, with the
+ * text.
+ *
+ * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3960,13 +5630,36 @@ margen_status margen_html_element_set_popover(margen_html_element* self, margen_
  *
  * @note Never fails.
  *
+ * @return the rendered text, as `innerText`.
+ *
+ * @par Errors
+ * setting it raises `NoModificationAllowedError` (`MARGEN_NO_MODIFICATION_ALLOWED_ERR`) if the element has no parent.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string text = { NULL, 0 };
+ *
+ *     text = margen_html_element_outer_text(element);
+ *
+ *     margen_string_free(text);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#outerText
  * @see https://html.spec.whatwg.org/#dom-outertext
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/outerText
  */
 margen_string margen_html_element_outer_text(margen_html_element* self);
 
 /**
- * The `outerText` property of `HTMLElement`, as the specification defines it.
+ * Reading it gives the same text as `innerText`. Setting it replaces the element itself, not just its children, with the
+ * text.
+ *
+ * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3974,19 +5667,56 @@ margen_string margen_html_element_outer_text(margen_html_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the rendered text, as `innerText`.
+ *
+ * @par Errors
+ * setting it raises `NoModificationAllowedError` (`MARGEN_NO_MODIFICATION_ALLOWED_ERR`) if the element has no parent.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string text = { NULL, 0 };
+ *
+ *     text = margen_html_element_outer_text(element);
+ *
+ *     margen_string_free(text);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#outerText
  * @see https://html.spec.whatwg.org/#dom-outertext
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/outerText
  */
 margen_status margen_html_element_set_outer_text(margen_html_element* self, margen_str value);
 
 /**
- * The `webkitdropzone` property of `HTMLElement`, as the specification defines it.
+ * An old WebKit attribute that said what can be dropped on the element. It does nothing today; drag and drop is handled
+ * with events.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a margen_string you own: free it with margen_string_free exactly once.
  *
  * @note Never fails.
+ *
+ * @return the attribute's value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string zone = { NULL, 0 };
+ *
+ *     zone = margen_html_element_webkitdropzone(element);
+ *
+ *     margen_string_free(zone);
+ *     return status;
+ * }
+ * ```
  *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#webkitdropzone
  * @see https://html.spec.whatwg.org/#dom-webkitdropzone
@@ -3994,13 +5724,30 @@ margen_status margen_html_element_set_outer_text(margen_html_element* self, marg
 margen_string margen_html_element_webkitdropzone(margen_html_element* self);
 
 /**
- * The `webkitdropzone` property of `HTMLElement`, as the specification defines it.
+ * An old WebKit attribute that said what can be dropped on the element. It does nothing today; drag and drop is handled
+ * with events.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note value is borrowed for the duration of the call; nothing you pass is kept or freed.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
+ *
+ * @return the attribute's value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string zone = { NULL, 0 };
+ *
+ *     zone = margen_html_element_webkitdropzone(element);
+ *
+ *     margen_string_free(zone);
+ *     return status;
+ * }
+ * ```
  *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#webkitdropzone
  * @see https://html.spec.whatwg.org/#dom-webkitdropzone
@@ -4008,7 +5755,8 @@ margen_string margen_html_element_webkitdropzone(margen_html_element* self);
 margen_status margen_html_element_set_webkitdropzone(margen_html_element* self, margen_str value);
 
 /**
- * The `contentEditable` property of `HTMLElement`, as the specification defines it.
+ * Whether the user may edit the element's content: `"true"`, `"false"`, `"plaintext-only"`, or `"inherit"` to follow the
+ * parent.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -4016,13 +5764,38 @@ margen_status margen_html_element_set_webkitdropzone(margen_html_element* self, 
  *
  * @note Never fails.
  *
+ * @return one of those strings; `"inherit"` when the attribute is missing.
+ *
+ * @par Errors
+ * setting it raises `SyntaxError` (`MARGEN_SYNTAX_ERR`) for any other value.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string editable = { NULL, 0 };
+ *
+ *     editable = margen_html_element_content_editable(element);
+ *     status = margen_html_element_set_content_editable(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(editable);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#contentEditable
  * @see https://html.spec.whatwg.org/#dom-contenteditable
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/contentEditable
  */
 margen_string margen_html_element_content_editable(margen_html_element* self);
 
 /**
- * The `contentEditable` property of `HTMLElement`, as the specification defines it.
+ * Whether the user may edit the element's content: `"true"`, `"false"`, `"plaintext-only"`, or `"inherit"` to follow the
+ * parent.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4030,13 +5803,38 @@ margen_string margen_html_element_content_editable(margen_html_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return one of those strings; `"inherit"` when the attribute is missing.
+ *
+ * @par Errors
+ * setting it raises `SyntaxError` (`MARGEN_SYNTAX_ERR`) for any other value.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string editable = { NULL, 0 };
+ *
+ *     editable = margen_html_element_content_editable(element);
+ *     status = margen_html_element_set_content_editable(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(editable);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#contentEditable
  * @see https://html.spec.whatwg.org/#dom-contenteditable
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/contentEditable
  */
 margen_status margen_html_element_set_content_editable(margen_html_element* self, margen_str value);
 
 /**
- * The `enterKeyHint` property of `HTMLElement`, as the specification defines it.
+ * The `enterkeyhint` attribute: what a virtual keyboard should label its Enter key with: `"enter"`, `"done"`, `"go"`,
+ * `"next"`, `"previous"`, `"search"` or `"send"`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4044,13 +5842,34 @@ margen_status margen_html_element_set_content_editable(margen_html_element* self
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the normalised value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string hint = { NULL, 0 };
+ *
+ *     status = margen_html_element_enter_key_hint(element, &hint);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(hint);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#enterKeyHint
  * @see https://html.spec.whatwg.org/#dom-enterkeyhint
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/enterKeyHint
  */
 margen_status margen_html_element_enter_key_hint(margen_html_element* self, margen_string* result);
 
 /**
- * The `enterKeyHint` property of `HTMLElement`, as the specification defines it.
+ * The `enterkeyhint` attribute: what a virtual keyboard should label its Enter key with: `"enter"`, `"done"`, `"go"`,
+ * `"next"`, `"previous"`, `"search"` or `"send"`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4058,25 +5877,63 @@ margen_status margen_html_element_enter_key_hint(margen_html_element* self, marg
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the normalised value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string hint = { NULL, 0 };
+ *
+ *     status = margen_html_element_enter_key_hint(element, &hint);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(hint);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#enterKeyHint
  * @see https://html.spec.whatwg.org/#dom-enterkeyhint
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/enterKeyHint
  */
 margen_status margen_html_element_set_enter_key_hint(margen_html_element* self, margen_str value);
 
 /**
- * The `isContentEditable` property of `HTMLElement`, as the specification defines it.
+ * Whether the element can be edited now, because of its own `contenteditable`, an ancestor's, or the document's
+ * `designMode`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return true if the element is editable.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool editable = false;
+ *
+ *     editable = margen_html_element_is_content_editable(element);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#isContentEditable
  * @see https://html.spec.whatwg.org/#dom-iscontenteditable
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/isContentEditable
  */
 bool margen_html_element_is_content_editable(margen_html_element* self);
 
 /**
- * The `inputMode` property of `HTMLElement`, as the specification defines it.
+ * The `inputmode` attribute: which virtual keyboard suits the element: `"text"`, `"numeric"`, `"decimal"`, `"tel"`,
+ * `"email"`, `"url"`, `"search"` or `"none"`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -4084,13 +5941,31 @@ bool margen_html_element_is_content_editable(margen_html_element* self);
  *
  * @note Never fails.
  *
+ * @return the normalised value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string mode = { NULL, 0 };
+ *
+ *     mode = margen_html_element_input_mode(element);
+ *
+ *     margen_string_free(mode);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#inputMode
  * @see https://html.spec.whatwg.org/#dom-inputmode
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/inputMode
  */
 margen_string margen_html_element_input_mode(margen_html_element* self);
 
 /**
- * The `inputMode` property of `HTMLElement`, as the specification defines it.
+ * The `inputmode` attribute: which virtual keyboard suits the element: `"text"`, `"numeric"`, `"decimal"`, `"tel"`,
+ * `"email"`, `"url"`, `"search"` or `"none"`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4098,13 +5973,33 @@ margen_string margen_html_element_input_mode(margen_html_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the normalised value, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string mode = { NULL, 0 };
+ *
+ *     mode = margen_html_element_input_mode(element);
+ *
+ *     margen_string_free(mode);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#inputMode
  * @see https://html.spec.whatwg.org/#dom-inputmode
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/inputMode
  */
 margen_status margen_html_element_set_input_mode(margen_html_element* self, margen_str value);
 
 /**
- * The `dataset` property of `HTMLElement`, as the specification defines it.
+ * The element's `data-*` attributes as a map of names to strings. The names lose their `data-` prefix and become camel
+ * case: `data-user-id` is `userId`. Setting or deleting an entry sets or removes the attribute.
+ *
+ * @note in Python it behaves like a `dict`, in JavaScript like a plain object, in Rust and C++ it has `get`, `set` and `remove`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -4112,13 +6007,31 @@ margen_status margen_html_element_set_input_mode(margen_html_element* self, marg
  *
  * @note Never fails.
  *
+ * @return a `DOMStringMap`, the same object every time.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_dom_string_map* data = NULL;
+ *
+ *     data = margen_html_element_dataset(element);
+ *
+ *     margen_dom_string_map_release(data);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#dataset
  * @see https://html.spec.whatwg.org/#dom-dataset
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dataset
  */
 margen_dom_string_map* margen_html_element_dataset(margen_html_element* self);
 
 /**
- * The `nonce` property of `HTMLElement`, as the specification defines it.
+ * The `nonce` attribute, used by a Content Security Policy to allow one inline style or script. For security, reading it
+ * gives the value even after the attribute has been hidden from `getAttribute`, as on the web.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -4126,13 +6039,31 @@ margen_dom_string_map* margen_html_element_dataset(margen_html_element* self);
  *
  * @note Never fails.
  *
+ * @return the nonce, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string nonce = { NULL, 0 };
+ *
+ *     nonce = margen_html_element_nonce(element);
+ *
+ *     margen_string_free(nonce);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#nonce
  * @see https://html.spec.whatwg.org/#dom-nonce
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/nonce
  */
 margen_string margen_html_element_nonce(margen_html_element* self);
 
 /**
- * The `nonce` property of `HTMLElement`, as the specification defines it.
+ * The `nonce` attribute, used by a Content Security Policy to allow one inline style or script. For security, reading it
+ * gives the value even after the attribute has been hidden from `getAttribute`, as on the web.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4140,61 +6071,156 @@ margen_string margen_html_element_nonce(margen_html_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the nonce, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string nonce = { NULL, 0 };
+ *
+ *     nonce = margen_html_element_nonce(element);
+ *
+ *     margen_string_free(nonce);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#nonce
  * @see https://html.spec.whatwg.org/#dom-nonce
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/nonce
  */
 margen_status margen_html_element_set_nonce(margen_html_element* self, margen_str value);
 
 /**
- * The `autofocus` property of `HTMLElement`, as the specification defines it.
+ * Whether the element has the `autofocus` attribute, which focuses it when the page loads.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return true if the attribute is present.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool autofocus = false;
+ *
+ *     autofocus = margen_html_element_autofocus(element);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#autofocus
  * @see https://html.spec.whatwg.org/#dom-autofocus
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/autofocus
  */
 bool margen_html_element_autofocus(margen_html_element* self);
 
 /**
- * The `autofocus` property of `HTMLElement`, as the specification defines it.
+ * Whether the element has the `autofocus` attribute, which focuses it when the page loads.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return true if the attribute is present.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool autofocus = false;
+ *
+ *     autofocus = margen_html_element_autofocus(element);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#autofocus
  * @see https://html.spec.whatwg.org/#dom-autofocus
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/autofocus
  */
 margen_status margen_html_element_set_autofocus(margen_html_element* self, bool value);
 
 /**
- * The `tabIndex` property of `HTMLElement`, as the specification defines it.
+ * The element's place in the order the Tab key moves focus. 0 means "in document order", a positive number comes before
+ * those, and -1 means "focusable, but not with Tab".
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the `tabindex` attribute as a number; without the attribute, 0 for elements that are focusable by default (links, buttons, form controls) and -1 for others.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     int32_t order = 0;
+ *
+ *     order = margen_html_element_tab_index(element);
+ *     status = margen_html_element_set_tab_index(element, 0);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#tabIndex
  * @see https://html.spec.whatwg.org/#dom-tabindex
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/tabIndex
  */
 int32_t margen_html_element_tab_index(margen_html_element* self);
 
 /**
- * The `tabIndex` property of `HTMLElement`, as the specification defines it.
+ * The element's place in the order the Tab key moves focus. 0 means "in document order", a positive number comes before
+ * those, and -1 means "focusable, but not with Tab".
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the `tabindex` attribute as a number; without the attribute, 0 for elements that are focusable by default (links, buttons, form controls) and -1 for others.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     int32_t order = 0;
+ *
+ *     order = margen_html_element_tab_index(element);
+ *     status = margen_html_element_set_tab_index(element, 0);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#tabIndex
  * @see https://html.spec.whatwg.org/#dom-tabindex
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/tabIndex
  */
 margen_status margen_html_element_set_tab_index(margen_html_element* self, int32_t value);
 
 /**
- * The `focus` method of `HTMLElement`, as the specification defines it.
+ * Moves focus to the element, if it can be focused, and fires `focus` and `focusin` on it (and `blur` and `focusout`
+ * on the element that had focus). An element that cannot be focused is left alone. The page scrolls to show the element
+ * unless `preventScroll` is set in the options.
+ *
+ * @note an element is focusable if it is a link, a form control, has a `tabindex`, or is editable, and it is rendered. Whether it is rendered needs styles, so on a DOM-only window only the attribute rules apply.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4202,20 +6228,52 @@ margen_status margen_html_element_set_tab_index(margen_html_element* self, int32
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_html_element_focus(element, NULL);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#focus
  * @see https://html.spec.whatwg.org/#dom-focus
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus
  */
 margen_status margen_html_element_focus(margen_html_element* self, const margen_focus_options* options);
 
 /**
- * The `blur` method of `HTMLElement`, as the specification defines it.
+ * Removes focus from the element if it has it. Focus goes back to the document's body.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_html_element_blur(element);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#blur
  * @see https://html.spec.whatwg.org/#dom-blur
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/blur
  */
 margen_status margen_html_element_blur(margen_html_element* self);
 

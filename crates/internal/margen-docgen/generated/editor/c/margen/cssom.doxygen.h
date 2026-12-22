@@ -1929,7 +1929,10 @@ margen_string margen_css_view_transition_rule_navigation(margen_css_view_transit
 margen_string_array margen_css_view_transition_rule_types(margen_css_view_transition_rule* self);
 
 /**
- * The `styleSheets` property of `Document`, as the specification defines it.
+ * The document's style sheets, in document order: one for each `<style>` element and each `<link rel=stylesheet>` that
+ * has loaded. Sheets added with `adoptedStyleSheets` are not in this list.
+ *
+ * @note a `<link rel=stylesheet>` is only loaded if the window can load resources (see the loading guide); until then it is not in the list.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -1937,13 +1940,33 @@ margen_string_array margen_css_view_transition_rule_types(margen_css_view_transi
  *
  * @note Never fails.
  *
+ * @return a `StyleSheetList`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_style_sheet_list* sheets = NULL;
+ *
+ *     sheets = margen_document_style_sheets(document);
+ *
+ *     margen_style_sheet_list_release(sheets);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#styleSheets
  * @see https://drafts.csswg.org/cssom/#dom-documentorshadowroot-stylesheets
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/styleSheets
  */
 margen_style_sheet_list* margen_document_style_sheets(margen_document* self);
 
 /**
- * The `style` property of `HTMLElement`, as the specification defines it.
+ * The element's inline style: the declarations in its `style` attribute, as a `CSSStyleDeclaration` you can read and
+ * change. Changing it rewrites the attribute, and the element is restyled the next time styles are needed.
+ *
+ * @note this is only the inline style. For the value the element ends up with, from every style sheet, use `window.getComputedStyle(element)`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -1951,8 +1974,29 @@ margen_style_sheet_list* margen_document_style_sheets(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return the declaration block, the same object every time.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_css_style_properties* style = NULL;
+ *
+ *     style = margen_html_element_style(element);
+ *     status = margen_css_style_declaration_set_property(margen_css_style_properties_as_css_style_declaration(style), margen_str_from_cstr("margin-top"), margen_str_from_cstr("8px"), margen_str_from_cstr(NULL));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_css_style_properties_release(style);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#style
  * @see https://drafts.csswg.org/cssom/#dom-elementcssinlinestyle-style
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/style
  */
 margen_css_style_properties* margen_html_element_style(margen_html_element* self);
 

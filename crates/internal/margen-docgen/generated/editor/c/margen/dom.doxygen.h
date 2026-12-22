@@ -948,7 +948,52 @@ margen_status margen_dom_token_list_set_value(margen_dom_token_list* self, marge
 
 /**
  * @struct margen_document
- * The `Document` interface, as the specification defines it.
+ * The page itself: the root of the node tree, and the object you start from to find, make and change everything in it.
+ * A window's document is `window.document`; it holds the parsed content you gave the window, and its `defaultView` is
+ * that window.
+ *
+ * Most of what you do with a document is the same as on the web: find elements (`querySelector`, `getElementById`),
+ * make new nodes (`createElement`, `createTextNode`) and read facts about the page (`title`, `URL`, `readyState`).
+ * Members that ask about positions on screen (`elementFromPoint`, `caretPositionFromPoint`) need the `Layout` engine;
+ * everything else works on a DOM-only window.
+ *
+ * A document never runs scripts in Margen. `<script>` elements are parsed into the tree, so you can read them, but they
+ * are not fetched or executed, and `currentScript` is always null. Your own program is the script: it uses the same
+ * members a page script would.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string title = { NULL, 0 };
+ *     margen_element* main = NULL;
+ *     margen_element* heading = NULL;
+ *
+ *     title = margen_document_title(document);
+ *     status = margen_document_query_selector(document, margen_str_from_cstr("main"), &main);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     if (main == NULL)
+ *         goto done; // null: nothing matched
+ *     status = margen_document_create_element(document, margen_str_from_cstr("h1"), NULL, &heading);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     status = margen_node_set_text_content(margen_element_as_node(heading), margen_str_from_cstr("Hello"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     margen_node_or_string nodes_items[] = { { .tag = MARGEN_NODE_OR_STRING_NODE, .value.node = margen_element_as_node(heading) } };
+ *     status = margen_element_prepend(main, (margen_node_or_string_slice){ nodes_items, 1 });
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_element_release(heading);
+ *     margen_element_release(main);
+ *     margen_string_free(title);
+ *     return status;
+ * }
+ * ```
  *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html
  * @see https://dom.spec.whatwg.org/#interface-document
@@ -956,7 +1001,10 @@ margen_status margen_dom_token_list_set_value(margen_dom_token_list* self, marge
  */
 
 /**
- * The `constructor` constructor of `Document`, as the specification defines it.
+ * Makes a new, empty XML document that belongs to no window. It has no children: not even a root element. Use
+ * `DOMImplementation.createHTMLDocument` for an empty HTML document, or a `Window` for one with content and engines.
+ *
+ * @note a document made this way has no window, so `defaultView` is null and members that need an engine raise `NotSupportedError`.
  *
  * @note document is borrowed: the document the new object belongs to.
  *
@@ -964,13 +1012,33 @@ margen_status margen_dom_token_list_set_value(margen_dom_token_list* self, marge
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a new `Document` with content type `application/xml`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_document* doc = NULL;
+ *
+ *     status = margen_document_new(document, &doc);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_document_release(doc);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#constructor
  * @see https://dom.spec.whatwg.org/#dom-document-document
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/Document
  */
 margen_status margen_document_new(margen_document* document, margen_document** result);
 
 /**
- * The `implementation` property of `Document`, as the specification defines it.
+ * The document's `DOMImplementation`, a small object that makes new documents and doctypes.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -978,13 +1046,31 @@ margen_status margen_document_new(margen_document* document, margen_document** r
  *
  * @note Never fails.
  *
+ * @return the same `DOMImplementation` every time.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_dom_implementation* implementation = NULL;
+ *
+ *     implementation = margen_document_implementation(document);
+ *
+ *     margen_dom_implementation_release(implementation);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#implementation
  * @see https://dom.spec.whatwg.org/#dom-document-implementation
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/implementation
  */
 margen_dom_implementation* margen_document_implementation(margen_document* self);
 
 /**
- * The `URL` property of `Document`, as the specification defines it.
+ * The document's address. For a window made from `html`, this is the `baseURL` you gave (or `about:blank`); for one
+ * made from `url`, it is that URL.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -992,13 +1078,30 @@ margen_dom_implementation* margen_document_implementation(margen_document* self)
  *
  * @note Never fails.
  *
+ * @return the URL as a string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string address = { NULL, 0 };
+ *
+ *     address = margen_document_url(document);
+ *
+ *     margen_string_free(address);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#URL
  * @see https://dom.spec.whatwg.org/#dom-document-url
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/URL
  */
 margen_string margen_document_url(margen_document* self);
 
 /**
- * The `documentURI` property of `Document`, as the specification defines it.
+ * The same value as `URL`. Both names exist on the web for historical reasons.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -1006,13 +1109,31 @@ margen_string margen_document_url(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return the URL as a string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string address = { NULL, 0 };
+ *
+ *     address = margen_document_document_uri(document);
+ *
+ *     margen_string_free(address);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#documentURI
  * @see https://dom.spec.whatwg.org/#dom-document-documenturi
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/documentURI
  */
 margen_string margen_document_document_uri(margen_document* self);
 
 /**
- * The `compatMode` property of `Document`, as the specification defines it.
+ * Whether the document is in standards mode or quirks mode. A document whose source starts with `<!doctype html>` is in
+ * standards mode; one with no doctype or an old one is in quirks mode, where some layout rules follow old browsers.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -1020,13 +1141,31 @@ margen_string margen_document_document_uri(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return `"CSS1Compat"` in standards mode, `"BackCompat"` in quirks mode.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string mode = { NULL, 0 };
+ *
+ *     mode = margen_document_compat_mode(document);
+ *
+ *     margen_string_free(mode);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#compatMode
  * @see https://dom.spec.whatwg.org/#dom-document-compatmode
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/compatMode
  */
 margen_string margen_document_compat_mode(margen_document* self);
 
 /**
- * The `characterSet` property of `Document`, as the specification defines it.
+ * The character encoding the document was decoded with. Content you pass to a window as a string is already decoded,
+ * so this is `"UTF-8"` for it.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -1034,13 +1173,30 @@ margen_string margen_document_compat_mode(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return the encoding's name, such as `"UTF-8"`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string encoding = { NULL, 0 };
+ *
+ *     encoding = margen_document_character_set(document);
+ *
+ *     margen_string_free(encoding);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#characterSet
  * @see https://dom.spec.whatwg.org/#dom-document-characterset
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/characterSet
  */
 margen_string margen_document_character_set(margen_document* self);
 
 /**
- * The `charset` property of `Document`, as the specification defines it.
+ * An older name for `characterSet`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -1048,13 +1204,30 @@ margen_string margen_document_character_set(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return the same value as `characterSet`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string encoding = { NULL, 0 };
+ *
+ *     encoding = margen_document_charset(document);
+ *
+ *     margen_string_free(encoding);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#charset
  * @see https://dom.spec.whatwg.org/#dom-document-charset
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/charset
  */
 margen_string margen_document_charset(margen_document* self);
 
 /**
- * The `inputEncoding` property of `Document`, as the specification defines it.
+ * An older name for `characterSet`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -1062,13 +1235,30 @@ margen_string margen_document_charset(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return the same value as `characterSet`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string encoding = { NULL, 0 };
+ *
+ *     encoding = margen_document_input_encoding(document);
+ *
+ *     margen_string_free(encoding);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#inputEncoding
  * @see https://dom.spec.whatwg.org/#dom-document-inputencoding
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/inputEncoding
  */
 margen_string margen_document_input_encoding(margen_document* self);
 
 /**
- * The `contentType` property of `Document`, as the specification defines it.
+ * The document's MIME type: the `contentType` the window was made with, such as `text/html` or `application/xhtml+xml`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -1076,13 +1266,30 @@ margen_string margen_document_input_encoding(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return the MIME type as a string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string type = { NULL, 0 };
+ *
+ *     type = margen_document_content_type(document);
+ *
+ *     margen_string_free(type);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#contentType
  * @see https://dom.spec.whatwg.org/#dom-document-contenttype
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/contentType
  */
 margen_string margen_document_content_type(margen_document* self);
 
 /**
- * The `doctype` property of `Document`, as the specification defines it.
+ * The document's `<!doctype>` node, if it has one.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -1090,13 +1297,30 @@ margen_string margen_document_content_type(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return the `DocumentType` node, or null.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_document_type* doctype = NULL;
+ *
+ *     doctype = margen_document_doctype(document);
+ *
+ *     margen_document_type_release(doctype);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#doctype
  * @see https://dom.spec.whatwg.org/#dom-document-doctype
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/doctype
  */
 margen_document_type* margen_document_doctype(margen_document* self);
 
 /**
- * The `documentElement` property of `Document`, as the specification defines it.
+ * The root element: `<html>` in an HTML document, the outermost element in any other.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -1104,13 +1328,32 @@ margen_document_type* margen_document_doctype(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return the root element, or null for a document with no element children.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* root = NULL;
+ *
+ *     root = margen_document_document_element(document);
+ *
+ *     margen_element_release(root);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#documentElement
  * @see https://dom.spec.whatwg.org/#dom-document-documentelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/documentElement
  */
 margen_element* margen_document_document_element(margen_document* self);
 
 /**
- * The `createElement` method of `Document`, as the specification defines it.
+ * Makes a new element with the given tag name, not yet in the document: add it with `append`, `insertBefore` or similar.
+ * In an HTML document the name is lower-cased and the element is in the HTML namespace, so `createElement("DIV")` makes
+ * a `<div>` that is an `HTMLDivElement`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1120,13 +1363,37 @@ margen_element* margen_document_document_element(margen_document* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the new element.
+ *
+ * @par Errors
+ * `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if the name is not a valid element name (it is empty or contains a space, for example).
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* item = NULL;
+ *
+ *     status = margen_document_create_element(document, margen_str_from_cstr("li"), NULL, &item);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_element_release(item);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#createElement
  * @see https://dom.spec.whatwg.org/#dom-document-createelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement
  */
 margen_status margen_document_create_element(margen_document* self, margen_str local_name, const margen_string_or_element_creation_options* options, margen_element** result);
 
 /**
- * The `createElementNS` method of `Document`, as the specification defines it.
+ * Makes a new element in a namespace, such as SVG or MathML. The name may have a prefix (`svg:rect`). Use it to make SVG
+ * elements in an HTML document, where `createElement` would make an unknown HTML element instead.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1136,13 +1403,36 @@ margen_status margen_document_create_element(margen_document* self, margen_str l
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the new element.
+ *
+ * @par Errors
+ * `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if the name is not valid; `NamespaceError` (`MARGEN_NAMESPACE_ERR`) if the prefix and namespace do not fit together (a prefix with no namespace, or `xml` with the wrong one).
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* circle = NULL;
+ *
+ *     status = margen_document_create_element_ns(document, margen_str_from_cstr("http://www.w3.org/2000/svg"), margen_str_from_cstr("circle"), NULL, &circle);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_element_release(circle);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#createElementNS
  * @see https://dom.spec.whatwg.org/#dom-document-createelementns
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createElementNS
  */
 margen_status margen_document_create_element_ns(margen_document* self, margen_str namespace_uri, margen_str qualified_name, const margen_string_or_element_creation_options* options, margen_element** result);
 
 /**
- * The `getElementsByTagName` method of `Document`, as the specification defines it.
+ * Every element with the given tag name, in document order. `"*"` matches every element. The collection is live.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1152,13 +1442,33 @@ margen_status margen_document_create_element_ns(margen_document* self, margen_st
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return an `HTMLCollection`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_collection* paragraphs = NULL;
+ *
+ *     status = margen_document_get_elements_by_tag_name(document, margen_str_from_cstr("p"), &paragraphs);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_html_collection_release(paragraphs);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#getElementsByTagName
  * @see https://dom.spec.whatwg.org/#dom-document-getelementsbytagname
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByTagName
  */
 margen_status margen_document_get_elements_by_tag_name(margen_document* self, margen_str qualified_name, margen_html_collection** result);
 
 /**
- * The `getElementsByTagNameNS` method of `Document`, as the specification defines it.
+ * Every element with the given namespace and local name. `"*"` for either matches anything. The collection is live.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1168,13 +1478,33 @@ margen_status margen_document_get_elements_by_tag_name(margen_document* self, ma
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return an `HTMLCollection`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_collection* circles = NULL;
+ *
+ *     status = margen_document_get_elements_by_tag_name_ns(document, margen_str_from_cstr("http://www.w3.org/2000/svg"), margen_str_from_cstr("circle"), &circles);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_html_collection_release(circles);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#getElementsByTagNameNS
  * @see https://dom.spec.whatwg.org/#dom-document-getelementsbytagnamens
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByTagNameNS
  */
 margen_status margen_document_get_elements_by_tag_name_ns(margen_document* self, margen_str namespace_uri, margen_str local_name, margen_html_collection** result);
 
 /**
- * The `getElementsByClassName` method of `Document`, as the specification defines it.
+ * Every element that has all the given classes (separated by spaces, in any order), live.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1184,13 +1514,34 @@ margen_status margen_document_get_elements_by_tag_name_ns(margen_document* self,
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return an `HTMLCollection`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_collection* cards = NULL;
+ *
+ *     status = margen_document_get_elements_by_class_name(document, margen_str_from_cstr("card active"), &cards);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_html_collection_release(cards);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#getElementsByClassName
  * @see https://dom.spec.whatwg.org/#dom-document-getelementsbyclassname
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByClassName
  */
 margen_status margen_document_get_elements_by_class_name(margen_document* self, margen_str class_names, margen_html_collection** result);
 
 /**
- * The `createDocumentFragment` method of `Document`, as the specification defines it.
+ * Makes an empty `DocumentFragment`: a lightweight container for building several nodes before adding them all at
+ * once. Appending a fragment moves its children, not the fragment itself.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1198,13 +1549,33 @@ margen_status margen_document_get_elements_by_class_name(margen_document* self, 
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the new fragment.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_document_fragment* fragment = NULL;
+ *
+ *     status = margen_document_create_document_fragment(document, &fragment);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_document_fragment_release(fragment);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#createDocumentFragment
  * @see https://dom.spec.whatwg.org/#dom-document-createdocumentfragment
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createDocumentFragment
  */
 margen_status margen_document_create_document_fragment(margen_document* self, margen_document_fragment** result);
 
 /**
- * The `createTextNode` method of `Document`, as the specification defines it.
+ * Makes a text node holding the given string. The text is used as it is: markup in it is not parsed.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1214,13 +1585,33 @@ margen_status margen_document_create_document_fragment(margen_document* self, ma
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the new `Text` node.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_text* text = NULL;
+ *
+ *     status = margen_document_create_text_node(document, margen_str_from_cstr("Saved at 10:42"), &text);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_text_release(text);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#createTextNode
  * @see https://dom.spec.whatwg.org/#dom-document-createtextnode
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createTextNode
  */
 margen_status margen_document_create_text_node(margen_document* self, margen_str data, margen_text** result);
 
 /**
- * The `createCDATASection` method of `Document`, as the specification defines it.
+ * Makes a CDATA section (`<![CDATA[...]]>`), which exists only in XML documents.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1230,13 +1621,36 @@ margen_status margen_document_create_text_node(margen_document* self, margen_str
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the new `CDATASection`.
+ *
+ * @par Errors
+ * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) in an HTML document; `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if the data contains `]]>`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_cdata_section* section = NULL;
+ *
+ *     status = margen_document_create_cdata_section(document, margen_str_from_cstr("a < b"), &section);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_cdata_section_release(section);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#createCDATASection
  * @see https://dom.spec.whatwg.org/#dom-document-createcdatasection
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createCDATASection
  */
 margen_status margen_document_create_cdata_section(margen_document* self, margen_str data, margen_cdata_section** result);
 
 /**
- * The `createComment` method of `Document`, as the specification defines it.
+ * Makes a comment node with the given text.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1246,13 +1660,33 @@ margen_status margen_document_create_cdata_section(margen_document* self, margen
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the new `Comment`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_comment* comment = NULL;
+ *
+ *     status = margen_document_create_comment(document, margen_str_from_cstr("generated"), &comment);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_comment_release(comment);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#createComment
  * @see https://dom.spec.whatwg.org/#dom-document-createcomment
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createComment
  */
 margen_status margen_document_create_comment(margen_document* self, margen_str data, margen_comment** result);
 
 /**
- * The `createProcessingInstruction` method of `Document`, as the specification defines it.
+ * Makes a processing instruction (`<?target data?>`), which belongs in XML documents.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1262,13 +1696,38 @@ margen_status margen_document_create_comment(margen_document* self, margen_str d
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the new `ProcessingInstruction`.
+ *
+ * @par Errors
+ * `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if the target is not a valid name or the data contains `?>`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_processing_instruction* instruction = NULL;
+ *
+ *     status = margen_document_create_processing_instruction(document, margen_str_from_cstr("margen"), margen_str_from_cstr("generated"), &instruction);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_processing_instruction_release(instruction);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#createProcessingInstruction
  * @see https://dom.spec.whatwg.org/#dom-document-createprocessinginstruction
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createProcessingInstruction
  */
 margen_status margen_document_create_processing_instruction(margen_document* self, margen_str target, margen_str data, margen_processing_instruction** result);
 
 /**
- * The `importNode` method of `Document`, as the specification defines it.
+ * Makes a copy of a node from another document, owned by this one and ready to insert. By default only the node itself
+ * is copied. Pass `true` to copy all its descendants too, or an options dictionary, where the copy is deep unless
+ * `selfOnly` is set.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1278,13 +1737,37 @@ margen_status margen_document_create_processing_instruction(margen_document* sel
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the copy, not yet in the document.
+ *
+ * @par Errors
+ * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if the node is a document or a shadow root.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document, margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_node* copy = NULL;
+ *
+ *     status = margen_document_import_node(document, node, NULL, &copy);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_node_release(copy);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#importNode
  * @see https://dom.spec.whatwg.org/#dom-document-importnode
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/importNode
  */
 margen_status margen_document_import_node(margen_document* self, margen_node* node, const margen_bool_or_import_node_options* options, margen_node** result);
 
 /**
- * The `adoptNode` method of `Document`, as the specification defines it.
+ * Moves a node from another document to this one: it is removed from its old parent, and from then on belongs to this
+ * document. Unlike `importNode`, nothing is copied.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1294,13 +1777,37 @@ margen_status margen_document_import_node(margen_document* self, margen_node* no
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the same node.
+ *
+ * @par Errors
+ * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if the node is a document; `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if it is a shadow root.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document, margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_node* adopted = NULL;
+ *
+ *     status = margen_document_adopt_node(document, node, &adopted);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_node_release(adopted);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#adoptNode
  * @see https://dom.spec.whatwg.org/#dom-document-adoptnode
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/adoptNode
  */
 margen_status margen_document_adopt_node(margen_document* self, margen_node* node, margen_node** result);
 
 /**
- * The `createAttribute` method of `Document`, as the specification defines it.
+ * Makes an `Attr` node with the given name and an empty value, not attached to any element. Most code uses
+ * `element.setAttribute` instead.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1310,13 +1817,36 @@ margen_status margen_document_adopt_node(margen_document* self, margen_node* nod
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the new `Attr`.
+ *
+ * @par Errors
+ * `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if the name is not valid.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_attr* attribute = NULL;
+ *
+ *     status = margen_document_create_attribute(document, margen_str_from_cstr("data-id"), &attribute);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_attr_release(attribute);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#createAttribute
  * @see https://dom.spec.whatwg.org/#dom-document-createattribute
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createAttribute
  */
 margen_status margen_document_create_attribute(margen_document* self, margen_str local_name, margen_attr** result);
 
 /**
- * The `createAttributeNS` method of `Document`, as the specification defines it.
+ * Makes an `Attr` node in a namespace (for `xlink:href`, for example), not attached to any element.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1326,13 +1856,37 @@ margen_status margen_document_create_attribute(margen_document* self, margen_str
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the new `Attr`.
+ *
+ * @par Errors
+ * `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if the name is not valid; `NamespaceError` (`MARGEN_NAMESPACE_ERR`) if the prefix and namespace do not fit together.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_attr* attribute = NULL;
+ *
+ *     status = margen_document_create_attribute_ns(document, margen_str_from_cstr("http://www.w3.org/1999/xlink"), margen_str_from_cstr("xlink:href"), &attribute);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_attr_release(attribute);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#createAttributeNS
  * @see https://dom.spec.whatwg.org/#dom-document-createattributens
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createAttributeNS
  */
 margen_status margen_document_create_attribute_ns(margen_document* self, margen_str namespace_uri, margen_str qualified_name, margen_attr** result);
 
 /**
- * The `createEvent` method of `Document`, as the specification defines it.
+ * The old way to make an event: pass the name of an event interface (`"Event"`, `"MouseEvent"`, `"CustomEvent"`), then
+ * call the event's `init...` method before dispatching it. Prefer the event's constructor (`new Event("change")`).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1342,13 +1896,37 @@ margen_status margen_document_create_attribute_ns(margen_document* self, margen_
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a new, uninitialised event of that interface.
+ *
+ * @par Errors
+ * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if the name is not an interface this method knows.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_event* event = NULL;
+ *
+ *     status = margen_document_create_event(document, margen_str_from_cstr("Event"), &event);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_event_release(event);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#createEvent
  * @see https://dom.spec.whatwg.org/#dom-document-createevent
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createEvent
  */
 margen_status margen_document_create_event(margen_document* self, margen_str type, margen_event** result);
 
 /**
- * The `createRange` method of `Document`, as the specification defines it.
+ * Makes a `Range` that starts and ends at the beginning of the document. Move its ends with `setStart` and `setEnd`, or
+ * select a node with `selectNode`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1356,13 +1934,34 @@ margen_status margen_document_create_event(margen_document* self, margen_str typ
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the new range.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_range* range = NULL;
+ *
+ *     status = margen_document_create_range(document, &range);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_range_release(range);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#createRange
  * @see https://dom.spec.whatwg.org/#dom-document-createrange
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createRange
  */
 margen_status margen_document_create_range(margen_document* self, margen_range** result);
 
 /**
- * The `createNodeIterator` method of `Document`, as the specification defines it.
+ * Makes a `NodeIterator` that walks the nodes under `root` in document order, one at a time. `whatToShow` limits it to
+ * kinds of node (`NodeFilter.SHOW_ELEMENT`, `SHOW_TEXT`, ...) and an optional filter can accept or skip each one.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1372,13 +1971,34 @@ margen_status margen_document_create_range(margen_document* self, margen_range**
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the new iterator.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document, margen_node* root)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_node_iterator* iterator = NULL;
+ *
+ *     status = margen_document_create_node_iterator(document, root, 4294967295, NULL, &iterator);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_node_iterator_release(iterator);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#createNodeIterator
  * @see https://dom.spec.whatwg.org/#dom-document-createnodeiterator
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createNodeIterator
  */
 margen_status margen_document_create_node_iterator(margen_document* self, margen_node* root, uint32_t what_to_show, margen_node_filter* filter, margen_node_iterator** result);
 
 /**
- * The `createTreeWalker` method of `Document`, as the specification defines it.
+ * Makes a `TreeWalker`, which moves through the nodes under `root` like a cursor: to the parent, the first or next
+ * child, the next sibling. Like `createNodeIterator`, it can be limited by kind of node and by a filter.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1388,13 +2008,33 @@ margen_status margen_document_create_node_iterator(margen_document* self, margen
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the new tree walker.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document, margen_node* root)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_tree_walker* walker = NULL;
+ *
+ *     status = margen_document_create_tree_walker(document, root, 4294967295, NULL, &walker);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_tree_walker_release(walker);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#createTreeWalker
  * @see https://dom.spec.whatwg.org/#dom-document-createtreewalker
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createTreeWalker
  */
 margen_status margen_document_create_tree_walker(margen_document* self, margen_node* root, uint32_t what_to_show, margen_node_filter* filter, margen_tree_walker** result);
 
 /**
- * The `xmlEncoding` property of `Document`, as the specification defines it.
+ * The encoding named in an XML document's declaration (`<?xml version="1.0" encoding="UTF-8"?>`).
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -1402,13 +2042,30 @@ margen_status margen_document_create_tree_walker(margen_document* self, margen_n
  *
  * @note Never fails.
  *
+ * @return the encoding, or null for HTML documents and XML documents that do not name one.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string encoding = { NULL, 0 };
+ *
+ *     encoding = margen_document_xml_encoding(document);
+ *
+ *     margen_string_free(encoding);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#xmlEncoding
  * @see https://dom.spec.whatwg.org/#dom-document-xmlencoding
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlEncoding
  */
 margen_string margen_document_xml_encoding(margen_document* self);
 
 /**
- * The `xmlVersion` property of `Document`, as the specification defines it.
+ * The version in an XML document's declaration. This member is obsolete: the web is removing it.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -1416,13 +2073,30 @@ margen_string margen_document_xml_encoding(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return the version (usually `"1.0"`), or null for HTML documents.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string version = { NULL, 0 };
+ *
+ *     version = margen_document_xml_version(document);
+ *
+ *     margen_string_free(version);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#xmlVersion
  * @see https://dom.spec.whatwg.org/#dom-document-xmlversion
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlVersion
  */
 margen_string margen_document_xml_version(margen_document* self);
 
 /**
- * The `xmlVersion` property of `Document`, as the specification defines it.
+ * The version in an XML document's declaration. This member is obsolete: the web is removing it.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1430,37 +2104,91 @@ margen_string margen_document_xml_version(margen_document* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the version (usually `"1.0"`), or null for HTML documents.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string version = { NULL, 0 };
+ *
+ *     version = margen_document_xml_version(document);
+ *
+ *     margen_string_free(version);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#xmlVersion
  * @see https://dom.spec.whatwg.org/#dom-document-xmlversion
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlVersion
  */
 margen_status margen_document_set_xml_version(margen_document* self, margen_str value);
 
 /**
- * The `xmlStandalone` property of `Document`, as the specification defines it.
+ * The `standalone` flag of an XML document's declaration. This member is obsolete: the web is removing it.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return true if the declaration says `standalone="yes"`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool standalone = false;
+ *
+ *     standalone = margen_document_xml_standalone(document);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#xmlStandalone
  * @see https://dom.spec.whatwg.org/#dom-document-xmlstandalone
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlStandalone
  */
 bool margen_document_xml_standalone(margen_document* self);
 
 /**
- * The `xmlStandalone` property of `Document`, as the specification defines it.
+ * The `standalone` flag of an XML document's declaration. This member is obsolete: the web is removing it.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return true if the declaration says `standalone="yes"`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool standalone = false;
+ *
+ *     standalone = margen_document_xml_standalone(document);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#xmlStandalone
  * @see https://dom.spec.whatwg.org/#dom-document-xmlstandalone
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlStandalone
  */
 margen_status margen_document_set_xml_standalone(margen_document* self, bool value);
 
 /**
- * The `caretRangeFromPoint` method of `Document`, as the specification defines it.
+ * The text position under a point in the viewport, as a collapsed `Range`: where a caret would go if the user clicked
+ * there. The point is in CSS pixels from the top left of the viewport.
+ *
+ * Needs the Layout engine (and Style) in the window.
+ *
+ * @note `caretPositionFromPoint` is the standard version; this one is a long-standing WebKit and Blink extension.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1468,13 +2196,34 @@ margen_status margen_document_set_xml_standalone(margen_document* self, bool val
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a collapsed range, or null if the point is outside the page or not over anything that holds text positions.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_range* range = NULL;
+ *
+ *     status = margen_document_caret_range_from_point(document, 120, 48, &range);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_range_release(range);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#caretRangeFromPoint
  * @see https://dom.spec.whatwg.org/#dom-document-caretrangefrompoint
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/caretRangeFromPoint
  */
 margen_status margen_document_caret_range_from_point(margen_document* self, int32_t x, int32_t y, margen_range** result);
 
 /**
- * The `ariaNotify` method of `Document`, as the specification defines it.
+ * Asks assistive technology, such as a screen reader, to announce a message. Margen has no assistive technology attached,
+ * so the call is accepted and has no visible effect.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1482,13 +2231,30 @@ margen_status margen_document_caret_range_from_point(margen_document* self, int3
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_document_aria_notify(document, margen_str_from_cstr("Saved"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#ariaNotify
  * @see https://dom.spec.whatwg.org/#dom-document-arianotify
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/ariaNotify
  */
 margen_status margen_document_aria_notify(margen_document* self, margen_str announcement);
 
 /**
- * The `ariaNotify` method of `Document`, as the specification defines it.
+ * Asks assistive technology, such as a screen reader, to announce a message. Margen has no assistive technology attached,
+ * so the call is accepted and has no visible effect.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1496,13 +2262,29 @@ margen_status margen_document_aria_notify(margen_document* self, margen_str anno
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_document_aria_notify(document, margen_str_from_cstr("Saved"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#ariaNotify
  * @see https://dom.spec.whatwg.org/#dom-document-arianotify
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/ariaNotify
  */
 margen_status margen_document_aria_notify_announcement_options(margen_document* self, margen_str announcement, const margen_aria_notify_options* options);
 
 /**
- * The `children` property of `Document`, as the specification defines it.
+ * The document's element children. A document has at most one: the root element.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -1510,13 +2292,30 @@ margen_status margen_document_aria_notify_announcement_options(margen_document* 
  *
  * @note Never fails.
  *
+ * @return a live `HTMLCollection`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_collection* children = NULL;
+ *
+ *     children = margen_document_children(document);
+ *
+ *     margen_html_collection_release(children);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#children
  * @see https://dom.spec.whatwg.org/#dom-parentnode-children
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/children
  */
 margen_html_collection* margen_document_children(margen_document* self);
 
 /**
- * The `firstElementChild` property of `Document`, as the specification defines it.
+ * The first element child: for a document, the root element.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -1524,13 +2323,30 @@ margen_html_collection* margen_document_children(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return the element, or null.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* root = NULL;
+ *
+ *     root = margen_document_first_element_child(document);
+ *
+ *     margen_element_release(root);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#firstElementChild
  * @see https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/firstElementChild
  */
 margen_element* margen_document_first_element_child(margen_document* self);
 
 /**
- * The `lastElementChild` property of `Document`, as the specification defines it.
+ * The last element child: for a document, the root element.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -1538,25 +2354,59 @@ margen_element* margen_document_first_element_child(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return the element, or null.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* root = NULL;
+ *
+ *     root = margen_document_last_element_child(document);
+ *
+ *     margen_element_release(root);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#lastElementChild
  * @see https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/lastElementChild
  */
 margen_element* margen_document_last_element_child(margen_document* self);
 
 /**
- * The `childElementCount` property of `Document`, as the specification defines it.
+ * The number of element children: 1 for a document with a root element, 0 otherwise.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return a whole number.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     uint32_t count = 0;
+ *
+ *     count = margen_document_child_element_count(document);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#childElementCount
  * @see https://dom.spec.whatwg.org/#dom-parentnode-childelementcount
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/childElementCount
  */
 uint32_t margen_document_child_element_count(margen_document* self);
 
 /**
- * The `prepend` method of `Document`, as the specification defines it.
+ * Inserts nodes or strings before the first child. A string becomes a text node. For a document, the result must still
+ * have at most one element and one doctype.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1564,13 +2414,39 @@ uint32_t margen_document_child_element_count(margen_document* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if the result would not be a valid document (two root elements, for example).
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_comment* comment = NULL;
+ *
+ *     status = margen_document_create_comment(document, margen_str_from_cstr("generated"), &comment);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     margen_node_or_string nodes_items[] = { { .tag = MARGEN_NODE_OR_STRING_NODE, .value.node = margen_comment_as_node(comment) } };
+ *     status = margen_document_prepend(document, (margen_node_or_string_slice){ nodes_items, 1 });
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_comment_release(comment);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#prepend
  * @see https://dom.spec.whatwg.org/#dom-parentnode-prepend
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/prepend
  */
 margen_status margen_document_prepend(margen_document* self, margen_node_or_string_slice nodes);
 
 /**
- * The `append` method of `Document`, as the specification defines it.
+ * Inserts nodes or strings after the last child. A string becomes a text node. For a document, the result must still
+ * have at most one element and one doctype.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1578,13 +2454,38 @@ margen_status margen_document_prepend(margen_document* self, margen_node_or_stri
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if the result would not be a valid document (two root elements, or text at the top level).
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_comment* comment = NULL;
+ *
+ *     status = margen_document_create_comment(document, margen_str_from_cstr("end"), &comment);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     margen_node_or_string nodes_items[] = { { .tag = MARGEN_NODE_OR_STRING_NODE, .value.node = margen_comment_as_node(comment) } };
+ *     status = margen_document_append(document, (margen_node_or_string_slice){ nodes_items, 1 });
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_comment_release(comment);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#append
  * @see https://dom.spec.whatwg.org/#dom-parentnode-append
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/append
  */
 margen_status margen_document_append(margen_document* self, margen_node_or_string_slice nodes);
 
 /**
- * The `replaceChildren` method of `Document`, as the specification defines it.
+ * Removes every child and inserts the given nodes or strings in their place.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1592,13 +2493,40 @@ margen_status margen_document_append(margen_document* self, margen_node_or_strin
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if the result would not be a valid document.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* root = NULL;
+ *
+ *     status = margen_document_create_element(document, margen_str_from_cstr("html"), NULL, &root);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     margen_node_or_string nodes_items[] = { { .tag = MARGEN_NODE_OR_STRING_NODE, .value.node = margen_element_as_node(root) } };
+ *     status = margen_document_replace_children(document, (margen_node_or_string_slice){ nodes_items, 1 });
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_element_release(root);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#replaceChildren
  * @see https://dom.spec.whatwg.org/#dom-parentnode-replacechildren
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/replaceChildren
  */
 margen_status margen_document_replace_children(margen_document* self, margen_node_or_string_slice nodes);
 
 /**
- * The `moveBefore` method of `Document`, as the specification defines it.
+ * Moves a node that is already in this document to a new place among the document's children, before `child` (or at
+ * the end for null). Unlike removing and inserting it again, the node keeps its state: focus, running animations and
+ * the like are not reset.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1606,13 +2534,32 @@ margen_status margen_document_replace_children(margen_document* self, margen_nod
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if the move would make an invalid document or the node is not in the same document; `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) if `child` is not a child of the document.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document, margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_document_move_before(document, node, NULL);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#moveBefore
  * @see https://dom.spec.whatwg.org/#dom-parentnode-movebefore
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/moveBefore
  */
 margen_status margen_document_move_before(margen_document* self, margen_node* node, margen_node* child);
 
 /**
- * The `querySelector` method of `Document`, as the specification defines it.
+ * The first element in the document, in document order, that matches a CSS selector.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1622,13 +2569,37 @@ margen_status margen_document_move_before(margen_document* self, margen_node* no
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the first match, or null.
+ *
+ * @par Errors
+ * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if the selector is not valid CSS.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* main = NULL;
+ *
+ *     status = margen_document_query_selector(document, margen_str_from_cstr("main"), &main);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_element_release(main);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#querySelector
  * @see https://dom.spec.whatwg.org/#dom-parentnode-queryselector
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelector
  */
 margen_status margen_document_query_selector(margen_document* self, margen_str selectors, margen_element** result);
 
 /**
- * The `querySelectorAll` method of `Document`, as the specification defines it.
+ * All the elements in the document that match a CSS selector, as a static list: later changes to the document do not
+ * change it.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1638,13 +2609,37 @@ margen_status margen_document_query_selector(margen_document* self, margen_str s
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a `NodeList` in document order; empty if nothing matches.
+ *
+ * @par Errors
+ * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if the selector is not valid CSS.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_node_list* items = NULL;
+ *
+ *     status = margen_document_query_selector_all(document, margen_str_from_cstr("li.done"), &items);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_node_list_release(items);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#querySelectorAll
  * @see https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelectorAll
  */
 margen_status margen_document_query_selector_all(margen_document* self, margen_str selectors, margen_node_list** result);
 
 /**
- * The `getElementById` method of `Document`, as the specification defines it.
+ * The element whose `id` is exactly the given string. IDs should be unique; if several elements share one, the first in
+ * document order is returned.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1654,13 +2649,34 @@ margen_status margen_document_query_selector_all(margen_document* self, margen_s
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the element, or null.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* main = NULL;
+ *
+ *     status = margen_document_get_element_by_id(document, margen_str_from_cstr("main"), &main);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_element_release(main);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#getElementById
  * @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementById
  */
 margen_status margen_document_get_element_by_id(margen_document* self, margen_str element_id, margen_element** result);
 
 /**
- * The `activeElement` property of `Document`, as the specification defines it.
+ * The element that has focus. Focus moves when you call `focus()` on an element, or when input you deliver to the window
+ * (`pointer`, `key`) moves it, as a click or the Tab key would.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -1668,13 +2684,33 @@ margen_status margen_document_get_element_by_id(margen_document* self, margen_st
  *
  * @note Never fails.
  *
+ * @return the focused element; `<body>` when nothing is focused; null when there is no body either.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* focused = NULL;
+ *
+ *     focused = margen_document_active_element(document);
+ *
+ *     margen_element_release(focused);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#activeElement
  * @see https://dom.spec.whatwg.org/#dom-documentorshadowroot-activeelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/activeElement
  */
 margen_element* margen_document_active_element(margen_document* self);
 
 /**
- * The `elementFromPoint` method of `Document`, as the specification defines it.
+ * The topmost element under a point in the viewport, as a click there would hit it. The point is in CSS pixels from the
+ * top left of the viewport; elements with `pointer-events: none` are skipped.
+ *
+ * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1682,13 +2718,35 @@ margen_element* margen_document_active_element(margen_document* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the element, or null if the point is outside the viewport.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* hit = NULL;
+ *
+ *     status = margen_document_element_from_point(document, 120, 48, &hit);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_element_release(hit);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#elementFromPoint
  * @see https://dom.spec.whatwg.org/#dom-documentorshadowroot-elementfrompoint
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/elementFromPoint
  */
 margen_status margen_document_element_from_point(margen_document* self, double x, double y, margen_element** result);
 
 /**
- * The `elementsFromPoint` method of `Document`, as the specification defines it.
+ * Every element under a point in the viewport, from the topmost down to the root element.
+ *
+ * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1696,8 +2754,28 @@ margen_status margen_document_element_from_point(margen_document* self, double x
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a list of elements; empty if the point is outside the viewport.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element_array stack = { NULL, 0 };
+ *
+ *     status = margen_document_elements_from_point(document, 120, 48, &stack);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_element_array_free(stack);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Document.html#elementsFromPoint
  * @see https://dom.spec.whatwg.org/#dom-documentorshadowroot-elementsfrompoint
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/elementsFromPoint
  */
 margen_status margen_document_elements_from_point(margen_document* self, double x, double y, margen_element_array* result);
 

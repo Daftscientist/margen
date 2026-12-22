@@ -14,6 +14,9 @@ declare module "margen" {
     /** The `FrameRequestCallback` callback. */
     export type FrameRequestCallback = (time: number) => void;
 
+    /** The `LoadHook` callback. */
+    export type LoadHook = (request: LoadRequest) => LoadResponse;
+
     /** The `MutationCallback` callback. */
     export type MutationCallback = (mutations: MutationRecord[], observer: MutationObserver) => void;
 
@@ -92,6 +95,34 @@ declare module "margen" {
         /** Default: false. */ repeat?: boolean;
     }
 
+    /** The `LoadHeader` dictionary: members left out take their defaults. */
+    export interface LoadHeader {
+        name: string;
+        value: string;
+    }
+
+    /** The `LoadOptions` dictionary: members left out take their defaults. */
+    export interface LoadOptions {
+        /** Default: true. */ cors?: boolean;
+        /** Default: true. */ csp?: boolean;
+    }
+
+    /** The `LoadRequest` dictionary: members left out take their defaults. */
+    export interface LoadRequest {
+        url: string;
+        kind: LoadKind;
+        /** Default: []. */ headers?: LoadHeader[];
+    }
+
+    /** The `LoadResponse` dictionary: members left out take their defaults. */
+    export interface LoadResponse {
+        /** Default: 200. */ status?: number;
+        /** Default: "". */ contentType?: string;
+        /** Default: []. */ headers?: LoadHeader[];
+        /** Default: []. */ body?: Uint8Array;
+        error?: string;
+    }
+
     /** The `MutationObserverInit` dictionary: members left out take their defaults. */
     export interface MutationObserverInit {
         /** Default: false. */ childList?: boolean;
@@ -168,6 +199,8 @@ declare module "margen" {
         /** Default: 1. */ devicePixelRatio?: number;
         /** Default: "screen". */ mediaType?: MediaType;
         /** Default: "light". */ colorScheme?: ColorScheme;
+        fonts?: FontSource[];
+        /** Default: []. */ userStyleSheets?: string[];
         /** Default: []. */ engines?: Engine[];
     }
 
@@ -191,6 +224,9 @@ declare module "margen" {
 
     /** The `KeyInputType` enumeration. */
     export type KeyInputType = "down" | "up";
+
+    /** The `LoadKind` enumeration. */
+    export type LoadKind = "document" | "style" | "font" | "image" | "object" | "svg";
 
     /** The `MediaType` enumeration. */
     export type MediaType = "screen" | "print";
@@ -978,6 +1014,29 @@ declare module "margen" {
     }
 
     /**
+     * Where a window gets fonts from: a font file, a directory of fonts, font data in memory, or the fonts installed on the
+     * machine. You make one with the functions in `fonts` and list them in the window's `fonts` setting, in the order they
+     * should be tried.
+     *
+     * When you leave `fonts` out, the window uses Margen's bundled fonts: a small set with wide coverage of the world's
+     * scripts, shipped in the `margen` package. They are the same on every computer, so a page lays out and paints the same
+     * everywhere. Installed fonts differ from machine to machine, so they are used only if you ask for them with
+     * `fonts.system()`.
+     *
+     * Fonts a page asks for with `@font-face` are loaded through the `Load` engine, like other resources. Font matching,
+     * fallback and shaping are WebKit's; the list of sources is the only input.
+     *
+     * Designed, not implemented yet.
+     *
+     * Note: designed in docs/DECISIONS.md ("fonts, style sheets and other resources, and scripts"), not implemented yet.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/FontSource.html
+     * @see https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-fonts-style-sheets-and-other-resources-and-scripts
+     */
+    export class FontSource {
+    }
+
+    /**
      * The `FormData` interface, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/bun/reference/FormData.html
@@ -1552,6 +1611,96 @@ declare module "margen" {
     }
 
     /**
+     * The functions that make a `FontSource` for a window's `fonts` setting. Each describes where to find fonts; nothing is
+     * read until the window needs a font.
+     *
+     * Paths are read through the host's file access when the window is made, not by the engine later, and only the files
+     * you name are read.
+     *
+     * Designed, not implemented yet.
+     *
+     * Note: designed in docs/DECISIONS.md ("fonts, style sheets and other resources, and scripts"), not implemented yet.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/fonts.html
+     * @see https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-fonts-style-sheets-and-other-resources-and-scripts
+     */
+    /**
+     * One font file: TrueType (`.ttf`), OpenType (`.otf`), a collection (`.ttc`) or WOFF and WOFF2.
+     *
+     * Designed, not implemented yet.
+     *
+     * @returns a `FontSource` for the file.
+     *
+     * @throws `NotFoundError` (`DOMException` named `NotFoundError`) when the window is made, if the file cannot be read; `DataError` (`DOMException` named `DataError`) if it is not a font.
+     *
+     * @example
+     * ```ts
+     * const source = file("fonts/Inter-Regular.ttf");
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/fonts.html#file
+     * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+     */
+    export function file(path: string): FontSource;
+    /**
+     * Every font file in a directory and its subdirectories. Files that are not fonts are skipped.
+     *
+     * Designed, not implemented yet.
+     *
+     * @returns a `FontSource` for the directory.
+     *
+     * @throws `NotFoundError` (`DOMException` named `NotFoundError`) when the window is made, if the directory cannot be read.
+     *
+     * @example
+     * ```ts
+     * const source = directory("fonts");
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/fonts.html#directory
+     * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+     */
+    export function directory(path: string): FontSource;
+    /**
+     * Font data you already have in memory, in any of the formats `file` reads. The data is copied.
+     *
+     * Designed, not implemented yet.
+     *
+     * @returns a `FontSource` for the data.
+     *
+     * @throws `DataError` (`DOMException` named `DataError`) when the window is made, if the data is not a font.
+     *
+     * @example
+     * ```ts
+     * import { fonts } from "margen";
+     *
+     * const source = fonts.bytes(await Bun.file("fonts/Inter-Regular.ttf").bytes());
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/fonts.html#bytes
+     * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+     */
+    export function bytes(data: Uint8Array): FontSource;
+    /**
+     * The fonts installed on the machine, found the way the operating system finds them. Use it when matching the machine's
+     * look matters more than getting the same result everywhere.
+     *
+     * Designed, not implemented yet.
+     *
+     * Note: with `system()` the same page can lay out differently on two computers, because they have different fonts.
+     *
+     * @returns a `FontSource` for the installed fonts.
+     *
+     * @example
+     * ```ts
+     * const source = system();
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/fonts.html#system
+     * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+     */
+    export function system(): FontSource;
+
+    /**
      * The `AbortSignal` interface, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/bun/reference/AbortSignal.html
@@ -1700,6 +1849,70 @@ declare module "margen" {
          * @see https://html.spec.whatwg.org/#dom-htmloptionscollection-setitem
          */
         setItem(index: number, option: HTMLOptionElement | null): void;
+    }
+
+    /**
+     * The loading engine. With it in a window's engines, the page's own resources load: style sheets from
+     * `<link rel=stylesheet>` and `@import`, web fonts from `@font-face`, images, `<object>` data and SVG references.
+     * Without it, nothing is loaded except `data:` URLs and inline style (`<style>` elements and `style` attributes), and
+     * every other request fails with an error that says to add `Load`.
+     *
+     * The engine does what a browser's loader does: it decides what the page needs, resolves each URL against the
+     * document's base URL, builds the request, checks the response against CORS and the page's Content-Security-Policy,
+     * and applies what arrives (a style sheet restyles the page, a font lays out the text that uses it again). It never
+     * touches the network or the disk itself. Getting the bytes is your job: you give it a **hook**, a function from a
+     * `LoadRequest` to a `LoadResponse`, and it calls the hook once for each resource.
+     *
+     * That keeps you in control of what a page can reach. A hook can serve files from one directory, call an HTTP client,
+     * answer from a recording, or refuse. Ready-made hooks for files and HTTP will come as separate, optional packages; none
+     * is part of the engine.
+     *
+     * Designed, not implemented yet.
+     *
+     * Note: designed in docs/DECISIONS.md ("no browser layer; the engine's loader asks the host"), not implemented yet.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/Load.html
+     * @see https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-no-browser-layer-the-engines-loader-asks-the-host-and-browsing-is-hooks-supersedes-the-browser-group-and-browser-layer-entries
+     */
+    export class Load extends Engine {
+        /**
+         * Makes the loading engine with your hook, to put in a window's `engines`. The hook is called on the window's thread,
+         * once per request, with the URL, the kind of resource (`style`, `font`, `image`, ...) and the request headers. It
+         * returns the response: a status, a content type, headers and the body; or a response with `error` set to fail the
+         * request as a network error would.
+         *
+         * The options turn the browser's checks off: `cors: false` accepts cross-origin fonts and other resources that a browser
+         * would refuse without an `Access-Control-Allow-Origin` header, and `csp: false` ignores the page's
+         * Content-Security-Policy. Both are on by default, so a page renders as a browser would render it.
+         *
+         * Designed, not implemented yet.
+         *
+         * Note: the hook answers synchronously for now. Asynchronous hooks (an `async def` in Python, a function returning a promise in Bun, a future in Rust) are planned with the completions of docs/BINDINGS.md section 14, which bring back every promise-shaped member. Call `window.loaded()` to wait until every response has been applied before you read styles, geometry or output.
+         *
+         * Note: in C the hook writes its answer into `out`, which the engine has filled with the defaults. Strings and byte slices you put there only need to stay valid until the hook returns: the engine copies them.
+         *
+         * Note: an exception or panic inside the hook fails that request; it never reaches the engine.
+         *
+         * @returns a `Load` engine.
+         *
+         * @example
+         * ```ts
+         * import { readFileSync } from "node:fs";
+         * import { Load, Window } from "margen";
+         *
+         * // Serve /app.css from disk and refuse everything else.
+         * const load = new Load((request) =>
+         *   request.url === "https://example.com/app.css"
+         *     ? { contentType: "text/css", body: readFileSync("site/app.css") }
+         *     : { error: `not served: ${request.url}` });
+         * const window = new Window({ html: "<link rel=stylesheet href=/app.css>", baseURL: "https://example.com/", engines: [load] });
+         * window.loaded();
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Load.html#constructor
+         * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+         */
+        constructor(hook: LoadHook, options?: LoadOptions);
     }
 
     /**
@@ -2742,9 +2955,16 @@ declare module "margen" {
          *
          * `html` is parsed as the document's source, as if it had been loaded from `baseURL` (or `about:blank`), with
          * `contentType` deciding how: `text/html` (the default) parses HTML, `application/xhtml+xml` and the XML types parse
-         * XML. `url` is for content the window loads itself, through a fetch function you will provide; that setting is not
-         * designed in detail yet, so pass `html` for now. Engines are listed in any order; the window checks that every engine
-         * has the ones it builds on.
+         * XML. `url` asks the window to load the document itself, through the `Load` engine's hook, so it needs `Load` in the
+         * engines. Engines are listed in any order; the window checks that every engine has the ones it builds on.
+         *
+         * `fonts` lists where fonts come from, in the order they are tried (see `FontSource`). Left out, the window uses
+         * Margen's bundled fonts, so the same page lays out the same on every computer; `fonts.system()` adds the machine's
+         * installed fonts. `userStyleSheets` adds style sheets of your own below the page's, as a browser's user style sheet
+         * would (a print theme, or defaults for unstyled pages).
+         *
+         * Nothing outside the window is touched unless you ask: with no `Load` engine, only inline style and `data:` URLs are
+         * used, and scripts never run (see `Document`).
          *
          * Designed, not implemented yet.
          *
@@ -2752,7 +2972,7 @@ declare module "margen" {
          *
          * @returns the new window, with its document parsed and, if `Style` and `Layout` are in the list, ready to be styled and laid out on first use.
          *
-         * @throws `TypeError` if neither `html` nor `url` is given, or both are; `SyntaxError` (`DOMException` named `SyntaxError`) if `url` or `baseURL` is not a valid URL; `NotSupportedError` (`DOMException` named `NotSupportedError`) if an engine is missing one it needs, with a message that names what to add (for example, `Layout` needs `Style`).
+         * @throws `TypeError` if neither `html` nor `url` is given, or both are; `SyntaxError` (`DOMException` named `SyntaxError`) if `url` or `baseURL` is not a valid URL; `NotSupportedError` (`DOMException` named `NotSupportedError`) if an engine is missing one it needs, with a message that names what to add (for example, `Layout` needs `Style`, and `url` needs `Load`); `NotFoundError` (`DOMException` named `NotFoundError`) or `DataError` (`DOMException` named `DataError`) if a font source cannot be read.
          *
          * @example
          * ```ts
@@ -2989,6 +3209,26 @@ declare module "margen" {
          * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
          */
         batch(callback: BatchCallback): void;
+        /**
+         * Waits until every resource the page has asked for so far has arrived (or failed) and been applied: style sheets,
+         * `@import`, web fonts, images. Call it before reading computed styles, geometry or output if the page loads anything,
+         * so you see the finished page. A request the page makes later, after a change you make, needs another call.
+         *
+         * Designed, not implemented yet.
+         *
+         * Note: without a `Load` engine there is nothing to wait for, and it returns at once.
+         *
+         * Note: it blocks for now, in every language. An awaitable version (`await window.loaded()` in Python and Bun) comes with the promise support of docs/BINDINGS.md section 14.
+         *
+         * @example
+         * ```ts
+         * window.loaded();
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Window.html#loaded
+         * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+         */
+        loaded(): void;
     }
 
     /**
@@ -3152,7 +3392,27 @@ declare module "margen" {
     }
 
     /**
-     * The `Document` interface, as the specification defines it.
+     * The page itself: the root of the node tree, and the object you start from to find, make and change everything in it.
+     * A window's document is `window.document`; it holds the parsed content you gave the window, and its `defaultView` is
+     * that window.
+     *
+     * Most of what you do with a document is the same as on the web: find elements (`querySelector`, `getElementById`),
+     * make new nodes (`createElement`, `createTextNode`) and read facts about the page (`title`, `URL`, `readyState`).
+     * Members that ask about positions on screen (`elementFromPoint`, `caretPositionFromPoint`) need the `Layout` engine;
+     * everything else works on a DOM-only window.
+     *
+     * A document never runs scripts in Margen. `<script>` elements are parsed into the tree, so you can read them, but they
+     * are not fetched or executed, and `currentScript` is always null. Your own program is the script: it uses the same
+     * members a page script would.
+     *
+     * @example
+     * ```ts
+     * const title = document.title;
+     * const main = document.querySelector("main")!;
+     * const heading = document.createElement("h1");
+     * heading.textContent = "Hello";
+     * main.prepend(heading);
+     * ```
      *
      * @see https://daftscientist.github.io/margen/bun/reference/Document.html
      * @see https://dom.spec.whatwg.org/#interface-document
@@ -3160,658 +3420,1489 @@ declare module "margen" {
      */
     export class Document extends Node {
         /**
-         * The `constructor` constructor of `Document`, as the specification defines it.
+         * Makes a new, empty XML document that belongs to no window. It has no children: not even a root element. Use
+         * `DOMImplementation.createHTMLDocument` for an empty HTML document, or a `Window` for one with content and engines.
+         *
+         * Note: a document made this way has no window, so `defaultView` is null and members that need an engine raise `NotSupportedError`.
+         *
+         * @returns a new `Document` with content type `application/xml`.
+         *
+         * @example
+         * ```ts
+         * const doc = new Document(document);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#constructor
          * @see https://dom.spec.whatwg.org/#dom-document-document
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/Document
          */
         constructor(document: Document);
         /**
-         * The `implementation` property of `Document`, as the specification defines it.
+         * The document's `DOMImplementation`, a small object that makes new documents and doctypes.
+         *
+         * @returns the same `DOMImplementation` every time.
+         *
+         * @example
+         * ```ts
+         * const implementation = document.implementation;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#implementation
          * @see https://dom.spec.whatwg.org/#dom-document-implementation
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/implementation
          */
         readonly implementation: DOMImplementation;
         /**
-         * The `URL` property of `Document`, as the specification defines it.
+         * The document's address. For a window made from `html`, this is the `baseURL` you gave (or `about:blank`); for one
+         * made from `url`, it is that URL.
+         *
+         * @returns the URL as a string.
+         *
+         * @example
+         * ```ts
+         * const address = document.URL;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#URL
          * @see https://dom.spec.whatwg.org/#dom-document-url
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/URL
          */
         readonly URL: string;
         /**
-         * The `documentURI` property of `Document`, as the specification defines it.
+         * The same value as `URL`. Both names exist on the web for historical reasons.
+         *
+         * @returns the URL as a string.
+         *
+         * @example
+         * ```ts
+         * const address = document.documentURI;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#documentURI
          * @see https://dom.spec.whatwg.org/#dom-document-documenturi
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/documentURI
          */
         readonly documentURI: string;
         /**
-         * The `compatMode` property of `Document`, as the specification defines it.
+         * Whether the document is in standards mode or quirks mode. A document whose source starts with `<!doctype html>` is in
+         * standards mode; one with no doctype or an old one is in quirks mode, where some layout rules follow old browsers.
+         *
+         * @returns `"CSS1Compat"` in standards mode, `"BackCompat"` in quirks mode.
+         *
+         * @example
+         * ```ts
+         * const mode = document.compatMode;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#compatMode
          * @see https://dom.spec.whatwg.org/#dom-document-compatmode
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/compatMode
          */
         readonly compatMode: string;
         /**
-         * The `characterSet` property of `Document`, as the specification defines it.
+         * The character encoding the document was decoded with. Content you pass to a window as a string is already decoded,
+         * so this is `"UTF-8"` for it.
+         *
+         * @returns the encoding's name, such as `"UTF-8"`.
+         *
+         * @example
+         * ```ts
+         * const encoding = document.characterSet;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#characterSet
          * @see https://dom.spec.whatwg.org/#dom-document-characterset
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/characterSet
          */
         readonly characterSet: string;
         /**
-         * The `charset` property of `Document`, as the specification defines it.
+         * An older name for `characterSet`.
+         *
+         * @returns the same value as `characterSet`.
+         *
+         * @example
+         * ```ts
+         * const encoding = document.charset;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#charset
          * @see https://dom.spec.whatwg.org/#dom-document-charset
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/charset
          */
         readonly charset: string;
         /**
-         * The `inputEncoding` property of `Document`, as the specification defines it.
+         * An older name for `characterSet`.
+         *
+         * @returns the same value as `characterSet`.
+         *
+         * @example
+         * ```ts
+         * const encoding = document.inputEncoding;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#inputEncoding
          * @see https://dom.spec.whatwg.org/#dom-document-inputencoding
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/inputEncoding
          */
         readonly inputEncoding: string;
         /**
-         * The `contentType` property of `Document`, as the specification defines it.
+         * The document's MIME type: the `contentType` the window was made with, such as `text/html` or `application/xhtml+xml`.
+         *
+         * @returns the MIME type as a string.
+         *
+         * @example
+         * ```ts
+         * const type = document.contentType;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#contentType
          * @see https://dom.spec.whatwg.org/#dom-document-contenttype
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/contentType
          */
         readonly contentType: string;
         /**
-         * The `doctype` property of `Document`, as the specification defines it.
+         * The document's `<!doctype>` node, if it has one.
+         *
+         * @returns the `DocumentType` node, or null.
+         *
+         * @example
+         * ```ts
+         * const doctype = document.doctype;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#doctype
          * @see https://dom.spec.whatwg.org/#dom-document-doctype
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/doctype
          */
         readonly doctype: DocumentType | null;
         /**
-         * The `documentElement` property of `Document`, as the specification defines it.
+         * The root element: `<html>` in an HTML document, the outermost element in any other.
+         *
+         * @returns the root element, or null for a document with no element children.
+         *
+         * @example
+         * ```ts
+         * const root = document.documentElement;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#documentElement
          * @see https://dom.spec.whatwg.org/#dom-document-documentelement
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/documentElement
          */
         readonly documentElement: Element | null;
         /**
-         * The `createElement` method of `Document`, as the specification defines it.
+         * Makes a new element with the given tag name, not yet in the document: add it with `append`, `insertBefore` or similar.
+         * In an HTML document the name is lower-cased and the element is in the HTML namespace, so `createElement("DIV")` makes
+         * a `<div>` that is an `HTMLDivElement`.
+         *
+         * @returns the new element.
+         *
+         * @throws `InvalidCharacterError` (`DOMException` named `InvalidCharacterError`) if the name is not a valid element name (it is empty or contains a space, for example).
+         *
+         * @example
+         * ```ts
+         * const item = document.createElement("li");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createElement
          * @see https://dom.spec.whatwg.org/#dom-document-createelement
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement
          */
         createElement(localName: string, options?: string | ElementCreationOptions): Element;
         /**
-         * The `createElementNS` method of `Document`, as the specification defines it.
+         * Makes a new element in a namespace, such as SVG or MathML. The name may have a prefix (`svg:rect`). Use it to make SVG
+         * elements in an HTML document, where `createElement` would make an unknown HTML element instead.
+         *
+         * @returns the new element.
+         *
+         * @throws `InvalidCharacterError` (`DOMException` named `InvalidCharacterError`) if the name is not valid; `NamespaceError` (`DOMException` named `NamespaceError`) if the prefix and namespace do not fit together (a prefix with no namespace, or `xml` with the wrong one).
+         *
+         * @example
+         * ```ts
+         * const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createElementNS
          * @see https://dom.spec.whatwg.org/#dom-document-createelementns
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createElementNS
          */
         createElementNS(namespaceURI: string | null, qualifiedName: string, options?: string | ElementCreationOptions): Element;
         /**
-         * The `getElementsByTagName` method of `Document`, as the specification defines it.
+         * Every element with the given tag name, in document order. `"*"` matches every element. The collection is live.
+         *
+         * @returns an `HTMLCollection`.
+         *
+         * @example
+         * ```ts
+         * const paragraphs = document.getElementsByTagName("p");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#getElementsByTagName
          * @see https://dom.spec.whatwg.org/#dom-document-getelementsbytagname
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByTagName
          */
         getElementsByTagName(qualifiedName: string): HTMLCollection;
         /**
-         * The `getElementsByTagNameNS` method of `Document`, as the specification defines it.
+         * Every element with the given namespace and local name. `"*"` for either matches anything. The collection is live.
+         *
+         * @returns an `HTMLCollection`.
+         *
+         * @example
+         * ```ts
+         * const circles = document.getElementsByTagNameNS("http://www.w3.org/2000/svg", "circle");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#getElementsByTagNameNS
          * @see https://dom.spec.whatwg.org/#dom-document-getelementsbytagnamens
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByTagNameNS
          */
         getElementsByTagNameNS(namespaceURI: string | null, localName: string): HTMLCollection;
         /**
-         * The `getElementsByClassName` method of `Document`, as the specification defines it.
+         * Every element that has all the given classes (separated by spaces, in any order), live.
+         *
+         * @returns an `HTMLCollection`.
+         *
+         * @example
+         * ```ts
+         * const cards = document.getElementsByClassName("card active");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#getElementsByClassName
          * @see https://dom.spec.whatwg.org/#dom-document-getelementsbyclassname
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByClassName
          */
         getElementsByClassName(classNames: string): HTMLCollection;
         /**
-         * The `createDocumentFragment` method of `Document`, as the specification defines it.
+         * Makes an empty `DocumentFragment`: a lightweight container for building several nodes before adding them all at
+         * once. Appending a fragment moves its children, not the fragment itself.
+         *
+         * @returns the new fragment.
+         *
+         * @example
+         * ```ts
+         * const fragment = document.createDocumentFragment();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createDocumentFragment
          * @see https://dom.spec.whatwg.org/#dom-document-createdocumentfragment
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createDocumentFragment
          */
         createDocumentFragment(): DocumentFragment;
         /**
-         * The `createTextNode` method of `Document`, as the specification defines it.
+         * Makes a text node holding the given string. The text is used as it is: markup in it is not parsed.
+         *
+         * @returns the new `Text` node.
+         *
+         * @example
+         * ```ts
+         * const text = document.createTextNode("Saved at 10:42");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createTextNode
          * @see https://dom.spec.whatwg.org/#dom-document-createtextnode
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createTextNode
          */
         createTextNode(data: string): Text;
         /**
-         * The `createCDATASection` method of `Document`, as the specification defines it.
+         * Makes a CDATA section (`<![CDATA[...]]>`), which exists only in XML documents.
+         *
+         * @returns the new `CDATASection`.
+         *
+         * @throws `NotSupportedError` (`DOMException` named `NotSupportedError`) in an HTML document; `InvalidCharacterError` (`DOMException` named `InvalidCharacterError`) if the data contains `]]>`.
+         *
+         * @example
+         * ```ts
+         * const section = document.createCDATASection("a < b");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createCDATASection
          * @see https://dom.spec.whatwg.org/#dom-document-createcdatasection
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createCDATASection
          */
         createCDATASection(data: string): CDATASection;
         /**
-         * The `createComment` method of `Document`, as the specification defines it.
+         * Makes a comment node with the given text.
+         *
+         * @returns the new `Comment`.
+         *
+         * @example
+         * ```ts
+         * const comment = document.createComment("generated");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createComment
          * @see https://dom.spec.whatwg.org/#dom-document-createcomment
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createComment
          */
         createComment(data: string): Comment;
         /**
-         * The `createProcessingInstruction` method of `Document`, as the specification defines it.
+         * Makes a processing instruction (`<?target data?>`), which belongs in XML documents.
+         *
+         * @returns the new `ProcessingInstruction`.
+         *
+         * @throws `InvalidCharacterError` (`DOMException` named `InvalidCharacterError`) if the target is not a valid name or the data contains `?>`.
+         *
+         * @example
+         * ```ts
+         * const instruction = document.createProcessingInstruction("margen", "generated");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createProcessingInstruction
          * @see https://dom.spec.whatwg.org/#dom-document-createprocessinginstruction
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createProcessingInstruction
          */
         createProcessingInstruction(target: string, data: string): ProcessingInstruction;
         /**
-         * The `importNode` method of `Document`, as the specification defines it.
+         * Makes a copy of a node from another document, owned by this one and ready to insert. By default only the node itself
+         * is copied. Pass `true` to copy all its descendants too, or an options dictionary, where the copy is deep unless
+         * `selfOnly` is set.
+         *
+         * @returns the copy, not yet in the document.
+         *
+         * @throws `NotSupportedError` (`DOMException` named `NotSupportedError`) if the node is a document or a shadow root.
+         *
+         * @example
+         * ```ts
+         * const copy = document.importNode(node);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#importNode
          * @see https://dom.spec.whatwg.org/#dom-document-importnode
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/importNode
          */
         importNode(node: Node, options?: boolean | ImportNodeOptions): Node;
         /**
-         * The `adoptNode` method of `Document`, as the specification defines it.
+         * Moves a node from another document to this one: it is removed from its old parent, and from then on belongs to this
+         * document. Unlike `importNode`, nothing is copied.
+         *
+         * @returns the same node.
+         *
+         * @throws `NotSupportedError` (`DOMException` named `NotSupportedError`) if the node is a document; `HierarchyRequestError` (`DOMException` named `HierarchyRequestError`) if it is a shadow root.
+         *
+         * @example
+         * ```ts
+         * const adopted = document.adoptNode(node);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#adoptNode
          * @see https://dom.spec.whatwg.org/#dom-document-adoptnode
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/adoptNode
          */
         adoptNode(node: Node): Node;
         /**
-         * The `createAttribute` method of `Document`, as the specification defines it.
+         * Makes an `Attr` node with the given name and an empty value, not attached to any element. Most code uses
+         * `element.setAttribute` instead.
+         *
+         * @returns the new `Attr`.
+         *
+         * @throws `InvalidCharacterError` (`DOMException` named `InvalidCharacterError`) if the name is not valid.
+         *
+         * @example
+         * ```ts
+         * const attribute = document.createAttribute("data-id");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createAttribute
          * @see https://dom.spec.whatwg.org/#dom-document-createattribute
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createAttribute
          */
         createAttribute(localName: string): Attr;
         /**
-         * The `createAttributeNS` method of `Document`, as the specification defines it.
+         * Makes an `Attr` node in a namespace (for `xlink:href`, for example), not attached to any element.
+         *
+         * @returns the new `Attr`.
+         *
+         * @throws `InvalidCharacterError` (`DOMException` named `InvalidCharacterError`) if the name is not valid; `NamespaceError` (`DOMException` named `NamespaceError`) if the prefix and namespace do not fit together.
+         *
+         * @example
+         * ```ts
+         * const attribute = document.createAttributeNS("http://www.w3.org/1999/xlink", "xlink:href");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createAttributeNS
          * @see https://dom.spec.whatwg.org/#dom-document-createattributens
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createAttributeNS
          */
         createAttributeNS(namespaceURI: string | null, qualifiedName: string): Attr;
         /**
-         * The `createEvent` method of `Document`, as the specification defines it.
+         * The old way to make an event: pass the name of an event interface (`"Event"`, `"MouseEvent"`, `"CustomEvent"`), then
+         * call the event's `init...` method before dispatching it. Prefer the event's constructor (`new Event("change")`).
+         *
+         * @returns a new, uninitialised event of that interface.
+         *
+         * @throws `NotSupportedError` (`DOMException` named `NotSupportedError`) if the name is not an interface this method knows.
+         *
+         * @example
+         * ```ts
+         * const event = document.createEvent("Event");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createEvent
          * @see https://dom.spec.whatwg.org/#dom-document-createevent
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createEvent
          */
         createEvent(type: string): Event;
         /**
-         * The `createRange` method of `Document`, as the specification defines it.
+         * Makes a `Range` that starts and ends at the beginning of the document. Move its ends with `setStart` and `setEnd`, or
+         * select a node with `selectNode`.
+         *
+         * @returns the new range.
+         *
+         * @example
+         * ```ts
+         * const range = document.createRange();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createRange
          * @see https://dom.spec.whatwg.org/#dom-document-createrange
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createRange
          */
         createRange(): Range;
         /**
-         * The `createNodeIterator` method of `Document`, as the specification defines it.
+         * Makes a `NodeIterator` that walks the nodes under `root` in document order, one at a time. `whatToShow` limits it to
+         * kinds of node (`NodeFilter.SHOW_ELEMENT`, `SHOW_TEXT`, ...) and an optional filter can accept or skip each one.
+         *
+         * @returns the new iterator.
+         *
+         * @example
+         * ```ts
+         * const iterator = document.createNodeIterator(root);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createNodeIterator
          * @see https://dom.spec.whatwg.org/#dom-document-createnodeiterator
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createNodeIterator
          */
         createNodeIterator(root: Node, whatToShow?: number, filter?: NodeFilter | null): NodeIterator;
         /**
-         * The `createTreeWalker` method of `Document`, as the specification defines it.
+         * Makes a `TreeWalker`, which moves through the nodes under `root` like a cursor: to the parent, the first or next
+         * child, the next sibling. Like `createNodeIterator`, it can be limited by kind of node and by a filter.
+         *
+         * @returns the new tree walker.
+         *
+         * @example
+         * ```ts
+         * const walker = document.createTreeWalker(root);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createTreeWalker
          * @see https://dom.spec.whatwg.org/#dom-document-createtreewalker
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createTreeWalker
          */
         createTreeWalker(root: Node, whatToShow?: number, filter?: NodeFilter | null): TreeWalker;
         /**
-         * The `xmlEncoding` property of `Document`, as the specification defines it.
+         * The encoding named in an XML document's declaration (`<?xml version="1.0" encoding="UTF-8"?>`).
+         *
+         * @returns the encoding, or null for HTML documents and XML documents that do not name one.
+         *
+         * @example
+         * ```ts
+         * const encoding = document.xmlEncoding;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#xmlEncoding
          * @see https://dom.spec.whatwg.org/#dom-document-xmlencoding
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlEncoding
          */
         readonly xmlEncoding: string | null;
         /**
-         * The `xmlVersion` property of `Document`, as the specification defines it.
+         * The version in an XML document's declaration. This member is obsolete: the web is removing it.
+         *
+         * @returns the version (usually `"1.0"`), or null for HTML documents.
+         *
+         * @example
+         * ```ts
+         * const version = document.xmlVersion;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#xmlVersion
          * @see https://dom.spec.whatwg.org/#dom-document-xmlversion
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlVersion
          */
         xmlVersion: string | null;
         /**
-         * The `xmlStandalone` property of `Document`, as the specification defines it.
+         * The `standalone` flag of an XML document's declaration. This member is obsolete: the web is removing it.
+         *
+         * @returns true if the declaration says `standalone="yes"`.
+         *
+         * @example
+         * ```ts
+         * const standalone = document.xmlStandalone;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#xmlStandalone
          * @see https://dom.spec.whatwg.org/#dom-document-xmlstandalone
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlStandalone
          */
         xmlStandalone: boolean;
         /**
-         * The `caretRangeFromPoint` method of `Document`, as the specification defines it.
+         * The text position under a point in the viewport, as a collapsed `Range`: where a caret would go if the user clicked
+         * there. The point is in CSS pixels from the top left of the viewport.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * Note: `caretPositionFromPoint` is the standard version; this one is a long-standing WebKit and Blink extension.
+         *
+         * @returns a collapsed range, or null if the point is outside the page or not over anything that holds text positions.
+         *
+         * @example
+         * ```ts
+         * const range = document.caretRangeFromPoint(120, 48);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#caretRangeFromPoint
          * @see https://dom.spec.whatwg.org/#dom-document-caretrangefrompoint
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/caretRangeFromPoint
          */
         caretRangeFromPoint(x?: number, y?: number): Range | null;
         /**
-         * The `ariaNotify` method of `Document`, as the specification defines it.
+         * Asks assistive technology, such as a screen reader, to announce a message. Margen has no assistive technology attached,
+         * so the call is accepted and has no visible effect.
+         *
+         * @example
+         * ```ts
+         * document.ariaNotify("Saved");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#ariaNotify
          * @see https://dom.spec.whatwg.org/#dom-document-arianotify
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/ariaNotify
          */
         ariaNotify(announcement: string): void;
         /**
-         * The `ariaNotify` method of `Document`, as the specification defines it.
+         * Asks assistive technology, such as a screen reader, to announce a message. Margen has no assistive technology attached,
+         * so the call is accepted and has no visible effect.
+         *
+         * @example
+         * ```ts
+         * document.ariaNotify("Saved");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#ariaNotify
          * @see https://dom.spec.whatwg.org/#dom-document-arianotify
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/ariaNotify
          */
         ariaNotify(announcement: string, options: AriaNotifyOptions): void;
         /**
-         * The `timeline` property of `Document`, as the specification defines it.
+         * The document's default animation timeline. Its current time is the window's clock, so it moves when you call
+         * `window.advance(ms)`.
+         *
+         * @returns the `DocumentTimeline`.
+         *
+         * @example
+         * ```ts
+         * const timeline = document.timeline;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#timeline
          * @see https://drafts.csswg.org/web-animations-1/#dom-document-timeline
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/timeline
          */
         readonly timeline: DocumentTimeline;
         /**
-         * The `scrollingElement` property of `Document`, as the specification defines it.
+         * The element that scrolls the page as a whole: the root element in standards mode, `<body>` in quirks mode.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns that element, or null if it does not exist.
+         *
+         * @example
+         * ```ts
+         * const scroller = document.scrollingElement;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#scrollingElement
          * @see https://drafts.csswg.org/cssom-view/#dom-document-scrollingelement
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/scrollingElement
          */
         readonly scrollingElement: Element | null;
         /**
-         * The `caretPositionFromPoint` method of `Document`, as the specification defines it.
+         * The text position under a point in the viewport: the node and the offset in it where a caret would go if the user
+         * clicked there. The point is in CSS pixels from the top left of the viewport.
          *
          * Needs the Layout engine (and Style) in the window.
          *
+         * @returns a `CaretPosition`, or null if the point is outside the page or over nothing that holds text positions.
+         *
+         * @example
+         * ```ts
+         * const position = document.caretPositionFromPoint(120, 48);
+         * ```
+         *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#caretPositionFromPoint
          * @see https://drafts.csswg.org/cssom-view/#dom-document-caretpositionfrompoint
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/caretPositionFromPoint
          */
         caretPositionFromPoint(x: number, y: number, options?: CaretPositionFromPointOptions): CaretPosition | null;
         /**
-         * The `domain` property of `Document`, as the specification defines it.
+         * The host part of the document's URL. Setting it is an old way for pages on sibling subdomains to share access;
+         * Margen follows the specification's checks.
+         *
+         * @returns the host, or the empty string for documents with no host (such as `about:blank`).
+         *
+         * @throws setting it raises `SecurityError` (`DOMException` named `SecurityError`) when the new value is not a suffix of the current host, and in documents with no host.
+         *
+         * @example
+         * ```ts
+         * const host = document.domain;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#domain
          * @see https://html.spec.whatwg.org/#dom-document-domain
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/domain
          */
         domain: string;
         /**
-         * The `referrer` property of `Document`, as the specification defines it.
+         * The address of the page that linked to this one. A Margen window is never reached by following a link, so this is the
+         * empty string.
+         *
+         * @returns the empty string.
+         *
+         * @example
+         * ```ts
+         * const from = document.referrer;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#referrer
          * @see https://html.spec.whatwg.org/#dom-document-referrer
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/referrer
          */
         readonly referrer: string;
         /**
-         * The `cookie` property of `Document`, as the specification defines it.
+         * The cookies of the document's address, as one `name=value; name=value` string. Margen keeps no cookies of its own:
+         * cookie storage is one of the browsing hooks a host will supply, which are still being designed. Until then, reading
+         * gives the empty string and setting has no lasting effect.
+         *
+         * @returns the cookies as one string.
+         *
+         * @throws `SecurityError` (`DOMException` named `SecurityError`) for documents that cannot have cookies (such as `about:blank` or a `data:` URL).
+         *
+         * @example
+         * ```ts
+         * const cookies = document.cookie;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#cookie
          * @see https://html.spec.whatwg.org/#dom-document-cookie
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/cookie
          */
         cookie: string;
         /**
-         * The `lastModified` property of `Document`, as the specification defines it.
+         * When the document was last changed, as its server reported it, in the form `MM/DD/YYYY hh:mm:ss`. Content passed as a
+         * string has no such date, so this is the time the document was made, on the window's clock.
+         *
+         * @returns the date and time as a string.
+         *
+         * @example
+         * ```ts
+         * const modified = document.lastModified;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#lastModified
          * @see https://html.spec.whatwg.org/#dom-document-lastmodified
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/lastModified
          */
         readonly lastModified: string;
         /**
-         * The `readyState` property of `Document`, as the specification defines it.
+         * How far loading has got: `"loading"` while the content is being parsed, `"interactive"` once parsing is done, and
+         * `"complete"` once every resource the page asked for has arrived (or failed). A window made from a string with nothing
+         * to load is `"complete"` by the time you get it.
+         *
+         * @returns `"loading"`, `"interactive"` or `"complete"`.
+         *
+         * @example
+         * ```ts
+         * const state = document.readyState;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#readyState
          * @see https://html.spec.whatwg.org/#dom-document-readystate
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/readyState
          */
         readonly readyState: DocumentReadyState;
         /**
-         * The `title` property of `Document`, as the specification defines it.
+         * The text of the document's `<title>` element, with runs of white space collapsed to one space and the ends trimmed.
+         * For an SVG document, the text of the root's `<title>` child. Setting it changes that element's text, making a
+         * `<title>` in the `<head>` if there is none.
+         *
+         * @returns the title, or the empty string if the document has none.
+         *
+         * @example
+         * ```ts
+         * const title = document.title;
+         * document.title = "Report";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#title
          * @see https://html.spec.whatwg.org/#dom-document-title
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/title
          */
         title: string;
         /**
-         * The `dir` property of `Document`, as the specification defines it.
+         * The text direction of the root element's `dir` attribute: `"ltr"`, `"rtl"` or `"auto"`. Setting it sets the
+         * attribute.
+         *
+         * @returns the direction, or the empty string if the attribute is missing or not a known value.
+         *
+         * @example
+         * ```ts
+         * const direction = document.dir;
+         * document.dir = "rtl";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#dir
          * @see https://html.spec.whatwg.org/#dom-document-dir
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/dir
          */
         dir: string;
         /**
-         * The `body` property of `Document`, as the specification defines it.
+         * The document's `<body>` (or outermost `<frameset>`). Setting it replaces the current body, or adds one to the root
+         * element.
+         *
+         * @returns the body element, or null if there is none.
+         *
+         * @throws setting it raises `HierarchyRequestError` (`DOMException` named `HierarchyRequestError`) if the new value is not a `<body>` or `<frameset>` element, or if the document has no root element.
+         *
+         * @example
+         * ```ts
+         * const body = document.body;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#body
          * @see https://html.spec.whatwg.org/#dom-document-body
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/body
          */
         body: HTMLElement | null;
         /**
-         * The `head` property of `Document`, as the specification defines it.
+         * The document's `<head>` element.
+         *
+         * @returns the head element, or null if there is none.
+         *
+         * @example
+         * ```ts
+         * const head = document.head;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#head
          * @see https://html.spec.whatwg.org/#dom-document-head
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/head
          */
         readonly head: HTMLHeadElement | null;
         /**
-         * The `images` property of `Document`, as the specification defines it.
+         * Every `<img>` element in the document, in document order. The collection is live: it changes as the document does.
+         *
+         * @returns an `HTMLCollection`.
+         *
+         * @example
+         * ```ts
+         * const images = document.images;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#images
          * @see https://html.spec.whatwg.org/#dom-document-images
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/images
          */
         readonly images: HTMLCollection;
         /**
-         * The `embeds` property of `Document`, as the specification defines it.
+         * Every `<embed>` element in the document, live.
+         *
+         * @returns an `HTMLCollection`.
+         *
+         * @example
+         * ```ts
+         * const embeds = document.embeds;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#embeds
          * @see https://html.spec.whatwg.org/#dom-document-embeds
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/embeds
          */
         readonly embeds: HTMLCollection;
         /**
-         * The `plugins` property of `Document`, as the specification defines it.
+         * The same collection as `embeds`, under an older name.
+         *
+         * @returns an `HTMLCollection` of the `<embed>` elements.
+         *
+         * @example
+         * ```ts
+         * const plugins = document.plugins;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#plugins
          * @see https://html.spec.whatwg.org/#dom-document-plugins
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/plugins
          */
         readonly plugins: HTMLCollection;
         /**
-         * The `links` property of `Document`, as the specification defines it.
+         * Every `<a>` and `<area>` element that has an `href` attribute, in document order, live.
+         *
+         * @returns an `HTMLCollection`.
+         *
+         * @example
+         * ```ts
+         * const links = document.links;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#links
          * @see https://html.spec.whatwg.org/#dom-document-links
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/links
          */
         readonly links: HTMLCollection;
         /**
-         * The `forms` property of `Document`, as the specification defines it.
+         * Every `<form>` element in the document, live.
+         *
+         * @returns an `HTMLCollection`.
+         *
+         * @example
+         * ```ts
+         * const forms = document.forms;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#forms
          * @see https://html.spec.whatwg.org/#dom-document-forms
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/forms
          */
         readonly forms: HTMLCollection;
         /**
-         * The `scripts` property of `Document`, as the specification defines it.
+         * Every `<script>` element in the document, live. The scripts are there to read: Margen never runs them.
+         *
+         * @returns an `HTMLCollection`.
+         *
+         * @example
+         * ```ts
+         * const scripts = document.scripts;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#scripts
          * @see https://html.spec.whatwg.org/#dom-document-scripts
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/scripts
          */
         readonly scripts: HTMLCollection;
         /**
-         * The `getElementsByName` method of `Document`, as the specification defines it.
+         * Every element whose `name` attribute equals the given value (form controls, mostly), in document order. The list is
+         * live.
+         *
+         * @returns a `NodeList`.
+         *
+         * @example
+         * ```ts
+         * const fields = document.getElementsByName("email");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#getElementsByName
          * @see https://html.spec.whatwg.org/#dom-document-getelementsbyname
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByName
          */
         getElementsByName(elementName: string): NodeList;
         /**
-         * The `currentScript` property of `Document`, as the specification defines it.
+         * On the web, the `<script>` element whose code is running. Margen never runs scripts, so there is none.
+         *
+         * @returns null.
+         *
+         * @example
+         * ```ts
+         * const script = document.currentScript;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#currentScript
          * @see https://html.spec.whatwg.org/#dom-document-currentscript
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/currentScript
          */
         readonly currentScript: Element | null;
         /**
-         * The `close` method of `Document`, as the specification defines it.
+         * Ends a stream of `document.write` calls started with `document.open`, so the parser finishes the document.
+         *
+         * @throws `InvalidStateError` (`DOMException` named `InvalidStateError`) in an XML document.
+         *
+         * @example
+         * ```ts
+         * document.close();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#close
          * @see https://html.spec.whatwg.org/#dom-document-close
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/close
          */
         close(): void;
         /**
-         * The `write` method of `Document`, as the specification defines it.
+         * Writes markup into the document's parser. On the web this is meant for scripts that run while the page loads. Called
+         * on a document that has finished loading, as Margen documents usually have, it first clears the whole document, so it is
+         * rarely what you want: use `innerHTML`, `insertAdjacentHTML` or `append` instead.
+         *
+         * @throws `InvalidStateError` (`DOMException` named `InvalidStateError`) in an XML document.
+         *
+         * @example
+         * ```ts
+         * document.write("<p>Generated</p>");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#write
          * @see https://html.spec.whatwg.org/#dom-document-write
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/write
          */
         write(...text: string[]): void;
         /**
-         * The `writeln` method of `Document`, as the specification defines it.
+         * The same as `write`, followed by a newline.
+         *
+         * @throws `InvalidStateError` (`DOMException` named `InvalidStateError`) in an XML document.
+         *
+         * @example
+         * ```ts
+         * document.writeln("<p>Generated</p>");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#writeln
          * @see https://html.spec.whatwg.org/#dom-document-writeln
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/writeln
          */
         writeln(...text: string[]): void;
         /**
-         * The `hasFocus` method of `Document`, as the specification defines it.
+         * Whether this document, or something inside it, has focus.
+         *
+         * @returns true if the document's window is focused and the focus is in this document.
+         *
+         * @example
+         * ```ts
+         * const focused = document.hasFocus();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#hasFocus
          * @see https://html.spec.whatwg.org/#dom-document-hasfocus
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/hasFocus
          */
         hasFocus(): boolean;
         /**
-         * The `designMode` property of `Document`, as the specification defines it.
+         * Whether the whole document is editable, as if every element had `contenteditable`. Set it to `"on"` or `"off"`; other
+         * values are ignored.
+         *
+         * @returns `"on"` or `"off"`.
+         *
+         * @example
+         * ```ts
+         * const mode = document.designMode;
+         * document.designMode = "on";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#designMode
          * @see https://html.spec.whatwg.org/#dom-document-designmode
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/designMode
          */
         designMode: string;
         /**
-         * The `execCommand` method of `Document`, as the specification defines it.
+         * Runs an editing command (`"bold"`, `"insertText"`, `"delete"`, ...) on the current selection in editable content
+         * (`contenteditable` elements, or the whole document with `designMode`). This is an old API that each browser implements a
+         * little differently; Margen behaves as WebKit does.
+         *
+         * @returns true if the command ran, false if it is unknown or not possible here.
+         *
+         * @example
+         * ```ts
+         * const done = document.execCommand("bold");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#execCommand
          * @see https://html.spec.whatwg.org/#dom-document-execcommand
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/execCommand
          */
         execCommand(commandId: string, showUI?: boolean, value?: string): boolean;
         /**
-         * The `queryCommandEnabled` method of `Document`, as the specification defines it.
+         * Whether an editing command could run now, on the current selection.
+         *
+         * @returns true if `execCommand` with this command would do something.
+         *
+         * @example
+         * ```ts
+         * const enabled = document.queryCommandEnabled("bold");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#queryCommandEnabled
          * @see https://html.spec.whatwg.org/#dom-document-querycommandenabled
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandEnabled
          */
         queryCommandEnabled(commandId: string): boolean;
         /**
-         * The `queryCommandIndeterm` method of `Document`, as the specification defines it.
+         * Whether an editing command's state is mixed for the current selection (part bold, part not).
+         *
+         * @returns true if the state is mixed.
+         *
+         * @example
+         * ```ts
+         * const mixed = document.queryCommandIndeterm("bold");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#queryCommandIndeterm
          * @see https://html.spec.whatwg.org/#dom-document-querycommandindeterm
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandIndeterm
          */
         queryCommandIndeterm(commandId: string): boolean;
         /**
-         * The `queryCommandState` method of `Document`, as the specification defines it.
+         * Whether an editing command's state is on for the current selection (the selection is bold, for `"bold"`).
+         *
+         * @returns true if it is on.
+         *
+         * @example
+         * ```ts
+         * const bold = document.queryCommandState("bold");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#queryCommandState
          * @see https://html.spec.whatwg.org/#dom-document-querycommandstate
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandState
          */
         queryCommandState(commandId: string): boolean;
         /**
-         * The `queryCommandSupported` method of `Document`, as the specification defines it.
+         * Whether the editing command is one this engine knows.
+         *
+         * @returns true if it is supported.
+         *
+         * @example
+         * ```ts
+         * const supported = document.queryCommandSupported("insertText");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#queryCommandSupported
          * @see https://html.spec.whatwg.org/#dom-document-querycommandsupported
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandSupported
          */
         queryCommandSupported(commandId: string): boolean;
         /**
-         * The `queryCommandValue` method of `Document`, as the specification defines it.
+         * The value of an editing command for the current selection, such as the font name for `"fontName"`.
+         *
+         * @returns the value as a string, or the empty string if the command has none.
+         *
+         * @example
+         * ```ts
+         * const font = document.queryCommandValue("fontName");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#queryCommandValue
          * @see https://html.spec.whatwg.org/#dom-document-querycommandvalue
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandValue
          */
         queryCommandValue(commandId: string): string;
         /**
-         * The `fgColor` property of `Document`, as the specification defines it.
+         * The `text` attribute of `<body>`: the default text colour in old HTML. Obsolete; use CSS `color` instead.
+         *
+         * @returns the attribute's value, or the empty string.
+         *
+         * @example
+         * ```ts
+         * const color = document.fgColor;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#fgColor
          * @see https://html.spec.whatwg.org/#dom-document-fgcolor
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/fgColor
          */
         fgColor: string;
         /**
-         * The `linkColor` property of `Document`, as the specification defines it.
+         * The `link` attribute of `<body>`: the colour of unvisited links in old HTML. Obsolete; use CSS instead.
+         *
+         * @returns the attribute's value, or the empty string.
+         *
+         * @example
+         * ```ts
+         * const color = document.linkColor;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#linkColor
          * @see https://html.spec.whatwg.org/#dom-document-linkcolor
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/linkColor
          */
         linkColor: string;
         /**
-         * The `vlinkColor` property of `Document`, as the specification defines it.
+         * The `vlink` attribute of `<body>`: the colour of visited links in old HTML. Obsolete; use CSS instead.
+         *
+         * @returns the attribute's value, or the empty string.
+         *
+         * @example
+         * ```ts
+         * const color = document.vlinkColor;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#vlinkColor
          * @see https://html.spec.whatwg.org/#dom-document-vlinkcolor
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/vlinkColor
          */
         vlinkColor: string;
         /**
-         * The `alinkColor` property of `Document`, as the specification defines it.
+         * The `alink` attribute of `<body>`: the colour of a link while it is being clicked, in old HTML. Obsolete; use CSS
+         * instead.
+         *
+         * @returns the attribute's value, or the empty string.
+         *
+         * @example
+         * ```ts
+         * const color = document.alinkColor;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#alinkColor
          * @see https://html.spec.whatwg.org/#dom-document-alinkcolor
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/alinkColor
          */
         alinkColor: string;
         /**
-         * The `bgColor` property of `Document`, as the specification defines it.
+         * The `bgcolor` attribute of `<body>`: the page background in old HTML. Obsolete; use CSS `background-color` instead.
+         *
+         * @returns the attribute's value, or the empty string.
+         *
+         * @example
+         * ```ts
+         * const color = document.bgColor;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#bgColor
          * @see https://html.spec.whatwg.org/#dom-document-bgcolor
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/bgColor
          */
         bgColor: string;
         /**
-         * The `anchors` property of `Document`, as the specification defines it.
+         * Every `<a>` element that has a `name` attribute, live. Obsolete: today an element's `id` does this job.
+         *
+         * @returns an `HTMLCollection`.
+         *
+         * @example
+         * ```ts
+         * const anchors = document.anchors;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#anchors
          * @see https://html.spec.whatwg.org/#dom-document-anchors
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/anchors
          */
         readonly anchors: HTMLCollection;
         /**
-         * The `applets` property of `Document`, as the specification defines it.
+         * An obsolete collection kept so old code does not break. Browsers no longer support applets.
+         *
+         * @returns an empty `HTMLCollection`.
+         *
+         * @example
+         * ```ts
+         * const applets = document.applets;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#applets
          * @see https://html.spec.whatwg.org/#dom-document-applets
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/applets
          */
         readonly applets: HTMLCollection;
         /**
-         * The `clear` method of `Document`, as the specification defines it.
+         * Does nothing. It once cleared the document, and is kept so old code does not break.
+         *
+         * @example
+         * ```ts
+         * document.clear();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#clear
          * @see https://html.spec.whatwg.org/#dom-document-clear
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/clear
          */
         clear(): void;
         /**
-         * The `captureEvents` method of `Document`, as the specification defines it.
+         * Does nothing. It is left over from an old event model, and is kept so old code does not break.
+         *
+         * @example
+         * ```ts
+         * document.captureEvents();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#captureEvents
          * @see https://html.spec.whatwg.org/#dom-document-captureevents
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/captureEvents
          */
         captureEvents(): void;
         /**
-         * The `releaseEvents` method of `Document`, as the specification defines it.
+         * Does nothing. It is left over from an old event model, and is kept so old code does not break.
+         *
+         * @example
+         * ```ts
+         * document.releaseEvents();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#releaseEvents
          * @see https://html.spec.whatwg.org/#dom-document-releaseevents
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/releaseEvents
          */
         releaseEvents(): void;
         /**
-         * The `getSelection` method of `Document`, as the specification defines it.
+         * The document's selection: what is selected, or where the caret is.
+         *
+         * @returns the `Selection`, or null if the document has no window.
+         *
+         * @example
+         * ```ts
+         * const selection = document.getSelection();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#getSelection
          * @see https://w3c.github.io/selection-api/#dom-document-getselection
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getSelection
          */
         getSelection(): Selection | null;
         /**
-         * The `children` property of `Document`, as the specification defines it.
+         * The document's element children. A document has at most one: the root element.
+         *
+         * @returns a live `HTMLCollection`.
+         *
+         * @example
+         * ```ts
+         * const children = document.children;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#children
          * @see https://dom.spec.whatwg.org/#dom-parentnode-children
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/children
          */
         readonly children: HTMLCollection;
         /**
-         * The `firstElementChild` property of `Document`, as the specification defines it.
+         * The first element child: for a document, the root element.
+         *
+         * @returns the element, or null.
+         *
+         * @example
+         * ```ts
+         * const root = document.firstElementChild;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#firstElementChild
          * @see https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/firstElementChild
          */
         readonly firstElementChild: Element | null;
         /**
-         * The `lastElementChild` property of `Document`, as the specification defines it.
+         * The last element child: for a document, the root element.
+         *
+         * @returns the element, or null.
+         *
+         * @example
+         * ```ts
+         * const root = document.lastElementChild;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#lastElementChild
          * @see https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/lastElementChild
          */
         readonly lastElementChild: Element | null;
         /**
-         * The `childElementCount` property of `Document`, as the specification defines it.
+         * The number of element children: 1 for a document with a root element, 0 otherwise.
+         *
+         * @returns a whole number.
+         *
+         * @example
+         * ```ts
+         * const count = document.childElementCount;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#childElementCount
          * @see https://dom.spec.whatwg.org/#dom-parentnode-childelementcount
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/childElementCount
          */
         readonly childElementCount: number;
         /**
-         * The `prepend` method of `Document`, as the specification defines it.
+         * Inserts nodes or strings before the first child. A string becomes a text node. For a document, the result must still
+         * have at most one element and one doctype.
+         *
+         * @throws `HierarchyRequestError` (`DOMException` named `HierarchyRequestError`) if the result would not be a valid document (two root elements, for example).
+         *
+         * @example
+         * ```ts
+         * const comment = document.createComment("generated");
+         * document.prepend(comment);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#prepend
          * @see https://dom.spec.whatwg.org/#dom-parentnode-prepend
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/prepend
          */
         prepend(...nodes: (Node | string)[]): void;
         /**
-         * The `append` method of `Document`, as the specification defines it.
+         * Inserts nodes or strings after the last child. A string becomes a text node. For a document, the result must still
+         * have at most one element and one doctype.
+         *
+         * @throws `HierarchyRequestError` (`DOMException` named `HierarchyRequestError`) if the result would not be a valid document (two root elements, or text at the top level).
+         *
+         * @example
+         * ```ts
+         * const comment = document.createComment("end");
+         * document.append(comment);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#append
          * @see https://dom.spec.whatwg.org/#dom-parentnode-append
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/append
          */
         append(...nodes: (Node | string)[]): void;
         /**
-         * The `replaceChildren` method of `Document`, as the specification defines it.
+         * Removes every child and inserts the given nodes or strings in their place.
+         *
+         * @throws `HierarchyRequestError` (`DOMException` named `HierarchyRequestError`) if the result would not be a valid document.
+         *
+         * @example
+         * ```ts
+         * const root = document.createElement("html");
+         * document.replaceChildren(root);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#replaceChildren
          * @see https://dom.spec.whatwg.org/#dom-parentnode-replacechildren
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/replaceChildren
          */
         replaceChildren(...nodes: (Node | string)[]): void;
         /**
-         * The `moveBefore` method of `Document`, as the specification defines it.
+         * Moves a node that is already in this document to a new place among the document's children, before `child` (or at
+         * the end for null). Unlike removing and inserting it again, the node keeps its state: focus, running animations and
+         * the like are not reset.
+         *
+         * @throws `HierarchyRequestError` (`DOMException` named `HierarchyRequestError`) if the move would make an invalid document or the node is not in the same document; `NotFoundError` (`DOMException` named `NotFoundError`) if `child` is not a child of the document.
+         *
+         * @example
+         * ```ts
+         * document.moveBefore(node, null);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#moveBefore
          * @see https://dom.spec.whatwg.org/#dom-parentnode-movebefore
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/moveBefore
          */
         moveBefore(node: Node, child: Node | null): void;
         /**
-         * The `querySelector` method of `Document`, as the specification defines it.
+         * The first element in the document, in document order, that matches a CSS selector.
+         *
+         * @returns the first match, or null.
+         *
+         * @throws `SyntaxError` (`DOMException` named `SyntaxError`) if the selector is not valid CSS.
+         *
+         * @example
+         * ```ts
+         * const main = document.querySelector("main");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#querySelector
          * @see https://dom.spec.whatwg.org/#dom-parentnode-queryselector
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelector
          */
         querySelector(selectors: string): Element | null;
         /**
-         * The `querySelectorAll` method of `Document`, as the specification defines it.
+         * All the elements in the document that match a CSS selector, as a static list: later changes to the document do not
+         * change it.
+         *
+         * @returns a `NodeList` in document order; empty if nothing matches.
+         *
+         * @throws `SyntaxError` (`DOMException` named `SyntaxError`) if the selector is not valid CSS.
+         *
+         * @example
+         * ```ts
+         * const items = document.querySelectorAll("li.done");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#querySelectorAll
          * @see https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelectorAll
          */
         querySelectorAll(selectors: string): NodeList;
         /**
-         * The `getElementById` method of `Document`, as the specification defines it.
+         * The element whose `id` is exactly the given string. IDs should be unique; if several elements share one, the first in
+         * document order is returned.
+         *
+         * @returns the element, or null.
+         *
+         * @example
+         * ```ts
+         * const main = document.getElementById("main");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#getElementById
          * @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementById
          */
         getElementById(elementId: string): Element | null;
         /**
-         * The `activeElement` property of `Document`, as the specification defines it.
+         * The element that has focus. Focus moves when you call `focus()` on an element, or when input you deliver to the window
+         * (`pointer`, `key`) moves it, as a click or the Tab key would.
+         *
+         * @returns the focused element; `<body>` when nothing is focused; null when there is no body either.
+         *
+         * @example
+         * ```ts
+         * const focused = document.activeElement;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#activeElement
          * @see https://dom.spec.whatwg.org/#dom-documentorshadowroot-activeelement
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/activeElement
          */
         readonly activeElement: Element | null;
         /**
-         * The `elementFromPoint` method of `Document`, as the specification defines it.
+         * The topmost element under a point in the viewport, as a click there would hit it. The point is in CSS pixels from the
+         * top left of the viewport; elements with `pointer-events: none` are skipped.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns the element, or null if the point is outside the viewport.
+         *
+         * @example
+         * ```ts
+         * const hit = document.elementFromPoint(120, 48);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#elementFromPoint
          * @see https://dom.spec.whatwg.org/#dom-documentorshadowroot-elementfrompoint
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/elementFromPoint
          */
         elementFromPoint(x: number, y: number): Element | null;
         /**
-         * The `elementsFromPoint` method of `Document`, as the specification defines it.
+         * Every element under a point in the viewport, from the topmost down to the root element.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns a list of elements; empty if the point is outside the viewport.
+         *
+         * @example
+         * ```ts
+         * const stack = document.elementsFromPoint(120, 48);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#elementsFromPoint
          * @see https://dom.spec.whatwg.org/#dom-documentorshadowroot-elementsfrompoint
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/elementsFromPoint
          */
         elementsFromPoint(x: number, y: number): Element[];
         /**
-         * The `getAnimations` method of `Document`, as the specification defines it.
+         * Every animation running on elements of the document: CSS animations, CSS transitions and those started with
+         * `element.animate`, in the order they were made.
+         *
+         * Needs the Style engine in the window.
+         *
+         * @returns a list of `Animation` objects.
+         *
+         * @example
+         * ```ts
+         * const animations = document.getAnimations();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#getAnimations
          * @see https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getAnimations
          */
         getAnimations(): Animation[];
         /**
-         * The `styleSheets` property of `Document`, as the specification defines it.
+         * The document's style sheets, in document order: one for each `<style>` element and each `<link rel=stylesheet>` that
+         * has loaded. Sheets added with `adoptedStyleSheets` are not in this list.
+         *
+         * Note: a `<link rel=stylesheet>` is only loaded if the window can load resources (see the loading guide); until then it is not in the list.
+         *
+         * @returns a `StyleSheetList`.
+         *
+         * @example
+         * ```ts
+         * const sheets = document.styleSheets;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html#styleSheets
          * @see https://drafts.csswg.org/cssom/#dom-documentorshadowroot-stylesheets
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/styleSheets
          */
         readonly styleSheets: StyleSheetList;
     }
@@ -6072,7 +7163,24 @@ declare module "margen" {
     }
 
     /**
-     * The `HTMLElement` interface, as the specification defines it.
+     * An element of the HTML namespace: `<div>`, `<p>`, `<button>` and every other HTML tag. Specific tags have their own
+     * interfaces that inherit from this one (`HTMLAnchorElement` for `<a>`, `HTMLInputElement` for `<input>`), and an unknown
+     * tag is an `HTMLUnknownElement`, which adds nothing.
+     *
+     * On top of `Element`, an HTML element has the HTML Standard's global attributes as properties (`title`, `lang`,
+     * `hidden`, `tabIndex`), its inline style (`style`), its `data-*` attributes (`dataset`), focus, popovers and the
+     * `offset*` geometry. Most properties reflect an attribute: reading one reads the attribute, setting one writes it.
+     *
+     * `innerText` and the `offset*` members need the `Layout` engine, because they depend on how the element is rendered.
+     * Everything else works on a DOM-only window.
+     *
+     * @example
+     * ```ts
+     * button.title = "Save the form";
+     * const style = button.style;
+     * style.setProperty("color", "rebeccapurple");
+     * button.click();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlelement
@@ -6080,286 +7188,650 @@ declare module "margen" {
      */
     export class HTMLElement extends Element {
         /**
-         * The `title` property of `HTMLElement`, as the specification defines it.
+         * The `title` attribute: advisory text about the element, which browsers show as a tooltip.
+         *
+         * @returns the attribute's value, or the empty string.
+         *
+         * @example
+         * ```ts
+         * const hint = element.title;
+         * element.title = "Opens in a new tab";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#title
          * @see https://html.spec.whatwg.org/#dom-title
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/title
          */
         title: string;
         /**
-         * The `lang` property of `HTMLElement`, as the specification defines it.
+         * The `lang` attribute: the language of the element's content, as a BCP 47 tag such as `en` or `pt-BR`. It affects
+         * hyphenation, quotes and font choice for the element and its descendants.
+         *
+         * @returns the attribute's value, or the empty string. It does not look at ancestors: an element with no `lang` of its own gives the empty string even if its parent has one.
+         *
+         * @example
+         * ```ts
+         * const language = element.lang;
+         * element.lang = "fr";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#lang
          * @see https://html.spec.whatwg.org/#dom-lang
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/lang
          */
         lang: string;
         /**
-         * The `translate` property of `HTMLElement`, as the specification defines it.
+         * Whether translation tools should translate the element's text (the `translate` attribute, inherited from ancestors).
+         *
+         * @returns true unless this element or the nearest ancestor with the attribute says `translate="no"`.
+         *
+         * @example
+         * ```ts
+         * const translatable = element.translate;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#translate
          * @see https://html.spec.whatwg.org/#dom-translate
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/translate
          */
         translate: boolean;
         /**
-         * The `dir` property of `HTMLElement`, as the specification defines it.
+         * The `dir` attribute: the element's text direction, `"ltr"`, `"rtl"` or `"auto"`.
+         *
+         * @returns the attribute's value if it is one of those, otherwise the empty string.
+         *
+         * @example
+         * ```ts
+         * const direction = element.dir;
+         * element.dir = "auto";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#dir
          * @see https://html.spec.whatwg.org/#dom-dir
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dir
          */
         dir: string;
         /**
-         * The `cue` property of `HTMLElement`, as the specification defines it.
+         * A WebKit extension for speech styling, from the CSS Speech module's `cue` property, reflected as an attribute. No
+         * other engine has it.
+         *
+         * @returns the attribute's value, or the empty string.
+         *
+         * @example
+         * ```ts
+         * const cue = element.cue;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#cue
          * @see https://html.spec.whatwg.org/#dom-cue
          */
         cue: boolean;
         /**
-         * The `cuebackground` property of `HTMLElement`, as the specification defines it.
+         * A WebKit extension for speech styling, related to `cue`. No other engine has it.
+         *
+         * @returns the attribute's value, or the empty string.
+         *
+         * @example
+         * ```ts
+         * const background = element.cuebackground;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#cuebackground
          * @see https://html.spec.whatwg.org/#dom-cuebackground
          */
         cuebackground: boolean;
         /**
-         * The `hidden` property of `HTMLElement`, as the specification defines it.
+         * Whether the element is hidden by the `hidden` attribute. A hidden element gets `display: none` from the default style
+         * sheet, so it has no box. Setting it to the string `"until-found"` keeps the content findable by in-page search.
+         *
+         * @returns true if the attribute is present (or `"until-found"` when it says that).
+         *
+         * @example
+         * ```ts
+         * element.hidden = true;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#hidden
          * @see https://html.spec.whatwg.org/#dom-hidden
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/hidden
          */
         hidden: boolean | number | string | null;
         /**
-         * The `click` method of `HTMLElement`, as the specification defines it.
+         * Acts as if the user clicked the element: a `click` event is dispatched to it and bubbles, and the element's activation
+         * behaviour runs (a checkbox toggles, a link would be followed, a form button submits). Nothing happens for a disabled
+         * form control.
+         *
+         * Note: no pointer moves, and no `pointerdown` or `mouseup` events are sent. To simulate the whole sequence at a position, use `window.pointer(...)`.
+         *
+         * @example
+         * ```ts
+         * element.click();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#click
          * @see https://html.spec.whatwg.org/#dom-click
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/click
          */
         click(): void;
         /**
-         * The `accessKey` property of `HTMLElement`, as the specification defines it.
+         * The `accessKey` attribute: a keyboard shortcut that focuses or activates the element.
+         *
+         * @returns the attribute's value, or the empty string.
+         *
+         * @example
+         * ```ts
+         * const key = element.accessKey;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#accessKey
          * @see https://html.spec.whatwg.org/#dom-accesskey
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/accessKey
          */
         accessKey: string;
         /**
-         * The `accessKeyLabel` property of `HTMLElement`, as the specification defines it.
+         * How the element's access key would be shown to the user, with the platform's modifier keys (for example `⌃⌥S`).
+         *
+         * @returns the label, or the empty string if the element has no access key.
+         *
+         * @example
+         * ```ts
+         * const label = element.accessKeyLabel;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#accessKeyLabel
          * @see https://html.spec.whatwg.org/#dom-accesskeylabel
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/accessKeyLabel
          */
         readonly accessKeyLabel: string;
         /**
-         * The `draggable` property of `HTMLElement`, as the specification defines it.
+         * Whether the element can be dragged. Links and images can be by default; other elements need `draggable="true"`.
+         *
+         * @returns true if the element is draggable.
+         *
+         * @example
+         * ```ts
+         * const draggable = element.draggable;
+         * element.draggable = true;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#draggable
          * @see https://html.spec.whatwg.org/#dom-draggable
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/draggable
          */
         draggable: boolean;
         /**
-         * The `spellcheck` property of `HTMLElement`, as the specification defines it.
+         * Whether the browser should check spelling in the element's editable text (the `spellcheck` attribute, inherited from
+         * ancestors).
+         *
+         * @returns true if spelling should be checked. Margen has no spelling checker; the value only reports the attribute.
+         *
+         * @example
+         * ```ts
+         * const check = element.spellcheck;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#spellcheck
          * @see https://html.spec.whatwg.org/#dom-spellcheck
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/spellcheck
          */
         spellcheck: boolean;
         /**
-         * The `autocapitalize` property of `HTMLElement`, as the specification defines it.
+         * The `autocapitalize` attribute: how a virtual keyboard should capitalise text typed into the element: `"off"`,
+         * `"none"`, `"on"`, `"sentences"`, `"words"` or `"characters"`.
+         *
+         * @returns the normalised value, or the empty string if it is not set.
+         *
+         * @example
+         * ```ts
+         * const mode = element.autocapitalize;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#autocapitalize
          * @see https://html.spec.whatwg.org/#dom-autocapitalize
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/autocapitalize
          */
         autocapitalize: string;
         /**
-         * The `innerText` property of `HTMLElement`, as the specification defines it.
+         * The element's text as it is rendered: hidden content is left out, `<br>` and block boundaries become line breaks, and
+         * white space is collapsed as CSS says. Setting it replaces the children with the text, turning line breaks into `<br>`
+         * elements.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * Note: `textContent` gives every text node, whatever the styling, and needs no engine. Use `innerText` when you want what a reader would see.
+         *
+         * @returns the rendered text. For an element that is not rendered (it has `display: none`, or is not in the document), the same as `textContent`.
+         *
+         * @example
+         * ```ts
+         * const text = element.innerText;
+         * element.innerText = "Done";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#innerText
          * @see https://html.spec.whatwg.org/#dom-innertext
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/innerText
          */
         innerText: string;
         /**
-         * The `inert` property of `HTMLElement`, as the specification defines it.
+         * Whether the element and everything in it are inert: they cannot be focused or clicked and are hidden from assistive
+         * technology, though they are still drawn.
+         *
+         * @returns true if the `inert` attribute is present.
+         *
+         * @example
+         * ```ts
+         * const inert = element.inert;
+         * element.inert = true;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#inert
          * @see https://html.spec.whatwg.org/#dom-inert
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/inert
          */
         inert: boolean;
         /**
-         * The `headingOffset` property of `HTMLElement`, as the specification defines it.
+         * The `headingoffset` attribute, a new HTML feature still being specified: a number from 0 to 8 that shifts the level
+         * of the headings inside the element, so an `<h1>` inside can count as an `<h3>`.
+         *
+         * @returns the offset, 0 when the attribute is missing.
+         *
+         * @example
+         * ```ts
+         * const offset = element.headingOffset;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#headingOffset
          * @see https://html.spec.whatwg.org/#dom-headingoffset
          */
         headingOffset: number;
         /**
-         * The `headingReset` property of `HTMLElement`, as the specification defines it.
+         * The `headingreset` attribute, a new HTML feature still being specified: when present, headings inside the element
+         * ignore the offsets of the element's ancestors.
+         *
+         * @returns true if the attribute is present.
+         *
+         * @example
+         * ```ts
+         * const reset = element.headingReset;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#headingReset
          * @see https://html.spec.whatwg.org/#dom-headingreset
          */
         headingReset: boolean;
         /**
-         * The `showPopover` method of `HTMLElement`, as the specification defines it.
+         * Shows a popover element (one with the `popover` attribute) in the top layer, above everything else.
+         *
+         * @throws `NotSupportedError` (`DOMException` named `NotSupportedError`) if the element is not a popover; `InvalidStateError` (`DOMException` named `InvalidStateError`) if it is not in the document or is already shown as a dialog.
+         *
+         * @example
+         * ```ts
+         * element.showPopover();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#showPopover
          * @see https://html.spec.whatwg.org/#dom-showpopover
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/showPopover
          */
         showPopover(options?: ShowPopoverOptions): void;
         /**
-         * The `hidePopover` method of `HTMLElement`, as the specification defines it.
+         * Hides a popover element that is showing. Hiding one that is already hidden does nothing.
+         *
+         * @throws `NotSupportedError` (`DOMException` named `NotSupportedError`) if the element is not a popover; `InvalidStateError` (`DOMException` named `InvalidStateError`) if it is not in the document.
+         *
+         * @example
+         * ```ts
+         * element.hidePopover();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#hidePopover
          * @see https://html.spec.whatwg.org/#dom-hidepopover
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/hidePopover
          */
         hidePopover(): void;
         /**
-         * The `togglePopover` method of `HTMLElement`, as the specification defines it.
+         * Shows the popover if it is hidden and hides it if it is showing; with a boolean, shows it for true and hides it for
+         * false.
+         *
+         * @returns true if the popover is showing afterwards.
+         *
+         * @throws `NotSupportedError` (`DOMException` named `NotSupportedError`) if the element is not a popover; `InvalidStateError` (`DOMException` named `InvalidStateError`) if it is not in the document.
+         *
+         * @example
+         * ```ts
+         * const open = element.togglePopover();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#togglePopover
          * @see https://html.spec.whatwg.org/#dom-togglepopover
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/togglePopover
          */
         togglePopover(options?: TogglePopoverOptions | boolean): boolean;
         /**
-         * The `popover` property of `HTMLElement`, as the specification defines it.
+         * The `popover` attribute, which makes the element a popover: `"auto"` (closes when the user clicks elsewhere or another
+         * auto popover opens), `"manual"` or `"hint"`.
+         *
+         * @returns the normalised value, or null if the element is not a popover.
+         *
+         * @example
+         * ```ts
+         * const kind = element.popover;
+         * element.popover = "manual";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#popover
          * @see https://html.spec.whatwg.org/#dom-popover
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/popover
          */
         popover: string | null;
         /**
-         * The `outerText` property of `HTMLElement`, as the specification defines it.
+         * Reading it gives the same text as `innerText`. Setting it replaces the element itself, not just its children, with the
+         * text.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns the rendered text, as `innerText`.
+         *
+         * @throws setting it raises `NoModificationAllowedError` (`DOMException` named `NoModificationAllowedError`) if the element has no parent.
+         *
+         * @example
+         * ```ts
+         * const text = element.outerText;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#outerText
          * @see https://html.spec.whatwg.org/#dom-outertext
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/outerText
          */
         outerText: string;
         /**
-         * The `webkitdropzone` property of `HTMLElement`, as the specification defines it.
+         * An old WebKit attribute that said what can be dropped on the element. It does nothing today; drag and drop is handled
+         * with events.
+         *
+         * @returns the attribute's value, or the empty string.
+         *
+         * @example
+         * ```ts
+         * const zone = element.webkitdropzone;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#webkitdropzone
          * @see https://html.spec.whatwg.org/#dom-webkitdropzone
          */
         webkitdropzone: string;
         /**
-         * The `offsetParent` property of `HTMLElement`, as the specification defines it.
+         * The element that `offsetTop` and `offsetLeft` are measured from: the nearest positioned ancestor, or a table cell,
+         * table or `<body>`.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns that element, or null for an element with no box, for `<body>` and `<html>`, and for fixed-position elements.
+         *
+         * @example
+         * ```ts
+         * const parent = element.offsetParent;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#offsetParent
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetparent
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetParent
          */
         readonly offsetParent: Element | null;
         /**
-         * The `offsetTop` property of `HTMLElement`, as the specification defines it.
+         * The distance from the top border edge of `offsetParent` to the top border edge of this element, in CSS pixels, rounded
+         * to a whole number.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * Note: use `getBoundingClientRect` for fractional positions and for elements with transforms.
+         *
+         * @returns a whole number of CSS pixels; 0 for an element with no box.
+         *
+         * @example
+         * ```ts
+         * const top = element.offsetTop;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#offsetTop
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsettop
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetTop
          */
         readonly offsetTop: number;
         /**
-         * The `offsetLeft` property of `HTMLElement`, as the specification defines it.
+         * The distance from the left border edge of `offsetParent` to the left border edge of this element, in CSS pixels,
+         * rounded to a whole number.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns a whole number of CSS pixels; 0 for an element with no box.
+         *
+         * @example
+         * ```ts
+         * const left = element.offsetLeft;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#offsetLeft
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetleft
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetLeft
          */
         readonly offsetLeft: number;
         /**
-         * The `offsetWidth` property of `HTMLElement`, as the specification defines it.
+         * The element's width including padding and borders (its border box), in CSS pixels, rounded to a whole number.
+         * Transforms are ignored.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns a whole number of CSS pixels; 0 for an element with no box.
+         *
+         * @example
+         * ```ts
+         * const width = element.offsetWidth;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#offsetWidth
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetwidth
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetWidth
          */
         readonly offsetWidth: number;
         /**
-         * The `offsetHeight` property of `HTMLElement`, as the specification defines it.
+         * The element's height including padding and borders (its border box), in CSS pixels, rounded to a whole number.
+         * Transforms are ignored.
          *
          * Needs the Layout engine (and Style) in the window.
          *
+         * @returns a whole number of CSS pixels; 0 for an element with no box.
+         *
+         * @example
+         * ```ts
+         * const height = element.offsetHeight;
+         * ```
+         *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#offsetHeight
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetheight
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetHeight
          */
         readonly offsetHeight: number;
         /**
-         * The `contentEditable` property of `HTMLElement`, as the specification defines it.
+         * Whether the user may edit the element's content: `"true"`, `"false"`, `"plaintext-only"`, or `"inherit"` to follow the
+         * parent.
+         *
+         * @returns one of those strings; `"inherit"` when the attribute is missing.
+         *
+         * @throws setting it raises `SyntaxError` (`DOMException` named `SyntaxError`) for any other value.
+         *
+         * @example
+         * ```ts
+         * const editable = element.contentEditable;
+         * element.contentEditable = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#contentEditable
          * @see https://html.spec.whatwg.org/#dom-contenteditable
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/contentEditable
          */
         contentEditable: string;
         /**
-         * The `enterKeyHint` property of `HTMLElement`, as the specification defines it.
+         * The `enterkeyhint` attribute: what a virtual keyboard should label its Enter key with: `"enter"`, `"done"`, `"go"`,
+         * `"next"`, `"previous"`, `"search"` or `"send"`.
+         *
+         * @returns the normalised value, or the empty string.
+         *
+         * @example
+         * ```ts
+         * const hint = element.enterKeyHint;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#enterKeyHint
          * @see https://html.spec.whatwg.org/#dom-enterkeyhint
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/enterKeyHint
          */
         enterKeyHint: string;
         /**
-         * The `isContentEditable` property of `HTMLElement`, as the specification defines it.
+         * Whether the element can be edited now, because of its own `contenteditable`, an ancestor's, or the document's
+         * `designMode`.
+         *
+         * @returns true if the element is editable.
+         *
+         * @example
+         * ```ts
+         * const editable = element.isContentEditable;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#isContentEditable
          * @see https://html.spec.whatwg.org/#dom-iscontenteditable
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/isContentEditable
          */
         readonly isContentEditable: boolean;
         /**
-         * The `inputMode` property of `HTMLElement`, as the specification defines it.
+         * The `inputmode` attribute: which virtual keyboard suits the element: `"text"`, `"numeric"`, `"decimal"`, `"tel"`,
+         * `"email"`, `"url"`, `"search"` or `"none"`.
+         *
+         * @returns the normalised value, or the empty string.
+         *
+         * @example
+         * ```ts
+         * const mode = element.inputMode;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#inputMode
          * @see https://html.spec.whatwg.org/#dom-inputmode
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/inputMode
          */
         inputMode: string;
         /**
-         * The `dataset` property of `HTMLElement`, as the specification defines it.
+         * The element's `data-*` attributes as a map of names to strings. The names lose their `data-` prefix and become camel
+         * case: `data-user-id` is `userId`. Setting or deleting an entry sets or removes the attribute.
+         *
+         * Note: in Python it behaves like a `dict`, in JavaScript like a plain object, in Rust and C++ it has `get`, `set` and `remove`.
+         *
+         * @returns a `DOMStringMap`, the same object every time.
+         *
+         * @example
+         * ```ts
+         * const data = element.dataset;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#dataset
          * @see https://html.spec.whatwg.org/#dom-dataset
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dataset
          */
         readonly dataset: DOMStringMap;
         /**
-         * The `nonce` property of `HTMLElement`, as the specification defines it.
+         * The `nonce` attribute, used by a Content Security Policy to allow one inline style or script. For security, reading it
+         * gives the value even after the attribute has been hidden from `getAttribute`, as on the web.
+         *
+         * @returns the nonce, or the empty string.
+         *
+         * @example
+         * ```ts
+         * const nonce = element.nonce;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#nonce
          * @see https://html.spec.whatwg.org/#dom-nonce
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/nonce
          */
         nonce: string;
         /**
-         * The `autofocus` property of `HTMLElement`, as the specification defines it.
+         * Whether the element has the `autofocus` attribute, which focuses it when the page loads.
+         *
+         * @returns true if the attribute is present.
+         *
+         * @example
+         * ```ts
+         * const autofocus = element.autofocus;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#autofocus
          * @see https://html.spec.whatwg.org/#dom-autofocus
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/autofocus
          */
         autofocus: boolean;
         /**
-         * The `tabIndex` property of `HTMLElement`, as the specification defines it.
+         * The element's place in the order the Tab key moves focus. 0 means "in document order", a positive number comes before
+         * those, and -1 means "focusable, but not with Tab".
+         *
+         * @returns the `tabindex` attribute as a number; without the attribute, 0 for elements that are focusable by default (links, buttons, form controls) and -1 for others.
+         *
+         * @example
+         * ```ts
+         * const order = element.tabIndex;
+         * element.tabIndex = 0;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#tabIndex
          * @see https://html.spec.whatwg.org/#dom-tabindex
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/tabIndex
          */
         tabIndex: number;
         /**
-         * The `focus` method of `HTMLElement`, as the specification defines it.
+         * Moves focus to the element, if it can be focused, and fires `focus` and `focusin` on it (and `blur` and `focusout`
+         * on the element that had focus). An element that cannot be focused is left alone. The page scrolls to show the element
+         * unless `preventScroll` is set in the options.
+         *
+         * Note: an element is focusable if it is a link, a form control, has a `tabindex`, or is editable, and it is rendered. Whether it is rendered needs styles, so on a DOM-only window only the attribute rules apply.
+         *
+         * @example
+         * ```ts
+         * element.focus();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#focus
          * @see https://html.spec.whatwg.org/#dom-focus
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus
          */
         focus(options?: FocusOptions): void;
         /**
-         * The `blur` method of `HTMLElement`, as the specification defines it.
+         * Removes focus from the element if it has it. Focus goes back to the document's body.
+         *
+         * @example
+         * ```ts
+         * element.blur();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#blur
          * @see https://html.spec.whatwg.org/#dom-blur
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/blur
          */
         blur(): void;
         /**
-         * The `style` property of `HTMLElement`, as the specification defines it.
+         * The element's inline style: the declarations in its `style` attribute, as a `CSSStyleDeclaration` you can read and
+         * change. Changing it rewrites the attribute, and the element is restyled the next time styles are needed.
+         *
+         * Note: this is only the inline style. For the value the element ends up with, from every style sheet, use `window.getComputedStyle(element)`.
+         *
+         * @returns the declaration block, the same object every time.
+         *
+         * @example
+         * ```ts
+         * const style = element.style;
+         * style.setProperty("margin-top", "8px");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#style
          * @see https://drafts.csswg.org/cssom/#dom-elementcssinlinestyle-style
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/style
          */
         readonly style: CSSStyleProperties;
     }

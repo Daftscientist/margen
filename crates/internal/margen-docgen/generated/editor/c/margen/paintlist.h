@@ -23,6 +23,7 @@ extern "C" {
 /* Handle types. Each handle owns one reference; release it with margen_<interface>_release. */
 typedef struct margen_display_list margen_display_list;
 
+
 #ifndef MARGEN_UNION_WINDOW_OR_ELEMENT_DEFINED
 #define MARGEN_UNION_WINDOW_OR_ELEMENT_DEFINED
 typedef enum margen_window_or_element_tag {

@@ -122,6 +122,7 @@ class Event;
 class EventListener;
 class EventTarget;
 class FocusEvent;
+class FontSource;
 class FormData;
 class FormDataEvent;
 class HtmlAnchorElement;
@@ -194,6 +195,7 @@ class IntersectionObserverEntry;
 class KeyboardEvent;
 class KeyframeEffect;
 class Layout;
+class Load;
 class MediaList;
 class MouseEvent;
 class MutationObserver;
@@ -267,6 +269,10 @@ struct IntersectionObserverEntryInit;
 struct IntersectionObserverInit;
 struct KeyInput;
 struct KeyboardEventInit;
+struct LoadHeader;
+struct LoadOptions;
+struct LoadRequest;
+struct LoadResponse;
 struct MouseEventInit;
 struct MutationObserverInit;
 struct OptionalEffectTiming;
@@ -316,6 +322,8 @@ enum class FillMode { None, Forwards, Backwards, Both, Auto };
 enum class IterationCompositeOperation { Replace, Accumulate };
 /** `enum KeyInputType`: "down", "up". */
 enum class KeyInputType { Down, Up };
+/** `enum LoadKind`: "document", "style", "font", "image", "object", "svg". */
+enum class LoadKind { Document, Style, Font, Image, Object, Svg };
 /** `enum MediaType`: "screen", "print". */
 enum class MediaType { Screen, Print };
 /** `enum PlaybackDirection`: "normal", "reverse", "alternate", "alternate-reverse". */
@@ -515,6 +523,30 @@ struct KeyInput {
     bool meta_key = false;
     bool repeat = false;
 };
+/** `dictionary LoadHeader`. */
+struct LoadHeader {
+    std::string name{};
+    std::string value{};
+};
+/** `dictionary LoadOptions`. */
+struct LoadOptions {
+    bool cors = true;
+    bool csp = true;
+};
+/** `dictionary LoadRequest`. */
+struct LoadRequest {
+    std::string url{};
+    LoadKind kind{};
+    std::vector<LoadHeader> headers{};
+};
+/** `dictionary LoadResponse`. */
+struct LoadResponse {
+    std::uint16_t status = 200;
+    std::string content_type = "";
+    std::vector<LoadHeader> headers{};
+    std::vector<std::uint8_t> body{};
+    std::optional<std::string> error{};
+};
 /** `dictionary MutationObserverInit`. */
 struct MutationObserverInit {
     bool child_list = false;
@@ -607,6 +639,8 @@ struct WindowInit {
     double device_pixel_ratio = 1.0;
     MediaType media_type = MediaType::Screen;
     ColorScheme color_scheme = ColorScheme::Light;
+    std::optional<std::vector<const FontSource*>> fonts{};
+    std::vector<std::string> user_style_sheets{};
     std::vector<const Engine*> engines{};
 };
 /** `dictionary AddEventListenerOptions`. */
@@ -2968,6 +3002,30 @@ public:
      * @see https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/dispatchEvent
      */
     bool dispatch_event(const Event& event);
+};
+
+/**
+ * Where a window gets fonts from: a font file, a directory of fonts, font data in memory, or the fonts installed on the
+ * machine. You make one with the functions in `fonts` and list them in the window's `fonts` setting, in the order they
+ * should be tried.
+ *
+ * When you leave `fonts` out, the window uses Margen's bundled fonts: a small set with wide coverage of the world's
+ * scripts, shipped in the `margen` package. They are the same on every computer, so a page lays out and paints the same
+ * everywhere. Installed fonts differ from machine to machine, so they are used only if you ask for them with
+ * `fonts.system()`.
+ *
+ * Fonts a page asks for with `@font-face` are loaded through the `Load` engine, like other resources. Font matching,
+ * fallback and shaping are WebKit's; the list of sources is the only input.
+ *
+ * Designed, not implemented yet.
+ *
+ * @note designed in docs/DECISIONS.md ("fonts, style sheets and other resources, and scripts"), not implemented yet.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/FontSource.html
+ * @see https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-fonts-style-sheets-and-other-resources-and-scripts
+ */
+class FontSource {
+public:
 };
 
 /**
@@ -6415,6 +6473,69 @@ public:
 };
 
 /**
+ * The loading engine. With it in a window's engines, the page's own resources load: style sheets from
+ * `<link rel=stylesheet>` and `@import`, web fonts from `@font-face`, images, `<object>` data and SVG references.
+ * Without it, nothing is loaded except `data:` URLs and inline style (`<style>` elements and `style` attributes), and
+ * every other request fails with an error that says to add `Load`.
+ *
+ * The engine does what a browser's loader does: it decides what the page needs, resolves each URL against the
+ * document's base URL, builds the request, checks the response against CORS and the page's Content-Security-Policy,
+ * and applies what arrives (a style sheet restyles the page, a font lays out the text that uses it again). It never
+ * touches the network or the disk itself. Getting the bytes is your job: you give it a **hook**, a function from a
+ * `LoadRequest` to a `LoadResponse`, and it calls the hook once for each resource.
+ *
+ * That keeps you in control of what a page can reach. A hook can serve files from one directory, call an HTTP client,
+ * answer from a recording, or refuse. Ready-made hooks for files and HTTP will come as separate, optional packages; none
+ * is part of the engine.
+ *
+ * Designed, not implemented yet.
+ *
+ * @note designed in docs/DECISIONS.md ("no browser layer; the engine's loader asks the host"), not implemented yet.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/Load.html
+ * @see https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-no-browser-layer-the-engines-loader-asks-the-host-and-browsing-is-hooks-supersedes-the-browser-group-and-browser-layer-entries
+ */
+class Load : public Engine {
+public:
+    /**
+     * Makes the loading engine with your hook, to put in a window's `engines`. The hook is called on the window's thread,
+     * once per request, with the URL, the kind of resource (`style`, `font`, `image`, ...) and the request headers. It
+     * returns the response: a status, a content type, headers and the body; or a response with `error` set to fail the
+     * request as a network error would.
+     *
+     * The options turn the browser's checks off: `cors: false` accepts cross-origin fonts and other resources that a browser
+     * would refuse without an `Access-Control-Allow-Origin` header, and `csp: false` ignores the page's
+     * Content-Security-Policy. Both are on by default, so a page renders as a browser would render it.
+     *
+     * Designed, not implemented yet.
+     *
+     * @note the hook answers synchronously for now. Asynchronous hooks (an `async def` in Python, a function returning a promise in Bun, a future in Rust) are planned with the completions of docs/BINDINGS.md section 14, which bring back every promise-shaped member. Call `window.loaded()` to wait until every response has been applied before you read styles, geometry or output.
+     *
+     * @note in C the hook writes its answer into `out`, which the engine has filled with the defaults. Strings and byte slices you put there only need to stay valid until the hook returns: the engine copies them.
+     *
+     * @note an exception or panic inside the hook fails that request; it never reaches the engine.
+     *
+     * @return a `Load` engine.
+     *
+     * @par Example
+     * ```cpp
+     * void with_loading()
+     * {
+     *     margen::Load load([](const margen::LoadRequest& request) {
+     *         margen::LoadResponse response;
+     *         response.error = "nothing is served yet: " + request.url;
+     *         return response;
+     *     });
+     * }
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Load.html#constructor
+     * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+     */
+    Load(std::function<LoadResponse(const LoadRequest&)> hook, const LoadOptions& options = {});
+};
+
+/**
  * The base of everything in the document tree: the document itself, elements, text, comments, document fragments and a
  * few rarer kinds. A node has a parent (except the document and nodes not yet inserted), an ordered list of children,
  * and siblings. `Node` gives you the tree: walking it (`parentNode`, `firstChild`, `nextSibling`), changing it
@@ -7681,9 +7802,16 @@ public:
      *
      * `html` is parsed as the document's source, as if it had been loaded from `baseURL` (or `about:blank`), with
      * `contentType` deciding how: `text/html` (the default) parses HTML, `application/xhtml+xml` and the XML types parse
-     * XML. `url` is for content the window loads itself, through a fetch function you will provide; that setting is not
-     * designed in detail yet, so pass `html` for now. Engines are listed in any order; the window checks that every engine
-     * has the ones it builds on.
+     * XML. `url` asks the window to load the document itself, through the `Load` engine's hook, so it needs `Load` in the
+     * engines. Engines are listed in any order; the window checks that every engine has the ones it builds on.
+     *
+     * `fonts` lists where fonts come from, in the order they are tried (see `FontSource`). Left out, the window uses
+     * Margen's bundled fonts, so the same page lays out the same on every computer; `fonts.system()` adds the machine's
+     * installed fonts. `userStyleSheets` adds style sheets of your own below the page's, as a browser's user style sheet
+     * would (a print theme, or defaults for unstyled pages).
+     *
+     * Nothing outside the window is touched unless you ask: with no `Load` engine, only inline style and `data:` URLs are
+     * used, and scripts never run (see `Document`).
      *
      * Designed, not implemented yet.
      *
@@ -7691,7 +7819,7 @@ public:
      *
      * @return the new window, with its document parsed and, if `Style` and `Layout` are in the list, ready to be styled and laid out on first use.
      *
-     * @throws margen::DomException `TypeError` (`margen::DomException` named `TypeError`) if neither `html` nor `url` is given, or both are; `SyntaxError` (`margen::DomException` named `SyntaxError`) if `url` or `baseURL` is not a valid URL; `NotSupportedError` (`margen::DomException` named `NotSupportedError`) if an engine is missing one it needs, with a message that names what to add (for example, `Layout` needs `Style`).
+     * @throws margen::DomException `TypeError` (`margen::DomException` named `TypeError`) if neither `html` nor `url` is given, or both are; `SyntaxError` (`margen::DomException` named `SyntaxError`) if `url` or `baseURL` is not a valid URL; `NotSupportedError` (`margen::DomException` named `NotSupportedError`) if an engine is missing one it needs, with a message that names what to add (for example, `Layout` needs `Style`, and `url` needs `Load`); `NotFoundError` (`margen::DomException` named `NotFoundError`) or `DataError` (`margen::DomException` named `DataError`) if a font source cannot be read.
      *
      * @par Example
      * ```cpp
@@ -7927,6 +8055,26 @@ public:
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     void batch(std::function<void()> callback);
+    /**
+     * Waits until every resource the page has asked for so far has arrived (or failed) and been applied: style sheets,
+     * `@import`, web fonts, images. Call it before reading computed styles, geometry or output if the page loads anything,
+     * so you see the finished page. A request the page makes later, after a change you make, needs another call.
+     *
+     * Designed, not implemented yet.
+     *
+     * @note without a `Load` engine there is nothing to wait for, and it returns at once.
+     *
+     * @note it blocks for now, in every language. An awaitable version (`await window.loaded()` in Python and Bun) comes with the promise support of docs/BINDINGS.md section 14.
+     *
+     * @par Example
+     * ```cpp
+     * window.loaded();
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html#loaded
+     * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+     */
+    void loaded();
 };
 
 /**
@@ -8250,7 +8398,27 @@ public:
 };
 
 /**
- * The `Document` interface, as the specification defines it.
+ * The page itself: the root of the node tree, and the object you start from to find, make and change everything in it.
+ * A window's document is `window.document`; it holds the parsed content you gave the window, and its `defaultView` is
+ * that window.
+ *
+ * Most of what you do with a document is the same as on the web: find elements (`querySelector`, `getElementById`),
+ * make new nodes (`createElement`, `createTextNode`) and read facts about the page (`title`, `URL`, `readyState`).
+ * Members that ask about positions on screen (`elementFromPoint`, `caretPositionFromPoint`) need the `Layout` engine;
+ * everything else works on a DOM-only window.
+ *
+ * A document never runs scripts in Margen. `<script>` elements are parsed into the tree, so you can read them, but they
+ * are not fetched or executed, and `currentScript` is always null. Your own program is the script: it uses the same
+ * members a page script would.
+ *
+ * @par Example
+ * ```cpp
+ * auto title = document.title();
+ * auto main = document.query_selector("main").value();
+ * auto heading = document.create_element("h1");
+ * heading.set_text_content("Hello");
+ * main.prepend({&heading});
+ * ```
  *
  * @see https://daftscientist.github.io/margen/cpp/reference/Document.html
  * @see https://dom.spec.whatwg.org/#interface-document
@@ -8259,749 +8427,1702 @@ public:
 class Document : public Node {
 public:
     /**
-     * The `constructor` constructor of `Document`, as the specification defines it.
+     * Makes a new, empty XML document that belongs to no window. It has no children: not even a root element. Use
+     * `DOMImplementation.createHTMLDocument` for an empty HTML document, or a `Window` for one with content and engines.
+     *
+     * @note a document made this way has no window, so `defaultView` is null and members that need an engine raise `NotSupportedError`.
+     *
+     * @return a new `Document` with content type `application/xml`.
+     *
+     * @par Example
+     * ```cpp
+     * auto doc = margen::Document(document);
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#constructor
      * @see https://dom.spec.whatwg.org/#dom-document-document
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/Document
      */
     explicit Document(const Document& document);
     /**
-     * The `implementation` property of `Document`, as the specification defines it.
+     * The document's `DOMImplementation`, a small object that makes new documents and doctypes.
+     *
+     * @return the same `DOMImplementation` every time.
+     *
+     * @par Example
+     * ```cpp
+     * auto implementation = document.implementation();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#implementation
      * @see https://dom.spec.whatwg.org/#dom-document-implementation
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/implementation
      */
     DomImplementation implementation() const;
     /**
-     * The `URL` property of `Document`, as the specification defines it.
+     * The document's address. For a window made from `html`, this is the `baseURL` you gave (or `about:blank`); for one
+     * made from `url`, it is that URL.
+     *
+     * @return the URL as a string.
+     *
+     * @par Example
+     * ```cpp
+     * auto address = document.url();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#URL
      * @see https://dom.spec.whatwg.org/#dom-document-url
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/URL
      */
     std::string url() const;
     /**
-     * The `documentURI` property of `Document`, as the specification defines it.
+     * The same value as `URL`. Both names exist on the web for historical reasons.
+     *
+     * @return the URL as a string.
+     *
+     * @par Example
+     * ```cpp
+     * auto address = document.document_uri();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#documentURI
      * @see https://dom.spec.whatwg.org/#dom-document-documenturi
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/documentURI
      */
     std::string document_uri() const;
     /**
-     * The `compatMode` property of `Document`, as the specification defines it.
+     * Whether the document is in standards mode or quirks mode. A document whose source starts with `<!doctype html>` is in
+     * standards mode; one with no doctype or an old one is in quirks mode, where some layout rules follow old browsers.
+     *
+     * @return `"CSS1Compat"` in standards mode, `"BackCompat"` in quirks mode.
+     *
+     * @par Example
+     * ```cpp
+     * auto mode = document.compat_mode();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#compatMode
      * @see https://dom.spec.whatwg.org/#dom-document-compatmode
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/compatMode
      */
     std::string compat_mode() const;
     /**
-     * The `characterSet` property of `Document`, as the specification defines it.
+     * The character encoding the document was decoded with. Content you pass to a window as a string is already decoded,
+     * so this is `"UTF-8"` for it.
+     *
+     * @return the encoding's name, such as `"UTF-8"`.
+     *
+     * @par Example
+     * ```cpp
+     * auto encoding = document.character_set();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#characterSet
      * @see https://dom.spec.whatwg.org/#dom-document-characterset
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/characterSet
      */
     std::string character_set() const;
     /**
-     * The `charset` property of `Document`, as the specification defines it.
+     * An older name for `characterSet`.
+     *
+     * @return the same value as `characterSet`.
+     *
+     * @par Example
+     * ```cpp
+     * auto encoding = document.charset();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#charset
      * @see https://dom.spec.whatwg.org/#dom-document-charset
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/charset
      */
     std::string charset() const;
     /**
-     * The `inputEncoding` property of `Document`, as the specification defines it.
+     * An older name for `characterSet`.
+     *
+     * @return the same value as `characterSet`.
+     *
+     * @par Example
+     * ```cpp
+     * auto encoding = document.input_encoding();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#inputEncoding
      * @see https://dom.spec.whatwg.org/#dom-document-inputencoding
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/inputEncoding
      */
     std::string input_encoding() const;
     /**
-     * The `contentType` property of `Document`, as the specification defines it.
+     * The document's MIME type: the `contentType` the window was made with, such as `text/html` or `application/xhtml+xml`.
+     *
+     * @return the MIME type as a string.
+     *
+     * @par Example
+     * ```cpp
+     * auto type = document.content_type();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#contentType
      * @see https://dom.spec.whatwg.org/#dom-document-contenttype
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/contentType
      */
     std::string content_type() const;
     /**
-     * The `doctype` property of `Document`, as the specification defines it.
+     * The document's `<!doctype>` node, if it has one.
+     *
+     * @return the `DocumentType` node, or null.
+     *
+     * @par Example
+     * ```cpp
+     * auto doctype = document.doctype();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#doctype
      * @see https://dom.spec.whatwg.org/#dom-document-doctype
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/doctype
      */
     std::optional<DocumentType> doctype() const;
     /**
-     * The `documentElement` property of `Document`, as the specification defines it.
+     * The root element: `<html>` in an HTML document, the outermost element in any other.
+     *
+     * @return the root element, or null for a document with no element children.
+     *
+     * @par Example
+     * ```cpp
+     * auto root = document.document_element();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#documentElement
      * @see https://dom.spec.whatwg.org/#dom-document-documentelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/documentElement
      */
     std::optional<Element> document_element() const;
     /**
-     * The `createElement` method of `Document`, as the specification defines it.
+     * Makes a new element with the given tag name, not yet in the document: add it with `append`, `insertBefore` or similar.
+     * In an HTML document the name is lower-cased and the element is in the HTML namespace, so `createElement("DIV")` makes
+     * a `<div>` that is an `HTMLDivElement`.
+     *
+     * @return the new element.
+     *
+     * @throws margen::DomException `InvalidCharacterError` (`margen::DomException` named `InvalidCharacterError`) if the name is not a valid element name (it is empty or contains a space, for example).
+     *
+     * @par Example
+     * ```cpp
+     * auto item = document.create_element("li");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#createElement
      * @see https://dom.spec.whatwg.org/#dom-document-createelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement
      */
     Element create_element(std::string_view local_name, std::optional<std::variant<std::string_view, ElementCreationOptions>> options = std::nullopt);
     /**
-     * The `createElementNS` method of `Document`, as the specification defines it.
+     * Makes a new element in a namespace, such as SVG or MathML. The name may have a prefix (`svg:rect`). Use it to make SVG
+     * elements in an HTML document, where `createElement` would make an unknown HTML element instead.
+     *
+     * @return the new element.
+     *
+     * @throws margen::DomException `InvalidCharacterError` (`margen::DomException` named `InvalidCharacterError`) if the name is not valid; `NamespaceError` (`margen::DomException` named `NamespaceError`) if the prefix and namespace do not fit together (a prefix with no namespace, or `xml` with the wrong one).
+     *
+     * @par Example
+     * ```cpp
+     * auto circle = document.create_element_ns("http://www.w3.org/2000/svg", "circle");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#createElementNS
      * @see https://dom.spec.whatwg.org/#dom-document-createelementns
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createElementNS
      */
     Element create_element_ns(std::optional<std::string_view> namespace_uri, std::string_view qualified_name, std::optional<std::variant<std::string_view, ElementCreationOptions>> options = std::nullopt);
     /**
-     * The `getElementsByTagName` method of `Document`, as the specification defines it.
+     * Every element with the given tag name, in document order. `"*"` matches every element. The collection is live.
+     *
+     * @return an `HTMLCollection`.
+     *
+     * @par Example
+     * ```cpp
+     * auto paragraphs = document.get_elements_by_tag_name("p");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#getElementsByTagName
      * @see https://dom.spec.whatwg.org/#dom-document-getelementsbytagname
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByTagName
      */
     HtmlCollection get_elements_by_tag_name(std::string_view qualified_name);
     /**
-     * The `getElementsByTagNameNS` method of `Document`, as the specification defines it.
+     * Every element with the given namespace and local name. `"*"` for either matches anything. The collection is live.
+     *
+     * @return an `HTMLCollection`.
+     *
+     * @par Example
+     * ```cpp
+     * auto circles = document.get_elements_by_tag_name_ns("http://www.w3.org/2000/svg", "circle");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#getElementsByTagNameNS
      * @see https://dom.spec.whatwg.org/#dom-document-getelementsbytagnamens
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByTagNameNS
      */
     HtmlCollection get_elements_by_tag_name_ns(std::optional<std::string_view> namespace_uri, std::string_view local_name);
     /**
-     * The `getElementsByClassName` method of `Document`, as the specification defines it.
+     * Every element that has all the given classes (separated by spaces, in any order), live.
+     *
+     * @return an `HTMLCollection`.
+     *
+     * @par Example
+     * ```cpp
+     * auto cards = document.get_elements_by_class_name("card active");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#getElementsByClassName
      * @see https://dom.spec.whatwg.org/#dom-document-getelementsbyclassname
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByClassName
      */
     HtmlCollection get_elements_by_class_name(std::string_view class_names);
     /**
-     * The `createDocumentFragment` method of `Document`, as the specification defines it.
+     * Makes an empty `DocumentFragment`: a lightweight container for building several nodes before adding them all at
+     * once. Appending a fragment moves its children, not the fragment itself.
+     *
+     * @return the new fragment.
+     *
+     * @par Example
+     * ```cpp
+     * auto fragment = document.create_document_fragment();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#createDocumentFragment
      * @see https://dom.spec.whatwg.org/#dom-document-createdocumentfragment
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createDocumentFragment
      */
     DocumentFragment create_document_fragment();
     /**
-     * The `createTextNode` method of `Document`, as the specification defines it.
+     * Makes a text node holding the given string. The text is used as it is: markup in it is not parsed.
+     *
+     * @return the new `Text` node.
+     *
+     * @par Example
+     * ```cpp
+     * auto text = document.create_text_node("Saved at 10:42");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#createTextNode
      * @see https://dom.spec.whatwg.org/#dom-document-createtextnode
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createTextNode
      */
     Text create_text_node(std::string_view data);
     /**
-     * The `createCDATASection` method of `Document`, as the specification defines it.
+     * Makes a CDATA section (`<![CDATA[...]]>`), which exists only in XML documents.
+     *
+     * @return the new `CDATASection`.
+     *
+     * @throws margen::DomException `NotSupportedError` (`margen::DomException` named `NotSupportedError`) in an HTML document; `InvalidCharacterError` (`margen::DomException` named `InvalidCharacterError`) if the data contains `]]>`.
+     *
+     * @par Example
+     * ```cpp
+     * auto section = document.create_cdata_section("a < b");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#createCDATASection
      * @see https://dom.spec.whatwg.org/#dom-document-createcdatasection
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createCDATASection
      */
     CdataSection create_cdata_section(std::string_view data);
     /**
-     * The `createComment` method of `Document`, as the specification defines it.
+     * Makes a comment node with the given text.
+     *
+     * @return the new `Comment`.
+     *
+     * @par Example
+     * ```cpp
+     * auto comment = document.create_comment("generated");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#createComment
      * @see https://dom.spec.whatwg.org/#dom-document-createcomment
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createComment
      */
     Comment create_comment(std::string_view data);
     /**
-     * The `createProcessingInstruction` method of `Document`, as the specification defines it.
+     * Makes a processing instruction (`<?target data?>`), which belongs in XML documents.
+     *
+     * @return the new `ProcessingInstruction`.
+     *
+     * @throws margen::DomException `InvalidCharacterError` (`margen::DomException` named `InvalidCharacterError`) if the target is not a valid name or the data contains `?>`.
+     *
+     * @par Example
+     * ```cpp
+     * auto instruction = document.create_processing_instruction("margen", "generated");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#createProcessingInstruction
      * @see https://dom.spec.whatwg.org/#dom-document-createprocessinginstruction
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createProcessingInstruction
      */
     ProcessingInstruction create_processing_instruction(std::string_view target, std::string_view data);
     /**
-     * The `importNode` method of `Document`, as the specification defines it.
+     * Makes a copy of a node from another document, owned by this one and ready to insert. By default only the node itself
+     * is copied. Pass `true` to copy all its descendants too, or an options dictionary, where the copy is deep unless
+     * `selfOnly` is set.
+     *
+     * @return the copy, not yet in the document.
+     *
+     * @throws margen::DomException `NotSupportedError` (`margen::DomException` named `NotSupportedError`) if the node is a document or a shadow root.
+     *
+     * @par Example
+     * ```cpp
+     * auto copy = document.import_node(node);
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#importNode
      * @see https://dom.spec.whatwg.org/#dom-document-importnode
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/importNode
      */
     Node import_node(const Node& node, std::optional<std::variant<bool, ImportNodeOptions>> options = std::nullopt);
     /**
-     * The `adoptNode` method of `Document`, as the specification defines it.
+     * Moves a node from another document to this one: it is removed from its old parent, and from then on belongs to this
+     * document. Unlike `importNode`, nothing is copied.
+     *
+     * @return the same node.
+     *
+     * @throws margen::DomException `NotSupportedError` (`margen::DomException` named `NotSupportedError`) if the node is a document; `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if it is a shadow root.
+     *
+     * @par Example
+     * ```cpp
+     * auto adopted = document.adopt_node(node);
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#adoptNode
      * @see https://dom.spec.whatwg.org/#dom-document-adoptnode
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/adoptNode
      */
     Node adopt_node(const Node& node);
     /**
-     * The `createAttribute` method of `Document`, as the specification defines it.
+     * Makes an `Attr` node with the given name and an empty value, not attached to any element. Most code uses
+     * `element.setAttribute` instead.
+     *
+     * @return the new `Attr`.
+     *
+     * @throws margen::DomException `InvalidCharacterError` (`margen::DomException` named `InvalidCharacterError`) if the name is not valid.
+     *
+     * @par Example
+     * ```cpp
+     * auto attribute = document.create_attribute("data-id");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#createAttribute
      * @see https://dom.spec.whatwg.org/#dom-document-createattribute
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createAttribute
      */
     Attr create_attribute(std::string_view local_name);
     /**
-     * The `createAttributeNS` method of `Document`, as the specification defines it.
+     * Makes an `Attr` node in a namespace (for `xlink:href`, for example), not attached to any element.
+     *
+     * @return the new `Attr`.
+     *
+     * @throws margen::DomException `InvalidCharacterError` (`margen::DomException` named `InvalidCharacterError`) if the name is not valid; `NamespaceError` (`margen::DomException` named `NamespaceError`) if the prefix and namespace do not fit together.
+     *
+     * @par Example
+     * ```cpp
+     * auto attribute = document.create_attribute_ns("http://www.w3.org/1999/xlink", "xlink:href");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#createAttributeNS
      * @see https://dom.spec.whatwg.org/#dom-document-createattributens
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createAttributeNS
      */
     Attr create_attribute_ns(std::optional<std::string_view> namespace_uri, std::string_view qualified_name);
     /**
-     * The `createEvent` method of `Document`, as the specification defines it.
+     * The old way to make an event: pass the name of an event interface (`"Event"`, `"MouseEvent"`, `"CustomEvent"`), then
+     * call the event's `init...` method before dispatching it. Prefer the event's constructor (`new Event("change")`).
+     *
+     * @return a new, uninitialised event of that interface.
+     *
+     * @throws margen::DomException `NotSupportedError` (`margen::DomException` named `NotSupportedError`) if the name is not an interface this method knows.
+     *
+     * @par Example
+     * ```cpp
+     * auto event = document.create_event("Event");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#createEvent
      * @see https://dom.spec.whatwg.org/#dom-document-createevent
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createEvent
      */
     Event create_event(std::string_view type);
     /**
-     * The `createRange` method of `Document`, as the specification defines it.
+     * Makes a `Range` that starts and ends at the beginning of the document. Move its ends with `setStart` and `setEnd`, or
+     * select a node with `selectNode`.
+     *
+     * @return the new range.
+     *
+     * @par Example
+     * ```cpp
+     * auto range = document.create_range();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#createRange
      * @see https://dom.spec.whatwg.org/#dom-document-createrange
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createRange
      */
     Range create_range();
     /**
-     * The `createNodeIterator` method of `Document`, as the specification defines it.
+     * Makes a `NodeIterator` that walks the nodes under `root` in document order, one at a time. `whatToShow` limits it to
+     * kinds of node (`NodeFilter.SHOW_ELEMENT`, `SHOW_TEXT`, ...) and an optional filter can accept or skip each one.
+     *
+     * @return the new iterator.
+     *
+     * @par Example
+     * ```cpp
+     * auto iterator = document.create_node_iterator(root);
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#createNodeIterator
      * @see https://dom.spec.whatwg.org/#dom-document-createnodeiterator
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createNodeIterator
      */
     NodeIterator create_node_iterator(const Node& root, std::uint32_t what_to_show = 4294967295, const NodeFilter* filter = nullptr);
     /**
-     * The `createTreeWalker` method of `Document`, as the specification defines it.
+     * Makes a `TreeWalker`, which moves through the nodes under `root` like a cursor: to the parent, the first or next
+     * child, the next sibling. Like `createNodeIterator`, it can be limited by kind of node and by a filter.
+     *
+     * @return the new tree walker.
+     *
+     * @par Example
+     * ```cpp
+     * auto walker = document.create_tree_walker(root);
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#createTreeWalker
      * @see https://dom.spec.whatwg.org/#dom-document-createtreewalker
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createTreeWalker
      */
     TreeWalker create_tree_walker(const Node& root, std::uint32_t what_to_show = 4294967295, const NodeFilter* filter = nullptr);
     /**
-     * The `xmlEncoding` property of `Document`, as the specification defines it.
+     * The encoding named in an XML document's declaration (`<?xml version="1.0" encoding="UTF-8"?>`).
+     *
+     * @return the encoding, or null for HTML documents and XML documents that do not name one.
+     *
+     * @par Example
+     * ```cpp
+     * auto encoding = document.xml_encoding();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#xmlEncoding
      * @see https://dom.spec.whatwg.org/#dom-document-xmlencoding
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlEncoding
      */
     std::optional<std::string> xml_encoding() const;
     /**
-     * The `xmlVersion` property of `Document`, as the specification defines it.
+     * The version in an XML document's declaration. This member is obsolete: the web is removing it.
+     *
+     * @return the version (usually `"1.0"`), or null for HTML documents.
+     *
+     * @par Example
+     * ```cpp
+     * auto version = document.xml_version();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#xmlVersion
      * @see https://dom.spec.whatwg.org/#dom-document-xmlversion
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlVersion
      */
     std::optional<std::string> xml_version() const;
     /**
-     * The `xmlVersion` property of `Document`, as the specification defines it.
+     * The version in an XML document's declaration. This member is obsolete: the web is removing it.
+     *
+     * @return the version (usually `"1.0"`), or null for HTML documents.
+     *
+     * @par Example
+     * ```cpp
+     * auto version = document.xml_version();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#xmlVersion
      * @see https://dom.spec.whatwg.org/#dom-document-xmlversion
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlVersion
      */
     void set_xml_version(std::optional<std::string_view> value);
     /**
-     * The `xmlStandalone` property of `Document`, as the specification defines it.
+     * The `standalone` flag of an XML document's declaration. This member is obsolete: the web is removing it.
+     *
+     * @return true if the declaration says `standalone="yes"`.
+     *
+     * @par Example
+     * ```cpp
+     * auto standalone = document.xml_standalone();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#xmlStandalone
      * @see https://dom.spec.whatwg.org/#dom-document-xmlstandalone
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlStandalone
      */
     bool xml_standalone() const;
     /**
-     * The `xmlStandalone` property of `Document`, as the specification defines it.
+     * The `standalone` flag of an XML document's declaration. This member is obsolete: the web is removing it.
+     *
+     * @return true if the declaration says `standalone="yes"`.
+     *
+     * @par Example
+     * ```cpp
+     * auto standalone = document.xml_standalone();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#xmlStandalone
      * @see https://dom.spec.whatwg.org/#dom-document-xmlstandalone
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlStandalone
      */
     void set_xml_standalone(bool value);
     /**
-     * The `caretRangeFromPoint` method of `Document`, as the specification defines it.
+     * The text position under a point in the viewport, as a collapsed `Range`: where a caret would go if the user clicked
+     * there. The point is in CSS pixels from the top left of the viewport.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @note `caretPositionFromPoint` is the standard version; this one is a long-standing WebKit and Blink extension.
+     *
+     * @return a collapsed range, or null if the point is outside the page or not over anything that holds text positions.
+     *
+     * @par Example
+     * ```cpp
+     * auto range = document.caret_range_from_point(120, 48);
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#caretRangeFromPoint
      * @see https://dom.spec.whatwg.org/#dom-document-caretrangefrompoint
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/caretRangeFromPoint
      */
     std::optional<Range> caret_range_from_point(std::int32_t x = 0, std::int32_t y = 0);
     /**
-     * The `ariaNotify` method of `Document`, as the specification defines it.
+     * Asks assistive technology, such as a screen reader, to announce a message. Margen has no assistive technology attached,
+     * so the call is accepted and has no visible effect.
+     *
+     * @par Example
+     * ```cpp
+     * document.aria_notify("Saved");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#ariaNotify
      * @see https://dom.spec.whatwg.org/#dom-document-arianotify
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/ariaNotify
      */
     void aria_notify(std::string_view announcement);
     /**
-     * The `ariaNotify` method of `Document`, as the specification defines it.
+     * Asks assistive technology, such as a screen reader, to announce a message. Margen has no assistive technology attached,
+     * so the call is accepted and has no visible effect.
+     *
+     * @par Example
+     * ```cpp
+     * document.aria_notify("Saved");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#ariaNotify
      * @see https://dom.spec.whatwg.org/#dom-document-arianotify
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/ariaNotify
      */
     void aria_notify(std::string_view announcement, const AriaNotifyOptions& options);
     /**
-     * The `timeline` property of `Document`, as the specification defines it.
+     * The document's default animation timeline. Its current time is the window's clock, so it moves when you call
+     * `window.advance(ms)`.
+     *
+     * @return the `DocumentTimeline`.
+     *
+     * @par Example
+     * ```cpp
+     * auto timeline = document.timeline();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#timeline
      * @see https://drafts.csswg.org/web-animations-1/#dom-document-timeline
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/timeline
      */
     DocumentTimeline timeline() const;
     /**
-     * The `scrollingElement` property of `Document`, as the specification defines it.
+     * The element that scrolls the page as a whole: the root element in standards mode, `<body>` in quirks mode.
      *
      * Needs the Layout engine (and Style) in the window.
+     *
+     * @return that element, or null if it does not exist.
+     *
+     * @par Example
+     * ```cpp
+     * auto scroller = document.scrolling_element();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#scrollingElement
      * @see https://drafts.csswg.org/cssom-view/#dom-document-scrollingelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/scrollingElement
      */
     std::optional<Element> scrolling_element() const;
     /**
-     * The `caretPositionFromPoint` method of `Document`, as the specification defines it.
+     * The text position under a point in the viewport: the node and the offset in it where a caret would go if the user
+     * clicked there. The point is in CSS pixels from the top left of the viewport.
      *
      * Needs the Layout engine (and Style) in the window.
      *
+     * @return a `CaretPosition`, or null if the point is outside the page or over nothing that holds text positions.
+     *
+     * @par Example
+     * ```cpp
+     * auto position = document.caret_position_from_point(120.0, 48.0);
+     * ```
+     *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#caretPositionFromPoint
      * @see https://drafts.csswg.org/cssom-view/#dom-document-caretpositionfrompoint
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/caretPositionFromPoint
      */
     std::optional<CaretPosition> caret_position_from_point(double x, double y, const CaretPositionFromPointOptions& options = {});
     /**
-     * The `domain` property of `Document`, as the specification defines it.
+     * The host part of the document's URL. Setting it is an old way for pages on sibling subdomains to share access;
+     * Margen follows the specification's checks.
+     *
+     * @return the host, or the empty string for documents with no host (such as `about:blank`).
+     *
+     * @throws margen::DomException setting it raises `SecurityError` (`margen::DomException` named `SecurityError`) when the new value is not a suffix of the current host, and in documents with no host.
+     *
+     * @par Example
+     * ```cpp
+     * auto host = document.domain();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#domain
      * @see https://html.spec.whatwg.org/#dom-document-domain
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/domain
      */
     std::string domain() const;
     /**
-     * The `domain` property of `Document`, as the specification defines it.
+     * The host part of the document's URL. Setting it is an old way for pages on sibling subdomains to share access;
+     * Margen follows the specification's checks.
+     *
+     * @return the host, or the empty string for documents with no host (such as `about:blank`).
+     *
+     * @throws margen::DomException setting it raises `SecurityError` (`margen::DomException` named `SecurityError`) when the new value is not a suffix of the current host, and in documents with no host.
+     *
+     * @par Example
+     * ```cpp
+     * auto host = document.domain();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#domain
      * @see https://html.spec.whatwg.org/#dom-document-domain
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/domain
      */
     void set_domain(std::string_view value);
     /**
-     * The `referrer` property of `Document`, as the specification defines it.
+     * The address of the page that linked to this one. A Margen window is never reached by following a link, so this is the
+     * empty string.
+     *
+     * @return the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto from = document.referrer();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#referrer
      * @see https://html.spec.whatwg.org/#dom-document-referrer
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/referrer
      */
     std::string referrer() const;
     /**
-     * The `cookie` property of `Document`, as the specification defines it.
+     * The cookies of the document's address, as one `name=value; name=value` string. Margen keeps no cookies of its own:
+     * cookie storage is one of the browsing hooks a host will supply, which are still being designed. Until then, reading
+     * gives the empty string and setting has no lasting effect.
+     *
+     * @return the cookies as one string.
+     *
+     * @throws margen::DomException `SecurityError` (`margen::DomException` named `SecurityError`) for documents that cannot have cookies (such as `about:blank` or a `data:` URL).
+     *
+     * @par Example
+     * ```cpp
+     * auto cookies = document.cookie();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#cookie
      * @see https://html.spec.whatwg.org/#dom-document-cookie
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/cookie
      */
     std::string cookie() const;
     /**
-     * The `cookie` property of `Document`, as the specification defines it.
+     * The cookies of the document's address, as one `name=value; name=value` string. Margen keeps no cookies of its own:
+     * cookie storage is one of the browsing hooks a host will supply, which are still being designed. Until then, reading
+     * gives the empty string and setting has no lasting effect.
+     *
+     * @return the cookies as one string.
+     *
+     * @throws margen::DomException `SecurityError` (`margen::DomException` named `SecurityError`) for documents that cannot have cookies (such as `about:blank` or a `data:` URL).
+     *
+     * @par Example
+     * ```cpp
+     * auto cookies = document.cookie();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#cookie
      * @see https://html.spec.whatwg.org/#dom-document-cookie
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/cookie
      */
     void set_cookie(std::string_view value);
     /**
-     * The `lastModified` property of `Document`, as the specification defines it.
+     * When the document was last changed, as its server reported it, in the form `MM/DD/YYYY hh:mm:ss`. Content passed as a
+     * string has no such date, so this is the time the document was made, on the window's clock.
+     *
+     * @return the date and time as a string.
+     *
+     * @par Example
+     * ```cpp
+     * auto modified = document.last_modified();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#lastModified
      * @see https://html.spec.whatwg.org/#dom-document-lastmodified
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/lastModified
      */
     std::string last_modified() const;
     /**
-     * The `readyState` property of `Document`, as the specification defines it.
+     * How far loading has got: `"loading"` while the content is being parsed, `"interactive"` once parsing is done, and
+     * `"complete"` once every resource the page asked for has arrived (or failed). A window made from a string with nothing
+     * to load is `"complete"` by the time you get it.
+     *
+     * @return `"loading"`, `"interactive"` or `"complete"`.
+     *
+     * @par Example
+     * ```cpp
+     * auto state = document.ready_state();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#readyState
      * @see https://html.spec.whatwg.org/#dom-document-readystate
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/readyState
      */
     DocumentReadyState ready_state() const;
     /**
-     * The `title` property of `Document`, as the specification defines it.
+     * The text of the document's `<title>` element, with runs of white space collapsed to one space and the ends trimmed.
+     * For an SVG document, the text of the root's `<title>` child. Setting it changes that element's text, making a
+     * `<title>` in the `<head>` if there is none.
+     *
+     * @return the title, or the empty string if the document has none.
+     *
+     * @par Example
+     * ```cpp
+     * auto title = document.title();
+     * document.set_title("Report");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#title
      * @see https://html.spec.whatwg.org/#dom-document-title
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/title
      */
     std::string title() const;
     /**
-     * The `title` property of `Document`, as the specification defines it.
+     * The text of the document's `<title>` element, with runs of white space collapsed to one space and the ends trimmed.
+     * For an SVG document, the text of the root's `<title>` child. Setting it changes that element's text, making a
+     * `<title>` in the `<head>` if there is none.
+     *
+     * @return the title, or the empty string if the document has none.
+     *
+     * @par Example
+     * ```cpp
+     * auto title = document.title();
+     * document.set_title("Report");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#title
      * @see https://html.spec.whatwg.org/#dom-document-title
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/title
      */
     void set_title(std::string_view value);
     /**
-     * The `dir` property of `Document`, as the specification defines it.
+     * The text direction of the root element's `dir` attribute: `"ltr"`, `"rtl"` or `"auto"`. Setting it sets the
+     * attribute.
+     *
+     * @return the direction, or the empty string if the attribute is missing or not a known value.
+     *
+     * @par Example
+     * ```cpp
+     * auto direction = document.dir();
+     * document.set_dir("rtl");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#dir
      * @see https://html.spec.whatwg.org/#dom-document-dir
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/dir
      */
     std::string dir() const;
     /**
-     * The `dir` property of `Document`, as the specification defines it.
+     * The text direction of the root element's `dir` attribute: `"ltr"`, `"rtl"` or `"auto"`. Setting it sets the
+     * attribute.
+     *
+     * @return the direction, or the empty string if the attribute is missing or not a known value.
+     *
+     * @par Example
+     * ```cpp
+     * auto direction = document.dir();
+     * document.set_dir("rtl");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#dir
      * @see https://html.spec.whatwg.org/#dom-document-dir
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/dir
      */
     void set_dir(std::string_view value);
     /**
-     * The `body` property of `Document`, as the specification defines it.
+     * The document's `<body>` (or outermost `<frameset>`). Setting it replaces the current body, or adds one to the root
+     * element.
+     *
+     * @return the body element, or null if there is none.
+     *
+     * @throws margen::DomException setting it raises `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if the new value is not a `<body>` or `<frameset>` element, or if the document has no root element.
+     *
+     * @par Example
+     * ```cpp
+     * auto body = document.body();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#body
      * @see https://html.spec.whatwg.org/#dom-document-body
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/body
      */
     std::optional<HtmlElement> body() const;
     /**
-     * The `body` property of `Document`, as the specification defines it.
+     * The document's `<body>` (or outermost `<frameset>`). Setting it replaces the current body, or adds one to the root
+     * element.
+     *
+     * @return the body element, or null if there is none.
+     *
+     * @throws margen::DomException setting it raises `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if the new value is not a `<body>` or `<frameset>` element, or if the document has no root element.
+     *
+     * @par Example
+     * ```cpp
+     * auto body = document.body();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#body
      * @see https://html.spec.whatwg.org/#dom-document-body
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/body
      */
     void set_body(const HtmlElement* value);
     /**
-     * The `head` property of `Document`, as the specification defines it.
+     * The document's `<head>` element.
+     *
+     * @return the head element, or null if there is none.
+     *
+     * @par Example
+     * ```cpp
+     * auto head = document.head();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#head
      * @see https://html.spec.whatwg.org/#dom-document-head
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/head
      */
     std::optional<HtmlHeadElement> head() const;
     /**
-     * The `images` property of `Document`, as the specification defines it.
+     * Every `<img>` element in the document, in document order. The collection is live: it changes as the document does.
+     *
+     * @return an `HTMLCollection`.
+     *
+     * @par Example
+     * ```cpp
+     * auto images = document.images();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#images
      * @see https://html.spec.whatwg.org/#dom-document-images
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/images
      */
     HtmlCollection images() const;
     /**
-     * The `embeds` property of `Document`, as the specification defines it.
+     * Every `<embed>` element in the document, live.
+     *
+     * @return an `HTMLCollection`.
+     *
+     * @par Example
+     * ```cpp
+     * auto embeds = document.embeds();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#embeds
      * @see https://html.spec.whatwg.org/#dom-document-embeds
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/embeds
      */
     HtmlCollection embeds() const;
     /**
-     * The `plugins` property of `Document`, as the specification defines it.
+     * The same collection as `embeds`, under an older name.
+     *
+     * @return an `HTMLCollection` of the `<embed>` elements.
+     *
+     * @par Example
+     * ```cpp
+     * auto plugins = document.plugins();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#plugins
      * @see https://html.spec.whatwg.org/#dom-document-plugins
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/plugins
      */
     HtmlCollection plugins() const;
     /**
-     * The `links` property of `Document`, as the specification defines it.
+     * Every `<a>` and `<area>` element that has an `href` attribute, in document order, live.
+     *
+     * @return an `HTMLCollection`.
+     *
+     * @par Example
+     * ```cpp
+     * auto links = document.links();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#links
      * @see https://html.spec.whatwg.org/#dom-document-links
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/links
      */
     HtmlCollection links() const;
     /**
-     * The `forms` property of `Document`, as the specification defines it.
+     * Every `<form>` element in the document, live.
+     *
+     * @return an `HTMLCollection`.
+     *
+     * @par Example
+     * ```cpp
+     * auto forms = document.forms();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#forms
      * @see https://html.spec.whatwg.org/#dom-document-forms
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/forms
      */
     HtmlCollection forms() const;
     /**
-     * The `scripts` property of `Document`, as the specification defines it.
+     * Every `<script>` element in the document, live. The scripts are there to read: Margen never runs them.
+     *
+     * @return an `HTMLCollection`.
+     *
+     * @par Example
+     * ```cpp
+     * auto scripts = document.scripts();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#scripts
      * @see https://html.spec.whatwg.org/#dom-document-scripts
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/scripts
      */
     HtmlCollection scripts() const;
     /**
-     * The `getElementsByName` method of `Document`, as the specification defines it.
+     * Every element whose `name` attribute equals the given value (form controls, mostly), in document order. The list is
+     * live.
+     *
+     * @return a `NodeList`.
+     *
+     * @par Example
+     * ```cpp
+     * auto fields = document.get_elements_by_name("email");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#getElementsByName
      * @see https://html.spec.whatwg.org/#dom-document-getelementsbyname
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByName
      */
     NodeList get_elements_by_name(std::string_view element_name);
     /**
-     * The `currentScript` property of `Document`, as the specification defines it.
+     * On the web, the `<script>` element whose code is running. Margen never runs scripts, so there is none.
+     *
+     * @return null.
+     *
+     * @par Example
+     * ```cpp
+     * auto script = document.current_script();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#currentScript
      * @see https://html.spec.whatwg.org/#dom-document-currentscript
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/currentScript
      */
     std::optional<Element> current_script() const;
     /**
-     * The `close` method of `Document`, as the specification defines it.
+     * Ends a stream of `document.write` calls started with `document.open`, so the parser finishes the document.
+     *
+     * @throws margen::DomException `InvalidStateError` (`margen::DomException` named `InvalidStateError`) in an XML document.
+     *
+     * @par Example
+     * ```cpp
+     * document.close();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#close
      * @see https://html.spec.whatwg.org/#dom-document-close
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/close
      */
     void close();
     /**
-     * The `write` method of `Document`, as the specification defines it.
+     * Writes markup into the document's parser. On the web this is meant for scripts that run while the page loads. Called
+     * on a document that has finished loading, as Margen documents usually have, it first clears the whole document, so it is
+     * rarely what you want: use `innerHTML`, `insertAdjacentHTML` or `append` instead.
+     *
+     * @throws margen::DomException `InvalidStateError` (`margen::DomException` named `InvalidStateError`) in an XML document.
+     *
+     * @par Example
+     * ```cpp
+     * document.write({"<p>Generated</p>"});
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#write
      * @see https://html.spec.whatwg.org/#dom-document-write
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/write
      */
     void write(std::initializer_list<std::string_view> text = {});
     /**
-     * The `writeln` method of `Document`, as the specification defines it.
+     * The same as `write`, followed by a newline.
+     *
+     * @throws margen::DomException `InvalidStateError` (`margen::DomException` named `InvalidStateError`) in an XML document.
+     *
+     * @par Example
+     * ```cpp
+     * document.writeln({"<p>Generated</p>"});
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#writeln
      * @see https://html.spec.whatwg.org/#dom-document-writeln
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/writeln
      */
     void writeln(std::initializer_list<std::string_view> text = {});
     /**
-     * The `hasFocus` method of `Document`, as the specification defines it.
+     * Whether this document, or something inside it, has focus.
+     *
+     * @return true if the document's window is focused and the focus is in this document.
+     *
+     * @par Example
+     * ```cpp
+     * auto focused = document.has_focus();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#hasFocus
      * @see https://html.spec.whatwg.org/#dom-document-hasfocus
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/hasFocus
      */
     bool has_focus();
     /**
-     * The `designMode` property of `Document`, as the specification defines it.
+     * Whether the whole document is editable, as if every element had `contenteditable`. Set it to `"on"` or `"off"`; other
+     * values are ignored.
+     *
+     * @return `"on"` or `"off"`.
+     *
+     * @par Example
+     * ```cpp
+     * auto mode = document.design_mode();
+     * document.set_design_mode("on");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#designMode
      * @see https://html.spec.whatwg.org/#dom-document-designmode
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/designMode
      */
     std::string design_mode() const;
     /**
-     * The `designMode` property of `Document`, as the specification defines it.
+     * Whether the whole document is editable, as if every element had `contenteditable`. Set it to `"on"` or `"off"`; other
+     * values are ignored.
+     *
+     * @return `"on"` or `"off"`.
+     *
+     * @par Example
+     * ```cpp
+     * auto mode = document.design_mode();
+     * document.set_design_mode("on");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#designMode
      * @see https://html.spec.whatwg.org/#dom-document-designmode
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/designMode
      */
     void set_design_mode(std::string_view value);
     /**
-     * The `execCommand` method of `Document`, as the specification defines it.
+     * Runs an editing command (`"bold"`, `"insertText"`, `"delete"`, ...) on the current selection in editable content
+     * (`contenteditable` elements, or the whole document with `designMode`). This is an old API that each browser implements a
+     * little differently; Margen behaves as WebKit does.
+     *
+     * @return true if the command ran, false if it is unknown or not possible here.
+     *
+     * @par Example
+     * ```cpp
+     * auto done = document.exec_command("bold");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#execCommand
      * @see https://html.spec.whatwg.org/#dom-document-execcommand
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/execCommand
      */
     bool exec_command(std::string_view command_id, bool show_ui = false, std::optional<std::string_view> value = std::nullopt);
     /**
-     * The `queryCommandEnabled` method of `Document`, as the specification defines it.
+     * Whether an editing command could run now, on the current selection.
+     *
+     * @return true if `execCommand` with this command would do something.
+     *
+     * @par Example
+     * ```cpp
+     * auto enabled = document.query_command_enabled("bold");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#queryCommandEnabled
      * @see https://html.spec.whatwg.org/#dom-document-querycommandenabled
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandEnabled
      */
     bool query_command_enabled(std::string_view command_id);
     /**
-     * The `queryCommandIndeterm` method of `Document`, as the specification defines it.
+     * Whether an editing command's state is mixed for the current selection (part bold, part not).
+     *
+     * @return true if the state is mixed.
+     *
+     * @par Example
+     * ```cpp
+     * auto mixed = document.query_command_indeterm("bold");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#queryCommandIndeterm
      * @see https://html.spec.whatwg.org/#dom-document-querycommandindeterm
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandIndeterm
      */
     bool query_command_indeterm(std::string_view command_id);
     /**
-     * The `queryCommandState` method of `Document`, as the specification defines it.
+     * Whether an editing command's state is on for the current selection (the selection is bold, for `"bold"`).
+     *
+     * @return true if it is on.
+     *
+     * @par Example
+     * ```cpp
+     * auto bold = document.query_command_state("bold");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#queryCommandState
      * @see https://html.spec.whatwg.org/#dom-document-querycommandstate
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandState
      */
     bool query_command_state(std::string_view command_id);
     /**
-     * The `queryCommandSupported` method of `Document`, as the specification defines it.
+     * Whether the editing command is one this engine knows.
+     *
+     * @return true if it is supported.
+     *
+     * @par Example
+     * ```cpp
+     * auto supported = document.query_command_supported("insertText");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#queryCommandSupported
      * @see https://html.spec.whatwg.org/#dom-document-querycommandsupported
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandSupported
      */
     bool query_command_supported(std::string_view command_id);
     /**
-     * The `queryCommandValue` method of `Document`, as the specification defines it.
+     * The value of an editing command for the current selection, such as the font name for `"fontName"`.
+     *
+     * @return the value as a string, or the empty string if the command has none.
+     *
+     * @par Example
+     * ```cpp
+     * auto font = document.query_command_value("fontName");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#queryCommandValue
      * @see https://html.spec.whatwg.org/#dom-document-querycommandvalue
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandValue
      */
     std::string query_command_value(std::string_view command_id);
     /**
-     * The `fgColor` property of `Document`, as the specification defines it.
+     * The `text` attribute of `<body>`: the default text colour in old HTML. Obsolete; use CSS `color` instead.
+     *
+     * @return the attribute's value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto color = document.fg_color();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#fgColor
      * @see https://html.spec.whatwg.org/#dom-document-fgcolor
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/fgColor
      */
     std::string fg_color() const;
     /**
-     * The `fgColor` property of `Document`, as the specification defines it.
+     * The `text` attribute of `<body>`: the default text colour in old HTML. Obsolete; use CSS `color` instead.
+     *
+     * @return the attribute's value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto color = document.fg_color();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#fgColor
      * @see https://html.spec.whatwg.org/#dom-document-fgcolor
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/fgColor
      */
     void set_fg_color(std::string_view value);
     /**
-     * The `linkColor` property of `Document`, as the specification defines it.
+     * The `link` attribute of `<body>`: the colour of unvisited links in old HTML. Obsolete; use CSS instead.
+     *
+     * @return the attribute's value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto color = document.link_color();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#linkColor
      * @see https://html.spec.whatwg.org/#dom-document-linkcolor
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/linkColor
      */
     std::string link_color() const;
     /**
-     * The `linkColor` property of `Document`, as the specification defines it.
+     * The `link` attribute of `<body>`: the colour of unvisited links in old HTML. Obsolete; use CSS instead.
+     *
+     * @return the attribute's value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto color = document.link_color();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#linkColor
      * @see https://html.spec.whatwg.org/#dom-document-linkcolor
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/linkColor
      */
     void set_link_color(std::string_view value);
     /**
-     * The `vlinkColor` property of `Document`, as the specification defines it.
+     * The `vlink` attribute of `<body>`: the colour of visited links in old HTML. Obsolete; use CSS instead.
+     *
+     * @return the attribute's value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto color = document.vlink_color();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#vlinkColor
      * @see https://html.spec.whatwg.org/#dom-document-vlinkcolor
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/vlinkColor
      */
     std::string vlink_color() const;
     /**
-     * The `vlinkColor` property of `Document`, as the specification defines it.
+     * The `vlink` attribute of `<body>`: the colour of visited links in old HTML. Obsolete; use CSS instead.
+     *
+     * @return the attribute's value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto color = document.vlink_color();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#vlinkColor
      * @see https://html.spec.whatwg.org/#dom-document-vlinkcolor
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/vlinkColor
      */
     void set_vlink_color(std::string_view value);
     /**
-     * The `alinkColor` property of `Document`, as the specification defines it.
+     * The `alink` attribute of `<body>`: the colour of a link while it is being clicked, in old HTML. Obsolete; use CSS
+     * instead.
+     *
+     * @return the attribute's value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto color = document.alink_color();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#alinkColor
      * @see https://html.spec.whatwg.org/#dom-document-alinkcolor
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/alinkColor
      */
     std::string alink_color() const;
     /**
-     * The `alinkColor` property of `Document`, as the specification defines it.
+     * The `alink` attribute of `<body>`: the colour of a link while it is being clicked, in old HTML. Obsolete; use CSS
+     * instead.
+     *
+     * @return the attribute's value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto color = document.alink_color();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#alinkColor
      * @see https://html.spec.whatwg.org/#dom-document-alinkcolor
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/alinkColor
      */
     void set_alink_color(std::string_view value);
     /**
-     * The `bgColor` property of `Document`, as the specification defines it.
+     * The `bgcolor` attribute of `<body>`: the page background in old HTML. Obsolete; use CSS `background-color` instead.
+     *
+     * @return the attribute's value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto color = document.bg_color();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#bgColor
      * @see https://html.spec.whatwg.org/#dom-document-bgcolor
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/bgColor
      */
     std::string bg_color() const;
     /**
-     * The `bgColor` property of `Document`, as the specification defines it.
+     * The `bgcolor` attribute of `<body>`: the page background in old HTML. Obsolete; use CSS `background-color` instead.
+     *
+     * @return the attribute's value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto color = document.bg_color();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#bgColor
      * @see https://html.spec.whatwg.org/#dom-document-bgcolor
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/bgColor
      */
     void set_bg_color(std::string_view value);
     /**
-     * The `anchors` property of `Document`, as the specification defines it.
+     * Every `<a>` element that has a `name` attribute, live. Obsolete: today an element's `id` does this job.
+     *
+     * @return an `HTMLCollection`.
+     *
+     * @par Example
+     * ```cpp
+     * auto anchors = document.anchors();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#anchors
      * @see https://html.spec.whatwg.org/#dom-document-anchors
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/anchors
      */
     HtmlCollection anchors() const;
     /**
-     * The `applets` property of `Document`, as the specification defines it.
+     * An obsolete collection kept so old code does not break. Browsers no longer support applets.
+     *
+     * @return an empty `HTMLCollection`.
+     *
+     * @par Example
+     * ```cpp
+     * auto applets = document.applets();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#applets
      * @see https://html.spec.whatwg.org/#dom-document-applets
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/applets
      */
     HtmlCollection applets() const;
     /**
-     * The `clear` method of `Document`, as the specification defines it.
+     * Does nothing. It once cleared the document, and is kept so old code does not break.
+     *
+     * @par Example
+     * ```cpp
+     * document.clear();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#clear
      * @see https://html.spec.whatwg.org/#dom-document-clear
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/clear
      */
     void clear();
     /**
-     * The `captureEvents` method of `Document`, as the specification defines it.
+     * Does nothing. It is left over from an old event model, and is kept so old code does not break.
+     *
+     * @par Example
+     * ```cpp
+     * document.capture_events();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#captureEvents
      * @see https://html.spec.whatwg.org/#dom-document-captureevents
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/captureEvents
      */
     void capture_events();
     /**
-     * The `releaseEvents` method of `Document`, as the specification defines it.
+     * Does nothing. It is left over from an old event model, and is kept so old code does not break.
+     *
+     * @par Example
+     * ```cpp
+     * document.release_events();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#releaseEvents
      * @see https://html.spec.whatwg.org/#dom-document-releaseevents
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/releaseEvents
      */
     void release_events();
     /**
-     * The `getSelection` method of `Document`, as the specification defines it.
+     * The document's selection: what is selected, or where the caret is.
+     *
+     * @return the `Selection`, or null if the document has no window.
+     *
+     * @par Example
+     * ```cpp
+     * auto selection = document.get_selection();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#getSelection
      * @see https://w3c.github.io/selection-api/#dom-document-getselection
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getSelection
      */
     std::optional<Selection> get_selection();
     /**
-     * The `children` property of `Document`, as the specification defines it.
+     * The document's element children. A document has at most one: the root element.
+     *
+     * @return a live `HTMLCollection`.
+     *
+     * @par Example
+     * ```cpp
+     * auto children = document.children();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#children
      * @see https://dom.spec.whatwg.org/#dom-parentnode-children
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/children
      */
     HtmlCollection children() const;
     /**
-     * The `firstElementChild` property of `Document`, as the specification defines it.
+     * The first element child: for a document, the root element.
+     *
+     * @return the element, or null.
+     *
+     * @par Example
+     * ```cpp
+     * auto root = document.first_element_child();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#firstElementChild
      * @see https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/firstElementChild
      */
     std::optional<Element> first_element_child() const;
     /**
-     * The `lastElementChild` property of `Document`, as the specification defines it.
+     * The last element child: for a document, the root element.
+     *
+     * @return the element, or null.
+     *
+     * @par Example
+     * ```cpp
+     * auto root = document.last_element_child();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#lastElementChild
      * @see https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/lastElementChild
      */
     std::optional<Element> last_element_child() const;
     /**
-     * The `childElementCount` property of `Document`, as the specification defines it.
+     * The number of element children: 1 for a document with a root element, 0 otherwise.
+     *
+     * @return a whole number.
+     *
+     * @par Example
+     * ```cpp
+     * auto count = document.child_element_count();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#childElementCount
      * @see https://dom.spec.whatwg.org/#dom-parentnode-childelementcount
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/childElementCount
      */
     std::uint32_t child_element_count() const;
     /**
-     * The `prepend` method of `Document`, as the specification defines it.
+     * Inserts nodes or strings before the first child. A string becomes a text node. For a document, the result must still
+     * have at most one element and one doctype.
+     *
+     * @throws margen::DomException `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if the result would not be a valid document (two root elements, for example).
+     *
+     * @par Example
+     * ```cpp
+     * auto comment = document.create_comment("generated");
+     * document.prepend({&comment});
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#prepend
      * @see https://dom.spec.whatwg.org/#dom-parentnode-prepend
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/prepend
      */
     void prepend(std::initializer_list<std::variant<const Node*, std::string_view>> nodes = {});
     /**
-     * The `append` method of `Document`, as the specification defines it.
+     * Inserts nodes or strings after the last child. A string becomes a text node. For a document, the result must still
+     * have at most one element and one doctype.
+     *
+     * @throws margen::DomException `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if the result would not be a valid document (two root elements, or text at the top level).
+     *
+     * @par Example
+     * ```cpp
+     * auto comment = document.create_comment("end");
+     * document.append({&comment});
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#append
      * @see https://dom.spec.whatwg.org/#dom-parentnode-append
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/append
      */
     void append(std::initializer_list<std::variant<const Node*, std::string_view>> nodes = {});
     /**
-     * The `replaceChildren` method of `Document`, as the specification defines it.
+     * Removes every child and inserts the given nodes or strings in their place.
+     *
+     * @throws margen::DomException `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if the result would not be a valid document.
+     *
+     * @par Example
+     * ```cpp
+     * auto root = document.create_element("html");
+     * document.replace_children({&root});
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#replaceChildren
      * @see https://dom.spec.whatwg.org/#dom-parentnode-replacechildren
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/replaceChildren
      */
     void replace_children(std::initializer_list<std::variant<const Node*, std::string_view>> nodes = {});
     /**
-     * The `moveBefore` method of `Document`, as the specification defines it.
+     * Moves a node that is already in this document to a new place among the document's children, before `child` (or at
+     * the end for null). Unlike removing and inserting it again, the node keeps its state: focus, running animations and
+     * the like are not reset.
+     *
+     * @throws margen::DomException `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if the move would make an invalid document or the node is not in the same document; `NotFoundError` (`margen::DomException` named `NotFoundError`) if `child` is not a child of the document.
+     *
+     * @par Example
+     * ```cpp
+     * document.move_before(node, nullptr);
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#moveBefore
      * @see https://dom.spec.whatwg.org/#dom-parentnode-movebefore
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/moveBefore
      */
     void move_before(const Node& node, const Node* child);
     /**
-     * The `querySelector` method of `Document`, as the specification defines it.
+     * The first element in the document, in document order, that matches a CSS selector.
+     *
+     * @return the first match, or null.
+     *
+     * @throws margen::DomException `SyntaxError` (`margen::DomException` named `SyntaxError`) if the selector is not valid CSS.
+     *
+     * @par Example
+     * ```cpp
+     * auto main = document.query_selector("main");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#querySelector
      * @see https://dom.spec.whatwg.org/#dom-parentnode-queryselector
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelector
      */
     std::optional<Element> query_selector(std::string_view selectors);
     /**
-     * The `querySelectorAll` method of `Document`, as the specification defines it.
+     * All the elements in the document that match a CSS selector, as a static list: later changes to the document do not
+     * change it.
+     *
+     * @return a `NodeList` in document order; empty if nothing matches.
+     *
+     * @throws margen::DomException `SyntaxError` (`margen::DomException` named `SyntaxError`) if the selector is not valid CSS.
+     *
+     * @par Example
+     * ```cpp
+     * auto items = document.query_selector_all("li.done");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#querySelectorAll
      * @see https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelectorAll
      */
     NodeList query_selector_all(std::string_view selectors);
     /**
-     * The `getElementById` method of `Document`, as the specification defines it.
+     * The element whose `id` is exactly the given string. IDs should be unique; if several elements share one, the first in
+     * document order is returned.
+     *
+     * @return the element, or null.
+     *
+     * @par Example
+     * ```cpp
+     * auto main = document.get_element_by_id("main");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#getElementById
      * @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementById
      */
     std::optional<Element> get_element_by_id(std::string_view element_id);
     /**
-     * The `activeElement` property of `Document`, as the specification defines it.
+     * The element that has focus. Focus moves when you call `focus()` on an element, or when input you deliver to the window
+     * (`pointer`, `key`) moves it, as a click or the Tab key would.
+     *
+     * @return the focused element; `<body>` when nothing is focused; null when there is no body either.
+     *
+     * @par Example
+     * ```cpp
+     * auto focused = document.active_element();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#activeElement
      * @see https://dom.spec.whatwg.org/#dom-documentorshadowroot-activeelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/activeElement
      */
     std::optional<Element> active_element() const;
     /**
-     * The `elementFromPoint` method of `Document`, as the specification defines it.
+     * The topmost element under a point in the viewport, as a click there would hit it. The point is in CSS pixels from the
+     * top left of the viewport; elements with `pointer-events: none` are skipped.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @return the element, or null if the point is outside the viewport.
+     *
+     * @par Example
+     * ```cpp
+     * auto hit = document.element_from_point(120.0, 48.0);
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#elementFromPoint
      * @see https://dom.spec.whatwg.org/#dom-documentorshadowroot-elementfrompoint
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/elementFromPoint
      */
     std::optional<Element> element_from_point(double x, double y);
     /**
-     * The `elementsFromPoint` method of `Document`, as the specification defines it.
+     * Every element under a point in the viewport, from the topmost down to the root element.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @return a list of elements; empty if the point is outside the viewport.
+     *
+     * @par Example
+     * ```cpp
+     * auto stack = document.elements_from_point(120.0, 48.0);
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#elementsFromPoint
      * @see https://dom.spec.whatwg.org/#dom-documentorshadowroot-elementsfrompoint
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/elementsFromPoint
      */
     std::vector<Element> elements_from_point(double x, double y);
     /**
-     * The `getAnimations` method of `Document`, as the specification defines it.
+     * Every animation running on elements of the document: CSS animations, CSS transitions and those started with
+     * `element.animate`, in the order they were made.
+     *
+     * Needs the Style engine in the window.
+     *
+     * @return a list of `Animation` objects.
+     *
+     * @par Example
+     * ```cpp
+     * auto animations = document.get_animations();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#getAnimations
      * @see https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getAnimations
      */
     std::vector<Animation> get_animations();
     /**
-     * The `styleSheets` property of `Document`, as the specification defines it.
+     * The document's style sheets, in document order: one for each `<style>` element and each `<link rel=stylesheet>` that
+     * has loaded. Sheets added with `adoptedStyleSheets` are not in this list.
+     *
+     * @note a `<link rel=stylesheet>` is only loaded if the window can load resources (see the loading guide); until then it is not in the list.
+     *
+     * @return a `StyleSheetList`.
+     *
+     * @par Example
+     * ```cpp
+     * auto sheets = document.style_sheets();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#styleSheets
      * @see https://drafts.csswg.org/cssom/#dom-documentorshadowroot-stylesheets
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/styleSheets
      */
     StyleSheetList style_sheets() const;
 };
@@ -12585,7 +13706,24 @@ public:
 };
 
 /**
- * The `HTMLElement` interface, as the specification defines it.
+ * An element of the HTML namespace: `<div>`, `<p>`, `<button>` and every other HTML tag. Specific tags have their own
+ * interfaces that inherit from this one (`HTMLAnchorElement` for `<a>`, `HTMLInputElement` for `<input>`), and an unknown
+ * tag is an `HTMLUnknownElement`, which adds nothing.
+ *
+ * On top of `Element`, an HTML element has the HTML Standard's global attributes as properties (`title`, `lang`,
+ * `hidden`, `tabIndex`), its inline style (`style`), its `data-*` attributes (`dataset`), focus, popovers and the
+ * `offset*` geometry. Most properties reflect an attribute: reading one reads the attribute, setting one writes it.
+ *
+ * `innerText` and the `offset*` members need the `Layout` engine, because they depend on how the element is rendered.
+ * Everything else works on a DOM-only window.
+ *
+ * @par Example
+ * ```cpp
+ * button.set_title("Save the form");
+ * auto style = button.style();
+ * style.set_property("color", "rebeccapurple");
+ * button.click();
+ * ```
  *
  * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html
  * @see https://html.spec.whatwg.org/#interface-htmlelement
@@ -12594,454 +13732,1048 @@ public:
 class HtmlElement : public Element {
 public:
     /**
-     * The `title` property of `HTMLElement`, as the specification defines it.
+     * The `title` attribute: advisory text about the element, which browsers show as a tooltip.
+     *
+     * @return the attribute's value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto hint = element.title();
+     * element.set_title("Opens in a new tab");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#title
      * @see https://html.spec.whatwg.org/#dom-title
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/title
      */
     std::string title() const;
     /**
-     * The `title` property of `HTMLElement`, as the specification defines it.
+     * The `title` attribute: advisory text about the element, which browsers show as a tooltip.
+     *
+     * @return the attribute's value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto hint = element.title();
+     * element.set_title("Opens in a new tab");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#title
      * @see https://html.spec.whatwg.org/#dom-title
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/title
      */
     void set_title(std::string_view value);
     /**
-     * The `lang` property of `HTMLElement`, as the specification defines it.
+     * The `lang` attribute: the language of the element's content, as a BCP 47 tag such as `en` or `pt-BR`. It affects
+     * hyphenation, quotes and font choice for the element and its descendants.
+     *
+     * @return the attribute's value, or the empty string. It does not look at ancestors: an element with no `lang` of its own gives the empty string even if its parent has one.
+     *
+     * @par Example
+     * ```cpp
+     * auto language = element.lang();
+     * element.set_lang("fr");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#lang
      * @see https://html.spec.whatwg.org/#dom-lang
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/lang
      */
     std::string lang() const;
     /**
-     * The `lang` property of `HTMLElement`, as the specification defines it.
+     * The `lang` attribute: the language of the element's content, as a BCP 47 tag such as `en` or `pt-BR`. It affects
+     * hyphenation, quotes and font choice for the element and its descendants.
+     *
+     * @return the attribute's value, or the empty string. It does not look at ancestors: an element with no `lang` of its own gives the empty string even if its parent has one.
+     *
+     * @par Example
+     * ```cpp
+     * auto language = element.lang();
+     * element.set_lang("fr");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#lang
      * @see https://html.spec.whatwg.org/#dom-lang
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/lang
      */
     void set_lang(std::string_view value);
     /**
-     * The `translate` property of `HTMLElement`, as the specification defines it.
+     * Whether translation tools should translate the element's text (the `translate` attribute, inherited from ancestors).
+     *
+     * @return true unless this element or the nearest ancestor with the attribute says `translate="no"`.
+     *
+     * @par Example
+     * ```cpp
+     * auto translatable = element.translate();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#translate
      * @see https://html.spec.whatwg.org/#dom-translate
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/translate
      */
     bool translate() const;
     /**
-     * The `translate` property of `HTMLElement`, as the specification defines it.
+     * Whether translation tools should translate the element's text (the `translate` attribute, inherited from ancestors).
+     *
+     * @return true unless this element or the nearest ancestor with the attribute says `translate="no"`.
+     *
+     * @par Example
+     * ```cpp
+     * auto translatable = element.translate();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#translate
      * @see https://html.spec.whatwg.org/#dom-translate
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/translate
      */
     void set_translate(bool value);
     /**
-     * The `dir` property of `HTMLElement`, as the specification defines it.
+     * The `dir` attribute: the element's text direction, `"ltr"`, `"rtl"` or `"auto"`.
+     *
+     * @return the attribute's value if it is one of those, otherwise the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto direction = element.dir();
+     * element.set_dir("auto");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#dir
      * @see https://html.spec.whatwg.org/#dom-dir
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dir
      */
     std::string dir() const;
     /**
-     * The `dir` property of `HTMLElement`, as the specification defines it.
+     * The `dir` attribute: the element's text direction, `"ltr"`, `"rtl"` or `"auto"`.
+     *
+     * @return the attribute's value if it is one of those, otherwise the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto direction = element.dir();
+     * element.set_dir("auto");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#dir
      * @see https://html.spec.whatwg.org/#dom-dir
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dir
      */
     void set_dir(std::string_view value);
     /**
-     * The `cue` property of `HTMLElement`, as the specification defines it.
+     * A WebKit extension for speech styling, from the CSS Speech module's `cue` property, reflected as an attribute. No
+     * other engine has it.
+     *
+     * @return the attribute's value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto cue = element.cue();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#cue
      * @see https://html.spec.whatwg.org/#dom-cue
      */
     bool cue() const;
     /**
-     * The `cue` property of `HTMLElement`, as the specification defines it.
+     * A WebKit extension for speech styling, from the CSS Speech module's `cue` property, reflected as an attribute. No
+     * other engine has it.
+     *
+     * @return the attribute's value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto cue = element.cue();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#cue
      * @see https://html.spec.whatwg.org/#dom-cue
      */
     void set_cue(bool value);
     /**
-     * The `cuebackground` property of `HTMLElement`, as the specification defines it.
+     * A WebKit extension for speech styling, related to `cue`. No other engine has it.
+     *
+     * @return the attribute's value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto background = element.cuebackground();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#cuebackground
      * @see https://html.spec.whatwg.org/#dom-cuebackground
      */
     bool cuebackground() const;
     /**
-     * The `cuebackground` property of `HTMLElement`, as the specification defines it.
+     * A WebKit extension for speech styling, related to `cue`. No other engine has it.
+     *
+     * @return the attribute's value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto background = element.cuebackground();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#cuebackground
      * @see https://html.spec.whatwg.org/#dom-cuebackground
      */
     void set_cuebackground(bool value);
     /**
-     * The `hidden` property of `HTMLElement`, as the specification defines it.
+     * Whether the element is hidden by the `hidden` attribute. A hidden element gets `display: none` from the default style
+     * sheet, so it has no box. Setting it to the string `"until-found"` keeps the content findable by in-page search.
+     *
+     * @return true if the attribute is present (or `"until-found"` when it says that).
+     *
+     * @par Example
+     * ```cpp
+     * void hide(margen::HtmlElement& element)
+     * {
+     *     element.set_hidden(true);
+     * }
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#hidden
      * @see https://html.spec.whatwg.org/#dom-hidden
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/hidden
      */
     std::optional<std::variant<bool, double, std::string>> hidden() const;
     /**
-     * The `hidden` property of `HTMLElement`, as the specification defines it.
+     * Whether the element is hidden by the `hidden` attribute. A hidden element gets `display: none` from the default style
+     * sheet, so it has no box. Setting it to the string `"until-found"` keeps the content findable by in-page search.
+     *
+     * @return true if the attribute is present (or `"until-found"` when it says that).
+     *
+     * @par Example
+     * ```cpp
+     * void hide(margen::HtmlElement& element)
+     * {
+     *     element.set_hidden(true);
+     * }
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#hidden
      * @see https://html.spec.whatwg.org/#dom-hidden
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/hidden
      */
     void set_hidden(std::optional<std::variant<bool, double, std::string_view>> value);
     /**
-     * The `click` method of `HTMLElement`, as the specification defines it.
+     * Acts as if the user clicked the element: a `click` event is dispatched to it and bubbles, and the element's activation
+     * behaviour runs (a checkbox toggles, a link would be followed, a form button submits). Nothing happens for a disabled
+     * form control.
+     *
+     * @note no pointer moves, and no `pointerdown` or `mouseup` events are sent. To simulate the whole sequence at a position, use `window.pointer(...)`.
+     *
+     * @par Example
+     * ```cpp
+     * element.click();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#click
      * @see https://html.spec.whatwg.org/#dom-click
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/click
      */
     void click();
     /**
-     * The `accessKey` property of `HTMLElement`, as the specification defines it.
+     * The `accessKey` attribute: a keyboard shortcut that focuses or activates the element.
+     *
+     * @return the attribute's value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto key = element.access_key();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#accessKey
      * @see https://html.spec.whatwg.org/#dom-accesskey
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/accessKey
      */
     std::string access_key() const;
     /**
-     * The `accessKey` property of `HTMLElement`, as the specification defines it.
+     * The `accessKey` attribute: a keyboard shortcut that focuses or activates the element.
+     *
+     * @return the attribute's value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto key = element.access_key();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#accessKey
      * @see https://html.spec.whatwg.org/#dom-accesskey
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/accessKey
      */
     void set_access_key(std::string_view value);
     /**
-     * The `accessKeyLabel` property of `HTMLElement`, as the specification defines it.
+     * How the element's access key would be shown to the user, with the platform's modifier keys (for example `⌃⌥S`).
+     *
+     * @return the label, or the empty string if the element has no access key.
+     *
+     * @par Example
+     * ```cpp
+     * auto label = element.access_key_label();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#accessKeyLabel
      * @see https://html.spec.whatwg.org/#dom-accesskeylabel
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/accessKeyLabel
      */
     std::string access_key_label() const;
     /**
-     * The `draggable` property of `HTMLElement`, as the specification defines it.
+     * Whether the element can be dragged. Links and images can be by default; other elements need `draggable="true"`.
+     *
+     * @return true if the element is draggable.
+     *
+     * @par Example
+     * ```cpp
+     * auto draggable = element.draggable();
+     * element.set_draggable(true);
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#draggable
      * @see https://html.spec.whatwg.org/#dom-draggable
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/draggable
      */
     bool draggable() const;
     /**
-     * The `draggable` property of `HTMLElement`, as the specification defines it.
+     * Whether the element can be dragged. Links and images can be by default; other elements need `draggable="true"`.
+     *
+     * @return true if the element is draggable.
+     *
+     * @par Example
+     * ```cpp
+     * auto draggable = element.draggable();
+     * element.set_draggable(true);
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#draggable
      * @see https://html.spec.whatwg.org/#dom-draggable
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/draggable
      */
     void set_draggable(bool value);
     /**
-     * The `spellcheck` property of `HTMLElement`, as the specification defines it.
+     * Whether the browser should check spelling in the element's editable text (the `spellcheck` attribute, inherited from
+     * ancestors).
+     *
+     * @return true if spelling should be checked. Margen has no spelling checker; the value only reports the attribute.
+     *
+     * @par Example
+     * ```cpp
+     * auto check = element.spellcheck();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#spellcheck
      * @see https://html.spec.whatwg.org/#dom-spellcheck
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/spellcheck
      */
     bool spellcheck() const;
     /**
-     * The `spellcheck` property of `HTMLElement`, as the specification defines it.
+     * Whether the browser should check spelling in the element's editable text (the `spellcheck` attribute, inherited from
+     * ancestors).
+     *
+     * @return true if spelling should be checked. Margen has no spelling checker; the value only reports the attribute.
+     *
+     * @par Example
+     * ```cpp
+     * auto check = element.spellcheck();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#spellcheck
      * @see https://html.spec.whatwg.org/#dom-spellcheck
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/spellcheck
      */
     void set_spellcheck(bool value);
     /**
-     * The `autocapitalize` property of `HTMLElement`, as the specification defines it.
+     * The `autocapitalize` attribute: how a virtual keyboard should capitalise text typed into the element: `"off"`,
+     * `"none"`, `"on"`, `"sentences"`, `"words"` or `"characters"`.
+     *
+     * @return the normalised value, or the empty string if it is not set.
+     *
+     * @par Example
+     * ```cpp
+     * auto mode = element.autocapitalize();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#autocapitalize
      * @see https://html.spec.whatwg.org/#dom-autocapitalize
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/autocapitalize
      */
     std::string autocapitalize() const;
     /**
-     * The `autocapitalize` property of `HTMLElement`, as the specification defines it.
+     * The `autocapitalize` attribute: how a virtual keyboard should capitalise text typed into the element: `"off"`,
+     * `"none"`, `"on"`, `"sentences"`, `"words"` or `"characters"`.
+     *
+     * @return the normalised value, or the empty string if it is not set.
+     *
+     * @par Example
+     * ```cpp
+     * auto mode = element.autocapitalize();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#autocapitalize
      * @see https://html.spec.whatwg.org/#dom-autocapitalize
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/autocapitalize
      */
     void set_autocapitalize(std::string_view value);
     /**
-     * The `innerText` property of `HTMLElement`, as the specification defines it.
+     * The element's text as it is rendered: hidden content is left out, `<br>` and block boundaries become line breaks, and
+     * white space is collapsed as CSS says. Setting it replaces the children with the text, turning line breaks into `<br>`
+     * elements.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @note `textContent` gives every text node, whatever the styling, and needs no engine. Use `innerText` when you want what a reader would see.
+     *
+     * @return the rendered text. For an element that is not rendered (it has `display: none`, or is not in the document), the same as `textContent`.
+     *
+     * @par Example
+     * ```cpp
+     * auto text = element.inner_text();
+     * element.set_inner_text("Done");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#innerText
      * @see https://html.spec.whatwg.org/#dom-innertext
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/innerText
      */
     std::string inner_text() const;
     /**
-     * The `innerText` property of `HTMLElement`, as the specification defines it.
+     * The element's text as it is rendered: hidden content is left out, `<br>` and block boundaries become line breaks, and
+     * white space is collapsed as CSS says. Setting it replaces the children with the text, turning line breaks into `<br>`
+     * elements.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @note `textContent` gives every text node, whatever the styling, and needs no engine. Use `innerText` when you want what a reader would see.
+     *
+     * @return the rendered text. For an element that is not rendered (it has `display: none`, or is not in the document), the same as `textContent`.
+     *
+     * @par Example
+     * ```cpp
+     * auto text = element.inner_text();
+     * element.set_inner_text("Done");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#innerText
      * @see https://html.spec.whatwg.org/#dom-innertext
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/innerText
      */
     void set_inner_text(std::string_view value);
     /**
-     * The `inert` property of `HTMLElement`, as the specification defines it.
+     * Whether the element and everything in it are inert: they cannot be focused or clicked and are hidden from assistive
+     * technology, though they are still drawn.
+     *
+     * @return true if the `inert` attribute is present.
+     *
+     * @par Example
+     * ```cpp
+     * auto inert = element.inert();
+     * element.set_inert(true);
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#inert
      * @see https://html.spec.whatwg.org/#dom-inert
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/inert
      */
     bool inert() const;
     /**
-     * The `inert` property of `HTMLElement`, as the specification defines it.
+     * Whether the element and everything in it are inert: they cannot be focused or clicked and are hidden from assistive
+     * technology, though they are still drawn.
+     *
+     * @return true if the `inert` attribute is present.
+     *
+     * @par Example
+     * ```cpp
+     * auto inert = element.inert();
+     * element.set_inert(true);
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#inert
      * @see https://html.spec.whatwg.org/#dom-inert
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/inert
      */
     void set_inert(bool value);
     /**
-     * The `headingOffset` property of `HTMLElement`, as the specification defines it.
+     * The `headingoffset` attribute, a new HTML feature still being specified: a number from 0 to 8 that shifts the level
+     * of the headings inside the element, so an `<h1>` inside can count as an `<h3>`.
+     *
+     * @return the offset, 0 when the attribute is missing.
+     *
+     * @par Example
+     * ```cpp
+     * auto offset = element.heading_offset();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#headingOffset
      * @see https://html.spec.whatwg.org/#dom-headingoffset
      */
     std::uint32_t heading_offset() const;
     /**
-     * The `headingOffset` property of `HTMLElement`, as the specification defines it.
+     * The `headingoffset` attribute, a new HTML feature still being specified: a number from 0 to 8 that shifts the level
+     * of the headings inside the element, so an `<h1>` inside can count as an `<h3>`.
+     *
+     * @return the offset, 0 when the attribute is missing.
+     *
+     * @par Example
+     * ```cpp
+     * auto offset = element.heading_offset();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#headingOffset
      * @see https://html.spec.whatwg.org/#dom-headingoffset
      */
     void set_heading_offset(std::uint32_t value);
     /**
-     * The `headingReset` property of `HTMLElement`, as the specification defines it.
+     * The `headingreset` attribute, a new HTML feature still being specified: when present, headings inside the element
+     * ignore the offsets of the element's ancestors.
+     *
+     * @return true if the attribute is present.
+     *
+     * @par Example
+     * ```cpp
+     * auto reset = element.heading_reset();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#headingReset
      * @see https://html.spec.whatwg.org/#dom-headingreset
      */
     bool heading_reset() const;
     /**
-     * The `headingReset` property of `HTMLElement`, as the specification defines it.
+     * The `headingreset` attribute, a new HTML feature still being specified: when present, headings inside the element
+     * ignore the offsets of the element's ancestors.
+     *
+     * @return true if the attribute is present.
+     *
+     * @par Example
+     * ```cpp
+     * auto reset = element.heading_reset();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#headingReset
      * @see https://html.spec.whatwg.org/#dom-headingreset
      */
     void set_heading_reset(bool value);
     /**
-     * The `showPopover` method of `HTMLElement`, as the specification defines it.
+     * Shows a popover element (one with the `popover` attribute) in the top layer, above everything else.
+     *
+     * @throws margen::DomException `NotSupportedError` (`margen::DomException` named `NotSupportedError`) if the element is not a popover; `InvalidStateError` (`margen::DomException` named `InvalidStateError`) if it is not in the document or is already shown as a dialog.
+     *
+     * @par Example
+     * ```cpp
+     * element.show_popover();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#showPopover
      * @see https://html.spec.whatwg.org/#dom-showpopover
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/showPopover
      */
     void show_popover(const ShowPopoverOptions& options = {});
     /**
-     * The `hidePopover` method of `HTMLElement`, as the specification defines it.
+     * Hides a popover element that is showing. Hiding one that is already hidden does nothing.
+     *
+     * @throws margen::DomException `NotSupportedError` (`margen::DomException` named `NotSupportedError`) if the element is not a popover; `InvalidStateError` (`margen::DomException` named `InvalidStateError`) if it is not in the document.
+     *
+     * @par Example
+     * ```cpp
+     * element.hide_popover();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#hidePopover
      * @see https://html.spec.whatwg.org/#dom-hidepopover
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/hidePopover
      */
     void hide_popover();
     /**
-     * The `togglePopover` method of `HTMLElement`, as the specification defines it.
+     * Shows the popover if it is hidden and hides it if it is showing; with a boolean, shows it for true and hides it for
+     * false.
+     *
+     * @return true if the popover is showing afterwards.
+     *
+     * @throws margen::DomException `NotSupportedError` (`margen::DomException` named `NotSupportedError`) if the element is not a popover; `InvalidStateError` (`margen::DomException` named `InvalidStateError`) if it is not in the document.
+     *
+     * @par Example
+     * ```cpp
+     * auto open = element.toggle_popover();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#togglePopover
      * @see https://html.spec.whatwg.org/#dom-togglepopover
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/togglePopover
      */
     bool toggle_popover(std::optional<std::variant<TogglePopoverOptions, bool>> options = std::nullopt);
     /**
-     * The `popover` property of `HTMLElement`, as the specification defines it.
+     * The `popover` attribute, which makes the element a popover: `"auto"` (closes when the user clicks elsewhere or another
+     * auto popover opens), `"manual"` or `"hint"`.
+     *
+     * @return the normalised value, or null if the element is not a popover.
+     *
+     * @par Example
+     * ```cpp
+     * auto kind = element.popover();
+     * element.set_popover("manual");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#popover
      * @see https://html.spec.whatwg.org/#dom-popover
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/popover
      */
     std::optional<std::string> popover() const;
     /**
-     * The `popover` property of `HTMLElement`, as the specification defines it.
+     * The `popover` attribute, which makes the element a popover: `"auto"` (closes when the user clicks elsewhere or another
+     * auto popover opens), `"manual"` or `"hint"`.
+     *
+     * @return the normalised value, or null if the element is not a popover.
+     *
+     * @par Example
+     * ```cpp
+     * auto kind = element.popover();
+     * element.set_popover("manual");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#popover
      * @see https://html.spec.whatwg.org/#dom-popover
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/popover
      */
     void set_popover(std::optional<std::string_view> value);
     /**
-     * The `outerText` property of `HTMLElement`, as the specification defines it.
+     * Reading it gives the same text as `innerText`. Setting it replaces the element itself, not just its children, with the
+     * text.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @return the rendered text, as `innerText`.
+     *
+     * @throws margen::DomException setting it raises `NoModificationAllowedError` (`margen::DomException` named `NoModificationAllowedError`) if the element has no parent.
+     *
+     * @par Example
+     * ```cpp
+     * auto text = element.outer_text();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#outerText
      * @see https://html.spec.whatwg.org/#dom-outertext
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/outerText
      */
     std::string outer_text() const;
     /**
-     * The `outerText` property of `HTMLElement`, as the specification defines it.
+     * Reading it gives the same text as `innerText`. Setting it replaces the element itself, not just its children, with the
+     * text.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @return the rendered text, as `innerText`.
+     *
+     * @throws margen::DomException setting it raises `NoModificationAllowedError` (`margen::DomException` named `NoModificationAllowedError`) if the element has no parent.
+     *
+     * @par Example
+     * ```cpp
+     * auto text = element.outer_text();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#outerText
      * @see https://html.spec.whatwg.org/#dom-outertext
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/outerText
      */
     void set_outer_text(std::string_view value);
     /**
-     * The `webkitdropzone` property of `HTMLElement`, as the specification defines it.
+     * An old WebKit attribute that said what can be dropped on the element. It does nothing today; drag and drop is handled
+     * with events.
+     *
+     * @return the attribute's value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto zone = element.webkitdropzone();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#webkitdropzone
      * @see https://html.spec.whatwg.org/#dom-webkitdropzone
      */
     std::string webkitdropzone() const;
     /**
-     * The `webkitdropzone` property of `HTMLElement`, as the specification defines it.
+     * An old WebKit attribute that said what can be dropped on the element. It does nothing today; drag and drop is handled
+     * with events.
+     *
+     * @return the attribute's value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto zone = element.webkitdropzone();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#webkitdropzone
      * @see https://html.spec.whatwg.org/#dom-webkitdropzone
      */
     void set_webkitdropzone(std::string_view value);
     /**
-     * The `offsetParent` property of `HTMLElement`, as the specification defines it.
+     * The element that `offsetTop` and `offsetLeft` are measured from: the nearest positioned ancestor, or a table cell,
+     * table or `<body>`.
      *
      * Needs the Layout engine (and Style) in the window.
+     *
+     * @return that element, or null for an element with no box, for `<body>` and `<html>`, and for fixed-position elements.
+     *
+     * @par Example
+     * ```cpp
+     * auto parent = element.offset_parent();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#offsetParent
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetparent
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetParent
      */
     std::optional<Element> offset_parent() const;
     /**
-     * The `offsetTop` property of `HTMLElement`, as the specification defines it.
+     * The distance from the top border edge of `offsetParent` to the top border edge of this element, in CSS pixels, rounded
+     * to a whole number.
      *
      * Needs the Layout engine (and Style) in the window.
+     *
+     * @note use `getBoundingClientRect` for fractional positions and for elements with transforms.
+     *
+     * @return a whole number of CSS pixels; 0 for an element with no box.
+     *
+     * @par Example
+     * ```cpp
+     * auto top = element.offset_top();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#offsetTop
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsettop
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetTop
      */
     std::int32_t offset_top() const;
     /**
-     * The `offsetLeft` property of `HTMLElement`, as the specification defines it.
+     * The distance from the left border edge of `offsetParent` to the left border edge of this element, in CSS pixels,
+     * rounded to a whole number.
      *
      * Needs the Layout engine (and Style) in the window.
+     *
+     * @return a whole number of CSS pixels; 0 for an element with no box.
+     *
+     * @par Example
+     * ```cpp
+     * auto left = element.offset_left();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#offsetLeft
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetleft
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetLeft
      */
     std::int32_t offset_left() const;
     /**
-     * The `offsetWidth` property of `HTMLElement`, as the specification defines it.
+     * The element's width including padding and borders (its border box), in CSS pixels, rounded to a whole number.
+     * Transforms are ignored.
      *
      * Needs the Layout engine (and Style) in the window.
+     *
+     * @return a whole number of CSS pixels; 0 for an element with no box.
+     *
+     * @par Example
+     * ```cpp
+     * auto width = element.offset_width();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#offsetWidth
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetwidth
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetWidth
      */
     std::int32_t offset_width() const;
     /**
-     * The `offsetHeight` property of `HTMLElement`, as the specification defines it.
+     * The element's height including padding and borders (its border box), in CSS pixels, rounded to a whole number.
+     * Transforms are ignored.
      *
      * Needs the Layout engine (and Style) in the window.
      *
+     * @return a whole number of CSS pixels; 0 for an element with no box.
+     *
+     * @par Example
+     * ```cpp
+     * auto height = element.offset_height();
+     * ```
+     *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#offsetHeight
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetheight
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetHeight
      */
     std::int32_t offset_height() const;
     /**
-     * The `contentEditable` property of `HTMLElement`, as the specification defines it.
+     * Whether the user may edit the element's content: `"true"`, `"false"`, `"plaintext-only"`, or `"inherit"` to follow the
+     * parent.
+     *
+     * @return one of those strings; `"inherit"` when the attribute is missing.
+     *
+     * @throws margen::DomException setting it raises `SyntaxError` (`margen::DomException` named `SyntaxError`) for any other value.
+     *
+     * @par Example
+     * ```cpp
+     * auto editable = element.content_editable();
+     * element.set_content_editable("true");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#contentEditable
      * @see https://html.spec.whatwg.org/#dom-contenteditable
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/contentEditable
      */
     std::string content_editable() const;
     /**
-     * The `contentEditable` property of `HTMLElement`, as the specification defines it.
+     * Whether the user may edit the element's content: `"true"`, `"false"`, `"plaintext-only"`, or `"inherit"` to follow the
+     * parent.
+     *
+     * @return one of those strings; `"inherit"` when the attribute is missing.
+     *
+     * @throws margen::DomException setting it raises `SyntaxError` (`margen::DomException` named `SyntaxError`) for any other value.
+     *
+     * @par Example
+     * ```cpp
+     * auto editable = element.content_editable();
+     * element.set_content_editable("true");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#contentEditable
      * @see https://html.spec.whatwg.org/#dom-contenteditable
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/contentEditable
      */
     void set_content_editable(std::string_view value);
     /**
-     * The `enterKeyHint` property of `HTMLElement`, as the specification defines it.
+     * The `enterkeyhint` attribute: what a virtual keyboard should label its Enter key with: `"enter"`, `"done"`, `"go"`,
+     * `"next"`, `"previous"`, `"search"` or `"send"`.
+     *
+     * @return the normalised value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto hint = element.enter_key_hint();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#enterKeyHint
      * @see https://html.spec.whatwg.org/#dom-enterkeyhint
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/enterKeyHint
      */
     std::string enter_key_hint() const;
     /**
-     * The `enterKeyHint` property of `HTMLElement`, as the specification defines it.
+     * The `enterkeyhint` attribute: what a virtual keyboard should label its Enter key with: `"enter"`, `"done"`, `"go"`,
+     * `"next"`, `"previous"`, `"search"` or `"send"`.
+     *
+     * @return the normalised value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto hint = element.enter_key_hint();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#enterKeyHint
      * @see https://html.spec.whatwg.org/#dom-enterkeyhint
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/enterKeyHint
      */
     void set_enter_key_hint(std::string_view value);
     /**
-     * The `isContentEditable` property of `HTMLElement`, as the specification defines it.
+     * Whether the element can be edited now, because of its own `contenteditable`, an ancestor's, or the document's
+     * `designMode`.
+     *
+     * @return true if the element is editable.
+     *
+     * @par Example
+     * ```cpp
+     * auto editable = element.is_content_editable();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#isContentEditable
      * @see https://html.spec.whatwg.org/#dom-iscontenteditable
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/isContentEditable
      */
     bool is_content_editable() const;
     /**
-     * The `inputMode` property of `HTMLElement`, as the specification defines it.
+     * The `inputmode` attribute: which virtual keyboard suits the element: `"text"`, `"numeric"`, `"decimal"`, `"tel"`,
+     * `"email"`, `"url"`, `"search"` or `"none"`.
+     *
+     * @return the normalised value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto mode = element.input_mode();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#inputMode
      * @see https://html.spec.whatwg.org/#dom-inputmode
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/inputMode
      */
     std::string input_mode() const;
     /**
-     * The `inputMode` property of `HTMLElement`, as the specification defines it.
+     * The `inputmode` attribute: which virtual keyboard suits the element: `"text"`, `"numeric"`, `"decimal"`, `"tel"`,
+     * `"email"`, `"url"`, `"search"` or `"none"`.
+     *
+     * @return the normalised value, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto mode = element.input_mode();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#inputMode
      * @see https://html.spec.whatwg.org/#dom-inputmode
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/inputMode
      */
     void set_input_mode(std::string_view value);
     /**
-     * The `dataset` property of `HTMLElement`, as the specification defines it.
+     * The element's `data-*` attributes as a map of names to strings. The names lose their `data-` prefix and become camel
+     * case: `data-user-id` is `userId`. Setting or deleting an entry sets or removes the attribute.
+     *
+     * @note in Python it behaves like a `dict`, in JavaScript like a plain object, in Rust and C++ it has `get`, `set` and `remove`.
+     *
+     * @return a `DOMStringMap`, the same object every time.
+     *
+     * @par Example
+     * ```cpp
+     * auto data = element.dataset();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#dataset
      * @see https://html.spec.whatwg.org/#dom-dataset
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dataset
      */
     DomStringMap dataset() const;
     /**
-     * The `nonce` property of `HTMLElement`, as the specification defines it.
+     * The `nonce` attribute, used by a Content Security Policy to allow one inline style or script. For security, reading it
+     * gives the value even after the attribute has been hidden from `getAttribute`, as on the web.
+     *
+     * @return the nonce, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto nonce = element.nonce();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#nonce
      * @see https://html.spec.whatwg.org/#dom-nonce
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/nonce
      */
     std::string nonce() const;
     /**
-     * The `nonce` property of `HTMLElement`, as the specification defines it.
+     * The `nonce` attribute, used by a Content Security Policy to allow one inline style or script. For security, reading it
+     * gives the value even after the attribute has been hidden from `getAttribute`, as on the web.
+     *
+     * @return the nonce, or the empty string.
+     *
+     * @par Example
+     * ```cpp
+     * auto nonce = element.nonce();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#nonce
      * @see https://html.spec.whatwg.org/#dom-nonce
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/nonce
      */
     void set_nonce(std::string_view value);
     /**
-     * The `autofocus` property of `HTMLElement`, as the specification defines it.
+     * Whether the element has the `autofocus` attribute, which focuses it when the page loads.
+     *
+     * @return true if the attribute is present.
+     *
+     * @par Example
+     * ```cpp
+     * auto autofocus = element.autofocus();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#autofocus
      * @see https://html.spec.whatwg.org/#dom-autofocus
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/autofocus
      */
     bool autofocus() const;
     /**
-     * The `autofocus` property of `HTMLElement`, as the specification defines it.
+     * Whether the element has the `autofocus` attribute, which focuses it when the page loads.
+     *
+     * @return true if the attribute is present.
+     *
+     * @par Example
+     * ```cpp
+     * auto autofocus = element.autofocus();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#autofocus
      * @see https://html.spec.whatwg.org/#dom-autofocus
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/autofocus
      */
     void set_autofocus(bool value);
     /**
-     * The `tabIndex` property of `HTMLElement`, as the specification defines it.
+     * The element's place in the order the Tab key moves focus. 0 means "in document order", a positive number comes before
+     * those, and -1 means "focusable, but not with Tab".
+     *
+     * @return the `tabindex` attribute as a number; without the attribute, 0 for elements that are focusable by default (links, buttons, form controls) and -1 for others.
+     *
+     * @par Example
+     * ```cpp
+     * auto order = element.tab_index();
+     * element.set_tab_index(0);
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#tabIndex
      * @see https://html.spec.whatwg.org/#dom-tabindex
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/tabIndex
      */
     std::int32_t tab_index() const;
     /**
-     * The `tabIndex` property of `HTMLElement`, as the specification defines it.
+     * The element's place in the order the Tab key moves focus. 0 means "in document order", a positive number comes before
+     * those, and -1 means "focusable, but not with Tab".
+     *
+     * @return the `tabindex` attribute as a number; without the attribute, 0 for elements that are focusable by default (links, buttons, form controls) and -1 for others.
+     *
+     * @par Example
+     * ```cpp
+     * auto order = element.tab_index();
+     * element.set_tab_index(0);
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#tabIndex
      * @see https://html.spec.whatwg.org/#dom-tabindex
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/tabIndex
      */
     void set_tab_index(std::int32_t value);
     /**
-     * The `focus` method of `HTMLElement`, as the specification defines it.
+     * Moves focus to the element, if it can be focused, and fires `focus` and `focusin` on it (and `blur` and `focusout`
+     * on the element that had focus). An element that cannot be focused is left alone. The page scrolls to show the element
+     * unless `preventScroll` is set in the options.
+     *
+     * @note an element is focusable if it is a link, a form control, has a `tabindex`, or is editable, and it is rendered. Whether it is rendered needs styles, so on a DOM-only window only the attribute rules apply.
+     *
+     * @par Example
+     * ```cpp
+     * element.focus();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#focus
      * @see https://html.spec.whatwg.org/#dom-focus
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus
      */
     void focus(const FocusOptions& options = {});
     /**
-     * The `blur` method of `HTMLElement`, as the specification defines it.
+     * Removes focus from the element if it has it. Focus goes back to the document's body.
+     *
+     * @par Example
+     * ```cpp
+     * element.blur();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#blur
      * @see https://html.spec.whatwg.org/#dom-blur
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/blur
      */
     void blur();
     /**
-     * The `style` property of `HTMLElement`, as the specification defines it.
+     * The element's inline style: the declarations in its `style` attribute, as a `CSSStyleDeclaration` you can read and
+     * change. Changing it rewrites the attribute, and the element is restyled the next time styles are needed.
+     *
+     * @note this is only the inline style. For the value the element ends up with, from every style sheet, use `window.getComputedStyle(element)`.
+     *
+     * @return the declaration block, the same object every time.
+     *
+     * @par Example
+     * ```cpp
+     * auto style = element.style();
+     * style.set_property("margin-top", "8px");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#style
      * @see https://drafts.csswg.org/cssom/#dom-elementcssinlinestyle-style
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/style
      */
     CssStyleProperties style() const;
 };
@@ -19600,6 +21332,91 @@ namespace boxlayout {
      */
     BoxTree boxes(const std::variant<const Window*, const Element*>& target);
 } // namespace boxlayout
+
+/**
+ * The functions that make a `FontSource` for a window's `fonts` setting. Each describes where to find fonts; nothing is
+ * read until the window needs a font.
+ *
+ * Paths are read through the host's file access when the window is made, not by the engine later, and only the files
+ * you name are read.
+ *
+ * Designed, not implemented yet.
+ *
+ * @note designed in docs/DECISIONS.md ("fonts, style sheets and other resources, and scripts"), not implemented yet.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/fonts.html
+ * @see https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-fonts-style-sheets-and-other-resources-and-scripts
+ */
+namespace fonts {
+    /**
+     * One font file: TrueType (`.ttf`), OpenType (`.otf`), a collection (`.ttc`) or WOFF and WOFF2.
+     *
+     * Designed, not implemented yet.
+     *
+     * @return a `FontSource` for the file.
+     *
+     * @throws margen::DomException `NotFoundError` (`margen::DomException` named `NotFoundError`) when the window is made, if the file cannot be read; `DataError` (`margen::DomException` named `DataError`) if it is not a font.
+     *
+     * @par Example
+     * ```cpp
+     * auto source = margen::fonts::file("fonts/Inter-Regular.ttf");
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/fonts.html#file
+     * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+     */
+    FontSource file(std::string_view path);
+    /**
+     * Every font file in a directory and its subdirectories. Files that are not fonts are skipped.
+     *
+     * Designed, not implemented yet.
+     *
+     * @return a `FontSource` for the directory.
+     *
+     * @throws margen::DomException `NotFoundError` (`margen::DomException` named `NotFoundError`) when the window is made, if the directory cannot be read.
+     *
+     * @par Example
+     * ```cpp
+     * auto source = margen::fonts::directory("fonts");
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/fonts.html#directory
+     * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+     */
+    FontSource directory(std::string_view path);
+    /**
+     * Font data you already have in memory, in any of the formats `file` reads. The data is copied.
+     *
+     * Designed, not implemented yet.
+     *
+     * @return a `FontSource` for the data.
+     *
+     * @throws margen::DomException `DataError` (`margen::DomException` named `DataError`) when the window is made, if the data is not a font.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/fonts.html#bytes
+     * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+     */
+    FontSource bytes(std::span<const std::uint8_t> data);
+    /**
+     * The fonts installed on the machine, found the way the operating system finds them. Use it when matching the machine's
+     * look matters more than getting the same result everywhere.
+     *
+     * Designed, not implemented yet.
+     *
+     * @note with `system()` the same page can lay out differently on two computers, because they have different fonts.
+     *
+     * @return a `FontSource` for the installed fonts.
+     *
+     * @par Example
+     * ```cpp
+     * auto source = margen::fonts::system();
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/fonts.html#system
+     * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+     */
+    FontSource system();
+} // namespace fonts
 
 /**
  * The paint package's output function. `record` paints the window, or one element and its descendants, into a

@@ -210,7 +210,7 @@ fn rust_cb_arg(t: &Ty) -> String {
         },
         x if x.is_plain() => rust_scalar(x),
         Ty::Str { .. } => "&str".into(),
-        Ty::Interface(n) => format!("&{}", rty(n)),
+        Ty::Interface(n) | Ty::Dictionary(n) => format!("&{}", rty(n)),
         Ty::Sequence(e) => match e.inner() {
             Ty::Interface(n) => format!("&[{}]", rty(n)),
             Ty::Str { .. } => "&[String]".into(),
@@ -225,6 +225,8 @@ fn rust_callback_trait(api: &Api, c: &str) -> String {
     let args: Vec<String> = args.iter().map(|(_, t)| rust_cb_arg(t)).collect();
     let ret = match ret {
         Ty::Undefined => String::new(),
+        // A dictionary result is returned by value.
+        Ty::Dictionary(d) => format!(" -> {}", rty(&d)),
         t => format!(" -> {}", rust_scalar(&t)),
     };
     format!("Fn({}){ret}", args.join(", "))
@@ -393,13 +395,14 @@ fn cpp_callback(api: &Api, c: &str) -> String {
         .iter()
         .map(|(_, t)| match t {
             Ty::Str { .. } => "std::string_view".into(),
-            Ty::Interface(n) => format!("const {}&", rty(n)),
+            Ty::Interface(n) | Ty::Dictionary(n) => format!("const {}&", rty(n)),
             Ty::Sequence(e) => format!("std::span<const {}>", cpp_value_in(api, e)),
             other => cpp_value_in(api, other),
         })
         .collect();
     let ret = match ret {
         Ty::Undefined => "void".to_string(),
+        Ty::Dictionary(d) => rty(&d),
         t => cpp_scalar(&t),
     };
     format!("std::function<{ret}({})>", args.join(", "))

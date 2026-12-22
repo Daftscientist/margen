@@ -575,17 +575,26 @@ pub fn c_designed(docs: &Docs, owners: &Owners, package: &str) -> Option<String>
             }
         }
     }
+    // Everything reachable through dictionary fields and callback signatures, to any depth (a callback's request
+    // dictionary has an enumeration and a sequence of header dictionaries).
     let mut closure = used.clone();
-    for (k, n) in &used {
-        if *k == "dictionary" {
-            api.dictionary_fields(n).iter().for_each(|(_, t, _, _)| named_types(t, &mut closure));
-        }
-        if *k == "callback" {
-            if let Some((args, ret)) = api.callback_signature(n) {
-                args.iter().for_each(|(_, t)| named_types(t, &mut closure));
-                named_types(&ret, &mut closure);
+    loop {
+        let mut next = closure.clone();
+        for (k, n) in &closure {
+            if *k == "dictionary" {
+                api.dictionary_fields(n).iter().for_each(|(_, t, _, _)| named_types(t, &mut next));
+            }
+            if *k == "callback" {
+                if let Some((args, ret)) = api.callback_signature(n) {
+                    args.iter().for_each(|(_, t)| named_types(t, &mut next));
+                    named_types(&ret, &mut next);
+                }
             }
         }
+        if next.len() == closure.len() {
+            break;
+        }
+        closure = next;
     }
     let mut includes = BTreeSet::new();
     for (k, n) in &closure {
@@ -629,25 +638,32 @@ pub fn c_designed(docs: &Docs, owners: &Owners, package: &str) -> Option<String>
     }
     // Slices and arrays of this package's handles, used by its own signatures.
     let mut seqs = BTreeSet::new();
+    let mut dict_seqs = BTreeSet::new();
     let mut unions: BTreeMap<String, types::Union> = BTreeMap::new();
     let mut collect = |t: &Ty| {
-        fn walk(t: &Ty, seqs: &mut BTreeSet<String>, unions: &mut BTreeMap<String, types::Union>) {
+        fn walk(t: &Ty, seqs: &mut BTreeSet<String>, dict_seqs: &mut BTreeSet<String>, unions: &mut BTreeMap<String, types::Union>) {
             match t {
                 Ty::Sequence(e) => {
-                    if let Ty::Interface(n) = e.inner() {
-                        seqs.insert(n.clone());
+                    match e.inner() {
+                        Ty::Interface(n) => {
+                            seqs.insert(n.clone());
+                        }
+                        Ty::Dictionary(n) => {
+                            dict_seqs.insert(n.clone());
+                        }
+                        _ => {}
                     }
-                    walk(e, seqs, unions);
+                    walk(e, seqs, dict_seqs, unions);
                 }
-                Ty::Nullable(x) => walk(x, seqs, unions),
+                Ty::Nullable(x) => walk(x, seqs, dict_seqs, unions),
                 Ty::Union(u) => {
                     unions.insert(u.name.clone(), u.clone());
-                    u.members.iter().for_each(|m| walk(m, seqs, unions));
+                    u.members.iter().for_each(|m| walk(m, seqs, dict_seqs, unions));
                 }
                 _ => {}
             }
         }
-        walk(t, &mut seqs, &mut unions);
+        walk(t, &mut seqs, &mut dict_seqs, &mut unions);
     };
     for i in &ifaces {
         for m in listed(i) {
@@ -663,6 +679,16 @@ pub fn c_designed(docs: &Docs, owners: &Owners, package: &str) -> Option<String>
             collect(&t);
         }
     }
+    // This package's dictionaries are declared ahead, so callbacks and slices can point to them.
+    for (k, n) in closure.iter().filter(|(k, n)| *k == "dictionary" && own(n)) {
+        let _ = k;
+        let _ = writeln!(o, "typedef struct {0} {0};", abi::dict(n));
+    }
+    for n in dict_seqs.iter().filter(|n| own(n)) {
+        let e = Ty::Dictionary(n.clone());
+        let _ = writeln!(o, "typedef struct {0} {{ const {1}* items; size_t len; }} {0};", abi::slice(&e), abi::dict(n));
+    }
+    let _ = writeln!(o);
     for n in seqs.iter().filter(|n| api.interfaces.get(*n).is_some_and(|i| i.margen_only && i.package == package)) {
         let e = Ty::Interface(n.clone());
         let h = abi::handle(n);
@@ -691,8 +717,24 @@ pub fn c_designed(docs: &Docs, owners: &Owners, package: &str) -> Option<String>
         let c = abi::callback(n);
         let (args, ret) = api.callback_signature(n).unwrap_or((Vec::new(), Ty::Undefined));
         let mut params = vec!["void* user_data".to_string()];
-        params.extend(args.iter().map(|(an, t)| format!("{} {}", abi::c_borrowed(t), naming::c_ident(&naming::snake(an)))));
-        let r = if ret == Ty::Undefined { "void".to_string() } else { abi::scalar(&ret) };
+        // A dictionary is lent to the callback by pointer; a dictionary result is written through `out`, which the
+        // engine has initialised with the defaults. Strings and slices the callback puts in `out` need only stay
+        // valid until the callback returns: the engine copies them.
+        params.extend(args.iter().map(|(an, t)| {
+            let ty = match t.inner() {
+                Ty::Dictionary(d) => format!("const {}*", abi::dict(d)),
+                t => abi::c_borrowed(t),
+            };
+            format!("{ty} {}", naming::c_ident(&naming::snake(an)))
+        }));
+        let r = match &ret {
+            Ty::Undefined => "void".to_string(),
+            Ty::Dictionary(d) => {
+                params.push(format!("{}* out", abi::dict(d)));
+                "void".to_string()
+            }
+            t => abi::scalar(t),
+        };
         let _ = writeln!(
             o,
             "/* callback {n}. Called on the document thread; arguments are borrowed for the duration of the call. */\ntypedef {r} (*{c}_fn)({});\ntypedef struct {c} {{\n    {c}_fn invoke;\n    void* user_data;\n    margen_free_fn free_user_data; /* called once when the engine drops the callback; may be NULL */\n}} {c};\n",
@@ -771,6 +813,7 @@ fn cpp_field(api: &Api, t: &Ty, required: bool, default: Option<&Value>) -> (Str
             Ty::Interface(n) => format!("std::vector<const {}*>", rty(n)),
             Ty::Str { .. } => "std::vector<std::string>".into(),
             x if x.is_plain() => format!("std::vector<{}>", cpp_field(api, x, true, None).0),
+            Ty::Dictionary(n) => format!("std::vector<{}>", rty(n)),
             _ => "std::vector<std::monostate>".into(),
         },
         Ty::Union(u) => format!(
