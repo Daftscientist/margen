@@ -2,7 +2,7 @@
 
 Margen's engine is WebKit's C++. Compiling it takes a long time and a large toolchain, so nobody should have to do that to use it. This document is how a release is made and why it is made that way. How to install what it makes: [INSTALL.md](INSTALL.md).
 
-**Status (2026-12-22).** The tooling is written and rehearsed: one command builds the library, packs every package, and installs each one in a clean machine where it runs the conformance suite ([how to rehearse](#rehearsing-a-release)). **No release has been published yet.** The first needs the registry accounts listed at the [end](#what-a-release-needs), and the Python and Bun packages need one fix in the bindings first ([STUBS.md](STUBS.md#distribution-2026-12-22)). Linux on x86-64 is the only platform.
+**Status (2026-12-22).** The tooling is written and rehearsed: one command builds the library, packs every package, and installs each one in a clean machine where it runs the conformance suite ([how to rehearse](#rehearsing-a-release)). **No release has been published yet.** The first needs the registry accounts listed at the [end](#what-a-release-needs). Linux on x86-64 is the only platform.
 
 ## The shape
 
