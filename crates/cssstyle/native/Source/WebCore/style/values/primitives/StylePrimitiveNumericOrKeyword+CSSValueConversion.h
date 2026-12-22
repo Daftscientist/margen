@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "CSSFunctionValue.h"
 #include "CSSKeywordValue.h"
 #include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericOrKeyword.h"
@@ -153,6 +154,55 @@ auto convertPrimitiveNumericOrKeywordFromCSSValue(BuilderState& state, const CSS
     );
 }
 
+// MARK: Keyword written as a function: fit-content(<length-percentage>), stretch(<length-percentage>)
+
+template<LengthPercentageOrKeywordDerived StyleType>
+auto makeKeywordFunction(CSSValueID name, const typename StyleType::Numeric& argument) -> std::optional<StyleType>
+{
+    return std::apply([&](const auto& ...keyword) {
+        std::optional<StyleType> result;
+        auto process = [&](const auto& keyword) {
+            if (name != keyword.value)
+                return false;
+            result = StyleType { keyword, argument };
+            return true;
+        };
+        (process(keyword) || ...);
+        return result;
+    }, StyleType::Keywords::tuple);
+}
+
+template<LengthPercentageOrKeywordDerived StyleType, typename... Rest>
+auto convertPrimitiveNumericOrKeywordFromCSSValue(const CSSToLengthConversionData& conversionData, const CSSFunctionValue& value, Rest&&... rest) -> std::optional<StyleType>
+{
+    if (value.size() != 1)
+        return std::nullopt;
+    RefPtr argumentValue = dynamicDowncast<CSSPrimitiveValue>(value[0]);
+    if (!argumentValue)
+        return std::nullopt;
+    auto argument = convertPrimitiveNumericOrKeywordFromCSSValue<StyleType>(conversionData, *argumentValue, std::forward<Rest>(rest)...);
+    if (!argument)
+        return std::nullopt;
+    return makeKeywordFunction<StyleType>(value.name(), *argument->tryNumeric());
+}
+
+template<LengthPercentageOrKeywordDerived StyleType, typename... Rest>
+auto convertPrimitiveNumericOrKeywordFromCSSValue(BuilderState& state, const CSSFunctionValue& value, Rest&&... rest) -> StyleType
+{
+    using namespace CSS::Literals;
+
+    if (value.size() == 1) {
+        if (RefPtr argumentValue = dynamicDowncast<CSSPrimitiveValue>(value[0])) {
+            auto argument = convertPrimitiveNumericOrKeywordFromCSSValue<StyleType>(state, *argumentValue, std::forward<Rest>(rest)...);
+            if (auto result = makeKeywordFunction<StyleType>(value.name(), *argument.tryNumeric()))
+                return *result;
+        }
+    }
+
+    state.setCurrentPropertyInvalidAtComputedValueTime();
+    return 0_css_px;
+}
+
 // MARK: <length-percentage> + keyword conversion
 
 template<LengthPercentageOrKeywordDerived StyleType, typename... Rest>
@@ -168,6 +218,8 @@ auto convertPrimitiveNumericOrKeywordFromCSSValue(const CSSToLengthConversionDat
     } else {
         if (RefPtr primitiveValue = dynamicDowncast<CSSPrimitiveValue>(value))
             return convertPrimitiveNumericOrKeywordFromCSSValue<StyleType>(conversionData, *primitiveValue, std::forward<Rest>(rest)...);
+        if (RefPtr functionValue = dynamicDowncast<CSSFunctionValue>(value))
+            return convertPrimitiveNumericOrKeywordFromCSSValue<StyleType>(conversionData, *functionValue, std::forward<Rest>(rest)...);
 
         RefPtr keywordValue = dynamicDowncast<CSSKeywordValue>(value);
         if (!keywordValue)
@@ -189,6 +241,8 @@ auto convertPrimitiveNumericOrKeywordFromCSSValue(BuilderState& state, const CSS
     } else {
         if (RefPtr primitiveValue = dynamicDowncast<CSSPrimitiveValue>(value))
             return convertPrimitiveNumericOrKeywordFromCSSValue<StyleType>(state, *primitiveValue, std::forward<Rest>(rest)...);
+        if (RefPtr functionValue = dynamicDowncast<CSSFunctionValue>(value))
+            return convertPrimitiveNumericOrKeywordFromCSSValue<StyleType>(state, *functionValue, std::forward<Rest>(rest)...);
 
         RefPtr keywordValue = requiredDowncast<CSSKeywordValue>(state, value);
         if (!keywordValue)

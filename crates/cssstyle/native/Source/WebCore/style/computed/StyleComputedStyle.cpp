@@ -543,7 +543,11 @@ UserSelect ComputedStyle::usedUserSelect() const
     if (effectiveInert())
         return UserSelect::None;
 
+    // Selection does not limit itself to a contain element yet, so contain selects like text; so does auto.
     auto value = userSelect();
+    if (value == UserSelect::Auto || value == UserSelect::Contain)
+        value = UserSelect::Text;
+
     if (userModify() != UserModify::ReadOnly && userDrag() != UserDrag::Element)
         return value == UserSelect::None ? UserSelect::Text : value;
 

@@ -41,3 +41,11 @@ Note: scroll-marker-group 18, scroll-target-group 12, scroll-axis-lock 12.
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight package `cssom-live` owns part of the same paths; start after it merges or coordinate the paths
+
+### Result (`gap-css-c`, 2026-12-22)
+
+The cause was right. 42 of 42 tests pass in the engine job.
+
+- `scroll-marker-group` (`none | [ before | after ] [ links | tabs ]?`), `scroll-target-group` and `scroll-axis-lock` parse, compute and animate discretely.
+- As the brief asks, scroll markers, `::scroll-marker`, target groups and axis locking are not built ([STUBS.md](../../STUBS.md#css-values-of-part-c-kept-for-the-computed-value-2026-12-22)).
+- The value types, their storage and their conversions are outside the package's paths; they came as the package's needs-outside patch.

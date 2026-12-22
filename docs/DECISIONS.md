@@ -1726,3 +1726,24 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 - Making the tokenizer emit U+0000 in every state and drop it in the tree builder's HTML modes. Rejected: it changes every consumer of the tokenizer's character tokens.
 - Enabling `startTime` in the IDL now. Rejected: `margen-bindgen`'s test requires its generated output to be current, so the change would touch every crate's generated files for one member nothing in the package reads through bindings.
 - Making `rect` an SVG element that animates outside an `<svg>` root. Rejected: no page does that, and the cause lies in the style path of another package.
+
+## 2026-12-22: new CSS values are accepted before layout acts on them; where WPT contradicts itself, the test that passes decides (gap-css-c)
+
+**Context.** Twelve groups of the conformance gap list need property values that parse and compute but that layout, painting or scrolling do not implement. Two of the values, gradients in `cursor` and `opacity: auto`, are required by one web-platform-test and forbidden by another of the same revision.
+
+**Decision.**
+- **The parser and the computed value follow the tests; what does nothing yet is listed.** Each value that the rest of the engine ignores has a row in [STUBS.md](STUBS.md#css-values-of-part-c-kept-for-the-computed-value-2026-12-22). Layout maps such a value to the nearest one it has (`fit-content(10px)` as `fit-content`, `user-select: contain` as `text`, `continue: collapse` as `discard`).
+- **`cursor` with a gradient and `opacity: auto` stay invalid.** Accepting them gains three cases and loses six that pass today. `cursor-invalid.html` says in so many words that the property takes no generated images, and the `opacity: auto` tests are tentative. They are [group 101](plans/gaps/wpt-contradicting-value-tests.md).
+- **The prefixed names become aliases.** `-webkit-user-select` and `-webkit-hyphenate-limit-lines` are now aliases of the standard properties, so a style has one value for both names. The initial value of `user-select` is `auto` instead of `text`; `usedUserSelect` turns it into `text`, so selection does not change.
+- **`text-align-all` is a shorthand of `text-align`, not the other way round.** WebKit's `text-align` longhand is the inherited value that CSS Text 4 calls `text-align-all`. With `text-align` as a shorthand, as in the specification, it would also reset `text-align-last`, and every reader of the longhand would change. A declaration block never writes `text-align-all` back: `text-align: center` stays that.
+- **The argument of `fit-content()` lives in the size value itself.** `Style::PrimitiveData` keeps the keyword, the number and the number's unit in the bytes it already had, so the box data of every element keeps its size.
+- **`line-clamp` follows the current draft and its flag is on.** `continue: auto`, `block-ellipsis: auto` and `max-lines: none` of the older draft are gone.
+
+**Why.** Script and `getComputedStyle` can use a value that parses, and the tests of the target revision measure that. An honest list of what has no effect is worth more than rejecting the value, except where rejecting it is what the tests ask for.
+
+**Alternatives.**
+- Accepting the two contradicted values and recording six regressions. Rejected: a baseline only improves, and the stricter tests are the ones with a stated reason.
+- Rejecting every value that layout does not implement, so that `@supports` stays exact. Rejected for these groups, as it was for part B: WebKit itself ships parsed values ahead of layout behind flags, and the groups measure the computed value.
+- Storing the argument of `fit-content()` in a separate field of the box data. Rejected: one more field for each size property, for a rare value, on every element.
+
+**Result.** 274 more web-platform-tests (17,613 to 17,887 of 19,302) and one more LayoutTest (non-blank passes 1,162 to 1,163 of 1,385) pass in the engine job with the package's patch, with no regression.

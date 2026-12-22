@@ -2456,6 +2456,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/values/text/StyleTextAlign.h
     style/values/text/StyleTextAlignLast.h
     style/values/text/StyleTextAutospace.h
+    style/values/text/StyleTextFit.h
     style/values/text/StyleTextIndent.h
     style/values/text/StyleTextSpacingTrim.h
     style/values/text/StyleTextTransform.h

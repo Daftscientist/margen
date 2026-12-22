@@ -38,3 +38,12 @@ Each of the four properties lacks one newer value the tests set: opacity: auto (
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight package `cssom-live` owns part of the same paths; start after it merges or coordinate the paths
+
+### Result (`gap-css-c`, 2026-12-22)
+
+The cause was right for four of the values; for two of them the tests contradict each other. 4 of the 9 tests pass in the engine job; the other 5 moved to [wpt-contradicting-value-tests](wpt-contradicting-value-tests.md).
+
+- `word-break: manual` is new and lays out as `normal`; `auto-phrase` was in WebKit behind `CSSWordBreakAutoPhraseEnabled`, which the engine turns on. ICU finds no phrase boundaries, so it breaks between words ([STUBS.md](../../STUBS.md#css-values-of-part-c-kept-for-the-computed-value-2026-12-22)).
+- `outline-color: auto` computes to `currentcolor`.
+- `cursor` with a gradient and `opacity: auto` were built and measured, and taken out again: they made 3 of these 5 cases pass and 6 passing cases of `cursor-invalid.html` and `opacity-invalid.html` fail, which require the same values to be rejected.
+- The value types, their storage and their conversions are outside the package's paths; they came as the package's needs-outside patch.

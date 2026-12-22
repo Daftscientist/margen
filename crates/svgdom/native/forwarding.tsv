@@ -201,6 +201,7 @@ WebCore/StyleTextBoxEdge.h	Source/WebCore/style/values/inline/StyleTextBoxEdge.h
 WebCore/StyleTextDecorationInset.h	Source/WebCore/style/values/text-decoration/StyleTextDecorationInset.h
 WebCore/StyleTextDecorationThickness.h	Source/WebCore/style/values/text-decoration/StyleTextDecorationThickness.h
 WebCore/StyleTextEdge.h	Source/WebCore/style/values/inline/StyleTextEdge.h
+WebCore/StyleTextFit.h	Source/WebCore/style/values/text/StyleTextFit.h
 WebCore/StyleTextSpacingTrim.h	Source/WebCore/style/values/text/StyleTextSpacingTrim.h
 WebCore/StyleTextUnderlineOffset.h	Source/WebCore/style/values/text-decoration/StyleTextUnderlineOffset.h
 WebCore/StyleTimelineTriggers.h	Source/WebCore/style/values/animation-triggers/StyleTimelineTriggers.h

@@ -81,6 +81,7 @@ NonInheritedRareData::NonInheritedRareData()
     , textDecorationColor(ComputedStyle::initialTextDecorationColor())
     , textDecorationInset(ComputedStyle::initialTextDecorationInset())
     , textDecorationThickness(ComputedStyle::initialTextDecorationThickness())
+    , textFit(ComputedStyle::initialTextFit())
     , scrollTimelines { CSS::Keyword::None { } }
     , viewTimelines { CSS::Keyword::None { } }
     , timelineScope(ComputedStyle::initialTimelineScope())
@@ -141,6 +142,9 @@ NonInheritedRareData::NonInheritedRareData()
     , contain(ComputedStyle::initialContain().toRaw())
     , overflowContinue(static_cast<unsigned>(ComputedStyle::initialOverflowContinue()))
     , scrollSnapStop(static_cast<unsigned>(ComputedStyle::initialScrollSnapStop()))
+    , scrollAxisLock(static_cast<unsigned>(ComputedStyle::initialScrollAxisLock()))
+    , scrollMarkerGroup(static_cast<unsigned>(ComputedStyle::initialScrollMarkerGroup()))
+    , scrollTargetGroup(static_cast<unsigned>(ComputedStyle::initialScrollTargetGroup()))
     , whiteSpaceTrim(ComputedStyle::initialWhiteSpaceTrim().toRaw())
 {
 }
@@ -193,6 +197,7 @@ inline NonInheritedRareData::NonInheritedRareData(const NonInheritedRareData& o)
     , textDecorationColor(o.textDecorationColor)
     , textDecorationInset(o.textDecorationInset)
     , textDecorationThickness(o.textDecorationThickness)
+    , textFit(o.textFit)
     , scrollTimelines(o.scrollTimelines)
     , viewTimelines(o.viewTimelines)
     , timelineScope(o.timelineScope)
@@ -253,6 +258,9 @@ inline NonInheritedRareData::NonInheritedRareData(const NonInheritedRareData& o)
     , contain(o.contain)
     , overflowContinue(o.overflowContinue)
     , scrollSnapStop(o.scrollSnapStop)
+    , scrollAxisLock(o.scrollAxisLock)
+    , scrollMarkerGroup(o.scrollMarkerGroup)
+    , scrollTargetGroup(o.scrollTargetGroup)
     , whiteSpaceTrim(o.whiteSpaceTrim)
 {
 }
@@ -309,6 +317,7 @@ bool NonInheritedRareData::operator==(const NonInheritedRareData& o) const
         && offsetAnchor == o.offsetAnchor
         && offsetRotate == o.offsetRotate
         && textDecorationThickness == o.textDecorationThickness
+        && textFit == o.textFit
         && textDecorationInset == o.textDecorationInset
         && scrollTimelines == o.scrollTimelines
         && viewTimelines == o.viewTimelines
@@ -372,6 +381,9 @@ bool NonInheritedRareData::operator==(const NonInheritedRareData& o) const
         && contain == o.contain
         && overflowContinue == o.overflowContinue
         && scrollSnapStop == o.scrollSnapStop
+        && scrollAxisLock == o.scrollAxisLock
+        && scrollMarkerGroup == o.scrollMarkerGroup
+        && scrollTargetGroup == o.scrollTargetGroup
         && whiteSpaceTrim == o.whiteSpaceTrim;
 }
 
@@ -456,6 +468,7 @@ void NonInheritedRareData::dumpDifferences(TextStream& ts, const NonInheritedRar
     LOG_IF_DIFFERENT(offsetRotate);
 
     LOG_IF_DIFFERENT(textDecorationThickness);
+    LOG_IF_DIFFERENT(textFit);
     LOG_IF_DIFFERENT(textDecorationInset);
 
     LOG_IF_DIFFERENT(scrollTimelines);
@@ -541,6 +554,9 @@ void NonInheritedRareData::dumpDifferences(TextStream& ts, const NonInheritedRar
 
     LOG_IF_DIFFERENT_WITH_CAST(OverflowContinue, overflowContinue);
     LOG_IF_DIFFERENT_WITH_CAST(ScrollSnapStop, scrollSnapStop);
+    LOG_IF_DIFFERENT_WITH_CAST(ScrollAxisLock, scrollAxisLock);
+    LOG_IF_DIFFERENT_WITH_CAST(ScrollMarkerGroup, scrollMarkerGroup);
+    LOG_IF_DIFFERENT_WITH_CAST(ScrollTargetGroup, scrollTargetGroup);
     LOG_IF_DIFFERENT_WITH_FROM_RAW(WhiteSpaceTrim, whiteSpaceTrim);
 }
 #endif // !LOG_DISABLED

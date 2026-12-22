@@ -419,10 +419,12 @@
         },
         "continue": {
             "animation-type": "discrete",
-            "initial": "auto",
+            "initial": "normal",
             "values": [
-                "auto",
-                "discard"
+                "normal",
+                "discard",
+                "collapse",
+                "-webkit-legacy"
             ],
             "codegen-properties": {
                 "settings-flag": "cssLineClampEnabled",
@@ -1234,10 +1236,11 @@
                 "longhands": [
                     "font-synthesis-weight",
                     "font-synthesis-style",
-                    "font-synthesis-small-caps"
+                    "font-synthesis-small-caps",
+                    "font-synthesis-position"
                 ],
                 "parser-function": "consumeFontSynthesisShorthand",
-                "parser-grammar-unused": "none | [ weight || style || small-caps || position]",
+                "parser-grammar-unused": "none | [ weight || [ style | oblique-only ] || small-caps || position ]",
                 "parser-grammar-unused-reason": "Needs support for shorthand grammars."
             },
             "specification": {
@@ -1313,6 +1316,27 @@
             "specification": {
                 "category": "css-fonts-4",
                 "url": "https://drafts.csswg.org/css-fonts-4/#font-synthesis-small-caps"
+            }
+        },
+        "font-synthesis-position": {
+            "animation-type": "discrete",
+            "inherited": true,
+            "initial": "auto",
+            "values": [
+                "auto",
+                "none"
+            ],
+            "codegen-properties": {
+                "computed-style-initial-constexpr": true,
+                "computed-style-storage-path": ["m_inheritedRareData"],
+                "computed-style-storage-kind": "enum",
+                "computed-style-type": "FontSynthesisLonghandValue",
+                "parser-grammar": "<<values>>",
+                "comment": "Kept in the computed style rather than the font description: font selection does not depend on it. Superscript and subscript glyphs are not synthesized (docs/STUBS.md)."
+            },
+            "specification": {
+                "category": "css-fonts-4",
+                "url": "https://drafts.csswg.org/css-fonts-4/#font-synthesis-position"
             }
         },
         "font-optical-sizing": {
@@ -1545,6 +1569,31 @@
             "specification": {
                 "category": "css-text",
                 "url": "https://drafts.csswg.org/css-text-4/#propdef-text-spacing-trim"
+            }
+        },
+        "text-fit": {
+            "animation-type": "discrete",
+            "initial": "none",
+            "values": [
+                "none",
+                "grow",
+                "shrink",
+                "consistent",
+                "per-line",
+                "per-line-all"
+            ],
+            "codegen-properties": {
+                "computed-style-initial-constexpr": true,
+                "computed-style-storage-path": ["m_nonInheritedData", "rareData"],
+                "computed-style-storage-kind": "value",
+                "computed-style-type": "Style::TextFit",
+                "style-builder-custom": "Value",
+                "parser-grammar": "none | [ [ grow | shrink ] [ consistent | per-line | per-line-all ]? <percentage [0,inf]>? ]",
+                "comment": "Kept for the computed style; fitting text to its line is not built (docs/STUBS.md)."
+            },
+            "specification": {
+                "category": "css-fonts",
+                "url": "https://drafts.csswg.org/css-fonts-5/#text-fit"
             }
         },
         "text-autospace": {
@@ -2502,14 +2551,14 @@
             "initial": "no-ellipsis",
             "values": [
                 "no-ellipsis",
-                "auto"
+                "ellipsis"
             ],
             "codegen-properties": {
                 "settings-flag": "cssLineClampEnabled",
                 "computed-style-storage-path": ["m_inheritedRareData"],
                 "computed-style-storage-kind": "reference",
                 "computed-style-type": "Style::BlockEllipsis",
-                "parser-grammar": "no-ellipsis | auto | <string>",
+                "parser-grammar": "no-ellipsis | ellipsis | <string>",
                 "parser-exported": true
             },
             "specification": {
@@ -6697,9 +6746,9 @@
         "max-lines": {
             "animation-type": "discrete",
             "animation-type-comment": "Current spec animation type is 'by computed value'",
-            "initial": "none",
+            "initial": "auto",
             "values": [
-                "none"
+                "auto"
             ],
             "codegen-properties": {
                 "settings-flag": "cssLineClampEnabled",
@@ -6707,8 +6756,11 @@
                 "computed-style-storage-path": ["m_nonInheritedData", "rareData"],
                 "computed-style-storage-kind": "value",
                 "computed-style-type": "Style::MaximumLines",
-                "parser-grammar": "none | <integer [1,inf]>",
-                "parser-exported": true
+                "style-builder-custom": "Value",
+                "parser-function": "consumeMaxLines",
+                "parser-grammar-unused": "auto || <integer [1,inf]>",
+                "parser-grammar-unused-reason": "The specified value writes the number before auto.",
+                "comment": "Layout clamps after the number of lines; auto (clamping where the content overflows the box) is kept for the computed value only (docs/STUBS.md)."
             },
             "specification": {
                 "category": "css-inline",
@@ -7221,8 +7273,10 @@
                 "computed-style-storage-kind": "reference",
                 "computed-style-type": "Style::Color",
                 "computed-style-visited-link-storage-path": ["m_nonInheritedData", "miscData", "visitedLinkColor"],
-                "parser-grammar": "-webkit-focus-ring-color | <color>",
-                "parser-grammar-comment": "Current spec grammar is 'auto | <color> | <image-1D>'"
+                "style-builder-custom": "Value",
+                "parser-grammar": "auto | -webkit-focus-ring-color | <color>",
+                "parser-grammar-comment": "Current spec grammar is 'auto | <color> | <image-1D>'",
+                "comment": "auto computes to currentcolor, which the spec asks for unless outline-style is auto too."
             },
             "specification": {
                 "category": "css-ui",
@@ -7489,7 +7543,7 @@
                 "computed-style-storage-kind": "reference",
                 "computed-style-type": "Style::OverflowClipMargin",
                 "parser-function": "consumeOverflowClipMargin",
-                "parser-grammar-unused": "<visual-box> || <length [0,inf]>",
+                "parser-grammar-unused": "<visual-box> || <length>",
                 "parser-grammar-unused-reason": "Needs support for transforming parsed input to minimal form and default values in '||' groups.",
                 "settings-flag": "cssOverflowClipMarginEnabled"
             },
@@ -8481,10 +8535,7 @@
                 "center",
                 "justify",
                 "match-parent",
-                {
-                    "value": "justify-all",
-                    "status": "unimplemented"
-                },
+                "justify-all",
                 {
                     "value": "-webkit-auto",
                     "status": "non-standard"
@@ -8520,6 +8571,22 @@
             "specification": {
                 "category": "css-text",
                 "url": "https://www.w3.org/TR/css-text-3/#text-align"
+            }
+        },
+        "text-align-all": {
+            "codegen-properties": {
+                "longhands": [
+                    "text-align"
+                ],
+                "shorthand-pattern": "Single",
+                "parser-function": "consumeTextAlignAllShorthand",
+                "parser-grammar-unused": "start | end | left | right | center | justify | match-parent",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars.",
+                "comment": "WebKit's text-align longhand is what CSS Text 4 calls text-align-all, so text-align-all writes it; text-align does not reset text-align-last (docs/DECISIONS.md)."
+            },
+            "specification": {
+                "category": "css-text",
+                "url": "https://drafts.csswg.org/css-text-4/#propdef-text-align-all"
             }
         },
         "text-align-last": {
@@ -9231,10 +9298,7 @@
                 "normal",
                 "break-all",
                 "keep-all",
-                {
-                    "value": "manual",
-                    "status": "unimplemented"
-                },
+                "manual",
                 {
                     "value": "auto-phrase",
                     "settings-flag": "cssWordBreakAutoPhraseEnabled"
@@ -9253,6 +9317,32 @@
             "specification": {
                 "category": "css-text",
                 "url": "https://www.w3.org/TR/css-text-3/#word-break"
+            }
+        },
+        "word-space-transform": {
+            "animation-type": "discrete",
+            "inherited": true,
+            "initial": "none",
+            "values": [
+                "none",
+                "space",
+                "ideographic-space",
+                "auto-phrase"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-path": ["m_inheritedRareData"],
+                "computed-style-storage-kind": "enum",
+                "computed-style-type": "WordSpaceTransform",
+                "style-builder-custom": "Value",
+                "style-extractor-custom": true,
+                "parser-function": "consumeWordSpaceTransform",
+                "parser-grammar-unused": "none | [ [ space | ideographic-space ] && auto-phrase? ]",
+                "parser-grammar-unused-reason": "The specified value keeps the keywords in the order they were written.",
+                "comment": "Kept for the computed style; text layout does not transform spaces yet (docs/STUBS.md)."
+            },
+            "specification": {
+                "category": "css-text",
+                "url": "https://drafts.csswg.org/css-text-4/#word-space-transform"
             }
         },
         "word-spacing": {
@@ -10271,6 +10361,45 @@
                 "url": "https://www.w3.org/TR/css3-multicol/#column-span0"
             }
         },
+        "column-height": {
+            "animation-type": "by computed value",
+            "initial": "auto",
+            "values": [
+                "auto"
+            ],
+            "codegen-properties": {
+                "computed-style-initial-constexpr": true,
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol"],
+                "computed-style-storage-kind": "value",
+                "computed-style-type": "Style::ColumnHeight",
+                "parser-grammar": "auto | <length [0,inf]>",
+                "comment": "Kept for the computed style and animation; multicolumn layout does not read it yet (docs/STUBS.md)."
+            },
+            "specification":  {
+                "category": "css-multicol",
+                "url": "https://drafts.csswg.org/css-multicol-2/#ch"
+            }
+        },
+        "column-wrap": {
+            "animation-type": "discrete",
+            "initial": "auto",
+            "values": [
+                "auto",
+                "nowrap",
+                "wrap"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol"],
+                "computed-style-storage-kind": "enum",
+                "computed-style-type": "ColumnWrap",
+                "parser-grammar": "<<values>>",
+                "comment": "Kept for the computed style and animation; multicolumn layout does not read it yet (docs/STUBS.md)."
+            },
+            "specification":  {
+                "category": "css-multicol",
+                "url": "https://drafts.csswg.org/css-multicol-2/#cwr"
+            }
+        },
         "column-width": {
             "animation-type": "by computed value",
             "initial": "auto",
@@ -10616,7 +10745,9 @@
                 "computed-style-storage-path": ["m_nonInheritedData", "miscData", "flexibleBox"],
                 "computed-style-storage-kind": "reference",
                 "computed-style-type": "Style::FlexBasis",
-                "parser-grammar": "auto | content | <width-or-height-keyword> | <length-percentage [0,inf]>"
+                "parser-grammar": "auto | content | <width-or-height-keyword> | fit-content( <length-percentage [0,inf]> ) | stretch( <length-percentage [0,inf]> ) | <length-percentage [0,inf]>",
+                "parser-exported": true,
+                "comment": "The arguments of fit-content() and stretch() are kept for the computed value; layout treats them as fit-content and stretch (docs/STUBS.md)."
             },
             "specification": {
                 "category": "css-flexbox",
@@ -11227,22 +11358,47 @@
             },
             "status": "non-standard"
         },
-        "-webkit-hyphenate-limit-lines": {
-            "animation-type": "not animatable (legacy)",
+        "hyphenate-limit-chars": {
+            "animation-type": "discrete",
+            "animation-type-comment": "Current spec animation type is 'by computed value'.",
+            "inherited": true,
+            "initial": "auto",
+            "values": [
+                "auto"
+            ],
+            "codegen-properties": {
+                "computed-style-initial-constexpr": true,
+                "computed-style-storage-path": ["m_inheritedRareData"],
+                "computed-style-storage-kind": "value",
+                "computed-style-type": "Style::HyphenateLimitChars",
+                "style-builder-custom": "Value",
+                "parser-function": "consumeHyphenateLimitChars",
+                "parser-grammar-unused": "[ auto | <integer [1,inf]> ]{1,3}",
+                "parser-grammar-unused-reason": "The specified value drops a third value equal to the second and a second auto with no third.",
+                "comment": "Kept for the computed style; hyphenation reads -webkit-hyphenate-limit-before and -after, not this (docs/STUBS.md)."
+            },
+            "specification": {
+                "category": "css-text",
+                "url": "https://drafts.csswg.org/css-text-4/#propdef-hyphenate-limit-chars"
+            }
+        },
+        "hyphenate-limit-lines": {
+            "animation-type": "discrete",
+            "animation-type-comment": "Current spec animation type is 'by computed value'.",
             "inherited": true,
             "initial": "no-limit",
             "values": [
                 "no-limit"
             ],
             "codegen-properties": {
+                "aliases": [
+                    "-webkit-hyphenate-limit-lines"
+                ],
                 "computed-style-initial-constexpr": true,
                 "computed-style-storage-path": ["m_inheritedRareData"],
                 "computed-style-storage-kind": "value",
                 "computed-style-type": "Style::HyphenateLimitLines",
-                "parser-grammar": "no-limit | <number [0,inf]>"
-            },
-            "status": {
-                "status": "experimental"
+                "parser-grammar": "no-limit | <integer [0,inf]>"
             },
             "specification": {
                 "category": "css-text",
@@ -11383,7 +11539,7 @@
                 ],
                 "settings-flag": "cssLineClampEnabled",
                 "parser-function": "consumeLineClampShorthand",
-                "parser-grammar-unused": "none | [ <integer [1,inf]> <'block-ellipsis'>? ]",
+                "parser-grammar-unused": "none | [ [ <integer [1,inf]> || auto || <'block-ellipsis'> ] -webkit-legacy? ]",
                 "parser-grammar-unused-reason": "Needs support for shorthand grammars."
             },
             "specification": {
@@ -12536,34 +12692,51 @@
             },
             "status": "non-standard"
         },
-        "-webkit-user-select": {
-            "animation-type": "not animatable (needs triage)",
-            "animation-type-comment": "Current spec for standard 'user-select' animation type is 'discrete'",
+        "user-select": {
+            "animation-type": "discrete",
             "inherited": true,
-            "initial": "text",
-            "initial-comment": "Current spec for standard 'user-select' initial is 'auto'",
+            "inherited-comment": "Current spec says not inherited; WebKit inherits it, and the used value of auto follows the parent anyway.",
+            "initial": "auto",
             "values": [
                 "auto",
                 "text",
                 "none",
-                {
-                    "value": "contain",
-                    "status": "unimplemented"
-                },
+                "contain",
                 "all"
+            ],
+            "codegen-properties": {
+                "aliases": [
+                    "-webkit-user-select"
+                ],
+                "computed-style-storage-path": ["m_inheritedRareData"],
+                "computed-style-storage-kind": "enum",
+                "computed-style-type": "UserSelect",
+                "parser-grammar": "<<values>>",
+                "comment": "auto and contain are kept for the computed value; selection treats both as text (ComputedStyle::usedUserSelect, docs/STUBS.md)."
+            },
+            "specification": {
+                "category": "css-ui",
+                "url": "https://drafts.csswg.org/css-ui-4/#propdef-user-select"
+            }
+        },
+        "interactivity": {
+            "animation-type": "discrete",
+            "inherited": true,
+            "initial": "auto",
+            "values": [
+                "auto",
+                "inert"
             ],
             "codegen-properties": {
                 "computed-style-storage-path": ["m_inheritedRareData"],
                 "computed-style-storage-kind": "enum",
-                "computed-style-type": "UserSelect",
-                "parser-grammar": "<<values>>"
-            },
-            "status": {
-                "status": "experimental"
+                "computed-style-type": "Interactivity",
+                "parser-grammar": "<<values>>",
+                "comment": "interactivity: inert makes the element inert like the inert attribute (Style::Adjuster)."
             },
             "specification": {
                 "category": "css-ui",
-                "url": "https://www.w3.org/TR/css-ui-4/#propdef-user-select"
+                "url": "https://drafts.csswg.org/css-ui-4/#propdef-interactivity"
             }
         },
         "scroll-behavior": {
@@ -12583,6 +12756,71 @@
             "specification": {
                 "category": "css-overflow",
                 "url": "https://drafts.csswg.org/css-overflow-3/#smooth-scrolling"
+            }
+        },
+        "scroll-axis-lock": {
+            "animation-type": "discrete",
+            "initial": "auto",
+            "values": [
+                "auto",
+                "none"
+            ],
+            "codegen-properties": {
+                "computed-style-initial-constexpr": true,
+                "computed-style-storage-path": ["m_nonInheritedData", "rareData"],
+                "computed-style-storage-kind": "enum",
+                "computed-style-type": "ScrollAxisLock",
+                "parser-grammar": "<<values>>",
+                "comment": "Kept for the computed style; scrolling does not read it yet (docs/STUBS.md)."
+            },
+            "specification": {
+                "category": "css-overflow",
+                "url": "https://drafts.csswg.org/css-overflow-5/#scroll-axis-lock"
+            }
+        },
+        "scroll-marker-group": {
+            "animation-type": "discrete",
+            "initial": "none",
+            "values": [
+                "none",
+                "before",
+                "after",
+                "links",
+                "tabs"
+            ],
+            "codegen-properties": {
+                "computed-style-initial-constexpr": true,
+                "computed-style-storage-path": ["m_nonInheritedData", "rareData"],
+                "computed-style-storage-kind": "enum",
+                "computed-style-type": "ScrollMarkerGroup",
+                "style-builder-custom": "Value",
+                "style-extractor-custom": true,
+                "parser-grammar": "none | [ [ before | after ] [ links | tabs ]? ]",
+                "comment": "Kept for the computed style; scroll markers and ::scroll-marker-group are not built (docs/STUBS.md)."
+            },
+            "specification": {
+                "category": "css-overflow",
+                "url": "https://drafts.csswg.org/css-overflow-5/#scroll-marker-group-property"
+            }
+        },
+        "scroll-target-group": {
+            "animation-type": "discrete",
+            "initial": "none",
+            "values": [
+                "none",
+                "auto"
+            ],
+            "codegen-properties": {
+                "computed-style-initial-constexpr": true,
+                "computed-style-storage-path": ["m_nonInheritedData", "rareData"],
+                "computed-style-storage-kind": "enum",
+                "computed-style-type": "ScrollTargetGroup",
+                "parser-grammar": "<<values>>",
+                "comment": "Kept for the computed style; scroll target groups are not built (docs/STUBS.md)."
+            },
+            "specification": {
+                "category": "css-overflow",
+                "url": "https://drafts.csswg.org/css-overflow-5/#scroll-target-group"
             }
         },
         "scroll-margin": {
@@ -14787,7 +15025,7 @@
             "grammar":  "stretch | intrinsic | min-intrinsic | min-content | -webkit-min-content | max-content | -webkit-max-content | -webkit-fill-available | fit-content | -webkit-fit-content"
         },
         "<width-or-height>": {
-            "grammar":  "auto | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
+            "grammar":  "auto | <width-or-height-keyword> | fit-content( <length-percentage [0,inf]> ) | <length-percentage [0,inf] anchor-size=allowed>",
             "exported": true,
             "comment": "Doesn't match current specification",
             "specification": {
@@ -14796,7 +15034,7 @@
             }
         },
         "<max-width-or-height>": {
-            "grammar": "none | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
+            "grammar": "none | <width-or-height-keyword> | fit-content( <length-percentage [0,inf]> ) | <length-percentage [0,inf] anchor-size=allowed>",
             "comment": "Doesn't match current specification",
             "specification": {
                 "category": "css-sizing",

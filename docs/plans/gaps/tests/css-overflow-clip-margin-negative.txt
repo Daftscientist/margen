@@ -1,8 +1,0 @@
-wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '-10px border-box'
-wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '-10px content-box'
-wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '-10px padding-box'
-wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '-10px'
-wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'calc(100px - 150px)'
-wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "-10px border-box" should set the property value
-wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "-10px content-box" should set the property value
-wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "-10px" should set the property value

@@ -348,6 +348,8 @@ native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Symbol.cpp	webkit/Sou
 native/Source/WebCore/css/parser/CSSPropertyParserConsumer+SymbolDefinitions.h	webkit/Source/WebCore/css/parser/CSSPropertyParserConsumer+SymbolDefinitions.h	identical	-	-
 native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Syntax.cpp	webkit/Source/WebCore/css/parser/CSSPropertyParserConsumer+Syntax.cpp	identical	-	-
 native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Syntax.h	webkit/Source/WebCore/css/parser/CSSPropertyParserConsumer+Syntax.h	identical	-	-
+native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Text.cpp	-	added	-	-
+native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Text.h	-	added	-	-
 native/Source/WebCore/css/parser/CSSPropertyParserConsumer+TextDecoration.cpp	webkit/Source/WebCore/css/parser/CSSPropertyParserConsumer+TextDecoration.cpp	identical	-	-
 native/Source/WebCore/css/parser/CSSPropertyParserConsumer+TextDecoration.h	webkit/Source/WebCore/css/parser/CSSPropertyParserConsumer+TextDecoration.h	identical	-	-
 native/Source/WebCore/css/parser/CSSPropertyParserConsumer+TimeDefinitions.h	webkit/Source/WebCore/css/parser/CSSPropertyParserConsumer+TimeDefinitions.h	identical	-	-

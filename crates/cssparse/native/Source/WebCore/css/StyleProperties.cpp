@@ -221,6 +221,10 @@ static constexpr bool NODELETE canUseShorthandForLonghand(CSSPropertyID shorthan
     case CSSPropertyTextDecorationSkip:
         return false;
 
+    // text-align-all writes the longhand text-align, whose own name is the one to write back.
+    case CSSPropertyTextAlignAll:
+        return false;
+
     // FIXME: -webkit-mask is a legacy shorthand but it's used to serialize -webkit-mask-clip,
     // which should be a legacy shorthand of mask-clip, but it's implemented as a longhand.
     case CSSPropertyWebkitMask:
