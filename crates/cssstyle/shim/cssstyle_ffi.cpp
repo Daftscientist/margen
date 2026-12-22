@@ -3,7 +3,8 @@
 //
 // C ABI over WebKit's style resolution on a DOM tree created by the domtree crate: the style layer registration, the
 // environment (viewport, page zoom, device pixel ratio, colour scheme and media type) a document without a host is styled
-// for, computed values by property name, and the CSSOM edits that change style (rules, declarations, disabled sheets).
+// for, computed values by property name, and the CSS object model (style sheets, rules, declarations, getComputedStyle(),
+// matchMedia() and the CSS namespace), which are WebKit's own CSSOM classes handed across as owning handles.
 // Nodes and documents are the raw `WebCore::Node*` handles of domtree's C ABI, and every function runs on the process's
 // engine thread (margen_wtf::engine). No render tree, layout or page is behind it: values are computed values (what
 // the cascade and the style builder produce), never used values that need a laid-out box.
@@ -13,11 +14,47 @@
 #include "CSSSerializationContext.h"
 #include "CSSValuePool.h"
 #include "ComputedStyleSerializer.h"
+#include "CSSComputedStyleDeclaration.h"
+#include "CSSConditionRule.h"
+#include "CSSContainerRule.h"
+#include "CSSCounterStyleRule.h"
+#include "CSSFontFaceDescriptors.h"
+#include "CSSFontFaceRule.h"
+#include "CSSFontPaletteValuesRule.h"
+#include "CSSGroupingRule.h"
+#include "CSSKeyframeRule.h"
+#include "CSSKeyframesRule.h"
+#include "CSSLayerBlockRule.h"
+#include "CSSLayerStatementRule.h"
+#include "CSSNestedDeclarations.h"
+#include "CSSOMKeywordValue.h"
+#include "CSSPageDescriptors.h"
+#include "CSSPageRule.h"
+#include "CSSPropertyRule.h"
 #include "CSSRule.h"
+#include "CSSRuleList.h"
 #include "CSSStyleDeclaration.h"
 #include "CSSStyleProperties.h"
 #include "CSSStyleRule.h"
 #include "CSSStyleSheet.h"
+#include "CSSStyleValue.h"
+#include "CSSUnitValue.h"
+#include "DOMCSSCustomPropertyDescriptor.h"
+#include "DOMCSSNamespace.h"
+#include "DOMCSSRegisterCustomProperty.h"
+#include "Event.h"
+#include "EventListener.h"
+#include "EventNames.h"
+#include "MediaList.h"
+#include "MediaQueryList.h"
+#include "MediaQueryListEvent.h"
+#include "MediaQueryMatcher.h"
+#include "NodeDocument.h"
+#include "PseudoElementUtilities.h"
+#include "ShadowRoot.h"
+#include "StylePropertyMapReadOnly.h"
+#include "StyleRuleType.h"
+#include "StyleSheetList.h"
 #include "DOMLayerRegistry.h"
 #include "DOMStyleLayer.h"
 #include "Document.h"
@@ -35,12 +72,26 @@
 #include <wtf/text/AtomString.h>
 #include <wtf/text/WTFString.h>
 
-// A node handle of margen/domtree.h is the engine's Node.
+// A node handle of margen/domtree.h is the engine's Node; the CSSOM handles of margen/cssstyle.h are the engine's CSSOM
+// objects, and a change listener is the MediaChangeListener below.
 namespace WebCore {
+class CSSRule;
+class CSSStyleDeclaration;
+class CSSStyleSheet;
+class MediaQueryList;
 class Node;
+}
+namespace {
+class MediaChangeListener;
 }
 #define MARGEN_DOMTREE_HANDLE_TYPES
 typedef WebCore::Node margen_dom_node;
+#define MARGEN_CSSSTYLE_HANDLE_TYPES
+typedef WebCore::CSSStyleSheet margen_cssstyle_sheet;
+typedef WebCore::CSSRule margen_cssstyle_rule;
+typedef WebCore::CSSStyleDeclaration margen_cssstyle_declaration;
+typedef WebCore::MediaQueryList margen_cssstyle_media_query_list;
+typedef MediaChangeListener margen_cssstyle_listener;
 #include <margen/cssstyle.h>
 
 // Every C function defined here is declared in margen/cssstyle.h, which the compiler checks it against.
@@ -90,27 +141,91 @@ int errorCode(ExceptionCode exceptionCode)
 
 template<typename T> int code(const ExceptionOr<T>& result) { return result.hasException() ? errorCode(result.exception().code()) : 0; }
 
-// The style sheet of a `<style>` element.
-CSSStyleSheet* sheetOf(Node* ownerNode)
+// The string a function returns for the web's `null`.
+char* copyOutNullable(const String& string, size_t* length)
 {
-    RefPtr style = dynamicDowncast<HTMLStyleElement>(ownerNode);
-    return style ? style->sheet() : nullptr;
+    if (string.isNull())
+        return nullptr;
+    return copyOut(string, length);
 }
 
-// The declaration block a CSSOM edit reaches: the `style` of the owner's rule number `ruleIndex`, or, when `ruleIndex` is
-// negative, the `style` attribute of the owner element (`element.style`). Null when there is no such block.
-CSSStyleDeclaration* declarationOf(Node* ownerNode, int ruleIndex)
+// Hands a new reference to `object` across: the caller owns it and releases it with its `_release` function.
+template<typename T> T* handOver(T* object)
 {
-    if (ruleIndex < 0) {
-        RefPtr element = dynamicDowncast<StyledElement>(ownerNode);
-        return element ? &element->cssomStyle() : nullptr;
-    }
-    RefPtr sheet = sheetOf(ownerNode);
-    if (!sheet)
-        return nullptr;
-    RefPtr rule = dynamicDowncast<CSSStyleRule>(sheet->item(static_cast<unsigned>(ruleIndex)));
-    return rule ? &rule->style() : nullptr;
+    if (object)
+        object->ref();
+    return object;
 }
+
+// The tree scope (a document or a shadow root) that `node` is the root of, or null.
+TreeScope* treeScopeOf(Node* node)
+{
+    if (auto* document = dynamicDowncast<Document>(node))
+        return document;
+    if (auto* shadowRoot = dynamicDowncast<ShadowRoot>(node))
+        return shadowRoot;
+    return nullptr;
+}
+
+// `document.styleSheets` or `shadowRoot.styleSheets`.
+StyleSheetList* styleSheetListOf(Node* node)
+{
+    if (RefPtr document = dynamicDowncast<Document>(node))
+        return &document->styleSheets();
+    if (RefPtr shadowRoot = dynamicDowncast<ShadowRoot>(node))
+        return &shadowRoot->styleSheets();
+    return nullptr;
+}
+
+// The rules a rule holds, for the kinds that hold rules.
+CSSRuleList* childRulesOf(CSSRule& rule)
+{
+    if (auto* grouping = dynamicDowncast<CSSGroupingRule>(rule))
+        return &grouping->cssRules();
+    if (auto* style = dynamicDowncast<CSSStyleRule>(rule))
+        return &style->cssRules();
+    if (auto* keyframes = dynamicDowncast<CSSKeyframesRule>(rule))
+        return &keyframes->cssRules();
+    return nullptr;
+}
+
+// A change listener of a MediaQueryList: calls a C function with the event's media and matches. The context belongs to the
+// listener, which frees it when it is destroyed (once it is removed from the list and its handle is released).
+class MediaChangeListener final : public EventListener {
+public:
+    static Ref<MediaChangeListener> create(margen_cssstyle_media_change_callback callback, margen_cssstyle_context_free freeContext, void* context)
+    {
+        return adoptRef(*new MediaChangeListener(callback, freeContext, context));
+    }
+
+    ~MediaChangeListener()
+    {
+        if (m_freeContext)
+            m_freeContext(m_context);
+    }
+
+private:
+    MediaChangeListener(margen_cssstyle_media_change_callback callback, margen_cssstyle_context_free freeContext, void* context)
+        : EventListener(CPPEventListenerType)
+        , m_callback(callback)
+        , m_freeContext(freeContext)
+        , m_context(context)
+    {
+    }
+
+    void handleEvent(ScriptExecutionContext&, Event& event) final
+    {
+        if (event.interfaceType() != EventInterfaceType::MediaQueryListEvent)
+            return;
+        auto& change = static_cast<MediaQueryListEvent&>(event);
+        auto media = change.media().utf8();
+        m_callback(m_context, media.data(), media.length(), change.matches());
+    }
+
+    margen_cssstyle_media_change_callback m_callback;
+    margen_cssstyle_context_free m_freeContext;
+    void* m_context;
+};
 
 } // namespace
 
@@ -120,7 +235,7 @@ extern "C" {
 // DOM layer registry, which the DOM asks for style sheets, style resolution and media queries; without it a document
 // has no style. Called once, by the Rust side's STYLE_LAYER initializer on the engine thread, before any other function
 // here. The integrated engine installs the same theme and registers the same layer (registerEngineDOMLayers()).
-void margen_style_register_layer()
+void margen_cssstyle_register_layer()
 {
     initializeDefaultStyleTheme();
     registerStyleLayer();
@@ -128,7 +243,7 @@ void margen_style_register_layer()
 
 // Gives a document without a host (every document the domtree crate creates) the viewport size, page zoom, device scale
 // factor, colour scheme and media type in `environment`, replacing an earlier one (see margen/cssstyle.h).
-int margen_style_set_environment(Node* documentNode, const margen_style_environment_values* environment)
+int margen_cssstyle_set_environment(Node* documentNode, const margen_cssstyle_environment_values* environment)
 {
     RefPtr document = dynamicDowncast<Document>(documentNode);
     if (!document)
@@ -144,9 +259,9 @@ int margen_style_set_environment(Node* documentNode, const margen_style_environm
     return Style::setStandaloneViewport(*document, viewport);
 }
 
-// Reads the environment `margen_style_set_environment` gave the document. Returns 1, or 0 when `documentNode` is not a
+// Reads the environment `margen_cssstyle_set_environment` gave the document. Returns 1, or 0 when `documentNode` is not a
 // document, the document has a host, or it was never given an environment.
-int margen_style_environment(Node* documentNode, margen_style_environment_values* environment)
+int margen_cssstyle_environment(Node* documentNode, margen_cssstyle_environment_values* environment)
 {
     RefPtr document = dynamicDowncast<Document>(documentNode);
     if (!document || document->hasHost())
@@ -165,9 +280,9 @@ int margen_style_environment(Node* documentNode, margen_style_environment_values
 }
 
 // The computed value of a property of an element, serialized as getComputedStyle() serializes computed values: a
-// longhand, a shorthand, or a custom property (`--name`). Returns a UTF-8 string (free it with margen_style_string_free()), or
+// longhand, a shorthand, or a custom property (`--name`). Returns a UTF-8 string (free it with margen_cssstyle_string_free()), or
 // null when the node is not a connected element (status 1) or the property name is unknown (status 2).
-char* margen_style_computed_value(Node* node, const char* name, size_t nameLength, size_t* outLength, int* status)
+char* margen_cssstyle_computed_value(Node* node, const char* name, size_t nameLength, size_t* outLength, int* status)
 {
     *status = 0;
     RefPtr element = dynamicDowncast<Element>(node);
@@ -188,38 +303,86 @@ char* margen_style_computed_value(Node* node, const char* name, size_t nameLengt
     return copyOut(Style::ComputedStyleSerializer::propertyValueSerialization(*style, property, context, CSSValuePool::singleton()), outLength);
 }
 
-// Frees a string returned by a margen_style_* function. The strings are allocated here, so they are freed here.
-void margen_style_string_free(char* string)
+// Frees a string returned by a margen_cssstyle_* function. The strings are allocated here, so they are freed here.
+void margen_cssstyle_string_free(char* string)
 {
     std::free(string);
 }
 
-// MARK: CSSOM edits
+// MARK: The CSSOM
 //
-// (see margen/cssstyle.h)
-//
-// The edits the CSSOM offers that change style: inserting and deleting rules, changing a rule's or an element's
-// declarations, and disabling a sheet. `ownerNode` is the `<style>` element that owns the sheet (or, for the declaration
-// functions with a negative rule index, the element whose `style` is meant). Every function returns 0 on success, the code
-// of the DOMException the CSSOM throws (12 SyntaxError, 1 IndexSizeError, 3 HierarchyRequestError...), or -1 when the node
-// is not a `<style>` element or the rule is not a style rule.
+// (see margen/cssstyle.h) WebKit's CSSOM objects, handed across as owning handles. Each function is the web's member of the
+// same name and does what the bindings of a browser do: call the member, turn its exception into a code.
 
-// `CSSStyleSheet.cssRules.length`.
-int margen_style_sheet_rule_count(Node* ownerNode, unsigned* count)
+// MARK: Style sheets
+
+margen_cssstyle_sheet* margen_cssstyle_sheet_of(Node* styleElement)
 {
-    RefPtr sheet = sheetOf(ownerNode);
-    if (!sheet)
+    RefPtr style = dynamicDowncast<HTMLStyleElement>(styleElement);
+    return style ? handOver(style->sheet()) : nullptr;
+}
+
+unsigned margen_cssstyle_sheet_list_length(Node* node)
+{
+    RefPtr list = styleSheetListOf(node);
+    return list ? list->length() : 0;
+}
+
+margen_cssstyle_sheet* margen_cssstyle_sheet_list_item(Node* node, unsigned index)
+{
+    RefPtr list = styleSheetListOf(node);
+    if (!list)
+        return nullptr;
+    RefPtr sheet = dynamicDowncast<CSSStyleSheet>(list->item(index));
+    return handOver(sheet.get());
+}
+
+int margen_cssstyle_sheet_new(Node* documentNode, bool hasBaseURL, const char* baseURL, size_t baseURLLength, const char* media, size_t mediaLength, bool disabled, CSSStyleSheet** out)
+{
+    *out = nullptr;
+    RefPtr document = dynamicDowncast<Document>(documentNode);
+    if (!document)
         return notApplicable;
-    *count = sheet->length();
+    CSSStyleSheet::Init init;
+    // A null base URL means "the document's"; an empty one is resolved like any other.
+    init.baseURL = hasBaseURL ? fromUTF8(baseURL, baseURLLength) : String();
+    init.media = fromUTF8(media, mediaLength);
+    init.disabled = disabled;
+    auto result = CSSStyleSheet::create(*document, WTF::move(init));
+    if (result.hasException())
+        return errorCode(result.exception().code());
+    *out = &result.releaseReturnValue().leakRef();
     return 0;
 }
 
-// `CSSStyleSheet.insertRule(rule, index)`; `*inserted` is the index the rule took.
-int margen_style_sheet_insert_rule(Node* ownerNode, const char* rule, size_t ruleLength, unsigned index, unsigned* inserted)
+CSSStyleSheet* margen_cssstyle_sheet_retain(CSSStyleSheet* sheet)
 {
-    RefPtr sheet = sheetOf(ownerNode);
-    if (!sheet)
-        return notApplicable;
+    return handOver(sheet);
+}
+
+void margen_cssstyle_sheet_release(CSSStyleSheet* sheet)
+{
+    if (sheet)
+        sheet->deref();
+}
+
+int margen_cssstyle_sheet_replace_sync(CSSStyleSheet* sheet, const char* text, size_t textLength)
+{
+    return code(sheet->replaceSync(fromUTF8(text, textLength)));
+}
+
+unsigned margen_cssstyle_sheet_rule_count(CSSStyleSheet* sheet)
+{
+    return sheet->length();
+}
+
+CSSRule* margen_cssstyle_sheet_rule(CSSStyleSheet* sheet, unsigned index)
+{
+    return handOver(sheet->item(index));
+}
+
+int margen_cssstyle_sheet_insert_rule(CSSStyleSheet* sheet, const char* rule, size_t ruleLength, unsigned index, unsigned* inserted)
+{
     auto result = sheet->insertRule(fromUTF8(rule, ruleLength), index);
     if (result.hasException())
         return errorCode(result.exception().code());
@@ -227,62 +390,447 @@ int margen_style_sheet_insert_rule(Node* ownerNode, const char* rule, size_t rul
     return 0;
 }
 
-// `CSSStyleSheet.deleteRule(index)`.
-int margen_style_sheet_delete_rule(Node* ownerNode, unsigned index)
+int margen_cssstyle_sheet_delete_rule(CSSStyleSheet* sheet, unsigned index)
 {
-    RefPtr sheet = sheetOf(ownerNode);
-    if (!sheet)
-        return notApplicable;
     return code(sheet->deleteRule(index));
 }
 
-// `CSSStyleSheet.disabled`.
-int margen_style_sheet_disabled(Node* ownerNode, int* disabled)
+bool margen_cssstyle_sheet_disabled(CSSStyleSheet* sheet)
 {
-    RefPtr sheet = sheetOf(ownerNode);
-    if (!sheet)
-        return notApplicable;
-    *disabled = sheet->disabled();
-    return 0;
+    return sheet->disabled();
 }
 
-int margen_style_sheet_set_disabled(Node* ownerNode, int disabled)
+void margen_cssstyle_sheet_set_disabled(CSSStyleSheet* sheet, bool disabled)
 {
-    RefPtr sheet = sheetOf(ownerNode);
-    if (!sheet)
-        return notApplicable;
     sheet->setDisabled(disabled);
+}
+
+char* margen_cssstyle_sheet_media_text(CSSStyleSheet* sheet, size_t* length)
+{
+    RefPtr media = sheet->media();
+    return copyOut(media ? media->mediaText() : emptyString(), length);
+}
+
+void margen_cssstyle_sheet_set_media_text(CSSStyleSheet* sheet, const char* media, size_t mediaLength)
+{
+    if (RefPtr list = sheet->media())
+        list->setMediaText(fromUTF8(media, mediaLength));
+}
+
+char* margen_cssstyle_sheet_title(CSSStyleSheet* sheet, size_t* length)
+{
+    return copyOutNullable(sheet->title(), length);
+}
+
+char* margen_cssstyle_sheet_href(CSSStyleSheet* sheet, size_t* length)
+{
+    return copyOutNullable(sheet->href(), length);
+}
+
+Node* margen_cssstyle_sheet_owner_node(CSSStyleSheet* sheet)
+{
+    return handOver(sheet->ownerNode());
+}
+
+// MARK: Adopted style sheets
+
+unsigned margen_cssstyle_adopted_sheet_count(Node* node)
+{
+    auto* scope = treeScopeOf(node);
+    return scope ? scope->adoptedStyleSheets().size() : 0;
+}
+
+CSSStyleSheet* margen_cssstyle_adopted_sheet(Node* node, unsigned index)
+{
+    auto* scope = treeScopeOf(node);
+    if (!scope)
+        return nullptr;
+    auto sheets = scope->adoptedStyleSheets();
+    if (index >= sheets.size())
+        return nullptr;
+    return handOver(sheets[index].ptr());
+}
+
+int margen_cssstyle_set_adopted_sheets(Node* node, CSSStyleSheet* const* sheets, size_t count)
+{
+    auto* scope = treeScopeOf(node);
+    if (!scope)
+        return notApplicable;
+    Vector<Ref<CSSStyleSheet>> list;
+    list.reserveInitialCapacity(count);
+    for (size_t i = 0; i < count; ++i)
+        list.append(*sheets[i]);
+    return code(scope->setAdoptedStyleSheets(WTF::move(list)));
+}
+
+// MARK: Rules
+
+CSSRule* margen_cssstyle_rule_retain(CSSRule* rule)
+{
+    return handOver(rule);
+}
+
+void margen_cssstyle_rule_release(CSSRule* rule)
+{
+    if (rule)
+        rule->deref();
+}
+
+unsigned margen_cssstyle_rule_kind(CSSRule* rule)
+{
+    return static_cast<unsigned>(rule->styleRuleType());
+}
+
+char* margen_cssstyle_rule_css_text(CSSRule* rule, size_t* length)
+{
+    return copyOut(rule->cssText(), length);
+}
+
+CSSStyleSheet* margen_cssstyle_rule_parent_sheet(CSSRule* rule)
+{
+    return handOver(rule->parentStyleSheet());
+}
+
+char* margen_cssstyle_rule_selector_text(CSSRule* rule, size_t* length)
+{
+    if (auto* style = dynamicDowncast<CSSStyleRule>(*rule))
+        return copyOut(style->selectorText(), length);
+    if (auto* page = dynamicDowncast<CSSPageRule>(*rule))
+        return copyOut(page->selectorText(), length);
+    return nullptr;
+}
+
+int margen_cssstyle_rule_set_selector_text(CSSRule* rule, const char* selector, size_t selectorLength)
+{
+    if (RefPtr style = dynamicDowncast<CSSStyleRule>(*rule)) {
+        style->setSelectorText(fromUTF8(selector, selectorLength));
+        return 0;
+    }
+    if (RefPtr page = dynamicDowncast<CSSPageRule>(*rule)) {
+        page->setSelectorText(fromUTF8(selector, selectorLength));
+        return 0;
+    }
+    return notApplicable;
+}
+
+CSSStyleDeclaration* margen_cssstyle_rule_style(CSSRule* rule)
+{
+    if (auto* style = dynamicDowncast<CSSStyleRule>(*rule))
+        return handOver<CSSStyleDeclaration>(&style->style());
+    if (auto* fontFace = dynamicDowncast<CSSFontFaceRule>(*rule))
+        return handOver<CSSStyleDeclaration>(&fontFace->style());
+    if (auto* page = dynamicDowncast<CSSPageRule>(*rule))
+        return handOver<CSSStyleDeclaration>(&page->style());
+    if (auto* keyframe = dynamicDowncast<CSSKeyframeRule>(*rule))
+        return handOver<CSSStyleDeclaration>(&keyframe->style());
+    if (auto* nested = dynamicDowncast<CSSNestedDeclarations>(*rule))
+        return handOver<CSSStyleDeclaration>(&nested->style());
+    return nullptr;
+}
+
+int margen_cssstyle_rule_child_count(CSSRule* rule, unsigned* count)
+{
+    RefPtr rules = childRulesOf(*rule);
+    if (!rules)
+        return notApplicable;
+    *count = rules->length();
     return 0;
 }
 
-// `CSSStyleDeclaration.setProperty(name, value, priority)` on the declarations of rule `ruleIndex` of the owner's sheet, or
-// on `element.style` when `ruleIndex` is negative. `priority` is "important" or empty.
-int margen_style_declaration_set_property(Node* ownerNode, int ruleIndex, const char* name, size_t nameLength, const char* value, size_t valueLength, const char* priority, size_t priorityLength)
+CSSRule* margen_cssstyle_rule_child(CSSRule* rule, unsigned index)
 {
-    RefPtr declaration = declarationOf(ownerNode, ruleIndex);
-    if (!declaration)
+    RefPtr rules = childRulesOf(*rule);
+    return rules ? handOver(rules->item(index)) : nullptr;
+}
+
+int margen_cssstyle_rule_insert_rule(CSSRule* rule, const char* text, size_t textLength, unsigned index, unsigned* inserted)
+{
+    auto insert = [&]() -> std::optional<ExceptionOr<unsigned>> {
+        if (RefPtr grouping = dynamicDowncast<CSSGroupingRule>(*rule))
+            return grouping->insertRule(fromUTF8(text, textLength), index);
+        if (RefPtr style = dynamicDowncast<CSSStyleRule>(*rule))
+            return style->insertRule(fromUTF8(text, textLength), index);
+        return std::nullopt;
+    };
+    auto result = insert();
+    if (!result)
         return notApplicable;
+    if (result->hasException())
+        return errorCode(result->exception().code());
+    *inserted = result->returnValue();
+    return 0;
+}
+
+int margen_cssstyle_rule_delete_rule(CSSRule* rule, unsigned index)
+{
+    if (RefPtr grouping = dynamicDowncast<CSSGroupingRule>(*rule))
+        return code(grouping->deleteRule(index));
+    if (RefPtr style = dynamicDowncast<CSSStyleRule>(*rule))
+        return code(style->deleteRule(index));
+    return notApplicable;
+}
+
+char* margen_cssstyle_rule_condition_text(CSSRule* rule, size_t* length)
+{
+    // A condition rule is a kind of grouping rule, and is told apart from the other grouping rules.
+    auto* grouping = dynamicDowncast<CSSGroupingRule>(*rule);
+    if (auto* condition = grouping ? dynamicDowncast<CSSConditionRule>(*grouping) : nullptr)
+        return copyOut(condition->conditionText(), length);
+    return nullptr;
+}
+
+char* margen_cssstyle_rule_name(CSSRule* rule, size_t* length)
+{
+    if (auto* layer = dynamicDowncast<CSSLayerBlockRule>(*rule))
+        return copyOut(layer->name(), length);
+    if (auto* layers = dynamicDowncast<CSSLayerStatementRule>(*rule))
+        return copyOut(makeStringByJoining(layers->nameList(), ", "_s), length);
+    if (auto* property = dynamicDowncast<CSSPropertyRule>(*rule))
+        return copyOut(property->name(), length);
+    if (auto* keyframes = dynamicDowncast<CSSKeyframesRule>(*rule))
+        return copyOut(keyframes->name(), length);
+    if (auto* keyframe = dynamicDowncast<CSSKeyframeRule>(*rule))
+        return copyOut(keyframe->keyText(), length);
+    if (auto* counterStyle = dynamicDowncast<CSSCounterStyleRule>(*rule))
+        return copyOut(counterStyle->name(), length);
+    if (auto* palette = dynamicDowncast<CSSFontPaletteValuesRule>(*rule))
+        return copyOut(palette->name(), length);
+    if (auto* container = dynamicDowncast<CSSContainerRule>(*rule))
+        return copyOut(container->containerName(), length);
+    return nullptr;
+}
+
+char* margen_cssstyle_property_rule_syntax(CSSRule* rule, size_t* length)
+{
+    auto* property = dynamicDowncast<CSSPropertyRule>(*rule);
+    return property ? copyOut(property->syntax(), length) : nullptr;
+}
+
+int margen_cssstyle_property_rule_inherits(CSSRule* rule, bool* inherits)
+{
+    auto* property = dynamicDowncast<CSSPropertyRule>(*rule);
+    if (!property)
+        return notApplicable;
+    *inherits = property->inherits();
+    return 0;
+}
+
+char* margen_cssstyle_property_rule_initial_value(CSSRule* rule, size_t* length)
+{
+    auto* property = dynamicDowncast<CSSPropertyRule>(*rule);
+    return property ? copyOutNullable(property->initialValue(), length) : nullptr;
+}
+
+// MARK: Declarations
+
+CSSStyleDeclaration* margen_cssstyle_inline_style(Node* node)
+{
+    RefPtr element = dynamicDowncast<StyledElement>(node);
+    return element ? handOver(&element->cssomStyle()) : nullptr;
+}
+
+CSSStyleDeclaration* margen_cssstyle_computed_style(Node* node, const char* pseudoElement, size_t pseudoElementLength)
+{
+    RefPtr element = dynamicDowncast<Element>(node);
+    if (!element)
+        return nullptr;
+    // As LocalDOMWindow::getComputedStyle() reads its second argument: anything that does not start with a colon means the
+    // element itself, and a pseudo-element that does not apply gives an empty block.
+    auto pseudo = fromUTF8(pseudoElement, pseudoElementLength);
+    if (!pseudo.startsWith(':'))
+        return &CSSComputedStyleDeclaration::create(*element, std::nullopt).leakRef();
+    auto resolved = Style::resolveComputedPseudoElement(*element, pseudo);
+    if (!resolved.element)
+        return &CSSComputedStyleDeclaration::createEmpty(*element).leakRef();
+    return &CSSComputedStyleDeclaration::create(resolved.element.releaseNonNull(), resolved.identifier).leakRef();
+}
+
+CSSStyleDeclaration* margen_cssstyle_declaration_retain(CSSStyleDeclaration* declaration)
+{
+    return handOver(declaration);
+}
+
+void margen_cssstyle_declaration_release(CSSStyleDeclaration* declaration)
+{
+    if (declaration)
+        declaration->deref();
+}
+
+char* margen_cssstyle_declaration_css_text(CSSStyleDeclaration* declaration, size_t* length)
+{
+    if (!declaration)
+        return copyOut(emptyString(), length);
+    return copyOut(declaration->cssText(), length);
+}
+
+int margen_cssstyle_declaration_set_css_text(CSSStyleDeclaration* declaration, const char* text, size_t textLength)
+{
+    if (!declaration)
+        return MARGEN_CSSSTYLE_NOT_APPLICABLE;
+    return code(declaration->setCssText(fromUTF8(text, textLength)));
+}
+
+unsigned margen_cssstyle_declaration_length(CSSStyleDeclaration* declaration)
+{
+    if (!declaration)
+        return 0;
+    return declaration->length();
+}
+
+char* margen_cssstyle_declaration_item(CSSStyleDeclaration* declaration, unsigned index, size_t* length)
+{
+    if (!declaration || index >= declaration->length())
+        return nullptr;
+    return copyOut(declaration->item(index), length);
+}
+
+char* margen_cssstyle_declaration_property_value(CSSStyleDeclaration* declaration, const char* name, size_t nameLength, size_t* length)
+{
+    if (!declaration)
+        return copyOut(emptyString(), length);
+    return copyOut(declaration->getPropertyValue(fromUTF8(name, nameLength)), length);
+}
+
+char* margen_cssstyle_declaration_property_priority(CSSStyleDeclaration* declaration, const char* name, size_t nameLength, size_t* length)
+{
+    if (!declaration)
+        return copyOut(emptyString(), length);
+    return copyOut(declaration->getPropertyPriority(fromUTF8(name, nameLength)), length);
+}
+
+int margen_cssstyle_declaration_set_property(CSSStyleDeclaration* declaration, const char* name, size_t nameLength, const char* value, size_t valueLength, const char* priority, size_t priorityLength)
+{
+    if (!declaration)
+        return MARGEN_CSSSTYLE_NOT_APPLICABLE;
     return code(declaration->setProperty(fromUTF8(name, nameLength), fromUTF8(value, valueLength), fromUTF8(priority, priorityLength)));
 }
 
-// `CSSStyleDeclaration.removeProperty(name)`.
-int margen_style_declaration_remove_property(Node* ownerNode, int ruleIndex, const char* name, size_t nameLength)
+int margen_cssstyle_declaration_remove_property(CSSStyleDeclaration* declaration, const char* name, size_t nameLength, char** removed, size_t* removedLength)
 {
-    RefPtr declaration = declarationOf(ownerNode, ruleIndex);
     if (!declaration)
-        return notApplicable;
-    return code(declaration->removeProperty(fromUTF8(name, nameLength)));
+        return MARGEN_CSSSTYLE_NOT_APPLICABLE;
+    auto result = declaration->removeProperty(fromUTF8(name, nameLength));
+    if (result.hasException())
+        return errorCode(result.exception().code());
+    if (removed)
+        *removed = copyOut(result.returnValue(), removedLength);
+    return 0;
 }
 
-// `CSSStyleDeclaration.getPropertyValue(name)`: a UTF-8 string (free it with margen_style_string_free()), or null with `*status` set
-// as above.
-char* margen_style_declaration_property(Node* ownerNode, int ruleIndex, const char* name, size_t nameLength, size_t* outLength, int* status)
+// MARK: Typed computed values
+
+int margen_cssstyle_computed_typed_value(Node* node, const char* name, size_t nameLength, margen_cssstyle_typed_value* value)
 {
-    RefPtr declaration = declarationOf(ownerNode, ruleIndex);
-    *status = declaration ? 0 : notApplicable;
-    if (!declaration)
+    *value = { MARGEN_CSSSTYLE_TYPED_NONE, 0, nullptr, 0, nullptr, 0 };
+    RefPtr element = dynamicDowncast<Element>(node);
+    if (!element)
+        return notApplicable;
+    Ref document = element->document();
+    auto result = protect(element->computedStyleMap())->get(document.get(), AtomString { fromUTF8(name, nameLength) });
+    if (result.hasException())
+        return errorCode(result.exception().code());
+    auto styleValue = result.releaseReturnValue();
+    auto* reified = std::get_if<Ref<CSSStyleValue>>(&styleValue);
+    if (!reified)
+        return 0;
+    Ref typed = *reified;
+    if (auto* keyword = dynamicDowncast<CSSOMKeywordValue>(typed.get())) {
+        value->kind = MARGEN_CSSSTYLE_TYPED_KEYWORD;
+        value->text = copyOut(keyword->value(), &value->text_length);
+        return 0;
+    }
+    if (auto* unit = dynamicDowncast<CSSUnitValue>(typed.get())) {
+        value->kind = MARGEN_CSSSTYLE_TYPED_UNIT;
+        value->number = unit->value();
+        value->unit = copyOut(String { unit->unit() }, &value->unit_length);
+        value->text = copyOut(unit->toString(), &value->text_length);
+        return 0;
+    }
+    value->kind = MARGEN_CSSSTYLE_TYPED_OTHER;
+    value->text = copyOut(typed->toString(), &value->text_length);
+    return 0;
+}
+
+// MARK: matchMedia
+
+MediaQueryList* margen_cssstyle_match_media(Node* documentNode, const char* query, size_t queryLength)
+{
+    RefPtr document = dynamicDowncast<Document>(documentNode);
+    if (!document)
         return nullptr;
-    return copyOut(declaration->getPropertyValue(fromUTF8(name, nameLength)), outLength);
+    // What LocalDOMWindow::matchMedia() does for a document in a window.
+    return protect(document->mediaQueryMatcher())->matchMedia(fromUTF8(query, queryLength)).leakRef();
+}
+
+MediaQueryList* margen_cssstyle_media_query_list_retain(MediaQueryList* list)
+{
+    return handOver(list);
+}
+
+void margen_cssstyle_media_query_list_release(MediaQueryList* list)
+{
+    if (list)
+        list->deref();
+}
+
+char* margen_cssstyle_media_query_list_media(MediaQueryList* list, size_t* length)
+{
+    return copyOut(list->media(), length);
+}
+
+bool margen_cssstyle_media_query_list_matches(MediaQueryList* list)
+{
+    return list->matches();
+}
+
+MediaChangeListener* margen_cssstyle_media_query_list_add_change_listener(MediaQueryList* list, margen_cssstyle_media_change_callback callback, margen_cssstyle_context_free freeContext, void* context)
+{
+    Ref listener = MediaChangeListener::create(callback, freeContext, context);
+    list->addEventListener(eventNames().changeEvent, listener.copyRef());
+    return &listener.leakRef();
+}
+
+void margen_cssstyle_media_query_list_remove_change_listener(MediaQueryList* list, MediaChangeListener* listener)
+{
+    list->removeEventListener(eventNames().changeEvent, *listener, { });
+}
+
+void margen_cssstyle_listener_release(MediaChangeListener* listener)
+{
+    if (listener)
+        listener->deref();
+}
+
+// MARK: The CSS namespace
+
+bool margen_cssstyle_supports(Node* documentNode, const char* property, size_t propertyLength, const char* value, size_t valueLength)
+{
+    RefPtr document = dynamicDowncast<Document>(documentNode);
+    return document && DOMCSSNamespace::supports(*document, fromUTF8(property, propertyLength), fromUTF8(value, valueLength));
+}
+
+bool margen_cssstyle_supports_condition(Node* documentNode, const char* condition, size_t conditionLength)
+{
+    RefPtr document = dynamicDowncast<Document>(documentNode);
+    return document && DOMCSSNamespace::supports(*document, fromUTF8(condition, conditionLength));
+}
+
+char* margen_cssstyle_escape(const char* ident, size_t identLength, size_t* length)
+{
+    return copyOut(DOMCSSNamespace::escape(fromUTF8(ident, identLength)), length);
+}
+
+int margen_cssstyle_register_property(Node* documentNode, const char* name, size_t nameLength, const char* syntax, size_t syntaxLength, bool inherits, bool hasInitialValue, const char* initialValue, size_t initialValueLength)
+{
+    RefPtr document = dynamicDowncast<Document>(documentNode);
+    if (!document)
+        return notApplicable;
+    DOMCSSCustomPropertyDescriptor descriptor;
+    descriptor.name = AtomString { fromUTF8(name, nameLength) };
+    descriptor.syntax = fromUTF8(syntax, syntaxLength);
+    descriptor.inherits = inherits;
+    descriptor.initialValue = hasInitialValue ? fromUTF8(initialValue, initialValueLength) : String();
+    return code(DOMCSSRegisterCustomProperty::registerProperty(*document, descriptor));
 }
 
 } // extern "C"

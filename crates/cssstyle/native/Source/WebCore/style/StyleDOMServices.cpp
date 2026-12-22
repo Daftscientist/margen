@@ -29,6 +29,10 @@
 #include "CSSValue.h"
 #include "DeprecatedCSSOMValue.h"
 #include "MutableStyleProperties.h"
+#include "ComputedStyleSerializer.h"
+#include "CSSProperty.h"
+#include "CSSPropertyNames.h"
+#include "CSSValuePool.h"
 #include "CSSStyleRule.h"
 #include "RuleData.h"
 #include "CSSFontFaceSet.h"
@@ -84,77 +88,159 @@ void StyleDOMServices::setComputedValueProvider(StyleComputedValueProvider& prov
     m_computedValueProvider = &provider;
 }
 
-// The computed-value operations (getComputedStyle(), computedStyleMap()): implemented by the style composer, which
-// knows the render tree (see StyleComputedValueProvider). Without it each answers as the null layer does.
+// The computed-value operations (getComputedStyle(), computedStyleMap()). In the integrated engine the style composer
+// answers them (see StyleComputedValueProvider), because the resolved value of some properties is a used value that only
+// the render tree knows. Without it, they answer from the computed style alone, as getComputedStyle() answers for an
+// element that has no box: every value is the computed value, read with Style::ComputedStyleSerializer.
+
+namespace {
+
+// The computed style a target names, resolved (with its ancestors) when it is missing or out of date; null for an
+// element that is not connected. Pseudo-element styles are resolved on top of the element's own.
+const Style::ComputedStyle* rendererFreeComputedStyle(Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
+{
+    if (!element.isConnected())
+        return nullptr;
+    if (!StyleDOMServices::singleton().resolveComputedStyle(element, ResolveComputedStyleMode::Normal))
+        return nullptr;
+    return element.computedStyle(pseudoElementIdentifier);
+}
+
+const Style::ComputedStyle* rendererFreeComputedStyle(const DOMStyleLayer::ComputedStyleTarget& target, CSSPropertyID propertyID)
+{
+    // A property the document's settings do not expose has no computed value.
+    if (propertyID != CSSPropertyCustom && !isExposed(propertyID, target.element.document().settings()))
+        return nullptr;
+    return rendererFreeComputedStyle(target.element, target.pseudoElementIdentifier);
+}
+
+} // namespace
 
 RefPtr<CSSValue> StyleDOMServices::computedPropertyValue(const ComputedStyleTarget& target, CSSPropertyID propertyID, ComputedStyleLayout layout, ComputedStyleValueType type)
 {
-    if (!m_computedValueProvider)
+    if (m_computedValueProvider)
+        return m_computedValueProvider->computedPropertyValue(target, propertyID, layout, type);
+    auto* style = rendererFreeComputedStyle(target, propertyID);
+    if (!style)
         return nullptr;
-    return m_computedValueProvider->computedPropertyValue(target, propertyID, layout, type);
+    return Style::ComputedStyleSerializer::propertyValue(*style, propertyID, CSSValuePool::singleton(), target.allowVisitedStyle);
 }
 
 String StyleDOMServices::computedPropertyValueSerialization(const ComputedStyleTarget& target, CSSPropertyID propertyID, const CSS::SerializationContext& context, ComputedStyleLayout layout, ComputedStyleValueType type)
 {
-    if (!m_computedValueProvider)
+    if (m_computedValueProvider)
+        return m_computedValueProvider->computedPropertyValueSerialization(target, propertyID, context, layout, type);
+    auto* style = rendererFreeComputedStyle(target, propertyID);
+    if (!style)
         return emptyString();
-    return m_computedValueProvider->computedPropertyValueSerialization(target, propertyID, context, layout, type);
+    return Style::ComputedStyleSerializer::propertyValueSerialization(*style, propertyID, context, CSSValuePool::singleton(), target.allowVisitedStyle);
 }
 
 RefPtr<DeprecatedCSSOMValue> StyleDOMServices::computedPropertyDeprecatedCSSOMValue(const ComputedStyleTarget& target, CSSPropertyID propertyID, CSSStyleDeclaration& owner)
 {
-    if (!m_computedValueProvider)
+    if (m_computedValueProvider)
+        return m_computedValueProvider->computedPropertyDeprecatedCSSOMValue(target, propertyID, owner);
+    RefPtr value = computedPropertyValue(target, propertyID, ComputedStyleLayout::Yes, ComputedStyleValueType::Resolved);
+    if (!value)
         return nullptr;
-    return m_computedValueProvider->computedPropertyDeprecatedCSSOMValue(target, propertyID, owner);
+    return value->createDeprecatedCSSOMWrapper(owner);
 }
 
 RefPtr<CSSValue> StyleDOMServices::computedCustomPropertyValue(const ComputedStyleTarget& target, const AtomString& name)
 {
-    if (!m_computedValueProvider)
+    if (m_computedValueProvider)
+        return m_computedValueProvider->computedCustomPropertyValue(target, name);
+    auto* style = rendererFreeComputedStyle(target, CSSPropertyCustom);
+    if (!style)
         return nullptr;
-    return m_computedValueProvider->computedCustomPropertyValue(target, name);
+    return Style::ComputedStyleSerializer::customPropertyValue(*style, name, CSSValuePool::singleton());
 }
 
 String StyleDOMServices::computedCustomPropertyValueSerialization(const ComputedStyleTarget& target, const AtomString& name, const CSS::SerializationContext& context)
 {
-    if (!m_computedValueProvider)
+    if (m_computedValueProvider)
+        return m_computedValueProvider->computedCustomPropertyValueSerialization(target, name, context);
+    auto* style = rendererFreeComputedStyle(target, CSSPropertyCustom);
+    if (!style)
         return emptyString();
-    return m_computedValueProvider->computedCustomPropertyValueSerialization(target, name, context);
+    return Style::ComputedStyleSerializer::customPropertyValueSerialization(*style, name, context);
 }
 
 RefPtr<DeprecatedCSSOMValue> StyleDOMServices::computedCustomPropertyDeprecatedCSSOMValue(const ComputedStyleTarget& target, const AtomString& name, CSSStyleDeclaration& owner)
 {
-    if (!m_computedValueProvider)
+    if (m_computedValueProvider)
+        return m_computedValueProvider->computedCustomPropertyDeprecatedCSSOMValue(target, name, owner);
+    auto* style = rendererFreeComputedStyle(target, CSSPropertyCustom);
+    if (!style)
         return nullptr;
-    return m_computedValueProvider->computedCustomPropertyDeprecatedCSSOMValue(target, name, owner);
+    RefPtr value = style->customPropertyValue(name);
+    if (!value)
+        return nullptr;
+    return value->propertyValueDeprecatedCSSOMWrapper(CSSValuePool::singleton(), owner, *style);
 }
 
 Ref<MutableStyleProperties> StyleDOMServices::computedCopyProperties(const ComputedStyleTarget& target)
 {
-    if (!m_computedValueProvider)
+    if (m_computedValueProvider)
+        return m_computedValueProvider->computedCopyProperties(target);
+    auto* style = rendererFreeComputedStyle(target.element, target.pseudoElementIdentifier);
+    if (!style)
         return MutableStyleProperties::create();
-    return m_computedValueProvider->computedCopyProperties(target);
+    Ref document = target.element.document();
+    // Every exposed longhand with its computed value, as the composer's copy lists them.
+    return MutableStyleProperties::create(WTF::compactMap(allLonghandCSSProperties(), [&](auto property) -> std::optional<CSSProperty> {
+        if (!isExposed(property, document->settings()))
+            return std::nullopt;
+        RefPtr value = Style::ComputedStyleSerializer::propertyValue(*style, property, CSSValuePool::singleton(), target.allowVisitedStyle);
+        if (!value)
+            return std::nullopt;
+        return { { property, value.releaseNonNull() } };
+    }).span());
 }
 
 unsigned StyleDOMServices::computedCustomPropertyCount(Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
 {
-    if (!m_computedValueProvider)
+    if (m_computedValueProvider)
+        return m_computedValueProvider->computedCustomPropertyCount(element, pseudoElementIdentifier);
+    auto* style = rendererFreeComputedStyle(element, pseudoElementIdentifier);
+    if (!style)
         return 0;
-    return m_computedValueProvider->computedCustomPropertyCount(element, pseudoElementIdentifier);
+    return style->inheritedCustomProperties().size() + style->nonInheritedCustomProperties().size();
 }
 
 String StyleDOMServices::computedCustomPropertyKeyAt(Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier, unsigned index)
 {
-    if (!m_computedValueProvider)
+    if (m_computedValueProvider)
+        return m_computedValueProvider->computedCustomPropertyKeyAt(element, pseudoElementIdentifier, index);
+    // Called after computedCustomPropertyCount(), as the composer's version is: the style is already resolved.
+    CheckedPtr style = element.computedStyle(pseudoElementIdentifier);
+    if (!style)
         return String();
-    return m_computedValueProvider->computedCustomPropertyKeyAt(element, pseudoElementIdentifier, index);
+    Ref inheritedCustomProperties = style->inheritedCustomProperties();
+    if (index < inheritedCustomProperties->size())
+        return inheritedCustomProperties->findKeyAtIndex(index);
+    Ref nonInheritedCustomProperties = style->nonInheritedCustomProperties();
+    return nonInheritedCustomProperties->findKeyAtIndex(index - inheritedCustomProperties->size());
 }
 
 std::optional<Vector<DOMStyleLayer::ComputedCustomPropertyEntry>> StyleDOMServices::computedCustomPropertyEntries(Element& element)
 {
-    if (!m_computedValueProvider)
+    if (m_computedValueProvider)
+        return m_computedValueProvider->computedCustomPropertyEntries(element);
+    auto* style = rendererFreeComputedStyle(element, std::nullopt);
+    if (!style)
         return std::nullopt;
-    return m_computedValueProvider->computedCustomPropertyEntries(element);
+    Ref inheritedCustomProperties = style->inheritedCustomProperties();
+    Ref nonInheritedCustomProperties = style->nonInheritedCustomProperties();
+    Vector<ComputedCustomPropertyEntry> entries;
+    entries.reserveInitialCapacity(inheritedCustomProperties->size() + nonInheritedCustomProperties->size());
+    for (const RefPtr map : { nonInheritedCustomProperties.ptr(), inheritedCustomProperties.ptr() }) {
+        map->forEach([&](auto& it) {
+            entries.append({ it.key, AtomString { it.value->name() } });
+            return IterationStatus::Continue;
+        });
+    }
+    return entries;
 }
 
 std::unique_ptr<DocumentExtension> StyleDOMServices::createDocumentExtension(Document& document)

@@ -13,7 +13,8 @@ DEST="$ROOT/third_party/wpt"
 CSS_MODULES="CSS2 css-flexbox css-grid css-tables css-text css-backgrounds css-box css-color css-fonts
 css-position css-transforms css-values css-variables css-lists css-overflow css-display css-sizing css-align
 css-writing-modes css-multicol css-images css-animations css-transitions css-content css-counter-styles
-css-logical css-pseudo css-shapes css-ui css-contain css-cascade css-masking selectors"
+css-logical css-pseudo css-shapes css-ui css-contain css-cascade css-masking css-conditional mediaqueries cssom
+selectors"
 
 DIRS=(fonts common resources images html/rendering svg css/reference css/support css/filter-effects web-animations)
 for m in $CSS_MODULES; do DIRS+=("css/$m"); done

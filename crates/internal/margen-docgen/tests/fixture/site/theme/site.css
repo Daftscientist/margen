@@ -1,0 +1,3 @@
+/* Test theme. */
+:root { color: black; }
+[data-theme="dark"] { color: white; }

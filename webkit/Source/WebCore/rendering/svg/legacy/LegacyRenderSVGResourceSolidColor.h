@@ -50,6 +50,15 @@ public:
 
 private:
     Color m_color;
+
+    // G5 S1B and S2B. The original bodies of the members above that LegacyRenderSVGResourceSolidColor executes through
+    // the typed paint families (rendering/stage/svg-res/SVGResourceStageClients.h). The members keep their signatures
+    // and forward to the family; the bodies are defined in paint/g5/svg-res/ and called only by
+    // IntegratedSVGResourcePaint (in the family files there).
+    friend class IntegratedSVGResourcePaint;
+
+    OptionSet<ApplyResult> applyResourceImplementation(RenderElement& renderer, const Style::ComputedStyle& style, GraphicsContext*& context, OptionSet<RenderSVGResourceMode> resourceMode);
+    void postApplyResourceImplementation(RenderElement&, GraphicsContext*& context, OptionSet<RenderSVGResourceMode> resourceMode, const Path* path, const RenderElement* shape);
 };
 
 } // namespace WebCore

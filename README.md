@@ -18,6 +18,7 @@
 
 <p align="center">
   <a href="https://github.com/Daftscientist/margen/actions/workflows/checks.yml"><img alt="Checks on main" src="https://img.shields.io/github/actions/workflow/status/Daftscientist/margen/checks.yml?branch=main&label=checks&logo=github&labelColor=181B17"></a>
+  <a href="https://daftscientist.github.io/margen/"><img alt="API documentation" src="https://img.shields.io/github/actions/workflow/status/Daftscientist/margen/docs.yml?branch=main&label=docs&logo=github&labelColor=181B17"></a>
   <a href="#status"><img alt="Status: early development" src="https://img.shields.io/badge/status-early_development-B6DE39?labelColor=181B17"></a>
   <a href="LICENSE.md"><img alt="Licence: LGPL-2.1-or-later" src="https://img.shields.io/badge/license-LGPL--2.1--or--later-536F0A?labelColor=181B17"></a>
   <a href="https://github.com/Daftscientist/margen/commits/main"><img alt="Last commit on main" src="https://img.shields.io/github/last-commit/Daftscientist/margen/main?labelColor=181B17"></a>
@@ -35,8 +36,8 @@
   <!-- readme-stats:end -->
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="WPT conformance 89.6%: 13,594 of 15,175 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-89.6%25-536F0A?labelColor=181B17"></a>
-  <a href="#web-platform-tests-results"><img alt="WPT coverage 7.9%: 3,239 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-7.9%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT conformance 89.7%: 13,951 of 15,548 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-89.7%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT coverage 8.8%: 3,612 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-8.8%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
 
@@ -152,6 +153,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 | **Extras**<br>`docshot` | **First part.** The snapshot format and its codec; capturing a live document comes later |
 | `pagerun`, `axtree` | Planned |
 | **Language bindings**<br>[`bindings/`](bindings/README.md) | **Not connected yet.** The supported languages are Rust, C, C++, Python and Bun ([the decision](docs/BINDINGS.md#supported-languages-decided-2026-12-21)). The generator and the packages for Bun, Node, Python, Go, C# and Swift are built and tested in CI against a stand-in library, not against the engine, each with the same 34-case conformance suite (a few cases cannot exist in some languages, each skip stated with its reason), its own tests and a per-call cost benchmark. Node, Go, C# and Swift are kept building but not promised; the C++ layer is designed, not written. Rust is not run against the stand-in; nothing has run on Windows or macOS or against the real library |
+| **API documentation**<br>[`docs/reference/`](docs/reference/README.md), [`docs/site/`](docs/site/README.md), [`margen-docgen`](crates/internal/margen-docgen/README.md) | **First part.** A reference page for every one of the 194 interfaces in Rust, C, C++, Python and Bun, with each language's signatures generated from the WebIDL, whether each member is available (1,430 of the web interfaces' 2,030 members are generated in the C ABI, and each of the others says why not), and a specification link on every member. 25 interfaces are described in full in our own words, among them `Window`, `Document`, `Node`, `Element`, `HTMLElement`, `CSSStyleDeclaration`, `DOMTokenList`, `Event`, `EventTarget`, `DOMRect`, the engines and the output functions; a coverage page counts the rest (399 of 1,460 members described). Guides for each language and a C memory guide. Every example is compiled (C, C++) or parsed (Rust, Python, Bun) in CI against the generated declarations; none runs yet, since no binding runs on the engine. The site has search, light and dark themes, and Markdown and `llms.txt` copies for agents; the [docs workflow](.github/workflows/docs.yml) builds it and publishes it to GitHub Pages from `main` |
 | **Security checks**<br>[`fuzz/`](fuzz/README.md), [`SECURITY.md`](SECURITY.md) | **Working.** Seven fuzz targets (HTML and XML parsing, CSS parsing, selector matching, style computation) and sanitizer runs of the crates' tests run on Depot; they found two memory-safety bugs in the crates' glue code, both fixed ([what they found](docs/FUZZING.md)). Layout, painting, images, fonts and the bindings are not fuzzed yet. A tool maps WebKit's security fixes to the crates' files |
 | **Platforms**<br>[`margen-platform`](crates/internal/margen-platform/README.md), [`crates/hosts/`](crates/hosts/README.md) | **Parts 1 and 2 done.** What the engine takes from the operating system (clocks, random bytes, memory pages, stack bounds, and optionally threads, locks and fonts) comes through one `no_std` interface that a host implements: `margen-host-std` for Linux, macOS and Windows, `margen-host-test` with no operating system. WebKit's base library uses it, every crate's own Rust is `no_std`, and turning off default features builds the whole chain without the default host. Files, time zones, ICU, memory queries, logging and font discovery still use the operating system, listed per file, and a check fails on any new use ([how](docs/ARCHITECTURE.md#the-platform-what-the-engine-takes-from-outside)). The C++ is built and tested on Linux only |
 | **Support and internal**<br>[`support/`](crates/support/README.md), [`internal/`](crates/internal/README.md) | **Done.** Fonts and text, image decoding, resource loading, WebKit's base library, Skia and the build and binding tools build and pass their tests; `engine-tests` checks twelve crates together. `webleaf`, Rust libraries measured against WebKit's, is not used by the engine yet |
@@ -176,7 +178,7 @@ A curated subset of [web-platform-tests](https://web-platform-tests.org/), run a
 | DOM | 963 | 963 | 100.0% | 1 | 1,257 | 0.1% |
 | HTML elements and rendering | 0 | 0 | n/a | 0 | 2,666 | 0.0% |
 | CSS selectors | 324 | 382 | 84.8% | 138 | 1,127 | 12.2% |
-| CSS cascade, values and syntax | 44 | 44 | 100.0% | 36 | 1,860 | 1.9% |
+| CSS cascade, values and syntax | 401 | 417 | 96.2% | 409 | 1,860 | 22.0% |
 | CSS block and inline layout | 4,299 | 4,942 | 87.0% | 2,626 | 11,569 | 22.7% |
 | CSS flexbox, grid, tables and columns | 1,114 | 1,237 | 90.1% | 67 | 7,149 | 0.9% |
 | CSS text and fonts | 1,271 | 1,585 | 80.2% | 178 | 4,525 | 3.9% |
@@ -186,7 +188,7 @@ A curated subset of [web-platform-tests](https://web-platform-tests.org/), run a
 | SVG | 0 | 0 | n/a | 0 | 883 | 0.0% |
 | Events, selection and observers | 0 | 0 | n/a | 0 | 835 | 0.0% |
 | Images | 0 | 0 | n/a | 0 | 68 | 0.0% |
-| **All** | **13,594** | **15,175** | **89.6%** | **3,239** | **41,030** | **7.9%** |
+| **All** | **13,951** | **15,548** | **89.7%** | **3,612** | **41,030** | **8.8%** |
 
 Measured on 2026-12-22 at commit [`ca509a15`](https://github.com/Daftscientist/margen/commit/ca509a152231f9663ec2f8eebdc9cc0f65c6c3fe), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
@@ -203,6 +205,8 @@ WebIDL (webkit/Source/WebCore/**/*.idl)
    ▼
 C ABI (stable, handle-based)  ──►  Rust · C++ · Python · Bun · …
 ```
+
+**Documentation.** The [API documentation](https://daftscientist.github.io/margen/) has a page for every interface in each supported language, with that language's signatures, and says on every member whether it works today. `Window`, its engines and the output functions are designed and documented but not implemented yet, and their pages say so. Its sources are [`docs/reference/`](docs/reference/README.md) (descriptions, written once), [`docs/site/`](docs/site/README.md) (guides and theme) and the WebIDL, turned into pages by [`margen-docgen`](crates/internal/margen-docgen/README.md), which also writes the comments editors show (rustdoc, Python docstrings, TypeScript JSDoc, Doxygen) for the bindings to use.
 
 The API in a binding comes from the crates you link, so a program that links only the DOM crates gets only the DOM API. The table is in order of priority: the first seven are essential, the next five recommended, and Canvas optional.
 
@@ -306,7 +310,7 @@ The crates the steps share live in [`crates/support/`](crates/support/README.md)
 | [`webkit/`](webkit/) | The WebKit code no crate has claimed yet; it shrinks as crates take their files. Tag `webkitgtk-2.54.3-pristine` is the untouched import |
 | [`scripts/`](scripts/) | Build and check tooling: `margen-build` (remote builds), `margen-vendor` (syntax checks), `check-one-owner.py`, and the old CMake-build tools ([guide](scripts/README.md)) |
 | [`tests/`](tests/) | Reference tests, golden lists, samples, fuzzing ([guide](tests/README.md)) |
-| [`docs/`](docs/) | [Architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), plans and decisions; [index](docs/README.md) |
+| [`docs/`](docs/) | [Architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), plans and decisions; [index](docs/README.md). [`docs/reference/`](docs/reference/README.md) and [`docs/site/`](docs/site/README.md) are the sources of the [API documentation](https://daftscientist.github.io/margen/) |
 
 ## Building
 

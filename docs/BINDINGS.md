@@ -520,14 +520,15 @@ let png = margen_pixpaint::rasterize(&margen_paintlist::record(&card)?, 2.0)?.to
 **Rules**
 
 - **Names follow each language's convention for the web's names:** snake_case in Python (`query_selector`, `text_content`, `inner_width`, `device_pixel_ratio`; PEP 8, so linters stay quiet) and Rust; exactly the web's in JavaScript (`querySelector`); `margen_<interface>_<member>` in C. Attributes are properties in Python and JavaScript.
-- **`Window` is the only constructed document object.** Its init takes the content (`html` or `url`, `content_type`, `base_url`), the settings (`width`, `height`, `device_pixel_ratio`, `media_type`, `color_scheme`, fonts, a `fetch` function, a clock) and `engines`. It has the web's window members (`document`, `inner_width`, `get_computed_style`, `match_media`, `request_animation_frame`, ...) and `doc.default_view is window`. A document on its own is the web's `Document.parse_html_unsafe(html)`.
+- **`Window` is the only constructed document object.** Its init takes the content (`html` or `url`, `content_type`, `base_url`), the settings (`width`, `height`, `device_pixel_ratio`, `media_type`, `color_scheme`, `fonts`, `user_style_sheets`, a clock) and `engines`. It has the web's window members (`document`, `inner_width`, `get_computed_style`, `match_media`, `request_animation_frame`, ...) and `doc.default_view is window`. A document on its own is the web's `Document.parse_html_unsafe(html)`.
+- **Loading is an engine too** (decided 2026-12-21, see DECISIONS.md, "the engine's loader asks the host"): `Load(hook, cors=True, csp=True)` in `engines` gives the page's own style sheets, fonts and images through the host's `hook(request) -> response`. Without it nothing loads but `data:` URLs and inline style; scripts are never run.
 - **You list the engines you want; the window checks the list.** The live document's engines are `Style()` (computed styles, from `margen-cssstyle`) and `Layout()` (geometry, from `margen-boxlayout`), with more as crates arrive (`Animations()` from `margen-animtimeline`). Each is constructed on its own, in any order. A missing lower engine is an error at construction that says what to add: `Layout needs Style: add margen.cssstyle.Style() to engines`. No engines means DOM only. A member whose engine is not in the list raises the web's `NotSupportedError`, naming the engine and its package.
 - **Output is separate functions that take a window or an element.** `margen.boxlayout.boxes(window_or_element)` gives the box tree; `margen.paintlist.record(window_or_element)` gives a display list; `margen.pixpaint.rasterize(display_list, scale=...)` gives pixels. Each needs a window whose engines include `Layout`, and says so if not. A display list is a handle to native data: passing it from `record` to `rasterize` crosses into native once each, and it becomes Python or JavaScript objects only if you iterate it. You can draw a display list or box tree with your own renderer instead of `rasterize`.
-- **Margen-only additions on `Window` are few:** `advance(ms)` (time) and `pointer(...)`, `key(...)` (input). Style and layout are not replaceable: their interfaces are large and change with the engine. What you can replace is at the edges: `fetch`, fonts and the clock in; the display list or box tree out.
+- **Margen-only additions on `Window` are few:** `advance(ms)` (time) and `pointer(...)`, `key(...)` (input). Style and layout are not replaceable: their interfaces are large and change with the engine. What you can replace is at the edges: the loader's hook (the `Load` engine), fonts and the clock in; the display list or box tree out.
 - **The engines talk to each other inside native code.** Passing them to `Window` crosses into native once each; after that, a call such as `get_bounding_client_rect()` crosses once in and once out, whatever style and layout work it causes.
 - **Errors** are the web's `DOMException` (a subclass per name in Python, with the DOM's `SyntaxError` as `DOMSyntaxError`; `Result<T, DomException>` in Rust). Null is `None`, `null`, `Option`.
 - **Threads:** any thread can use any object. Calls on the window's thread (the thread that created it) go straight in; others are handed to it. `window.batch(fn)` runs many calls in one hop. Rust handles are `Send + Sync`.
-- **Callbacks** (event listeners, `fetch`) are plain functions; an exception inside one is reported (`sys.unraisablehook`, `reportError`) and never reaches the engine.
+- **Callbacks** (event listeners, the `Load` engine's hook) are plain functions; an exception inside one is reported (`sys.unraisablehook`, `reportError`) and never reaches the engine.
 - **Typed:** `.pyi` stubs and TypeScript declarations are generated from the same WebIDL (the TypeScript shapes match `lib.dom.d.ts`).
 - **Packages mirror the crates** in every language (`margen-boxlayout` on crates.io and PyPI, `@margen/boxlayout` on npm); `margen` holds `Window` and the DOM, and `margen-all` installs everything. Each ships only its crate's native library, linked to the one below it, so the DOM exists once.
 
@@ -545,6 +546,19 @@ The same four techniques apply in every language with wrappers:
 - **Strings without re-encoding:** WebKit keeps Latin-1 or UTF-16, as do CPython and JavaScript engines, so strings are copied straight across; common names (tags, CSS properties) are interned.
 - **Bulk data in one crossing:** `boxes()`, node lists, `displayList()` and pixels cross once as a buffer (the buffer protocol in Python, an `ArrayBuffer` in JavaScript), readable from numpy or typed arrays.
 - **No thread hop on the window's thread.**
+
+### Documentation
+
+The API documentation for the five supported languages is built from one shared source by
+[`margen-docgen`](../crates/internal/margen-docgen/README.md): the WebIDL and this generator's plan give the
+signatures and availability, the descriptions in [`docs/reference/`](reference/README.md) give the words (one file
+per interface, written once, with examples in the web's notation shown in each language), and
+[`docs/site/`](site/README.md) holds the guides and the site's theme. The site is published from `main` to
+[GitHub Pages](https://daftscientist.github.io/margen/). The same descriptions become the comments editors show:
+`margen-docgen editor` writes `docs.json` (keyed by C function, for rustdoc comments on the Rust wrappers), Python
+`.pyi` stubs with docstrings, TypeScript declarations with JSDoc, and C and C++ headers with Doxygen comments, into
+`crates/internal/margen-docgen/generated/editor/` for the bindings to use. A change to the naming rules above is a
+change to the generator's tests in `crates/internal/margen-docgen/tests/signatures.rs` too.
 
 ## 21. Other languages
 

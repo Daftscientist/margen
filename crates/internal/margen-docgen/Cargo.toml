@@ -1,0 +1,26 @@
+[package]
+name = "margen-docgen"
+description = "Writes Margen's API documentation (reference pages in five languages, guides, the static site, llms.txt and editor docs) from WebKit's WebIDL and docs/reference (a host tool, not linked into any crate)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# A plain host tool like margen-bindgen, whose IDL parser, model and binding plan it reuses so that every signature it
+# prints is the one the generated bindings have. No other dependencies: the Markdown renderer and the site are its own.
+[dependencies]
+margen-bindgen = { path = "../margen-bindgen" }
+
+[[bin]]
+name = "margen-docgen"
+path = "src/main.rs"
+
+[features]
+# Builds tests/checkout.rs, which reads the real documentation sources outside crates/ (docs/, webkit/). The docs
+# workflow passes it; the remote builder of scripts/margen-build, which receives only crates/, does not.
+checkout = []
+
+[[test]]
+name = "checkout"
+path = "tests/checkout.rs"
+required-features = ["checkout"]

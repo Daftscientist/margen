@@ -32,6 +32,8 @@
 #include "SVGGraphicsElement.h"
 #include "SVGRenderingContext.h"
 #include "SVGResourcesCache.h"
+#include <WebCore/SVGResourceStageClients.h>
+#include <WebCore/SVGResourceStageState.h>
 #include <wtf/InlineWeakPtr.h>
 #include <wtf/SetForScope.h>
 #include <wtf/StackStats.h>
@@ -49,14 +51,14 @@ LegacyRenderSVGResourceContainer::LegacyRenderSVGResourceContainer(Type type, SV
 
 LegacyRenderSVGResourceContainer::~LegacyRenderSVGResourceContainer() = default;
 
+// Forwarding members: the original signatures stay here (vtable slots and every caller outside the halves). The bodies
+// are the <name>Implementation members, defined in layout/algorithms/g5/svg-
+// res/LegacyRenderSVGResourceContainerLayout.cpp and reached through the typed families of rendering/stage/svg-
+// res/SVGResourceStageClients.h.
+
 void LegacyRenderSVGResourceContainer::layout()
 {
-    StackStats::LayoutCheckPoint layoutCheckPoint;
-    // Invalidate all resources if our layout changed.
-    if (selfNeedsClientInvalidation())
-        LegacyRenderSVGRoot::addResourceForClientInvalidation(this);
-
-    LegacyRenderSVGHiddenContainer::layout();
+    svgResourceLayoutClient(*this).layout(*this);
 }
 
 void LegacyRenderSVGResourceContainer::willBeDestroyed()

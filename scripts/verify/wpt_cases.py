@@ -25,9 +25,10 @@ ANIMATION_MODULES = ["css-animations", "css-transitions"]
 
 # The CSS modules whose parsing/ tests are read for the CSSOM (specified values) and computed-style areas.
 CSS_PARSING_MODULES = [
-    "CSS2", "css-align", "css-animations", "css-backgrounds", "css-box", "css-cascade", "css-color", "css-display",
+    "CSS2", "css-align", "css-animations", "css-backgrounds", "css-box", "css-cascade", "css-color", "css-conditional",
+    "css-display",
     "css-flexbox", "css-fonts", "css-grid", "css-lists", "css-logical", "css-overflow", "css-position", "css-sizing",
-    "css-text", "css-transitions", "css-ui", "css-writing-modes",
+    "css-text", "css-transitions", "css-ui", "css-variables", "css-writing-modes", "cssom", "mediaqueries",
 ]
 
 

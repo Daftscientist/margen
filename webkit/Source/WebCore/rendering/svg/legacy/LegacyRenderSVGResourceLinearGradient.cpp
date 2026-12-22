@@ -23,6 +23,8 @@
 #include "LegacyRenderSVGResourceGradientInlines.h"
 
 #include "LegacyRenderSVGResourceLinearGradientInlines.h"
+#include <WebCore/SVGResourceStageClients.h>
+#include <WebCore/SVGResourceStageState.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -52,14 +54,13 @@ FloatPoint LegacyRenderSVGResourceLinearGradient::endPoint(const LinearGradientA
     return SVGLengthContext::resolvePoint(protect(linearGradientElement()).ptr(), attributes.gradientUnits(), attributes.x2(), attributes.y2());
 }
 
+// Forwarding members: the original signatures stay here (vtable slots and every caller outside the halves). The bodies
+// are the <name>Implementation members, defined in paint/g5/svg-res/LegacyRenderSVGResourceLinearGradientPaint.cpp and
+// reached through the typed families of rendering/stage/svg-res/SVGResourceStageClients.h.
+
 Ref<Gradient> LegacyRenderSVGResourceLinearGradient::buildGradient(const Style::ComputedStyle& style) const
 {
-    return Gradient::create(
-        Gradient::LinearData { startPoint(m_attributes), endPoint(m_attributes) },
-        gradientColorInterpolationMethod(),
-        platformSpreadMethodFromSVGType(m_attributes.spreadMethod()),
-        stopsByApplyingColorFilter(m_attributes.stops(), style),
-        false);
+    return svgResourcePaintClient(*this).buildGradient(*this, style);
 }
 
 }
