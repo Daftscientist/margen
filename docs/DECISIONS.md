@@ -1189,3 +1189,13 @@ Package cssom-live; decided by the package within the Window design ([BINDINGS.m
 - **The crate's C functions take the prefix `margen_cssstyle_`.** The generated bindings name functions `margen_<interface>_<member>`, so `StyleSheet` and `StyleSheetList` produce `margen_style_sheet_*`, the names the crate's own functions had. With the crate's name as prefix the two can be linked into one library.
 - **Names follow the `Window` design.** `get_computed_style`, `match_media`, `style_sheets`, `adopted_style_sheets` and `CSSStyleSheet`'s `replace_sync` are free functions of `cssstyle::cssom` taking the element or document, until the `Window` and `Document` objects exist; they become their methods then, with the same names and behaviour.
 - **What the 2026-12-21 resource decision means here.** Nothing is fetched: a `<link rel=stylesheet>` has no sheet and `@import` loads nothing, and a constructed sheet drops `@import` as the web does. `CSSStyleSheet.replace()`, which returns a promise, is not offered, since no script runs; `replace_sync` is. Fonts stay the bundled defaults of `textshape`.
+
+## 2026-12-22: the API documentation has one source and its own generator
+
+Decided by the hub for package api-docs.
+
+- One source: `docs/reference` (descriptions, guides) plus the WebIDL the bindings are generated from. `margen-docgen` renders the site, the per-language pages for Rust, C, C++, Python and Bun, the editor files and `llms.txt`; no outside site generator.
+- Signatures come from the same generator as the bindings (`margen-bindgen`), so a page cannot disagree with the API.
+- MDN is linked, never copied.
+- Its tests run anywhere on a small fixture; the checks of the real files run in the docs workflow (`--features checkout`).
+

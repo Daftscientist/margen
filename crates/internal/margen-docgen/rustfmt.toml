@@ -1,0 +1,3 @@
+# The generator is mostly long format! lines of C, C++ and Rust; a wide limit keeps each emitted line on one source line.
+max_width = 160
+use_small_heuristics = "Max"
