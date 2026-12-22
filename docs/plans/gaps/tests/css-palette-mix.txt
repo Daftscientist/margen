@@ -5,6 +5,7 @@ wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette
 wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, light 30%, dark)'
 wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, light 30%, light)'
 wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, light 30%, normal)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, light calc(sign(1rem - 1px) * 10%), dark calc(sign(1rem - 1px) * 40%))'
 wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark  0%)'
 wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark  0%,       light  0%, --foo   0%)'
 wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark  0%,       light  0%, --foo  50%)'

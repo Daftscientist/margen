@@ -4,7 +4,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 
 | | |
 |---|---|
-| Tests in this group | 77 (77 WPT cases); the list is [tests/css-palette-mix.txt](tests/css-palette-mix.txt) |
+| Tests in this group | 78 (78 WPT cases); the list is [tests/css-palette-mix.txt](tests/css-palette-mix.txt) |
 | First goal (stage) | style |
 | Crates | `cssparse`, `cssstyle`, `textshape` |
 | Effort estimate | 2 days |
@@ -13,6 +13,8 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 ### Cause
 
 font-palette does not accept palette-mix(in &lt;color-space>, &lt;palette> &lt;percentage>?, &lt;palette> &lt;percentage>?), so every value with it is rejected, both when set and when asked for as a computed value.
+
+One of the 78 cases is not like the others: `palette-mix(in oklab, light calc(sign(1rem - 1px) * 10%), dark calc(sign(1rem - 1px) * 40%))` also needs the percentages to be `calc()` values with `sign()` of a relative length, which resolve to `10%` and `40%` in the computed value. The case reader did not see it until the comment-removal fix (group 3) stopped a comment from hiding it.
 
 ### Brief
 

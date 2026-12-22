@@ -37,6 +37,10 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 7 | [CSS Text 4: text-autospace values, text-spacing and text-autospace-size](gaps/css-text-autospace-spacing.md) **(not built: needs paths in textshape, svgdom and cssstyle; see the brief)** | 79 | 79 |  |  | 2 | 39.5 | style | cssparse, cssstyle | checked |
 | 8 | [font-palette: palette-mix()](gaps/css-palette-mix.md) | 77 | 77 |  |  | 2 | 38.5 | style | cssparse, cssstyle, textshape | checked |
 | 9 | [Align: overflow-position keywords before normal](gaps/css-align-overflow-position-normal.md) **(done: 34 pass)** | 34 | 34 |  |  | 1 | 34.0 | style | cssparse, cssstyle | checked |
+
+| 7 | [CSS Text 4: text-autospace values, text-spacing and text-autospace-size](gaps/css-text-autospace-spacing.md) | 79 | 79 |  |  | 2 | 39.5 | style | cssparse, cssstyle | checked |
+| 8 | [font-palette: palette-mix()](gaps/css-palette-mix.md) | 78 | 78 |  |  | 2 | 39.0 | style | cssparse, cssstyle, textshape | checked |
+| 9 | [Align: overflow-position keywords before normal](gaps/css-align-overflow-position-normal.md) | 34 | 34 |  |  | 1 | 34.0 | style | cssparse, cssstyle | checked |
 | 10 | [display: multi-keyword forms of list-item](gaps/display-list-item-keywords.md) | 64 | 64 |  |  | 2 | 32.0 | style | cssparse, cssstyle, boxlayout | checked |
 | 11 | [HTML parser: &lt;?...> makes a processing instruction, not a comment](gaps/html-processing-instructions.md) | 88 | 88 |  |  | 3 | 29.3 | document | htmlparse, markdom, domtree | checked |
 | 12 | [display: run-in](gaps/display-run-in.md) | 54 | 54 |  |  | 2 | 27.0 | style | cssparse, cssstyle | checked |
@@ -294,7 +298,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 
 ### 8. font-palette: palette-mix()
 
-- **Tests:** 77 (77 WPT cases). List: [gaps/tests/css-palette-mix.txt](gaps/tests/css-palette-mix.txt).
+- **Tests:** 78 (78 WPT cases). List: [gaps/tests/css-palette-mix.txt](gaps/tests/css-palette-mix.txt).
 - **Examples:**
   - WPT case: `css/css-fonts/parsing/palette-mix-computed.html \| Property font-palette value 'palette-mix(          light 3...`
   - WPT case: `css/css-fonts/parsing/palette-mix-computed.html \| Property font-palette value 'palette-mix(palette-mix(in sr...`
@@ -302,7 +306,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** font-palette does not accept palette-mix(in &lt;color-space>, &lt;palette> &lt;percentage>?, &lt;palette> &lt;percentage>?), so every value with it is rejected, both when set and when asked for as a computed value.
 - **Crates:** `cssparse`, `cssstyle`, `textshape`
 - **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Font.cpp`; `crates/support/textshape/native/Source/WebCore/platform/graphics/FontPalette.h`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
-- **Stage:** style. **Effort:** 2 days; 38.5 tests per day. **Cause is:** checked.
+- **Stage:** style. **Effort:** 2 days; 39.0 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-palette-mix.md](gaps/css-palette-mix.md)
 
@@ -370,10 +374,10 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT case: `web-animations/interfaces/Animatable/animate.html \| Element.animate() does not accept empty property-indexed...`
   - WPT case: `web-animations/interfaces/Animatable/animate.html \| Element.animate() does not accept invalid easing: 'steps...`
   - WPT case: `web-animations/interfaces/AnimationEffect/updateTiming.html \| Throws when setting the endDelay to negative i...`
-- **Cause:** WebKit does the checks of finite numbers and composite names in its generated JavaScript bindings and Margen has no bindings. The C and Rust API did accept a NaN or infinite delay, endDelay and iterationStart and read an unknown fill, direction or composite value as its default (fixed, below). But the 40 tests do not go through that API: `margen_wpt` calls the engine's `bindingsUpdateTiming` and `setKeyframesFromHost`, and the engine already refused every invalid easing, the offsets out of order and the negative members. Three causes remain, in files outside this crate: the finite checks are not on the runner's path (12 tests); the case reader drops the easing of a keyframes argument that has no property and sorts a property-indexed argument by offset (23 easing tests and 2 offset tests never send the invalid value); `margen_wpt` reads an unknown composite name as `auto` (3).
+- **Cause:** WebKit does the checks of finite numbers and composite names in its generated JavaScript bindings and Margen has no bindings. The C and Rust API did accept a NaN or infinite delay, endDelay and iterationStart and read an unknown fill, direction or composite value as its default (fixed). But the 40 tests do not go through that API: `margen_wpt` calls the engine's `bindingsUpdateTiming` and `setKeyframesFromHost`, and the engine already refused every invalid easing, the offsets out of order and the negative members. The causes were in the runner and the case reader: the finite checks were not on the runner's path (12 tests); the reader dropped the easing of a keyframes argument that has no property and sorted a property-indexed argument by offset (23 easing tests and 2 offset tests never sent the invalid value); `margen_wpt` read an unknown composite name as `auto` (3).
 - **Crates:** `animtimeline`
-- **Files:** `crates/animtimeline/src/web_animations.rs`; `crates/animtimeline/shim/animtimeline_ffi.cpp`; `crates/animtimeline/include/margen/animtimeline.h`; also needed, and outside the first attempt's paths: `webkit/Source/Margen/wpt.cpp`, `scripts/verify/wpt_animation_cases.py`, and `crates/animtimeline/native/Source/WebCore/animation/AnimationEffect.cpp` if the finite checks move into the engine
-- **Stage:** style. **Effort:** 1.5 days; 26.7 tests per day. **Cause is:** checked. **Status:** not done for the tests; the C and Rust API checks are done (2026-12-22), and the three remaining changes are written out in the brief.
+- **Files:** `crates/animtimeline/src/web_animations.rs`; `crates/animtimeline/shim/animtimeline_ffi.cpp`; `crates/animtimeline/include/margen/animtimeline.h`; `webkit/Source/Margen/wpt.cpp`; `scripts/verify/wpt_animation_cases.py`; `crates/animtimeline/native/Source/WebCore/animation/AnimationEffect.cpp`; `crates/animtimeline/native/Source/WebCore/animation/KeyframeEffect.cpp`
+- **Stage:** style. **Effort:** 1.5 days; 26.7 tests per day. **Cause is:** checked. **Status:** done (2026-12-22). All 40 tests pass in the engine job (WPT 14,432 to 14,472 of 16,114, no regression, LayoutTests unchanged). NaN is still refused by each host rather than by the engine, because `OptionalEffectTiming` cannot hold it; see the brief.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/wa-input-validation.md](gaps/wa-input-validation.md)
 

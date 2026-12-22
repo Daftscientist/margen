@@ -1433,6 +1433,23 @@ Package bindings-engine; decided by the worker, following docs/BINDINGS.md "The 
 
 **Result.** 313 more tests pass in the engine job (176 of group 1, 103 of group 5, 34 of group 9 of `docs/plans/conformance-gaps.md`), with no regression in the WPT or LayoutTests baselines.
 
+## 2026-12-22: the checks the web's bindings make on animation arguments live in the engine, once (wa-input-validation)
+
+**Context.** WebKit's generated JavaScript bindings refuse some arguments of `Element.animate()`, `new KeyframeEffect()` and `effect.updateTiming()` before the engine's own steps run: a `delay`, `endDelay` or `iterationStart` that is NaN or infinite, and a name that is not a member of the `fill`, `direction` or `composite` enumerations. Margen has no such bindings. Two hosts reach the engine without them, the C and Rust API (`animtimeline`) and the WPT runner (`margen_wpt`), and each had to repeat the checks or went without.
+
+**Decision.**
+- **A check that can be made on the engine's own types is made in the engine.** `AnimationEffect::bindingsUpdateTiming` throws a `TypeError` for an infinite `delay`, `endDelay` or `iterationStart`; the C API and `margen_wpt` both call it, so neither repeats the check. The easing grammar, the offsets and the ranges of the timing members were already the engine's (`updateTiming`, `setKeyframesFromHost`).
+- **A host converts its own numbers and names, as a binding would.** What the engine's types cannot hold is refused where the host builds them. NaN is the case today: `OptionalEffectTiming` keeps those three members in a `Markable<double>`, whose empty value is NaN, so a NaN reads as "not given" and the engine cannot see it. The C API's shim and `margen_wpt` each refuse it when they convert, and the engine's check will catch it too when the members hold a `std::optional`, as `iterations` does for this reason. The ABI's integer enumerations (fill, direction, composite) are the C API's to check; the runner's composite names are checked in `margen_wpt`, because a name that is not a member is a `TypeError`, not `auto`.
+- **"Not given" is a null string, not an empty one,** for a keyframe's easing: `{ easing: "" }` is an easing that does not parse, as on the web. The C ABI has no way to say "not given" for a keyframe's easing, so there an empty easing stays linear.
+- **The case reader gives the engine the arguments as the test wrote them.** A property-indexed keyframes argument with no property still carries its easing and composite (the web parses both), and one with explicit offsets is not sorted (the web's check is that they are not decreasing, so sorting would hide the error). Without explicit offsets the keyframes made for properties with different numbers of values are put in offset order, because that is how the web merges them.
+
+**Alternatives.**
+- Checks in the shim only. Rejected: the runner, which is how the 40 tests reach the engine, would not get them, and the next host would repeat them.
+- Change `OptionalEffectTiming` to `std::optional` so the engine sees NaN. Right, and still to do: the file is not part of this package (see STUBS, "Checks that WebKit makes in its script bindings").
+- Make the runner call the C API. Rejected: the runner exercises the engine's own entry points (`bindingsUpdateTiming`, `setKeyframesFromHost`), which the bindings of a script engine would call.
+
+**Also decided here.** A helper call that sits inside a JavaScript comment is not a test: the case reader blanks comments before it reads the calls, so a commented-out `test_valid_value(...)` is not a case that nothing can pass.
+
 ## 2026-12-22: selectors: `.foo-*` is a selector kind of its own, `:has-slotted()` follows the tentative draft, and `:visited` in `:is()` stays unmatched (package gap-selectors)
 
 **Decision.** Three selector changes, each in `cssparse` (parser, selector data, serialization) and `domtree` (the matcher).

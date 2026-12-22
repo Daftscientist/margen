@@ -15941,53 +15941,53 @@ web-animations/animation-model/keyframe-effects/effect-value-step-easing-reverse
 web-animations/interfaces/Animatable/animate.html | Element.animate() accepts a duration of 'auto' using a dictionary object	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() calls play on the Animation	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept a keyframe sequence with an invalid easing value	PASS
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept empty property-indexed keyframe with an invalid easing	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept empty property-indexed keyframe with an invalid easings array	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid delay value: -Infinity	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid delay value: Infinity	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid delay value: NaN	FAIL
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept empty property-indexed keyframe with an invalid easing	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept empty property-indexed keyframe with an invalid easings array	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid delay value: -Infinity	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid delay value: Infinity	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid delay value: NaN	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid duration value: "100" using a dictionary object	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid duration value: "abc" using a dictionary object	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid duration value: -1 using a dictionary object	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid duration value: -Infinity using a dictionary object	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid duration value: NaN using a dictionary object	PASS
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: ''	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: '7'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'cubic-bezier(-0.1, 0, 1, 1)'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'cubic-bezier(0, 0, -0.1, 1)'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'cubic-bezier(0, 0, 1.1, 1)'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'cubic-bezier(0.1, 0, 4, 0.4)'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'cubic-bezier(1.1, 0, 1, 1)'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'ease-in-out, ease-out'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'function (a){return a}'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'function (x){return x}'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'function(x, y){return 0.3}'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'inherit'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'initial'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'steps(-1, start)'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'steps(-3, end)'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'steps(0.1, start)'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'steps(3, nowhere)'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'test'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'unrecognized'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'unset'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'var(--x)'	FAIL
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: ''	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: '7'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'cubic-bezier(-0.1, 0, 1, 1)'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'cubic-bezier(0, 0, -0.1, 1)'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'cubic-bezier(0, 0, 1.1, 1)'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'cubic-bezier(0.1, 0, 4, 0.4)'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'cubic-bezier(1.1, 0, 1, 1)'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'ease-in-out, ease-out'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'function (a){return a}'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'function (x){return x}'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'function(x, y){return 0.3}'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'inherit'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'initial'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'steps(-1, start)'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'steps(-3, end)'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'steps(0.1, start)'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'steps(3, nowhere)'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'test'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'unrecognized'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'unset'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'var(--x)'	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid iterationStart value: -1	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid iterationStart value: -Infinity	PASS
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid iterationStart value: Infinity	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid iterationStart value: NaN	FAIL
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid iterationStart value: Infinity	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid iterationStart value: NaN	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid iterations value: -1	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid iterations value: -Infinity	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid iterations value: NaN	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept keyframes not loosely sorted by offset	PASS
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept keyframes with an invalid composite value	FAIL
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept keyframes with an invalid composite value	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept keyframes with an out-of-bounded negative offset	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept keyframes with an out-of-bounded positive offset	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframe with an invalid easing in the unused part of the array of easings	PASS
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes not loosely sorted by offset	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes not loosely sorted by offset even though not all offsets are specified	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes with an invalid composite value	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes with an invalid composite value as one of the array values	FAIL
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes not loosely sorted by offset	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes not loosely sorted by offset even though not all offsets are specified	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes with an invalid composite value	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes with an invalid composite value as one of the array values	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes with an invalid easing value	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes with an invalid easing value as one of the array values	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes with offsets out of range	PASS
@@ -16052,9 +16052,9 @@ web-animations/interfaces/AnimationEffect/updateTiming.html | Allows setting the
 web-animations/interfaces/AnimationEffect/updateTiming.html | Allows setting the iterationStart of an animation in progress: backwards-filling	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Allows setting the iterationStart of an animation in progress: forwards-filling	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Allows setting the iterations of an animation in progress	PASS
-web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid delay value: -Infinity	FAIL
-web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid delay value: Infinity	FAIL
-web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid delay value: NaN	FAIL
+web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid delay value: -Infinity	PASS
+web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid delay value: Infinity	PASS
+web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid delay value: NaN	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid duration: "100"	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid duration: "abc"	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid duration: -1	PASS
@@ -16062,13 +16062,13 @@ web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when settin
 web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid duration: NaN	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid iterationStart value: -1	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid iterationStart value: -Infinity	PASS
-web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid iterationStart value: Infinity	FAIL
-web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid iterationStart value: NaN	FAIL
+web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid iterationStart value: Infinity	PASS
+web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid iterationStart value: NaN	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid iterations value: -1	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid iterations value: -Infinity	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid iterations value: NaN	PASS
-web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting the endDelay to infinity	FAIL
-web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting the endDelay to negative infinity	FAIL
+web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting the endDelay to infinity	PASS
+web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting the endDelay to negative infinity	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Updates the specified value when setting the easing to 'cubic-bezier(0.1, 5, 0.23, 0)'	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Updates the specified value when setting the easing to 'ease'	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Updates the specified value when setting the easing to 'ease-in'	PASS
