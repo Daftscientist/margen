@@ -22,7 +22,7 @@ The consumer read `cross-fade()` as `cross-fade( <image> , <image> , <number | p
 3. `light-dark()` strips the permission for bare strings before it reads its images.
 4. Tests in `crates/cssparse/tests/parse.rs`: the valid and invalid forms, the prefixed form and the `image-set(light-dark(...))` cases.
 
-Result in the engine job: all 8 cases pass, the five invalid cases that passed before still pass (web-platform-tests 14,433 to 14,466 of 16,146 with the 25 alpha() cases, +33 in all; LayoutTests unchanged at 926 of 1,108; no regression). The CSS Images reftests of `cross-fade()` (`css/css-images/cross-fade-*.html`) are not in the engine job's scope, so the painting of the nested pairs for the new forms was not run there.
+Result in the engine job: all 8 cases pass, the five invalid cases that passed before still pass (web-platform-tests 14,436 to 14,469 of 16,112 with the 25 alpha() cases, +33 in all; LayoutTests unchanged at 926 of 1,108; no regression). The CSS Images reftests of `cross-fade()` (`css/css-images/cross-fade-*.html`) are not in the engine job's scope, so the painting of the nested pairs for the new forms was not run there.
 
 ### Done when
 

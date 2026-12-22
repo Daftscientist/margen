@@ -24,7 +24,7 @@ Two causes, both in `cssparse`:
 2. `CSSRelativeAlphaColorResolver.cpp` replaces the alpha of the origin in the origin's own color space and components, widening 8-bit sRGB to floating point sRGB first, and sets the color() serialization flag. When the new alpha is exactly the `alpha` keyword the origin's alpha is handed on as it is, `none` included; inside an expression it reads as 0, as the channel keywords of the other relative colors do. The choice is in [DECISIONS.md](../../DECISIONS.md#2026-12-22-cross-fade-and-alpha-follow-the-current-drafts-the-paint-model-keeps-two-images-gap-css-values).
 3. Tests in `crates/cssparse/tests/parse.rs` (`alpha_function_needs_an_origin_color_and_a_slash_and_an_alpha`).
 
-Result in the engine job: all 25 cases pass (web-platform-tests 14,433 to 14,466 of 16,146 with the 8 cross-fade cases, +33 in all; LayoutTests unchanged at 926 of 1,108; no regression). `crates/cssstyle/.../StyleExtractorCustom.h` needed no change.
+Result in the engine job: all 25 cases pass (web-platform-tests 14,436 to 14,469 of 16,112 with the 8 cross-fade cases, +33 in all; LayoutTests unchanged at 926 of 1,108; no regression). `crates/cssstyle/.../StyleExtractorCustom.h` needed no change.
 
 ### Done when
 

@@ -527,7 +527,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** the result of alpha() was kept as 8-bit sRGB when the origin was, so it serialized as rgb()/rgba() with the alpha rounded to 1/255 and could not hold "none"; and the forms without "/ &lt;alpha>" (alpha(from red)) were accepted.
 - **Crates:** `cssparse`, `cssstyle`
 - **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Color.cpp`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
-- **Stage:** style. **Effort:** 2 days; 12.5 tests per day. **Cause is:** checked. **Status:** done (2026-12-22). All 25 tests pass in the engine job: web-platform-tests 14,433 to 14,466 of 16,146 (+33 with the cross-fade group), LayoutTests unchanged at 926 of 1,108, no regression. The choice is in [DECISIONS.md](../DECISIONS.md#2026-12-22-cross-fade-and-alpha-follow-the-current-drafts-the-paint-model-keeps-two-images-gap-css-values).
+- **Stage:** style. **Effort:** 2 days; 12.5 tests per day. **Cause is:** checked. **Status:** done (2026-12-22). All 25 tests pass in the engine job: web-platform-tests 14,436 to 14,469 of 16,112 (+33 with the cross-fade group), LayoutTests unchanged at 926 of 1,108, no regression. The choice is in [DECISIONS.md](../DECISIONS.md#2026-12-22-cross-fade-and-alpha-follow-the-current-drafts-the-paint-model-keeps-two-images-gap-css-values).
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-color-alpha-function.md](gaps/css-color-alpha-function.md)
 
@@ -877,7 +877,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** background-image does not accept cross-fade(&lt;mix>? &lt;image> , &lt;mix>? &lt;image> ...) in the current syntax (percentages first, more than two images, nested), and image-set(light-dark(...)) is accepted where it must be rejected.
 - **Crates:** `cssparse`, `cssstyle`, `pixpaint`
 - **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Image.cpp`; `crates/cssparse/native/Source/WebCore/css/CSSCrossfadeValue.cpp`
-- **Stage:** style. **Effort:** 2 days; 4.0 tests per day. **Cause is:** checked. **Status:** done (2026-12-22). All 8 tests pass in the engine job: web-platform-tests 14,433 to 14,466 of 16,146 (+33 with the alpha() group), LayoutTests unchanged at 926 of 1,108, no regression. The choice is in [DECISIONS.md](../DECISIONS.md#2026-12-22-cross-fade-and-alpha-follow-the-current-drafts-the-paint-model-keeps-two-images-gap-css-values).
+- **Stage:** style. **Effort:** 2 days; 4.0 tests per day. **Cause is:** checked. **Status:** done (2026-12-22). All 8 tests pass in the engine job: web-platform-tests 14,436 to 14,469 of 16,112 (+33 with the alpha() group), LayoutTests unchanged at 926 of 1,108, no regression. The choice is in [DECISIONS.md](../DECISIONS.md#2026-12-22-cross-fade-and-alpha-follow-the-current-drafts-the-paint-model-keeps-two-images-gap-css-values).
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-cross-fade.md](gaps/css-cross-fade.md)
 
