@@ -114,7 +114,9 @@ Per crate, building and testing:
 | `cssstyle` | 1,470 s | 232 s | 16 s |
 | `boxlayout` | 666 s | 297 s | 18 s |
 
-The crates are built in that order in one run, so each also uses what the ones before it compiled. In the warm run every compile came from the cache (4,037 hits, no misses); what remains is fetching the objects one by one from GitHub's cache service, linking, and running the tests. The engine is the other way round: its compiler cache arrives as one archive, so a warm engine run is much faster than a warm run of the crates. Both backends gave the same results: the same tests passed in each crate, and the engine's `result: PASS` with the same counts in every suite.
+The crates are built in that order in one run, so each also uses what the ones before it compiled. In the warm run every compile came from the cache (4,037 hits, no misses); what remains is fetching the objects one by one from GitHub's cache service, linking, and running the tests. The engine is the other way round: its compiler cache arrives as one archive, so a warm engine run is much faster than a warm run of the crates. How much a run saves depends on how much changed since the cached one: after seven pull requests had been merged to `main`, among them changes to widely included style headers, the same two commands took 51 min 45 s (crates, 72% of the compiles from the cache) and 60 min 4 s (engine, 80%) on GitHub Actions, and 1 min 21 s and 1 min 24 s on Depot.
+
+Both backends gave the same results: the same tests passed in each crate, and the engine's `result: PASS` with the same counts in every suite.
 
 ## The engine workflow
 
