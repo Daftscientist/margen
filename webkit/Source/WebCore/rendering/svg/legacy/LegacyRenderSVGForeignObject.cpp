@@ -24,7 +24,6 @@
 
 #include "GraphicsContext.h"
 #include "HitTestResult.h"
-#include "LayoutRepainter.h"
 #include "LegacyRenderSVGResource.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
@@ -33,8 +32,6 @@
 #include "SVGElementTypeHelpers.h"
 #include "SVGForeignObjectElement.h"
 #include "SVGRenderSupport.h"
-#include "SVGRenderingContext.h"
-#include "SVGResourcesCache.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "TransformState.h"
 #include <WebCore/SvgGeometryStageClients.h>
