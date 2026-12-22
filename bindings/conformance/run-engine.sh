@@ -5,8 +5,8 @@
 # LIBRARY is libmargen.so, built with `cargo build --release -p margen` (target/release/libmargen.so). Each language's
 # reports are written to REPORTS/<language>.txt and REPORTS/<language>-web.txt. Rust's runner of the first suite is a
 # test of the margen crate (crates/margen/tests/conformance.rs): run `MARGEN_CONFORMANCE_REPORT=REPORTS/rust.txt cargo test --release -p margen`
-# first, then `check.py --engine REPORTS` checks that every supported language ran every case. The
-# program of the second suite is compiled against the crate that cargo built beside LIBRARY, so rustc is needed too.
+# first, then `check.py --engine REPORTS` checks that every supported language ran every case. Rust's program
+# of the second suite is built here, with the engine that cargo left in LIBRARY's target folder.
 #
 # Every language runs even when an earlier one fails; the exit status is 1 if any failed. Needs a C and a C++ compiler,
 # Python 3.9 or newer and Bun 1.1 or newer. Node, Go, .NET and Swift run too when their toolchains are installed (the
@@ -18,6 +18,7 @@ set -u
 [ $# -eq 2 ] || { echo "usage: conformance/run-engine.sh LIBRARY REPORTS" >&2; exit 2; }
 here=$(cd "$(dirname "$0")/.." && pwd)
 library=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
+target=$(dirname "$(dirname "$library")")
 mkdir -p "$2"
 reports=$(cd "$2" && pwd)
 failed=0
@@ -37,7 +38,7 @@ run c sh -c "sh '$here/c/test/run.sh' '$library' && cp '$here/c/build/conformanc
     && cp '$here/c/build/web-conformance.txt' '$reports/c-web.txt'"
 run cpp sh -c "sh '$here/cpp/test/run.sh' '$library' && cp '$here/cpp/build/conformance.txt' '$reports/cpp.txt' \
     && cp '$here/cpp/build/web-conformance.txt' '$reports/cpp-web.txt'"
-run rust sh -c "sh '$here/rust/test/run.sh' '$(dirname "$library")' && cp '$here/rust/build/web-conformance.txt' '$reports/rust-web.txt'"
+run rust sh -c "sh '$here/rust/test/run.sh' '$target' && cp '$here/rust/build/web-conformance.txt' '$reports/rust-web.txt'"
 # The suite, then the threads and semantics tests (they use only what the library and the test double share), then the
 # tests of the whole API (test_web.py), which only the engine has; not test_dom.py, whose tests look at what the test double counts.
 # PYTHONMALLOC=malloc and the fault handler: a write past the end of a ctypes buffer (a struct declared smaller than the
