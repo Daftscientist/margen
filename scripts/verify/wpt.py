@@ -24,9 +24,10 @@ Usage: scripts/verify/wpt.py --out DIR [--workers N] [--update-baseline] [--bun 
                              [--traces DIR] [--pages FILE]       (BUILD_DIR selects the build tree)
 
 --bun auto (the default) runs the Bun part when `bun` is on PATH and MARGEN_LIBRARY names libmargen.so; when it cannot
-run, its baseline tests count as missing, so a job without Bun fails rather than passing without them. `require` fails
-at once without them, `off` runs the other two parts only and leaves the Bun part's tests out of the comparison, and
-`only` runs the Bun part alone (the other two need the integrated engine's build). --traces writes each Bun page's trace
+run, the run says so and compares the other two parts only, and the Bun part's baseline rows are checked by the job that
+has Bun (scripts/verify/wpt-bun/margen-wpt-bun). `require` fails at once without them, `off` runs the other two parts
+only and leaves the Bun part's tests out of the comparison, and `only` runs the Bun part alone (the other two need the
+integrated engine's build). --traces writes each Bun page's trace
 of calls into the C interface, for the binding replayers. --pages runs the listed Bun pages only (with --bun only).
 With --bun only, --update-baseline changes only the Bun part's rows, and adds new rows; no other row changes.
 """
@@ -318,7 +319,7 @@ def main():
             print(f.read(), end="", flush=True)
     elif args.bun == "auto":
         print("the Bun part did not run (it needs bun on PATH and MARGEN_LIBRARY naming libmargen.so): its tests in the "
-              "baseline count as missing", flush=True)
+              "baseline are not checked by this run (scripts/verify/wpt-bun/margen-wpt-bun checks them)", flush=True)
 
     with open(os.path.join(args.out, "results.tsv"), "w", encoding="utf-8") as f:
         for test in sorted(results):
@@ -340,13 +341,19 @@ def main():
                                              100.0 * counts["passed"] / max(1, counts["total"])))
 
     baseline = read_baseline()
-    if args.bun == "off" or (args.bun == "only" and args.pages):
+    unchecked = 0
+    if args.bun == "auto" and not bun_ran:
+        unchecked = sum(1 for t in baseline if is_bun_test(t))
+        baseline = {t: s for t, s in baseline.items() if not is_bun_test(t)}
+    elif args.bun == "off" or (args.bun == "only" and args.pages):
         # Compare only what this run could have run.
         owned = (lambda t: not is_bun_test(t)) if args.bun == "off" else (lambda t: scope.test_file_of(t) in set(pages))
         baseline = {t: s for t, s in baseline.items() if owned(t)}
     elif args.bun == "only":
         baseline = {t: s for t, s in baseline.items() if is_bun_test(t)}
     lines, failed = compare(results, baseline)
+    if unchecked:
+        lines.insert(0, "NOT CHECKED: %d tests of the Bun part in the baseline (this run has no Bun)" % unchecked)
     if args.update_baseline:
         # Only a run without regressions may become the baseline: a regression is fixed, not accepted.
         if failed:

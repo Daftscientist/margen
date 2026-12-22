@@ -12,11 +12,18 @@ libmargen.so, and each page runs in its own Bun process (page.js), several at a 
 
 Each test of a page is one result, `<page> | <test name>`, with testharness.js's status (PASS, FAIL, TIMEOUT, NOTRUN,
 PRECONDITION_FAILED). A page whose harness does not finish cleanly also gets a result of its own, `<page>`, with status
-ERROR, TIMEOUT or CRASH, so that the failure is counted. A page that runs no test at all gives no result.
+ERROR, TIMEOUT or CRASH, so that the failure is counted.
+
+A page is enrolled when it runs: at least one of its tests came to a result, PASS or FAIL. A page none of whose tests
+did (it needs something Margen's window does not have before its first test, such as `customElements`, or it waits for
+an input device) has not tested Margen; it gives no result, so it counts neither as passing nor as covered. The run
+lists those pages with the reason in bun-not-run.tsv.
 
 Used by scripts/verify/wpt.py (`--bun`); on its own:
   run.py --library target/release/libmargen.so --wpt third_party/wpt --out DIR [--traces DIR] [--pages FILE] [--workers N]
-writes DIR/bun-results.tsv (id, status), DIR/bun-pages.jsonl (one line per page) and DIR/bun-summary.txt.
+writes DIR/bun-results.tsv (id, status), DIR/bun-pages.jsonl (one line per page), DIR/bun-not-run.tsv and
+DIR/bun-summary.txt.
+  run.py --selftest     check how pages become results, on made-up pages
 """
 import argparse
 import collections
@@ -119,6 +126,8 @@ def run_page(page, thunks, api, wpt, traces, bun, out):
         return {"page": page, "harness": "CRASH", "message": "unreadable result: %s" % e, "tests": []}
     finally:
         os.remove(result_file)
+    if proc.returncode:
+        result["exit"] = proc.returncode   # the results were already written; kept to be looked into
     result["stderr"] = proc.stderr.decode("utf-8", "replace")[-2000:]
     return result
 
@@ -128,8 +137,21 @@ def clean_name(name):
     return re.sub(r"[\t\r\n]+", " ", name or "").strip() or "(unnamed)"
 
 
+def is_enrolled(result):
+    """Whether the page ran: a test of it came to a result (see the module comment)."""
+    return any(test["status"] in ("PASS", "FAIL") for test in result.get("tests", []))
+
+
+def reason_not_run(result):
+    """Why a page that is not enrolled did not run: its first uncaught error, else the harness's message or status."""
+    text = (result.get("errors") or [None])[0] or result.get("message") or result.get("harness") or ""
+    return clean_name(text.split("\n", 1)[0])[:200]
+
+
 def rows_of(result):
     """{id: status} for one page's result (see the module comment)."""
+    if not is_enrolled(result):
+        return {}
     page = result["page"]
     rows = collections.OrderedDict()
     for test in result.get("tests", []):
@@ -150,7 +172,11 @@ def run_all(pages, library, wpt, out, traces=None, workers=None, bun=None):
     bun = bun or shutil.which("bun") or os.path.expanduser("~/.bun/bin/bun")
     os.makedirs(out, exist_ok=True)
     if traces:
+        # Only this run's traces: the replay takes every trace it finds here.
         os.makedirs(traces, exist_ok=True)
+        for name in os.listdir(traces):
+            if name.endswith(".jsonl"):
+                os.remove(os.path.join(traces, name))
     thunks, api = build(library, out)
     workers = workers or max(1, os.cpu_count() or 2)
     results = []
@@ -163,8 +189,17 @@ def run_all(pages, library, wpt, out, traces=None, workers=None, bun=None):
                 print("  bun: %d of %d pages (%.0f s)" % (i, len(pages), time.time() - start), flush=True)
     results.sort(key=lambda r: r["page"])
     rows = collections.OrderedDict()
+    not_run = []
     for result in results:
         rows.update(rows_of(result))
+        if not is_enrolled(result):
+            not_run.append(result)
+            if traces and os.path.exists(os.path.join(traces, trace_name(result["page"]))):
+                os.remove(os.path.join(traces, trace_name(result["page"])))   # only enrolled tests are replayed
+    with open(os.path.join(out, "bun-not-run.tsv"), "w", encoding="utf-8") as f:
+        f.write("# page\tharness status\treason\n")
+        for result in not_run:
+            f.write("%s\t%s\t%s\n" % (result["page"], result.get("harness"), reason_not_run(result)))
     with open(os.path.join(out, "bun-pages.jsonl"), "w", encoding="utf-8") as f:
         for result in results:
             f.write(json.dumps(result, ensure_ascii=False) + "\n")
@@ -176,12 +211,28 @@ def run_all(pages, library, wpt, out, traces=None, workers=None, bun=None):
     with open(os.path.join(out, "bun-summary.txt"), "w") as f:
         f.write("pages: %d (%s)\n" % (len(results), ", ".join("%s %d" % kv for kv in sorted(harness.items()))))
         f.write("tests: %d (%s)\n" % (len(rows), ", ".join("%s %d" % kv for kv in sorted(statuses.items()))))
-        f.write("files enrolled: %d\n" % len({k.split(" | ", 1)[0] for k in rows}))
+        f.write("pages enrolled: %d; not enrolled, no test came to a result: %d\n" % (len(results) - len(not_run), len(not_run)))
         f.write("time: %.0f s with %d workers\n" % (time.time() - start, workers))
     return rows, results
 
 
+def selftest():
+    """How pages become results, on made-up pages."""
+    test = lambda name, status: {"name": name, "status": status}
+    page = {"page": "a.html", "harness": "OK", "tests": [test("one", "PASS"), test("one", "FAIL"), test("t\two", "NOTRUN")]}
+    assert rows_of(page) == {"a.html | one": "PASS", "a.html | one (2)": "FAIL", "a.html | t wo": "NOTRUN"}, rows_of(page)
+    assert rows_of(dict(page, harness="TIMEOUT"))["a.html"] == "TIMEOUT"
+    # A page none of whose tests came to a result is not enrolled, whatever its harness says.
+    for tests in ([], [test("one", "TIMEOUT"), test("two", "NOTRUN")]):
+        idle = {"page": "b.html", "harness": "ERROR", "tests": tests, "errors": ["ReferenceError: x\n at b.html:1"]}
+        assert rows_of(idle) == {} and reason_not_run(idle) == "ReferenceError: x"
+    print("run.py: selftest passed")
+    return 0
+
+
 def main():
+    if sys.argv[1:] == ["--selftest"]:
+        return selftest()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--library", required=True, help="libmargen.so")
     ap.add_argument("--wpt", default=os.path.join(ROOT, "third_party", "wpt"))

@@ -349,13 +349,17 @@ static void serve(int depth)
         buffer* outer = out;
         out = &answer;
         rp_put_raw("");
+        /* This step may be inside a callback of another call, whose own answer is still to come. */
+        int outer_kind = answer_kind;
         answer_kind = 0;
         size_t mark = scratch_len;
         run(&step);
         scratch_free_to(mark);
+        int kind = answer_kind;
+        answer_kind = outer_kind;
         out = outer;
         static const char* const keys[] = { "{\"r\":", "{\"x\":", "{\"skip\":" };
-        fputs(keys[answer_kind], stdout);
+        fputs(keys[kind], stdout);
         fwrite(answer.data, 1, answer.len, stdout);
         fputs("}\n", stdout);
         fflush(stdout);

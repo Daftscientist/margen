@@ -32,9 +32,15 @@ A step the language's API has no member for is counted as not in the API. After 
 the document (a setter, or an operation that does not only read), the rest of the trace is not replayed in that
 language, because its results could no longer be compared; those steps are counted as not reached.
 
+A difference that is understood and is not the language's fault (CSS random() gives another number on every run) is
+listed with its reason in tests/wpt/replay-known.tsv: it is counted on its own, as known, and does not fail the replay.
+
 Usage: replay.py --traces DIR --out DIR --replayer LANG=COMMAND ... [--pages FILE] [--workers N]
+       replay.py --selftest       check the comparison and the counting, on made-up traces and a made-up replayer
 Writes OUT/replay.tsv (one row per page and language: page, language, then the counts of COLUMNS), OUT/summary.json
-(the totals per language), OUT/mismatches.txt (each difference, at most MAX_REPORTED per page and language).
+(the totals per language), OUT/not-in-api.tsv (per language, the functions its API lacks: how many steps called each, and
+in how many tests it was where the replay had to stop) and OUT/mismatches.txt (each difference, at most MAX_REPORTED per
+page and language; the known ones marked so).
 Exit status 1 when any language has a difference or a replayer failed.
 """
 import argparse
@@ -43,6 +49,7 @@ import concurrent.futures
 import json
 import math
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -52,14 +59,17 @@ sys.path.insert(0, HERE)
 
 LANGUAGES = ["python", "rust", "c", "cpp"]
 LANGUAGE_NAMES = {"python": "Python", "rust": "Rust", "c": "C", "cpp": "C++"}
-COLUMNS = ["engine_steps", "translated", "callbacks", "js_only", "not_in_api", "not_reached", "mismatches"]
+COLUMNS = ["engine_steps", "translated", "callbacks", "js_only", "not_in_api", "not_reached", "known", "mismatches"]
+KNOWN = os.path.join(os.path.abspath(os.path.join(HERE, "..", "..", "..")), "tests", "wpt", "replay-known.tsv")
 MAX_REPORTED = 20
 STEP_TIMEOUT = 60.0     # seconds a replayer may take to answer one step
 
-# Operations whose name says they only read: a language that does not have one has not changed the document by
-# skipping it, so the replay of the trace goes on. Every other operation and every setter may change the document.
+# Operations and static functions whose name says that they only read, or that they make an object of their own (which is
+# in no document yet): a language that does not have one has not changed the document by skipping it, so the replay of the
+# trace goes on. A constructor is the same. Every other operation, `CSS.registerProperty` and every setter may change it.
 READING_PREFIXES = ("get", "query", "item", "named_item", "has", "contains", "matches", "closest", "compare",
-                    "is_", "lookup", "supports", "to_string", "to_json", "entries", "keys", "values", "for_each")
+                    "is_", "lookup", "supports", "to_string", "to_json", "entries", "keys", "values", "for_each",
+                    "create_", "clone_", "escape")
 
 NUMBER_KINDS = {"bool", "i8", "u8", "i16", "u16", "i32", "u32", "i64", "u64", "f32", "f64"}
 
@@ -68,6 +78,22 @@ def load_api():
     import capi
     import gen
     return gen.describe(capi.load())
+
+
+def read_known(path=KNOWN):
+    """[(page, language, text)] from tests/wpt/replay-known.tsv: `*` stands for any page or language, and `text` is what
+    the difference's description contains."""
+    known = []
+    with open(path, encoding="utf-8") as f:
+        for number_, line in enumerate(f, 1):
+            line = line.rstrip("\n")
+            if not line or line.startswith("#"):
+                continue
+            fields = line.split("\t")
+            if len(fields) != 4 or not all(x.strip() for x in fields) or fields[1] not in LANGUAGES + ["*"]:
+                sys.exit("%s:%d: expected page, language, text and reason, separated by tabs" % (path, number_))
+            known.append(tuple(fields[:3]))
+    return known
 
 
 class Unreachable(Exception):
@@ -100,23 +126,27 @@ def same_number(a, b, kind):
 class Session:
     """One trace replayed in one language."""
 
-    def __init__(self, api, trace, language, command, page):
+    def __init__(self, api, trace, language, command, page, known=()):
         self.api, self.trace, self.language, self.page = api, trace, language, page
         self.command = command
+        self.known = [text for p, l, text in known if p in ("*", page) and l in ("*", language)]
+        self.lacking = collections.Counter()   # C functions the language's API does not have -> steps
         self.counts = collections.Counter({c: 0 for c in COLUMNS})
         self.counts["engine_steps"] = trace.engine_steps
         self.problems = []
         self.h_to_o, self.o_to_h = {}, {}
-        self.diverged = None
+        self.diverged = None    # the C function of the first step that could not be made and may change the document
+        self.failed = False     # the replayer stopped before the end of the trace
         self.proc = None
 
     # ---- Reporting ---------------------------------------------------------------------------------------------------
 
     def mismatch(self, step, what):
-        self.counts["mismatches"] += 1
+        where = ("step %s %s" % (step["id"], step.get("fn") or step.get("kind") or "")) if step.get("id") else "the replayer"
+        known = any(text in "%s: %s" % (where, what) for text in self.known)
+        self.counts["known" if known else "mismatches"] += 1
         if len(self.problems) < MAX_REPORTED:
-            where = "step %s %s" % (step.get("id"), step.get("fn") or step.get("kind") or "")
-            self.problems.append("%s\t%s\t%s\t%s" % (self.page, self.language, where, what))
+            self.problems.append("%s\t%s\t%s\t%s%s" % (self.page, self.language, where, what, "\t(known)" if known else ""))
 
     # ---- The replayer process ----------------------------------------------------------------------------------------
 
@@ -263,10 +293,12 @@ class Session:
 
     def may_change(self, step):
         info = self.api["functions"].get(step.get("fn"))
-        if not info or info["kind"] == "getter":
+        if not info or info["kind"] in ("getter", "constructor"):
             return False
-        if info["kind"] == "operation":
-            member = step["fn"][len(info["self"]) + 1:] if info["self"] else ""
+        if info["kind"] in ("operation", "static"):
+            if info["iface"] == "HTMLTableElement":
+                return True   # createCaption() and the others put what they create into the table
+            member = re.sub(r"(?<!^)(?=[A-Z])", "_", info["member"] or "").lower()
             return not member.startswith(READING_PREFIXES)
         return True
 
@@ -306,11 +338,17 @@ class Session:
                     break
                 self.callback(step, answer, expected)
             for cb in expected:
-                self.mismatch(cb, "callback %s was not called (Bun's was)" % cb.get("kind"))
+                if not self.diverged and ("r" in answer or "x" in answer):
+                    self.mismatch(cb, "callback %s was not called (Bun's was)" % cb.get("kind"))
                 self.skip_all(self.trace.inside.get(cb["id"], []))
             self.check(step, answer, result_kind)
 
     def callback(self, step, answer, expected):
+        if self.diverged:
+            # A step inside an earlier callback of this call could not be made, so what the engine calls now is no
+            # longer the page's course of events. The trace's remaining callbacks are counted as not reached.
+            self.send({"op": "return", "value": 0})
+            return
         if not expected:
             self.mismatch(step, "the engine called callback %s, which it did not call under Bun" % answer.get("cb"))
             self.send({"op": "return", "value": 0})
@@ -331,15 +369,19 @@ class Session:
         self.send({"op": "return", "value": cb.get("returned", 0)})
 
     def check(self, step, answer, result_kind):
+        if self.diverged:
+            self.counts["not_reached"] += 1   # a step inside its callback could not be made: nothing to compare with
+            return
         if "skip" in answer:
             self.counts["not_in_api"] += 1
+            self.lacking[step["fn"]] += 1
             if self.may_change(step):
                 self.diverged = step["fn"]
             return
+        self.counts["translated"] += 1
         if "err" in answer:
             self.mismatch(step, "the replayer could not make the call: %s" % answer["err"])
             return
-        self.counts["translated"] += 1
         if step.get("note"):
             return   # a callback threw: what the call returns then is JavaScript's business
         if step.get("status", 0) != 0:
@@ -367,6 +409,7 @@ class Session:
             self.run_steps(self.trace.top)
             self.send({"op": "end"})
         except ReplayerFailed as e:
+            self.failed = True
             self.mismatch({}, str(e))
             done = self.counts["translated"] + self.counts["not_in_api"]
             self.counts["not_reached"] = max(0, self.trace.engine_steps - done)
@@ -380,8 +423,10 @@ class Session:
             except subprocess.TimeoutExpired:
                 self.proc.kill()
                 self.proc.wait()
-            if self.proc.returncode not in (0, None) and not self.problems:
-                self.mismatch({}, "the replayer exited with status %s" % self.proc.returncode)
+            if self.proc.returncode not in (0, None) and not self.failed:
+                err = self.proc.stderr.read().decode("utf-8", "replace")[-300:] if self.proc.stderr else ""
+                self.mismatch({}, "the replayer exited with status %s after the last step %s" % (
+                    self.proc.returncode, err.strip().replace("\n", " | ")))
 
 
 def short(v):
@@ -410,32 +455,109 @@ class Trace:
                 self.top.append(s)
 
 
-_API = None
+_API = _KNOWN = None
 
 
 def replay_page(args):
     page, trace_path, replayers = args
-    global _API
+    global _API, _KNOWN
     if _API is None:
-        _API = load_api()
+        _API, _KNOWN = load_api(), read_known()
     trace = Trace(trace_path)
-    rows, problems = [], []
+    rows, problems, lacking = [], [], []
     for language, command in replayers:
-        session = Session(_API, trace, language, command, page)
+        session = Session(_API, trace, language, command, page, _KNOWN)
         try:
             session.run()
         except Exception as e:   # noqa: BLE001  (a fault of this script: reported for the page, the others go on)
             session.mismatch({}, "replay.py failed: %s: %s" % (type(e).__name__, e))
         rows.append([page, language] + [session.counts[c] for c in COLUMNS])
         problems += session.problems
-    return rows, problems
+        lacking.append((language, session.lacking, session.diverged))
+    return rows, problems, lacking
 
 
 def page_of(trace_file):
     return trace_file[:-len(".jsonl")].replace("__", "/")
 
 
+SELFTEST_REPLAYER = """
+import json, sys
+def answer(a): print(json.dumps(a), flush=True)
+def serve():
+    for line in sys.stdin:
+        step = json.loads(line)
+        op, fn = step["op"], step.get("fn", "")
+        if op in ("return", "end"): return
+        if op == "window": answer({"r": {"o": 0}})
+        elif fn == "margen_document_create_element": answer({"r": {"o": 1}})
+        elif fn == "margen_element_id": answer({"r": "wrong"})
+        elif fn == "margen_element_class_name": answer({"r": "right"})
+        elif fn == "margen_node_remove_child": answer({"x": {"name": "NotFoundError"}})
+        elif fn == "margen_event_target_dispatch_event":
+            answer({"cb": 1, "args": [{"o": 2}]}); serve(); answer({"r": True})
+        else: answer({"skip": "not in the API"})
+serve()
+"""
+
+
+def selftest():
+    """The comparison and the counting, against a made-up replayer that gets some answers wrong."""
+    import tempfile
+    api = load_api()
+    document, element = {"h": 1}, {"h": 2}
+
+    def engine(id_, fn, result, in_=None, self_=element, args=(), **more):
+        return dict({"t": "engine", "id": id_, "in": in_, "fn": fn, "self": self_, "args": list(args), "result": result,
+                     "status": 0}, **more)
+    window = engine(1, "margen_window_new", document, self_=None, args=["", "", "text/html", 800, 600, True])
+    create = engine(2, "margen_document_create_element", element, self_=document, args=["p", None])
+    dispatch = engine(6, "margen_event_target_dispatch_event", True, args=[element])
+    callback = {"t": "callback", "id": 7, "in": None, "during": 6, "kind": "event-listener", "callback": 1, "args": [{"h": 3}]}
+
+    def replayed(steps, known=()):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "t.jsonl")
+            with open(path, "w") as f:
+                f.write("".join(json.dumps(s) + "\n" for s in steps))
+            session = Session(api, Trace(path), "c", [sys.executable, "-c", SELFTEST_REPLAYER], "a.html", known)
+            session.run()
+        counts = dict(session.counts)
+        assert counts["translated"] + counts["not_in_api"] + counts["not_reached"] == counts["engine_steps"], counts
+        return counts, session
+    # Every answer right, an exception and a JavaScript-only step included.
+    counts, _ = replayed([window, create, engine(3, "margen_element_class_name", "right"), {"t": "js-only", "id": 4, "in": None, "op": "instanceof"},
+                          engine(5, "margen_node_remove_child", None, args=[element], status=8, error="NotFoundError"), dispatch, callback])
+    assert (counts["translated"], counts["callbacks"], counts["js_only"], counts["mismatches"]) == (5, 1, 1, 0), counts
+    # A wrong string, and the same difference when it is listed as known.
+    wrong = [window, create, engine(3, "margen_element_id", "right")]
+    assert replayed(wrong)[0]["mismatches"] == 1
+    counts, _ = replayed(wrong, [("a.html", "*", 'margen_element_id: result: "wrong"')])
+    assert (counts["mismatches"], counts["known"]) == (0, 1), counts
+    assert replayed(wrong, [("b.html", "*", "margen_element_id")])[0]["mismatches"] == 1
+    # Identity: Bun saw a new object where the replayer returns the one it had.
+    assert replayed([window, create, engine(3, "margen_document_create_element", {"h": 9}, self_=document, args=["p", None])])[0]["mismatches"] == 1
+    # An exception with another name, and a callback that Bun did not see.
+    assert replayed([window, create, engine(5, "margen_node_remove_child", None, args=[element], status=3, error="HierarchyRequestError")])[0]["mismatches"] == 1
+    assert replayed([window, create, dispatch])[0]["mismatches"] == 1
+    # A changing step the API lacks ends the comparison; one that only reads does not. Inside a callback, the call that
+    # made the callback cannot be compared either.
+    counts, session = replayed([window, create, engine(3, "margen_element_set_id", None, args=["x"]), engine(4, "margen_element_id", "x")])
+    assert (counts["not_in_api"], counts["not_reached"], counts["mismatches"], session.diverged) == (1, 1, 0, "margen_element_set_id"), counts
+    counts, _ = replayed([window, create, engine(3, "margen_element_tag_name", "P"), engine(4, "margen_element_class_name", "right")])
+    assert (counts["not_in_api"], counts["not_reached"], counts["translated"]) == (1, 0, 3), counts
+    counts, _ = replayed([window, create, dispatch, callback, engine(8, "margen_element_set_id", None, in_=7, args=["x"])])
+    assert (counts["not_in_api"], counts["not_reached"], counts["mismatches"]) == (1, 1, 0), counts
+    # Numbers.
+    assert same_number("NaN", "NaN", "f64") and same_number(1, 1.0, "f64") and not same_number(0, "-0", "f64")
+    read_known()
+    print("replay.py: selftest passed")
+    return 0
+
+
 def main():
+    if sys.argv[1:] == ["--selftest"]:
+        return selftest()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--traces", required=True)
     ap.add_argument("--out", required=True)
@@ -457,10 +579,16 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     jobs = [(page_of(f), os.path.join(args.traces, f), replayers) for f in files]
     rows, problems = [], []
+    lacking = {language: collections.Counter() for language, _ in replayers}
+    stopped = {language: collections.Counter() for language, _ in replayers}
     with concurrent.futures.ProcessPoolExecutor(max_workers=args.workers) as pool:
-        for i, (r, p) in enumerate(pool.map(replay_page, jobs, chunksize=4), 1):
+        for i, (r, p, missing) in enumerate(pool.map(replay_page, jobs, chunksize=4), 1):
             rows += r
             problems += p
+            for language, functions, diverged in missing:
+                lacking[language].update(functions)
+                if diverged:
+                    stopped[language][diverged] += 1
             if i % 1000 == 0:
                 print("  replay: %d of %d traces" % (i, len(jobs)), flush=True)
     rows.sort()
@@ -470,24 +598,32 @@ def main():
             f.write("\t".join(str(x) for x in row) + "\n")
     with open(os.path.join(args.out, "mismatches.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(problems) + ("\n" if problems else ""))
+    with open(os.path.join(args.out, "not-in-api.tsv"), "w", encoding="utf-8") as f:
+        f.write("# language\tC function\tsteps\ttests whose replay stopped there\n")
+        for language, _ in replayers:
+            for fn in sorted(set(lacking[language]) | set(stopped[language]), key=lambda n: (-stopped[language][n], -lacking[language][n], n)):
+                f.write("%s\t%s\t%d\t%d\n" % (language, fn, lacking[language][fn], stopped[language][fn]))
     totals = {}
     for language, _ in replayers:
         mine = [r for r in rows if r[1] == language]
         total = {c: sum(r[2 + i] for r in mine) for i, c in enumerate(COLUMNS)}
         total["traces"] = len(mine)
         total["traces_with_mismatches"] = sum(1 for r in mine if r[2 + COLUMNS.index("mismatches")])
+        total["traces_complete"] = sum(1 for r in mine if r[2 + COLUMNS.index("translated")] == r[2])
         totals[language] = total
     with open(os.path.join(args.out, "summary.json"), "w") as f:
         json.dump(totals, f, indent=1, sort_keys=True)
-    print("%-8s %8s %12s %12s %10s %10s %12s %12s %10s" % ("language", "traces", "engine", "translated", "callbacks",
-                                                            "js-only", "not in API", "not reached", "mismatches"))
+    print("%-8s %8s %12s %12s %10s %10s %12s %12s %8s %10s" % (
+        "language", "traces", "engine", "translated", "callbacks", "js-only", "not in API", "not reached", "known",
+        "mismatches"))
     for language, t in totals.items():
-        print("%-8s %8d %12d %12d %10d %10d %12d %12d %10d" % (
+        print("%-8s %8d %12d %12d %10d %10d %12d %12d %8d %10d" % (
             LANGUAGE_NAMES[language], t["traces"], t["engine_steps"], t["translated"], t["callbacks"], t["js_only"],
-            t["not_in_api"], t["not_reached"], t["mismatches"]))
-    if problems:
+            t["not_in_api"], t["not_reached"], t["known"], t["mismatches"]))
+    unknown = [p for p in problems if not p.endswith("\t(known)")]
+    if unknown:
         print("first differences (all in %s):" % os.path.join(args.out, "mismatches.txt"))
-        for p in problems[:15]:
+        for p in unknown[:15]:
             print("  " + p)
     return 1 if any(t["mismatches"] for t in totals.values()) else 0
 

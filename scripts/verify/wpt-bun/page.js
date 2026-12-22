@@ -225,6 +225,8 @@ async function main() {
     rt.traceMark({ test: test.name, status: STATUS[test.status] });
   };
 
+  const PageEvent = g.Event;   // a page may delete or replace the global
+
   // Elements with an id are properties of the window, as in a browser (named access on the Window object). The ids
   // are those the page has when its scripts start.
   for (const element of document.querySelectorAll('[id]')) {
@@ -277,15 +279,13 @@ async function main() {
 
   // ---- Loading ends ----------------------------------------------------------------------------------------------
   try {
-    const loaded = document.createEvent('Event');
-    loaded.initEvent('DOMContentLoaded', true, false);
-    document.dispatchEvent(loaded);
+    document.dispatchEvent(new PageEvent('DOMContentLoaded', { bubbles: true }));
   } catch (e) { reportError(e); }
   await settle();
   const body = document.body;
   const onload = body ? body.getAttribute('onload') : null;
   let loadEvent;
-  try { loadEvent = new g.Event('load'); } catch (e) { loadEvent = { type: 'load' }; }
+  try { loadEvent = new PageEvent('load'); } catch (e) { loadEvent = { type: 'load' }; }
   fireWindowEvent('load', loadEvent);
   if (onload) {
     try { new Function('event', onload).call(windowObject, loadEvent); } catch (e) { reportError(e); }

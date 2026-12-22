@@ -433,6 +433,39 @@ def idl_args(fn):
     return out
 
 
+IDL_DIR = os.path.join(capi.ROOT, "crates", "internal", "margen-bindgen", "tests", "webidl")
+
+
+def null_is_empty():
+    """{(interface, member, argument)} whose WebIDL says [LegacyNullToEmptyString]: JavaScript's null is "" there, not
+    "null". The C headers do not carry the attribute, so it is read from margen-bindgen's copy of the WebIDL files."""
+    found, includes = set(), {}
+    for directory, _, files in os.walk(IDL_DIR):
+        for name in sorted(files):
+            if not name.endswith(".idl"):
+                continue
+            with open(os.path.join(directory, name), encoding="utf-8") as f:
+                text = re.sub(r"//[^\n]*|/\*.*?\*/", "", f.read(), flags=re.S)
+            for user, mixin in re.findall(r"^\s*(\w+) includes (\w+);", text, re.M):
+                includes.setdefault(mixin, []).append(user)
+            interface = None
+            for line in text.split("\n"):
+                m = re.search(r"\binterface (?:mixin )?(\w+)", line)
+                interface = m.group(1) if m else interface
+                if "LegacyNullToEmptyString" not in line:
+                    continue
+                attribute = re.search(r"\battribute\b.*?(\w+);", line)
+                operation = re.search(r"(\w+)\(", re.sub(r"\[[^\]]*\]", "", line))
+                if attribute:
+                    found.add((interface, attribute.group(1), "value"))
+                elif operation:
+                    for argument in re.findall(r"LegacyNullToEmptyString[^\]]*\] [\w? ]*?(\w+)(?=[,)])", line):
+                        found.add((interface, operation.group(1), argument))
+    for interface, member, argument in list(found):
+        found.update((user, member, argument) for user in includes.get(interface, []))
+    return found
+
+
 def camel(snake_name):
     parts = snake_name.split("_")
     return parts[0] + "".join(p[:1].upper() + p[1:] for p in parts[1:])
@@ -444,6 +477,7 @@ def describe(model):
     for iface in model.interfaces.values():
         api["interfaces"].append({"c": iface.c, "idl": iface.idl, "parent": iface.parent, "downcast": iface.downcast,
                                   "group": iface.group, "constants": model.constants.get(iface.idl, {})})
+    null_empty = null_is_empty()
     for name in model.order:
         fn = model.functions[name]
         if fn.kind == "other" and name not in ("margen_event_listener_new", "margen_node_filter_new"):
@@ -455,6 +489,8 @@ def describe(model):
         for i, p in enumerate(inputs):
             info = idl[i] if i < len(idl) else {"type": "any", "nullable": False, "optional": p.optional,
                                                   "variadic": False, "default": None, "name": p.name}
+            if (fn.iface, fn.member, info["name"]) in null_empty:
+                info["null_is_empty"] = True
             entries.append({"kind": p.kind, "name": p.name, "idl": info})
         api["functions"][name] = {"kind": fn.kind, "iface": fn.iface, "member": fn.member, "self": fn.self_iface,
                                   "status": fn.returns_status, "inputs": entries, "result": fn.result,

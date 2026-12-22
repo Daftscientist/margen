@@ -192,8 +192,8 @@ def classify(model, ctype, out=False):
 
 
 def element_kind(model, ctype):
-    t = ctype.replace("const", "").strip()
-    if t.endswith("* const*") or t.endswith("**"):
+    t = re.sub(r"\bconst\b|\s+", "", ctype)   # `margen_node* const*` and `margen_node**` are both a sequence of handles
+    if t.endswith("**"):
         return "handle:" + t.split("*")[0].strip()
     if t.endswith("*"):
         base = t[:-1].strip()

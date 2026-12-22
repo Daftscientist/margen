@@ -6,26 +6,31 @@
 # (wpt-bun.Dockerfile, steps in job.sh), and the binding replays of their traces. Prints one line per step.
 #
 #   scripts/verify/wpt-bun/margen-wpt-bun [--steps fetch,build,bun,replay] [--pages a.html,b.html] [--update-baseline]
+#                                         [--keep]
 #
 # Setup as for scripts/margen-build (the Depot CLI, `depot login`, and depot.json or DEPOT_PROJECT). Output in
-# build/.margen-wpt-bun/: summary.txt, each step's log, wpt/ (results.tsv, compare.txt, bun-pages.jsonl), replay/ and,
-# with --update-baseline, baseline.tsv (copy it to tests/wpt/baseline.tsv). Exit status 0 only if every step passed.
+# build/.margen-wpt-bun/: summary.txt, each step's log, wpt/ (results.tsv, compare.txt, bun-pages.jsonl,
+# bun-not-run.tsv), replay/ and, with --update-baseline, baseline.tsv (copy it to tests/wpt/baseline.tsv). --keep also
+# brings back libmargen.so and every trace, to replay a page on this machine (replay-all.sh). Exit status 0 only if
+# every step passed.
 set -uo pipefail
 tool=margen-wpt-bun
-steps=fetch,build,bun,replay; pages=; update=
+steps=fetch,build,bun,replay; pages=; update=; keep=
 while [ $# -gt 0 ]; do
   case $1 in
     --steps) steps=$2; shift 2;;
     --pages) pages=$2; shift 2;;
     --update-baseline) update=1; shift;;
-    *) echo "usage: $0 [--steps LIST] [--pages LIST] [--update-baseline]" >&2; exit 2;;
+    --keep) keep=1; shift;;
+    *) echo "usage: $0 [--steps LIST] [--pages LIST] [--update-baseline] [--keep]" >&2; exit 2;;
   esac
 done
 # shellcheck source=../../depot-env.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../depot-env.sh"
 mkdir -p build && exec 9>build/.margen-wpt-bun.lock && flock 9
 out="$root/build/.margen-wpt-bun"; rm -rf "$out"; mkdir -p "$out"
-depot_run scripts/verify/wpt-bun/wpt-bun.Dockerfile --build-arg STEPS="$steps" --build-arg PAGES="$pages" --build-arg UPDATE="$update"
+depot_run scripts/verify/wpt-bun/wpt-bun.Dockerfile --build-arg STEPS="$steps" --build-arg PAGES="$pages" --build-arg UPDATE="$update" \
+  --build-arg KEEP="$keep"
 rc=$?
 if [ ! -f "$out/summary.txt" ]; then
   echo "$tool: the remote build did not finish (exit $rc). End of $out/depot.log:"; tail -30 "$out/depot.log"; exit 1

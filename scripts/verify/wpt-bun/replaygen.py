@@ -367,7 +367,8 @@ def read_cpp(model):
         fields = []
         for line in m.group(2).split("\n"):
             fm = re.match(r"\s+(.+?) (\w+)(?: = .*| ?\{\})?;\s*(?://.*)?$", line)
-            if fm and "(" not in line:
+            # A member function has a "(" before any initializer; a field may have one in it (`= static_cast<...>(...)`).
+            if fm and "(" not in line.split(" = ", 1)[0]:
                 fields.append((fm.group(1), fm.group(2)))
         structs[m.group(1)] = fields
     for m in re.finditer(r"^struct (\w+) : std::variant<(.*)> \{", text, re.M):
@@ -458,6 +459,20 @@ class Untranslatable(Exception):
     pass
 
 
+def check_dictionary(model, layer, name, fields):
+    """Stops when the layer's struct `name`, as read here, lacks a member of the C dictionary it mirrors: the replayer
+    would drop that member without a word, and the language would seem to behave differently."""
+    key = "margen" + name.lower()
+    for c_name, c_fields in model.dicts.items():
+        if c_name.replace("_", "") != key:
+            continue
+        have = set(fields)
+        names = [f.name for f in c_fields]
+        lacking = [n for n in names if n not in have and not (n.startswith("has_") and n[4:] in names)]
+        if lacking:
+            sys.exit("replaygen.py: %s: %s has no member read for %s" % (layer, name, ", ".join(lacking)))
+
+
 def cpp_root(t, ctx):
     """The C++ class of the root interface of class `t`."""
     classes, model = ctx[4], ctx[5]
@@ -501,6 +516,7 @@ def cpp_value(t, v, ctx):
         return t, "[&](const json* u) { int64_t tag = rp_int(rp_key(u, \"u\")); const json* x = rp_key(u, \"v\"); %s throw rp_untranslatable(\"union member\"); }(%s)" % (
             " ".join(cases), v)
     if t in structs:
+        check_dictionary(ctx[5], "C++", t, [fname for _, fname in structs[t]])
         sets = []
         for ft, fname in structs[t]:
             st, expr = cpp_value(ft, "x", ctx)
@@ -678,6 +694,7 @@ def rust_value(t, v, ctx):
             v, " ".join(arms))
     if t in structs:
         q, fields = structs[t]
+        check_dictionary(ctx[-1], "Rust", t, [fname for _, fname in fields])
         sets = " ".join("if let Some(x) = rp_key(d, \"%s\") { r.%s = %s; }" % (fname, fname, rust_value(ft, "x", ctx))
                         for ft, fname in fields)
         return "{ let d = %s; let mut r = %s::default(); %s r }" % (v, q, sets)

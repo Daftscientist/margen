@@ -30,7 +30,8 @@ const STATUS_TYPE_ERROR = 200;
 const STATUS_RANGE_ERROR = 201;
 
 const encoder = new TextEncoder();
-const decoder = new TextDecoder('utf-8');
+// ignoreBOM: a string the engine returns keeps a leading U+FEFF, which a TextDecoder would otherwise strip as a byte-order mark.
+const decoder = new TextDecoder('utf-8', { ignoreBOM: true });
 const EMPTY = new Uint8Array(8);
 
 /** Writes and reads 64-bit words of a buffer without BigInt for the values that fit a double exactly. */
@@ -285,13 +286,15 @@ function load(thunksPath, apiPath) {
           words.setInt(i, 0); words.setInt(i + 1, 0);
           return null;
         }
-        const text = toDOMString(value);
+        // What the C function receives, and so what the trace has: UTF-8, where a lone surrogate has become U+FFFD. The
+        // replacement is made here, not by the encoder: Bun 1.1.38's TextEncoder drops one at the end of the text.
+        const given = value === null && idl && idl.null_is_empty ? '' : toDOMString(value);
+        const text = given.isWellFormed() ? given : given.toWellFormed();
         const bytes = text.length === 0 ? EMPTY : encoder.encode(text);
         keep.push(bytes);
         words.setInt(i, ffi.ptr(bytes));
         words.setInt(i + 1, text.length === 0 ? 0 : bytes.length);
-        // The trace has what the C function receives: UTF-8, where a lone surrogate has become U+FFFD.
-        return text.isWellFormed() ? text : text.toWellFormed();
+        return text;
       }
       case 'enum': {
         const values = api.enums[arg];
@@ -785,6 +788,11 @@ function load(thunksPath, apiPath) {
     return cls;
   }
 
+  // `Object.prototype.toString.call(node)` is "[object Text]": WebIDL's class string.
+  for (const cls of classes.values()) {
+    Object.defineProperty(cls.prototype, Symbol.toStringTag, { value: cls.name, configurable: true });
+  }
+
   // Members, on the prototype of the interface that declares them.
   for (const [key, names] of byMember) {
     const [owner, kind, member] = key.split('|');
@@ -821,9 +829,9 @@ function load(thunksPath, apiPath) {
   // What JavaScript has and C does not: indexed and named properties, iteration, CSS properties by name
   // -------------------------------------------------------------------------------------------------------------------
 
-  const INDEXED = new Set(['NodeList', 'HTMLCollection', 'DOMTokenList', 'NamedNodeMap', 'CSSRuleList', 'StyleSheetList',
+  const INDEXED = ['NodeList', 'HTMLCollection', 'DOMTokenList', 'NamedNodeMap', 'CSSRuleList', 'StyleSheetList',
     'MediaList', 'CSSStyleDeclaration', 'HTMLOptionsCollection', 'HTMLFormControlsCollection', 'RadioNodeList',
-    'HTMLSelectElement', 'HTMLFormElement']);
+    'HTMLSelectElement', 'HTMLFormElement'];
 
   function idlChain(c) {
     const out = [];
@@ -831,7 +839,7 @@ function load(thunksPath, apiPath) {
     return out;
   }
 
-  function hasIndexed(c) { return idlChain(c).some((n) => INDEXED.has(n)); }
+  function hasIndexed(c) { return idlChain(c).some((n) => INDEXED.includes(n)); }
 
   const cssProperty = (name) => name === 'cssFloat' ? 'float' : name.replace(/^webkit/, '-webkit-').replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
 
@@ -916,6 +924,20 @@ function load(thunksPath, apiPath) {
         return Reflect.getOwnPropertyDescriptor(target, key);
       },
     });
+  }
+
+  // WebIDL's stringifiers: `${element.classList}` is the attribute the interface names. (An interface whose stringifier
+  // is an operation has it in the C interface: Range's toString.)
+  const STRINGIFIERS = { DOMTokenList: 'value', MediaList: 'mediaText', HTMLAnchorElement: 'href', HTMLAreaElement: 'href' };
+  for (const cls of classes.values()) {
+    const attribute = STRINGIFIERS[cls.name];
+    if (attribute) {
+      Object.defineProperty(cls.prototype, 'toString', { value: function toString() { return this[attribute]; },
+        writable: true, enumerable: true, configurable: true });
+    }
+  }
+  for (const [name, holder] of Object.entries(staticHolders)) {
+    Object.defineProperty(holder, Symbol.toStringTag, { value: name, configurable: true });
   }
 
   function addIteration(idl, valueKind) {

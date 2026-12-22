@@ -28,12 +28,13 @@ ARG DEPOT_ORG
 ARG STEPS=fetch,build,bun,replay
 ARG PAGES=
 ARG UPDATE=
+ARG KEEP=
 ARG CACHEBUST
 RUN --mount=type=secret,id=DEPOT_TOKEN,env=SCCACHE_WEBDAV_PASSWORD \
     --mount=type=cache,target=/root/.cargo/registry \
     --mount=type=cache,id=margen-wpt-bun-checkout,target=/cache/wpt,sharing=locked \
     export SCCACHE_WEBDAV_ENDPOINT=https://cache.depot.dev SCCACHE_WEBDAV_USERNAME=$DEPOT_ORG RUSTC_WRAPPER=sccache CARGO_INCREMENTAL=0; \
-    STEPS="$STEPS" PAGES="$PAGES" UPDATE="$UPDATE" bash scripts/verify/wpt-bun/job.sh
+    STEPS="$STEPS" PAGES="$PAGES" UPDATE="$UPDATE" KEEP="$KEEP" bash scripts/verify/wpt-bun/job.sh
 
 FROM scratch
 COPY --from=job /out /

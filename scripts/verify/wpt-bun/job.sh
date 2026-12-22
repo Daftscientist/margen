@@ -7,6 +7,7 @@
 #   STEPS   which steps, comma-separated, in this order: fetch, build, bun, replay (default: all)
 #   PAGES   the pages to run, comma-separated (default: every selected page)
 #   UPDATE  if set, write the new rows of tests/wpt/baseline.tsv into /out/baseline.tsv (additions only)
+#   KEEP    if set, also bring back libmargen.so and every trace, for replaying a page elsewhere
 set -u
 mkdir -p /out
 : "${STEPS:=fetch,build,bun,replay}"
@@ -55,6 +56,8 @@ step fetch fetch
 step build build
 step bun bun_pages
 step replay replay
-# Keep a sample of the traces for inspection (the whole set is large).
-mkdir -p /out/traces && ls /tmp/traces 2>/dev/null | head -20 | while read -r t; do cp "/tmp/traces/$t" /out/traces/; done
+# Bring back a sample of the traces for inspection, or all of them on request (the whole set is large).
+mkdir -p /out/traces && ls /tmp/traces 2>/dev/null | head -n "$([ -n "${KEEP:-}" ] && echo 1000000 || echo 20)" \
+  | while read -r t; do cp "/tmp/traces/$t" /out/traces/; done
+[ -z "${KEEP:-}" ] || cp target/release/libmargen.so /out/
 exit 0
