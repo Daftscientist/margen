@@ -322,6 +322,11 @@ inline Style::BorderImageWidth ComputedStyleProperties::initialBorderImageWidth(
     return 1_css_number;
 }
 
+constexpr BoxDecorationBreak ComputedStyleProperties::initialBoxDecorationBreak()
+{
+    return BoxDecorationBreak::Slice;
+}
+
 inline Style::BoxShadows ComputedStyleProperties::initialBoxShadow()
 {
     return CSS::Keyword::None { };
@@ -691,6 +696,11 @@ constexpr Style::ImageOrientation ComputedStyleProperties::initialImageOrientati
 constexpr ImageRendering ComputedStyleProperties::initialImageRendering()
 {
     return ImageRendering::Auto;
+}
+
+constexpr Style::WebkitInitialLetter ComputedStyleProperties::initialInitialLetter()
+{
+    return CSS::Keyword::Normal { };
 }
 
 constexpr InputSecurity ComputedStyleProperties::initialInputSecurity()
@@ -1466,11 +1476,6 @@ constexpr BoxAlignment ComputedStyleProperties::initialBoxAlign()
     return BoxAlignment::Stretch;
 }
 
-constexpr BoxDecorationBreak ComputedStyleProperties::initialBoxDecorationBreak()
-{
-    return BoxDecorationBreak::Slice;
-}
-
 constexpr BoxDirection ComputedStyleProperties::initialBoxDirection()
 {
     return BoxDirection::Normal;
@@ -1537,11 +1542,6 @@ constexpr Style::HyphenateLimitEdge ComputedStyleProperties::initialHyphenateLim
 constexpr Style::HyphenateLimitEdge ComputedStyleProperties::initialHyphenateLimitBefore()
 {
     return CSS::Keyword::Auto { };
-}
-
-constexpr Style::WebkitInitialLetter ComputedStyleProperties::initialInitialLetter()
-{
-    return CSS::Keyword::Normal { };
 }
 
 constexpr LineAlign ComputedStyleProperties::initialLineAlign()

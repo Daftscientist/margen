@@ -597,6 +597,17 @@ static bool isKeywordValidForBorderCollapse(CSSValueID keyword)
     }
 }
 
+static bool isKeywordValidForBoxDecorationBreak(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueClone:
+    case CSSValueID::CSSValueSlice:
+        return true;
+    default:
+        return false;
+    }
+}
+
 static bool isKeywordValidForBoxSizing(CSSValueID keyword)
 {
     switch (keyword) {
@@ -1133,6 +1144,16 @@ static bool isKeywordValidForImageRendering(CSSValueID keyword)
     case CSSValueID::CSSValuePixelated:
     case CSSValueID::CSSValueWebkitCrispEdges:
     case CSSValueID::CSSValueWebkitOptimizeContrast:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool isKeywordValidForInitialLetter(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueNormal:
         return true;
     default:
         return false;
@@ -2257,17 +2278,6 @@ static bool isKeywordValidForWebkitBoxAlign(CSSValueID keyword)
     }
 }
 
-static bool isKeywordValidForWebkitBoxDecorationBreak(CSSValueID keyword)
-{
-    switch (keyword) {
-    case CSSValueID::CSSValueClone:
-    case CSSValueID::CSSValueSlice:
-        return true;
-    default:
-        return false;
-    }
-}
-
 static bool isKeywordValidForWebkitBoxDirection(CSSValueID keyword)
 {
     switch (keyword) {
@@ -2364,16 +2374,6 @@ static bool isKeywordValidForWebkitHyphenateLimitBefore(CSSValueID keyword)
 {
     switch (keyword) {
     case CSSValueID::CSSValueAuto:
-        return true;
-    default:
-        return false;
-    }
-}
-
-static bool isKeywordValidForWebkitInitialLetter(CSSValueID keyword)
-{
-    switch (keyword) {
-    case CSSValueID::CSSValueNormal:
         return true;
     default:
         return false;
@@ -4588,22 +4588,73 @@ static RefPtr<CSSValue> consumeBackgroundBlendMode(CSSParserTokenRange& range)
 
 static RefPtr<CSSValue> consumeBackgroundClip(CSSParserTokenRange& range)
 {
-    // [ border-box | padding-box | content-box | border-area | text | -webkit-text ]#
+    // [ border-box | padding-box | content-box | [ border-area || text ]@(type=CSSValuePair) | -webkit-text ]#
     auto consumeUnboundedRepetition = [](CSSParserTokenRange& range) -> RefPtr<CSSValue> {
         auto consumeRepeatedTerm = [](CSSParserTokenRange& range) -> RefPtr<CSSValue> {
-            // border-box | padding-box | content-box | border-area | text | -webkit-text
+            // border-box | padding-box | content-box | -webkit-text
             switch (auto keyword = range.peek().id(); keyword) {
             case CSSValueID::CSSValueBorderBox:
             case CSSValueID::CSSValuePaddingBox:
             case CSSValueID::CSSValueContentBox:
-            case CSSValueID::CSSValueBorderArea:
-            case CSSValueID::CSSValueText:
             case CSSValueID::CSSValueWebkitText:
                 range.consumeIncludingWhitespace();
                 return CSSKeywordValue::create(CSS::Keyword { keyword });
             default:
-                return nullptr;
+                break;
             }
+            // [ border-area || text ]@(type=CSSValuePair)
+            auto consumeMatchOneOrMoreAnyOrder = [](CSSParserTokenRange& range) -> RefPtr<CSSValue> {
+                RefPtr<CSSValue> value0; // border-area
+                auto tryConsumeTerm0 = [&value0](CSSParserTokenRange& range) -> bool {
+                    auto consumeTerm0 = [](CSSParserTokenRange& range) -> RefPtr<CSSValue> {
+                        // border-area
+                        switch (auto keyword = range.peek().id(); keyword) {
+                        case CSSValueID::CSSValueBorderArea:
+                            range.consumeIncludingWhitespace();
+                            return CSSKeywordValue::create(CSS::Keyword { keyword });
+                        default:
+                            return nullptr;
+                        }
+                    };
+                    if (value0)
+                        return false;
+                    value0 = consumeTerm0(range);
+                    return !!value0;
+                };
+                RefPtr<CSSValue> value1; // text
+                auto tryConsumeTerm1 = [&value1](CSSParserTokenRange& range) -> bool {
+                    auto consumeTerm1 = [](CSSParserTokenRange& range) -> RefPtr<CSSValue> {
+                        // text
+                        switch (auto keyword = range.peek().id(); keyword) {
+                        case CSSValueID::CSSValueText:
+                            range.consumeIncludingWhitespace();
+                            return CSSKeywordValue::create(CSS::Keyword { keyword });
+                        default:
+                            return nullptr;
+                        }
+                    };
+                    if (value1)
+                        return false;
+                    value1 = consumeTerm1(range);
+                    return !!value1;
+                };
+                for (size_t i = 0; i < 2 && !range.atEnd(); ++i) {
+                    if (tryConsumeTerm0(range) || tryConsumeTerm1(range))
+                        continue;
+                    break;
+                }
+                CSSValueListBuilder list;
+                if (value0) // border-area
+                    list.append(value0.releaseNonNull());
+                if (value1) // text
+                    list.append(value1.releaseNonNull());
+                if (list.isEmpty())
+                    return { };
+                if (list.size() == 1)
+                    return WTF::move(list[0]); // single item optimization
+                return CSSValuePair::create(WTF::move(list[0]), WTF::move(list[1]));
+            };
+            return consumeMatchOneOrMoreAnyOrder(range);
         };
         return consumeListSeparatedBy<',', ListBounds::minimumOf(1), ListOptimization::SingleValue, CSSValueList>(range, consumeRepeatedTerm);
     };
@@ -4697,8 +4748,40 @@ static RefPtr<CSSValue> consumeCaretColor(CSSParserTokenRange& range, CSS::Prope
     // auto
     if (auto result = consumeIdent(range, isKeywordValidForCaretColor))
         return result;
-    // <color>
-    return consumeColor(range, state, { .allowedColorTypes = { CSS::ColorType::Absolute, CSS::ColorType::Current, CSS::ColorType::System } });
+    // [ <color> [ auto | <color> ]? ]
+    auto consumeMatchAllOrdered = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+        auto consumeTerm0 = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+            // <color>
+            return consumeColor(range, state, { .allowedColorTypes = { CSS::ColorType::Absolute, CSS::ColorType::Current, CSS::ColorType::System } });
+        };
+        auto consumeTerm1 = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+            // auto
+            switch (auto keyword = range.peek().id(); keyword) {
+            case CSSValueID::CSSValueAuto:
+                range.consumeIncludingWhitespace();
+                return CSSKeywordValue::create(CSS::Keyword { keyword });
+            default:
+                break;
+            }
+            // <color>
+            return consumeColor(range, state, { .allowedColorTypes = { CSS::ColorType::Absolute, CSS::ColorType::Current, CSS::ColorType::System } });
+        };
+        CSSValueListBuilder list;
+        // <color>
+        auto value0 = consumeTerm0(range, state);
+        if (value0)
+            list.append(value0.releaseNonNull());
+        else
+            return { };
+        // [ auto | <color> ]?
+        auto value1 = consumeTerm1(range, state);
+        if (value1)
+            list.append(value1.releaseNonNull());
+        if (list.size() == 1)
+            return WTF::move(list[0]); // single item optimization
+        return CSSValueList::createSpaceSeparated(WTF::move(list));
+    };
+    return consumeMatchAllOrdered(range, state);
 }
 
 static RefPtr<CSSValue> consumeColumnHeight(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -5066,6 +5149,33 @@ static RefPtr<CSSValue> consumeHyphenateLimitLines(CSSParserTokenRange& range, C
         return result;
     // <integer [0,inf]>
     return CSSPrimitiveValueResolver<CSS::Integer<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state);
+}
+
+static RefPtr<CSSValue> consumeInitialLetter(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+{
+    // normal
+    if (auto result = consumeIdent(range, isKeywordValidForInitialLetter))
+        return result;
+    // <number [0,inf]>{1,2}@(type=CSSValuePair default=previous)
+    auto consumeBoundedRepetition = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+        auto consumeRepeatedTerm = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+            // <number [0,inf]>
+            return CSSPrimitiveValueResolver<CSS::Number<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state);
+        };
+        CSSParserTokenRange rangeCopy = range;
+        auto term0 = consumeRepeatedTerm(rangeCopy, state);
+        if (!term0)
+            return { };
+        auto term1 = consumeRepeatedTerm(rangeCopy, state);
+        if (!term1) {
+            term1 = term0;
+            range = rangeCopy;
+            return CSSValuePair::create(term0.releaseNonNull(), term1.releaseNonNull());
+        }
+        range = rangeCopy;
+        return CSSValuePair::create(term0.releaseNonNull(), term1.releaseNonNull());
+    };
+    return consumeBoundedRepetition(range, state);
 }
 
 static RefPtr<CSSValue> consumeListStyleImage(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -6613,33 +6723,6 @@ static RefPtr<CSSValue> consumeWebkitHyphenateLimitBefore(CSSParserTokenRange& r
         return result;
     // <number [0,inf]>
     return CSSPrimitiveValueResolver<CSS::Number<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state);
-}
-
-static RefPtr<CSSValue> consumeWebkitInitialLetter(CSSParserTokenRange& range, CSS::PropertyParserState& state)
-{
-    // normal
-    if (auto result = consumeIdent(range, isKeywordValidForWebkitInitialLetter))
-        return result;
-    // <number [0,inf]>{1,2}@(type=CSSValuePair default=previous)
-    auto consumeBoundedRepetition = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
-        auto consumeRepeatedTerm = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
-            // <number [0,inf]>
-            return CSSPrimitiveValueResolver<CSS::Number<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state);
-        };
-        CSSParserTokenRange rangeCopy = range;
-        auto term0 = consumeRepeatedTerm(rangeCopy, state);
-        if (!term0)
-            return { };
-        auto term1 = consumeRepeatedTerm(rangeCopy, state);
-        if (!term1) {
-            term1 = term0;
-            range = rangeCopy;
-            return CSSValuePair::create(term0.releaseNonNull(), term1.releaseNonNull());
-        }
-        range = rangeCopy;
-        return CSSValuePair::create(term0.releaseNonNull(), term1.releaseNonNull());
-    };
-    return consumeBoundedRepetition(range, state);
 }
 
 static RefPtr<CSSValue> consumeWebkitLineBoxContain(CSSParserTokenRange& range)
@@ -10528,19 +10611,70 @@ RefPtr<CSSValue> CSSPropertyParsing::consumeSingleBackgroundBlendMode(CSSParserT
 
 RefPtr<CSSValue> CSSPropertyParsing::consumeSingleBackgroundClip(CSSParserTokenRange& range)
 {
-    // border-box | padding-box | content-box | border-area | text | -webkit-text
+    // border-box | padding-box | content-box | -webkit-text
     switch (auto keyword = range.peek().id(); keyword) {
     case CSSValueID::CSSValueBorderBox:
     case CSSValueID::CSSValuePaddingBox:
     case CSSValueID::CSSValueContentBox:
-    case CSSValueID::CSSValueBorderArea:
-    case CSSValueID::CSSValueText:
     case CSSValueID::CSSValueWebkitText:
         range.consumeIncludingWhitespace();
         return CSSKeywordValue::create(CSS::Keyword { keyword });
     default:
-        return nullptr;
+        break;
     }
+    // [ border-area || text ]@(type=CSSValuePair)
+    auto consumeMatchOneOrMoreAnyOrder = [](CSSParserTokenRange& range) -> RefPtr<CSSValue> {
+        RefPtr<CSSValue> value0; // border-area
+        auto tryConsumeTerm0 = [&value0](CSSParserTokenRange& range) -> bool {
+            auto consumeTerm0 = [](CSSParserTokenRange& range) -> RefPtr<CSSValue> {
+                // border-area
+                switch (auto keyword = range.peek().id(); keyword) {
+                case CSSValueID::CSSValueBorderArea:
+                    range.consumeIncludingWhitespace();
+                    return CSSKeywordValue::create(CSS::Keyword { keyword });
+                default:
+                    return nullptr;
+                }
+            };
+            if (value0)
+                return false;
+            value0 = consumeTerm0(range);
+            return !!value0;
+        };
+        RefPtr<CSSValue> value1; // text
+        auto tryConsumeTerm1 = [&value1](CSSParserTokenRange& range) -> bool {
+            auto consumeTerm1 = [](CSSParserTokenRange& range) -> RefPtr<CSSValue> {
+                // text
+                switch (auto keyword = range.peek().id(); keyword) {
+                case CSSValueID::CSSValueText:
+                    range.consumeIncludingWhitespace();
+                    return CSSKeywordValue::create(CSS::Keyword { keyword });
+                default:
+                    return nullptr;
+                }
+            };
+            if (value1)
+                return false;
+            value1 = consumeTerm1(range);
+            return !!value1;
+        };
+        for (size_t i = 0; i < 2 && !range.atEnd(); ++i) {
+            if (tryConsumeTerm0(range) || tryConsumeTerm1(range))
+                continue;
+            break;
+        }
+        CSSValueListBuilder list;
+        if (value0) // border-area
+            list.append(value0.releaseNonNull());
+        if (value1) // text
+            list.append(value1.releaseNonNull());
+        if (list.isEmpty())
+            return { };
+        if (list.size() == 1)
+            return WTF::move(list[0]); // single item optimization
+        return CSSValuePair::create(WTF::move(list[0]), WTF::move(list[1]));
+    };
+    return consumeMatchOneOrMoreAnyOrder(range);
 }
 
 RefPtr<CSSValue> CSSPropertyParsing::consumeSingleBackgroundImage(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -12169,6 +12303,8 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeBorderImageSource(range, state);
     case CSSPropertyID::CSSPropertyBorderImageWidth:
         return consumeBorderImageWidth(range, state);
+    case CSSPropertyID::CSSPropertyBoxDecorationBreak:
+        return consumeIdent(range, isKeywordValidForBoxDecorationBreak);
     case CSSPropertyID::CSSPropertyBoxShadow:
         return consumeBoxShadow(range, state);
     case CSSPropertyID::CSSPropertyBoxSizing:
@@ -12311,6 +12447,8 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeIdent(range, isKeywordValidForImageOrientation);
     case CSSPropertyID::CSSPropertyImageRendering:
         return consumeIdent(range, isKeywordValidForImageRendering);
+    case CSSPropertyID::CSSPropertyInitialLetter:
+        return consumeInitialLetter(range, state);
     case CSSPropertyID::CSSPropertyInputSecurity:
         return consumeIdent(range, isKeywordValidForInputSecurity);
     case CSSPropertyID::CSSPropertyInteractivity:
@@ -12652,8 +12790,6 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return CSSPrimitiveValueResolver<CSS::Length<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .unitlessZeroLength = UnitlessZeroQuirk::Allow });
     case CSSPropertyID::CSSPropertyWebkitBoxAlign:
         return consumeIdent(range, isKeywordValidForWebkitBoxAlign);
-    case CSSPropertyID::CSSPropertyWebkitBoxDecorationBreak:
-        return consumeIdent(range, isKeywordValidForWebkitBoxDecorationBreak);
     case CSSPropertyID::CSSPropertyWebkitBoxDirection:
         return consumeIdent(range, isKeywordValidForWebkitBoxDirection);
     case CSSPropertyID::CSSPropertyWebkitBoxFlexGroup:
@@ -12678,8 +12814,6 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeWebkitHyphenateLimitAfter(range, state);
     case CSSPropertyID::CSSPropertyWebkitHyphenateLimitBefore:
         return consumeWebkitHyphenateLimitBefore(range, state);
-    case CSSPropertyID::CSSPropertyWebkitInitialLetter:
-        return consumeWebkitInitialLetter(range, state);
     case CSSPropertyID::CSSPropertyWebkitLineAlign:
         return consumeIdent(range, isKeywordValidForWebkitLineAlign);
     case CSSPropertyID::CSSPropertyWebkitLineBoxContain:
@@ -13286,6 +13420,8 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForBlockStepSize(keyword);
     case CSSPropertyID::CSSPropertyBorderCollapse:
         return isKeywordValidForBorderCollapse(keyword);
+    case CSSPropertyID::CSSPropertyBoxDecorationBreak:
+        return isKeywordValidForBoxDecorationBreak(keyword);
     case CSSPropertyID::CSSPropertyBoxSizing:
         return isKeywordValidForBoxSizing(keyword);
     case CSSPropertyID::CSSPropertyBreakAfter:
@@ -13374,6 +13510,8 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForImageOrientation(keyword);
     case CSSPropertyID::CSSPropertyImageRendering:
         return isKeywordValidForImageRendering(keyword);
+    case CSSPropertyID::CSSPropertyInitialLetter:
+        return isKeywordValidForInitialLetter(keyword);
     case CSSPropertyID::CSSPropertyInputSecurity:
         return isKeywordValidForInputSecurity(keyword);
     case CSSPropertyID::CSSPropertyInteractivity:
@@ -13558,8 +13696,6 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForZIndex(keyword);
     case CSSPropertyID::CSSPropertyWebkitBoxAlign:
         return isKeywordValidForWebkitBoxAlign(keyword);
-    case CSSPropertyID::CSSPropertyWebkitBoxDecorationBreak:
-        return isKeywordValidForWebkitBoxDecorationBreak(keyword);
     case CSSPropertyID::CSSPropertyWebkitBoxDirection:
         return isKeywordValidForWebkitBoxDirection(keyword);
     case CSSPropertyID::CSSPropertyWebkitBoxLines:
@@ -13578,8 +13714,6 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForWebkitHyphenateLimitAfter(keyword);
     case CSSPropertyID::CSSPropertyWebkitHyphenateLimitBefore:
         return isKeywordValidForWebkitHyphenateLimitBefore(keyword);
-    case CSSPropertyID::CSSPropertyWebkitInitialLetter:
-        return isKeywordValidForWebkitInitialLetter(keyword);
     case CSSPropertyID::CSSPropertyWebkitLineAlign:
         return isKeywordValidForWebkitLineAlign(keyword);
     case CSSPropertyID::CSSPropertyWebkitLineBoxContain:
@@ -13804,6 +13938,7 @@ bool CSSPropertyParsing::isKeywordFastPathEligibleStyleProperty(CSSPropertyID id
     case CSSPropertyID::CSSPropertyBlockStepRound:
     case CSSPropertyID::CSSPropertyBlockStepSize:
     case CSSPropertyID::CSSPropertyBorderCollapse:
+    case CSSPropertyID::CSSPropertyBoxDecorationBreak:
     case CSSPropertyID::CSSPropertyBoxSizing:
     case CSSPropertyID::CSSPropertyBreakAfter:
     case CSSPropertyID::CSSPropertyBreakBefore:
@@ -13848,6 +13983,7 @@ bool CSSPropertyParsing::isKeywordFastPathEligibleStyleProperty(CSSPropertyID id
     case CSSPropertyID::CSSPropertyHyphens:
     case CSSPropertyID::CSSPropertyImageOrientation:
     case CSSPropertyID::CSSPropertyImageRendering:
+    case CSSPropertyID::CSSPropertyInitialLetter:
     case CSSPropertyID::CSSPropertyInputSecurity:
     case CSSPropertyID::CSSPropertyInteractivity:
     case CSSPropertyID::CSSPropertyIsolation:
@@ -13940,7 +14076,6 @@ bool CSSPropertyParsing::isKeywordFastPathEligibleStyleProperty(CSSPropertyID id
     case CSSPropertyID::CSSPropertyWrapInside:
     case CSSPropertyID::CSSPropertyZIndex:
     case CSSPropertyID::CSSPropertyWebkitBoxAlign:
-    case CSSPropertyID::CSSPropertyWebkitBoxDecorationBreak:
     case CSSPropertyID::CSSPropertyWebkitBoxDirection:
     case CSSPropertyID::CSSPropertyWebkitBoxLines:
     case CSSPropertyID::CSSPropertyWebkitBoxOrient:
@@ -13950,7 +14085,6 @@ bool CSSPropertyParsing::isKeywordFastPathEligibleStyleProperty(CSSPropertyID id
     case CSSPropertyID::CSSPropertyWebkitCursorVisibility:
     case CSSPropertyID::CSSPropertyWebkitHyphenateLimitAfter:
     case CSSPropertyID::CSSPropertyWebkitHyphenateLimitBefore:
-    case CSSPropertyID::CSSPropertyWebkitInitialLetter:
     case CSSPropertyID::CSSPropertyWebkitLineAlign:
     case CSSPropertyID::CSSPropertyWebkitLineBoxContain:
     case CSSPropertyID::CSSPropertyWebkitLineClamp:

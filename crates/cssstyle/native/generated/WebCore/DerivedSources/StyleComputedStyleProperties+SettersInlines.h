@@ -249,6 +249,13 @@ inline void ComputedStyleProperties::setBorderImageWidth(Style::BorderImageWidth
     }
 }
 
+inline void ComputedStyleProperties::setBoxDecorationBreak(BoxDecorationBreak value)
+{
+    if (value != static_cast<BoxDecorationBreak>(m_nonInheritedData->boxData->boxDecorationBreak)) {
+        m_nonInheritedData.access().boxData.access().boxDecorationBreak = static_cast<unsigned>(value);
+    }
+}
+
 inline void ComputedStyleProperties::setBoxShadow(Style::BoxShadows&& value)
 {
     if (value != m_nonInheritedData->miscData->boxShadow) {
@@ -802,6 +809,13 @@ inline void ComputedStyleProperties::setImageRendering(ImageRendering value)
 {
     if (value != static_cast<ImageRendering>(m_inheritedRareData->imageRendering)) {
         m_inheritedRareData.access().imageRendering = static_cast<unsigned>(value);
+    }
+}
+
+inline void ComputedStyleProperties::setInitialLetter(Style::WebkitInitialLetter&& value)
+{
+    if (value != m_nonInheritedData->rareData->initialLetter) {
+        m_nonInheritedData.access().rareData.access().initialLetter = WTF::move(value);
     }
 }
 
@@ -1904,13 +1918,6 @@ inline void ComputedStyleProperties::setBoxAlign(BoxAlignment value)
     }
 }
 
-inline void ComputedStyleProperties::setBoxDecorationBreak(BoxDecorationBreak value)
-{
-    if (value != static_cast<BoxDecorationBreak>(m_nonInheritedData->boxData->boxDecorationBreak)) {
-        m_nonInheritedData.access().boxData.access().boxDecorationBreak = static_cast<unsigned>(value);
-    }
-}
-
 inline void ComputedStyleProperties::setBoxDirection(BoxDirection value)
 {
     if (value != static_cast<BoxDirection>(m_inheritedFlags.boxDirection)) {
@@ -1999,13 +2006,6 @@ inline void ComputedStyleProperties::setHyphenateLimitBefore(Style::HyphenateLim
 {
     if (value != m_inheritedRareData->hyphenateLimitBefore) {
         m_inheritedRareData.access().hyphenateLimitBefore = value;
-    }
-}
-
-inline void ComputedStyleProperties::setInitialLetter(Style::WebkitInitialLetter&& value)
-{
-    if (value != m_nonInheritedData->rareData->initialLetter) {
-        m_nonInheritedData.access().rareData.access().initialLetter = WTF::move(value);
     }
 }
 

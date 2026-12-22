@@ -1033,6 +1033,18 @@ public:
     {
         builderState.style().setBorderImageWidth(toStyleFromCSSValue<Style::BorderImageWidth>(builderState, value));
     }
+    static void applyInitialBoxDecorationBreak(BuilderState& builderState)
+    {
+        builderState.style().setBoxDecorationBreak(Style::ComputedStyle::initialBoxDecorationBreak());
+    }
+    static void applyInheritBoxDecorationBreak(BuilderState& builderState)
+    {
+        builderState.style().setBoxDecorationBreak(forwardInheritedValue(builderState.parentStyle().boxDecorationBreak()));
+    }
+    static void applyValueBoxDecorationBreak(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setBoxDecorationBreak(toStyleFromCSSValue<BoxDecorationBreak>(builderState, value));
+    }
     static void applyInitialBoxShadow(BuilderState& builderState)
     {
         builderState.style().setBoxShadow(Style::ComputedStyle::initialBoxShadow());
@@ -1932,6 +1944,18 @@ public:
     static void applyValueImageRendering(BuilderState& builderState, CSSValue& value)
     {
         builderState.style().setImageRendering(toStyleFromCSSValue<ImageRendering>(builderState, value));
+    }
+    static void applyInitialInitialLetter(BuilderState& builderState)
+    {
+        builderState.style().setInitialLetter(Style::ComputedStyle::initialInitialLetter());
+    }
+    static void applyInheritInitialLetter(BuilderState& builderState)
+    {
+        builderState.style().setInitialLetter(forwardInheritedValue(builderState.parentStyle().initialLetter()));
+    }
+    static void applyValueInitialLetter(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setInitialLetter(toStyleFromCSSValue<Style::WebkitInitialLetter>(builderState, value));
     }
     static void applyInitialInputSecurity(BuilderState& builderState)
     {
@@ -4044,18 +4068,6 @@ public:
     {
         builderState.style().setBoxAlign(toStyleFromCSSValue<BoxAlignment>(builderState, value));
     }
-    static void applyInitialWebkitBoxDecorationBreak(BuilderState& builderState)
-    {
-        builderState.style().setBoxDecorationBreak(Style::ComputedStyle::initialBoxDecorationBreak());
-    }
-    static void applyInheritWebkitBoxDecorationBreak(BuilderState& builderState)
-    {
-        builderState.style().setBoxDecorationBreak(forwardInheritedValue(builderState.parentStyle().boxDecorationBreak()));
-    }
-    static void applyValueWebkitBoxDecorationBreak(BuilderState& builderState, CSSValue& value)
-    {
-        builderState.style().setBoxDecorationBreak(toStyleFromCSSValue<BoxDecorationBreak>(builderState, value));
-    }
     static void applyInitialWebkitBoxDirection(BuilderState& builderState)
     {
         builderState.style().setBoxDirection(Style::ComputedStyle::initialBoxDirection());
@@ -4211,18 +4223,6 @@ public:
     static void applyValueWebkitHyphenateLimitBefore(BuilderState& builderState, CSSValue& value)
     {
         builderState.style().setHyphenateLimitBefore(toStyleFromCSSValue<Style::HyphenateLimitEdge>(builderState, value));
-    }
-    static void applyInitialWebkitInitialLetter(BuilderState& builderState)
-    {
-        builderState.style().setInitialLetter(Style::ComputedStyle::initialInitialLetter());
-    }
-    static void applyInheritWebkitInitialLetter(BuilderState& builderState)
-    {
-        builderState.style().setInitialLetter(forwardInheritedValue(builderState.parentStyle().initialLetter()));
-    }
-    static void applyValueWebkitInitialLetter(BuilderState& builderState, CSSValue& value)
-    {
-        builderState.style().setInitialLetter(toStyleFromCSSValue<Style::WebkitInitialLetter>(builderState, value));
     }
     static void applyInitialWebkitLineAlign(BuilderState& builderState)
     {
@@ -6296,6 +6296,19 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         }
         break;
+    case CSSPropertyID::CSSPropertyBoxDecorationBreak:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialBoxDecorationBreak(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritBoxDecorationBreak(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueBoxDecorationBreak(builderState, value);
+            break;
+        }
+        break;
     case CSSPropertyID::CSSPropertyBoxShadow:
         switch (valueType) {
         case ApplyValueType::Initial:
@@ -7278,6 +7291,19 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
         }
         break;
     case CSSPropertyID::CSSPropertyInherits:
+        break;
+    case CSSPropertyID::CSSPropertyInitialLetter:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialInitialLetter(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritInitialLetter(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueInitialLetter(builderState, value);
+            break;
+        }
         break;
     case CSSPropertyID::CSSPropertyInitialValue:
         break;
@@ -9585,19 +9611,6 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         }
         break;
-    case CSSPropertyID::CSSPropertyWebkitBoxDecorationBreak:
-        switch (valueType) {
-        case ApplyValueType::Initial:
-            BuilderFunctions::applyInitialWebkitBoxDecorationBreak(builderState);
-            break;
-        case ApplyValueType::Inherit:
-            BuilderFunctions::applyInheritWebkitBoxDecorationBreak(builderState);
-            break;
-        case ApplyValueType::Value:
-            BuilderFunctions::applyValueWebkitBoxDecorationBreak(builderState, value);
-            break;
-        }
-        break;
     case CSSPropertyID::CSSPropertyWebkitBoxDirection:
         switch (valueType) {
         case ApplyValueType::Initial:
@@ -9768,19 +9781,6 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         case ApplyValueType::Value:
             BuilderFunctions::applyValueWebkitHyphenateLimitBefore(builderState, value);
-            break;
-        }
-        break;
-    case CSSPropertyID::CSSPropertyWebkitInitialLetter:
-        switch (valueType) {
-        case ApplyValueType::Initial:
-            BuilderFunctions::applyInitialWebkitInitialLetter(builderState);
-            break;
-        case ApplyValueType::Inherit:
-            BuilderFunctions::applyInheritWebkitInitialLetter(builderState);
-            break;
-        case ApplyValueType::Value:
-            BuilderFunctions::applyValueWebkitInitialLetter(builderState, value);
             break;
         }
         break;

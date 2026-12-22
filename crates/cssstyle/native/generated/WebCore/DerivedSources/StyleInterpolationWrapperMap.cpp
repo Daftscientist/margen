@@ -120,6 +120,7 @@ WrapperMap::WrapperMap()
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyBorderImageSlice, &ComputedStyle::borderImageSlice, &ComputedStyle::setBorderImageSlice), // CSSPropertyID::CSSPropertyBorderImageSlice
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyBorderImageSource, &ComputedStyle::borderImageSource, &ComputedStyle::setBorderImageSource), // CSSPropertyID::CSSPropertyBorderImageSource
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyBorderImageWidth, &ComputedStyle::borderImageWidth, &ComputedStyle::setBorderImageWidth), // CSSPropertyID::CSSPropertyBorderImageWidth
+        new DiscreteWrapper(CSSPropertyID::CSSPropertyBoxDecorationBreak, &ComputedStyle::boxDecorationBreak, &ComputedStyle::setBoxDecorationBreak), // CSSPropertyID::CSSPropertyBoxDecorationBreak
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyBoxShadow, &ComputedStyle::boxShadow, &ComputedStyle::setBoxShadow), // CSSPropertyID::CSSPropertyBoxShadow
         new DiscreteWrapper(CSSPropertyID::CSSPropertyBoxSizing, &ComputedStyle::boxSizing, &ComputedStyle::setBoxSizing), // CSSPropertyID::CSSPropertyBoxSizing
         new DiscreteWrapper(CSSPropertyID::CSSPropertyBreakAfter, &ComputedStyle::breakAfter, &ComputedStyle::setBreakAfter), // CSSPropertyID::CSSPropertyBreakAfter
@@ -199,6 +200,7 @@ WrapperMap::WrapperMap()
         new DiscreteWrapper(CSSPropertyID::CSSPropertyImageOrientation, &ComputedStyle::imageOrientation, &ComputedStyle::setImageOrientation), // CSSPropertyID::CSSPropertyImageOrientation
         new DiscreteWrapper(CSSPropertyID::CSSPropertyImageRendering, &ComputedStyle::imageRendering, &ComputedStyle::setImageRendering), // CSSPropertyID::CSSPropertyImageRendering
         nullptr, // CSSPropertyID::CSSPropertyInherits - not animatable (descriptor only)
+        new DiscreteWrapper(CSSPropertyID::CSSPropertyInitialLetter, &ComputedStyle::initialLetter, &ComputedStyle::setInitialLetter), // CSSPropertyID::CSSPropertyInitialLetter
         nullptr, // CSSPropertyID::CSSPropertyInitialValue - not animatable (descriptor only)
         nullptr, // CSSPropertyID::CSSPropertyInputSecurity - not animatable (needs triage)
         new DiscreteWrapper(CSSPropertyID::CSSPropertyInteractivity, &ComputedStyle::interactivity, &ComputedStyle::setInteractivity), // CSSPropertyID::CSSPropertyInteractivity
@@ -395,7 +397,6 @@ WrapperMap::WrapperMap()
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyWebkitBorderHorizontalSpacing, &ComputedStyle::borderHorizontalSpacing, &ComputedStyle::setBorderHorizontalSpacing), // CSSPropertyID::CSSPropertyWebkitBorderHorizontalSpacing
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyWebkitBorderVerticalSpacing, &ComputedStyle::borderVerticalSpacing, &ComputedStyle::setBorderVerticalSpacing), // CSSPropertyID::CSSPropertyWebkitBorderVerticalSpacing
         nullptr, // CSSPropertyID::CSSPropertyWebkitBoxAlign - not animatable (legacy)
-        new DiscreteWrapper(CSSPropertyID::CSSPropertyWebkitBoxDecorationBreak, &ComputedStyle::boxDecorationBreak, &ComputedStyle::setBoxDecorationBreak), // CSSPropertyID::CSSPropertyWebkitBoxDecorationBreak
         nullptr, // CSSPropertyID::CSSPropertyWebkitBoxDirection - not animatable (legacy)
         nullptr, // CSSPropertyID::CSSPropertyWebkitBoxFlex - not animatable (legacy)
         nullptr, // CSSPropertyID::CSSPropertyWebkitBoxFlexGroup - not animatable (legacy)
@@ -411,7 +412,6 @@ WrapperMap::WrapperMap()
         nullptr, // CSSPropertyID::CSSPropertyWebkitFontSizeDelta - not animatable (internal)
         nullptr, // CSSPropertyID::CSSPropertyWebkitHyphenateLimitAfter - not animatable (legacy)
         nullptr, // CSSPropertyID::CSSPropertyWebkitHyphenateLimitBefore - not animatable (legacy)
-        new DiscreteWrapper(CSSPropertyID::CSSPropertyWebkitInitialLetter, &ComputedStyle::initialLetter, &ComputedStyle::setInitialLetter), // CSSPropertyID::CSSPropertyWebkitInitialLetter
         nullptr, // CSSPropertyID::CSSPropertyWebkitLineAlign - not animatable (legacy)
         nullptr, // CSSPropertyID::CSSPropertyWebkitLineBoxContain - not animatable (legacy)
         nullptr, // CSSPropertyID::CSSPropertyWebkitLineClamp - not animatable (legacy)

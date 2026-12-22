@@ -95,6 +95,7 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyBorderImageSlice,
         CSSPropertyID::CSSPropertyBorderImageSource,
         CSSPropertyID::CSSPropertyBorderImageWidth,
+        CSSPropertyID::CSSPropertyBoxDecorationBreak,
         CSSPropertyID::CSSPropertyBoxShadow,
         CSSPropertyID::CSSPropertyBoxSizing,
         CSSPropertyID::CSSPropertyBreakAfter,
@@ -170,6 +171,7 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyHyphens,
         CSSPropertyID::CSSPropertyImageOrientation,
         CSSPropertyID::CSSPropertyImageRendering,
+        CSSPropertyID::CSSPropertyInitialLetter,
         CSSPropertyID::CSSPropertyInputSecurity,
         CSSPropertyID::CSSPropertyInteractivity,
         CSSPropertyID::CSSPropertyIsolation,
@@ -347,7 +349,6 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyWebkitBorderHorizontalSpacing,
         CSSPropertyID::CSSPropertyWebkitBorderVerticalSpacing,
         CSSPropertyID::CSSPropertyWebkitBoxAlign,
-        CSSPropertyID::CSSPropertyWebkitBoxDecorationBreak,
         CSSPropertyID::CSSPropertyWebkitBoxDirection,
         CSSPropertyID::CSSPropertyWebkitBoxFlex,
         CSSPropertyID::CSSPropertyWebkitBoxFlexGroup,
@@ -363,7 +364,6 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyWebkitFontSizeDelta,
         CSSPropertyID::CSSPropertyWebkitHyphenateLimitAfter,
         CSSPropertyID::CSSPropertyWebkitHyphenateLimitBefore,
-        CSSPropertyID::CSSPropertyWebkitInitialLetter,
         CSSPropertyID::CSSPropertyWebkitLineAlign,
         CSSPropertyID::CSSPropertyWebkitLineBoxContain,
         CSSPropertyID::CSSPropertyWebkitLineClamp,
@@ -2251,7 +2251,6 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyWebkitBackgroundClip:
     case CSSPropertyID::CSSPropertyWebkitBackgroundOrigin:
     case CSSPropertyID::CSSPropertyWebkitBoxAlign:
-    case CSSPropertyID::CSSPropertyWebkitBoxDecorationBreak:
     case CSSPropertyID::CSSPropertyWebkitBoxDirection:
     case CSSPropertyID::CSSPropertyWebkitBoxFlex:
     case CSSPropertyID::CSSPropertyWebkitBoxFlexGroup:
@@ -2268,7 +2267,6 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyWebkitFontSmoothing:
     case CSSPropertyID::CSSPropertyWebkitHyphenateLimitAfter:
     case CSSPropertyID::CSSPropertyWebkitHyphenateLimitBefore:
-    case CSSPropertyID::CSSPropertyWebkitInitialLetter:
     case CSSPropertyID::CSSPropertyWebkitLineAlign:
     case CSSPropertyID::CSSPropertyWebkitLineBoxContain:
     case CSSPropertyID::CSSPropertyWebkitLineClamp:
@@ -2311,6 +2309,7 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyBorderEndStartRadius:
     case CSSPropertyID::CSSPropertyBorderStartEndRadius:
     case CSSPropertyID::CSSPropertyBorderStartStartRadius:
+    case CSSPropertyID::CSSPropertyBoxDecorationBreak:
     case CSSPropertyID::CSSPropertyBoxShadow:
     case CSSPropertyID::CSSPropertyBoxSizing:
     case CSSPropertyID::CSSPropertyBufferedRendering:
@@ -2364,6 +2363,7 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyHyphens:
     case CSSPropertyID::CSSPropertyImageOrientation:
     case CSSPropertyID::CSSPropertyImageRendering:
+    case CSSPropertyID::CSSPropertyInitialLetter:
     case CSSPropertyID::CSSPropertyInlineSize:
     case CSSPropertyID::CSSPropertyInputSecurity:
     case CSSPropertyID::CSSPropertyInteractivity:

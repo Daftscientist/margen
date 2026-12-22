@@ -140,6 +140,7 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyFontWeight:
     case CSSPropertyID::CSSPropertyFontWidth:
     case CSSPropertyID::CSSPropertyGridAutoFlow:
+    case CSSPropertyID::CSSPropertyInitialLetter:
     case CSSPropertyID::CSSPropertyJustifyContent:
     case CSSPropertyID::CSSPropertyLetterSpacing:
     case CSSPropertyID::CSSPropertyLineHeight:
@@ -162,7 +163,6 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyUnicodeBidi:
     case CSSPropertyID::CSSPropertyWebkitBoxDirection:
     case CSSPropertyID::CSSPropertyWebkitColumnProgression:
-    case CSSPropertyID::CSSPropertyWebkitInitialLetter:
     case CSSPropertyID::CSSPropertyWebkitNbspMode:
     case CSSPropertyID::CSSPropertyWebkitTextZoom:
     case CSSPropertyID::CSSPropertyWordBreak:
@@ -391,6 +391,8 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
         return CSSValueStretch;
     case CSSPropertyID::CSSPropertyBorderImageSlice:
         return CSSPrimitiveValue::Raw { CSSUnitType::CSS_PERCENTAGE, 100 };
+    case CSSPropertyID::CSSPropertyBoxDecorationBreak:
+        return CSSValueSlice;
     case CSSPropertyID::CSSPropertyBoxSizing:
         return CSSValueContentBox;
     case CSSPropertyID::CSSPropertyCaptionSide:
@@ -552,8 +554,6 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
         return CSSValueAll;
     case CSSPropertyID::CSSPropertyWhiteSpaceCollapse:
         return CSSValueCollapse;
-    case CSSPropertyID::CSSPropertyWebkitBoxDecorationBreak:
-        return CSSValueSlice;
     case CSSPropertyID::CSSPropertyWebkitBoxLines:
         return CSSValueSingle;
     case CSSPropertyID::CSSPropertyWebkitBoxOrient:
