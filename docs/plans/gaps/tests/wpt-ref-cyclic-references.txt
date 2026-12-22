@@ -1,0 +1,4 @@
+wpt-reftest	css/CSS2/floats/floats-placement-vertical-004.xht
+wpt-reftest	css/CSS2/text/text-indent-115-ref-block-margin.xht
+wpt-reftest	css/CSS2/text/text-indent-115-ref-inline-margin.xht
+wpt-reftest	css/CSS2/text/text-indent-115.xht

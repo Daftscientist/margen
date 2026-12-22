@@ -1213,6 +1213,49 @@ Decided by the hub for package api-docs.
 
 **Result.** The engine job (build, plumbing, features, WPT subset, layout tests) is unchanged against its baselines.
 
+## 2026-12-22: stylecompose is a crate now: it owns the composer's code, and the engine job builds and tests it
+
+**Problem.** The package `stylecompose` asks for the crate that keeps style and the render tree in step, with WebKit's own tree resolver, render tree updater and invalidation. The decision of 2026-12-18 ("The style composer becomes a crate after the render tree has renderers") said: no crate before `rendertree` version 1, and not a crate of uncompiled files. The renderers are still not in a crate (289 `.cpp` under `webkit/Source/WebCore/rendering`; the G5 packages are splitting their layout and paint halves off), so the composer still cannot be linked on its own, and it cannot be compiled on its own either: its files include 38 headers that no crate owns, 36 of them renderer headers.
+
+Two things changed since. The crates became the source of truth, with `webkit/` holding only code that no crate has claimed, so leaving the composer there says something untrue: it has had a name, a plan and a settled boundary since 2026-12-16. And the engine job, which every change must keep green (2026-12-21), builds every crate's files with the rest of the engine and runs its tests, so a file in a crate is compiled and tested whether or not the crate's own Cargo build compiles it. "A crate of uncompiled files" is no longer what such a crate would be.
+
+**Decision.**
+
+- **The crate exists now, as the owner of the composer's code.** Its 31 files (15 translation units) moved with `git mv` to `crates/stylecompose/native`, at the same `Source/` paths, with `sources.txt`, `forwarding.tsv` and `PROVENANCE.tsv`. The engine job builds exactly what it built before.
+- **Its own Cargo build compiles no C++ and it has no Rust API until `rendertree` version 1.** It has no build script and no dependencies, and its manifest, README and crate documentation say so. It does not compile a part of the composer, does not define anything that is missing, and has no mode without renderers.
+- **Its boundary is tested in the crate, today.** `tests/boundary.rs` fails when another crate includes a composer header or names `StyleCompose::` in code, and when the composer includes a header that is neither its own, nor a lower crate's, nor one of the headers recorded in `unclaimed-headers.tsv`. `boxlayout` is not among the lower crates: the composer asks for layout through the render tree's stage contract. The list of unclaimed headers is the measure of what is left; a row whose header a crate has taken is reported and deleted, never added back.
+- **Its behaviour is tested by the engine job, from a file the crate owns.** `native/Source/Margen/stylecompose_plumbing.cpp` checks what a user of a `Window` sees: a change made through the web's API reaches the next `getBoundingClientRect()`, and only what the change can affect is restyled or rebuilt (counted on 200 elements). The engine job runs every program named `margen_*_plumbing`; the build target is one entry in the engine's build list. The reference tests of what the composer builds (generated content, pseudo-elements, list markers, `display`) are an area of the web-platform-tests subset and three directories of the LayoutTests selection, each with its baseline.
+- **The rule that `crates/` holds only real code stands, and this crate meets it.** The placeholder crates removed earlier had no code. This one holds about 9,100 lines that the engine job builds and tests.
+- **This replaces only the first point of the decision of 2026-12-18.** The rest stands: no second renderer-free style driver, and moving the renderers is `rendertree`'s work, not this crate's.
+- **Until the composer links on its own, a `Window` of the crates is kept correct by the renderer-free drivers** (`cssstyle` resolves style when it is read; `boxlayout` lays out on each call). When the composer links, it registers as the document update driver and the same calls become incremental; no API changes.
+
+**Alternatives.**
+
+- Keep waiting, with the code in `webkit/`. Rejected: the code is claimed, so `webkit/` is the wrong place for it; nothing guarded its boundary between engine links; and the step that remains after `rendertree` version 1 is smaller and safer when the files, records and boundary test are already in place.
+- A build script that compiles the few composer files that name no renderer (`G4StyleServices.cpp`, `StylePipelineUpdate.cpp`). Rejected: it would export functions nothing can call, test nothing, and split one library across two builds.
+- The tree resolver without renderers, to give the crates incremental restyling now. Rejected again, with a second reason next to the one of 2026-12-18: WebKit's invalidation acts only in a document that has a render tree (`Node::invalidateStyle` returns at once otherwise), so there would be nothing incremental to run.
+- Taking the renderer classes into this crate so that it links. Rejected: each file has one owner, the renderers are `rendertree`'s, and their split is in progress in other packages.
+
+**Result.** `margen-build stylecompose` is green (5 tests). The engine job is green with no regression against its baselines: 16 of 16 plumbing programs, 29 of 29 feature tests, 14,345 of 16,146 web-platform-tests (598 of them new, 394 passing), 926 of 1,108 LayoutTests (34 new, 23 passing), measured after the rebase onto `main` at #152. `check-one-owner` passes with 2,133 translation units in 19 crates. Four branches of ports Margen does not build were removed from the composer, so the crate adds no row to the core-portability ratchet's baseline. Landed with it in files the package does not own: the engine test's build target, the area's reference tests in the engine job's lists, the crate's row in the size budget, and the layer table in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+Confirmed by the hub (2026-12-22): the stylecompose crate is accepted as a declared first part. It owns the composer's code, its boundary test and its engine test; its build script, dependencies, driver registration and Rust API come in a follow-up package after rendertree v1.
+
+## 2026-12-22: the modern and legacy SVG engines share two families; geometry queries stay in the tree (G5 S1A and S2A)
+
+**Context.** The SVG geometry and container renderers exist twice: the layer-based RenderSVG* classes and the legacy LegacyRenderSVG* classes, with the same operations (layout, viewport and replaced sizing, shape painting, markers). They also share helper classes (SVGContainerLayout, SVGRenderSupport, SVGRenderingContext) that mix layout, painting and tree queries in one file. The earlier families each had one engine.
+
+**Decision.**
+- **One layout family and one paint family cover both engines** (`SvgGeometryLayoutClient`, `SvgGeometryPaintClient`, rendering/stage/svg-geo/): an operation is declared once per renderer class, and a context installs or lacks the layout and the paint service as a whole, whichever engine the document uses.
+- **A shared helper class that only one half calls moves whole or by member.** SVGContainerLayout (every caller is a layout body) moved whole to layout/algorithms/g5/svg-geo/. `SVGRenderSupport::layoutChildren` and the painter state of `SVGRenderingContext` moved by member; the members that tree queries also use (`clipContextToCSSClippingArea`, with the hit test's clip path reference box, and the two coordinate-system queries that text sizing reads) stay in the tree file. Nothing was copied.
+- **Geometry, bounding boxes, path queries, hit tests and repaint rectangles stay in the tree.** They answer for a tree that was never laid out and need no layout engine and no painter.
+- **A constant or inline helper that a tree file and a half both use is declared once** in rendering/stage/svg-geo/SvgGeometryShared.h: the default size of an outermost svg element, the marker selection, and the content transformation of a buffered subtree.
+
+**Why.** The first avoids duplicating every operation per engine and keeps the rule that a tree needs no services unless it lays out or paints; the second keeps each helper defined once and the moved bodies byte-identical; the third keeps the tree usable without either engine.
+
+**Alternatives.**
+- One family per engine. Rejected: the 55 operations differ only in the class they take, and a host would install one family for each engine for no gain.
+- Copying shared helpers into both halves. Rejected: two definitions that must change together.
+
 ## 2026-12-22: OS-agnostic core, part 2: the crates' Rust on `core` and `alloc`, WTF's headers for one configuration, and what is left
 
 **Context.** Part 1 (2026-12-21, "margen-platform, the engine's interface to the outside") put WTF's threads, locks, clocks, pages, stack bounds and random bytes on `margen-platform` and started a ratchet, `scripts/core-portable-baseline.tsv`, at 2910 occurrences of operating-system use in the core crates. Part 2 lowers it as far as it goes without changing what the engine does, and says why each remaining line stays.

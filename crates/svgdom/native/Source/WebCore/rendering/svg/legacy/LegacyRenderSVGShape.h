@@ -161,6 +161,16 @@ protected:
 private:
     AffineTransform m_localTransform;
     std::unique_ptr<Path> m_path;
+
+    // G5 S1A and S2A. The original bodies of the layout and paint members above. LegacyRenderSVGShape runs them through the typed
+    // families of rendering/stage/svg-geo/SvgGeometryStageClients.h: the members above keep their signatures and forward to
+    // the family, and the family calls these, which are defined in layout/algorithms/g5/svg-geo/LegacyRenderSVGShapeLayout.cpp and paint/g5/svg-geo/LegacyRenderSVGShapePaint.cpp.
+    friend class IntegratedSvgGeometryLayout;
+    friend class IntegratedSvgGeometryPaint;
+    void layoutImplementation();
+    void fillShapeImplementation(GraphicsContext& context) const;
+    void strokeShapeImplementation(GraphicsContext& context) const;
+    void paintImplementation(PaintInfo& paintInfo, const LayoutPoint&);
 };
 
 } // namespace WebCore

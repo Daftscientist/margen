@@ -2018,6 +2018,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/stage/svg-res/SVGResourceStageState.h
     rendering/stage/svg-res/SVGTextStageClients.h
     rendering/stage/svg-res/SVGTextStageState.h
+    rendering/stage/svg-geo/SvgGeometryShared.h
+    rendering/stage/svg-geo/SvgGeometryStageClients.h
+    rendering/stage/svg-geo/SvgGeometryStageState.h
     rendering/stage/t/RenderTableStageClients.h
     rendering/stage/t/RenderTableStageState.h
     rendering/stage/ud/TreeBuilderStageClients.h

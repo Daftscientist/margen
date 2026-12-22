@@ -1,0 +1,77 @@
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(          light 30%, dark)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, --foo 30%, normal)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, 30% --foo, normal)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, 30% light, dark)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, light 30%, dark)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, light 30%, light)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, light 30%, normal)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark  0%)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark  0%,       light  0%, --foo   0%)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark  0%,       light  0%, --foo  50%)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark  0%,       light  0%, --foo 100%)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 0%,        light 0%)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 10%,       light 90%)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 10%,       light)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 30%,       light 40%)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 30%,       light 60%, --foo  90%)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 40%,       light 50%)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 50%)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 50%,       light 30%, --foo  20%)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 50%,       light 40%)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 50%,       light 50%)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 50%,       light calc(10%))'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 50%,       light)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 75%,       light 75%)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark calc(10%), light 50%)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark calc(10%), light calc(80%))'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark calc(10%), light calc(90%))'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark calc(10%), light)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark calc(50%), light)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light 50%)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light 90%)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light calc(50%))'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light calc(90%))'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light,     --foo)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light,     --foo,     --bar)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(palette-mix(in srgb, light 30%, normal) 20%, dark)'
+wpt-case	css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(palette-mix(in srgb, light 30%, normal) 30%, palette-mix(in srgb, --foo 30%, dark))'
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(          light 30%, dark)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, --foo 30%, normal)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, 30% --foo, normal)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, 30% light, dark)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, dark,     light,     --foo)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, light 30%, dark)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, light 30%, light)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, light 30%, normal)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark  0%)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark  0%, light  0%, --foo 0%)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark 100%)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark 30%, light 60%, --foo 90%)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark 50%)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark 50%, light 30%, --foo 20%)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark 50%, light,     --foo)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark,     light 25%, --foo 25%)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark,     light,     --foo)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark,     light,     --foo,     --bar)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 0% ,       dark 0%)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 10%,       dark 90%)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 10%,       dark)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 30%,       dark 40%)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 40%,       dark 50%)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 50%,       dark 40%)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 50%,       dark 50%)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 50%,       dark calc(10%))" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 50%,       dark)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 75%,       dark 75%)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light calc(10%), dark 50%)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light calc(10%), dark calc(90%))" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light calc(50%), dark)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light,           dark 50%)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light,           dark 90%)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light,           dark calc(50%))" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light,           dark)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(palette-mix(in srgb, light 30%, normal) 20%, dark)" should set the property value
+wpt-case	css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(palette-mix(in srgb, light 30%, normal) 30%, palette-mix(in srgb, --foo 30%, dark))" should set the property value

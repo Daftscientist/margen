@@ -321,13 +321,6 @@
 #include "ContentChangeObserver.h"
 #endif
 
-#if PLATFORM(IOS_FAMILY)
-#include "DeviceMotionClientIOS.h"
-#include "DeviceMotionController.h"
-#include "DeviceOrientationClientIOS.h"
-#include "DeviceOrientationController.h"
-#endif
-
 #if ENABLE(IOS_GESTURE_EVENTS)
 #include "GestureEvent.h"
 #endif
@@ -1192,11 +1185,6 @@ void RenderDocumentUpdateDriver::createRenderTree()
     renderView->setIsInWindow(true);
 
     resolveStyle(Document::ResolveStyleType::Rebuild);
-
-#if PLATFORM(MAC)
-    if (CheckedPtr cache = document.axSink())
-        cache->onDocumentRenderTreeCreation(document);
-#endif // PLATFORM(MAC)
 }
 
 void RenderDocumentUpdateDriver::destroyRenderTree()

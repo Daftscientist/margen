@@ -55,6 +55,13 @@ private:
 
     FloatPoint m_center;
     FloatSize m_radii;
+
+    // G5 S1A and S2A. The original bodies of the paint members above. RenderSVGEllipse runs them through the typed
+    // families of rendering/stage/svg-geo/SvgGeometryStageClients.h: the members above keep their signatures and forward to
+    // the family, and the family calls these, which are defined in paint/g5/svg-geo/RenderSVGEllipsePaint.cpp.
+    friend class IntegratedSvgGeometryPaint;
+    void fillShapeImplementation(GraphicsContext& context) const;
+    void strokeShapeImplementation(GraphicsContext& context) const;
 };
 
 } // namespace WebCore

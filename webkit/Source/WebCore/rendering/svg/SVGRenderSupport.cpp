@@ -256,28 +256,6 @@ const LegacyRenderSVGRoot* SVGRenderSupport::findTreeRootObject(const RenderElem
     return lineageOfType<LegacyRenderSVGRoot>(start).first();
 }
 
-static inline void invalidateResourcesOfChildren(RenderElement& renderer)
-{
-    ASSERT(!renderer.needsLayout());
-    if (auto* resources = SVGResourcesCache::cachedResourcesForRenderer(renderer))
-        resources->removeClientFromCacheAndMarkForInvalidation(renderer, false);
-
-    for (auto& child : childrenOfType<RenderElement>(renderer))
-        invalidateResourcesOfChildren(child);
-}
-
-static inline bool NODELETE layoutSizeOfNearestViewportChanged(const RenderElement& renderer)
-{
-    for (auto* start = &renderer; start; start = start->parent()) {
-        if (auto* svgRoot = dynamicDowncast<LegacyRenderSVGRoot>(*start))
-            return svgRoot->isLayoutSizeChanged();
-        if (auto* container = dynamicDowncast<LegacyRenderSVGViewportContainer>(*start))
-            return container->isLayoutSizeChanged();
-    }
-    ASSERT_NOT_REACHED();
-    return false;
-}
-
 bool SVGRenderSupport::transformToRootChanged(RenderElement* ancestor)
 {
     while (ancestor && !ancestor->isRenderOrLegacyRenderSVGRoot()) {
@@ -295,69 +273,6 @@ void SVGRenderSupport::layoutDifferentRootIfNeeded(const RenderElement& renderer
 {
     if (auto* resources = SVGResourcesCache::cachedResourcesForRenderer(renderer))
         resources->layoutDifferentRootIfNeeded(renderer);
-}
-
-void SVGRenderSupport::layoutChildren(RenderElement& start, bool selfNeedsLayout)
-{
-    bool layoutSizeChanged = layoutSizeOfNearestViewportChanged(start);
-    bool transformChanged = transformToRootChanged(&start);
-    SingleThreadWeakHashSet<RenderElement> elementsThatDidNotReceiveLayout;
-
-    for (auto& child : childrenOfType<RenderObject>(start)) {
-        bool needsLayout = selfNeedsLayout;
-        bool childEverHadLayout = child.everHadLayout();
-
-        if (transformChanged) {
-            // If the transform changed we need to update the text metrics (note: this also happens for layoutSizeChanged=true).
-            if (auto* text = dynamicDowncast<RenderSVGText>(child))
-                text->setNeedsTextMetricsUpdate();
-            needsLayout = true;
-        }
-
-        if (layoutSizeChanged) {
-            // When selfNeedsLayout is false and the layout size changed, we have to check whether this child uses relative lengths
-            if (RefPtr element = dynamicDowncast<SVGElement>(child.node()); element && element->hasRelativeLengths()) {
-                // When the layout size changed and when using relative values tell the LegacyRenderSVGShape to update its shape object
-                if (auto* shape = dynamicDowncast<LegacyRenderSVGShape>(child))
-                    shape->setNeedsShapeUpdate();
-                else if (auto* svgText = dynamicDowncast<RenderSVGText>(child)) {
-                    svgText->setNeedsTextMetricsUpdate();
-                    svgText->setNeedsPositioningValuesUpdate();
-                }
-                child.setNeedsTransformUpdate();
-                needsLayout = true;
-            }
-        }
-
-        if (needsLayout)
-            child.setNeedsLayout(MarkingBehavior::MarkOnlyThis);
-
-        if (child.needsLayout()) {
-            CheckedRef childElement = downcast<RenderElement>(child);
-            layoutDifferentRootIfNeeded(childElement);
-            childElement->layout();
-            // Renderers are responsible for repainting themselves when changing, except
-            // for the initial paint to avoid potential double-painting caused by non-sensical "old" bounds.
-            // We could handle this in the individual objects, but for now it's easier to have
-            // parent containers call repaint().  (RenderBlock::layout* has similar logic.)
-            if (!childEverHadLayout)
-                child.repaint();
-        } else if (layoutSizeChanged) {
-            if (CheckedPtr childElement = dynamicDowncast<RenderElement>(child))
-                elementsThatDidNotReceiveLayout.add(*childElement);
-        }
-
-        ASSERT(!child.needsLayout());
-    }
-
-    if (!layoutSizeChanged) {
-        ASSERT(elementsThatDidNotReceiveLayout.isEmptyIgnoringNullReferences());
-        return;
-    }
-
-    // If the layout size changed, invalidate all resources of all children that didn't go through the layout() code path.
-    for (auto& element : elementsThatDidNotReceiveLayout)
-        invalidateResourcesOfChildren(element);
 }
 
 bool SVGRenderSupport::isOverflowHidden(const RenderElement& renderer)

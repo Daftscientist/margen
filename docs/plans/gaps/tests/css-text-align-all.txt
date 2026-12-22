@@ -1,0 +1,8 @@
+wpt-case	css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "center" should set the property value
+wpt-case	css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "end" should set the property value
+wpt-case	css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "justify" should set the property value
+wpt-case	css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "left" should set the property value
+wpt-case	css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "match-parent" should set the property value
+wpt-case	css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "right" should set the property value
+wpt-case	css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "start" should set the property value
+wpt-case	css/css-text/parsing/text-align-valid.html | e.style['text-align'] = "justify-all" should set the property value

@@ -1,0 +1,6 @@
+layouttest	fast/text/trak-optimizeLegibility.html
+layouttest	fast/text/variations/font-face-clamp.html
+layouttest	fast/text/variations/font-selection-properties.html
+layouttest	fast/text/variations/optical-sizing-trak-2.html
+layouttest	fast/text/variations/optical-sizing-units.html
+layouttest	fast/text/variations/skia-postscript-name.html

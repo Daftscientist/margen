@@ -133,6 +133,16 @@ private:
     bool m_needsBoundariesOrTransformUpdate : 1 { true };
     bool m_hasBoxDecorations : 1 { false };
     unsigned m_nonScalingStrokeDescendantCount { 0 };
+
+    // G5 S1A and S2A. The original bodies of the layout and paint members above. LegacyRenderSVGRoot runs them through the typed
+    // families of rendering/stage/svg-geo/SvgGeometryStageClients.h: the members above keep their signatures and forward to
+    // the family, and the family calls these, which are defined in layout/algorithms/g5/svg-geo/LegacyRenderSVGRootLayout.cpp and paint/g5/svg-geo/LegacyRenderSVGRootPaint.cpp.
+    friend class IntegratedSvgGeometryLayout;
+    friend class IntegratedSvgGeometryPaint;
+    LayoutUnit computeReplacedLogicalWidthImplementation(IsComputingIntrinsicSize isComputingIntrinsicSize) const;
+    LayoutUnit computeReplacedLogicalHeightImplementation(std::optional<LayoutUnit> estimatedUsedWidth) const;
+    void layoutImplementation();
+    void paintReplacedImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
 };
 
 } // namespace WebCore

@@ -27,6 +27,7 @@ Depot on Linux x86-64, Ubuntu 24.04, rustc 1.100.1, clang 20.1.2, default featur
 | `webleaf` | 488,562 | 3 |
 | `margen-bindgen` | 4,493,078 | 1 |
 | `margen-platform` | 260,788 | 0 |
+| `stylecompose` | 5,550 | 0 |
 | `margen-skia` | 14,520,478 | 4 |
 | `margen-host-std` | 318,522 | 1 |
 | `margen-host-test` | 47,262 | 0 |
@@ -56,6 +57,8 @@ Depot on Linux x86-64, Ubuntu 24.04, rustc 1.100.1, clang 20.1.2, default featur
 The build commands totalled **54 s** and the test commands **37 s** (671 tests passed). The remote build and test step took 91.6 s. Individual times use whole-second clock readings, so a zero can mean less than a second. Each package reuses earlier builds and tests can build later dependencies. The compiler cache reported 3,187 hits and six misses. Use these times to understand the order and cost of a warm run. They are too sensitive to cache state to gate changes.
 
 Compared with `b5cfc576e`, the workspace gained `margen-platform`, `margen-host-std` and `margen-host-test`. Only `rendertree` exceeded an existing Cargo budget. Its archive grew from 1,200,706 to 1,309,716 bytes. Its own sources were unchanged, but its [native build](../crates/rendertree/build.rs) now inherits WTF's platform headers and compile definition. The stripped example grew by 65,536 bytes and stayed within budget. We raised the `rendertree` limit from 1,260,742 to 1,375,202 bytes to allow 5% over the new archive.
+
+`stylecompose` joined the workspace on 2026-12-22 and was measured on its own that day. Its Cargo build compiles no C++ yet, so its archive holds only the crate's description; its limit is the measured 5,550 bytes plus the 16 KiB floor, 21,934 bytes. Measure it again when the crate gets its build script.
 
 ## Reproduce and review a change
 

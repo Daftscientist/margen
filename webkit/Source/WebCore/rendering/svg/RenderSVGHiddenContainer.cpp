@@ -23,6 +23,8 @@
 
 #include "RenderLayer.h"
 #include "VisibleRectContext.h"
+#include <WebCore/SvgGeometryStageClients.h>
+#include <WebCore/SvgGeometryStageState.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -40,11 +42,7 @@ RenderSVGHiddenContainer::~RenderSVGHiddenContainer() = default;
 
 void RenderSVGHiddenContainer::layout()
 {
-    StackStats::LayoutCheckPoint layoutCheckPoint;
-    ASSERT(needsLayout());
-
-    layoutChildren();
-    clearNeedsLayout();    
+    svgGeometryLayoutClient(*this).layout(*this);
 }
 
 LayoutRect RenderSVGHiddenContainer::clippedOverflowRect(const RenderLayerModelObject*, VisibleRectContext) const

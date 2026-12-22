@@ -1,0 +1,2 @@
+layouttest	fast/css/object-fit/object-fit-img-svg2.html
+layouttest	fast/css/paint-order-shadow.html

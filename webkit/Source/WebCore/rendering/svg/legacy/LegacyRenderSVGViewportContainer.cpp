@@ -28,6 +28,8 @@
 #include "RenderView.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGSVGElement.h"
+#include <WebCore/SvgGeometryStageClients.h>
+#include <WebCore/SvgGeometryStageState.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -49,28 +51,17 @@ SVGSVGElement& LegacyRenderSVGViewportContainer::svgSVGElement() const
 
 void LegacyRenderSVGViewportContainer::determineIfLayoutSizeChanged()
 {
-    m_isLayoutSizeChanged = svgSVGElement().hasRelativeLengths() && selfNeedsLayout();
+    svgGeometryLayoutClient(*this).determineIfLayoutSizeChanged(*this);
 }
 
 void LegacyRenderSVGViewportContainer::applyViewportClip(PaintInfo& paintInfo)
 {
-    if (SVGRenderSupport::isOverflowHidden(*this))
-        paintInfo.context().clip(m_viewport);
+    svgGeometryPaintClient(*this).applyViewportClip(*this, paintInfo);
 }
 
 void LegacyRenderSVGViewportContainer::calcViewport()
 {
-    Ref element = svgSVGElement();
-    SVGLengthContext lengthContext(element.ptr());
-    FloatRect newViewport(element->x().value(lengthContext), element->y().value(lengthContext), element->width().value(lengthContext), element->height().value(lengthContext));
-
-    if (m_viewport == newViewport)
-        return;
-
-    m_viewport = newViewport;
-
-    invalidateCachedBoundaries();
-    setNeedsTransformUpdate();
+    svgGeometryLayoutClient(*this).calcViewport(*this);
 }
 
 bool LegacyRenderSVGViewportContainer::calculateLocalTransform()
@@ -100,11 +91,7 @@ bool LegacyRenderSVGViewportContainer::pointIsInsideViewportClip(const FloatPoin
 
 void LegacyRenderSVGViewportContainer::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
-    // An empty viewBox disables rendering.
-    if (svgSVGElement().hasEmptyViewBox())
-        return;
-
-    LegacyRenderSVGContainer::paint(paintInfo, paintOffset);
+    svgGeometryPaintClient(*this).paint(*this, paintInfo, paintOffset);
 }
 
 }

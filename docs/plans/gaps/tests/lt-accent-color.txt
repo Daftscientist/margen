@@ -1,0 +1,5 @@
+layouttest	fast/css/accent-color/button.html
+layouttest	fast/css/accent-color/datalist.html
+layouttest	fast/css/accent-color/date.html
+layouttest	fast/css/accent-color/select.html
+layouttest	fast/css/accent-color/submit.html

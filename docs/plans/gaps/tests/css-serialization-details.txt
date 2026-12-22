@@ -1,0 +1,29 @@
+wpt-case	css/css-animations/parsing/animation-range-shorthand.html | Property animation-range value 'entry normal'
+wpt-case	css/css-animations/parsing/animation-range-shorthand.html | e.style['animation-range'] = "0% 100%" should set the property value
+wpt-case	css/css-animations/parsing/animation-range-shorthand.html | e.style['animation-range'] = "entry normal" should set the property value
+wpt-case	css/css-fonts/parsing/font-feature-settings-valid.html | e.style['font-feature-settings'] = "\"\\22\\22\\22\\22\"" should set the property value
+wpt-case	css/css-fonts/parsing/font-feature-settings-valid.html | e.style['font-feature-settings'] = "\"\\22\\7d\\2f\\2a\"" should set the property value
+wpt-case	css/css-grid/parsing/grid-auto-flow-valid.html | e.style['grid-auto-flow'] = "dense row" should set the property value
+wpt-case	css/css-grid/parsing/grid-auto-flow-valid.html | e.style['grid-auto-flow'] = "row dense" should set the property value
+wpt-case	css/css-grid/parsing/grid-template-shorthand-valid.html | e.style['grid-template'] = "\"a\" 10px [] [b] \"b\" 20px / 30px" should set the property value
+wpt-case	css/css-grid/parsing/grid-template-shorthand-valid.html | e.style['grid-template'] = "\"a\" 10px [] [b] \"b\" 20px" should set the property value
+wpt-case	css/css-lists/parsing/list-style-computed.sub.html | Property list-style value 'inside none disc'
+wpt-case	css/css-lists/parsing/list-style-computed.sub.html | Property list-style value 'outside none none'
+wpt-case	css/css-lists/parsing/list-style-computed.sub.html | Property list-style value 'outside none square'
+wpt-case	css/css-lists/parsing/list-style-computed.sub.html | Property list-style value 'outside url("https://{{host}}/") disc'
+wpt-case	css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "outside outside" should set the property value
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-002.html | mask: "url("http://localhost/test-1")" onto "url("http://localhost/test-2")"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-002.html | mask: "url("http://localhost/test-2")" onto "url("http://localhost/test-1")"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-decoration: "overline" onto "underline"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-decoration: "underline" onto "overline"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-002.html | mask: "url("http://localhost/test-1")" onto "url("http://localhost/test-2")"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-002.html | mask: "url("http://localhost/test-2")" onto "url("http://localhost/test-1")"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-002.html | text-decoration: "overline" onto "underline"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-002.html | text-decoration: "underline" onto "overline"
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | filter: hue-rotate function with different unit(deg -> rad)
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | mask uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with effect easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | mask uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with keyframe easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | mask uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with linear easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-decoration uses discrete animation when animating between "underline" and "overline" with effect easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-decoration uses discrete animation when animating between "underline" and "overline" with keyframe easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-decoration uses discrete animation when animating between "underline" and "overline" with linear easing

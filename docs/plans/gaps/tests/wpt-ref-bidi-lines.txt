@@ -1,0 +1,2 @@
+wpt-reftest	css/CSS2/linebox/inline-formatting-context-023.xht
+wpt-reftest	css/CSS2/text/white-space-collapsing-bidi-001.xht

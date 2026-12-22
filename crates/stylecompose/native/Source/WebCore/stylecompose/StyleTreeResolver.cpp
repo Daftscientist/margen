@@ -86,10 +86,6 @@
 #include <ranges>
 #include <wtf/Function.h>
 
-#if PLATFORM(COCOA)
-#include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
-#endif
-
 namespace WebCore {
 
 namespace Style {
@@ -2016,16 +2012,7 @@ void TreeResolver::collectChangedAnchorNames(const Style::ComputedStyle& newStyl
 
 unsigned TreeResolver::maximumRenderTreeDepth()
 {
-    static unsigned maximum = [] {
-#if PLATFORM(IOS)
-        if (WTF::IOSApplication::isMaild() || WTF::IOSApplication::isMobileMail()) {
-            static const unsigned maximumMailRenderTreeDepth = 100;
-            return maximumMailRenderTreeDepth;
-        }
-#endif
-        return Settings::defaultMaximumRenderTreeDepth;
-    }();
-    return maximum;
+    return Settings::defaultMaximumRenderTreeDepth;
 }
 
 static Vector<Function<void ()>>& NODELETE postResolutionCallbackQueue()
