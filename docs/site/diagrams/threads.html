@@ -1,6 +1,6 @@
-<!-- Three worker threads send text to one page thread. Only the page thread uses Margen, and it sends text back. -->
+<!-- Three threads of your program call Margen. Margen does the work on a thread of its own, one call at a time, and each caller gets its answer. -->
 <div class="flow3">
-<div class="stack"><div class="node coral"><b>Download</b></div><div class="node sun"><b>Database</b></div><div class="node plum"><b>Timer</b></div></div>
-<div class="arrow both"><span>text</span></div>
-<div class="node dark wide"><b>Page thread</b><span>Opens windows, changes pages, runs your listeners</span></div>
+<div class="stack"><div class="node coral"><b>Your main thread</b></div><div class="node sun"><b>A worker</b></div><div class="node plum"><b>Another worker</b></div></div>
+<div class="arrow both"><span>calls and answers</span></div>
+<div class="node dark"><b>Margen's thread</b><span>Does one call at a time, for every window</span></div>
 </div>

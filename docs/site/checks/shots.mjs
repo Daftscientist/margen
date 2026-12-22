@@ -14,7 +14,7 @@ import { openBrowser, serve } from "./browser.mjs";
 
 const [folder, out, ...asked] = process.argv.slice(2);
 const languages = ["python", "bun", "rust", "cpp", "c"];
-const pages = asked.length ? asked : ["index", "learn/pipeline", ...languages.flatMap((l) => [`${l}/index`, `${l}/quickstart`]), "python/reference/Element", "status"];
+const pages = asked.length ? asked : ["index", "learn/index", "learn/pipeline", "learn/loading", "learn/threads", ...languages.flatMap((l) => [`${l}/index`, `${l}/quickstart`]), "python/threads", "python/reference/Element", "status"];
 const full = process.env.FULL !== "0";
 
 const site = await serve(folder);

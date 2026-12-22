@@ -5,7 +5,7 @@ The sources of [the site](https://daftscientist.github.io/margen/), apart from t
 
 | Path | What |
 |---|---|
-| `guides/learn/` | "Learn Margen": the ideas, in no particular language |
+| `guides/*.md` | "Learn Margen": the ideas, in no particular language |
 | `guides/python/`, `bun/`, `rust/`, `cpp/`, `c/` | The guides of one language, written for that language |
 | `programs/` | [Every program on the site](programs/README.md), run on the real engine, and what each printed |
 | `diagrams/` | The drawings of "Learn Margen", as HTML |

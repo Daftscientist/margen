@@ -176,9 +176,10 @@ thead th { padding: 0 14px 10px 0; }
 .paper { background: #fff; } .coral { background: #FF8767; } .sun { background: var(--sun); } .plum { background: var(--plum); } .mint { background: var(--mint); }
 .dark { background: var(--ink); color: #fff; }
 .dark svg { fill: var(--acid); margin-bottom: 10px; }
-.arrow { justify-self: center; display: flex; align-items: center; gap: 9px; min-height: 34px; font-weight: 600; }
-.arrow::before { content: ""; width: 3px; height: 30px; border-radius: 3px; background: linear-gradient(var(--ink) 0 0) center / 3px 100% no-repeat; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
-.arrow::after { content: none; }
+/* An arrow is a shape cut out of a coloured box. It points down on a phone and to the right where there is room. */
+.arrow { --down: polygon(41% 0, 59% 0, 59% 66%, 100% 66%, 50% 100%, 0 66%, 41% 66%); --up-down: polygon(50% 0, 100% 31%, 59% 31%, 59% 69%, 100% 69%, 50% 100%, 0 69%, 41% 69%, 41% 31%, 0 31%); --right: polygon(0 41%, 66% 41%, 66% 0, 100% 50%, 66% 100%, 66% 59%, 0 59%); --both-ways: polygon(0 50%, 31% 0, 31% 41%, 69% 41%, 69% 0, 100% 50%, 69% 100%, 69% 59%, 31% 59%, 31% 100%); justify-self: center; display: flex; align-items: center; gap: 9px; min-height: 34px; font-weight: 600; }
+.arrow::before { content: ""; flex: none; width: 17px; height: 34px; background: var(--ink); clip-path: var(--down); }
+.arrow.both::before { height: 40px; clip-path: var(--up-down); }
 .steps { list-style: none; display: grid; gap: 8px; }
 .steps li { border-radius: 16px; padding: 13px 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
 .steps span { text-align: right; }
@@ -239,6 +240,7 @@ thead th { padding: 0 14px 10px 0; }
 .fold { margin-top: 14px; }
 .fold summary { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; color: var(--mut); cursor: pointer; list-style: none; }
 .fold summary::-webkit-details-marker { display: none; }
+.rest dl { margin-top: 0; }
 .fold p { margin: 4px 0 10px; font-size: 16px; max-width: 42em; }
 .links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; font-size: 15px; }
 .links a { min-height: 44px; display: inline-flex; align-items: center; }
@@ -325,8 +327,10 @@ a.yes:hover::before { scale: 1.18; }
   .flow3:has(> :nth-child(3):last-child) { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.2fr); }
   .flow3:has(> :nth-child(5)) { grid-template-columns: minmax(0, 1.25fr) auto minmax(0, .85fr) auto minmax(0, 1.25fr); }
   .dia { padding: 28px; }
-  .arrow { display: grid; justify-items: center; gap: 4px; }
-  .arrow::before { width: 34px; height: 3px; order: 2; }
+  .arrow { display: grid; justify-items: center; gap: 4px; text-align: center; }
+  .arrow::before { order: 2; width: 38px; height: 17px; clip-path: var(--right); }
+  .arrow.both::before { width: 48px; height: 17px; clip-path: var(--both-ways); }
+  .arrow.both span { max-width: 5em; }
   .overview li a { display: grid !important; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); gap: 16px; align-items: baseline; }
 }
 
