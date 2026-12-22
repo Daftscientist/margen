@@ -1747,3 +1747,23 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 - Storing the argument of `fit-content()` in a separate field of the box data. Rejected: one more field for each size property, for a rare value, on every element.
 
 **Result.** 274 more web-platform-tests (17,613 to 17,887 of 19,302) and one more LayoutTest (non-blank passes 1,162 to 1,163 of 1,385) pass in the engine job with the package's patch, with no regression.
+
+## 2026-12-22: render tree dumps are compared under the conditions of WebKit's test runner
+
+**Problem.** WebKit's render tree dump tests hold positions and sizes in pixels, which depend on the fonts, the scrollbars and the platform. Run with the fonts of the CI image, most would differ for reasons that say nothing about the engine.
+
+**Decision.**
+- The expected file is the one WebKitGTK's runner picks: `platform/gtk`, `platform/glib`, `platform/wk2`, then the file next to the test. No expected file is edited, and none of another platform is used.
+- The run takes the fonts, font configuration and font settings of WebKitGTK's runner from the pinned checkout, turns hinting off and gives scrollbars 15 pixels. Only the test program does this; the engine is not changed.
+- Only a dump that is equal character for character is a pass. "Same tree", which ignores positions, sizes and lines of text, is a separate result with its own baseline.
+- A test that WebKitGTK skips is left out. A test that WebKitGTK expects to fail runs, and is reported as such.
+- A crash, a hang or a page without a dump fails the job, whether or not the test is in a baseline.
+
+**Why.** Margen's code is WebKitGTK's, so its results are the ones to compare with. With no change to the engine, the number of exact dumps went from 155 with the runner's fonts alone to 883 without hinting, 994 with the scrollbars and 1,028 with the font settings, all of the same 1,064 tests: the differences came from the conditions. The 18 tests that WebKitGTK expects to fail all differ here too.
+
+**Cost.** The checkout grows by the fonts (51 MB) and the expected results of three platforms. The run says how the engine lays out with these fonts, not with those of the CI image; the reference tests do that.
+
+**Alternatives.**
+- Ignoring text widths and positions. Rejected as a pass: it hides most layout faults. It is kept as the "same tree" result.
+- Making our own expected files. Rejected: they would record what the engine does today, not what is right.
+- Restoring WebKit's mock scrollbar theme in the engine. Not done: it is test code in the product, for two tests.
