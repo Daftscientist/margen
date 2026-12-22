@@ -543,6 +543,15 @@ TextStream& operator<<(TextStream& ts, FieldSizing sizing)
     return ts;
 }
 
+TextStream& operator<<(TextStream& ts, GridLanesPack pack)
+{
+    switch (pack) {
+    case GridLanesPack::Normal: ts << "normal"_s; break;
+    case GridLanesPack::Dense: ts << "dense"_s; break;
+    }
+    return ts;
+}
+
 TextStream& operator<<(TextStream& ts, BaselineSource source)
 {
     switch (source) {

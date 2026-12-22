@@ -168,6 +168,7 @@ fast/block/float/avoid-floats-with-negative-margins.html
 fast/block/float/clear-followed-by-empty-content.html
 fast/block/float/clear-negative-margin-top.html
 fast/block/float/element-clears-float-without-clearance.html
+fast/block/float/float-avoider-with-negative-margin.html
 fast/block/float/float-box-with-negative-horizontal-margin.html
 fast/block/float/float-clear-with-self-collpasing-box.html
 fast/block/float/float-first-child-and-clear-sibling.html
@@ -817,6 +818,7 @@ fast/inline/list-item-marker-inside-with-empty-list.html
 fast/inline/list-item-marker-with-empty-list.html
 fast/inline/list-item-with-intrusive-float.html
 fast/inline/list-item-with-no-content-at-all-stretch.html
+fast/inline/list-marker-inside-container-with-margin.html
 fast/inline/list-marker-inside-flex.html
 fast/inline/list-marker-nested-and-collapsed.html
 fast/inline/list-marker-with-streching-line-box.html

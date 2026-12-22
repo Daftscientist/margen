@@ -8,7 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | layout |
 | Crates | `boxlayout` |
 | Effort estimate | 1.5 days |
-| How sure the cause is | unconfirmed (first guess from the failing output or the pixel difference; confirm before building) |
+| How sure the cause is | checked (every test rendered next to its reference; see the result below) |
 
 ### Cause
 
@@ -19,6 +19,15 @@ Not yet found; margin-auto-on-block-box (centered block with auto margins) and m
 1. Diff the two renders and name the rule.
 
 Start by running the tests of this group in the engine job (`scripts/margen-engine --steps build,wpt,layouttests`) and reading the first failure line of three of them, to confirm the cause above before you change code.
+
+### Result
+
+Done on 2026-12-22 (package `gap-block-floats`): 1 of 2 passes.
+
+| Test | Cause | State |
+|---|---|---|
+| `margin-auto-on-block-box` | `margin-left: auto` became negative when the box and its other margin were wider than the container, and ignored a negative `margin-right` when the box alone was. It is now the free space or 0 (CSS 2.2, 10.3.3; `RenderBox::computeInlineDirectionMargins`). | Passes. |
+| `max-height-separates-margin` | Wants the bottom margin of the last child to stay inside a box that `max-height` made shorter. `css/CSS2/margin-padding-clear/margin-collapse-038.xht` wants the opposite for the same boxes, and passes. Only one of the two can pass. | Fails. WebKit trunk, Chrome and Firefox pass this one and fail the other; changing over is one operator ([DECISIONS.md](../../DECISIONS.md#2026-12-22-block-layout-next-to-floats-gap-block-floats)). |
 
 ### Done when
 

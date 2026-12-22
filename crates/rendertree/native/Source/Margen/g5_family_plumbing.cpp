@@ -88,6 +88,7 @@ public:
     bool willStretchItem(const RenderGrid& renderer, const RenderBox& item, LogicalBoxAxis, StretchingMode) final { ++m_log.stretches; m_log.renderer = &renderer; m_log.item = &item; return true; }
     LayoutRange gridAreaRangeForOutOfFlow(const RenderGrid&, const RenderBox&, Style::GridTrackSizingDirection) final { CHECK(false); return { }; }
     bool isChildEligibleForMarginTrim(const RenderGrid&, Style::MarginTrimSide, const RenderBox&) final { CHECK(false); return false; }
+    bool isPlacedInStackingAxis(const RenderGrid&, const RenderBox&) final { CHECK(false); return false; }
     std::optional<LayoutUnit> firstLineBaseline(const RenderGrid& renderer) final { ++m_log.baselines; m_log.renderer = &renderer; return LayoutUnit(4321); }
     std::optional<LayoutUnit> lastLineBaseline(const RenderGrid& renderer) final { ++m_log.baselines; m_log.renderer = &renderer; return LayoutUnit(8765); }
 private:
