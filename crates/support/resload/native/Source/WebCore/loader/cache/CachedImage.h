@@ -69,6 +69,8 @@ public:
     // The broken-image icon at the resolution closest to deviceScaleFactor, and that resolution. Null when no
     // CachedImageContentProvider is installed.
     std::pair<Image*, float> brokenImage(float deviceScaleFactor) const;
+    // The size of that icon in CSS pixels. Empty when no CachedImageContentProvider is installed.
+    FloatSize brokenImageSize(float deviceScaleFactor) const;
     bool NODELETE willPaintBrokenImage() const;
 
     // What a renderer contributes to the size of its image: the orientation its style asks for, which bitmap images
@@ -99,6 +101,18 @@ public:
     std::optional<bool> imageAllowsAnimation() const;
     void setImageAllowsAnimation(std::optional<bool>);
     SVGDocument* imageSVGDocument() const;
+    // What a renderer asks about that image. The broken-image icon and the null image are plain bitmaps: they have no
+    // animation and no SVG intrinsic size, and only the icon has a complete frame.
+    bool imageIsBitmap() const;
+    bool imageIsSVG() const;
+    bool imageIsAnimated() const;
+    bool imageIsDimensionless() const;
+    bool imageHasIntrinsicWidth() const;
+    bool imageCurrentFrameIsComplete() const;
+    void scheduleStartImageAnimation();
+    void stopImageAnimation();
+    void resumeImageAnimation();
+    void resetImageAnimation();
     void imageSubresourcesAreFinished(Document*, CompletionHandler<void()>&&);
 
     void updateBuffer(const FragmentedSharedBuffer&) override;

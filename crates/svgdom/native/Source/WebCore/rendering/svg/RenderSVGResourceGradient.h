@@ -21,6 +21,7 @@
 
 #include "RenderSVGResourcePaintServer.h"
 #include "SVGGradientElement.h"
+#include "StageOwnedPtr.h"
 
 namespace WebCore {
 
@@ -45,7 +46,7 @@ protected:
     RenderSVGResourceGradient(Type, SVGElement&, Style::ComputedStyle&&);
 
     virtual void collectGradientAttributesIfNeeded() = 0;
-    virtual RefPtr<Gradient> createGradient(const Style::ComputedStyle&) = 0;
+    virtual StageOwnedPtr<Gradient> createGradient(const Style::ComputedStyle&) = 0;
 
     virtual AffineTransform gradientTransform() const = 0;
 
@@ -54,7 +55,7 @@ protected:
     GradientSpreadMethod NODELETE platformSpreadMethodFromSVGType(SVGSpreadMethodType) const;
     ColorInterpolationMethod gradientColorInterpolationMethod() const;
 
-    RefPtr<Gradient> m_gradient;
+    StageOwnedPtr<Gradient> m_gradient;
 
 private:
     // G5 S1B and S2B. The original bodies of the members above that RenderSVGResourceGradient executes through the

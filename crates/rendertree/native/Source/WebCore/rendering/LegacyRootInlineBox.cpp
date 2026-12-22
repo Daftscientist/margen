@@ -22,16 +22,13 @@
 
 #include "BidiResolver.h"
 #include "Document.h"
-#include "GraphicsContext.h"
 #include "HitTestResult.h"
 #include "LegacyInlineTextBox.h"
 #include "LogicalSelectionOffsetCaches.h"
-#include "PaintInfo.h"
 #include "RenderBlockInlines.h"
 #include "RenderBoxInlines.h"
 #include "RenderFragmentedFlow.h"
 #include "RenderInline.h"
-#include "RenderLayoutState.h"
 #include "RenderView.h"
 #include <wtf/TZoneMallocInlines.h>
 

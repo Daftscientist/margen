@@ -1,10 +1,10 @@
 //! Integrated trees: the path the engine takes when a composition root has registered a stage installer. Every new integrated
 //! tree is filled by the installer, and renderers join their document's tree as they are created.
 //!
-//! This is its own test binary because a registered installer lasts for the whole process (see `rendertree::integrated`).
+//! This is its own test binary because a registered installer lasts for the whole process (see `rendertree::stage::integrated`).
 //! The installer here installs the probe family, as `installProbe` does in `native/Source/Margen/g5_plumbing.cpp`.
 
-use rendertree::{integrated, Document, DocumentId, Renderer, StageKind, StageServices, Status};
+use rendertree::stage::{integrated, Document, DocumentId, Renderer, StageKind, StageServices, Status};
 use std::sync::Mutex;
 
 /// What the installer saw: the document each new tree was made for and the status of its install. The installer runs on

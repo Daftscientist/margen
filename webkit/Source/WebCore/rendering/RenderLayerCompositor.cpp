@@ -26,6 +26,7 @@
 #include "config.h"
 #include "RenderLayerCompositor.h"
 #include "FrameViewHost.h"
+#include "GraphicsContext.h"
 #include "NodeRendererInlines.h"
 #include "ScrollingNodeRegistry.h"
 
@@ -946,6 +947,11 @@ void RenderLayerCompositor::layerTiledBackingUsageChanged(const GraphicsLayer* g
         ASSERT(m_layersWithTiledBackingCount > 0);
         --m_layersWithTiledBackingCount;
     }
+}
+
+void RenderLayerCompositor::updateCompositingLayersAfterScroll(RenderLayer& updateRoot, bool usesCompositedScrolling)
+{
+    updateCompositingLayers(usesCompositedScrolling ? CompositingUpdateType::OnCompositedScroll : CompositingUpdateType::OnScroll, &updateRoot);
 }
 
 void RenderLayerCompositor::scheduleCompositingLayerUpdate()

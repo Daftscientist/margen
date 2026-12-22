@@ -20,13 +20,13 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 | [`cssparse`](../crates/cssparse/README.md) | CSS text | A parsed stylesheet; serialization back to CSS |
 | [`cssstyle`](../crates/cssstyle/README.md) | A document, its CSS, and the screen: viewport, zoom, pixel ratio, colour scheme, media type | The computed style of every element |
 | [`animtimeline`](../crates/animtimeline/README.md) | Computed styles and a time | Animated values |
-| [`stylecompose`](../crates/stylecompose/README.md) | A document in which something changed | Style and the box tree brought up to date together, for what changed only. Runs in the whole engine today; on its own once `rendertree` builds the box tree on its own |
+| [`stylecompose`](../crates/stylecompose/README.md) | A document in which something changed | Style and the box tree brought up to date together, for what changed only. Runs in the whole engine today; on its own once five headers it includes have a crate |
 
 ## 3. Styles into boxes
 
 | Crate | Takes | Gives |
 |---|---|---|
-| [`rendertree`](../crates/rendertree/README.md) | DOM and computed styles | The tree of boxes to lay out. Runs in the whole engine today; on its own, so far only the contract between the render stages |
+| [`rendertree`](../crates/rendertree/README.md) | DOM and computed styles | The tree of boxes to lay out: built, walked and updated on its own, from Rust; laid out in the whole engine |
 | [`boxlayout`](../crates/boxlayout/README.md) | A document with computed styles and a viewport size | Positions and sizes of boxes and text lines, and the geometry elements report to script: block and inline layout, floats, positioning, tables and sized replaced elements today; flex, grid and columns are planned |
 
 ## 4. Boxes into pixels
@@ -34,7 +34,7 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 | Crate | Takes | Gives |
 |---|---|---|
 | [`boxpaint`](../crates/boxpaint/README.md) | Laid-out boxes with the style that painting reads | Drawing commands in CSS painting order, as plain data |
-| [`paintcompose`](../crates/paintcompose/README.md) | A laid-out window, or one element of it | A display list with everything a browser paints. Runs in the whole engine today; on its own once `rendertree` builds the box tree on its own |
+| [`paintcompose`](../crates/paintcompose/README.md) | A laid-out window, or one element of it | A display list with everything a browser paints. Runs in the whole engine today; on its own once the headers it includes have a crate |
 | [`paintlist`](../crates/paintlist/README.md) | Drawing calls (shapes, paths, text runs, images) | A recorded display list, for your own renderer or `pixpaint` |
 | [`pixpaint`](../crates/pixpaint/README.md) | A display list | Pixels (Skia, on the CPU) |
 

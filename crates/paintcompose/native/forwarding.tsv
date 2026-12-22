@@ -9,6 +9,7 @@ WebCore/NinePieceImagePainter.h	Source/WebCore/rendering/NinePieceImagePainter.h
 WebCore/OutlinePainter.h	Source/WebCore/rendering/OutlinePainter.h
 WebCore/PageRecorder.h	Source/WebCore/paint/compose/PageRecorder.h
 WebCore/PaintCompositingClient.h	Source/WebCore/paint/compose/PaintCompositingClient.h
+WebCore/SVGPaintServerHandlingPaint.h	Source/WebCore/rendering/svg/SVGPaintServerHandlingPaint.h
 WebCore/TextDecorationPainter.h	Source/WebCore/rendering/TextDecorationPainter.h
 WebCore/TextPaintStyle.h	Source/WebCore/rendering/TextPaintStyle.h
 WebCore/TextPainter.h	Source/WebCore/rendering/TextPainter.h

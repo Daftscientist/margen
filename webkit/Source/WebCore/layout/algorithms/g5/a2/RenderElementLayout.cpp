@@ -63,16 +63,6 @@ static RenderElementLayoutCounters& layoutCounters()
 }
 RenderElementLayoutCounters renderElementLayoutCounters() { return layoutCounters(); }
 
-Layout::ElementBox* RenderElement::layoutBox()
-{
-    return downcast<Layout::ElementBox>(RenderObject::layoutBox());
-}
-
-const Layout::ElementBox* RenderElement::layoutBox() const
-{
-    return downcast<Layout::ElementBox>(RenderObject::layoutBox());
-}
-
 void RenderElement::layoutChildrenImplementation()
 {
     StackStats::LayoutCheckPoint layoutCheckPoint;

@@ -28,6 +28,7 @@
 #include "config.h"
 #include "RenderSVGResourceRadialGradient.h"
 
+#include "Gradient.h"
 #include "RenderObjectNode.h"
 #include "RenderSVGModelObjectInlines.h"
 #include "RenderSVGResourceRadialGradientInlines.h"

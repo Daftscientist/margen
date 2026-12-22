@@ -33,6 +33,7 @@
 #include "config.h"
 #include "LegacyRenderSVGRect.h"
 
+#include "GraphicsContext.h"
 #include "LegacyRenderSVGShapeInlines.h"
 #include "SVGElementTypeHelpers.h"
 #include "StyleComputedStyle+GettersInlines.h"

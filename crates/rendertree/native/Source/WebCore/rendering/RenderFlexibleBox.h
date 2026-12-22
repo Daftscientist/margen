@@ -30,9 +30,6 @@
 
 #pragma once
 
-// One layout header remains. BaselineAlignment.h is not used here: FlexFormattingContext.cpp, FlexFormattingUtils.cpp
-// and LayoutIntegrationFlexLayout.cpp get it through this header, and it goes when they include it themselves.
-#include <WebCore/BaselineAlignment.h>
 #include <WebCore/RenderBlock.h>
 #include <wtf/Range.h>
 #include <wtf/SetForScope.h>

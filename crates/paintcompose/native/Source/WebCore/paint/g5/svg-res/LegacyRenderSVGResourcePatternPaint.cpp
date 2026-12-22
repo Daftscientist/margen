@@ -27,6 +27,7 @@
 
 #include "config.h"
 #include "LegacyRenderSVGResourcePattern.h"
+#include "ImageBuffer.h"
 #include "LegacyRenderSVGModelObjectInlines.h"
 
 #include "ContainerNodeInlines.h"
@@ -35,6 +36,7 @@
 #include "LegacyRenderSVGRoot.h"
 #include "LocalFrameViewBase.h"
 #include "NativeImage.h"
+#include "Pattern.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGFitToViewBox.h"
 #include "SVGRenderingContext.h"

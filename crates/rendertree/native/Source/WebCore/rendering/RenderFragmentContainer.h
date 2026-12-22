@@ -32,7 +32,6 @@
 #include "LayerFragment.h"
 #include "RenderBlockFlow.h"
 #include "RenderFragmentedFlow.h"
-#include "VisiblePosition.h"
 #include <memory>
 #include <wtf/WeakHashMap.h>
 

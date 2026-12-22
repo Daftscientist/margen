@@ -330,6 +330,7 @@ public:
     void paint(RenderReplaced& renderer, PaintInfo& paintInfo, const LayoutPoint& paintOffset) final { renderer.paintImplementation(paintInfo, paintOffset); }
 
     void paintReplaced(RenderImage& renderer, PaintInfo& paintInfo, const LayoutPoint& paintOffset) final { renderer.paintReplacedImplementation(paintInfo, paintOffset); }
+    void paintReplaced(RenderViewTransitionCapture& renderer, PaintInfo& paintInfo, const LayoutPoint& paintOffset) final { renderer.paintReplacedImplementation(paintInfo, paintOffset); }
     void paint(RenderImage& renderer, PaintInfo& paintInfo, const LayoutPoint& paintOffset) final { renderer.paintImplementation(paintInfo, paintOffset); }
     bool foregroundIsKnownToBeOpaqueInRect(const RenderImage& renderer, const LayoutRect& localRect, unsigned maxDepthToTest) final { return renderer.foregroundIsKnownToBeOpaqueInRectImplementation(localRect, maxDepthToTest); }
     bool computeBackgroundIsKnownToBeObscured(RenderImage& renderer, const LayoutPoint& paintOffset) final { return renderer.computeBackgroundIsKnownToBeObscuredImplementation(paintOffset); }

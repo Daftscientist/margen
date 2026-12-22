@@ -12,10 +12,9 @@
 //! # State
 //!
 //! The crate has **no Rust API yet**, and `cargo build -p stylecompose` compiles none of its C++. The composer builds
-//! renderers. The renderer classes moved into `rendertree` (rendertree v1), but that crate's own build compiles only
-//! its stage contract, not the renderers, so there is nothing for the composer to link against on its own; and 13
-//! headers the composer includes are still in no crate (`unclaimed-headers.tsv`). It is built, linked and tested as
-//! part of the whole engine instead, by the engine job (`scripts/margen-engine`), which every change must keep green.
+//! renderers, which `rendertree` compiles and links on its own since rendertree v2; what is left is 5 headers the
+//! composer includes that are still in no crate (`unclaimed-headers.tsv`). It is built, linked and tested as part of
+//! the whole engine instead, by the engine job (`scripts/margen-engine`), which every change must keep green.
 //!
 //! What this crate's own tests check today is its boundary (`tests/boundary.rs`): every file is recorded, no crate
 //! below includes the composer or names it, and the composer includes only its own headers, headers of the crates it

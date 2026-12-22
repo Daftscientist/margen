@@ -19,7 +19,6 @@
 #include "config.h"
 #include "RenderLayer.h"
 
-#include "CSSFilterRenderer.h"
 #include "HitTestRequest.h"
 #include "HitTestResult.h"
 #include "ReferencedSVGResources.h"
@@ -28,8 +27,6 @@
 #include "RenderDescendantIterator.h"
 #include "RenderElementInlines.h"
 #include "RenderIterator.h"
-#include "RenderLayerBacking.h"
-#include "RenderLayerFilters.h"
 #include "RenderLayerInlines.h"
 #include "RenderLayerModelObject.h"
 #include "RenderLayerSVGAdditionsInlines.h"
@@ -158,7 +155,7 @@ bool RenderLayer::hasFailedFilterForSVG() const
     // produces transparent black, making the element invisible. The CSS Filter Effects
     // spec differs — a failed filter means "no effect" (painted normally). Therefore
     // treat SVG renderers differently, obeying to the SVG rules.
-    if (!m_filters || m_filters->filter() || !renderer().style().filter().isReferenceFilter())
+    if (!m_filters || m_filters->hasFilter() || !renderer().style().filter().isReferenceFilter())
         return false;
     return WTF::switchOn(renderer().style().filter().first(),
         [&](const Style::FilterReference& reference) {
@@ -183,7 +180,7 @@ void RenderLayer::dirtyChildrenInDOMOrderForSVG()
 
     // Segment ranges index into this flat list, so a rebuild invalidates them. Schedule a configuration
     // update so the segments are recomputed off the fresh list.
-    if (isComposited() && backing()->hasSVGPaintOrderSegments())
+    if (isComposited() && layerBacking()->hasSVGPaintOrderSegments())
         setNeedsCompositingConfigurationUpdate();
 }
 

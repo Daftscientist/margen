@@ -19,16 +19,16 @@
 
 #pragma once
 
-#include "ImageBuffer.h"
 #include "LegacyRenderSVGResourceContainer.h"
-#include "GraphicsContext.h"
 #include "SVGUnitTypes.h"
+#include "StageOwnedPtr.h"
 #include <wtf/EnumeratedArray.h>
 #include <wtf/HashMap.h>
 #include <wtf/WeakHashMap.h>
 
 namespace WebCore {
 
+class ImageBuffer;
 class GraphicsContext;
 class SVGClipPathElement;
 
@@ -54,7 +54,7 @@ struct ClipperData {
         return !imageBuffer;
     }
 
-    RefPtr<ImageBuffer> imageBuffer;
+    StageOwnedPtr<ImageBuffer> imageBuffer;
     Inputs inputs;
 };
 

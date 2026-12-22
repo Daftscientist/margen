@@ -29,10 +29,14 @@ namespace WebCore {
 
 class LegacyInlineTextBox;
 
+// The text boxes of legacy line layout (SVG text) call this when they are destroyed or told to leave the cache; a no-op while no
+// cache is installed, because then no box can be in it.
 void removeBoxFromGlyphDisplayListCache(const LegacyInlineTextBox&);
+using LegacyTextBoxGlyphCacheRemovalFunction = void (*)(const LegacyInlineTextBox&);
+WEBCORE_EXPORT void setGlyphDisplayListCacheRemovalFunction(LegacyTextBoxGlyphCacheRemovalFunction);
 
-// Layout's display boxes (InlineDisplay::Box) do not call the cache directly: they call the removal function this installs
-// (InlineDisplay::setGlyphDisplayListCacheRemovalFunction). Call it before anything paints; installing it again is harmless.
-WEBCORE_EXPORT void installGlyphDisplayListCacheRemovalForInlineDisplayBoxes();
+// Makes both kinds of text boxes, InlineDisplay::Box and LegacyInlineTextBox, tell the glyph display list cache when they go.
+// Painting calls it before anything paints; installing it again is harmless.
+WEBCORE_EXPORT void installGlyphDisplayListCacheRemoval();
 
 } // namespace WebCore

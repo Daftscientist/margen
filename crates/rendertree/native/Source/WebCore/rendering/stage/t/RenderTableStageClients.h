@@ -24,6 +24,7 @@
 
 #include "RenderStageServices.h"
 #include "RenderTable.h"
+#include "StageOwnedPtr.h"
 #include <memory>
 #include <wtf/OptionSet.h>
 
@@ -39,7 +40,7 @@ class RenderTableLayoutClient : public RenderStageClient, public RenderStageFami
 public:
     // RenderTable. createSizingStrategy makes the fixed or auto table layout the table's style asks for; the
     // table owns the result and destroys it through TableLayout's virtual destructor.
-    virtual std::unique_ptr<TableLayout> createSizingStrategy(RenderTable& renderer) = 0;
+    virtual StageOwnedPtr<TableLayout> createSizingStrategy(RenderTable& renderer) = 0;
     virtual void updateLogicalWidth(RenderTable& renderer) = 0;
     virtual void simplifiedNormalFlowLayout(RenderTable& renderer) = 0;
     virtual void layout(RenderTable& renderer) = 0;
