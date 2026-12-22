@@ -25,6 +25,7 @@ Note: 6 cases, all in web-animations animation-types.
 
 - The property is `none` or a non-negative length, not a number: the tests animate it from `10px` to `50px`, and the [SVG 2 draft](https://w3c.github.io/svgwg/svg2-draft/paths.html#PathLengthProperty) says the same.
 - A length wins over the `pathLength` attribute; `none` leaves the attribute in charge. The attribute does not set the property, because its value is a number.
+- The 18 tests of the property in the SVG area (`svg/path/distance/path-length-css-*` and `svg/path/parsing/path-length-*`) pass with the patch too.
 - Dashes and the `startOffset` of a text path are scaled by it. `getTotalLength()` and `getPointAtLength()` do not use it, as they do not use the attribute.
 
 ### Done when
