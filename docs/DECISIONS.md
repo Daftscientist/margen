@@ -1860,3 +1860,28 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 **What is not done.** The package's goal, painting on the real engine through the `Window` with `boxpaint` retired, is not reached. The crate has no build of its own and no Rust API, `record` is not on the `margen` crate's `Window`, and `examples/html-to-png` still paints with `boxpaint`. Each needs files outside this package (`rendertree`'s own build of the renderers, the `margen` crate, a render tree in the example) and is a package of its own ([STUBS.md](STUBS.md), "paintcompose (2026-12-22)"; [plans/paintcompose.md](plans/paintcompose.md), "Order from here").
 
 **Result.** Measured on the branch rebased onto `main` at #187, with the files the package does not own applied (below). `margen-build rendertree paintcompose paintlist pixpaint stylecompose boxlayout boxpaint html-to-png` is green (23, 7, 27, 21, 5, 68, 52 and 30 tests). The engine job is green with no regression against its baselines: 17 of 17 plumbing programs, 29 of 29 feature tests, 19,697 of 21,756 web-platform-tests (2,454 of them new, the area "Painting and effects", 2,046 passing), 1,425 of 1,682 LayoutTests (297 new, 239 passing). `check-one-owner` passes with 2,429 translation units in 22 crates (2,342 on `main`: the painters' 86 and `PagePainter.cpp` in `paintlist` are new). Branches of ports Margen does not build were removed from five painter files, so the crate adds no row to the core-portability ratchet's baseline. Prepared with it in files the package does not own, to be applied at the merge: the two new translation units in the engine's source list, the engine test's build target, the `installPageRecorder()` line in `Margen::composeEngine()`, the workspace member, `paintcompose` in the render tree's list of crates above it, the area's reference tests in the engine job's lists with their baselines, the licence records, the crate's row in the size budget, the layer table in [ARCHITECTURE.md](ARCHITECTURE.md), and the crate's rows on the status and crate pages ([STATUS.md](STATUS.md), [CRATES.md](CRATES.md)).
+
+## 2026-12-22: block layout next to floats (gap-block-floats)
+
+**Problem.** A block beside a float has to choose its width, its position and whether it fits, and these three used three different rules for margins. Clearance was decided before all collapsing margins were known. Several web-platform-tests in this area contradict browsers, LayoutTests or each other.
+
+**Decision.**
+
+- **One rule for margins beside floats.** On each side the float and the margin overlap, and the larger one counts. A negative margin pulls the box out of its container only on a side without a float. A float without width counts as a float there, but only while the box makes room for another float; when no float takes room, margins work as if there were none. The three places call the same two functions.
+- **A box without width stays beside a float that leaves no room, unless it has a negative margin.** The specification leaves this to the browser. Chrome does the same.
+- **Clearance follows CSS 2.2, 9.5.2.** The position of a block is estimated from every margin that collapses with it, through empty siblings and cleared descendants. A cleared descendant whose margins do not take it past the float gets clearance, and its margins no longer count.
+- **A test that no browser passes does not change WebKit's behaviour when a LayoutTest or real pages depend on it:**
+
+| Web-platform-tests that fail | What they want | Why Margen does not |
+|---|---|---|
+| `css/CSS2/floats/floats-rule3-outside-left-002.xht`, `-right-002.xht` | A float wider than its container moves below a float outside of the container | `fast/block/float/non-intrusive-float-overlap.html` has the same boxes and wants the overlap; WebKit added it for a real page |
+| `css/CSS2/floats/floats-rule7-outside-left-001.xht`, `-right-001.xht` | A float that is too wide moves down although it is at the edge of its container | CSS 2.2, 9.5.1 rule 7 allows it to stick out there |
+| `css/CSS2/floats/floats-wrap-bfc-with-margin-008.tentative.html`, `-009` | A box that overflows its container moves below a float outside of the container | Every browser lets it overlap, and the tests are tentative |
+
+- **`max-height` does not stop margins from collapsing.** `max-height-separates-margin.html` and `margin-collapse-038.xht` want opposite things. The second one passes today, and a baseline only improves. WebKit trunk, Chrome and Firefox chose the first. To follow them, replace `<=` with `==` in `undoBottomMarginCollapsingIfNeeded` (`RenderBlockFlowLayout.cpp`), and record the test that stops passing in [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
+
+**Alternatives.**
+- Laying out a block a second time when the clearance of a descendant turns out wrong. Rejected: the first, wrong layout confirms itself, because clearance removes the margin that would have shown the mistake.
+- Moving wide floats and boxes below every float they touch, as the text of the specification can be read. Rejected for the reasons in the table.
+
+**Result.** 8 more web-platform-tests (19,984 to 19,992 of 21,756) and 2 more LayoutTests (1,440 to 1,442 of 1,682) pass, with no regression, and the render tree dumps are unchanged. Seven fixes of WebKit after 2.54.3 are in, in whole or in part: `327784@main` and `327832@main` (floats without room and with fractional heights), `327697@main` and `327709@main` (floats in lines), and the parts of `328905@main`, `328929@main` and `328950@main` that concern `min-height` and `aspect-ratio`.

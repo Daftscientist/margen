@@ -1,2 +1,1 @@
-layouttest	fast/block/float/float-avoider-with-negative-margin.html
 layouttest	fast/block/float/floats-wrap-inside-inline-007.html
