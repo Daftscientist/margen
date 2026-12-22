@@ -27,6 +27,7 @@
 
 #include "AnimationUtilities.h"
 #include "CSSKeywordValue.h"
+#include "CSSValueList.h"
 #include "CSSPropertyParserConsumer+Display.h"
 #include "StyleBuilderChecking.h"
 #include <wtf/EnumeratedArray.h>
@@ -84,6 +85,76 @@ consteval DisplayType NODELETE mappedDisplayType()
 
 // MARK: - Conversion
 
+// The multi-keyword values the parser writes as a list: `<display-outside>? && [ flow | flow-root ]? && list-item` with more
+// than one keyword, and `run-in <display-inside>`. They are in their shortest form, but any order is read.
+static Display displayFromKeywordList(BuilderState& state, const CSSValueList& list)
+{
+    using enum CSSPropertyParserHelpers::DisplayOutside;
+    using enum CSSPropertyParserHelpers::DisplayInside;
+
+    std::optional<CSSValueID> outside;
+    std::optional<CSSValueID> inside;
+    bool isListItem = false;
+    for (auto& item : list) {
+        auto* keyword = dynamicDowncast<CSSKeywordValue>(item);
+        if (!keyword)
+            break;
+        switch (auto id = keyword->valueID()) {
+        case CSSValueBlock:
+        case CSSValueInline:
+        case CSSValueRunIn:
+            outside = id;
+            continue;
+        case CSSValueFlow:
+        case CSSValueFlowRoot:
+        case CSSValueTable:
+        case CSSValueFlex:
+        case CSSValueGrid:
+        case CSSValueGridLanes:
+        case CSSValueRuby:
+            inside = id;
+            continue;
+        case CSSValueListItem:
+            isListItem = true;
+            continue;
+        default:
+            break;
+        }
+        state.setCurrentPropertyInvalidAtComputedValueTime();
+        return DisplayType::InlineFlow;
+    }
+
+    bool isFlowRoot = inside == CSSValueFlowRoot;
+    if (isListItem) {
+        if (outside == CSSValueInline)
+            return Display { isFlowRoot ? DisplayType::InlineFlowRoot : DisplayType::InlineFlow, DisplayFlag::InlineListItem };
+        OptionSet<DisplayFlag> flags;
+        if (outside == CSSValueRunIn)
+            flags.add(DisplayFlag::RunIn);
+        if (isFlowRoot)
+            flags.add(DisplayFlag::FlowRootListItem);
+        return Display { DisplayType::BlockFlowListItem, flags };
+    }
+
+    if (outside == CSSValueRunIn) {
+        auto type = [&] {
+            switch (inside.value_or(CSSValueFlow)) {
+            case CSSValueFlowRoot: return mappedDisplayType<Block, FlowRoot>();
+            case CSSValueTable: return mappedDisplayType<Block, Table>();
+            case CSSValueFlex: return mappedDisplayType<Block, Flex>();
+            case CSSValueGrid: return mappedDisplayType<Block, Grid>();
+            case CSSValueGridLanes: return mappedDisplayType<Block, GridLanes>();
+            case CSSValueRuby: return mappedDisplayType<Block, Ruby>();
+            default: return mappedDisplayType<Block, Flow>();
+            }
+        }();
+        return Display { type, DisplayFlag::RunIn };
+    }
+
+    state.setCurrentPropertyInvalidAtComputedValueTime();
+    return DisplayType::InlineFlow;
+}
+
 auto CSSValueConversion<Display>::operator()(BuilderState& state, const CSSValue& value) -> Display
 {
     using enum CSSPropertyParserHelpers::DisplayOutside;
@@ -124,6 +195,10 @@ auto CSSValueConversion<Display>::operator()(BuilderState& state, const CSSValue
         case CSSValueListItem:
             return DisplayType::BlockFlowListItem;
 
+        // `run-in` is laid out as `block` (see DisplayFlag::RunIn).
+        case CSSValueRunIn:
+            return Display { DisplayType::BlockFlow, DisplayFlag::RunIn };
+
         // <display-internal>
         case CSSValueTableRowGroup:
             return DisplayType::TableRowGroup;
@@ -163,6 +238,9 @@ auto CSSValueConversion<Display>::operator()(BuilderState& state, const CSSValue
             return DisplayType::InlineFlow;
         }
     }
+
+    if (auto* list = dynamicDowncast<CSSValueList>(value))
+        return displayFromKeywordList(state, *list);
 
     auto pair = requiredPairDowncast<CSSKeywordValue>(state, value);
     if (!pair)

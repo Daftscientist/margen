@@ -77,8 +77,8 @@ struct SameSizeAsComputedStyle : CanMakeCheckedPtr<SameSizeAsComputedStyle> {
     WTF_MAKE_TZONE_ALLOCATED(SameSizeAsComputedStyle);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(SameSizeAsComputedStyle);
     struct NonInheritedFlags {
-        unsigned display : 5;
-        unsigned originalDisplay : 5;
+        unsigned display : 8;
+        unsigned originalDisplay : 8;
         unsigned overflowX : 3;
         unsigned overflowY : 3;
         unsigned clear : 3;
@@ -115,6 +115,7 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(SameSizeAsComputedStyle);
 IGNORE_CLANG_WARNINGS_END
 
 static_assert(sizeof(ComputedStyle) == sizeof(SameSizeAsComputedStyle), "ComputedStyle should stay small");
+static_assert(Display::rawBits <= 8, "The display and originalDisplay bit fields hold Display::toRaw()");
 
 ComputedStyle::ComputedStyle(ComputedStyle&&) = default;
 ComputedStyle& ComputedStyle::operator=(ComputedStyle&&) = default;

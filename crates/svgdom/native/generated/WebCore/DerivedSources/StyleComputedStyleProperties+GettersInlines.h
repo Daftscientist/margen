@@ -511,6 +511,11 @@ inline const Style::FlowTolerance& ComputedStyleProperties::flowTolerance() cons
     return m_nonInheritedData->rareData->grid->flowTolerance;
 }
 
+inline const Style::FontLanguageOverride& ComputedStyleProperties::fontLanguageOverride() const
+{
+    return m_inheritedRareData->fontLanguageOverride;
+}
+
 inline Style::SVGGlyphOrientationVertical ComputedStyleProperties::glyphOrientationVertical() const
 {
     return static_cast<Style::SVGGlyphOrientationVertical>(m_svgData->inheritedFlags.glyphOrientationVertical);

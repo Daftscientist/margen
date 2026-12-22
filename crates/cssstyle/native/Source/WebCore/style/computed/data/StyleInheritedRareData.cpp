@@ -65,6 +65,7 @@ InheritedRareData::InheritedRareData()
     , dynamicRangeLimit(ComputedStyle::initialDynamicRangeLimit())
     , textShadow(ComputedStyle::initialTextShadow())
     , hyphenateCharacter(ComputedStyle::initialHyphenateCharacter())
+    , fontLanguageOverride(ComputedStyle::initialFontLanguageOverride())
     , customProperties(CustomPropertyData::create())
     , eventListenerRegionTypes { }
     , strokeWidth(ComputedStyle::initialStrokeWidth())
@@ -172,6 +173,7 @@ inline InheritedRareData::InheritedRareData(const InheritedRareData& o)
     , dynamicRangeLimit(o.dynamicRangeLimit)
     , textShadow(o.textShadow)
     , hyphenateCharacter(o.hyphenateCharacter)
+    , fontLanguageOverride(o.fontLanguageOverride)
     , customProperties(o.customProperties)
     , eventListenerRegionTypes(o.eventListenerRegionTypes)
     , strokeWidth(o.strokeWidth)
@@ -311,6 +313,7 @@ bool InheritedRareData::operator==(const InheritedRareData& o) const
         && touchCallout == o.touchCallout
 #endif
         && hyphenateCharacter == o.hyphenateCharacter
+        && fontLanguageOverride == o.fontLanguageOverride
         && quotes == o.quotes
         && appleColorFilter == o.appleColorFilter
         && tabSize == o.tabSize
@@ -483,6 +486,7 @@ void InheritedRareData::dumpDifferences(TextStream& ts, const InheritedRareData&
     LOG_IF_DIFFERENT(visitedLinkStrokeColor);
 
     LOG_IF_DIFFERENT(hyphenateCharacter);
+    LOG_IF_DIFFERENT(fontLanguageOverride);
     LOG_IF_DIFFERENT(hyphenateLimitBefore);
     LOG_IF_DIFFERENT(hyphenateLimitAfter);
     LOG_IF_DIFFERENT(hyphenateLimitLines);

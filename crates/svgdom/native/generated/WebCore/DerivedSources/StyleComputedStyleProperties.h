@@ -647,6 +647,11 @@ public:
     inline void setFlowTolerance(Style::FlowTolerance&&);
     static inline Style::FlowTolerance initialFlowTolerance();
 
+    // 'font-language-override'
+    inline const Style::FontLanguageOverride& fontLanguageOverride() const;
+    inline void setFontLanguageOverride(Style::FontLanguageOverride&&);
+    static inline Style::FontLanguageOverride initialFontLanguageOverride();
+
     // 'glyph-orientation-vertical'
     inline Style::SVGGlyphOrientationVertical glyphOrientationVertical() const;
     inline void setGlyphOrientationVertical(Style::SVGGlyphOrientationVertical);

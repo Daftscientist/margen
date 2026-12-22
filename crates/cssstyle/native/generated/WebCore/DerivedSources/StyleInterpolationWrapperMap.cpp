@@ -175,6 +175,7 @@ WrapperMap::WrapperMap()
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyFloodOpacity, &ComputedStyle::floodOpacity, &ComputedStyle::setFloodOpacity), // CSSPropertyID::CSSPropertyFloodOpacity
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyFlowTolerance, &ComputedStyle::flowTolerance, &ComputedStyle::setFlowTolerance), // CSSPropertyID::CSSPropertyFlowTolerance
         nullptr, // CSSPropertyID::CSSPropertyFontDisplay - not animatable (descriptor only)
+        new DiscreteWrapper(CSSPropertyID::CSSPropertyFontLanguageOverride, &ComputedStyle::fontLanguageOverride, &ComputedStyle::setFontLanguageOverride), // CSSPropertyID::CSSPropertyFontLanguageOverride
         nullptr, // CSSPropertyID::CSSPropertyGlyphOrientationVertical - not animatable
         new DiscreteWrapper(CSSPropertyID::CSSPropertyGridAutoColumns, &ComputedStyle::gridAutoColumns, &ComputedStyle::setGridAutoColumns), // CSSPropertyID::CSSPropertyGridAutoColumns
         new DiscreteWrapper(CSSPropertyID::CSSPropertyGridAutoFlow, &ComputedStyle::gridAutoFlow, &ComputedStyle::setGridAutoFlow), // CSSPropertyID::CSSPropertyGridAutoFlow
@@ -596,6 +597,8 @@ WrapperMap::WrapperMap()
         nullptr, // CSSPropertyID::CSSPropertyMask - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyMaskBorder - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyMaskPosition - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyMaxSize - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyMinSize - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyOffset - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyOutline - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyOverflow - shorthand, will perform fix-up below
@@ -707,6 +710,8 @@ WrapperMap::WrapperMap()
     m_wrappers[CSSPropertyID::CSSPropertyMask] = makeShorthandWrapper(CSSPropertyID::CSSPropertyMask, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyMaskBorder] = makeShorthandWrapper(CSSPropertyID::CSSPropertyMaskBorder, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyMaskPosition] = makeShorthandWrapper(CSSPropertyID::CSSPropertyMaskPosition, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyMaxSize] = makeShorthandWrapper(CSSPropertyID::CSSPropertyMaxSize, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyMinSize] = makeShorthandWrapper(CSSPropertyID::CSSPropertyMinSize, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyOffset] = makeShorthandWrapper(CSSPropertyID::CSSPropertyOffset, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyOutline] = makeShorthandWrapper(CSSPropertyID::CSSPropertyOutline, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyOverflow] = makeShorthandWrapper(CSSPropertyID::CSSPropertyOverflow, m_wrappers);

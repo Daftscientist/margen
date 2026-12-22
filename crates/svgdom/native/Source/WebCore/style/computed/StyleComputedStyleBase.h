@@ -258,6 +258,7 @@ struct FlowTolerance;
 struct FontFamilies;
 struct FontFamiliesView;
 struct FontFeatureSettings;
+struct FontLanguageOverride;
 struct FontPalette;
 struct FontSizeAdjust;
 struct FontStyle;
@@ -748,8 +749,9 @@ public:
         void dumpDifferences(TextStream&, const NonInheritedFlags&) const;
 #endif
 
-        PREFERRED_TYPE(Style::DisplayType) unsigned display : 5;
-        PREFERRED_TYPE(Style::DisplayType) unsigned originalDisplay : 5;
+        // Style::Display::toRaw(): the DisplayType and the flags of a multi-keyword value.
+        unsigned display : 8;
+        unsigned originalDisplay : 8;
         PREFERRED_TYPE(Overflow) unsigned overflowX : 3;
         PREFERRED_TYPE(Overflow) unsigned overflowY : 3;
         PREFERRED_TYPE(Clear) unsigned clear : 3;
