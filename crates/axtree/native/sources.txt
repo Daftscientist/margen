@@ -3,11 +3,13 @@ native/Source/WebCore/accessibility/AXAttributeCacheScope.cpp
 native/Source/WebCore/accessibility/AXComputedObjectAttributeCache.cpp
 native/Source/WebCore/accessibility/AXCoreObject.cpp
 native/Source/WebCore/accessibility/AXDetachedRuntimeHost.cpp
+native/Source/WebCore/accessibility/AXDocumentTree.cpp
 native/Source/WebCore/accessibility/AXImageMapHelpers.cpp
 native/Source/WebCore/accessibility/AXListHelpers.cpp
 native/Source/WebCore/accessibility/AXLogger.cpp
 native/Source/WebCore/accessibility/AXLoggerBase.cpp
 native/Source/WebCore/accessibility/AXObjectCache.cpp
+native/Source/WebCore/accessibility/AXObjectProperties.cpp
 native/Source/WebCore/accessibility/AXObjectRareData.cpp
 native/Source/WebCore/accessibility/AXPlatformBridge.cpp
 native/Source/WebCore/accessibility/AXRemoteFrame.cpp

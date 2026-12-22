@@ -19,6 +19,8 @@
 
 #include "config.h"
 #include "AccessibilityRootAtspi.h"
+#include "AccessibilityAtspi.h"
+#include "AccessibilityObjectAtspi.h"
 
 #include "AXObjectCacheDocument.h"
 

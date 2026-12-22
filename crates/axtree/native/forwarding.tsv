@@ -4,6 +4,7 @@ WebCore/AXAttributeCacheScope.h	Source/WebCore/accessibility/AXAttributeCacheSco
 WebCore/AXComputedObjectAttributeCache.h	Source/WebCore/accessibility/AXComputedObjectAttributeCache.h
 WebCore/AXCoreObject.h	Source/WebCore/accessibility/AXCoreObject.h
 WebCore/AXDetachedRuntimeHost.h	Source/WebCore/accessibility/AXDetachedRuntimeHost.h
+WebCore/AXDocumentTree.h	Source/WebCore/accessibility/AXDocumentTree.h
 WebCore/AXID.h	Source/WebCore/accessibility/AXID.h
 WebCore/AXImageMapHelpers.h	Source/WebCore/accessibility/AXImageMapHelpers.h
 WebCore/AXListHelpers.h	Source/WebCore/accessibility/AXListHelpers.h
@@ -12,6 +13,7 @@ WebCore/AXLoggerBase.h	Source/WebCore/accessibility/AXLoggerBase.h
 WebCore/AXObjectCache.h	Source/WebCore/accessibility/AXObjectCache.h
 WebCore/AXObjectCacheDocument.h	Source/WebCore/accessibility/AXObjectCacheDocument.h
 WebCore/AXObjectCacheInlines.h	Source/WebCore/accessibility/AXObjectCacheInlines.h
+WebCore/AXObjectProperties.h	Source/WebCore/accessibility/AXObjectProperties.h
 WebCore/AXObjectRareData.h	Source/WebCore/accessibility/AXObjectRareData.h
 WebCore/AXObjectTypes.h	Source/WebCore/accessibility/AXObjectTypes.h
 WebCore/AXPlatformBridge.h	Source/WebCore/accessibility/AXPlatformBridge.h
