@@ -1,7 +1,7 @@
 /*
  * The entry point of the Node addon: Node calls napi_register_module_v1 when the addon is loaded.
  *
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: MIT OR Apache-2.0
  */
 
 #include "node_runtime.h"

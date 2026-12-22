@@ -38,6 +38,9 @@ jobs:
           python3 -I scripts/check-ffi.py --selftest
           python3 -I scripts/check-ffi.py
 
+      - name: The reftest runner and manifest unit tests pass
+        run: python3 -I -m unittest discover -s tests/reftests -p 'test_*.py'
+
       - name: Markdown links and anchors resolve
         run: python3 scripts/check-doc-links.py
 
@@ -90,3 +93,26 @@ jobs:
         run: |
           python3 scripts/readme-stats.py | tee -a "$GITHUB_STEP_SUMMARY"
           python3 scripts/readme-stats.py --check || echo "::warning file=README.md::The badge counts are out of date. Run scripts/readme-stats.py --write."
+
+  licences:
+    name: Licences
+    # Every file has a licence and a copyright holder (the REUSE standard), and the records of them agree with the files:
+    # REUSE.toml, docs/licences.tsv, each crate's `license` and the crate table in docs/LICENSING.md. docs/LICENSING.md explains
+    # the model. A separate job, because `reuse lint` takes a few minutes on 18,000 files.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: The licence records agree with the files
+        # Fails when a file's licence notice, a crate's files or a move between crates is not in the records yet.
+        # Fix: python3 scripts/crate-licence.py --write, and commit what it changes.
+        run: |
+          python3 -I scripts/crate-licence.py --selftest
+          python3 -I scripts/crate-licence.py
+
+      - name: Every file has a licence and a copyright holder (reuse lint)
+        run: pipx run --spec 'reuse==6.3.0' reuse lint
+

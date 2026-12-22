@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # Run reftests: prepares WPT and the manifest when missing, then calls the Python driver.
 # Usage: scripts/run-reftests.sh --tier quick|full [--workers N] [--repeat N] [--name NAME]

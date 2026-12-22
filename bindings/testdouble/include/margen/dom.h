@@ -6,7 +6,7 @@
  * language packages are tested with: EventTarget, Node, Element, Document, Event, EventListener and DOMTokenList.
  * margen_testdouble.c implements it in a few hundred lines of plain C; it does not parse or render anything.
  *
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: MIT OR Apache-2.0
  */
 
 #ifndef MARGEN_DOM_H

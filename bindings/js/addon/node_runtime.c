@@ -1,7 +1,7 @@
 /*
  * The hand-written half of the Node addon. See node_runtime.h for what each function is for.
  *
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: MIT OR Apache-2.0
  */
 
 #include "node_runtime.h"

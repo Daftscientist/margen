@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: MIT OR Apache-2.0
  * Copyright (c) 2026 Margen contributors
  *
  * A small test interface implemented with margen/abi_glue.h exactly the way generated bindings are, so the

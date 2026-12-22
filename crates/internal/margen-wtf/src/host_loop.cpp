@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 //
 // C entry points of the host-driven run loop, declared in margen/wtf.h. src/host_loop.rs wraps them in the

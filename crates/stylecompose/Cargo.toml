@@ -3,7 +3,7 @@ name = "stylecompose"
 description = "WebKit's style composer: it resolves style over the tree and applies each change to the render tree, so a change to the DOM or to a style sheet restyles only what it touched. Built and tested with the whole engine; it links on its own once the render tree's renderers are a crate"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license = "LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)"
 repository.workspace = true
 
 # No build script and no dependencies yet. The composer's C++ (native/) builds and updates renderers, and the renderer

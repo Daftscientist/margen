@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 """The web-platform-tests cases that margen_wpt runs, read from a WPT checkout without running any JavaScript.
 
@@ -169,9 +169,47 @@ HELPER_CALL = re.compile(r"\b(test_valid_value|test_invalid_value|test_computed_
                          r"test_invalid_selector|test_valid_forgiving_selector)\s*\(")
 
 
+def strip_js_comments(text):
+    """The script with its // and /* */ comments blanked out, so a call that is commented out is not read as a test.
+
+    A browser never runs those calls (the specifications comment out the values that no browser supports yet), so they
+    are not subtests and cannot pass. Comment characters inside a string or template literal are kept. The comment is
+    replaced by spaces, newlines kept, so every other offset and line is unchanged. A page's markup is not JavaScript,
+    but its apostrophes cannot start a string that outlasts its line (a quote that is not closed on its line ends there),
+    so the scan cannot run away over the rest of the file."""
+    out, i, n = [], 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == "/" and text.startswith("//", i):
+            end = text.find("\n", i)
+            end = n if end < 0 else end
+            out.append(" " * (end - i))
+            i = end
+        elif c == "/" and text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            end = n if end < 0 else end + 2
+            out.append(re.sub(r"[^\n]", " ", text[i:end]))
+            i = end
+        elif c in "'\"`":
+            j = i + 1
+            while j < n and text[j] != c:
+                if text[j] == "\\":
+                    j += 1
+                elif text[j] == "\n" and c != "`":
+                    break  # an unterminated quote: markup text, not a string
+                j += 1
+            out.append(text[i:j + 1])
+            i = j + 1
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
 def _helper_cases(path, text, area_for):
     """Cases for each call of a parsing or computed-value helper with literal arguments in the test file at path."""
     cases, skipped = [], 0
+    text = strip_js_comments(text)
     for m in HELPER_CALL.finditer(text):
         # The definitions of the helpers themselves (a test file may define its own) are not calls.
         if re.search(r"function\s*$", text[max(0, m.start() - 20):m.start()]):
@@ -280,3 +318,36 @@ def all_cases(wpt):
     pages, left_out_pages = page_script_cases(wpt)
     return (_unique(html5lib_cases(wpt)) + qsa_cases(wpt) + css + _unique(animations) + _unique(pages),
             skipped + left_out + left_out_pages)
+
+
+def _selftest():
+    """Checks strip_js_comments and the reading of helper calls on a made-up test page (python3 wpt_cases.py --selftest)."""
+    page = '\n'.join([
+        '<script>',
+        'test_valid_value("float", "left");',
+        '// The following are not yet supported by browsers:',
+        '// test_valid_value("float", "start");',
+        '/* test_valid_value("float", "end");',
+        '   test_valid_value("float", "top"); */',
+        '// Tests basic parsing of the color function',
+        'test_valid_value("float", "right"); // test_valid_value("float", "bottom");',
+        'test_valid_value("content", "\'//\' attr(a)");',
+        "test_valid_value('content', '\"/* not a comment */\"');",
+        '</script>',
+    ])
+    cases, skipped = _helper_cases("t.html", page, lambda kind: "CSSOM")
+    got = [(c["property"], c["value"]) for c in cases]
+    want = [("float", "left"), ("float", "right"), ("content", "'//' attr(a)"), ("content", '"/* not a comment */"')]
+    assert got == want and skipped == 0, "read %r (%d left out), expected %r" % (got, skipped, want)
+    text = "a // b\n/* c\nd */ e 'f // g' \"h /* i */\"\n"
+    stripped = strip_js_comments(text)
+    assert len(stripped) == len(text) and stripped.count("\n") == text.count("\n"), "offsets and lines must be kept"
+    assert stripped == "a     \n    \n     e 'f // g' \"h /* i */\"\n", repr(stripped)
+    print("wpt_cases selftest: ok")
+
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] != ["--selftest"]:
+        sys.exit("usage: wpt_cases.py --selftest")
+    _selftest()

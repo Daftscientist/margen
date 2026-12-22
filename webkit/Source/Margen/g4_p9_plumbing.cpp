@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 // Internal G4 P9 check: pure interpolation (box-dependent transform blending through plain reference-box inputs),
 // stable Styleable identity, the compose renderer mapping (StyleableRenderAdapter) and the animation coordinator

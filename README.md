@@ -20,7 +20,7 @@
   <a href="https://github.com/Daftscientist/margen/actions/workflows/checks.yml"><img alt="Checks on main" src="https://img.shields.io/github/actions/workflow/status/Daftscientist/margen/checks.yml?branch=main&label=checks&logo=github&labelColor=181B17"></a>
   <a href="https://daftscientist.github.io/margen/"><img alt="API documentation" src="https://img.shields.io/github/actions/workflow/status/Daftscientist/margen/docs.yml?branch=main&label=docs&logo=github&labelColor=181B17"></a>
   <a href="#status"><img alt="Status: early development" src="https://img.shields.io/badge/status-early_development-B6DE39?labelColor=181B17"></a>
-  <a href="LICENSE.md"><img alt="Licence: LGPL-2.1-or-later" src="https://img.shields.io/badge/license-LGPL--2.1--or--later-536F0A?labelColor=181B17"></a>
+  <a href="LICENSE.md"><img alt="Licence: per file, MIT OR Apache-2.0 for Margen's own code" src="https://img.shields.io/badge/license-per_file%3B_MIT_OR_Apache--2.0_for_our_own_code-536F0A?labelColor=181B17"></a>
   <a href="https://github.com/Daftscientist/margen/commits/main"><img alt="Last commit on main" src="https://img.shields.io/github/last-commit/Daftscientist/margen/main?labelColor=181B17"></a>
   <br>
   <img alt="Language: Rust" src="https://img.shields.io/badge/language-Rust-353C2D?logo=rust&labelColor=181B17">
@@ -36,8 +36,8 @@
   <!-- readme-stats:end -->
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="WPT conformance 91.3%: 14,746 of 16,146 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-91.3%25-536F0A?labelColor=181B17"></a>
-  <a href="#web-platform-tests-results"><img alt="WPT coverage 10.3%: 4,210 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-10.3%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT conformance 91.5%: 14,749 of 16,112 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-91.5%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT coverage 10.3%: 4,208 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-10.3%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
 
@@ -156,6 +156,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 | **API documentation**<br>[`docs/reference/`](docs/reference/README.md), [`docs/site/`](docs/site/README.md), [`margen-docgen`](crates/internal/margen-docgen/README.md) | **First part.** A reference page for every one of the 194 interfaces in Rust, C, C++, Python and Bun, with each language's signatures generated from the WebIDL, whether each member is available (1,430 of the web interfaces' 2,030 members are generated in the C ABI, and each of the others says why not), and a specification link on every member. 25 interfaces are described in full in our own words, among them `Window`, `Document`, `Node`, `Element`, `HTMLElement`, `CSSStyleDeclaration`, `DOMTokenList`, `Event`, `EventTarget`, `DOMRect`, the engines and the output functions; a coverage page counts the rest (399 of 1,460 members described). Guides for each language and a C memory guide. Every example is compiled (C, C++) or parsed (Rust, Python, Bun) in CI against the generated declarations; none runs yet, since no binding runs on the engine. The site has search, light and dark themes, and Markdown and `llms.txt` copies for agents; the [docs workflow](.github/workflows/docs.yml) builds it and publishes it to GitHub Pages from `main` |
 | **Security checks**<br>[`fuzz/`](fuzz/README.md), [`SECURITY.md`](SECURITY.md) | **Working.** Seven fuzz targets (HTML and XML parsing, CSS parsing, selector matching, style computation) and sanitizer runs of the crates' tests run on Depot; they found two memory-safety bugs in the crates' glue code, both fixed ([what they found](docs/FUZZING.md)). Layout, painting, images, fonts and the bindings are not fuzzed yet. A tool maps WebKit's security fixes to the crates' files |
 | **Platforms**<br>[`margen-platform`](crates/internal/margen-platform/README.md), [`crates/hosts/`](crates/hosts/README.md) | **Parts 1 and 2 done.** What the engine takes from the operating system (clocks, random bytes, memory pages, stack bounds, and optionally threads, locks and fonts) comes through one `no_std` interface that a host implements: `margen-host-std` for Linux, macOS and Windows, `margen-host-test` with no operating system. WebKit's base library uses it, every crate's own Rust is `no_std`, and turning off default features builds the whole chain without the default host. Files, time zones, ICU, memory queries, logging and font discovery still use the operating system, listed per file, and a check fails on any new use ([how](docs/ARCHITECTURE.md#the-platform-what-the-engine-takes-from-outside)). The C++ is built and tested on Linux only |
+| **Licensing**<br>[`LICENSE.md`](LICENSE.md), [`docs/LICENSING.md`](docs/LICENSING.md) | **In review** (2026-12-22): awaiting the owner's legal review. Every file has a recorded licence (the REUSE standard, checked on every push): `MIT OR Apache-2.0` for what Margen's contributors wrote, WebKit's and third parties' files keep theirs, and each crate's `license` is the exact expression of its files. [`docs/licences.tsv`](docs/licences.tsv) says which WebKit files are BSD (portable with attribution) and which are LGPL. The guide says what the LGPL asks of a program that uses the crates. Not yet reviewed by a lawyer; the modification notices in changed LGPL files are not written yet |
 | **Support and internal**<br>[`support/`](crates/support/README.md), [`internal/`](crates/internal/README.md) | **Done.** Fonts and text, image decoding, resource loading, WebKit's base library, Skia and the build and binding tools build and pass their tests; `engine-tests` checks twelve crates together. `webleaf`, Rust libraries measured against WebKit's, is not used by the engine yet |
 | **Release size**<br>[Measurements and budgets](docs/SIZE.md) | The Size workflow measures library archives and the stripped HTML-to-PNG and integrated engine programs on Depot. The engine uses system ICU |
 
@@ -177,18 +178,18 @@ A curated subset of [web-platform-tests](https://web-platform-tests.org/), run a
 | HTML parsing and serialization | 1,926 | 1,941 | 99.2% | 1 | 554 | 0.2% |
 | DOM | 963 | 963 | 100.0% | 1 | 1,257 | 0.1% |
 | HTML elements and rendering | 0 | 0 | n/a | 0 | 2,666 | 0.0% |
-| CSS selectors | 390 | 492 | 79.3% | 248 | 1,127 | 22.0% |
+| CSS selectors | 390 | 491 | 79.4% | 247 | 1,127 | 21.9% |
 | CSS cascade, values and syntax | 401 | 417 | 96.2% | 409 | 1,860 | 22.0% |
-| CSS block and inline layout | 4,797 | 5,430 | 88.3% | 3,114 | 11,569 | 26.9% |
-| CSS flexbox, grid, tables and columns | 1,114 | 1,237 | 90.1% | 67 | 7,149 | 0.9% |
-| CSS text and fonts | 1,297 | 1,585 | 81.8% | 178 | 4,525 | 3.9% |
-| CSS painting and effects | 1,289 | 1,371 | 94.0% | 96 | 5,818 | 1.7% |
+| CSS block and inline layout | 4,799 | 5,397 | 88.9% | 3,113 | 11,569 | 26.9% |
+| CSS flexbox, grid, tables and columns | 1,114 | 1,236 | 90.1% | 67 | 7,149 | 0.9% |
+| CSS text and fonts | 1,297 | 1,586 | 81.8% | 178 | 4,525 | 3.9% |
+| CSS painting and effects | 1,290 | 1,371 | 94.1% | 96 | 5,818 | 1.7% |
 | Animations and transitions | 2,569 | 2,710 | 94.8% | 96 | 1,751 | 5.5% |
 | CSSOM and CSSOM View | 0 | 0 | n/a | 0 | 968 | 0.0% |
 | SVG | 0 | 0 | n/a | 0 | 883 | 0.0% |
 | Events, selection and observers | 0 | 0 | n/a | 0 | 835 | 0.0% |
 | Images | 0 | 0 | n/a | 0 | 68 | 0.0% |
-| **All** | **14,746** | **16,146** | **91.3%** | **4,210** | **41,030** | **10.3%** |
+| **All** | **14,749** | **16,112** | **91.5%** | **4,208** | **41,030** | **10.3%** |
 
 Measured on 2026-12-22 at commit [`ca509a15`](https://github.com/Daftscientist/margen/commit/ca509a152231f9663ec2f8eebdc9cc0f65c6c3fe), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
@@ -333,4 +334,4 @@ Margen is young and help is welcome: bug reports, questions, and changes large o
 
 ## License
 
-LGPL-2.1-or-later for Margen's own code; WebKit-derived files keep their own licences. See [LICENSE.md](LICENSE.md), [NOTICE.md](NOTICE.md) and [docs/LICENSING.md](docs/LICENSING.md). WebKit is a trademark of Apple Inc.; Margen is not affiliated with or endorsed by Apple or the WebKit project.
+Licensed file by file. What Margen's contributors wrote is `MIT OR Apache-2.0` ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE)); the files taken from WebKit keep their licences (mostly BSD and the LGPL), and so do the third-party libraries. A crate with no LGPL file asks only for the notice; [docs/LICENSING.md](docs/LICENSING.md) says which crates those are, and what the LGPL asks of a program that uses the others, in particular a closed-source one. Every file's licence is listed in [docs/licences.tsv](docs/licences.tsv). See also [LICENSE.md](LICENSE.md) and [NOTICE.md](NOTICE.md). Not legal advice. WebKit is a trademark of Apple Inc.; Margen is not affiliated with or endorsed by Apple or the WebKit project.

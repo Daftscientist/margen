@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 """Run WPT reftests through margen_reftest and write pass lists.
 
@@ -34,6 +34,7 @@ BUILD_DIR = os.path.join(ROOT, os.environ.get("BUILD_DIR") or os.path.join("buil
 BIN = os.path.join(BUILD_DIR, "bin", "margen_reftest")
 CHUNK = 250
 EDGE_TIMEOUT = 40.0
+NO_LOOP = float("inf")  # evaluate(): a pass that closed no loop
 
 
 def load_nodes():
@@ -178,30 +179,56 @@ def run_chunk(chunk, env, stderr_log):
 
 
 def evaluate(tests, nodes, edge_index, edge_status):
+    """Result of every test from the status of its comparisons: {test: PASS | FAIL | ERROR | CRASH | TIMEOUT}.
+
+    A test passes when every rel=mismatch reference differs and at least one rel=match reference is equal and,
+    if that reference has references of its own, they hold too (a chain).
+
+    A chain may loop back to a file already on it: the reference of a test names a sibling as its own match, and
+    the sibling names the first one back (css/CSS2/text/text-indent-115*.xht). Reaching a file again closes the
+    chain. The comparison that led back to it was already made, and the file's own conditions are checked where
+    the chain first reached it, so the loop passes exactly when every comparison in it passes. A mismatch that
+    fails inside a loop still fails the test."""
     def edge_ok(rel, a, b):
         return edge_status.get(edge_index[(rel, a, b)], ("MISSING", ""))[0] == "PASS"
 
-    memo, active = {}, set()
+    # Only final results are kept. A failure is final. A pass is final unless it relied on closing a loop at a
+    # file that is still being checked further up the chain: that file may yet fail, and then the pass is wrong.
+    memo = {}
+    on_chain = {}  # file being checked -> its depth in the chain
 
-    def passes(path):
+    def passes(path, depth):
+        """(ok, shallowest): shallowest is the smallest chain depth of a file where a pass closed a loop (NO_LOOP if none)."""
         if path in memo:
-            return memo[path]
-        if path in active:
-            return False
-        active.add(path)
+            return memo[path], NO_LOOP
+        if path in on_chain:
+            return True, on_chain[path]
+        on_chain[path] = depth
         refs = nodes[path]["refs"]
         matches = [r for r in refs if r["rel"] == "match"]
         mismatches = [r for r in refs if r["rel"] == "mismatch"]
         ok = all(edge_ok("mismatch", path, r["ref"]) for r in mismatches)
+        shallowest = NO_LOOP
         if ok and matches:
-            ok = any(edge_ok("match", path, r["ref"]) and (not nodes[r["ref"]]["refs"] or passes(r["ref"])) for r in matches)
-        active.discard(path)
-        memo[path] = ok
-        return ok
+            ok = False
+            for r in matches:
+                if not edge_ok("match", path, r["ref"]):
+                    continue
+                if not nodes[r["ref"]]["refs"]:
+                    ok = True
+                    break
+                sub_ok, sub_shallowest = passes(r["ref"], depth + 1)
+                if sub_ok:
+                    ok, shallowest = True, sub_shallowest
+                    break
+        del on_chain[path]
+        if not ok or shallowest >= depth:
+            memo[path] = ok
+        return ok, shallowest
 
     results = {}
     for path in tests:
-        if passes(path):
+        if passes(path, 0)[0]:
             results[path] = "PASS"
             continue
         statuses = [edge_status.get(edge_index[(r["rel"], path, r["ref"])], ("MISSING", ""))[0] for r in nodes[path]["refs"]]

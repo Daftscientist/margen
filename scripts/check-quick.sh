@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # Quick tier of the reference-build check, for changes to webkit/ that affect rendering: build the whole engine,
 # then run the quick reftest sample and the feature tests against the golden lists. Needs a large machine.

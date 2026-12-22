@@ -4,7 +4,7 @@ description = "Leaf libraries from the Rust ecosystem behind cargo features: tex
 version.workspace = true
 edition.workspace = true
 # Original Margen code; the libraries it wraps keep their own licences (see the README).
-license = "MIT OR Apache-2.0"
+license = "BSD-3-Clause AND CC-BY-4.0 AND CC0-1.0 AND OFL-1.1 AND Unicode-3.0 AND (MIT OR Apache-2.0)"
 repository.workspace = true
 
 [features]

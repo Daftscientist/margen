@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # Sanitizer runtimes for clang-20 without installing system packages: download the libclang-rt-20-dev .deb,
 # unpack it under third_party/clang-rt and assemble a private clang resource dir (use with -resource-dir).
