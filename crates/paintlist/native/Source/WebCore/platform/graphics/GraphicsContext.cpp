@@ -574,9 +574,13 @@ FloatRect GraphicsContext::computeLineBoundsAndAntialiasingModeForText(const Flo
     FloatPoint devicePoint = transform.mapPoint(rect.location());
     // Visual overflow might occur here due to integral roundf/floorf/ceilf. visualOverflowForDecorations adjusts the overflow value for underline decoration.
     if (auto inverse = transform.inverse()) {
+        auto deviceOrigin = FloatPoint { roundf(devicePoint.x()), roundf(devicePoint.y()) };
+        // Vertical text is painted with a 90 degree rotation. The device's y axis is the direction of the text there, where the pieces of a line have to meet.
+        auto isRotated = !transform.a() && !transform.d();
         // Snap away from the decorated text (toward increasing local y).
-        auto snappedDeviceY = transform.d() < 0 ? floorf(devicePoint.y()) : ceilf(devicePoint.y());
-        origin = inverse.value().mapPoint(FloatPoint { roundf(devicePoint.x()), snappedDeviceY });
+        if (!isRotated)
+            deviceOrigin.setY(transform.d() < 0 ? floorf(devicePoint.y()) : ceilf(devicePoint.y()));
+        origin = inverse.value().mapPoint(deviceOrigin);
     }
     return { origin, FloatSize { rect.width(), thickness } };
 }

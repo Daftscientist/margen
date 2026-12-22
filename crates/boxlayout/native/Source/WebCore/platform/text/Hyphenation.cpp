@@ -1,5 +1,8 @@
 /*
  * Copyright (C) 2010 Apple Inc. All rights reserved.
+ * Copyright (C) 1990, 2004, 2005 Gerard D.C. Kuiken (the hyphenation patterns; their notice stands above them)
+ *
+ * SPDX-License-Identifier: BSD-2-Clause AND FSFAP
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
