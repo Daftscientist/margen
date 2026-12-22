@@ -619,6 +619,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "margen-fonts"
+version = "0.0.1"
+dependencies = [
+ "margen-platform",
+]
+
+[[package]]
 name = "margen-host-std"
 version = "0.0.1"
 dependencies = [
@@ -1014,6 +1021,9 @@ dependencies = [
  "cc",
  "gfxtypes",
  "margen-build",
+ "margen-fonts",
+ "margen-host-test",
+ "margen-platform",
  "margen-skia",
  "margen-wtf",
  "paintlist",
