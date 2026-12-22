@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # Fast per-file syntax check of engine sources (M7 helper): compiles each translation unit with -fsyntax-only using the compile
 # command of a real target of the configured tree (no precompiled header, no ccache, no object file written).

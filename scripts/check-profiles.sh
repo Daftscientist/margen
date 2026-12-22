@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # D13 build profiles (docs/PHASE1-GOAL.md, PROJECT.md "Build profiles"): configure and build both profiles, run
 # each profile's suite, check what `core` must not contain, and log library and binary sizes.

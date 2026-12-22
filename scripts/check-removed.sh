@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # D2 and D4: JavaScript and the dropped subsystems are gone from the tree, the build graph and the binaries.
 # Usage: scripts/check-removed.sh [d2|d4|all]   (exit 0 when everything holds)

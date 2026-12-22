@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # D9 fuzz smoke: run each libFuzzer harness for a fixed time, seeded from the reftest corpus.
 # Usage: scripts/run-fuzz.sh [SECONDS=1200]     needs a tree configured with --sanitize --fuzz and built

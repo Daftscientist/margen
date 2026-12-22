@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # Recreate the sparse web-platform-tests checkout at the pinned revision (third_party/wpt, untracked).
 # Directories: support dirs, CSS modules from PHASE1-GOAL.md, html/rendering, svg, web-animations. About 290 MB.

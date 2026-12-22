@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # D10: the demo viewer. (1) headless screenshots of every sample page are byte-identical across runs, with no
 # window and no display; (2) a scripted window session (hover, typing, checkbox, select popup, wheel, resize,

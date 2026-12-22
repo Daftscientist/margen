@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 // G4 P11 contract checks: the compose pipeline (Style::TreeResolver, Style::Update, RenderTreeUpdater) resolves, interleaves
 // layout and applies updates; the lower records and the lower pending-style interface carry its data; every resolution

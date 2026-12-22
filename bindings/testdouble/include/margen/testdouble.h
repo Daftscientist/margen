@@ -4,7 +4,7 @@
  * Functions that exist only in the test double, so a language test can look at what the library did. The real library
  * has nothing like them.
  *
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: MIT OR Apache-2.0
  */
 
 #ifndef MARGEN_TESTDOUBLE_H
