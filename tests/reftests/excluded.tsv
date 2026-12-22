@@ -369,6 +369,7 @@ css/CSS2/tables/table-anonymous-objects-214.html	script
 css/CSS2/tables/table-anonymous-text-indent.xht	script
 css/CSS2/tables/table-background-color-dynamic.html	script
 css/CSS2/tables/table-cell-dynamic-color.html	script
+css/CSS2/text/letter-spacing-102.xht	needs-script
 css/CSS2/text/text-transform-bicameral-001.xht	script
 css/CSS2/text/text-transform-bicameral-002.xht	script
 css/CSS2/text/text-transform-bicameral-003.xht	script
@@ -3504,6 +3505,7 @@ css/selectors/focus-within-shadow-007.html	script
 css/selectors/focus-within-shadow-008.html	script
 css/selectors/has-display-none-checked.html	script
 css/selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html	script
+css/selectors/invalidation/any-link-attribute-removal.html	needs-script
 css/selectors/invalidation/class-id-attr.html	script
 css/selectors/invalidation/dir-pseudo-class-in-has.html	script
 css/selectors/invalidation/has-append-first-node.html	script
