@@ -133,26 +133,26 @@ Each of these uses only the crates it needs. They are what Margen is being built
 
 28 crates and 2 platform hosts exist today (13 crates you use; the rest are support crates, internal plumbing and tools, and the hosts in [`crates/hosts/`](crates/hosts/README.md)); 4 more crates are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
 
-| Step | Crates | State |
-|---|---|---|
-| 1. Document | `htmlparse`, `markdom`, `domtree`, `svgdom` | **Done** (2026-12-17). Parse, query, change and serialize HTML with no style or layout code linked. SVG elements and their attributes, no SVG drawing yet |
-| 2. Style | `cssparse` | **Done.** Style sheets, rules, selectors and values |
-| | `cssstyle` | **First part.** Selector matching, the cascade and computed style, measured against the screen you give (viewport, zoom, pixel ratio, dark or print) and kept up to date with CSSOM edits |
-| | `animtimeline` | **First part.** CSS animations and transitions, stepped by the time your program gives |
-| | `stylecompose` | Planned |
-| 3. Layout | `boxlayout` | **First part.** Block and inline layout, floats and line breaking, without a render tree. Tables, flex and grid are not built yet |
-| | `rendertree` | **First part.** The contract between the render stages; the box tree itself is not in it yet |
-| 4. Paint | `boxpaint` | **First part** (2026-12-21). New code in safe Rust: the boxes `boxlayout` lays out become drawing commands in CSS painting order (backgrounds, borders, text, floats, `z-index`, clipping). With it, simple pages render from an HTML string to a PNG: [`examples/html-to-png`](examples/html-to-png/README.md) |
-| | `paintlist` | **First part.** Display lists are recorded, dumped and replayed |
-| | `pixpaint` | **First part.** Display lists are drawn into pixels by Skia on the CPU |
-| | `paintcompose` | Planned. WebKit's own painters, for all that `boxpaint` does not paint yet (images, gradients, rounded corners, shadows, transforms, form controls, scrollbars) |
-| Extras | `docshot` | **First part.** The snapshot format and its codec; capturing a live document comes later |
-| | `pagerun`, `axtree` | Planned |
-| Language bindings | [`bindings/`](bindings/README.md) | **Not connected yet.** The supported languages are Rust, C, C++, Python and Bun ([docs/BINDINGS.md](docs/BINDINGS.md#supported-languages-decided-2026-12-21)). The generator and the packages for Bun, Node, Python, Go, C# and Swift are built and tested in CI against a stand-in library, not against the engine; Node, Go, C# and Swift are kept building but not promised. The C++ layer is designed, not written. Each package runs the same 34-case conformance suite (Node and Python run all; Bun, Go, C# and Swift skip 1, 2, 1 and 3 cases that cannot exist in their language, each with a stated reason), plus its own tests and a per-call cost benchmark. Rust is not run against the stand-in; none has run on Windows or macOS or against the real library |
-| Security checks | [`fuzz/`](fuzz/README.md), [`SECURITY.md`](SECURITY.md) | **Running.** Seven fuzz targets (HTML and XML parsing, CSS parsing, selector matching, style computation) and sanitizer runs of the crates' tests run on Depot; they found two memory-safety bugs in the crates' glue code, both fixed ([docs/FUZZING.md](docs/FUZZING.md)). Layout, painting, images, fonts and the bindings are not fuzzed yet. A tool maps WebKit's security fixes to the crates' files |
-| Platforms | [`margen-platform`](crates/internal/margen-platform/README.md), [`crates/hosts/`](crates/hosts/README.md) | **Part 1 done.** What the engine takes from the operating system (clocks, random bytes, memory pages, stack bounds, and optionally threads, locks and fonts) comes through one `no_std` interface that a host implements. `margen-host-std` is the ready-made host for Linux, macOS and Windows; `margen-host-test` has no operating system. WebKit's base library already uses it. The rest of the core still uses the operating system (GLib, ICU, files), and a check fails on any new use ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#the-platform-what-the-engine-takes-from-outside)). Built and tested on Linux only |
-| Support and internal | [`crates/support/`](crates/support/README.md), [`crates/internal/`](crates/internal/README.md) | **Done.** Fonts and text, image decoding, resource loading, WebKit's base library, Skia and the build and binding tools build and pass their tests; `engine-tests` checks twelve crates together. `webleaf`, Rust libraries measured against WebKit's, is not used by the engine yet |
-| Release size | [Measurements and budgets](docs/SIZE.md) | The Size workflow measures library archives and the stripped HTML-to-PNG and integrated engine programs on Depot. The engine uses system ICU |
+| Crates | State |
+|---|---|
+| **1. Document**<br>`htmlparse`, `markdom`, `domtree`, `svgdom` | **Done** (2026-12-17). Parse, query, change and serialize HTML with no style or layout code linked. SVG elements and their attributes, no SVG drawing yet |
+| **2. Style**<br>`cssparse` | **Done.** Style sheets, rules, selectors and values |
+| `cssstyle` | **First part.** Selector matching, the cascade and computed style, measured against the screen you give (viewport, zoom, pixel ratio, dark or print) and kept up to date with CSSOM edits |
+| `animtimeline` | **First part.** CSS animations and transitions, stepped by the time your program gives |
+| `stylecompose` | Planned |
+| **3. Layout**<br>`boxlayout` | **First part.** Block and inline layout, floats and line breaking, without a render tree. Tables, flex and grid are not built yet |
+| `rendertree` | **First part.** The contract between the render stages; the box tree itself is not in it yet |
+| **4. Paint**<br>`boxpaint` | **First part** (2026-12-21). New code in safe Rust: the boxes `boxlayout` lays out become drawing commands in CSS painting order (backgrounds, borders, text, floats, `z-index`, clipping). With it, simple pages render from an HTML string to a PNG: the [html-to-png example](examples/html-to-png/README.md) |
+| `paintlist` | **First part.** Display lists are recorded, dumped and replayed |
+| `pixpaint` | **First part.** Display lists are drawn into pixels by Skia on the CPU |
+| `paintcompose` | Planned. WebKit's own painters, for all that `boxpaint` does not paint yet (images, gradients, rounded corners, shadows, transforms, form controls, scrollbars) |
+| **Extras**<br>`docshot` | **First part.** The snapshot format and its codec; capturing a live document comes later |
+| `pagerun`, `axtree` | Planned |
+| **Language bindings**<br>[`bindings/`](bindings/README.md) | **Not connected yet.** The supported languages are Rust, C, C++, Python and Bun ([the decision](docs/BINDINGS.md#supported-languages-decided-2026-12-21)). The generator and the packages for Bun, Node, Python, Go, C# and Swift are built and tested in CI against a stand-in library, not against the engine, each with the same 34-case conformance suite (a few cases cannot exist in some languages, each skip stated with its reason), its own tests and a per-call cost benchmark. Node, Go, C# and Swift are kept building but not promised; the C++ layer is designed, not written. Rust is not run against the stand-in; nothing has run on Windows or macOS or against the real library |
+| **Security checks**<br>[`fuzz/`](fuzz/README.md), [`SECURITY.md`](SECURITY.md) | **Working.** Seven fuzz targets (HTML and XML parsing, CSS parsing, selector matching, style computation) and sanitizer runs of the crates' tests run on Depot; they found two memory-safety bugs in the crates' glue code, both fixed ([what they found](docs/FUZZING.md)). Layout, painting, images, fonts and the bindings are not fuzzed yet. A tool maps WebKit's security fixes to the crates' files |
+| **Platforms**<br>[`margen-platform`](crates/internal/margen-platform/README.md), [`crates/hosts/`](crates/hosts/README.md) | **Part 1 done.** What the engine takes from the operating system (clocks, random bytes, memory pages, stack bounds, and optionally threads, locks and fonts) comes through one `no_std` interface that a host implements: `margen-host-std` for Linux, macOS and Windows, `margen-host-test` with no operating system. WebKit's base library uses it already; the rest of the core still uses the operating system (GLib, ICU, files), and a check fails on any new use ([how](docs/ARCHITECTURE.md#the-platform-what-the-engine-takes-from-outside)). Tested on Linux only |
+| **Support and internal**<br>[`support/`](crates/support/README.md), [`internal/`](crates/internal/README.md) | **Done.** Fonts and text, image decoding, resource loading, WebKit's base library, Skia and the build and binding tools build and pass their tests; `engine-tests` checks twelve crates together. `webleaf`, Rust libraries measured against WebKit's, is not used by the engine yet |
+| **Release size**<br>[Measurements and budgets](docs/SIZE.md) | The Size workflow measures library archives and the stripped HTML-to-PNG and integrated engine programs on Depot. The engine uses system ICU |
 
 **Checks that run on Depot.** The engine job, the fuzzers and sanitizers, and the size report build C++ on [Depot](https://depot.dev). Their GitHub workflows need the repository's `DEPOT_TOKEN` secret and `DEPOT_PROJECT` and `DEPOT_ORG` variables, which are not set yet: the engine and size workflows fail for lack of them, and the fuzz and sanitizer jobs skip themselves. Until then these checks run by hand with the scripts in [`scripts/`](scripts/README.md) (`margen-build`, `margen-engine`, `margen-fuzz`, `margen-sanitize`).
 
@@ -191,23 +191,23 @@ WebIDL (webkit/Source/WebCore/**/*.idl)
 C ABI (stable, handle-based)  ──►  Rust · C++ · Python · Bun · …
 ```
 
-The API in a binding comes from the crates you link, so a program that links only the DOM crates gets only the DOM API.
+The API in a binding comes from the crates you link, so a program that links only the DOM crates gets only the DOM API. The table is in order of priority: the first seven are essential, the next five recommended, and Canvas optional.
 
-| API | What it gives you | Priority | Comes from |
-|---|---|---|---|
-| CSSOM | Reading and changing styles and stylesheets | Essential | `domtree`, `cssstyle` |
-| CSSOM View | Layout measurements, coordinates, scrolling | Essential | `boxlayout`, `pagerun` |
-| HTML DOM | Input values, buttons, forms, element-specific behaviour | Essential | `markdom` |
-| UI Events | Keyboard, mouse and focus events | Essential | `pagerun` |
-| Pointer Events | Mouse, touch and pen input | Essential | `pagerun` |
-| Selection API | Text selection and carets | Essential | `pagerun` |
-| Accessibility | The accessibility tree, for a host's platform bridge (AT-SPI, UI Automation, NSAccessibility) | Essential | `axtree` |
-| Mutation Observer | Detecting document changes | Recommended | `domtree` |
-| Resize Observer | Detecting element size changes | Recommended | `pagerun` |
-| Intersection Observer | Detecting element visibility | Recommended | `pagerun` |
-| Web Animations | Controlling animations from code | Recommended | `animtimeline` |
-| Drag and Drop | Dragging elements and data | Recommended | `pagerun` |
-| Canvas | Drawing from code | Optional | planned, on `paintlist` / `pixpaint` |
+| API | What it gives you | Comes from |
+|---|---|---|
+| CSSOM | Reading and changing styles and stylesheets | `domtree`, `cssstyle` |
+| CSSOM View | Layout sizes, positions and scrolling | `boxlayout`, `pagerun` |
+| HTML DOM | Input values, buttons, forms and element behaviour | `markdom` |
+| UI Events | Keyboard, mouse and focus events | `pagerun` |
+| Pointer Events | Mouse, touch and pen input | `pagerun` |
+| Selection API | Text selection and carets | `pagerun` |
+| Accessibility | The accessibility tree, for a host's platform bridge, such as AT-SPI or UI Automation | `axtree` |
+| Mutation Observer | Detecting document changes | `domtree` |
+| Resize Observer | Detecting element size changes | `pagerun` |
+| Intersection Observer | Detecting element visibility | `pagerun` |
+| Web Animations | Controlling animations from code | `animtimeline` |
+| Drag and Drop | Dragging elements and data | `pagerun` |
+| Canvas | Drawing from code | planned, on `paintlist` / `pixpaint` |
 
 The IDL for all of these except Canvas is still in the tree. Canvas was removed when the engine was stripped down to HTML and CSS (see [architecture](docs/ARCHITECTURE.md#where-the-code-comes-from)) and comes back later.
 
@@ -244,7 +244,7 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 
 | Crate | Takes | Gives |
 |---|---|---|
-| [`boxpaint`](crates/boxpaint/README.md) | Laid-out boxes with the style that painting reads | Drawing commands in CSS painting order, as plain data (pure Rust, no dependencies) |
+| [`boxpaint`](crates/boxpaint/README.md) | Laid-out boxes with the style that painting reads | Drawing commands in CSS painting order, as plain data |
 | `paintcompose` (planned) | A laid-out document | A display list of the page, with everything a browser paints |
 | [`paintlist`](crates/paintlist/README.md) | Drawing calls (shapes, paths, text runs, images) | A recorded display list, for your own renderer or `pixpaint` |
 | [`pixpaint`](crates/pixpaint/README.md) | A display list | Pixels (Skia, on the CPU) |
