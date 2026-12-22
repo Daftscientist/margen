@@ -50,6 +50,13 @@ const NEVER_BUILT: [&str; 8] = [
     "USE(CF)",
 ];
 
+/// Where the composer's code is, under native/.
+const COMPOSER: &str = "Source/WebCore/stylecompose/";
+
+/// The crate's test on the whole engine. It is a program of its own, built by the engine job, and not one of the
+/// composer's translation units; it may include any header of the engine, as a test of the whole may.
+const ENGINE_TEST: &str = "Source/Margen/stylecompose_plumbing.cpp";
+
 fn crate_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
@@ -210,9 +217,9 @@ fn unclaimed_headers() -> BTreeSet<String> {
 #[test]
 fn every_file_is_recorded_once() {
     let files: BTreeSet<String> = native_files().into_iter().collect();
-    assert!(files.len() >= 31, "the crate holds the composer: {} files", files.len());
+    assert!(files.len() >= 32, "the crate holds the composer: {} files", files.len());
     for file in &files {
-        assert!(file.starts_with("Source/WebCore/stylecompose/"), "{file} is not composer code");
+        assert!(file.starts_with(COMPOSER) || file == ENGINE_TEST, "{file} is not composer code");
     }
 
     let provenance = fs::read_to_string(crate_dir().join("native/PROVENANCE.tsv")).unwrap();
@@ -229,8 +236,8 @@ fn every_file_is_recorded_once() {
     let units: Vec<&str> = sources.lines().filter(|l| !l.is_empty()).collect();
     let listed: BTreeSet<String> = units.iter().map(|l| l.strip_prefix("native/").unwrap().to_string()).collect();
     assert_eq!(units.len(), listed.len(), "sources.txt lists a translation unit twice");
-    let cpp: BTreeSet<String> = files.iter().filter(|f| f.ends_with(".cpp")).cloned().collect();
-    assert_eq!(listed, cpp, "sources.txt lists every .cpp file of the crate");
+    let cpp: BTreeSet<String> = files.iter().filter(|f| f.starts_with(COMPOSER) && f.ends_with(".cpp")).cloned().collect();
+    assert_eq!(listed, cpp, "sources.txt lists every .cpp file of the composer");
 
     let forwarding = fs::read_to_string(crate_dir().join("native/forwarding.tsv")).unwrap();
     let mut forwarded = BTreeSet::new();
@@ -301,7 +308,7 @@ fn the_composer_includes_only_what_is_below_it() {
     let native = crate_dir().join("native");
     let mut failures = Vec::new();
     let mut waiting = BTreeSet::new();
-    for file in native_files() {
+    for file in native_files().into_iter().filter(|f| f.starts_with(COMPOSER)) {
         let text = fs::read_to_string(native.join(&file)).unwrap();
         for include in includes(&text) {
             let name = include.name.as_str();
