@@ -54,7 +54,7 @@ class {{name.idl}}({{#parent}}{{name.idl}}{{/parent}}{{^parent}}Handle{{/parent}
     def __init__(self, callback: Callable[[{{#params}}{{#type}}{{>pytype}}{{/type}}{{^@last}}, {{/@last}}{{/params}}], None]) -> None:
         """`{{idl}}`
 
-        `callback` is called on the document thread each time the engine calls this listener. An exception it raises
+        `callback` is called, on the thread whose call caused the event, each time the engine calls this listener. An exception it raises
         is printed and does not stop the engine. The listener stays alive while it is attached to a target; do not
         let the callback hold a reference to that target, or the pair is never freed (docs/BINDINGS.md, section 2).
         """
@@ -88,6 +88,11 @@ class {{name.idl}}({{#parent}}{{name.idl}}{{/parent}}{{^parent}}Handle{{/parent}
         {{>outvar}}
         check(_{{c_name}}(self._ptr{{#params}}, {{>callarg}}{{/params}}{{#returns}}, byref(result){{/returns}}))
         {{>outreturn}}
+
+    async def {{name.py}}_async(self{{>signature}}) -> {{#returns}}{{>pyreturn}}{{/returns}}{{^returns}}None{{/returns}}:
+        """`{{name.py}}` for asyncio: it runs on a thread of the library's own while the event loop goes on (`margen.run_async`).
+        Calls started this way run in the order they were started."""
+        return await run_async(self.{{name.py}}{{#params}}, {{#variadic}}*{{/variadic}}{{name.py}}{{/params}})
 {{/kind==operation}}
 {{/members}}
 

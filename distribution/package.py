@@ -585,6 +585,17 @@ def replace_once(text, old, new, what):
     return text.replace(old, new)
 
 
+# What margen-abi's Rust takes from margen_platform::thread, written with std.
+STD_PANICS = """use std::panic::resume_unwind as resume_panic;
+
+type PanicPayload = alloc::boxed::Box<dyn core::any::Any + Send>;
+
+fn catch_panic<T>(body: impl FnOnce() -> T) -> Result<T, PanicPayload> {
+    std::panic::catch_unwind(core::panic::AssertUnwindSafe(body))
+}
+"""
+
+
 def stage_abi(destination, version, ffi, release_txt):
     source = ROOT / "crates/internal/margen-abi"
     copy_tree(source / "src", destination / "src")
@@ -592,9 +603,13 @@ def stage_abi(destination, version, ffi, release_txt):
     text = lib.read_text()
     text = replace_once(text, "// The runtime is C++ on top of WTF; make sure WTF's static library is part of every link.\nextern crate margen_wtf;\n",
                         "// The published crate calls the engine through libmargen, which build.rs finds. std is used for catching panics.\nextern crate std;\n", "margen-abi lib.rs")
-    text = replace_once(text, "/// process's engine thread ([`margen_wtf::engine`]): call this (and the engine) inside [`margen_wtf::engine::run`].",
-                        "/// thread that first called [`init_document_thread`] or created a `Window`.", "margen-abi lib.rs docs")
+    # The engine thread is inside libmargen: the published crate has no link to it, and uses std where the workspace's
+    # crate asks its platform host to catch a panic.
+    text = replace_once(text, "mod engine_link;\n", "", "margen-abi lib.rs engine link")
+    text = replace_once(text, "use margen_platform::thread::{catch_panic, resume_panic, PanicPayload};\n", STD_PANICS, "margen-abi lib.rs panics")
+    text = replace_once(text, "starts the engine thread (`margen_wtf::engine`),", "starts the engine thread,", "margen-abi lib.rs docs")
     lib.write_text(text)
+    (destination / "src/engine_link.rs").unlink()
     callback = destination / "src/callback.rs"
     text = callback.read_text()
     text = replace_once(text, "match margen_platform::thread::catch_panic(f) {", "match std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) {", "margen-abi callback.rs")
@@ -640,13 +655,13 @@ def stage_margen(destination, version, ffi):
     text = replace_once(text, "pub use cssstyle::web::{cssom, dom, html, runtime};",
                         '#[path = "web"]\nmod web {\n    pub mod cssom;\n    pub mod dom;\n    pub mod html;\n    pub mod runtime;\n}\npub use web::{cssom, dom, html, runtime};', "margen lib.rs web")
     text = replace_once(text, 'include!(concat!(env!("OUT_DIR"), "/ffi.rs"));', 'include!("window_sys.rs");', "margen lib.rs sys")
-    start = text.index("/// Makes the calling thread the document thread and sets the engine up on it")
+    start = text.index("/// Starts the engine thread, if it is not running yet")
     end = text.index("/// An engine a [`Window`] runs")
-    text = text[:start] + '''/// Makes the calling thread the document thread and sets the engine up on it: the name tables, the DOM, the HTML and
-/// XML parsers, the style engine. Returns false on any thread other than the document thread. [`Window::new`] calls it
-/// for you.
+    text = text[:start] + '''/// Starts the engine thread, if it is not running yet, and sets the engine up on it: the name tables, the DOM, the HTML
+/// and XML parsers, the style engine. Any thread may call it, and any number of times. Returns false only if the engine
+/// cannot run, because a thread of the program's own took the document thread. [`Window::new`] calls it for you.
 pub fn init() -> bool {
-    // SAFETY: a plain call into libmargen, which reports a wrong thread as false.
+    // SAFETY: a plain call into libmargen, safe from any thread.
     unsafe { native::margen_init() }
 }
 

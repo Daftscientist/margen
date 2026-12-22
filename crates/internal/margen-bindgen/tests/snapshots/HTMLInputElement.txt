@@ -611,12 +611,14 @@ MARGEN_API margen_status margen_html_input_element_set_popover_target_action(mar
 
 MARGEN_API margen_string margen_html_input_element_accept(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_accept, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::acceptAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_accept(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_accept, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
@@ -625,6 +627,7 @@ MARGEN_API margen_status margen_html_input_element_set_accept(margen_html_input_
 
 MARGEN_API margen_status margen_html_input_element_alpha(margen_html_input_element* self, bool* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_alpha, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     if (!(impl.document().settingsValues().inputTypeColorEnhancementsEnabled))
@@ -636,6 +639,7 @@ MARGEN_API margen_status margen_html_input_element_alpha(margen_html_input_eleme
 
 MARGEN_API margen_status margen_html_input_element_set_alpha(margen_html_input_element* self, bool value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_alpha, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     if (!(impl.document().settingsValues().inputTypeColorEnhancementsEnabled))
@@ -646,12 +650,14 @@ MARGEN_API margen_status margen_html_input_element_set_alpha(margen_html_input_e
 
 MARGEN_API margen_string margen_html_input_element_alt(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_alt, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::altAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_alt(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_alt, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
@@ -660,12 +666,14 @@ MARGEN_API margen_status margen_html_input_element_set_alt(margen_html_input_ele
 
 MARGEN_API margen_string margen_html_input_element_autocomplete(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_autocomplete, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.autocomplete(); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_autocomplete(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_autocomplete, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
@@ -674,12 +682,14 @@ MARGEN_API margen_status margen_html_input_element_set_autocomplete(margen_html_
 
 MARGEN_API bool margen_html_input_element_default_checked(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_default_checked, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.hasAttributeWithoutSynchronization(WebCore::HTMLNames::checkedAttr); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_default_checked(margen_html_input_element* self, bool value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_default_checked, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = value;
@@ -688,12 +698,14 @@ MARGEN_API margen_status margen_html_input_element_set_default_checked(margen_ht
 
 MARGEN_API bool margen_html_input_element_checked(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_checked, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.checked(); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_checked(margen_html_input_element* self, bool value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_checked, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = value;
@@ -702,6 +714,7 @@ MARGEN_API margen_status margen_html_input_element_set_checked(margen_html_input
 
 MARGEN_API margen_status margen_html_input_element_color_space(margen_html_input_element* self, margen_string* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_color_space, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     if (!(impl.document().settingsValues().inputTypeColorEnhancementsEnabled))
@@ -716,6 +729,7 @@ MARGEN_API margen_status margen_html_input_element_color_space(margen_html_input
 
 MARGEN_API margen_status margen_html_input_element_set_color_space(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_color_space, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     if (!(impl.document().settingsValues().inputTypeColorEnhancementsEnabled))
@@ -726,12 +740,14 @@ MARGEN_API margen_status margen_html_input_element_set_color_space(margen_html_i
 
 MARGEN_API margen_string margen_html_input_element_dir_name(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_dir_name, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::dirnameAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_dir_name(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_dir_name, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
@@ -740,12 +756,14 @@ MARGEN_API margen_status margen_html_input_element_set_dir_name(margen_html_inpu
 
 MARGEN_API bool margen_html_input_element_disabled(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_disabled, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.hasAttributeWithoutSynchronization(WebCore::HTMLNames::disabledAttr); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_disabled(margen_html_input_element* self, bool value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_disabled, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = value;
@@ -754,18 +772,21 @@ MARGEN_API margen_status margen_html_input_element_set_disabled(margen_html_inpu
 
 MARGEN_API margen_html_form_element* margen_html_input_element_form(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_form, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<margen_html_form_element*>([&]() -> decltype(auto) { return impl.formForBindings(); });
 }
 
 MARGEN_API margen_string margen_html_input_element_form_action(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_form_action, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.formAction(); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_form_action(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_form_action, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
@@ -774,12 +795,14 @@ MARGEN_API margen_status margen_html_input_element_set_form_action(margen_html_i
 
 MARGEN_API margen_string margen_html_input_element_form_enctype(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_form_enctype, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.formEnctype(); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_form_enctype(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_form_enctype, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
@@ -788,12 +811,14 @@ MARGEN_API margen_status margen_html_input_element_set_form_enctype(margen_html_
 
 MARGEN_API margen_string margen_html_input_element_form_method(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_form_method, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.formMethod(); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_form_method(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_form_method, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
@@ -802,12 +827,14 @@ MARGEN_API margen_status margen_html_input_element_set_form_method(margen_html_i
 
 MARGEN_API bool margen_html_input_element_form_no_validate(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_form_no_validate, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.hasAttributeWithoutSynchronization(WebCore::HTMLNames::formnovalidateAttr); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_form_no_validate(margen_html_input_element* self, bool value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_form_no_validate, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = value;
@@ -816,12 +843,14 @@ MARGEN_API margen_status margen_html_input_element_set_form_no_validate(margen_h
 
 MARGEN_API margen_string margen_html_input_element_form_target(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_form_target, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::formtargetAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_form_target(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_form_target, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
@@ -830,12 +859,14 @@ MARGEN_API margen_status margen_html_input_element_set_form_target(margen_html_i
 
 MARGEN_API uint32_t margen_html_input_element_height(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_height, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.height(); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_height(margen_html_input_element* self, uint32_t value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_height, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = value;
@@ -844,12 +875,14 @@ MARGEN_API margen_status margen_html_input_element_set_height(margen_html_input_
 
 MARGEN_API bool margen_html_input_element_indeterminate(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_indeterminate, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.indeterminate(); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_indeterminate(margen_html_input_element* self, bool value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_indeterminate, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = value;
@@ -858,18 +891,21 @@ MARGEN_API margen_status margen_html_input_element_set_indeterminate(margen_html
 
 MARGEN_API margen_html_element* margen_html_input_element_list(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_list, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<margen_html_element*>([&]() -> decltype(auto) { return impl.list(); });
 }
 
 MARGEN_API margen_string margen_html_input_element_max(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_max, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::maxAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_max(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_max, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
@@ -878,12 +914,14 @@ MARGEN_API margen_status margen_html_input_element_set_max(margen_html_input_ele
 
 MARGEN_API int32_t margen_html_input_element_min_length(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_min_length, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<int32_t>([&]() -> decltype(auto) { return impl.minLength(); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_min_length(margen_html_input_element* self, int32_t value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_min_length, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = value;
@@ -892,12 +930,14 @@ MARGEN_API margen_status margen_html_input_element_set_min_length(margen_html_in
 
 MARGEN_API int32_t margen_html_input_element_max_length(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_max_length, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<int32_t>([&]() -> decltype(auto) { return impl.maxLength(); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_max_length(margen_html_input_element* self, int32_t value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_max_length, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = value;
@@ -906,12 +946,14 @@ MARGEN_API margen_status margen_html_input_element_set_max_length(margen_html_in
 
 MARGEN_API margen_string margen_html_input_element_min(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_min, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::minAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_min(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_min, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
@@ -920,12 +962,14 @@ MARGEN_API margen_status margen_html_input_element_set_min(margen_html_input_ele
 
 MARGEN_API bool margen_html_input_element_multiple(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_multiple, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.hasAttributeWithoutSynchronization(WebCore::HTMLNames::multipleAttr); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_multiple(margen_html_input_element* self, bool value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_multiple, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = value;
@@ -934,12 +978,14 @@ MARGEN_API margen_status margen_html_input_element_set_multiple(margen_html_inpu
 
 MARGEN_API margen_string margen_html_input_element_name(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_name, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.getNameAttribute(); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_name(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_name, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
@@ -948,12 +994,14 @@ MARGEN_API margen_status margen_html_input_element_set_name(margen_html_input_el
 
 MARGEN_API margen_string margen_html_input_element_pattern(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_pattern, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::patternAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_pattern(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_pattern, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
@@ -962,12 +1010,14 @@ MARGEN_API margen_status margen_html_input_element_set_pattern(margen_html_input
 
 MARGEN_API margen_string margen_html_input_element_placeholder(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_placeholder, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::placeholderAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_placeholder(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_placeholder, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
@@ -976,12 +1026,14 @@ MARGEN_API margen_status margen_html_input_element_set_placeholder(margen_html_i
 
 MARGEN_API bool margen_html_input_element_read_only(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_read_only, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.hasAttributeWithoutSynchronization(WebCore::HTMLNames::readonlyAttr); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_read_only(margen_html_input_element* self, bool value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_read_only, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = value;
@@ -990,12 +1042,14 @@ MARGEN_API margen_status margen_html_input_element_set_read_only(margen_html_inp
 
 MARGEN_API bool margen_html_input_element_required(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_required, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.hasAttributeWithoutSynchronization(WebCore::HTMLNames::requiredAttr); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_required(margen_html_input_element* self, bool value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_required, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = value;
@@ -1004,12 +1058,14 @@ MARGEN_API margen_status margen_html_input_element_set_required(margen_html_inpu
 
 MARGEN_API uint32_t margen_html_input_element_size(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_size, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.size(); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_size(margen_html_input_element* self, uint32_t value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_size, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = value;
@@ -1018,12 +1074,14 @@ MARGEN_API margen_status margen_html_input_element_set_size(margen_html_input_el
 
 MARGEN_API margen_string margen_html_input_element_src(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_src, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.getURLAttributeForBindings(WebCore::HTMLNames::srcAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_src(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_src, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
@@ -1032,12 +1090,14 @@ MARGEN_API margen_status margen_html_input_element_set_src(margen_html_input_ele
 
 MARGEN_API margen_string margen_html_input_element_step(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_step, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::stepAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_step(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_step, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
@@ -1046,6 +1106,7 @@ MARGEN_API margen_status margen_html_input_element_set_step(margen_html_input_el
 
 MARGEN_API margen_status margen_html_input_element_switch(margen_html_input_element* self, bool* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_switch, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     if (!(impl.document().settingsValues().switchControlEnabled))
@@ -1057,6 +1118,7 @@ MARGEN_API margen_status margen_html_input_element_switch(margen_html_input_elem
 
 MARGEN_API margen_status margen_html_input_element_set_switch(margen_html_input_element* self, bool value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_switch, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     if (!(impl.document().settingsValues().switchControlEnabled))
@@ -1067,12 +1129,14 @@ MARGEN_API margen_status margen_html_input_element_set_switch(margen_html_input_
 
 MARGEN_API margen_string margen_html_input_element_type(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_type, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.type(); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_type(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_type, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
@@ -1081,12 +1145,14 @@ MARGEN_API margen_status margen_html_input_element_set_type(margen_html_input_el
 
 MARGEN_API margen_string margen_html_input_element_default_value(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_default_value, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::valueAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_default_value(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_default_value, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
@@ -1095,12 +1161,14 @@ MARGEN_API margen_status margen_html_input_element_set_default_value(margen_html
 
 MARGEN_API margen_string margen_html_input_element_value(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_value, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.value(); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_value(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_value, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = fromCNullToEmpty(value);
@@ -1109,12 +1177,14 @@ MARGEN_API margen_status margen_html_input_element_set_value(margen_html_input_e
 
 MARGEN_API double margen_html_input_element_value_as_number(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_value_as_number, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.valueAsNumber(); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_value_as_number(margen_html_input_element* self, double value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_value_as_number, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = value;
@@ -1123,12 +1193,14 @@ MARGEN_API margen_status margen_html_input_element_set_value_as_number(margen_ht
 
 MARGEN_API uint32_t margen_html_input_element_width(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_width, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.width(); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_width(margen_html_input_element* self, uint32_t value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_width, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = value;
@@ -1137,6 +1209,7 @@ MARGEN_API margen_status margen_html_input_element_set_width(margen_html_input_e
 
 MARGEN_API margen_status margen_html_input_element_step_up(margen_html_input_element* self, int32_t n)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_step_up, self, n);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = n;
@@ -1145,6 +1218,7 @@ MARGEN_API margen_status margen_html_input_element_step_up(margen_html_input_ele
 
 MARGEN_API margen_status margen_html_input_element_step_down(margen_html_input_element* self, int32_t n)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_step_down, self, n);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = n;
@@ -1153,24 +1227,28 @@ MARGEN_API margen_status margen_html_input_element_step_down(margen_html_input_e
 
 MARGEN_API bool margen_html_input_element_will_validate(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_will_validate, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.willValidate(); });
 }
 
 MARGEN_API margen_validity_state* margen_html_input_element_validity(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_validity, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<margen_validity_state*>([&]() -> decltype(auto) { return impl.validity(); });
 }
 
 MARGEN_API margen_string margen_html_input_element_validation_message(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_validation_message, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.validationMessage(); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_check_validity(margen_html_input_element* self, bool* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_check_validity, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     if (!result)
@@ -1180,6 +1258,7 @@ MARGEN_API margen_status margen_html_input_element_check_validity(margen_html_in
 
 MARGEN_API margen_status margen_html_input_element_report_validity(margen_html_input_element* self, bool* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_report_validity, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     if (!(impl.document().settingsValues().interactiveFormValidationEnabled))
@@ -1191,6 +1270,7 @@ MARGEN_API margen_status margen_html_input_element_report_validity(margen_html_i
 
 MARGEN_API margen_status margen_html_input_element_set_custom_validity(margen_html_input_element* self, margen_str error)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_custom_validity, self, error);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = fromC(error);
@@ -1199,12 +1279,14 @@ MARGEN_API margen_status margen_html_input_element_set_custom_validity(margen_ht
 
 MARGEN_API margen_node_list* margen_html_input_element_labels(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_labels, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<margen_node_list*>([&]() -> decltype(auto) { return impl.labels(); });
 }
 
 MARGEN_API margen_status margen_html_input_element_select(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_select, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     return call([&]() -> decltype(auto) { return impl.select(); });
@@ -1212,12 +1294,14 @@ MARGEN_API margen_status margen_html_input_element_select(margen_html_input_elem
 
 MARGEN_API margen_optional_u32 margen_html_input_element_selection_start(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_selection_start, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<margen_optional_u32>([&]() -> decltype(auto) { return impl.selectionStartForBindings(); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_selection_start(margen_html_input_element* self, margen_optional_u32 value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_selection_start, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_2 = optionalFromC(value);
@@ -1226,12 +1310,14 @@ MARGEN_API margen_status margen_html_input_element_set_selection_start(margen_ht
 
 MARGEN_API margen_optional_u32 margen_html_input_element_selection_end(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_selection_end, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<margen_optional_u32>([&]() -> decltype(auto) { return impl.selectionEndForBindings(); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_selection_end(margen_html_input_element* self, margen_optional_u32 value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_selection_end, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_2 = optionalFromC(value);
@@ -1240,12 +1326,14 @@ MARGEN_API margen_status margen_html_input_element_set_selection_end(margen_html
 
 MARGEN_API margen_string margen_html_input_element_selection_direction(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_selection_direction, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<margen_string>([&]() -> decltype(auto) { return impl.selectionDirectionForBindings(); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_selection_direction(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_selection_direction, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_2 = fromC(value);
@@ -1254,6 +1342,7 @@ MARGEN_API margen_status margen_html_input_element_set_selection_direction(marge
 
 MARGEN_API margen_status margen_html_input_element_set_range_text(margen_html_input_element* self, margen_str replacement)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_range_text, self, replacement);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = fromC(replacement);
@@ -1262,6 +1351,7 @@ MARGEN_API margen_status margen_html_input_element_set_range_text(margen_html_in
 
 MARGEN_API margen_status margen_html_input_element_set_range_text_replacement_start_end_selection_mode(margen_html_input_element* self, margen_str replacement, uint32_t start, uint32_t end, margen_str selection_mode)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_range_text_replacement_start_end_selection_mode, self, replacement, start, end, selection_mode);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = fromC(replacement);
@@ -1273,6 +1363,7 @@ MARGEN_API margen_status margen_html_input_element_set_range_text_replacement_st
 
 MARGEN_API margen_status margen_html_input_element_set_selection_range(margen_html_input_element* self, uint32_t start, uint32_t end, margen_str direction)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_selection_range, self, start, end, direction);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = start;
@@ -1283,6 +1374,7 @@ MARGEN_API margen_status margen_html_input_element_set_selection_range(margen_ht
 
 MARGEN_API margen_status margen_html_input_element_show_picker(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_show_picker, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     return call([&]() -> decltype(auto) { return impl.showPicker(); });
@@ -1290,12 +1382,14 @@ MARGEN_API margen_status margen_html_input_element_show_picker(margen_html_input
 
 MARGEN_API margen_string margen_html_input_element_align(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_align, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::alignAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_align(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_align, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
@@ -1304,12 +1398,14 @@ MARGEN_API margen_status margen_html_input_element_set_align(margen_html_input_e
 
 MARGEN_API margen_string margen_html_input_element_use_map(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_use_map, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::usemapAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_use_map(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_use_map, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
@@ -1318,12 +1414,14 @@ MARGEN_API margen_status margen_html_input_element_set_use_map(margen_html_input
 
 MARGEN_API bool margen_html_input_element_autofill_available(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_autofill_available, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.autofillAvailable(); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_autofill_available(margen_html_input_element* self, bool value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_autofill_available, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = value;
@@ -1332,12 +1430,14 @@ MARGEN_API margen_status margen_html_input_element_set_autofill_available(margen
 
 MARGEN_API bool margen_html_input_element_autofilled(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_autofilled, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.autofilled(); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_autofilled(margen_html_input_element* self, bool value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_autofilled, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = value;
@@ -1346,18 +1446,21 @@ MARGEN_API margen_status margen_html_input_element_set_autofilled(margen_html_in
 
 MARGEN_API bool margen_html_input_element_last_change_was_user_edit(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_last_change_was_user_edit, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.lastChangeWasUserEdit(); });
 }
 
 MARGEN_API margen_autofill_visibility margen_html_input_element_autofill_visibility(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_autofill_visibility, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<margen_autofill_visibility>([&]() -> decltype(auto) { return impl.autofillVisibility(); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_autofill_visibility(margen_html_input_element* self, margen_autofill_visibility value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_autofill_visibility, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1_c = enumFromC(value);
@@ -1368,12 +1471,14 @@ MARGEN_API margen_status margen_html_input_element_set_autofill_visibility(marge
 
 MARGEN_API margen_autofill_button_type margen_html_input_element_autofill_button_type(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_autofill_button_type, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<margen_autofill_button_type>([&]() -> decltype(auto) { return impl.autofillButtonType(); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_autofill_button_type(margen_html_input_element* self, margen_autofill_button_type value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_autofill_button_type, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1_c = enumFromC(value);
@@ -1384,12 +1489,14 @@ MARGEN_API margen_status margen_html_input_element_set_autofill_button_type(marg
 
 MARGEN_API bool margen_html_input_element_autofill_spellcheck(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_autofill_spellcheck, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.autofillSpellcheck(); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_autofill_spellcheck(margen_html_input_element* self, bool value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_autofill_spellcheck, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = value;
@@ -1398,12 +1505,14 @@ MARGEN_API margen_status margen_html_input_element_set_autofill_spellcheck(marge
 
 MARGEN_API bool margen_html_input_element_autofilled_and_obscured(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_autofilled_and_obscured, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.autofilledAndObscured(); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_autofilled_and_obscured(margen_html_input_element* self, bool value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_autofilled_and_obscured, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = value;
@@ -1412,12 +1521,14 @@ MARGEN_API margen_status margen_html_input_element_set_autofilled_and_obscured(m
 
 MARGEN_API bool margen_html_input_element_autofilled_and_viewable(margen_html_input_element* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_autofilled_and_viewable, self);
     auto& impl = fromHandle<margen_html_input_element>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.autofilledAndViewable(); });
 }
 
 MARGEN_API margen_status margen_html_input_element_set_autofilled_and_viewable(margen_html_input_element* self, bool value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_autofilled_and_viewable, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = value;
@@ -1426,6 +1537,7 @@ MARGEN_API margen_status margen_html_input_element_set_autofilled_and_viewable(m
 
 MARGEN_API margen_status margen_html_input_element_popover_target_element(margen_html_input_element* self, margen_element** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_popover_target_element, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     if (!(impl.document().settingsValues().popoverAttributeEnabled))
@@ -1437,6 +1549,7 @@ MARGEN_API margen_status margen_html_input_element_popover_target_element(margen
 
 MARGEN_API margen_status margen_html_input_element_set_popover_target_element(margen_html_input_element* self, margen_element* value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_popover_target_element, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     if (!(impl.document().settingsValues().popoverAttributeEnabled))
@@ -1447,6 +1560,7 @@ MARGEN_API margen_status margen_html_input_element_set_popover_target_element(ma
 
 MARGEN_API margen_status margen_html_input_element_popover_target_action(margen_html_input_element* self, margen_string* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_popover_target_action, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     if (!(impl.document().settingsValues().popoverAttributeEnabled))
@@ -1461,6 +1575,7 @@ MARGEN_API margen_status margen_html_input_element_popover_target_action(margen_
 
 MARGEN_API margen_status margen_html_input_element_set_popover_target_action(margen_html_input_element* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_popover_target_action, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
     if (!(impl.document().settingsValues().popoverAttributeEnabled))

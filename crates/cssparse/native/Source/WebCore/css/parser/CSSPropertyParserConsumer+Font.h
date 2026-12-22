@@ -125,6 +125,13 @@ RefPtr<CSSValue> consumeFontSizeAdjust(CSSParserTokenRange&, CSS::PropertyParser
 // https://drafts.csswg.org/css-fonts-4/#font-language-override-prop
 RefPtr<CSSValue> consumeFontLanguageOverride(CSSParserTokenRange&, CSS::PropertyParserState&);
 
+// MARK: 'font-palette' (sub-production <palette-mix()>)
+// https://drafts.csswg.org/css-fonts-4/#funcdef-palette-mix
+//
+// The value is a CSSFunctionValue. Its arguments are space separated lists: the interpolation method (left out when it is the default,
+// oklab), then for each component the palette and its percentage, if it has one.
+RefPtr<CSSValue> consumePaletteMixFunction(CSSParserTokenRange&, CSS::PropertyParserState&);
+
 // MARK: - @font-face descriptor consumers
 
 // MARK: @font-face 'src'

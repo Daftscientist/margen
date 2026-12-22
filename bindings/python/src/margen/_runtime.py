@@ -6,18 +6,22 @@ Nothing here is specific to one interface. It implements, for Python, the rules 
 * every handle owns one reference and is released exactly once (section 2);
 * a failing call returns a status, and the message is read right after it (section 9);
 * a callback is a function pointer plus user data that the engine frees once (section 8);
-* handles dropped on another thread are released later, on the document thread (section 18).
+* any thread may call anything: the library hands a call to the document thread, and the GIL is released while the call
+  waits, because ctypes releases it around every foreign call (section 18). The one thing that never waits is Python's
+  cycle collector: what it finds is released by the next call (see `release_handle`).
 
 The generated modules (`dom.py`, ...) import from here; application code does not.
 """
 
 import ctypes
 import ctypes.util
+import gc
 import itertools
 import os
 import sys
 import threading
 import traceback
+from collections import deque
 from ctypes import POINTER, byref, c_bool, c_int32, c_size_t, c_uint32, c_void_p
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional
@@ -74,7 +78,6 @@ T_STATUS = c_int32
 
 _library: Optional[ctypes.CDLL] = None
 _load_lock = threading.RLock()
-_engine_thread: Optional[int] = None
 
 
 def _candidate_names():
@@ -96,15 +99,15 @@ def _candidate_names():
 def load(path: Optional[str] = None) -> ctypes.CDLL:
     """Loads the Margen shared library and checks its ABI version. Called for you on first use.
 
-    The first thread that loads the library is the document thread: every web API call has to be made from it
-    (docs/BINDINGS.md, section 18), and loading sets the engine up on it (`margen_init`). Dropping a handle on another
-    thread is allowed, it is released later.
+    Any thread may load the library and any thread may use what it returns: a call made on a thread other than the
+    document thread (the engine's own, started by `margen_init`) is handed to it, and the calling thread waits with the
+    interpreter lock released, so other Python threads and asyncio's loop go on (docs/BINDINGS.md, section 18).
 
     `path` names the library file. Without it, the environment variable `MARGEN_LIBRARY` is used, followed by the bundled
     library and the platform's usual search for `margen`. Calling `load` again after a successful load returns the same
     library.
     """
-    global _library, _engine_thread
+    global _library
     with _load_lock:
         if _library is not None:
             return _library
@@ -133,9 +136,8 @@ def load(path: Optional[str] = None) -> ctypes.CDLL:
         library.margen_init.restype = c_bool
         library.margen_init.argtypes = []
         if not library.margen_init():
-            raise RuntimeError("the Margen engine belongs to another thread of this process: load it from that thread")
+            raise RuntimeError("the Margen engine could not start: another thread of this process is its document thread")
         _library = library
-        _engine_thread = threading.get_ident()
         return library
 
 
@@ -166,6 +168,8 @@ class Function:
         return function
 
     def __call__(self, *args):
+        if _collected:
+            _release_collected()
         function = self._function or self._resolve()
         return function(*args)
 
@@ -184,9 +188,63 @@ _drain_release_queue = Function("margen_drain_release_queue", [], c_size_t)
 
 
 def drain_release_queue() -> int:
-    """Runs the releases that other threads queued, and returns how many. The host calls this from its loop, on the
-    document thread."""
+    """Runs the releases that `margen_release_later` queued, and returns how many; like every call, it first makes the
+    releases the cycle collector found. Python itself never uses the library's queue: it is here for code that calls
+    `margen_release_later` itself."""
     return _drain_release_queue()
+
+
+_JOB = ctypes.CFUNCTYPE(None, c_void_p)
+_run_on_document_thread = Function("margen_run_on_document_thread", [_JOB, c_void_p], c_bool)
+
+
+def run_on_document_thread(function: Callable[[], Any]) -> Any:
+    """Runs `function()` on the document thread, waits for it, and returns its result (an exception it raises is raised
+    here). Every call `function` makes is direct, and so cheap (about 100 ns instead of several microseconds), and the
+    callbacks of those calls run on the document thread too. Use it to do many calls in one go, as `Window.batch` does."""
+    outcome: list = []
+
+    def job(_context):
+        try:
+            outcome.append((True, function()))
+        except BaseException as error:   # noqa: BLE001 - carried to the caller's thread
+            outcome.append((False, error))
+
+    trampoline = _JOB(job)
+    if not _run_on_document_thread(trampoline, None):
+        raise RuntimeError("the Margen engine could not run the function: it has no document thread")
+    succeeded, value = outcome[0]
+    if not succeeded:
+        raise value
+    return value
+
+
+_async_executor = None
+_async_executor_lock = threading.Lock()
+
+
+def _executor_for_async_calls():
+    """The one thread that runs `run_async` calls, started with the first of them. One thread, because the engine runs
+    one call at a time anyway and the order a program starts calls in is the order it expects them to happen in."""
+    global _async_executor
+    with _async_executor_lock:
+        if _async_executor is None:
+            from concurrent.futures import ThreadPoolExecutor
+
+            _async_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="margen-async")
+        return _async_executor
+
+
+async def run_async(function: Callable[..., Any], *args: Any) -> Any:
+    """Runs `function(*args)` on a thread of the library's own and returns its result, so the event loop keeps running
+    while the engine works (the interpreter lock is free while a call waits). Every generated operation has an `_async`
+    variant that is this around the call (`await element.set_attribute_async("id", "x")`); use `run_async` for anything
+    else, or to run several calls in one go. Calls started this way run one at a time, in the order they were started, and
+    a listener such a call causes runs on that thread. An exception the function raises is raised here."""
+    import asyncio
+    import functools
+
+    return await asyncio.get_running_loop().run_in_executor(_executor_for_async_calls(), functools.partial(function, *args))
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -248,12 +306,46 @@ def check(status: int) -> None:
 # Handles
 # ---------------------------------------------------------------------------------------------------------------------
 
+# A release is a call, and a call from another thread waits for the engine. The cycle collector runs finalizers on
+# whichever thread happened to allocate, at any point: that thread may hold a lock (a logging handler's, say) that a
+# listener on a third thread is waiting for while the engine waits for the listener. Waiting there would leave all three
+# stuck, so what the collector finds is queued and the next call into the library releases it. A wrapper whose last name
+# goes away (`del`, the end of a function) is released at once, as a call at that line would be.
+_collector = threading.local()
+_collected: "deque[tuple]" = deque()   # (release function, pointer); appending and popping are atomic
+
+
+def _on_collection(phase: str, _info: dict) -> None:
+    _collector.running = phase == "start"
+
+
+gc.callbacks.append(_on_collection)
+
+
 def release_handle(pointer: int, release: Function) -> None:
-    """Drops one reference. Off the document thread (a finalizer in a thread pool, say) it is queued instead."""
-    if threading.get_ident() == _engine_thread:
-        release(pointer)
+    """Drops one reference. On any thread: a release from another thread is handed to the document thread, and this thread
+    waits for it with the interpreter lock released. Inside a garbage collection it is queued instead, and nothing waits."""
+    if getattr(_collector, "running", False):
+        _collected.append((release, pointer))
     else:
-        _release_later(pointer, release.address)
+        release(pointer)
+
+
+def _release_collected() -> None:
+    # Releasing can drop a callback's closure and with it more wrappers, whose releases come back here: the loop below
+    # takes what they queue, so they must not start a loop of their own.
+    if getattr(_collector, "releasing", False) or getattr(_collector, "running", False):
+        return
+    _collector.releasing = True
+    try:
+        while True:
+            try:
+                release, pointer = _collected.popleft()
+            except IndexError:
+                return
+            (release._function or release._resolve())(pointer)
+    finally:
+        _collector.releasing = False
 
 
 class Handle:
@@ -300,6 +392,10 @@ class Handle:
             self._ptr = None
             release_handle(pointer, self._release)
 
+    def __reduce_ex__(self, protocol):
+        # A copy or an unpickled object would hold the same pointer and release it a second time.
+        raise TypeError(f"{type(self).__name__} wraps an object of the engine and cannot be copied or pickled")
+
     def __eq__(self, other):
         return isinstance(other, Handle) and self._ptr == other._ptr
 
@@ -318,7 +414,9 @@ class Handle:
 # the engine calls `free_user_data`, which happens when the object holding the callback is destroyed.
 _callbacks: Dict[int, Callable] = {}
 _callback_ids = itertools.count(1)
-_callbacks_lock = threading.Lock()
+# Reentrant: a garbage collection that starts while this thread holds the lock can release a wrapper, the last holder of
+# a listener, and the engine then calls `_free_user_data` on this same thread.
+_callbacks_lock = threading.RLock()
 
 
 def register_callback(function: Callable) -> int:
@@ -347,6 +445,8 @@ FREE_USER_DATA = ctypes.CFUNCTYPE(None, c_void_p)
 
 
 def _free_user_data(user_data: int) -> None:
+    if _callbacks is None:   # the interpreter is shutting down and has already cleared the module
+        return
     with _callbacks_lock:
         _callbacks.pop(user_data, None)
 

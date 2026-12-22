@@ -13,7 +13,7 @@ One list of behaviours that **every** language binding must have, written once i
 | `optional` | an optional dictionary left out, empty or partly filled; a union given each of its types, null or nothing; a wrong type refused |
 | `errors` | a failing call throws the language's error with the library's code, name and message; each failure its own; a failed call changes nothing |
 | `callbacks` | the library calls the function given as a listener with the right event; the event may be kept; a listener that fails is reported and dispatch goes on; a listener may call back into the library; the callback lives exactly as long as the listener is attached |
-| `threads` | a reference dropped on another thread is queued, then released on the document thread; objects found by the garbage collector wherever it runs never call the library from the wrong thread |
+| `threads` | a reference dropped on another thread is queued, then released on the document thread (only C and C++ run this one: every other language releases at once, through the hand-over, and says so in the case file); objects found by the garbage collector wherever it runs never call the library from the wrong thread, and calls from many threads on one document all take effect |
 
 After every case the runner checks that the library holds no object and no string any more, and that no call came from a thread other than the document thread.
 

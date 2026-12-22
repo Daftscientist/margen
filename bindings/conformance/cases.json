@@ -534,7 +534,12 @@
       "summary": "A reference dropped on another thread must not call the library there: the release is queued with margen_release_later and runs when the document thread drains the queue.",
       "notApplicable": {
         "bun": "a Bun program finalizes objects on the thread that owns them, so no wrapper is ever dropped on another thread",
-        "rust": "Rust handles are not Send yet, so a Rust program cannot drop one on another thread"
+        "node": "a Node finalizer releases at once, through the hand-over to the document thread, not queued (test/dom.test.js, threads)",
+        "rust": "a Rust handle dropped on another thread is released at once, through the hand-over to the document thread, not queued (tests/threads.rs)",
+        "python": "a Python wrapper dropped on another thread is released through the hand-over to the document thread (one only the cycle collector can free, by the next call), never through the library's queue (tests/test_threads.py)",
+        "go": "a Go finalizer releases at once, through the hand-over to the document thread, not queued (margen/threads_test.go)",
+        "csharp": "a .NET finalizer releases at once, through the hand-over to the document thread, not queued (ThreadTests.cs)",
+        "swift": "a Swift deinit releases at once, through the hand-over to the document thread, not queued (ThreadTests.swift)"
       },
       "steps": [
         {"op": "Document.new", "as": "$doc"},

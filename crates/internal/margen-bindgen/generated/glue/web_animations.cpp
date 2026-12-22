@@ -14,11 +14,13 @@ extern "C" {
 
 MARGEN_API void margen_animation_release(margen_animation* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_animation* margen_animation_retain(margen_animation* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_retain, self);
     return retainHandle(self);
 }
 
@@ -29,6 +31,7 @@ MARGEN_API void margen_animation_release_later(margen_animation* self)
 
 MARGEN_API margen_animation* margen_animation_downcast(margen_event_target* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_event_target>(object);
@@ -39,11 +42,13 @@ MARGEN_API margen_animation* margen_animation_downcast(margen_event_target* obje
 
 MARGEN_API void margen_animation_effect_release(margen_animation_effect* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_effect_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_animation_effect* margen_animation_effect_retain(margen_animation_effect* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_effect_retain, self);
     return retainHandle(self);
 }
 
@@ -54,11 +59,13 @@ MARGEN_API void margen_animation_effect_release_later(margen_animation_effect* s
 
 MARGEN_API void margen_animation_event_release(margen_animation_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_event_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_animation_event* margen_animation_event_retain(margen_animation_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_event_retain, self);
     return retainHandle(self);
 }
 
@@ -69,6 +76,7 @@ MARGEN_API void margen_animation_event_release_later(margen_animation_event* sel
 
 MARGEN_API margen_animation_event* margen_animation_event_downcast(margen_event* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_event_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_event>(object);
@@ -79,11 +87,13 @@ MARGEN_API margen_animation_event* margen_animation_event_downcast(margen_event*
 
 MARGEN_API void margen_animation_playback_event_release(margen_animation_playback_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_playback_event_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_animation_playback_event* margen_animation_playback_event_retain(margen_animation_playback_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_playback_event_retain, self);
     return retainHandle(self);
 }
 
@@ -94,6 +104,7 @@ MARGEN_API void margen_animation_playback_event_release_later(margen_animation_p
 
 MARGEN_API margen_animation_playback_event* margen_animation_playback_event_downcast(margen_event* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_playback_event_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_event>(object);
@@ -104,11 +115,13 @@ MARGEN_API margen_animation_playback_event* margen_animation_playback_event_down
 
 MARGEN_API void margen_animation_timeline_release(margen_animation_timeline* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_timeline_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_animation_timeline* margen_animation_timeline_retain(margen_animation_timeline* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_timeline_retain, self);
     return retainHandle(self);
 }
 
@@ -119,11 +132,13 @@ MARGEN_API void margen_animation_timeline_release_later(margen_animation_timelin
 
 MARGEN_API void margen_css_animation_release(margen_css_animation* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_css_animation_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_css_animation* margen_css_animation_retain(margen_css_animation* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_css_animation_retain, self);
     return retainHandle(self);
 }
 
@@ -134,6 +149,7 @@ MARGEN_API void margen_css_animation_release_later(margen_css_animation* self)
 
 MARGEN_API margen_css_animation* margen_css_animation_downcast(margen_event_target* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_css_animation_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_event_target>(object);
@@ -146,11 +162,13 @@ MARGEN_API margen_css_animation* margen_css_animation_downcast(margen_event_targ
 
 MARGEN_API void margen_css_transition_release(margen_css_transition* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_css_transition_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_css_transition* margen_css_transition_retain(margen_css_transition* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_css_transition_retain, self);
     return retainHandle(self);
 }
 
@@ -161,6 +179,7 @@ MARGEN_API void margen_css_transition_release_later(margen_css_transition* self)
 
 MARGEN_API margen_css_transition* margen_css_transition_downcast(margen_event_target* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_css_transition_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_event_target>(object);
@@ -173,11 +192,13 @@ MARGEN_API margen_css_transition* margen_css_transition_downcast(margen_event_ta
 
 MARGEN_API void margen_document_timeline_release(margen_document_timeline* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_document_timeline_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_document_timeline* margen_document_timeline_retain(margen_document_timeline* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_document_timeline_retain, self);
     return retainHandle(self);
 }
 
@@ -188,6 +209,7 @@ MARGEN_API void margen_document_timeline_release_later(margen_document_timeline*
 
 MARGEN_API margen_document_timeline* margen_document_timeline_downcast(margen_animation_timeline* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_document_timeline_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_animation_timeline>(object);
@@ -198,11 +220,13 @@ MARGEN_API margen_document_timeline* margen_document_timeline_downcast(margen_an
 
 MARGEN_API void margen_keyframe_effect_release(margen_keyframe_effect* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_keyframe_effect* margen_keyframe_effect_retain(margen_keyframe_effect* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_retain, self);
     return retainHandle(self);
 }
 
@@ -213,6 +237,7 @@ MARGEN_API void margen_keyframe_effect_release_later(margen_keyframe_effect* sel
 
 MARGEN_API margen_keyframe_effect* margen_keyframe_effect_downcast(margen_animation_effect* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_animation_effect>(object);
@@ -223,11 +248,13 @@ MARGEN_API margen_keyframe_effect* margen_keyframe_effect_downcast(margen_animat
 
 MARGEN_API void margen_scroll_timeline_release(margen_scroll_timeline* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_scroll_timeline_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_scroll_timeline* margen_scroll_timeline_retain(margen_scroll_timeline* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_scroll_timeline_retain, self);
     return retainHandle(self);
 }
 
@@ -238,6 +265,7 @@ MARGEN_API void margen_scroll_timeline_release_later(margen_scroll_timeline* sel
 
 MARGEN_API margen_scroll_timeline* margen_scroll_timeline_downcast(margen_animation_timeline* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_scroll_timeline_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_animation_timeline>(object);
@@ -248,11 +276,13 @@ MARGEN_API margen_scroll_timeline* margen_scroll_timeline_downcast(margen_animat
 
 MARGEN_API void margen_transition_event_release(margen_transition_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_transition_event_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_transition_event* margen_transition_event_retain(margen_transition_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_transition_event_retain, self);
     return retainHandle(self);
 }
 
@@ -263,6 +293,7 @@ MARGEN_API void margen_transition_event_release_later(margen_transition_event* s
 
 MARGEN_API margen_transition_event* margen_transition_event_downcast(margen_event* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_transition_event_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_event>(object);
@@ -273,11 +304,13 @@ MARGEN_API margen_transition_event* margen_transition_event_downcast(margen_even
 
 MARGEN_API void margen_view_timeline_release(margen_view_timeline* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_view_timeline_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_view_timeline* margen_view_timeline_retain(margen_view_timeline* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_view_timeline_retain, self);
     return retainHandle(self);
 }
 
@@ -288,6 +321,7 @@ MARGEN_API void margen_view_timeline_release_later(margen_view_timeline* self)
 
 MARGEN_API margen_view_timeline* margen_view_timeline_downcast(margen_animation_timeline* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_view_timeline_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_animation_timeline>(object);
@@ -300,6 +334,7 @@ MARGEN_API margen_view_timeline* margen_view_timeline_downcast(margen_animation_
 
 MARGEN_API void margen_animation_array_free(margen_animation_array array)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_array_free, array);
     for (size_t i = 0; i < array.len; ++i)
         margen_animation_release(array.items[i]);
     std::free(array.items);
@@ -403,6 +438,7 @@ MARGEN_API void margen_view_timeline_options_default(margen_view_timeline_option
 
 MARGEN_API void margen_computed_effect_timing_result_clear(margen_computed_effect_timing_result* value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_computed_effect_timing_result_clear, value);
     if (!value)
         return;
     margen_f64_or_string_result_clear(&value->duration);
@@ -412,6 +448,7 @@ MARGEN_API void margen_computed_effect_timing_result_clear(margen_computed_effec
 
 MARGEN_API void margen_effect_timing_result_clear(margen_effect_timing_result* value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_effect_timing_result_clear, value);
     if (!value)
         return;
     margen_f64_or_string_result_clear(&value->duration);
@@ -421,12 +458,14 @@ MARGEN_API void margen_effect_timing_result_clear(margen_effect_timing_result* v
 
 MARGEN_API margen_string margen_animation_id(margen_animation* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_id, self);
     auto& impl = fromHandle<margen_animation>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.id(); }));
 }
 
 MARGEN_API margen_status margen_animation_set_id(margen_animation* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_set_id, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_animation>(self);
     auto v_1 = fromC(value);
@@ -435,12 +474,14 @@ MARGEN_API margen_status margen_animation_set_id(margen_animation* self, margen_
 
 MARGEN_API margen_animation_effect* margen_animation_get_effect(margen_animation* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_get_effect, self);
     auto& impl = fromHandle<margen_animation>(self);
     return callDirect<margen_animation_effect*>([&]() -> decltype(auto) { return impl.bindingsEffect(); });
 }
 
 MARGEN_API margen_status margen_animation_set_effect(margen_animation* self, margen_animation_effect* value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_set_effect, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_animation>(self);
     auto* v_1 = fromNullableHandle<margen_animation_effect>(value);
@@ -449,12 +490,14 @@ MARGEN_API margen_status margen_animation_set_effect(margen_animation* self, mar
 
 MARGEN_API margen_animation_timeline* margen_animation_get_timeline(margen_animation* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_get_timeline, self);
     auto& impl = fromHandle<margen_animation>(self);
     return callDirect<margen_animation_timeline*>([&]() -> decltype(auto) { return impl.bindingsTimeline(); });
 }
 
 MARGEN_API margen_status margen_animation_set_timeline(margen_animation* self, margen_animation_timeline* value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_set_timeline, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_animation>(self);
     auto* v_1 = fromNullableHandle<margen_animation_timeline>(value);
@@ -463,6 +506,7 @@ MARGEN_API margen_status margen_animation_set_timeline(margen_animation* self, m
 
 MARGEN_API margen_status margen_animation_set_start_time(margen_animation* self, margen_optional_f64 value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_set_start_time, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_animation>(self);
     auto v_2 = optionalFromC(value);
@@ -472,6 +516,7 @@ MARGEN_API margen_status margen_animation_set_start_time(margen_animation* self,
 
 MARGEN_API margen_status margen_animation_set_current_time(margen_animation* self, margen_optional_f64 value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_set_current_time, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_animation>(self);
     auto v_2 = optionalFromC(value);
@@ -481,6 +526,7 @@ MARGEN_API margen_status margen_animation_set_current_time(margen_animation* sel
 
 MARGEN_API margen_status margen_animation_set_range_start(margen_animation* self, margen_timeline_range_offset_or_string value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_set_range_start, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_animation>(self);
     std::optional<WTF::Variant<WebCore::TimelineRangeOffset, WTF::String>> v_1;
@@ -490,6 +536,7 @@ MARGEN_API margen_status margen_animation_set_range_start(margen_animation* self
 
 MARGEN_API margen_status margen_animation_set_range_end(margen_animation* self, margen_timeline_range_offset_or_string value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_set_range_end, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_animation>(self);
     std::optional<WTF::Variant<WebCore::TimelineRangeOffset, WTF::String>> v_1;
@@ -499,12 +546,14 @@ MARGEN_API margen_status margen_animation_set_range_end(margen_animation* self, 
 
 MARGEN_API double margen_animation_playback_rate(margen_animation* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_playback_rate, self);
     auto& impl = fromHandle<margen_animation>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.playbackRate(); });
 }
 
 MARGEN_API margen_status margen_animation_set_playback_rate(margen_animation* self, double value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_set_playback_rate, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_animation>(self);
     auto v_1 = value;
@@ -514,30 +563,35 @@ MARGEN_API margen_status margen_animation_set_playback_rate(margen_animation* se
 
 MARGEN_API margen_optional_f64 margen_animation_overall_progress(margen_animation* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_overall_progress, self);
     auto& impl = fromHandle<margen_animation>(self);
     return callDirect<margen_optional_f64>([&]() -> decltype(auto) { return impl.overallProgress(); });
 }
 
 MARGEN_API margen_animation_play_state margen_animation_get_play_state(margen_animation* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_get_play_state, self);
     auto& impl = fromHandle<margen_animation>(self);
     return callDirect<margen_animation_play_state>([&]() -> decltype(auto) { return impl.bindingsPlayState(); });
 }
 
 MARGEN_API margen_animation_replace_state margen_animation_get_replace_state(margen_animation* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_get_replace_state, self);
     auto& impl = fromHandle<margen_animation>(self);
     return callDirect<margen_animation_replace_state>([&]() -> decltype(auto) { return impl.bindingsReplaceState(); });
 }
 
 MARGEN_API bool margen_animation_pending(margen_animation* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_pending, self);
     auto& impl = fromHandle<margen_animation>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.bindingsPending(); });
 }
 
 MARGEN_API margen_status margen_animation_cancel(margen_animation* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_cancel, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_animation>(self);
     return call([&]() -> decltype(auto) { return impl.cancel(); });
@@ -545,6 +599,7 @@ MARGEN_API margen_status margen_animation_cancel(margen_animation* self)
 
 MARGEN_API margen_status margen_animation_finish(margen_animation* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_finish, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_animation>(self);
     return call([&]() -> decltype(auto) { return impl.finish(); });
@@ -552,6 +607,7 @@ MARGEN_API margen_status margen_animation_finish(margen_animation* self)
 
 MARGEN_API margen_status margen_animation_play(margen_animation* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_play, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_animation>(self);
     return call([&]() -> decltype(auto) { return impl.bindingsPlay(); });
@@ -559,6 +615,7 @@ MARGEN_API margen_status margen_animation_play(margen_animation* self)
 
 MARGEN_API margen_status margen_animation_pause(margen_animation* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_pause, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_animation>(self);
     return call([&]() -> decltype(auto) { return impl.bindingsPause(); });
@@ -566,6 +623,7 @@ MARGEN_API margen_status margen_animation_pause(margen_animation* self)
 
 MARGEN_API margen_status margen_animation_update_playback_rate(margen_animation* self, double playback_rate)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_update_playback_rate, self, playback_rate);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_animation>(self);
     auto v_1 = playback_rate;
@@ -575,6 +633,7 @@ MARGEN_API margen_status margen_animation_update_playback_rate(margen_animation*
 
 MARGEN_API margen_status margen_animation_reverse(margen_animation* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_reverse, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_animation>(self);
     return call([&]() -> decltype(auto) { return impl.bindingsReverse(); });
@@ -582,6 +641,7 @@ MARGEN_API margen_status margen_animation_reverse(margen_animation* self)
 
 MARGEN_API margen_status margen_animation_persist(margen_animation* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_persist, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_animation>(self);
     return call([&]() -> decltype(auto) { return impl.persist(); });
@@ -589,6 +649,7 @@ MARGEN_API margen_status margen_animation_persist(margen_animation* self)
 
 MARGEN_API margen_status margen_animation_commit_styles(margen_animation* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_commit_styles, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_animation>(self);
     return call([&]() -> decltype(auto) { return impl.commitStyles(); });
@@ -596,6 +657,7 @@ MARGEN_API margen_status margen_animation_commit_styles(margen_animation* self)
 
 MARGEN_API margen_status margen_animation_effect_get_timing(margen_animation_effect* self, margen_effect_timing_result* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_effect_get_timing, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_animation_effect>(self);
     if (!result)
@@ -605,6 +667,7 @@ MARGEN_API margen_status margen_animation_effect_get_timing(margen_animation_eff
 
 MARGEN_API margen_status margen_animation_effect_get_computed_timing(margen_animation_effect* self, margen_computed_effect_timing_result* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_effect_get_computed_timing, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_animation_effect>(self);
     if (!result)
@@ -614,6 +677,7 @@ MARGEN_API margen_status margen_animation_effect_get_computed_timing(margen_anim
 
 MARGEN_API margen_status margen_animation_effect_update_timing(margen_document* document, margen_animation_effect* self, const margen_optional_effect_timing* timing)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_effect_update_timing, document, self, timing);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_animation_effect>(self);
     if (!document) return nullArgument("document");
@@ -625,6 +689,7 @@ MARGEN_API margen_status margen_animation_effect_update_timing(margen_document* 
 
 MARGEN_API margen_status margen_animation_event_new(margen_str type, const margen_animation_event_init* animation_event_init_dict, margen_animation_event** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_event_new, type, animation_event_init_dict, result);
     auto v_1 = WTF::AtomString { fromC(type) };
     WebCore::CSSAnimationEvent::Init v_2;
     if (auto s = dictFromC(animation_event_init_dict, v_2)) return s;
@@ -635,30 +700,35 @@ MARGEN_API margen_status margen_animation_event_new(margen_str type, const marge
 
 MARGEN_API margen_css_animation* margen_animation_event_animation(margen_animation_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_event_animation, self);
     auto& impl = fromHandle<margen_animation_event>(self);
     return callDirect<margen_css_animation*>([&]() -> decltype(auto) { return impl.cssAnimation(); });
 }
 
 MARGEN_API margen_string margen_animation_event_animation_name(margen_animation_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_event_animation_name, self);
     auto& impl = fromHandle<margen_animation_event>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.animationName(); }));
 }
 
 MARGEN_API double margen_animation_event_elapsed_time(margen_animation_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_event_elapsed_time, self);
     auto& impl = fromHandle<margen_animation_event>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.elapsedTime(); });
 }
 
 MARGEN_API margen_string margen_animation_event_pseudo_element(margen_animation_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_event_pseudo_element, self);
     auto& impl = fromHandle<margen_animation_event>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.pseudoElement(); }));
 }
 
 MARGEN_API margen_status margen_animation_playback_event_new(margen_str type, const margen_animation_playback_event_init* event_init_dict, margen_animation_playback_event** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_animation_playback_event_new, type, event_init_dict, result);
     auto v_1 = WTF::AtomString { fromC(type) };
     WebCore::AnimationPlaybackEventInit v_2;
     if (auto s = dictFromC(event_init_dict, v_2)) return s;
@@ -669,24 +739,28 @@ MARGEN_API margen_status margen_animation_playback_event_new(margen_str type, co
 
 MARGEN_API margen_string margen_css_animation_animation_name(margen_css_animation* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_css_animation_animation_name, self);
     auto& impl = fromHandle<margen_css_animation>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.animationName(); }));
 }
 
 MARGEN_API margen_string margen_css_transition_transition_property(margen_css_transition* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_css_transition_transition_property, self);
     auto& impl = fromHandle<margen_css_transition>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.transitionProperty(); }));
 }
 
 MARGEN_API margen_document_timeline* margen_document_get_timeline(margen_document* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_document_get_timeline, self);
     auto& impl = fromHandle<margen_document>(self);
     return callDirect<margen_document_timeline*>([&]() -> decltype(auto) { return impl.timeline(); });
 }
 
 MARGEN_API margen_status margen_document_get_animations(margen_document* self, margen_animation_array* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_document_get_animations, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_document>(self);
     if (!result)
@@ -696,6 +770,7 @@ MARGEN_API margen_status margen_document_get_animations(margen_document* self, m
 
 MARGEN_API margen_status margen_document_timeline_new(margen_document* document, const margen_document_timeline_options* options, margen_document_timeline** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_document_timeline_new, document, options, result);
     if (!document) return nullArgument("document");
     auto& documentImpl = fromHandle<margen_document>(document);
     WebCore::DocumentTimelineOptions v_1;
@@ -707,6 +782,7 @@ MARGEN_API margen_status margen_document_timeline_new(margen_document* document,
 
 MARGEN_API margen_status margen_element_get_animations(margen_element* self, const margen_get_animations_options* options, margen_animation_array* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_get_animations, self, options, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
     WebCore::GetAnimationsOptions v_1;
@@ -718,6 +794,7 @@ MARGEN_API margen_status margen_element_get_animations(margen_element* self, con
 
 MARGEN_API margen_status margen_keyframe_effect_new_source(margen_keyframe_effect* source, margen_keyframe_effect** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_new_source, source, result);
     if (!source) return nullArgument("source");
     auto& v_1 = fromHandle<margen_keyframe_effect>(source);
     if (!result)
@@ -727,12 +804,14 @@ MARGEN_API margen_status margen_keyframe_effect_new_source(margen_keyframe_effec
 
 MARGEN_API margen_element* margen_keyframe_effect_target(margen_keyframe_effect* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_target, self);
     auto& impl = fromHandle<margen_keyframe_effect>(self);
     return callDirect<margen_element*>([&]() -> decltype(auto) { return impl.target(); });
 }
 
 MARGEN_API margen_status margen_keyframe_effect_set_target(margen_keyframe_effect* self, margen_element* value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_set_target, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_keyframe_effect>(self);
     auto* v_1 = fromNullableHandle<margen_element>(value);
@@ -741,12 +820,14 @@ MARGEN_API margen_status margen_keyframe_effect_set_target(margen_keyframe_effec
 
 MARGEN_API margen_string margen_keyframe_effect_pseudo_element(margen_keyframe_effect* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_pseudo_element, self);
     auto& impl = fromHandle<margen_keyframe_effect>(self);
     return callDirect<margen_string>([&]() -> decltype(auto) { return impl.pseudoElement(); });
 }
 
 MARGEN_API margen_status margen_keyframe_effect_set_pseudo_element(margen_keyframe_effect* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_set_pseudo_element, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_keyframe_effect>(self);
     auto v_2 = fromC(value);
@@ -755,12 +836,14 @@ MARGEN_API margen_status margen_keyframe_effect_set_pseudo_element(margen_keyfra
 
 MARGEN_API margen_iteration_composite_operation margen_keyframe_effect_iteration_composite(margen_keyframe_effect* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_iteration_composite, self);
     auto& impl = fromHandle<margen_keyframe_effect>(self);
     return callDirect<margen_iteration_composite_operation>([&]() -> decltype(auto) { return impl.iterationComposite(); });
 }
 
 MARGEN_API margen_status margen_keyframe_effect_set_iteration_composite(margen_keyframe_effect* self, margen_iteration_composite_operation value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_set_iteration_composite, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_keyframe_effect>(self);
     auto v_1_c = enumFromC(value);
@@ -771,12 +854,14 @@ MARGEN_API margen_status margen_keyframe_effect_set_iteration_composite(margen_k
 
 MARGEN_API margen_composite_operation margen_keyframe_effect_composite(margen_keyframe_effect* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_composite, self);
     auto& impl = fromHandle<margen_keyframe_effect>(self);
     return callDirect<margen_composite_operation>([&]() -> decltype(auto) { return impl.bindingsComposite(); });
 }
 
 MARGEN_API margen_status margen_keyframe_effect_set_composite(margen_keyframe_effect* self, margen_composite_operation value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_set_composite, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_keyframe_effect>(self);
     auto v_1_c = enumFromC(value);
@@ -787,6 +872,7 @@ MARGEN_API margen_status margen_keyframe_effect_set_composite(margen_keyframe_ef
 
 MARGEN_API margen_status margen_scroll_timeline_new(margen_document* document, const margen_scroll_timeline_options* options, margen_scroll_timeline** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_scroll_timeline_new, document, options, result);
     if (!document) return nullArgument("document");
     auto& documentImpl = fromHandle<margen_document>(document);
     WebCore::ScrollTimelineOptions v_1;
@@ -798,18 +884,21 @@ MARGEN_API margen_status margen_scroll_timeline_new(margen_document* document, c
 
 MARGEN_API margen_element* margen_scroll_timeline_source(margen_scroll_timeline* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_scroll_timeline_source, self);
     auto& impl = fromHandle<margen_scroll_timeline>(self);
     return callDirect<margen_element*>([&]() -> decltype(auto) { return impl.bindingsSource(); });
 }
 
 MARGEN_API margen_scroll_axis margen_scroll_timeline_axis(margen_scroll_timeline* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_scroll_timeline_axis, self);
     auto& impl = fromHandle<margen_scroll_timeline>(self);
     return callDirect<margen_scroll_axis>([&]() -> decltype(auto) { return impl.axis(); });
 }
 
 MARGEN_API margen_status margen_shadow_root_get_animations(margen_shadow_root* self, margen_animation_array* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_shadow_root_get_animations, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_shadow_root>(self);
     if (!result)
@@ -819,6 +908,7 @@ MARGEN_API margen_status margen_shadow_root_get_animations(margen_shadow_root* s
 
 MARGEN_API margen_status margen_transition_event_new(margen_str type, const margen_transition_event_init* transition_event_init_dict, margen_transition_event** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_transition_event_new, type, transition_event_init_dict, result);
     auto v_1 = WTF::AtomString { fromC(type) };
     WebCore::CSSTransitionEvent::Init v_2;
     if (auto s = dictFromC(transition_event_init_dict, v_2)) return s;
@@ -829,30 +919,35 @@ MARGEN_API margen_status margen_transition_event_new(margen_str type, const marg
 
 MARGEN_API margen_css_transition* margen_transition_event_animation(margen_transition_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_transition_event_animation, self);
     auto& impl = fromHandle<margen_transition_event>(self);
     return callDirect<margen_css_transition*>([&]() -> decltype(auto) { return impl.cssTransition(); });
 }
 
 MARGEN_API margen_string margen_transition_event_property_name(margen_transition_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_transition_event_property_name, self);
     auto& impl = fromHandle<margen_transition_event>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.propertyName(); }));
 }
 
 MARGEN_API double margen_transition_event_elapsed_time(margen_transition_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_transition_event_elapsed_time, self);
     auto& impl = fromHandle<margen_transition_event>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.elapsedTime(); });
 }
 
 MARGEN_API margen_string margen_transition_event_pseudo_element(margen_transition_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_transition_event_pseudo_element, self);
     auto& impl = fromHandle<margen_transition_event>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.pseudoElement(); }));
 }
 
 MARGEN_API margen_status margen_view_timeline_new(margen_document* document, const margen_view_timeline_options* options, margen_view_timeline** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_view_timeline_new, document, options, result);
     if (!document) return nullArgument("document");
     auto& documentImpl = fromHandle<margen_document>(document);
     WebCore::ViewTimelineOptions v_1;
@@ -864,6 +959,7 @@ MARGEN_API margen_status margen_view_timeline_new(margen_document* document, con
 
 MARGEN_API margen_element* margen_view_timeline_subject(margen_view_timeline* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_view_timeline_subject, self);
     auto& impl = fromHandle<margen_view_timeline>(self);
     return callDirect<margen_element*>([&]() -> decltype(auto) { return impl.subject(); });
 }

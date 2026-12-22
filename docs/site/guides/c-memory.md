@@ -45,8 +45,9 @@ counted.
 7. **Releasing never destroys an object in use.** A node in a document is kept alive by its parent; a listener by the
    target it is registered on. Releasing your reference only means *you* stop keeping it alive. So a handle never
    dangles while you hold it, even if the node is removed from the document.
-8. **Release on the window's thread.** From any other thread, use `margen_<interface>_release_later`, which queues the
-   release for the window's thread (see [Threads](threads.md)).
+8. **Release from any thread.** A release is a call like any other: from a thread of yours it is handed to the
+   window's thread and waits. Where you must not wait, such as in a finaliser, use `margen_<interface>_release_later`,
+   which queues the release until `margen_drain_release_queue()` runs it (see [Threads](threads.md)).
 
 ### Strings
 
@@ -104,7 +105,7 @@ Before you call a function, look at its reference entry, then:
 - [ ] Every union result has its `_clear`.
 - [ ] Nothing is released through a cast *and* through its own type.
 - [ ] A handle stored for later has its own `_retain`.
-- [ ] Every release happens on the window's thread, or uses `_release_later`.
+- [ ] Where a release must not wait, it uses `_release_later`, and something calls `margen_drain_release_queue()`.
 - [ ] The tests run clean under AddressSanitizer and Valgrind.
 
 The pattern that makes this manageable is one cleanup label per function: declare everything at the top as `NULL`,

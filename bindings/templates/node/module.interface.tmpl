@@ -28,7 +28,7 @@ class {{name.idl}} extends {{#parent}}{{name.idl}}{{/parent}}{{^parent}}Handle{{
   /**
    * `{{idl}}`
    *
-   * `callback` is called on the document thread each time the engine calls this listener. An exception it throws is
+   * `callback` is called, on the JavaScript thread whose call caused the event, each time the engine calls this listener. An exception it throws is
    * reported (to `console.error`) and does not stop the engine. The listener stays alive while it is attached to a
    * target; do not let the callback hold a reference to that target, or the pair is never freed
    * (docs/BINDINGS.md, section 2).
@@ -83,6 +83,15 @@ class {{name.idl}} extends {{#parent}}{{name.idl}}{{/parent}}{{^parent}}Handle{{
 {{^returns}}
     native.{{c_name}}(this[kHandle]{{#params}}, {{>jscallarg}}{{/params}});
 {{/returns}}
+  }
+
+  /**
+   * `{{name.camel}}` as a promise: the call runs in a later turn of the event loop (see `runAsync`). The arguments are
+   * used when the call runs, not when this method returns.
+   * @returns {Promise<{{#returns}}{{>jsdoc}}{{/returns}}{{^returns}}void{{/returns}}>}
+   */
+  {{name.camel}}Async({{>jsparams}}) {
+    return runAsync(() => this.{{name.camel}}({{>jsparams}}));
   }
 
 {{/kind==operation}}

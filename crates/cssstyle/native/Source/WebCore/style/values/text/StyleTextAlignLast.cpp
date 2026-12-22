@@ -41,12 +41,24 @@ auto CSSValueConversion<TextAlignLast>::operator()(BuilderState& state, const CS
 
     if (keywordValue->valueID() == CSSValueMatchParent) {
         CheckedRef parentStyle = state.parentStyle();
+        bool isLTR = parentStyle->writingMode().isBidiLTR();
 
-        if (parentStyle->textAlignLast() == TextAlignLast::Start)
-            return parentStyle->writingMode().isBidiLTR() ? TextAlignLast::Left : TextAlignLast::Right;
-        if (parentStyle->textAlignLast() == TextAlignLast::End)
-            return parentStyle->writingMode().isBidiLTR() ? TextAlignLast::Right : TextAlignLast::Left;
-        return parentStyle->textAlignLast();
+        switch (usedTextAlignLast(parentStyle->textAlignLast())) {
+        case TextAlignLast::Start:
+            return isLTR ? TextAlignLast::MatchParentLeft : TextAlignLast::MatchParentRight;
+        case TextAlignLast::End:
+            return isLTR ? TextAlignLast::MatchParentRight : TextAlignLast::MatchParentLeft;
+        case TextAlignLast::Left:
+            return TextAlignLast::MatchParentLeft;
+        case TextAlignLast::Right:
+            return TextAlignLast::MatchParentRight;
+        case TextAlignLast::Center:
+            return TextAlignLast::MatchParentCenter;
+        case TextAlignLast::Justify:
+            return TextAlignLast::MatchParentJustify;
+        default:
+            return TextAlignLast::MatchParentAuto;
+        }
     }
 
     return fromCSSValue<TextAlignLast>(*keywordValue);

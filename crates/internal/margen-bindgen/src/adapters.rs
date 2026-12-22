@@ -50,7 +50,7 @@ pub fn callback_adapter(_m: &Model, name: &str) -> String {
     let args = if this_first { "thisObject, entries, observer" } else { "observer, entries" };
     let _ = args;
     let body = format!(
-        "        BorrowedHandleSlice<{slice}, {entry_h}> slice {{ entries }};\n        m_callback.invoke(m_callback.user_data, slice.c(), borrowHandle<{obs_h}>(observer));\n{}",
+        "        BorrowedHandleSlice<{slice}, {entry_h}> slice {{ entries }};\n        margen::abi::onWaitingThread([&] {{ m_callback.invoke(m_callback.user_data, slice.c(), borrowHandle<{obs_h}>(observer)); }});\n{}",
         if result { "        return { };\n" } else { "" }
     );
     let mut o = format!(
@@ -63,8 +63,7 @@ public:\n\
     }}\n\
     ~{class}()\n\
     {{\n\
-        if (m_callback.free_user_data)\n\
-            m_callback.free_user_data(m_callback.user_data);\n\
+        margen::abi::freeUserData(m_callback.free_user_data, m_callback.user_data);\n\
     }}\n"
     );
     if result {
@@ -92,12 +91,12 @@ public:
     }
     ~MargenEventListener()
     {
-        if (m_freeUserData)
-            m_freeUserData(m_userData);
+        margen::abi::freeUserData(m_freeUserData, m_userData);
     }
     void handleEvent(WebCore::ScriptExecutionContext&, WebCore::Event& event) final
     {
-        m_handleEvent(m_userData, borrowHandle<margen_event>(event));
+        // On the thread that dispatched the event, while it waits (docs/BINDINGS.md, section 18).
+        margen::abi::onWaitingThread([&] { m_handleEvent(m_userData, borrowHandle<margen_event>(event)); });
     }
 
 private:
@@ -126,12 +125,11 @@ public:
     }
     ~MargenNodeFilter()
     {
-        if (m_freeUserData)
-            m_freeUserData(m_userData);
+        margen::abi::freeUserData(m_freeUserData, m_userData);
     }
     WebCore::CallbackResult<unsigned short> acceptNode(WebCore::Node& node) final
     {
-        return static_cast<unsigned short>(m_acceptNode(m_userData, borrowHandle<margen_node>(node)));
+        return margen::abi::onWaitingThread([&] { return static_cast<unsigned short>(m_acceptNode(m_userData, borrowHandle<margen_node>(node))); });
     }
     WebCore::CallbackResult<unsigned short> acceptNodeRethrowingException(WebCore::Node& node) final
     {
@@ -168,7 +166,7 @@ pub fn callback_interface_new(_m: &Model, name: &str) -> String {
         _ => return String::new(),
     };
     format!(
-        "MARGEN_API {h}* {h}_new({fn_ty} {param}, void* user_data, margen_free_fn free_user_data)\n{{\n    if (!{param}) {{\n        if (free_user_data)\n            free_user_data(user_data);\n        nullArgument(\"{param}\");\n        return nullptr;\n    }}\n    return toHandle<{h}>({class}::create({param}, user_data, free_user_data));\n}}\n\n"
+        "MARGEN_API {h}* {h}_new({fn_ty} {param}, void* user_data, margen_free_fn free_user_data)\n{{\n    MARGEN_ON_DOCUMENT_THREAD({h}_new, {param}, user_data, free_user_data);\n    if (!{param}) {{\n        margen::abi::freeUserData(free_user_data, user_data);\n        nullArgument(\"{param}\");\n        return nullptr;\n    }}\n    return toHandle<{h}>({class}::create({param}, user_data, free_user_data));\n}}\n\n"
     )
 }
 

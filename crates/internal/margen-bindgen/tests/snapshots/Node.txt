@@ -172,36 +172,42 @@ MARGEN_API margen_status margen_node_remove_child(margen_node* self, margen_node
 
 MARGEN_API uint16_t margen_node_node_type(margen_node* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_node_type, self);
     auto& impl = fromHandle<margen_node>(self);
     return callDirect<uint16_t>([&]() -> decltype(auto) { return impl.nodeType(); });
 }
 
 MARGEN_API margen_string margen_node_node_name(margen_node* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_node_name, self);
     auto& impl = fromHandle<margen_node>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.nodeName(); }));
 }
 
 MARGEN_API margen_string margen_node_base_uri(margen_node* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_base_uri, self);
     auto& impl = fromHandle<margen_node>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.baseURI(); }));
 }
 
 MARGEN_API bool margen_node_is_connected(margen_node* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_is_connected, self);
     auto& impl = fromHandle<margen_node>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.isConnected(); });
 }
 
 MARGEN_API margen_document* margen_node_owner_document(margen_node* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_owner_document, self);
     auto& impl = fromHandle<margen_node>(self);
     return callDirect<margen_document*>([&]() -> decltype(auto) { return impl.ownerDocument(); });
 }
 
 MARGEN_API margen_status margen_node_get_root_node(margen_node* self, const margen_get_root_node_options* options, margen_node** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_get_root_node, self, options, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_node>(self);
     WebCore::Node::GetRootNodeOptions v_1;
@@ -213,18 +219,21 @@ MARGEN_API margen_status margen_node_get_root_node(margen_node* self, const marg
 
 MARGEN_API margen_node* margen_node_parent_node(margen_node* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_parent_node, self);
     auto& impl = fromHandle<margen_node>(self);
     return callDirect<margen_node*>([&]() -> decltype(auto) { return impl.parentNode(); });
 }
 
 MARGEN_API margen_element* margen_node_parent_element(margen_node* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_parent_element, self);
     auto& impl = fromHandle<margen_node>(self);
     return callDirect<margen_element*>([&]() -> decltype(auto) { return impl.parentElement(); });
 }
 
 MARGEN_API margen_status margen_node_has_child_nodes(margen_node* self, bool* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_has_child_nodes, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_node>(self);
     if (!result)
@@ -234,42 +243,49 @@ MARGEN_API margen_status margen_node_has_child_nodes(margen_node* self, bool* re
 
 MARGEN_API margen_node_list* margen_node_child_nodes(margen_node* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_child_nodes, self);
     auto& impl = fromHandle<margen_node>(self);
     return callDirect<margen_node_list*>([&]() -> decltype(auto) { return impl.childNodes(); });
 }
 
 MARGEN_API margen_node* margen_node_first_child(margen_node* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_first_child, self);
     auto& impl = fromHandle<margen_node>(self);
     return callDirect<margen_node*>([&]() -> decltype(auto) { return impl.firstChild(); });
 }
 
 MARGEN_API margen_node* margen_node_last_child(margen_node* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_last_child, self);
     auto& impl = fromHandle<margen_node>(self);
     return callDirect<margen_node*>([&]() -> decltype(auto) { return impl.lastChild(); });
 }
 
 MARGEN_API margen_node* margen_node_previous_sibling(margen_node* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_previous_sibling, self);
     auto& impl = fromHandle<margen_node>(self);
     return callDirect<margen_node*>([&]() -> decltype(auto) { return impl.previousSibling(); });
 }
 
 MARGEN_API margen_node* margen_node_next_sibling(margen_node* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_next_sibling, self);
     auto& impl = fromHandle<margen_node>(self);
     return callDirect<margen_node*>([&]() -> decltype(auto) { return impl.nextSibling(); });
 }
 
 MARGEN_API margen_string margen_node_node_value(margen_node* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_node_value, self);
     auto& impl = fromHandle<margen_node>(self);
     return callDirect<margen_string>([&]() -> decltype(auto) { return impl.nodeValue(); });
 }
 
 MARGEN_API margen_status margen_node_set_node_value(margen_node* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_set_node_value, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_node>(self);
     auto v_2 = fromC(value);
@@ -278,12 +294,14 @@ MARGEN_API margen_status margen_node_set_node_value(margen_node* self, margen_st
 
 MARGEN_API margen_string margen_node_text_content(margen_node* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_text_content, self);
     auto& impl = fromHandle<margen_node>(self);
     return callDirect<margen_string>([&]() -> decltype(auto) { return impl.textContent(); });
 }
 
 MARGEN_API margen_status margen_node_set_text_content(margen_node* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_set_text_content, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_node>(self);
     auto v_2 = fromC(value);
@@ -292,6 +310,7 @@ MARGEN_API margen_status margen_node_set_text_content(margen_node* self, margen_
 
 MARGEN_API margen_status margen_node_normalize(margen_node* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_normalize, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_node>(self);
     return call([&]() -> decltype(auto) { return impl.normalize(); });
@@ -299,6 +318,7 @@ MARGEN_API margen_status margen_node_normalize(margen_node* self)
 
 MARGEN_API margen_status margen_node_clone_node(margen_node* self, bool deep, margen_node** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_clone_node, self, deep, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_node>(self);
     auto v_1 = deep;
@@ -309,6 +329,7 @@ MARGEN_API margen_status margen_node_clone_node(margen_node* self, bool deep, ma
 
 MARGEN_API margen_status margen_node_is_equal_node(margen_node* self, margen_node* other, bool* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_is_equal_node, self, other, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_node>(self);
     auto* v_1 = fromNullableHandle<margen_node>(other);
@@ -319,6 +340,7 @@ MARGEN_API margen_status margen_node_is_equal_node(margen_node* self, margen_nod
 
 MARGEN_API margen_status margen_node_is_same_node(margen_node* self, margen_node* other, bool* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_is_same_node, self, other, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_node>(self);
     auto* v_1 = fromNullableHandle<margen_node>(other);
@@ -329,6 +351,7 @@ MARGEN_API margen_status margen_node_is_same_node(margen_node* self, margen_node
 
 MARGEN_API margen_status margen_node_compare_document_position(margen_node* self, margen_node* other, uint16_t* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_compare_document_position, self, other, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_node>(self);
     if (!other) return nullArgument("other");
@@ -340,6 +363,7 @@ MARGEN_API margen_status margen_node_compare_document_position(margen_node* self
 
 MARGEN_API margen_status margen_node_contains(margen_node* self, margen_node* other, bool* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_contains, self, other, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_node>(self);
     auto* v_1 = fromNullableHandle<margen_node>(other);
@@ -350,6 +374,7 @@ MARGEN_API margen_status margen_node_contains(margen_node* self, margen_node* ot
 
 MARGEN_API margen_status margen_node_lookup_prefix(margen_node* self, margen_str namespace_uri, margen_string* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_lookup_prefix, self, namespace_uri, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_node>(self);
     auto v_2 = WTF::AtomString { fromC(namespace_uri) };
@@ -360,6 +385,7 @@ MARGEN_API margen_status margen_node_lookup_prefix(margen_node* self, margen_str
 
 MARGEN_API margen_status margen_node_lookup_namespace_uri(margen_node* self, margen_str prefix, margen_string* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_lookup_namespace_uri, self, prefix, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_node>(self);
     auto v_2 = WTF::AtomString { fromC(prefix) };
@@ -370,6 +396,7 @@ MARGEN_API margen_status margen_node_lookup_namespace_uri(margen_node* self, mar
 
 MARGEN_API margen_status margen_node_is_default_namespace(margen_node* self, margen_str namespace_uri, bool* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_is_default_namespace, self, namespace_uri, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_node>(self);
     auto v_2 = WTF::AtomString { fromC(namespace_uri) };
@@ -380,6 +407,7 @@ MARGEN_API margen_status margen_node_is_default_namespace(margen_node* self, mar
 
 MARGEN_API margen_status margen_node_insert_before(margen_node* self, margen_node* node, margen_node* child, margen_node** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_insert_before, self, node, child, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_node>(self);
     if (!node) return nullArgument("node");
@@ -395,6 +423,7 @@ MARGEN_API margen_status margen_node_insert_before(margen_node* self, margen_nod
 
 MARGEN_API margen_status margen_node_append_child(margen_node* self, margen_node* node, margen_node** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_append_child, self, node, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_node>(self);
     if (!node) return nullArgument("node");
@@ -409,6 +438,7 @@ MARGEN_API margen_status margen_node_append_child(margen_node* self, margen_node
 
 MARGEN_API margen_status margen_node_replace_child(margen_node* self, margen_node* node, margen_node* child, margen_node** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_replace_child, self, node, child, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_node>(self);
     if (!node) return nullArgument("node");
@@ -425,6 +455,7 @@ MARGEN_API margen_status margen_node_replace_child(margen_node* self, margen_nod
 
 MARGEN_API margen_status margen_node_remove_child(margen_node* self, margen_node* child, margen_node** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_node_remove_child, self, child, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_node>(self);
     if (!child) return nullArgument("child");

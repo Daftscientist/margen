@@ -14,8 +14,10 @@
  * It is header-only and inline over the C API of margen/margen.h: handles are classes that release their reference when
  * destroyed, strings go in as std::string_view and come out as std::string, and a failed call throws
  * margen::DomException. The web API's classes are generated (margen/web.hpp, one per interface, with snake_case
- * members: document.create_element, element.class_list); the Window is written here. Every call must be made on the
- * document thread, the thread that made the first window.
+ * members: document.create_element, element.class_list); the Window is written here. Any thread may call anything: the
+ * engine runs on a thread of its own, a call from another thread is handed to it and waits for the result, and a
+ * listener runs on the thread whose call fired it (margen/abi.h, "Threads"). `window.batch(f)` runs f on the engine
+ * thread, so the many calls inside it cost one hand-over.
  */
 #ifndef MARGEN_MARGEN_HPP
 #define MARGEN_MARGEN_HPP
@@ -23,10 +25,45 @@
 #include <margen/margen.h>
 #include <margen/web.hpp>
 
+#include <exception>
+#include <optional>
+#include <type_traits>
+#include <utility>
+
 namespace margen {
 
-/* Makes the calling thread the document thread and sets the engine up on it (margen_init). A Window does it for you;
-   call it before using the web API without a window. False on any thread but the document thread. */
+/* Runs f on the engine thread (the document thread), waits for it and returns its result. Everything f does is a direct
+   call and the listeners it fires run on the engine thread too, so many calls cost one hand-over. An exception f throws
+   is rethrown here. Throws DomException (InvalidStateError) if the engine cannot run it. */
+template<typename F> auto run_on_document_thread(F&& f) -> std::invoke_result_t<F&>
+{
+    using Result = std::invoke_result_t<F&>;
+    struct Job {
+        F& function;
+        std::exception_ptr error {};
+        std::conditional_t<std::is_void_v<Result>, char, std::optional<Result>> result {};
+    } job { f };
+    auto run = [](void* context) {
+        auto& job = *static_cast<Job*>(context);
+        try {
+            if constexpr (std::is_void_v<Result>)
+                job.function();
+            else
+                job.result.emplace(job.function());
+        } catch (...) {
+            job.error = std::current_exception(); /* never unwind into the engine */
+        }
+    };
+    if (!margen_run_on_document_thread(run, &job))
+        detail::check(MARGEN_INVALID_STATE_ERR);
+    if (job.error)
+        std::rethrow_exception(job.error);
+    if constexpr (!std::is_void_v<Result>)
+        return std::move(*job.result);
+}
+
+/* Starts the engine thread and sets the engine up on it (margen_init). A Window does it for you; call it before using
+   the web API without a window. Any thread may call it. False only if the engine cannot run. */
 inline bool init() { return margen_init(); }
 
 /* An engine a window runs. Without engines a window has the DOM only. */
@@ -102,6 +139,13 @@ public:
         margen_css_style_declaration* result;
         detail::check(margen_window_get_computed_style(m_raw, element.as_raw(), detail::str(pseudo_element), &result));
         return CSSStyleDeclaration::from_owned(result);
+    }
+
+    /* Runs f on the engine thread and returns its result (run_on_document_thread): the calls inside f are direct, so a
+       loop of hundreds of them pays for one hand-over instead of one each. */
+    template<typename F> auto batch(F&& f) const -> std::invoke_result_t<F&>
+    {
+        return run_on_document_thread(std::forward<F>(f));
     }
 
     /* The C handle, still owned by this object. */

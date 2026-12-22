@@ -367,35 +367,135 @@ describe('callbacks', () => {
 });
 
 describe('threads', () => {
-  test('a release off the document thread is queued, then run on it', async () => {
+  test('a release on another thread runs at once, through the hand-over, and is not queued', async () => {
     let document = new margen.Window().document;
     let div = document.createElement('div');
     assert.equal(counters.liveObjects(), 2);
-    // Another thread drops one reference of the div: it must not release at once.
+    // Another thread drops one reference of the div, as a finalizer on a pool thread would.
     const { kHandle } = require('../lib/runtime');
     counters.releaseFromOtherThread(div[kHandle]);
-    assert.equal(counters.pendingReleases(), 1, 'queued, not released on the wrong thread');
-    assert.equal(counters.liveObjects(), 2);
-    margen.drainReleaseQueue();
-    assert.equal(counters.pendingReleases(), 0);
-    assert.equal(counters.liveObjects(), 2, 'the queued release dropped the extra reference only');
+    assert.equal(counters.pendingReleases(), 0, 'nothing waits in the queue');
+    assert.equal(counters.liveObjects(), 2, 'the release dropped the extra reference only');
     div = null;
     document = null;
   });
 
-  test('a second thread cannot load the addon', async () => {
+  test('worker threads each load the addon and use documents of their own at the same time', async () => {
     const { Worker } = require('node:worker_threads');
-    const worker = new Worker(
-      `require('node:worker_threads').parentPort.postMessage((() => {
-         try { require(process.env.MARGEN_NODE_ADDON); return 'loaded'; } catch (error) { return error.message; }
-       })())`,
-      { eval: true },
-    );
-    const message = await new Promise((resolve, reject) => {
+    const source = `
+      const { parentPort, workerData } = require('node:worker_threads');
+      const margen = require(workerData.lib);
+      const document = new margen.Window().document;
+      const root = document.createElement('div');
+      let wrong = 0;
+      for (let n = 0; n < 200; n += 1) {
+        const child = document.createElement('span');
+        child.setAttribute('data-n', String(n));
+        root.appendChild(child);
+        root.classList.add('c' + workerData.index + '-' + n);
+        if (child.getAttribute('data-n') !== String(n)) wrong += 1;
+        try { document.createElement('two words'); wrong += 1; } catch (error) {
+          if (error.name !== 'InvalidCharacterError') wrong += 1;
+        }
+      }
+      parentPort.postMessage({ wrong, classes: root.classList.length });
+    `;
+    const lib = require.resolve('../lib');
+    const results = await Promise.all(Array.from({ length: 6 }, (_, index) => new Promise((resolve, reject) => {
+      const worker = new Worker(source, { eval: true, workerData: { lib, index } });
+      worker.once('message', resolve);
+      worker.once('error', reject);
+    })));
+    for (const result of results) assert.deepEqual(result, { wrong: 0, classes: 200 });
+  });
+
+  test('a listener runs on the thread that dispatched, and may call the library again', async () => {
+    const { Worker } = require('node:worker_threads');
+    const source = `
+      const { parentPort, workerData, threadId } = require('node:worker_threads');
+      const margen = require(workerData.lib);
+      const document = new margen.Window().document;
+      const target = document.createElement('p');
+      let heardOn = null;
+      target.addEventListener('ping', (event) => {
+        heardOn = threadId;
+        margen.Element.downcast(event.currentTarget).id = 'heard';
+      });
+      target.dispatchEvent(new margen.Event('ping'));
+      parentPort.postMessage({ heardOn, threadId, id: target.id });
+    `;
+    const lib = require.resolve('../lib');
+    const result = await new Promise((resolve, reject) => {
+      const worker = new Worker(source, { eval: true, workerData: { lib } });
       worker.once('message', resolve);
       worker.once('error', reject);
     });
-    await worker.terminate();
-    assert.match(message, /one thread only/);
+    assert.equal(result.heardOn, result.threadId);
+    assert.notEqual(result.threadId, 0);
+    assert.equal(result.id, 'heard');
+  });
+});
+
+describe('cost', () => {
+  test('what a call costs from the JavaScript thread, and through an Async variant', async () => {
+    const document = new margen.Window().document;
+    const div = document.createElement('div');
+    const calls = 20000;
+    for (let i = 0; i < 2000; i += 1) div.tagName; // warm up
+    const started = process.hrtime.bigint();
+    for (let i = 0; i < calls; i += 1) div.tagName;
+    const readNs = Number(process.hrtime.bigint() - started) / calls;
+    const asyncCalls = 2000;
+    const asyncStarted = process.hrtime.bigint();
+    for (let i = 0; i < asyncCalls; i += 1) await div.getAttributeAsync('a');
+    const asyncNs = Number(process.hrtime.bigint() - asyncStarted) / asyncCalls;
+    console.log(`cost node element.tagName: ${readNs.toFixed(0)} ns; element.getAttributeAsync awaited: ${asyncNs.toFixed(0)} ns`);
+    assert.ok(readNs < 1e6 && asyncNs < 1e7);
+  });
+});
+
+describe('promises', () => {
+  test('an Async variant returns a promise for the result, and a failure rejects it', async () => {
+    const document = new margen.Window().document;
+    const element = await document.createElementAsync('section');
+    await element.setAttributeAsync('data-x', 'héllo');
+    assert.equal(await element.getAttributeAsync('data-x'), 'héllo');
+    assert.equal(await element.getAttributeAsync('missing'), null);
+    await assert.rejects(() => document.createElementAsync('two words'), (error) => {
+      assert.ok(error instanceof margen.DomException);
+      assert.equal(error.name, 'InvalidCharacterError');
+      return true;
+    });
+    assert.equal((await document.createElementAsync('div')).tagName, 'DIV', 'the queue goes on after a failure');
+  });
+
+  test('calls run in the order they were started, and the event loop gets turns between them', async () => {
+    const document = new margen.Window().document;
+    const classes = document.createElement('div').classList;
+    let timers = 0;
+    const timer = setInterval(() => { timers += 1; }, 1);
+    // A fast machine finishes a few batches before the first timer is due, so go on until one has run: a queue that kept
+    // the event loop to itself would never let it.
+    const deadline = Date.now() + 10000;
+    let batches = 0;
+    while (batches < 5 || (timers === 0 && Date.now() < deadline)) {
+      const first = batches * 40;
+      await Promise.all(Array.from({ length: 40 }, (_, n) => classes.addAsync('t' + (first + n))));
+      batches += 1;
+    }
+    clearInterval(timer);
+    assert.equal(classes.value, Array.from({ length: batches * 40 }, (_, n) => 't' + n).join(' '));
+    assert.ok(timers > 0, 'timers ran while the calls were waiting for their turns');
+  });
+
+  test('runAsync runs several calls in one turn and returns what they return', async () => {
+    const document = new margen.Window().document;
+    const length = await margen.runAsync(() => {
+      const classes = document.createElement('div').classList;
+      for (let n = 0; n < 100; n += 1) classes.add('c' + n);
+      return classes.length;
+    });
+    assert.equal(length, 100);
+    await assert.rejects(margen.runAsync(() => { throw new RangeError('from the call'); }), RangeError);
   });
 });

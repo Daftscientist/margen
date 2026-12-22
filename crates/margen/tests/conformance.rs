@@ -5,12 +5,12 @@
 //! result of every case is written to the file named by MARGEN_CONFORMANCE_REPORT (default: the test's scratch
 //! directory), which bindings/conformance/check.py reads.
 //!
-//! One test, because the first window makes its thread the document thread for the whole process.
+//! One test, because the counters it checks after every case (live objects, strings, wrong-thread calls) count for the
+//! whole process. The calls are made on the test's thread and handed to the engine's own.
 
-use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::rc::{Rc, Weak};
+use std::sync::{Arc, Mutex, Weak};
 
 use margen::dom::{
     AddEventListenerOptions, AddEventListenerOptionsOrBool, Document, DomTokenList, Element, Event, EventInit, EventListener, EventTarget, Node,
@@ -157,14 +157,14 @@ fn optional<T>(value: Option<T>, wrap: impl FnOnce(T) -> Object) -> Value {
 /// the listeners, which read and set variables while the engine calls them.
 #[derive(Default)]
 struct Context {
-    vars: RefCell<HashMap<String, Value>>,
-    log: RefCell<Vec<Value>>,
-    callbacks: RefCell<Vec<Weak<()>>>,
+    vars: Mutex<HashMap<String, Value>>,
+    log: Mutex<Vec<Value>>,
+    callbacks: Mutex<Vec<Weak<()>>>,
 }
 
 impl Context {
     fn var(&self, name: &str) -> Value {
-        self.vars.borrow().get(name).cloned().unwrap_or_else(|| panic!("no variable {name}"))
+        self.vars.lock().unwrap().get(name).cloned().unwrap_or_else(|| panic!("no variable {name}"))
     }
 }
 
@@ -224,10 +224,10 @@ fn listener_options(value: Option<&Value>) -> Option<AddEventListenerOptionsOrBo
 }
 
 /// An EventListener that does what the actions say (bindings/conformance/README.md).
-fn make_listener(ctx: &Rc<Context>, actions: &[Json]) -> EventListener {
-    let alive = Rc::new(());
-    ctx.callbacks.borrow_mut().push(Rc::downgrade(&alive));
-    let context = Rc::downgrade(ctx);
+fn make_listener(ctx: &Arc<Context>, actions: &[Json]) -> EventListener {
+    let alive = Arc::new(());
+    ctx.callbacks.lock().unwrap().push(Arc::downgrade(&alive));
+    let context = Arc::downgrade(ctx);
     let actions = actions.to_vec();
     EventListener::new(move |event: &Event| {
         let _alive = &alive;
@@ -246,9 +246,9 @@ fn make_listener(ctx: &Rc<Context>, actions: &[Json]) -> EventListener {
                     "text" => Value::String(action["text"].as_str().unwrap().into()),
                     other => panic!("unknown log kind {other}"),
                 };
-                ctx.log.borrow_mut().push(entry);
+                ctx.log.lock().unwrap().push(entry);
             } else if let Some(name) = action.get("keep").and_then(Json::as_str) {
-                ctx.vars.borrow_mut().insert(name.into(), Value::Object(Object::Event(event.clone())));
+                ctx.vars.lock().unwrap().insert(name.into(), Value::Object(Object::Event(event.clone())));
             } else if let Some(tag) = action.get("appendChild").and_then(Json::as_str) {
                 let document = ctx.var(action["document"].as_str().unwrap());
                 let target = event.current_target().expect("dispatching");
@@ -263,11 +263,11 @@ fn make_listener(ctx: &Rc<Context>, actions: &[Json]) -> EventListener {
 }
 
 fn live_callbacks(ctx: &Context) -> usize {
-    ctx.callbacks.borrow().iter().filter(|w| w.upgrade().is_some()).count()
+    ctx.callbacks.lock().unwrap().iter().filter(|w| w.upgrade().is_some()).count()
 }
 
 /// Carries out one operation. `Err` is a failure the library reported.
-fn operation(ctx: &Rc<Context>, step: &Json, op: &str, on: Option<&Value>, args: &[Value]) -> Result<Value, DomException> {
+fn operation(ctx: &Arc<Context>, step: &Json, op: &str, on: Option<&Value>, args: &[Value]) -> Result<Value, DomException> {
     let on = || on.expect("the operation needs a receiver").object();
     let arg = |i: usize| args.get(i).unwrap_or_else(|| panic!("{op} needs argument {}", i + 1));
     Ok(match op {
@@ -330,7 +330,7 @@ fn operation(ctx: &Rc<Context>, step: &Json, op: &str, on: Option<&Value>, args:
         // Rust frees an object when its last handle is dropped: there is nothing to collect.
         "collect" => Value::Null,
         "abiVersion" => Value::Number(if margen::runtime::abi_matches() { 1.0 } else { 0.0 }),
-        "log" => Value::List(ctx.log.borrow().clone()),
+        "log" => Value::List(ctx.log.lock().unwrap().clone()),
         // A Rust listener cannot fail (see the case's notApplicable), so nothing is ever reported.
         "reportedErrors" => Value::List(Vec::new()),
         // "release" and "dropOnOtherThread" take a variable's name and are handled by run_step.
@@ -364,10 +364,10 @@ fn matches(ctx: &Context, actual: &Value, expected: &Json) -> bool {
     equals(actual, &resolve(ctx, expected))
 }
 
-fn run_step(ctx: &Rc<Context>, step: &Json) -> Result<(), String> {
+fn run_step(ctx: &Arc<Context>, step: &Json) -> Result<(), String> {
     let op = step["op"].as_str().unwrap();
     if op == "release" {
-        ctx.vars.borrow_mut().remove(step["var"].as_str().unwrap());
+        ctx.vars.lock().unwrap().remove(step["var"].as_str().unwrap());
         return Ok(());
     }
     if op == "dropOnOtherThread" {
@@ -409,7 +409,7 @@ fn run_step(ctx: &Rc<Context>, step: &Json) -> Result<(), String> {
         }
     }
     if let Some(name) = step.get("as").and_then(Json::as_str) {
-        ctx.vars.borrow_mut().insert(name.into(), value);
+        ctx.vars.lock().unwrap().insert(name.into(), value);
     }
     Ok(())
 }
@@ -419,11 +419,11 @@ fn run_case(case: &Json) -> Result<(), String> {
     if testing::live_objects() != 0 {
         return Err("objects left over from an earlier case".into());
     }
-    let ctx = Rc::new(Context::default());
+    let ctx = Arc::new(Context::default());
     for (index, step) in case["steps"].as_array().unwrap().iter().enumerate() {
         run_step(&ctx, step).map_err(|e| format!("step {} ({step}): {e}", index + 1))?;
     }
-    ctx.vars.borrow_mut().clear();
+    ctx.vars.lock().unwrap().clear();
     drop(ctx);
     let (objects, strings, wrong) = (testing::live_objects(), testing::live_strings(), testing::wrong_thread_calls());
     if objects != 0 {
@@ -443,7 +443,7 @@ fn every_case_of_the_shared_suite() {
     testing::enable();
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let cases: Json = serde_json::from_str(&std::fs::read_to_string(manifest.join("../../bindings/conformance/cases.json")).unwrap()).unwrap();
-    // The document thread is this one, from the first window on.
+    // Starts the engine's thread, which every call below is handed to.
     assert!(margen::init(), "the engine is free for this test");
 
     let mut report = Vec::new();

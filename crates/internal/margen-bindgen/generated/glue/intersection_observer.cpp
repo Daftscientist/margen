@@ -14,11 +14,13 @@ extern "C" {
 
 MARGEN_API void margen_intersection_observer_release(margen_intersection_observer* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_intersection_observer* margen_intersection_observer_retain(margen_intersection_observer* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_retain, self);
     return retainHandle(self);
 }
 
@@ -29,11 +31,13 @@ MARGEN_API void margen_intersection_observer_release_later(margen_intersection_o
 
 MARGEN_API void margen_intersection_observer_entry_release(margen_intersection_observer_entry* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_entry_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_intersection_observer_entry* margen_intersection_observer_entry_retain(margen_intersection_observer_entry* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_entry_retain, self);
     return retainHandle(self);
 }
 
@@ -44,6 +48,7 @@ MARGEN_API void margen_intersection_observer_entry_release_later(margen_intersec
 
 MARGEN_API void margen_intersection_observer_entry_array_free(margen_intersection_observer_entry_array array)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_entry_array_free, array);
     for (size_t i = 0; i < array.len; ++i)
         margen_intersection_observer_entry_release(array.items[i]);
     std::free(array.items);
@@ -71,10 +76,11 @@ MARGEN_API void margen_intersection_observer_init_default(margen_intersection_ob
 
 MARGEN_API margen_status margen_intersection_observer_new(margen_document* document, margen_intersection_observer_callback callback, const margen_intersection_observer_init* options, margen_intersection_observer** result)
 {
-    if (!document) { if (callback.free_user_data) callback.free_user_data(callback.user_data); return nullArgument("document"); }
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_new, document, callback, options, result);
+    if (!document) { margen::abi::freeUserData(callback.free_user_data, callback.user_data); return nullArgument("document"); }
     auto& documentImpl = fromHandle<margen_document>(document);
     WebCore::ScriptExecutionContext* context = &documentImpl;
-    if (!callback.invoke) { if (callback.free_user_data) callback.free_user_data(callback.user_data); return nullArgument("callback"); }
+    if (!callback.invoke) { margen::abi::freeUserData(callback.free_user_data, callback.user_data); return nullArgument("callback"); }
     WTF::Ref<WebCore::IntersectionObserverCallback> v_1 = MargenIntersectionObserverCallback::create(context, callback);
     WebCore::IntersectionObserver::Init v_2;
     if (auto s = dictFromC(options, v_2)) return s;
@@ -85,30 +91,35 @@ MARGEN_API margen_status margen_intersection_observer_new(margen_document* docum
 
 MARGEN_API margen_node* margen_intersection_observer_root(margen_intersection_observer* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_root, self);
     auto& impl = fromHandle<margen_intersection_observer>(self);
     return callDirect<margen_node*>([&]() -> decltype(auto) { return impl.root(); });
 }
 
 MARGEN_API margen_string margen_intersection_observer_root_margin(margen_intersection_observer* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_root_margin, self);
     auto& impl = fromHandle<margen_intersection_observer>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.rootMargin(); }));
 }
 
 MARGEN_API margen_string margen_intersection_observer_scroll_margin(margen_intersection_observer* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_scroll_margin, self);
     auto& impl = fromHandle<margen_intersection_observer>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.scrollMargin(); }));
 }
 
 MARGEN_API margen_f64_array margen_intersection_observer_thresholds(margen_intersection_observer* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_thresholds, self);
     auto& impl = fromHandle<margen_intersection_observer>(self);
     return callDirect<margen_f64_array>([&]() -> decltype(auto) { return impl.thresholds(); });
 }
 
 MARGEN_API margen_status margen_intersection_observer_observe(margen_intersection_observer* self, margen_element* target)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_observe, self, target);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_intersection_observer>(self);
     if (!target) return nullArgument("target");
@@ -118,6 +129,7 @@ MARGEN_API margen_status margen_intersection_observer_observe(margen_intersectio
 
 MARGEN_API margen_status margen_intersection_observer_unobserve(margen_intersection_observer* self, margen_element* target)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_unobserve, self, target);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_intersection_observer>(self);
     if (!target) return nullArgument("target");
@@ -127,6 +139,7 @@ MARGEN_API margen_status margen_intersection_observer_unobserve(margen_intersect
 
 MARGEN_API margen_status margen_intersection_observer_disconnect(margen_intersection_observer* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_disconnect, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_intersection_observer>(self);
     return call([&]() -> decltype(auto) { return impl.disconnect(); });
@@ -134,6 +147,7 @@ MARGEN_API margen_status margen_intersection_observer_disconnect(margen_intersec
 
 MARGEN_API margen_status margen_intersection_observer_take_records(margen_intersection_observer* self, margen_intersection_observer_entry_array* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_take_records, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_intersection_observer>(self);
     if (!result)
@@ -143,6 +157,7 @@ MARGEN_API margen_status margen_intersection_observer_take_records(margen_inters
 
 MARGEN_API margen_status margen_intersection_observer_entry_new(const margen_intersection_observer_entry_init* intersection_observer_entry_init, margen_intersection_observer_entry** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_entry_new, intersection_observer_entry_init, result);
     std::optional<WebCore::IntersectionObserverEntry::Init> v_1;
     if (auto s = dictFromC(intersection_observer_entry_init, v_1)) return s;
     if (!result)
@@ -152,42 +167,49 @@ MARGEN_API margen_status margen_intersection_observer_entry_new(const margen_int
 
 MARGEN_API double margen_intersection_observer_entry_time(margen_intersection_observer_entry* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_entry_time, self);
     auto& impl = fromHandle<margen_intersection_observer_entry>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.time(); });
 }
 
 MARGEN_API margen_dom_rect_read_only* margen_intersection_observer_entry_root_bounds(margen_intersection_observer_entry* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_entry_root_bounds, self);
     auto& impl = fromHandle<margen_intersection_observer_entry>(self);
     return callDirect<margen_dom_rect_read_only*>([&]() -> decltype(auto) { return impl.rootBounds(); });
 }
 
 MARGEN_API margen_dom_rect_read_only* margen_intersection_observer_entry_bounding_client_rect(margen_intersection_observer_entry* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_entry_bounding_client_rect, self);
     auto& impl = fromHandle<margen_intersection_observer_entry>(self);
     return callDirect<margen_dom_rect_read_only*>([&]() -> decltype(auto) { return impl.boundingClientRect(); });
 }
 
 MARGEN_API margen_dom_rect_read_only* margen_intersection_observer_entry_intersection_rect(margen_intersection_observer_entry* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_entry_intersection_rect, self);
     auto& impl = fromHandle<margen_intersection_observer_entry>(self);
     return callDirect<margen_dom_rect_read_only*>([&]() -> decltype(auto) { return impl.intersectionRect(); });
 }
 
 MARGEN_API bool margen_intersection_observer_entry_is_intersecting(margen_intersection_observer_entry* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_entry_is_intersecting, self);
     auto& impl = fromHandle<margen_intersection_observer_entry>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.isIntersecting(); });
 }
 
 MARGEN_API double margen_intersection_observer_entry_intersection_ratio(margen_intersection_observer_entry* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_entry_intersection_ratio, self);
     auto& impl = fromHandle<margen_intersection_observer_entry>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.intersectionRatio(); });
 }
 
 MARGEN_API margen_element* margen_intersection_observer_entry_target(margen_intersection_observer_entry* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_entry_target, self);
     auto& impl = fromHandle<margen_intersection_observer_entry>(self);
     return callDirect<margen_element*>([&]() -> decltype(auto) { return impl.target(); });
 }

@@ -3,8 +3,8 @@ package margen_test
 // Tests of the Go package against the C test double (bindings/testdouble), which stands in for the real library.
 // Run them with test/run.sh from bindings/go: it builds the test double and sets the cgo flags.
 //
-// The engine is single threaded and Go moves goroutines between threads, so every call into the library is made on one
-// goroutine that is locked to its thread (documentThread below), the way an application would do it.
+// Most tests run their body on one goroutine that is locked to its thread (documentThread below), which makes a test's
+// failure easy to read. The package does not need that: threads_test.go calls from many goroutines that are not locked.
 
 import (
 	"errors"
@@ -42,6 +42,15 @@ func onDocumentThread(t *testing.T, body func()) {
 	}
 }
 
+// newDocument is the empty document of a new window. The window is dropped at once: a document outlives it.
+func newDocument() (*margen.Document, error) {
+	window, err := margen.NewWindow()
+	if err != nil {
+		return nil, err
+	}
+	return window.Document(), nil
+}
+
 // must stops the test on an error. It panics, which onDocumentThread turns into a failure on the test's goroutine.
 func must[T any](value T, err error) T {
 	if err != nil {
@@ -57,14 +66,13 @@ func ok(err error) {
 }
 
 // settle collects garbage until the engine has `want` live objects. Go releases an object when the garbage collector
-// has found its wrapper unreachable and run its finalizer, which queues the release; draining the queue runs it.
+// has found its wrapper unreachable and run its finalizer, which releases it.
 func settle(t *testing.T, want int, what string) {
 	t.Helper()
 	got := -1
 	for attempt := 0; attempt < 200; attempt++ {
 		runtime.GC()
 		time.Sleep(5 * time.Millisecond)
-		onDocumentThread(t, margen.DrainReleaseQueue)
 		if got = testdouble.LiveObjects(); got == want {
 			return
 		}
@@ -101,7 +109,7 @@ func TestABIVersion(t *testing.T) {
 func TestCreateAndNavigate(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument(nil))
+		document := must(newDocument())
 		div := must(document.CreateElement("div", nil))
 		equal(t, div.TagName(), "DIV", "tag name")
 		equal(t, div.FirstChild() == nil, true, "no child yet")
@@ -116,7 +124,7 @@ func TestCreateAndNavigate(t *testing.T) {
 func TestHandlesAreReleasedWhenCollected(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument(nil))
+		document := must(newDocument())
 		must(document.CreateElement("div", nil))
 		equal(t, testdouble.LiveObjects(), 2, "document and element")
 	})
@@ -127,7 +135,7 @@ func TestTheTreeKeepsChildrenAlive(t *testing.T) {
 	leakCheck(t)
 	var child *margen.Node
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument(nil))
+		document := must(newDocument())
 		must(document.AppendChild(must(document.CreateElement("p", nil))))
 		child = document.FirstChild()
 	})
@@ -139,7 +147,7 @@ func TestTheTreeKeepsChildrenAlive(t *testing.T) {
 func TestDowncastAndUpcast(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument(nil))
+		document := must(newDocument())
 		element := must(document.CreateElement("span", nil))
 		asNode := must(document.AppendChild(element))
 		again := margen.ElementFrom(asNode)
@@ -158,7 +166,7 @@ func TestDowncastAndUpcast(t *testing.T) {
 func TestNilIsNotAnObject(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument(nil))
+		document := must(newDocument())
 		defer func() {
 			equal(t, recover() != nil, true, "a nil argument panics with a clear message")
 		}()
@@ -169,7 +177,7 @@ func TestNilIsNotAnObject(t *testing.T) {
 func TestStringsRoundTripUTF8(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		div := must(must(margen.NewDocument(nil)).CreateElement("div", nil))
+		div := must(must(newDocument()).CreateElement("div", nil))
 		text := "héllo 世界 \U0001F600"
 		ok(div.SetId(text))
 		equal(t, div.Id(), text, "id")
@@ -187,7 +195,7 @@ func TestStringsRoundTripUTF8(t *testing.T) {
 func TestStringsArePassedWithTheirLength(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument(nil))
+		document := must(newDocument())
 		must(document.CreateElement("a", nil))
 		// The test double checks every byte of a name. If the binding stopped at the NUL ("a") this would succeed.
 		_, err := document.CreateElement("a\x00b", nil)
@@ -198,7 +206,7 @@ func TestStringsArePassedWithTheirLength(t *testing.T) {
 func TestSequencesOfStrings(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		div := must(must(margen.NewDocument(nil)).CreateElement("div", nil))
+		div := must(must(newDocument()).CreateElement("div", nil))
 		classes := div.ClassList()
 		ok(classes.Add("a", "b", "a"))
 		equal(t, classes.Value(), "a b", "value")
@@ -212,7 +220,7 @@ func TestSequencesOfStrings(t *testing.T) {
 func TestErrors(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument(nil))
+		document := must(newDocument())
 		_, err := document.CreateElement("not a name", nil)
 		var exception *margen.DOMException
 		equal(t, errors.As(err, &exception), true, "a *DOMException")
@@ -237,7 +245,7 @@ func TestErrors(t *testing.T) {
 func TestAFailedCallChangesNothing(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		classes := must(must(margen.NewDocument(nil)).CreateElement("div", nil)).ClassList()
+		classes := must(must(newDocument()).CreateElement("div", nil)).ClassList()
 		ok(classes.Add("ok"))
 		err := classes.Add("fine", "has space")
 		equal(t, errors.Is(err, margen.ErrInvalidCharacter), true, "rejected")
@@ -262,7 +270,7 @@ func TestDictionaries(t *testing.T) {
 func TestUnionsTakeADictionaryABooleanOrNothing(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument(nil))
+		document := must(newDocument())
 		div := must(document.CreateElement("div", nil))
 		var calls []string
 		listener := margen.NewEventListener(func(event *margen.Event) { calls = append(calls, event.Type()) })
@@ -280,7 +288,7 @@ func TestUnionsTakeADictionaryABooleanOrNothing(t *testing.T) {
 func TestTheListenerReceivesTheEvent(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument(nil))
+		document := must(newDocument())
 		div := must(document.CreateElement("div", nil))
 		var seen []string
 		// The function must not hold div: the engine keeps the function alive as long as div lives, so the pair would
@@ -298,7 +306,7 @@ func TestAnEventMayBeKeptAfterTheCallback(t *testing.T) {
 	leakCheck(t)
 	var kept *margen.Event
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument(nil))
+		document := must(newDocument())
 		div := must(document.CreateElement("div", nil))
 		ok(div.AddEventListener("x", margen.NewEventListener(func(event *margen.Event) { kept = event }), nil))
 		must(div.DispatchEvent(must(margen.NewEvent("x", nil))))
@@ -313,7 +321,7 @@ func TestAPanicInAListenerIsReportedAndDispatchGoesOn(t *testing.T) {
 	margen.SetCallbackPanicHandler(func(value any) { reported = append(reported, value) })
 	defer margen.SetCallbackPanicHandler(nil)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument(nil))
+		document := must(newDocument())
 		div := must(document.CreateElement("div", nil))
 		var order []string
 		ok(div.AddEventListener("x", margen.NewEventListener(func(*margen.Event) {
@@ -334,7 +342,7 @@ func TestTheCallbackIsFreedWithTheListener(t *testing.T) {
 	leakCheck(t)
 	var freed atomic.Bool
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument(nil))
+		document := must(newDocument())
 		div := must(document.CreateElement("div", nil))
 		marker := new(finalizable)
 		runtime.SetFinalizer(marker, func(*finalizable) { freed.Store(true) })
@@ -353,7 +361,7 @@ func TestTheCallbackIsFreedWithTheListener(t *testing.T) {
 func TestAListenerMayChangeTheTree(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument(nil))
+		document := must(newDocument())
 		div := must(document.CreateElement("div", nil))
 		ok(div.AddEventListener("x", margen.NewEventListener(func(event *margen.Event) {
 			target := margen.NodeFrom(event.CurrentTarget())
@@ -364,21 +372,14 @@ func TestAListenerMayChangeTheTree(t *testing.T) {
 	})
 }
 
-func TestAReleaseOnAnotherThreadIsQueuedThenRunOnTheDocumentThread(t *testing.T) {
+func TestAFinalizerReleasesAtOnceNotThroughTheQueue(t *testing.T) {
 	leakCheck(t)
 	onDocumentThread(t, func() {
-		document := must(margen.NewDocument(nil))
+		document := must(newDocument())
 		must(document.CreateElement("div", nil))
 	})
-	// The finalizer runs on a goroutine of the runtime's, not on the document thread: it must queue the release.
-	deadline := time.Now().Add(5 * time.Second)
-	for testdouble.PendingReleases() == 0 && time.Now().Before(deadline) {
-		runtime.GC()
-		time.Sleep(5 * time.Millisecond)
-	}
-	if testdouble.PendingReleases() == 0 && testdouble.LiveObjects() != 0 {
-		t.Fatalf("nothing was queued, but %d objects are alive", testdouble.LiveObjects())
-	}
-	onDocumentThread(t, margen.DrainReleaseQueue)
-	equal(t, testdouble.PendingReleases(), 0, "the queue is empty after draining")
+	// The finalizer runs on a goroutine of the runtime's, not on the engine's thread: the library hands the release
+	// over to its thread, so nothing waits in the queue and nothing needs draining.
+	settle(t, 0, "the finalizers released both objects")
+	equal(t, testdouble.PendingReleases(), 0, "nothing was queued")
 }

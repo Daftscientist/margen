@@ -1656,9 +1656,22 @@ inline bool PropertyParserCustom::consumeAlignShorthand(CSSParserTokenRange& ran
     if (!prop1)
         return false;
 
-    // If there are no more tokens, that prop2 should use re-use the original range. This is the equivalent of copying and validating prop1.
-    if (range.atEnd())
+    if (range.atEnd()) {
+        // justify-content has no baseline values: a baseline position alone in place-content means `start` there.
+        // The value is `baseline`, or the pair `last baseline`. Two values are not affected: `baseline baseline` stays invalid.
+        auto isBaselinePosition = [](const CSSValue& value) {
+            RefPtr pair = dynamicDowncast<CSSValuePair>(value);
+            return isValueID(pair ? pair->second() : value, CSSValueBaseline);
+        };
+        if (shorthand.id() == CSSPropertyPlaceContent && isBaselinePosition(*prop1)) {
+            result.addPropertyForCurrentShorthand(state, longhands[0], prop1.releaseNonNull());
+            result.addPropertyForCurrentShorthand(state, longhands[1], CSSKeywordValue::create(CSSValueStart));
+            return true;
+        }
+
+        // If there are no more tokens, that prop2 should use re-use the original range. This is the equivalent of copying and validating prop1.
         range = rangeCopy;
+    }
 
     RefPtr prop2 = CSSPropertyParsing::parseStylePropertyLonghand(range, longhands[1], state);
     if (!prop2 || !range.atEnd())

@@ -3717,7 +3717,10 @@ static RefPtr<CSSValue> consumeFontPalette(CSSParserTokenRange& range, CSS::Prop
     if (auto result = consumeIdent(range, isKeywordValidForFontPalette))
         return result;
     // <dashed-ident>
-    return consumeDashedIdent(range, state);
+    if (auto result = consumeDashedIdent(range, state))
+        return result;
+    // <palette-mix()-override-function>
+    return consumePaletteMixFunction(range, state);
 }
 
 static RefPtr<CSSValue> consumeFontVariantLigatures(CSSParserTokenRange& range)

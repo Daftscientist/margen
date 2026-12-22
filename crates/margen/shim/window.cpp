@@ -87,11 +87,12 @@ void margen_window_init_default(margen_window_init* out)
 
 margen_status margen_window_new(const margen_window_init* init, margen_window** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_window_new, init, result);
     if (!result)
         return margen::glue::nullArgument("result");
     *result = nullptr;
     if (!margen_init())
-        return setLastError(MARGEN_INVALID_STATE_ERR, "windows belong to the document thread, the thread that created the first window: create this one there"_s);
+        return setLastError(MARGEN_INVALID_STATE_ERR, "the engine could not start: another thread of the program is the document thread"_s);
 
     // A caller built against an older header passes a shorter struct; the fields it does not know keep their defaults.
     margen_window_init values;
@@ -165,6 +166,7 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
 
 margen_window* margen_window_retain(margen_window* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_window_retain, self);
     MARGEN_ASSERT_DOCUMENT_THREAD();
     if (self)
         ++self->references;
@@ -173,6 +175,7 @@ margen_window* margen_window_retain(margen_window* self)
 
 void margen_window_release(margen_window* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_window_release, self);
     MARGEN_ASSERT_DOCUMENT_THREAD();
     if (self && !--self->references)
         delete self;
@@ -190,35 +193,41 @@ void margen_window_release_later(margen_window* self)
 
 margen_document* margen_window_document(margen_window* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_window_document, self);
     return margen::glue::toHandle<margen_document>(self->document.get());
 }
 
 uint32_t margen_window_inner_width(margen_window* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_window_inner_width, self);
     MARGEN_ASSERT_DOCUMENT_THREAD();
     return self->environment.width;
 }
 
 uint32_t margen_window_inner_height(margen_window* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_window_inner_height, self);
     MARGEN_ASSERT_DOCUMENT_THREAD();
     return self->environment.height;
 }
 
 double margen_window_device_pixel_ratio(margen_window* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_window_device_pixel_ratio, self);
     MARGEN_ASSERT_DOCUMENT_THREAD();
     return self->environment.device_scale_factor;
 }
 
 bool margen_window_has_engine(margen_window* self, margen_engine engine)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_window_has_engine, self, engine);
     MARGEN_ASSERT_DOCUMENT_THREAD();
     return engine == MARGEN_ENGINE_STYLE && self->style;
 }
 
 margen_status margen_window_get_computed_style(margen_window* self, margen_element* element, margen_str pseudoElement, margen_css_style_declaration** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_window_get_computed_style, self, element, pseudoElement, result);
     if (!result)
         return margen::glue::nullArgument("result");
     *result = nullptr;

@@ -58,7 +58,12 @@ fn main() {
     fs::write(out.join("undefined.rsp"), undefined).unwrap();
     println!("cargo:rustc-cdylib-link-arg=-Wl,--version-script={}", out.join("exports.map").display());
     println!("cargo:rustc-cdylib-link-arg=-Wl,@{}", out.join("undefined.rsp").display());
-    println!("cargo:rustc-cdylib-link-arg=-Wl,-z,defs");
+    // A sanitizer build (scripts/margen-sanitize) is the exception: it leaves the sanitizer runtime's symbols for the
+    // program that loads a shared library to provide, so they are undefined here by design.
+    let sanitized = std::env::var("CARGO_ENCODED_RUSTFLAGS").is_ok_and(|flags| flags.contains("-fsanitize="));
+    if !sanitized {
+        println!("cargo:rustc-cdylib-link-arg=-Wl,-z,defs");
+    }
     println!("cargo:rustc-cdylib-link-arg=-Wl,-soname,libmargen.so");
     // The tests compare the library's exports with this list.
     println!("cargo:rustc-env=MARGEN_EXPORTS={}", out.join("exports.txt").display());

@@ -47,6 +47,13 @@
 //! takes the role first; the engine thread then stops, and every [`run`] fails with a message saying so. Attach the
 //! loop inside a job instead, as above.
 //!
+//! # While the engine thread waits for another thread
+//!
+//! The engine thread can be in the middle of a job that is waiting for another thread: the C library runs a callback
+//! on the thread whose call caused it, and waits there (margen-abi, "Threads"). A job that the waiting thread then asks
+//! for cannot go through the queue, which nobody is reading. The library that does the waiting says how to reach the
+//! engine thread instead ([`set_waiting_route`]), and [`run`] takes that way first.
+//!
 //! # The platform
 //!
 //! The engine thread is started through margen-platform, like every thread WTF starts, so the platform host knows its
@@ -86,8 +93,6 @@ extern crate margen_platform;
 #[cfg(feature = "std-host")]
 extern crate margen_host_std;
 
-type Job = Box<dyn FnOnce() + Send + 'static>;
-
 /// The stack of the engine thread. The HTML parser and the tree algorithms recurse with the depth of the document.
 const STACK_SIZE: usize = 64 << 20;
 
@@ -116,7 +121,7 @@ struct Queue {
 }
 
 struct QueueState {
-    jobs: VecDeque<Job>,
+    jobs: VecDeque<EngineJob>,
     /// False once the engine thread has stopped (or never started): nothing would run a job sent now.
     open: bool,
 }
@@ -125,7 +130,7 @@ static QUEUE: Queue = Queue { state: Mutex::new(QueueState { jobs: VecDeque::new
 
 impl Queue {
     /// Queues a job for the engine thread; gives it back when the engine thread has stopped.
-    fn send(&self, job: Job) -> Result<(), Job> {
+    fn send(&self, job: EngineJob) -> Result<(), EngineJob> {
         let mut state = self.state.lock();
         if !state.open {
             return Err(job);
@@ -137,7 +142,7 @@ impl Queue {
     }
 
     /// The next job, waiting for one.
-    fn receive(&self) -> Job {
+    fn receive(&self) -> EngineJob {
         let mut state = self.state.lock();
         loop {
             if let Some(job) = state.jobs.pop_front() {
@@ -287,6 +292,21 @@ fn run_without_threads<T>(job: impl FnOnce() -> T) -> T {
     job()
 }
 
+/// A job on its way to the engine thread.
+pub type EngineJob = Box<dyn FnOnce() + Send + 'static>;
+
+/// Runs a job on the engine thread while that thread is waiting for the calling thread, and returns once it has run.
+/// Gives the job back, not run, when the engine thread is not waiting for this thread. See [`set_waiting_route`].
+pub type WaitingRoute = fn(EngineJob) -> Result<(), EngineJob>;
+
+static WAITING_ROUTE: OnceLock<WaitingRoute> = OnceLock::new();
+
+/// Tells [`run`] how to reach the engine thread from a thread that the engine thread is waiting for (see the module
+/// documentation). For the one library that makes the engine thread wait, margen-abi; the first call wins.
+pub fn set_waiting_route(route: WaitingRoute) {
+    let _ = WAITING_ROUTE.set(route);
+}
+
 /// Set when the engine thread stopped instead of running jobs, with the reason.
 static STOPPED: OnceLock<&'static str> = OnceLock::new();
 
@@ -376,10 +396,17 @@ pub fn run<T: Send>(job: impl FnOnce() -> T + Send) -> T {
     // SAFETY: the task may borrow from the caller's frame, so its lifetime is erased only to cross the queue. This
     // function does not return before the task is gone: the reply is set once the task has run, or when the task
     // (which owns the replier) has been dropped, run or not. A task the queue refuses comes back and is dropped here.
-    let task: Job = unsafe { core::mem::transmute::<Box<dyn FnOnce() + Send + '_>, Job>(task) };
-    if let Err(refused) = QUEUE.send(task) {
-        drop(refused);
-        stopped();
+    let task: EngineJob = unsafe { core::mem::transmute::<Box<dyn FnOnce() + Send + '_>, EngineJob>(task) };
+    // The engine thread may be waiting for this very thread (a callback): then it takes the job directly.
+    let unrouted = match WAITING_ROUTE.get() {
+        Some(route) => route(task).err(),
+        None => Some(task),
+    };
+    if let Some(task) = unrouted {
+        if let Err(refused) = QUEUE.send(task) {
+            drop(refused);
+            stopped();
+        }
     }
     let mut outcome = reply.outcome.lock();
     loop {
@@ -395,6 +422,44 @@ pub fn run<T: Send>(job: impl FnOnce() -> T + Send) -> T {
                 stopped()
             }
         }
+    }
+}
+
+/// Queues `job` for the engine thread and returns without waiting for it to run. Jobs run in the order they were queued,
+/// together with those of [`run`]; this holds on the engine thread too, where the job runs after the current one. The
+/// one exception is a thread of the program's own that adopted the engine ([`adopt`]) or a platform without threads:
+/// nothing reads a queue there, so the job runs in place.
+///
+/// For callers that cannot afford to block inside [`run`]: the C library's hand-over of a foreign thread's call, which
+/// must stay free to run the callbacks that call causes (margen-abi, "Threads"), and finalisers. Only a call that comes
+/// before the engine thread has started waits, for it to start. A panic in `job` is caught and dropped on the engine
+/// thread, which keeps running. Panics when the engine thread cannot run jobs (a thread of the program's own adopted the
+/// engine and this is another one, or the single thread of a platform without threads is not WebKit's main thread);
+/// callers that must not unwind catch it with [`margen_platform::thread::catch_panic`].
+pub fn post(job: impl FnOnce() + Send + 'static) {
+    if !platform_thread::available() {
+        run_without_threads(job);
+        return;
+    }
+    if *OWNER.lock() == Owner::Adopted {
+        if !is_engine_thread() {
+            panic!("{ADOPTED_ELSEWHERE}");
+        }
+        job();
+        return;
+    }
+    // An engine thread that cannot become WebKit's main thread drops the jobs waiting for it. A caller of [`run`] is
+    // told; a posted job would just vanish, with whoever waits for what it does. So nothing is posted before the thread
+    // is known to run jobs.
+    if ENGINE_THREAD.load(Ordering::Acquire) == 0 {
+        start();
+    }
+    let task: EngineJob = Box::new(move || {
+        let _ = platform_thread::catch_panic(job);
+    });
+    if let Err(refused) = QUEUE.send(task) {
+        drop(refused);
+        stopped();
     }
 }
 
