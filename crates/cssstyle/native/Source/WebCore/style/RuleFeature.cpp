@@ -38,6 +38,7 @@
 #include "StylePropertiesInlines.h"
 #include "StyleRule.h"
 #include <wtf/MainThread.h>
+#include <wtf/text/MakeString.h>
 
 namespace WebCore {
 namespace Style {
@@ -245,8 +246,11 @@ void RuleFeatureSet::recursivelyCollectFeaturesFromSelector(SelectorFeatures& se
                 idsMatchingAncestorsInRules.add(selector->value());
             else if (matchElement.hasRelation || matchElement.relation != MatchElement::Relation::Subject)
                 selectorFeatures.ids.append({ selector, matchElement, context.isNegation, scopeSourcesForFeature() });
-        } else if (selector->match() == CSSSelector::Match::Class)
+        } else if (selector->match() == CSSSelector::Match::Class || selector->match() == CSSSelector::Match::ClassPrefix) {
+            // ".foo-*" is a class feature too: a change to a class name that starts with "foo-" may change the match.
+            // addToMap files it under classPrefixInvalidationKey().
             selectorFeatures.classes.append({ selector, matchElement, context.isNegation, scopeSourcesForFeature() });
+        }
         else if (selector->isAttributeSelector()) {
             attributeLowercaseLocalNamesInRules.add(selector->attribute().localNameLowercase());
             attributeLocalNamesInRules.add(selector->attribute().localName());
@@ -330,6 +334,11 @@ bool unlikelyToHaveSelectorForAttribute(const AtomString& name)
     return name == HTMLNames::classAttr->localName() || name == HTMLNames::idAttr->localName() || name == HTMLNames::styleAttr->localName();
 }
 
+AtomString classPrefixInvalidationKey(const AtomString& prefix)
+{
+    return makeAtomString(prefix, ' ');
+}
+
 static PseudoClassInvalidationKey makePseudoClassInvalidationKey(CSSSelector::PseudoClass pseudoClass, const CSSSelector& selector)
 {
     AtomString attributeName;
@@ -405,7 +414,10 @@ void RuleFeatureSet::collectFeatures(CollectionContext& collectionContext, const
     auto addToMap = [&]<typename HostAffectingNames>(auto& map, auto& entries, HostAffectingNames hostAffectingNames) {
         for (auto& entry : entries) {
             auto& [selector, matchElement, isNegation, scopeSources] = entry;
-            auto& name = selector->value();
+            bool isPrefix = selector->match() == CSSSelector::Match::ClassPrefix;
+            auto name = isPrefix ? classPrefixInvalidationKey(selector->value()) : selector->value();
+            if (isPrefix)
+                usesClassPrefixRules = true;
 
             auto& featureVector = *map.ensure(name, [] {
                 return makeUnique<RuleFeatureVector>();
@@ -556,6 +568,7 @@ void RuleFeatureSet::add(const RuleFeatureSet& other)
     usesFirstLetterRules = usesFirstLetterRules || other.usesFirstLetterRules;
     hasStartingStyleRules = hasStartingStyleRules || other.hasStartingStyleRules;
     usesHasPseudoClass = usesHasPseudoClass || other.usesHasPseudoClass;
+    usesClassPrefixRules = usesClassPrefixRules || other.usesClassPrefixRules;
 }
 
 void RuleFeatureSet::registerSubstitutionAttribute(const AtomString& attributeName, AffectsShadowTree affectsShadowTree)
@@ -590,6 +603,7 @@ void RuleFeatureSet::clear()
     usesFirstLineRules = false;
     usesFirstLetterRules = false;
     hasStartingStyleRules = false;
+    usesClassPrefixRules = false;
 }
 
 void RuleFeatureSet::shrinkToFit()

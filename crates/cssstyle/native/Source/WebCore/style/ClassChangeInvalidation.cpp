@@ -28,6 +28,7 @@
 
 #include "ElementChildIteratorInlines.h"
 #include "ElementRareData.h"
+#include "RuleFeature.h"
 #include "SpaceSplitString.h"
 #include "StyleInvalidationFunctions.h"
 #include <wtf/BitVector.h>
@@ -88,9 +89,41 @@ static ClassChangeVector computeClassChanges(const SpaceSplitString& oldClasses,
     return changedClasses;
 }
 
+// A rule with ".foo-*" depends on every class name that starts with "foo-", and the rule features record it under
+// classPrefixInvalidationKey("foo-") (RuleFeature.cpp). So changing the class "foo-bar" is also a change of "foo-": add
+// one change for each prefix of a changed class name that ends with a hyphen. The keys are held in `prefixKeys`, which
+// the changes point into, so it has to outlive them.
+static void addClassPrefixChanges(ClassChangeVector& classChanges, Vector<AtomString>& prefixKeys)
+{
+    auto changeCount = classChanges.size();
+    for (size_t i = 0; i < changeCount; ++i) {
+        auto change = classChanges[i];
+        StringView name { *change.className };
+        for (auto hyphen = name.find('-'); hyphen != notFound; hyphen = name.find('-', hyphen + 1)) {
+            auto key = classPrefixInvalidationKey(name.left(hyphen + 1).toAtomString());
+            // Two added classes can share a prefix; one change per prefix and direction is enough.
+            bool known = std::ranges::any_of(classChanges.span().subspan(changeCount), [&](auto& existing) {
+                return existing.className == key.impl() && existing.type == change.type;
+            });
+            if (known)
+                continue;
+            classChanges.append({ key.impl(), change.type });
+            prefixKeys.append(WTF::move(key));
+        }
+    }
+}
+
 void ClassChangeInvalidation::computeInvalidation(const SpaceSplitString& oldClasses, const SpaceSplitString& newClasses)
 {
     auto classChanges = computeClassChanges(oldClasses, newClasses);
+
+    bool usesClassPrefixRules = false;
+    traverseRuleFeatures(m_element, [&] (const RuleFeatureSet& features, bool) {
+        usesClassPrefixRules = usesClassPrefixRules || features.usesClassPrefixRules;
+    });
+    Vector<AtomString> prefixKeys;
+    if (usesClassPrefixRules)
+        addClassPrefixChanges(classChanges, prefixKeys);
 
     bool shouldInvalidateCurrent = false;
     bool mayAffectStyleInShadowTree = false;

@@ -230,6 +230,11 @@ void RuleSet::addRuleToBucket(RuleData& ruleData)
                 }
                 break;
             }
+            case CSSSelector::Match::ClassPrefix:
+                // ".foo-*" has no bucket of its own: the buckets are keyed by one name and this selector matches many
+                // class names. A rule with no other bucketable selector in its subject compound stays in the universal
+                // bucket, which is checked for every element; the class invalidation (RuleFeature.cpp) is separate.
+                break;
             case CSSSelector::Match::Exact:
             case CSSSelector::Match::Set:
             case CSSSelector::Match::List:

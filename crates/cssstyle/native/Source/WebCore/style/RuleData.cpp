@@ -80,6 +80,10 @@ static inline MatchBasedOnRuleHash NODELETE computeMatchBasedOnRuleHash(const CS
         return MatchBasedOnRuleHash::ClassA;
     if (selector.match() == CSSSelector::Match::Class)
         return MatchBasedOnRuleHash::ClassB;
+    // ".foo-*" is not decided by the rule hash: the hash stands for one class name, and the selector matches any class
+    // name that starts with the prefix, so the selector must be checked.
+    if (selector.match() == CSSSelector::Match::ClassPrefix)
+        return MatchBasedOnRuleHash::None;
     // FIXME: Valueless [attribute] case can be handled here too.
 
     return MatchBasedOnRuleHash::None;
