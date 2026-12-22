@@ -35,11 +35,11 @@ impl<T> Native<T> {
 }
 
 /// A string the native side allocated with malloc, copied into Rust and freed.
-pub(crate) unsafe fn take_string(ptr: *mut std::os::raw::c_char, len: usize) -> Option<String> {
+pub(crate) unsafe fn take_string(ptr: *mut core::ffi::c_char, len: usize) -> Option<String> {
     if ptr.is_null() {
         return None;
     }
-    let bytes = std::slice::from_raw_parts(ptr.cast::<u8>(), len);
+    let bytes = core::slice::from_raw_parts(ptr.cast::<u8>(), len);
     let string = String::from_utf8_lossy(bytes).into_owned();
     margen_fontvalues_string_free(ptr);
     Some(string)

@@ -11,7 +11,7 @@
 
 #if USE(SKIA)
 
-#include <mutex>
+#include <wtf/Threading.h>
 
 namespace WebCore {
 
@@ -50,8 +50,9 @@ SkiaFontBackend* installedSkiaBackend { nullptr };
 
 void installSkiaFontBackend()
 {
-    static std::once_flag once;
-    std::call_once(once, [] {
+    // WTF's callOnce, not std::call_once: it is safe across the threads a margen-platform host starts.
+    static OnceFlag once;
+    callOnce(once, [] {
         auto backend = std::make_unique<SkiaFontBackend>();
         installedSkiaBackend = backend.get();
         installFontBackend(WTF::move(backend));
