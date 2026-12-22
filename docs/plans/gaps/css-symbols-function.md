@@ -8,6 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | style |
 | Crates | `cssparse`, `cssstyle`, `boxlayout` |
 | Effort estimate | 2 days |
+| Status | done (2026-12-22) |
 | How sure the cause is | checked (test, failure line and engine code read) |
 
 ### Cause
@@ -36,3 +37,7 @@ list-style-type and the list-style shorthand reject symbols(&lt;symbols-type>? &
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight packages `cssom-live`, `boxlayout-2 and g5-modern` own part of the same paths; start after they merge or coordinate the paths
+
+### Result
+
+All 18 tests pass. `symbols()` with the five types is parsed (a type is dropped when it is `symbolic`), serialized, computed and inherited, and a list marker renders it through an anonymous counter style. Not done, in `docs/STUBS.md`: `<image>` symbols, and `symbols()` inside `counter()` and `counters()`.
