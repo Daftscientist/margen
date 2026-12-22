@@ -190,6 +190,8 @@ def run(step):
         return number_of(margen.EventListener(lambda event: call_back(callback_id, [number_of(event)])))
     if op == "filter":
         raise NotInApi("Python: no NodeFilter")
+    if op == "deliver":
+        raise NotInApi("Python: no MutationObserver")
     if op != "call":
         raise NotInApi("unknown step")
     fn = step["fn"]

@@ -241,6 +241,17 @@ async function main() {
     }
   }
 
+  // Whether the page's own scripts ever call the engine: the first web API call with one of them on the stack, not
+  // counting what this file and testharness.js call for themselves. A page that never does has tested nothing of
+  // Margen's, whatever its tests say (run.py, is_enrolled).
+  let callsEngine = false;
+  rt.watchCalls(() => {
+    // "at name (file:line:column)"; the frames of this layer and of Bun itself are passed over.
+    const script = new Error().stack.split('\n').slice(1).find((frame) => !frame.includes(__dirname) && !/\(?native\b/.test(frame));
+    callsEngine = script !== undefined && !script.includes('/resources/testharness.js');
+    return callsEngine;
+  });
+
   // ---- Scripts ---------------------------------------------------------------------------------------------------
   // document.currentScript is the script element that is running (the engine runs none, so it would say null).
   let runningScript = null;
@@ -324,6 +335,7 @@ async function main() {
   result.virtual_ms = Math.round(now);
   result.scripts = ran;
   result.errors = errors;
+  result.calls_engine = callsEngine;
   if (args.trace) {
     result.steps = counts;
     fs.writeFileSync(args.trace, traceLines.join('\n') + (traceLines.length ? '\n' : ''));

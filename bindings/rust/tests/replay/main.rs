@@ -13,14 +13,16 @@
 //! `MARGEN_REPLAY_CALLS` when this program is built.
 //!
 //! Objects are kept as their root interface (`EventTarget` for every node) and reached as a derived one with the crate's
-//! checked casts (`Element::downcast(&target)`). Equality is identity in the crate (docs/BINDINGS.md, section 12), so an
-//! object gets the same number each time it is returned, keyed by the address every handle of it holds.
+//! checked casts (`Element::downcast(&target)`). Equality is identity in the crate (docs/BINDINGS.md, section 12): an
+//! object gets the same number each time it is returned, found by the address every handle of it holds, and the crate's
+//! `==` must agree (`rp_put_obj`).
 
 use std::any::Any;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::io::{BufRead, Write};
+use std::rc::Rc;
 
 use margen::dom::{EventListener, MutationObserver, NodeFilter};
 // `dom`, `html` and `cssom` (the crate's modules) are imported by the call table included below.
@@ -50,18 +52,30 @@ fn rp_obj<T: Clone + 'static>(v: &Json) -> T {
     OBJECTS.with(|o| o.borrow()[n].downcast_ref::<T>().expect("an object of the root type the call takes").clone())
 }
 
-/// Writes the number of the object at `address`, keeping `object` (a clone of its root handle) on first sight.
-fn rp_put_obj(out: &mut String, address: usize, object: Box<dyn Any>) {
-    let n = NUMBERS.with(|numbers| {
-        *numbers.borrow_mut().entry(address).or_insert_with(|| {
-            OBJECTS.with(|o| {
-                let mut o = o.borrow_mut();
-                o.push(object);
-                o.len() - 1
-            })
-        })
+/// Writes the number of `object`, the root handle of the object at `address`, keeping a clone of it on first sight. The
+/// number is found by address, and the crate's `==` has to agree: the object kept under that number is equal, and the
+/// object kept last is not.
+fn rp_put_obj<T: Clone + PartialEq + 'static>(out: &mut String, address: usize, object: &T) {
+    let known = NUMBERS.with(|numbers| numbers.borrow().get(&address).copied());
+    let equal = |kept: Option<&Box<dyn Any>>| kept.and_then(|k| k.downcast_ref::<T>()).map(|k| k == object);
+    let n = OBJECTS.with(|o| {
+        let mut o = o.borrow_mut();
+        if let Some(n) = known {
+            return if equal(o.get(n)) == Some(true) { Ok(n) } else { Err("== says no for one object") };
+        }
+        if equal(o.last()) == Some(true) {
+            return Err("== says yes for two objects");
+        }
+        o.push(Box::new(object.clone()));
+        Ok(o.len() - 1)
     });
-    let _ = write!(out, "{{\"o\":{n}}}");
+    let _ = match n {
+        Ok(n) => {
+            NUMBERS.with(|numbers| numbers.borrow_mut().insert(address, n));
+            write!(out, "{{\"o\":{n}}}")
+        }
+        Err(why) => write!(out, "{{\"unequal\":\"{why}\"}}"),
+    };
 }
 
 // ---- Arguments ------------------------------------------------------------------------------------------------------
@@ -151,10 +165,27 @@ fn call_back(id: i64, args: String) -> f64 {
     RETURNED.with(|r| *r.borrow())
 }
 
-fn object_json(address: usize, root: Box<dyn Any>) -> String {
+fn object_json<T: Clone + PartialEq + 'static>(address: usize, root: &T) -> String {
     let mut out = String::new();
     rp_put_obj(&mut out, address, root);
     out
+}
+
+type MutationCallback = Rc<dyn Fn(&[dom::MutationRecord], &MutationObserver)>;
+
+thread_local! {
+    /// The callbacks given to `MutationObserver::new`, by the id the trace has for them.
+    static MUTATION_CALLBACKS: RefCell<HashMap<i64, MutationCallback>> = RefCell::new(HashMap::new());
+}
+
+fn mutation_callback(id: i64) -> MutationCallback {
+    let callback: MutationCallback = Rc::new(move |records, observer| {
+        let list: Vec<String> = records.iter().map(|r| object_json(r.as_raw() as usize, r)).collect();
+        let me = object_json(observer.as_raw() as usize, observer);
+        call_back(id, format!("[[{}],{me}]", list.join(",")));
+    });
+    MUTATION_CALLBACKS.with(|c| c.borrow_mut().insert(id, callback.clone()));
+    callback
 }
 
 // ---- Steps ----------------------------------------------------------------------------------------------------------
@@ -177,7 +208,7 @@ fn run(step: &Json, out: &mut String) -> Result<(), Answer> {
             let window = Window::new(init).map_err(Answer::Exception)?;
             let document = window.document();
             let root: &dom::EventTarget = &document;
-            rp_put_obj(out, root.as_raw() as usize, Box::new(root.clone()));
+            rp_put_obj(out, root.as_raw() as usize, root);
             WINDOW.with(|w| *w.borrow_mut() = Some(window));
         }
         "computed_style" => {
@@ -186,38 +217,45 @@ fn run(step: &Json, out: &mut String) -> Result<(), Answer> {
             let style = WINDOW
                 .with(|w| w.borrow().as_ref().expect("a window").get_computed_style(&element, pseudo.as_deref()))
                 .map_err(Answer::Exception)?;
-            rp_put_obj(out, style.as_raw() as usize, Box::new(style.clone()));
+            rp_put_obj(out, style.as_raw() as usize, &style);
         }
         "listener" => {
             let id = rp_int(rp_key(step, "cb").unwrap_or(&NULL));
             let listener = EventListener::new(move |event| {
-                let args = format!("[{}]", object_json(event.as_raw() as usize, Box::new(event.clone())));
+                let args = format!("[{}]", object_json(event.as_raw() as usize, event));
                 call_back(id, args);
             });
-            rp_put_obj(out, listener.as_raw() as usize, Box::new(listener.clone()));
+            rp_put_obj(out, listener.as_raw() as usize, &listener);
         }
         "filter" => {
             let id = rp_int(rp_key(step, "cb").unwrap_or(&NULL));
             let filter = NodeFilter::new(move |node| {
                 let root: &dom::EventTarget = node;
-                let args = format!("[{}]", object_json(root.as_raw() as usize, Box::new(root.clone())));
+                let args = format!("[{}]", object_json(root.as_raw() as usize, root));
                 call_back(id, args) as u16
             });
-            rp_put_obj(out, filter.as_raw() as usize, Box::new(filter.clone()));
+            rp_put_obj(out, filter.as_raw() as usize, &filter);
+        }
+        "deliver" => {
+            // As the host's event loop: the engine queues the records and has no call to deliver them (see the C replayer).
+            let records: Vec<dom::MutationRecord> =
+                rp_items(rp_key(step, "records").unwrap_or(&NULL)).iter().map(rp_obj::<dom::MutationRecord>).collect();
+            let observer = rp_obj::<MutationObserver>(rp_key(step, "observer").unwrap_or(&NULL));
+            let id = rp_int(rp_key(step, "cb").unwrap_or(&NULL));
+            if let Some(callback) = MUTATION_CALLBACKS.with(|c| c.borrow().get(&id).cloned()) {
+                callback(&records, &observer);
+            }
+            rp_put_raw(out, "null");
         }
         "call" => {
             let name = rp_key(step, "fn").and_then(Json::as_str).unwrap_or("");
             if name == "margen_mutation_observer_new" {
                 let document = dom::Document::downcast(&rp_obj::<dom::EventTarget>(&rp_items(args)[0])).expect("a document");
                 let id = rp_int(rp_key(&rp_items(args)[1], "callback").unwrap_or(&NULL));
-                let observer = MutationObserver::new(&document, move |records, observer| {
-                    let list: Vec<String> =
-                        records.iter().map(|r| object_json(r.as_raw() as usize, Box::new(r.clone()))).collect();
-                    let me = object_json(observer.as_raw() as usize, Box::new(observer.clone()));
-                    call_back(id, format!("[[{}],{me}]", list.join(",")));
-                })
-                .map_err(Answer::Exception)?;
-                rp_put_obj(out, observer.as_raw() as usize, Box::new(observer.clone()));
+                let callback = mutation_callback(id);
+                let observer = MutationObserver::new(&document, move |records, observer| callback(records, observer))
+                    .map_err(Answer::Exception)?;
+                rp_put_obj(out, observer.as_raw() as usize, &observer);
             } else {
                 rp_call(name, args, out)?;
             }

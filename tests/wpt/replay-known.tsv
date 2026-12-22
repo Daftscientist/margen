@@ -1,10 +1,82 @@
 # Differences between Bun and the replays (scripts/verify/wpt-bun/replay.py) that are understood and are not a fault of a
-# language's binding. They are counted as known in the replay's table and do not fail it. Tab-separated: page (* for any),
-# language (python, rust, c, cpp, or * for any), a text the description of the difference contains, and the reason.
-css/css-values/random-alias-property.tentative.html	*	margen_css_style_declaration_get_property_value: result: 	random() gives another number on every run, by its specification (css-values-5): each language's engine made its own
-css/css-values/random-computed.tentative.html	*	margen_css_style_declaration_get_property_value: result: 	random() gives another number on every run, by its specification (css-values-5): each language's engine made its own
-css/css-values/random-item-computed.html	*	margen_css_style_declaration_get_property_value: result: 	random() gives another number on every run, by its specification (css-values-5): each language's engine made its own
-css/css-values/random-unresolvable-argument.tentative.html	*	margen_css_style_declaration_get_property_value: result: 	random() gives another number on every run, by its specification (css-values-5): each language's engine made its own
-*	c	the replayer exited with status -6 after the last step	libmargen aborts when the main thread ends after it measured a font (the font cache's timer outlives the thread's timers); every step was compared before that. An engine fault: C has no wrapper. For the other languages replay.py counts it as known only on a page where C ended the same way (docs/TESTING.md, "Known differences")
+# language's binding. They are counted as known in the replay's table and do not fail it. Tab-separated: page,
+# language (python, rust, c, cpp, or * for any), a text the description of the difference contains, and the reason. A text
+# that starts with "numbers only: " is for two values that are the same but for their numbers.
+#
+# The abort at exit: when the main thread has measured a font (a computed style with a length in `lh` does), libmargen
+# aborts after main() returns, because the font cache's timer outlives the thread's timers. Every step was compared before
+# that. It is a fault of the engine: C has no wrapper. So it is listed for C, page by page; for another language replay.py
+# counts it as known only on a page where C ended the same way (docs/TESTING.md, "Known differences").
+css/css-animations/animation-base-response-001.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-conditional/container-queries/container-size-rem-change.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-conditional/container-queries/font-relative-calc-dynamic.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-conditional/container-queries/font-relative-units-dynamic.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-conditional/container-queries/font-relative-units.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-conditional/container-queries/style-query-registered-custom-rem-change.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-conditional/container-queries/style-query-registered-custom-root-relative-units-change.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-conditional/container-queries/style-range-dynamic.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-fonts/font-size-computed.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-fonts/math-script-level-and-math-style/math-script-level-002.tentative.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-fonts/math-script-level-and-math-style/math-script-level-004.tentative.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-fonts/variations/font-weight-lighter-bolder.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-forms/appearance-base-cursor.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-masking/parsing/mask-image-computed.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-properties-values-api/non-computed-unit-cycles.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-properties-values-api/registered-property-computation.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-properties-values-api/unit-cycles.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-pseudo/marker-variable-computed-style.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-pseudo/pseudo-replaced-elements.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-shapes/shape-outside/values/shape-margin-001.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-shapes/shape-outside/values/shape-outside-circle-004.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-shapes/shape-outside/values/shape-outside-circle-005.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-shapes/shape-outside/values/shape-outside-computed-shape-000.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-shapes/shape-outside/values/shape-outside-ellipse-004.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-shapes/shape-outside/values/shape-outside-ellipse-005.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-shapes/shape-outside/values/shape-outside-inset-003.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-shapes/shape-outside/values/shape-outside-polygon-004.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-shapes/shape-outside/values/shape-outside-shape-arguments-000.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-text-decor/parsing/text-decoration-inset-computed.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-text/tab-size/tab-size-computed-value-001.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-text/word-spacing/word-spacing-computed-001.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-transitions/after-change-style-inherited.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-transitions/properties-value-001.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-transitions/properties-value-003.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-transitions/properties-value-inherit-001.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-transitions/properties-value-inherit-002.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-transitions/transition-base-response-001.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-values/acos-asin-atan-atan2-computed.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-values/animations/line-height-lh-transition.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-values/attr-all-types.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-values/getComputedStyle-calc-mixed-units-002.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-values/getComputedStyle-calc-mixed-units-003.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-values/hypot-pow-sqrt-computed.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-values/lh-unit-004.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-values/lh-unit-005.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-values/minmax-length-computed.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-values/minmax-length-percent-computed.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-values/progress-computed.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-values/random-alias-property.tentative.html	*	numbers only: margen_css_style_declaration_get_property_value: result: 	random() gives another number on every run, by its specification (css-values-5): each language's engine made its own
+css/css-values/random-computed.tentative.html	*	numbers only: margen_css_style_declaration_get_property_value: result: 	random() gives another number on every run, by its specification (css-values-5): each language's engine made its own
+css/css-values/random-item-computed.html	*	numbers only: margen_css_style_declaration_get_property_value: result: 	random() gives another number on every run, by its specification (css-values-5): each language's engine made its own
+css/css-values/random-unresolvable-argument.tentative.html	*	numbers only: margen_css_style_declaration_get_property_value: result: 	random() gives another number on every run, by its specification (css-values-5): each language's engine made its own
+css/css-values/round-mod-rem-computed.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-values/signs-abs-computed.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-values/typed_arithmetic.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-values/update-subpixel-rem-unit.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/css-variables/variable-presentation-attribute.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/cssom/getComputedStyle-pseudo-checkmark.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/cssom/getComputedStyle-pseudo-picker.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+css/selectors/invalidation/option-disabled-when-ancestor-changes.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
 dom/nodes/Node-compareDocumentPosition.html	*	margen_node_compare_document_position: result: 35 where Bun got 37	for two nodes in different trees the DOM leaves the order open (it asks only for a consistent one); the engine orders them by address, which differs between processes
 dom/nodes/Node-compareDocumentPosition.html	*	margen_node_compare_document_position: result: 37 where Bun got 35	for two nodes in different trees the DOM leaves the order open (it asks only for a consistent one); the engine orders them by address, which differs between processes
+html/rendering/non-replaced-elements/form-controls/resets.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+html/rendering/widgets/shadow-dom.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+html/rendering/widgets/the-select-element/select-as-listbox-default-styles.tentative.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+html/semantics/forms/the-select-element/customizable-select/base-appearance-inheritance.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+html/semantics/forms/the-select-element/customizable-select/option-color-inheritance.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+html/semantics/forms/the-select-element/customizable-select/option-disabled-optgroup.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+html/semantics/forms/the-select-element/customizable-select/select-ask-for-reset-base-appearance.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+html/semantics/forms/the-select-element/customizable-select/select-picker-animations.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+html/semantics/forms/the-select-element/customizable-select/select-picker-pseudo-box-type.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+html/semantics/forms/the-select-element/customizable-select/switch-picker-appearance.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font
+html/semantics/forms/the-select-element/select-option-display-inherit.tentative.html	c	the replayer exited with status -6 after the last step	the abort at exit: libmargen aborts when the main thread ends after it measured a font

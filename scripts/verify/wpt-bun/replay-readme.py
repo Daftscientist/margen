@@ -27,7 +27,7 @@ DOCUMENTS = ["README.md", os.path.join("docs", "TESTING.md")]
 SUMMARY = os.path.join(ROOT, "tests", "wpt", "replay-summary.json")
 BEGIN, END = "<!-- replay-results:begin -->", "<!-- replay-results:end -->"
 LANGUAGES = [("python", "Python"), ("rust", "Rust"), ("c", "C"), ("cpp", "C++")]
-FIELDS = ["traces", "traces_complete", "engine_steps", "translated", "callbacks", "js_only", "not_in_api", "not_reached",
+FIELDS = ["traces", "traces_complete", "engine_steps", "translated", "callbacks", "delivered", "js_only", "not_in_api", "not_reached",
           "known", "mismatches", "traces_with_mismatches"]
 
 
@@ -58,6 +58,10 @@ def table(summary, document="README.md"):
               "an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to %s "
               "differences per language that are not the binding's fault, [listed with their reasons](%stests/wpt/replay-known.tsv)." % (
                   summary["date"], at, up, n(max(s["known"] for s in summary["languages"].values())), up)]
+    if full:
+        most = max(summary["languages"].values(), key=lambda s: s["delivered"])
+        lines.append("Of the %s callbacks, %s are mutation records that the replay delivered itself, as a host's event loop "
+                     "does." % (n(most["callbacks"]), n(most["delivered"])))
     for key, name in LANGUAGES:
         s = summary["languages"][key]
         if s["traces_complete"] < s["traces"]:
@@ -117,7 +121,7 @@ def write(summary):
 
 def selftest():
     s = {"date": "2026-12-22", "commit": "0" * 40, "languages": {
-        k: {"traces": 2, "engine_steps": 10, "translated": 7, "callbacks": 1, "js_only": 3, "not_in_api": 1,
+        k: {"traces": 2, "engine_steps": 10, "translated": 7, "callbacks": 1, "delivered": 1, "js_only": 3, "not_in_api": 1,
             "not_reached": 2, "known": 4, "mismatches": 0, "traces_with_mismatches": 0, "traces_complete": 1} for k, _ in LANGUAGES}}
     assert not validate(s), validate(s)
     t = table(s)
@@ -125,6 +129,7 @@ def selftest():
     assert "C++'s package has a first part of the API, so 1 of its replays" in t and "makes 70.0% of the calls" in t, t
     full = table(s, os.path.join("docs", "TESTING.md"))
     assert "| C++ | 2 | 1 | 7 | 1 | 3 | 3 | 4 | 0 |" in full and "](../tests/wpt/replay-known.tsv)" in full, full
+    assert "Of the 1 callbacks, 1 are mutation records" in full and "mutation records" not in t, full
     s["languages"]["rust"]["translated"] = 8
     assert validate(s), "a total that does not add up is caught"
     del s["languages"]["c"]

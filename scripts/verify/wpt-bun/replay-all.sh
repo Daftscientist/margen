@@ -19,8 +19,8 @@ library=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 traces=$2
 out=$3
 pages=${4:-}
-build=$out/build
-mkdir -p "$build"
+mkdir -p "$out/build"
+build=$(cd "$out/build" && pwd)
 here=$root/scripts/verify/wpt-bun
 python3 "$here/replaygen.py" "$build"
 
@@ -35,10 +35,31 @@ $cc -std=c11 -O2 -Wall -Wextra -Wno-unused-function $includes -o "$build/replay-
 # shellcheck disable=SC2086
 $cxx -std=c++20 -O1 -Wall -Wextra -Wno-unused-function $includes -o "$build/replay-cpp" \
   "$root/bindings/cpp/tests/replay/replay.cpp" "$library" -Wl,-rpath,"$(dirname "$library")"
-# Rust: its own small workspace on the margen crate, built into the repository's target directory so that the crates
-# already built for libmargen are reused.
+# Rust: a package of its own on the margen crate. Its manifest is written here, because it is a test tool of this script
+# and not one of the repository's crates, which each have a place in the workspace, the crate list and the licence table.
+# It is built with the repository's lock file, into its target directory, so that the crates already built for libmargen
+# are reused.
+mkdir -p "$build/rust"
+cat > "$build/rust/Cargo.toml" <<END
+[package]
+name = "margen-replay"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "margen-replay"
+path = "$root/bindings/rust/tests/replay/main.rs"
+
+[dependencies]
+margen = { path = "$root/crates/margen" }
+serde_json = "1"
+
+[workspace]
+END
+cp "$root/Cargo.lock" "$build/rust/"
 MARGEN_REPLAY_CALLS=$build/rust_calls.rs cargo build --release --quiet \
-  --manifest-path "$root/bindings/rust/tests/replay/Cargo.toml" --target-dir "$root/target"
+  --manifest-path "$build/rust/Cargo.toml" --target-dir "$root/target"
 cp "$root/target/release/margen-replay" "$build/replay-rust"
 
 set -- --traces "$traces" --out "$out" \

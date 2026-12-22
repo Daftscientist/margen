@@ -14,14 +14,16 @@ A trace (written by page.js with --trace) is one JSON line per step, in the orde
   {"t":"mark","id":12,"test":"...","status":"PASS"}               the end of a test
 
 Objects are numbered (`{"h":n}`) in the order the page first saw them. Steps are taken in the order of their `id`; a
-step inside a callback names the callback in `in`, and a callback names the call it happened during in `during`.
+step inside a callback names the callback in `in`, and a callback names the call it happened during in `during`. A
+mutation observer's callback has no such call (null): the engine queues the records and the host's event loop delivers
+them, so the replayer takes that part too ("deliver" in the protocol).
 
 Each language has a replayer: a program that reads one step per line from its standard input, makes the call through
 that language's public API and answers with what it got (the protocol is described in bindings/c/tests/replay/replay.c).
 This script sends the engine steps of a trace to each replayer in order and compares every answer with the trace:
 
-  - the result: strings exactly (so UTF-8 and UTF-16 round trips, and lone surrogates turned into U+FFFD, are checked),
-    numbers exactly (NaN, the infinities and -0 included), null, sequences item by item;
+  - the result: strings exactly (they are well-formed Unicode: Bun's layer has replaced a lone surrogate before the C
+    call the trace records, so what a language does with one is not checked here), numbers exactly (NaN, the infinities and -0 included), null, sequences item by item;
   - the status: the same DOMException name, or a result where Bun had one;
   - identity: an object is the same object in the language exactly when it is the same in the trace;
   - callbacks: the replayer registers its own listener, filter or observer for each one the page made; when the engine
@@ -59,7 +61,7 @@ sys.path.insert(0, HERE)
 
 LANGUAGES = ["python", "rust", "c", "cpp"]
 LANGUAGE_NAMES = {"python": "Python", "rust": "Rust", "c": "C", "cpp": "C++"}
-COLUMNS = ["engine_steps", "translated", "callbacks", "js_only", "not_in_api", "not_reached", "known", "mismatches"]
+COLUMNS = ["engine_steps", "translated", "callbacks", "delivered", "js_only", "not_in_api", "not_reached", "known", "mismatches"]
 KNOWN = os.path.join(os.path.abspath(os.path.join(HERE, "..", "..", "..")), "tests", "wpt", "replay-known.tsv")
 MAX_REPORTED = 20
 STEP_TIMEOUT = 60.0     # seconds a replayer may take to answer one step
@@ -81,8 +83,9 @@ def load_api():
 
 
 def read_known(path=KNOWN):
-    """[(page, language, text)] from tests/wpt/replay-known.tsv: `*` stands for any page or language, and `text` is what
-    the difference's description contains."""
+    """[(page, language, text)] from tests/wpt/replay-known.tsv: `*` stands for any language, and `text` is what the
+    difference's description contains (see is_known). A page is always named, so that a new page with a difference of a
+    known kind is looked at."""
     known = []
     with open(path, encoding="utf-8") as f:
         for number_, line in enumerate(f, 1):
@@ -90,10 +93,25 @@ def read_known(path=KNOWN):
             if not line or line.startswith("#"):
                 continue
             fields = line.split("\t")
-            if len(fields) != 4 or not all(x.strip() for x in fields) or fields[1] not in LANGUAGES + ["*"]:
+            if len(fields) != 4 or not all(x.strip() for x in fields) or fields[1] not in LANGUAGES + ["*"] or fields[0] == "*":
                 sys.exit("%s:%d: expected page, language, text and reason, separated by tabs" % (path, number_))
             known.append(tuple(fields[:3]))
     return known
+
+
+NUMBERS_ONLY = "numbers only: "
+
+
+def is_known(text, difference):
+    """Whether the description `difference` is the one `text` stands for: it contains it and, when `text` starts with
+    NUMBERS_ONLY, the two values it names are the same but for their numbers."""
+    if not text.startswith(NUMBERS_ONLY):
+        return text in difference
+    if text[len(NUMBERS_ONLY):] not in difference:
+        return False
+    values = re.search(r"result: (.*) where Bun got (.*)$", difference)
+    got, traced = (re.sub(r"-?\d+(\.\d+)?(e[-+]?\d+)?", "0", v) for v in values.groups()) if values else (0, 1)
+    return got == traced
 
 
 class Unreachable(Exception):
@@ -130,7 +148,7 @@ class Session:
         self.api, self.trace, self.language, self.page = api, trace, language, page
         self.command = command
         self.engine_exit = engine_exit   # how the C replay of this trace exited (replay_page)
-        self.known = [text for p, l, text in known if p in ("*", page) and l in ("*", language)]
+        self.known = [text for p, l, text in known if p == page and l in ("*", language)]
         self.lacking = collections.Counter()   # C functions the language's API does not have -> steps
         self.counts = collections.Counter({c: 0 for c in COLUMNS})
         self.counts["engine_steps"] = trace.engine_steps
@@ -144,7 +162,7 @@ class Session:
 
     def mismatch(self, step, what, known=False):
         where = ("step %s %s" % (step["id"], step.get("fn") or step.get("kind") or "")) if step.get("id") else "the replayer"
-        known = known or any(text in "%s: %s" % (where, what) for text in self.known)
+        known = known or any(is_known(text, "%s: %s" % (where, what)) for text in self.known)
         self.counts["known" if known else "mismatches"] += 1
         if len(self.problems) < MAX_REPORTED:
             self.problems.append("%s\t%s\t%s\t%s%s" % (self.page, self.language, where, what, "\t(known)" if known else ""))
@@ -306,6 +324,8 @@ class Session:
     def skip_all(self, steps):
         """Counts the steps (and the callbacks inside them) that are not replayed."""
         for s in steps:
+            if s["t"] == "callback":
+                self.skip_all(self.trace.inside.get(s["id"], []))
             if s["t"] == "engine":
                 self.counts["not_reached"] += 1
                 for cb in self.trace.during.get(s["id"], []):
@@ -319,6 +339,9 @@ class Session:
             if t == "js-only":
                 self.counts["js_only"] += 1
                 continue
+            if t == "callback":
+                self.deliver(step)
+                continue
             if t != "engine":
                 continue
             if self.diverged:
@@ -331,18 +354,42 @@ class Session:
                 if self.may_change(step):
                     self.diverged = step["fn"]
                 continue
-            self.send(message)
-            expected = collections.deque(self.trace.during.get(step["id"], []))
-            while True:
-                answer = self.receive()
-                if "cb" not in answer:
-                    break
-                self.callback(step, answer, expected)
-            for cb in expected:
-                if not self.diverged and ("r" in answer or "x" in answer):
-                    self.mismatch(cb, "callback %s was not called (Bun's was)" % cb.get("kind"))
-                self.skip_all(self.trace.inside.get(cb["id"], []))
-            self.check(step, answer, result_kind)
+            self.check(step, self.answered(step, message, self.trace.during.get(step["id"], [])), result_kind)
+
+    def answered(self, step, message, callbacks):
+        """Sends `message` and returns its answer, after serving the callbacks made on the way: `callbacks` in the trace."""
+        self.send(message)
+        expected = collections.deque(callbacks)
+        while True:
+            answer = self.receive()
+            if "cb" not in answer:
+                break
+            self.callback(step, answer, expected)
+        for cb in expected:
+            if not self.diverged and ("r" in answer or "x" in answer):
+                self.mismatch(cb, "callback %s was not called (Bun's was)" % cb.get("kind"))
+            self.skip_all(self.trace.inside.get(cb["id"], []))
+        return answer
+
+    def deliver(self, step):
+        """A callback the page's event loop made, not the engine: mutation records given to their observer's callback. The
+        replayer calls the callback it registered with its own objects for the records and the observer."""
+        inside = self.trace.inside.get(step["id"], [])
+        if self.diverged:
+            self.skip_all(inside)
+            return
+        try:
+            records, observer = step["args"]
+            message = {"op": "deliver", "cb": step["callback"], "records": [self.obj(r) for r in records],
+                       "observer": self.obj(observer)}
+        except Unreachable:
+            self.skip_all(inside)
+            self.diverged = next((s["fn"] for s in inside if s["t"] == "engine" and self.may_change(s)), None)
+            return
+        answer = self.answered(step, message, [step])
+        self.counts["delivered"] += "r" in answer
+        if "err" in answer:
+            self.mismatch(step, "the replayer could not deliver the records: %s" % answer["err"])
 
     def callback(self, step, answer, expected):
         if self.diverged:
@@ -435,7 +482,7 @@ class Session:
 
 def short(v):
     text = json.dumps(v, ensure_ascii=False)
-    return text if len(text) <= 80 else text[:77] + "..."
+    return text if len(text) <= 200 else text[:197] + "..."
 
 
 class Trace:
@@ -455,7 +502,7 @@ class Trace:
                 self.during[s["during"]].append(s)
             elif s.get("in") is not None:
                 self.inside[s["in"]].append(s)
-            elif s["t"] != "callback":
+            else:
                 self.top.append(s)
 
 
@@ -501,6 +548,11 @@ def serve():
         elif fn == "margen_document_create_element": answer({"r": {"o": 1}})
         elif fn == "margen_element_id": answer({"r": "wrong"})
         elif fn == "margen_element_class_name": answer({"r": "right"})
+        elif fn == "margen_mutation_observer_new": answer({"r": {"o": 4}})
+        elif fn == "margen_mutation_observer_take_records": answer({"r": [{"o": 5}]})
+        elif op == "deliver":
+            if len(sys.argv) < 3: answer({"cb": step["cb"], "args": [step["records"], step["observer"]]}); serve()
+            answer({"r": None})
         elif fn == "margen_node_remove_child": answer({"x": {"name": "NotFoundError"}})
         elif fn == "margen_event_target_dispatch_event":
             answer({"cb": 1, "args": [{"o": 2}]}); serve(); answer({"r": True})
@@ -523,12 +575,12 @@ def selftest():
     dispatch = engine(6, "margen_event_target_dispatch_event", True, args=[element])
     callback = {"t": "callback", "id": 7, "in": None, "during": 6, "kind": "event-listener", "callback": 1, "args": [{"h": 3}]}
 
-    def replayed(steps, known=(), language="c", exit_status=0, engine_exit=0):
+    def replayed(steps, known=(), language="c", exit_status=0, engine_exit=0, options=()):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "t.jsonl")
             with open(path, "w") as f:
                 f.write("".join(json.dumps(s) + "\n" for s in steps))
-            session = Session(api, Trace(path), language, [sys.executable, "-c", SELFTEST_REPLAYER, str(exit_status)],
+            session = Session(api, Trace(path), language, [sys.executable, "-c", SELFTEST_REPLAYER, str(exit_status), *options],
                               "a.html", known, engine_exit)
             session.run()
         counts = dict(session.counts)
@@ -544,11 +596,27 @@ def selftest():
     counts, _ = replayed(wrong, [("a.html", "*", 'margen_element_id: result: "wrong"')])
     assert (counts["mismatches"], counts["known"]) == (0, 1), counts
     assert replayed(wrong, [("b.html", "*", "margen_element_id")])[0]["mismatches"] == 1
+    # A known difference in numbers only is not one in anything else.
+    known = NUMBERS_ONLY + "margen_element_id: result: "
+    difference = 'step 3 margen_element_id: result: "%s" where Bun got "1.5px"'
+    assert is_known(known, difference % "-27px") and not is_known(known, difference % "-27em") and not is_known(known, "step 3 margen_element_id: result: identity")
     # Identity: Bun saw a new object where the replayer returns the one it had.
     assert replayed([window, create, engine(3, "margen_document_create_element", {"h": 9}, self_=document, args=["p", None])])[0]["mismatches"] == 1
     # An exception with another name, and a callback that Bun did not see.
     assert replayed([window, create, engine(5, "margen_node_remove_child", None, args=[element], status=3, error="HierarchyRequestError")])[0]["mismatches"] == 1
     assert replayed([window, create, dispatch])[0]["mismatches"] == 1
+    # Mutation records, which the replayer delivers itself: to its callback, with the same records and observer.
+    observing = [window, engine(2, "margen_mutation_observer_new", {"h": 7}, self_=None, document=document, args=[{"callback": 1}]),
+                 engine(3, "margen_mutation_observer_take_records", [{"h": 8}], self_={"h": 7})]
+    delivery = {"t": "callback", "id": 4, "in": None, "during": None, "kind": "mutation-callback", "callback": 1,
+                "args": [[{"h": 8}], {"h": 7}]}
+    inside = engine(5, "margen_document_create_element", element, in_=4, self_=document, args=["p", None])
+    counts, _ = replayed(observing + [delivery, inside])
+    assert (counts["translated"], counts["callbacks"], counts["delivered"], counts["mismatches"]) == (4, 1, 1, 0), counts
+    assert replayed(observing + [delivery], options=["no delivery"])[0]["mismatches"] == 1
+    # Records the language never got cannot be delivered; what the callback did to the document is then missing.
+    counts, session = replayed([window, delivery, engine(5, "margen_element_set_id", None, in_=4, args=["x"])])
+    assert (counts["callbacks"], counts["not_reached"], session.diverged) == (0, 1, "margen_element_set_id"), counts
     # A changing step the API lacks ends the comparison; one that only reads does not. Inside a callback, the call that
     # made the callback cannot be compared either.
     counts, session = replayed([window, create, engine(3, "margen_element_set_id", None, args=["x"]), engine(4, "margen_element_id", "x")])

@@ -80,6 +80,7 @@ function load(thunksPath, apiPath) {
   const IN = new Words(512);
   const OUT = new Words(16);
   let tracer = null;          // function(step) or null
+  let callWatcher = null;     // called before each web API call, until it returns true (see watchCalls)
   // Trace order: every step gets the number of its start, `id` (for a call into C, the moment of the call, after its
   // arguments are converted). A step taken inside a callback names that callback
   // step (`in`); a callback names the engine call it was called from (`during`). Steps are written when they end, so a
@@ -231,6 +232,7 @@ function load(thunksPath, apiPath) {
   const callbackHandles = { margen_event_listener: new WeakMap(), margen_node_filter: new WeakMap() };
   const callbackTargets = new Map();   // user data id -> JavaScript function or object
   let nextCallbackId = 1;
+  let lastMutationCallback = 0;        // the id the last MutationObserver constructed gave its callback
 
   function callbackHandle(c, value) {
     const cache = callbackHandles[c];
@@ -326,6 +328,7 @@ function load(thunksPath, apiPath) {
         callbackTargets.set(id, value);
         words.setInt(i, mutationTrampoline.ptr);
         words.setInt(i + 1, id);
+        lastMutationCallback = id;
         return { callback: id };
       }
       default:
@@ -542,6 +545,7 @@ function load(thunksPath, apiPath) {
    * arguments in WebIDL order. Converts, calls, records the step, and returns the result or throws.
    */
   function call(name, self, args, document) {
+    if (callWatcher && callWatcher()) callWatcher = null;
     const fn = api.functions[name];
     // The step is numbered when its arguments are converted, just before the C call: what the conversions did (a
     // listener made from a function, a JavaScript coercion) comes first in the trace, as it happened first.
@@ -674,6 +678,7 @@ function load(thunksPath, apiPath) {
     }
   }, { args: ['u64_fast', 'u64_fast'], returns: 'u16' });
 
+  // What the engine would call to deliver mutation records. It has no call that does so yet: notifyMutationObservers does it.
   const mutationTrampoline = new ffi.JSCallback((userData, items, length, observerPointer) => {
     const target = callbackTargets.get(Number(userData));
     const n = Number(length);
@@ -692,14 +697,16 @@ function load(thunksPath, apiPath) {
   // -------------------------------------------------------------------------------------------------------------------
 
   let currentDocument = null;   // the document constructors run in (the page's)
-  // Every MutationObserver the page made, with its callback, in the order they were made. The engine queues their
-  // records but does not deliver them: its C interface has no microtask checkpoint, the event loop is the host's.
+  // Every MutationObserver the page made, with the id of its callback (callbackTargets), in the order they were made. The
+  // engine queues their records but does not deliver them: its C interface has no microtask checkpoint, the event loop is
+  // the host's.
   const mutationObservers = [];
 
   /**
    * The event loop's "notify mutation observers": each observer with queued records gets them (takeRecords, a call
    * into the engine) and its callback runs, in the order the observers were made, until none has records left.
-   * Returns whether any callback ran.
+   * Returns whether any callback ran. The trace has each delivery as a callback step made during no engine call
+   * (`during` is null): a replayer does the same, as its host's event loop.
    */
   function notifyMutationObservers() {
     let any = false;
@@ -709,7 +716,9 @@ function load(thunksPath, apiPath) {
         const records = observer.takeRecords();
         if (!records.length) continue;
         ran = any = true;
-        try { callback.call(observer, records, observer); } catch (e) { reportException(e); }
+        const handles = tracer && records.map((record) => ({ h: traceId(record[HANDLE]) }));
+        const step = enterCallback('mutation-callback', callback, [handles, { h: traceId(observer[HANDLE]) }]);
+        try { callbackTargets.get(callback).call(observer, records, observer); } catch (e) { reportException(e); } finally { leaveCallback(step); }
       }
       if (!ran) break;
     }
@@ -776,7 +785,7 @@ function load(thunksPath, apiPath) {
         if (!ctorNames) throw new TypeError('Illegal constructor');
         super(NO_INIT);
         const object = call(chooseOverload(ctorNames, args), null, args, currentDocument);
-        if (iface.c === 'margen_mutation_observer') mutationObservers.push([object, args[0]]);
+        if (iface.c === 'margen_mutation_observer') mutationObservers.push([object, lastMutationCallback]);
         return object;
       }
     } })[iface.idl];
@@ -982,6 +991,7 @@ function load(thunksPath, apiPath) {
   }
 
   function getComputedStyle(windowPointer, element, pseudo) {
+    if (callWatcher && callWatcher()) callWatcher = null;
     if (!isA(element, 'margen_element')) throw new TypeError("Failed to execute 'getComputedStyle': parameter 1 is not of type 'Element'.");
     const keep = [];
     IN.setInt(0, windowPointer);
@@ -1012,6 +1022,8 @@ function load(thunksPath, apiPath) {
     windowNumber(name, windowPointer) { return S['mwt_window_' + name](windowPointer); },
     releaseWindow(windowPointer) { releaseAll(); S.mwt_window_release(windowPointer); },
     setTracer(fn) { tracer = fn; },
+    /** Calls `fn` before each web API call the page or the harness makes, until `fn` returns true. */
+    watchCalls(fn) { callWatcher = fn; },
     /** Records a marker in the trace (the end of a test of the page). */
     traceMark(fields) { if (tracer) tracer(Object.assign({ t: 'mark', id: ++seq, in: activeCallback }, fields)); },
     setExceptionReporter(fn) { reportException = fn; },

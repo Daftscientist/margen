@@ -740,7 +740,7 @@ def rust_put(t, var, ctx):
         return "rp_put_str(out, &%s);" % var
     if t in classes:
         root = qualified[rust_root(t, ctx)]
-        return "{ let root: &%s = &%s; rp_put_obj(out, root.as_raw() as usize, Box::new(root.clone())); }" % (root, var)
+        return "{ let root: &%s = &%s; rp_put_obj(out, root.as_raw() as usize, root); }" % (root, var)
     if t in enums:
         return "rp_put_int(out, %s.to_c() as i64);" % var
     m = re.match(r"Option<(.+)>$", t)

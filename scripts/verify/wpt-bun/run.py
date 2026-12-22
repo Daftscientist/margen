@@ -14,10 +14,14 @@ Each test of a page is one result, `<page> | <test name>`, with testharness.js's
 PRECONDITION_FAILED). A page whose harness does not finish cleanly also gets a result of its own, `<page>`, with status
 ERROR, TIMEOUT or CRASH, so that the failure is counted.
 
-A page is enrolled when it runs: at least one of its tests came to a result, PASS or FAIL. A page none of whose tests
-did (it needs something Margen's window does not have before its first test, such as `customElements`, or it waits for
-an input device) has not tested Margen; it gives no result, so it counts neither as passing nor as covered. The run
-lists those pages with the reason in bun-not-run.tsv.
+A page is enrolled when it tested Margen. That takes two things:
+  - at least one of its tests came to a result, PASS or FAIL. A page that needs something Margen's window does not have
+    before its first test, such as `customElements`, or that waits for an input device, has none;
+  - its scripts called the engine (page.js, calls_engine). The tests of a page that never does were answered by
+    JavaScript alone: they check a class of Bun's, or that a name exists. Nor does a page count whose subject is
+    something Bun or page.js supplies in place of the engine (NOT_THE_ENGINE).
+Any other page gives no result, so it counts neither as passing, nor as failing, nor as covered. The run lists those pages
+with the reason in bun-not-run.tsv.
 
 Why tests fail: every enrolled test that did not pass is sorted into one of CAUSES by its message, so that a run says
 what stands between it and more passes (bun-causes.tsv). The groups are a guide, not a diagnosis of each test.
@@ -49,6 +53,13 @@ PAGE_TIMEOUT = 90.0   # seconds of real time for one page, the Bun process inclu
 INCLUDES = ["crates/internal/margen-abi/include", "crates/domtree/webapi", "crates/markdom/webapi",
             "crates/cssstyle/webapi", "crates/margen/include"]
 
+
+# Pages about something that is not Margen's in this set-up, by the start of their path, and why. The engine calls such a
+# page makes are beside the point.
+NOT_THE_ENGINE = [
+    ("dom/abort/", "AbortController and AbortSignal are Bun's own here (page.js, KEEP_BUN)"),
+    ("css/css-font-loading/", "document.fonts is a stand-in of page.js, with nothing to load"),
+]
 
 # Why an enrolled test did not pass: the first cause whose pattern is found in "<test name> \n <message>".
 CAUSES = [
@@ -159,13 +170,28 @@ def clean_name(name):
     return re.sub(r"[\t\r\n]+", " ", name or "").strip() or "(unnamed)"
 
 
-def is_enrolled(result):
-    """Whether the page ran: a test of it came to a result (see the module comment)."""
+def came_to_a_result(result):
     return any(test["status"] in ("PASS", "FAIL") for test in result.get("tests", []))
 
 
-def reason_not_run(result):
-    """Why a page that is not enrolled did not run: its first uncaught error, else the harness's message or status."""
+def not_the_engine(page):
+    """Why the page's subject is not Margen's (NOT_THE_ENGINE), or None."""
+    return next((why for prefix, why in NOT_THE_ENGINE if page.startswith(prefix)), None)
+
+
+def is_enrolled(result):
+    """Whether the page tested Margen (see the module comment)."""
+    return came_to_a_result(result) and bool(result.get("calls_engine")) and not not_the_engine(result["page"])
+
+
+def reason_not_enrolled(result):
+    """Why a page is not enrolled: what it tests is not Margen's, or why it did not run, which is its first uncaught
+    error, else the harness's message or status."""
+    if not_the_engine(result["page"]):
+        return "not the engine: " + not_the_engine(result["page"])
+    if came_to_a_result(result):
+        passed = sum(test["status"] == "PASS" for test in result["tests"])
+        return "not the engine: its scripts never called it (%d of its %d tests passed)" % (passed, len(result["tests"]))
     text = (result.get("errors") or [None])[0] or result.get("message") or result.get("harness") or ""
     return clean_name(text.split("\n", 1)[0])[:200]
 
@@ -242,7 +268,7 @@ def run_all(pages, library, wpt, out, traces=None, workers=None, bun=None):
     with open(os.path.join(out, "bun-not-run.tsv"), "w", encoding="utf-8") as f:
         f.write("# page\tharness status\treason\n")
         for result in not_run:
-            f.write("%s\t%s\t%s\n" % (result["page"], result.get("harness"), reason_not_run(result)))
+            f.write("%s\t%s\t%s\n" % (result["page"], result.get("harness"), reason_not_enrolled(result)))
     with open(os.path.join(out, "bun-pages.jsonl"), "w", encoding="utf-8") as f:
         for result in results:
             f.write(json.dumps(result, ensure_ascii=False) + "\n")
@@ -258,7 +284,9 @@ def run_all(pages, library, wpt, out, traces=None, workers=None, bun=None):
     with open(os.path.join(out, "bun-summary.txt"), "w") as f:
         f.write("pages: %d (%s)\n" % (len(results), ", ".join("%s %d" % kv for kv in sorted(harness.items()))))
         f.write("tests: %d (%s)\n" % (len(rows), ", ".join("%s %d" % kv for kv in sorted(statuses.items()))))
-        f.write("pages enrolled: %d; not enrolled, no test came to a result: %d\n" % (len(results) - len(not_run), len(not_run)))
+        ran = sum(came_to_a_result(r) for r in not_run)
+        f.write("pages enrolled: %d; not enrolled: %d where no test came to a result, %d that did not test the engine\n" % (
+            len(results) - len(not_run), len(not_run) - ran, ran))
         f.writelines("not passing: %6d tests in %4d pages: %s\n" % (n, in_pages, cause) for cause, n, in_pages in causes)
         f.write("time: %.0f s with %d workers\n" % (time.time() - start, workers))
     return rows, results
@@ -267,16 +295,20 @@ def run_all(pages, library, wpt, out, traces=None, workers=None, bun=None):
 def selftest():
     """How pages become results, on made-up pages."""
     test = lambda name, status: {"name": name, "status": status}
-    page = {"page": "a.html", "harness": "OK", "tests": [test("one", "PASS"), test("one", "FAIL"), test("t\two", "NOTRUN")]}
+    page = {"page": "a.html", "harness": "OK", "calls_engine": True, "tests": [test("one", "PASS"), test("one", "FAIL"), test("t\two", "NOTRUN")]}
     assert rows_of(page) == {"a.html | one": "PASS", "a.html | one (2)": "FAIL", "a.html | t wo": "NOTRUN"}, rows_of(page)
     assert rows_of(dict(page, harness="TIMEOUT"))["a.html"] == "TIMEOUT"
     # A page none of whose tests came to a result is not enrolled, whatever its harness says.
     for tests in ([], [test("one", "TIMEOUT"), test("two", "NOTRUN")]):
-        idle = {"page": "b.html", "harness": "ERROR", "tests": tests, "errors": ["ReferenceError: x\n at b.html:1"]}
-        assert rows_of(idle) == {} and reason_not_run(idle) == "ReferenceError: x"
+        idle = {"page": "b.html", "harness": "ERROR", "tests": tests, "calls_engine": True, "errors": ["ReferenceError: x\n at b.html:1"]}
+        assert rows_of(idle) == {} and reason_not_enrolled(idle) == "ReferenceError: x"
+    # Nor is one whose scripts never called the engine, or whose subject is Bun's.
+    assert rows_of(dict(page, calls_engine=False)) == {}
+    assert reason_not_enrolled(dict(page, calls_engine=False)) == "not the engine: its scripts never called it (1 of its 3 tests passed)"
+    assert rows_of(dict(page, page="dom/abort/a.html")) == {} and "Bun's own" in reason_not_enrolled(dict(page, page="dom/abort/a.html"))
     # Every test of an enrolled page that did not pass has one cause.
     failing = lambda name, message, status="FAIL": dict(test(name, status), message=message)  # noqa: E731
-    page = {"page": "c.html", "tests": [
+    page = {"page": "c.html", "calls_engine": True, "tests": [
         test("fine", "PASS"), failing("a", "Can't find variable: DOMParser"), failing("b", "x.getBoundingClientRect is not a function"),
         failing("CSS Transitions: property <top>", "assert_equals: expected 1 but got 2"), failing("c", None, "NOTRUN"),
         failing("d", 'assert_equals: expected "1" but got "2"')]}
