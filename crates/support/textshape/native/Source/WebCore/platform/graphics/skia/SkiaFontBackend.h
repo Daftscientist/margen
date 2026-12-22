@@ -70,15 +70,23 @@ WEBCORE_EXPORT bool isSkiaFontBackendInstalled();
 // The key every object of this backend answers to backendKey() with.
 FontBackendKey skiaFontBackendKey();
 
-// The face the default font and the generic family `serif` use: Liberation Serif, which has the metrics of Times (at
-// 16px an ascent of 14px, a descent of 3px and a line gap of 1px, as browsers use for their default serif). The CSS
-// tests are made with those metrics: a taller face moves inline content in a default-font line down by a pixel or
-// more. The bundled fonts include it; with fontconfig it is chosen when it is installed, else fontconfig's `serif`.
-constexpr ASCIILiteral defaultSerifFamily = "Liberation Serif"_s;
+// The face the default font and the generic family `serif` use. The bundled fonts include it; with fontconfig it is
+// chosen when it is installed, else fontconfig's `serif`.
+constexpr ASCIILiteral defaultSerifFamily = "Noto Serif"_s;
+
+// Where a face's ascent, descent and line gap come from.
+enum class VerticalMetrics : bool {
+    // The font file, as upstream.
+    Font,
+    // Those of Times, for the default font and `serif`. Web pages and the CSS tests are made with a default font of
+    // these metrics (at 16px an ascent of 14px in a line of 18px); Noto Serif's own ascent of 17px in a line of 22px
+    // moves images and inline blocks in a default-font line down by a pixel or more.
+    Times,
+};
 
 class SkiaFontFace final : public FontBackendFace {
 public:
-    static Ref<SkiaFontFace> create(sk_sp<SkTypeface>&&, const FontMetadata&, Vector<hb_feature_t>&& features);
+    static Ref<SkiaFontFace> create(sk_sp<SkTypeface>&&, const FontMetadata&, Vector<hb_feature_t>&& features, VerticalMetrics = VerticalMetrics::Font);
 
     // The face of a font of this backend. Fonts without a face (the empty fonts of a font cache without a backend)
     // have none: faceIfSkia answers null for them, and for faces of another backend.
@@ -111,12 +119,13 @@ public:
     FontBackendShapedRun shape(const FontBackendShapingRequest&) const final;
 
 private:
-    SkiaFontFace(sk_sp<SkTypeface>&&, const FontMetadata&, Vector<hb_feature_t>&&);
+    SkiaFontFace(sk_sp<SkTypeface>&&, const FontMetadata&, Vector<hb_feature_t>&&, VerticalMetrics);
 
     FontMetadata m_metadata;
     SkFont m_font;
     const Ref<SkiaHarfBuzzFont> m_hbFont;
     Vector<hb_feature_t> m_features;
+    const VerticalMetrics m_verticalMetrics;
 };
 
 class SkiaFontCache final : public FontCacheBackend {

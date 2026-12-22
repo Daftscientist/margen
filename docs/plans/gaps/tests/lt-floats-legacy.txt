@@ -1,5 +1,7 @@
 layouttest	fast/block/float/float-avoider-with-negative-margin.html
+layouttest	fast/block/float/float-box-with-negative-horizontal-margin.html
 layouttest	fast/block/float/floats-offset-image-quirk-lineheight.html
 layouttest	fast/block/float/floats-offset-image-quirk.html
 layouttest	fast/block/float/floats-offset-image-strict-lineheight.html
 layouttest	fast/block/float/floats-offset-image-strict.html
+layouttest	fast/block/float/floats-wrap-inside-inline-007.html

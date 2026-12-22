@@ -437,18 +437,26 @@ static bool isUnsupportedFamilyFont(const AtomString& family)
         || family == "-apple-system-font";
 }
 
+static bool hasFamilyName(const SkTypeface& typeface, ASCIILiteral family)
+{
+    SkString name;
+    typeface.getFamilyName(&name);
+    return name.equals(family.characters());
+}
+
 std::optional<FontPlatformData> SkiaFontCache::createFontPlatformData(const FontDescription& fontDescription, const AtomString& family, const FontCreationContext& fontCreationContext, OptionSet<FontLookupOptions> options)
 {
     if (isUnsupportedFamilyFont(family))
         return std::nullopt;
     auto familyName = getFamilyNameStringFromFamily(family);
     auto skFontStyle = skiaFontStyle(fontDescription);
+    bool isGenericSerif = familyName == "serif"_s;
     sk_sp<SkTypeface> typeface;
 #if !defined(MARGEN_FONT_SET) && !OS(ANDROID) && !PLATFORM(WIN)
-    // The default font and `serif` are the default serif face when fontconfig has it, as in the font set
-    // (SkiaFontSet::match), so both builds lay out a default-font line with the same metrics. Skia's fontconfig
-    // manager answers a named family only with that family, so a machine without it keeps fontconfig's `serif`.
-    if (familyName == "serif"_s)
+    // Ask fontconfig for the default serif by name, as the font set does (SkiaFontSet::match), so that the choice does
+    // not depend on the machine's configuration. Skia's fontconfig manager answers a named family only with that
+    // family, so a machine without it keeps fontconfig's `serif`.
+    if (isGenericSerif)
         typeface = fontManager().matchFamilyStyle(defaultSerifFamily.characters(), skFontStyle);
     if (!typeface)
 #endif
@@ -456,11 +464,15 @@ std::optional<FontPlatformData> SkiaFontCache::createFontPlatformData(const Font
     if (!typeface)
         return std::nullopt;
 
+    // Only the default serif gets the metrics of Times. A page that names the family, and another face that answers
+    // `serif` (a host's own fonts), keep the metrics of the font file.
+    auto verticalMetrics = isGenericSerif && hasFamilyName(*typeface, defaultSerifFamily) ? VerticalMetrics::Times : VerticalMetrics::Font;
+
     auto size = fontDescription.adjustedSizeForFontFace(fontCreationContext.sizeAdjust());
     auto features = computeFeatures(fontDescription, fontCreationContext);
     auto [syntheticBold, syntheticOblique] = computeSynthesisProperties(*typeface, fontDescription, options);
     FontMetadata metadata { size, fontDescription.orientation(), fontDescription.widthVariant(), fontDescription.textRenderingMode(), syntheticBold, syntheticOblique };
-    return FontPlatformData(SkiaFontFace::create(WTF::move(typeface), metadata, WTF::move(features)), metadata);
+    return FontPlatformData(SkiaFontFace::create(WTF::move(typeface), metadata, WTF::move(features), verticalMetrics), metadata);
 }
 
 // Upstream FontCustomPlatformData::create (skia/FontCustomPlatformDataSkia.cpp): a web font file as a Skia typeface,

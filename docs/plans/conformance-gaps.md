@@ -43,7 +43,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 13 | [Element.animate() and updateTiming(): the argument checks that JavaScript bindings do](gaps/wa-input-validation.md) | 40 | 40 |  |  | 1.5 | 26.7 | style | animtimeline | checked |
 | 14 | [font-language-override](gaps/css-font-language-override.md) **(done: 21 pass)** | 21 | 21 |  |  | 1 | 21.0 | style | cssparse, cssstyle, textshape | checked |
 | 15 | [CSS Sizing 4: size, min-size and max-size](gaps/css-size-shorthands.md) **(done: 28 pass, 10 moved to group 95)** | 38 | 38 |  |  | 2 | 19.0 | style | cssparse, cssstyle | checked |
-| 16 | [Inline content sits one pixel low with the default serif font](gaps/wpt-ref-default-font-strut.md) **(done: 38 pass)** | 38 |  | 38 |  | 2 | 19.0 | layout | boxlayout, textshape | checked |
+| 16 | [Inline content sits one pixel low with the default serif font](gaps/wpt-ref-default-font-strut.md) | 38 |  | 38 |  | 2 | 19.0 | layout | boxlayout, textshape | probable |
 | 17 | [fit-content(&lt;length-percentage>) and stretch() as sizes](gaps/css-fit-content-function.md) | 46 | 46 |  |  | 3 | 15.3 | style | cssparse, cssstyle, boxlayout | checked |
 | 18 | [CSS Text 4: hyphenate-limit-chars and hyphenate-limit-lines](gaps/css-hyphenate-limits.md) | 30 | 30 |  |  | 2 | 15.0 | style | cssparse, cssstyle | checked |
 | 19 | [font-synthesis: position and oblique-only](gaps/css-font-synthesis-position.md) | 29 | 29 |  |  | 2 | 14.5 | style | cssparse, cssstyle, textshape | checked |
@@ -124,12 +124,9 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 94 | [Grid lanes: how many times an intrinsic auto repeat repeats](gaps/grid-lanes-intrinsic-auto-repeat-count.md) (opened 2026-12-22) | 14 | 14 |  |  | 3 | 4.7 | layout | boxlayout | checked |
 | 95 | [size as a shorthand of width and height: the name is the @page descriptor](gaps/css-size-shorthand-name.md) (opened 2026-12-22) | 10 | 10 |  |  | 2 | 5.0 | style | cssparse, cssstyle | checked |
 | 96 | [Reversed counters count down: counter-reset: reversed(name) without an integer](gaps/css-counter-reversed-count-down.md) **(done: 56 of 62 pass)** (opened 2026-12-22) | 62 |  | 62 |  | 3 | 20.7 | layout | rendertree | checked |
-| 97 | [Default serif: an inline background is one row shorter than a line with a line gap](gaps/wpt-ref-default-serif-line-gap.md) (opened 2026-12-22) | 12 |  | 12 |  | 1.5 | 8.0 | layout | fontcore, boxlayout | checked |
-| 98 | [Kerning across inline boxes: generated quotes and markers](gaps/wpt-ref-kerning-across-inline-boxes.md) (opened 2026-12-22) | 14 |  | 14 |  | 4 | 3.5 | layout | boxlayout, fontcore | checked |
-| 99 | [Default serif: edge pixels of glyphs, the empty missing-glyph box and pages sized for Noto metrics](gaps/default-serif-glyph-pixels.md) (opened 2026-12-22) | 18 |  | 4 | 14 | 3 | 6.0 | paint | fontcore, textshape | checked |
 | | **All 89 groups** | **1752** | **1461** | **120** | **171** | **170.5** | | | | |
 
-The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either. Groups 97 to 99 hold the 44 tests that passed with Noto Serif as the default serif and fail with Liberation Serif (group 16); they failed after the first triage, so they are not in the totals either.
+The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either.
 
 ## Progress
 
@@ -150,7 +147,6 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 12. display: run-in | `gap-css-b` (2026-12-22) | Done. 54 of 54 pass with the same patch. |
 | 14. font-language-override | `gap-css-b` (2026-12-22) | Done. 21 of 21 pass with the same patch. |
 | 15. CSS Sizing 4: size, min-size and max-size | `gap-css-b` (2026-12-22) | Done. 28 of 38 pass; the 10 of `size` moved to group 95. |
-| 16. Inline content sits one pixel low with the default serif font | `gap-font-strut` (2026-12-22) | Done. 38 of 38 pass, with 29 more WPT tests and 56 LayoutTests. The new font also makes 30 WPT and 14 LayoutTests tests fail that passed before; they are in groups 97, 98 and 99. |
 
 | 88. :host inside :is()/:not(), and :visited inside :is()/:where() | `gap-selectors` (2026-12-22) | 1 of 2 pass. `featureless-004` passes; `is-where-visited` does not: it needs the rule collector in `cssstyle` to match one rule as an unvisited and as a visited style, and the matcher in `domtree` to be told which one ([brief](gaps/wpt-ref-shadow-and-visited-selectors.md)). |
 | 96. Reversed counters count down | `gap-counter-reversed` (2026-12-22) | Done for 56 of 62 reftests (WPT 17,567 of 19,302 cases pass, no regression). The 6 that remain are named in the [brief](gaps/css-counter-reversed-count-down.md). `fast/css/counters/counter-list-item.html` of the LayoutTests, which expects two different numbers for one counter, no longer passes and was removed from `tests/layouttests/pass.txt` ([DECISIONS.md](../DECISIONS.md#2026-12-22-the-list-item-number-comes-from-the-counter-tree)). |
@@ -438,7 +434,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** In the 35 tests the blocks use the browser default font; on the CI machine its ascent is 17px where the tests were made with 16px or less, so every inline-block and image in the line lands one pixel lower than its reference (a 1px shift of a 32px square: 64 or 128 pixels differ). Three more tests, moved here from group 77 on 2026-12-22, show it from the other side: the CI machine's `serif` is Noto Serif, so the line box under an inline image is one or two pixel rows taller than the tests assume, and the green box ends that much too low.
 - **Crates:** `boxlayout`, `textshape`
 - **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`; `webkit/Source/WebCore/rendering/RenderBlockFlow.cpp`; `tests/wpt/README.md`
-- **Stage:** layout. **Effort:** 2 days; 19.0 tests per day. **Cause is:** checked. **Status:** done (`gap-font-strut`, 2026-12-22). All 38 tests pass in the engine job: the default font and `serif` are now Liberation Serif, which has the metrics of Times (ascent 14px, descent 3px and line gap 1px at 16px), in the bundle and, when installed, in the whole-engine build (the change is in `textshape` and `margen-fonts`; `boxlayout` and `RenderBlockFlow.cpp` are unchanged). Web-platform-tests 17,511 to 17,548 of 19,302 (67 gained, 30 lost), LayoutTests non-blank passes 1,136 to 1,175 of 1,385 (56 gained, 17 lost); every loss is a font-dependent test whose cause is in the brief's Result, and the WPT baseline lines are changed by hand with that record. The choice is in [DECISIONS.md](../DECISIONS.md#2026-12-22-the-default-serif-is-liberation-serif-the-metrics-of-times).
+- **Stage:** layout. **Effort:** 2 days; 19.0 tests per day. **Cause is:** probable.
 - **Also fails in WebKit:** 0 of 38 reftests.
 - **Brief:** [gaps/wpt-ref-default-font-strut.md](gaps/wpt-ref-default-font-strut.md)
 
@@ -1546,40 +1542,3 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `crates/rendertree/native/Source/WebCore/rendering/RenderCounter.cpp`; `crates/rendertree/native/Source/WebCore/rendering/CounterNode.cpp`; `crates/rendertree/native/Source/WebCore/rendering/RenderListItem.cpp`
 - **Stage:** layout. **Effort:** 3 days; 20.7 tests per day. **Cause is:** checked. **Status:** done for 56 of 62 (2026-12-22): web-platform-tests 17,567 of 19,302 cases pass after the change (56 more than the baseline for this change; the rest of the difference to the baseline comes from other merged changes), no regression against `tests/wpt/baseline.tsv`. 6 reftests still fail (`foo-counter-reversed-007a`, `007b`, `009a`, `009b`, `li-value-reversed-009a`, `009b`, all with an `<ol>` directly inside an `<ol>`); the brief says why each fails. LayoutTests: 925 of 1,108, `fast/css/counters/counter-list-item.html` no longer passes (it expects two numbers for one counter) and was removed from the baseline by hand. See [DECISIONS.md](../DECISIONS.md#2026-12-22-the-list-item-number-comes-from-the-counter-tree) and [STUBS.md](../STUBS.md#reversed-counters-count-down-2026-12-22).
 - **Brief:** [gaps/css-counter-reversed-count-down.md](gaps/css-counter-reversed-count-down.md)
-
-### 97. Default serif: an inline background is one row shorter than a line with a line gap
-
-- **Tests:** 12 (12 WPT reftests). List: [gaps/tests/wpt-ref-default-serif-line-gap.txt](gaps/tests/wpt-ref-default-serif-line-gap.txt). Opened 2026-12-22 from group 16.
-- **Examples:**
-  - WPT reftest: `css/CSS2/linebox/inline-formatting-context-002.xht`
-  - WPT reftest: `css/CSS2/box-display/block-in-inline-001.xht`
-- **Cause:** The test paints an inline background, which covers the font's ascent and descent (17px); the reference paints a float or block as tall as the line, which also holds the line gap (18px). Noto Serif has no line gap.
-- **Crates:** `fontcore`, `boxlayout`
-- **Files:** `crates/support/fontcore/native/Source/WebCore/platform/graphics/backend/FontOnBackend.cpp`
-- **Stage:** layout. **Effort:** 1.5 days; 8.0 tests per day. **Cause is:** checked.
-- **Brief:** [gaps/wpt-ref-default-serif-line-gap.md](gaps/wpt-ref-default-serif-line-gap.md)
-
-### 98. Kerning across inline boxes: generated quotes and markers
-
-- **Tests:** 14 (14 WPT reftests). List: [gaps/tests/wpt-ref-kerning-across-inline-boxes.txt](gaps/tests/wpt-ref-kerning-across-inline-boxes.txt). Opened 2026-12-22 from group 16.
-- **Examples:**
-  - WPT reftest: `css/css-content/quotes-005.html`
-  - WPT reftest: `css/css-lists/content-property/marker-text-matches-upper-latin.html`
-- **Cause:** The test puts one character of a kerned pair in generated content and the reference has both in one text node. WebKit shapes each inline box on its own, so only the reference is kerned.
-- **Crates:** `boxlayout`, `fontcore`
-- **Files:** `crates/support/fontcore/native/Source/WebCore/platform/graphics/ComplexTextController.cpp`; the inline layout's text runs in `boxlayout`
-- **Stage:** layout. **Effort:** 4 days; 3.5 tests per day. **Cause is:** checked (5 of the 14 rendered without kerning, the others read).
-- **Brief:** [gaps/wpt-ref-kerning-across-inline-boxes.md](gaps/wpt-ref-kerning-across-inline-boxes.md)
-
-### 99. Default serif: edge pixels of glyphs, the empty missing-glyph box and pages sized for Noto metrics
-
-- **Tests:** 18 (4 WPT reftests, 14 LayoutTests). List: [gaps/tests/default-serif-glyph-pixels.txt](gaps/tests/default-serif-glyph-pixels.txt). Opened 2026-12-22 from group 16.
-- **Examples:**
-  - WPT reftest: `css/css-grid/grid-model/grid-floats-no-intrude-002.html`
-  - LayoutTest: `fast/text/unknown-char-notdef.html`
-  - LayoutTest: `fast/text/system-font-fallback.html`
-- **Cause:** Glyph edges at different fractional positions or below the rounded descent (9), the empty glyph 0 of Liberation Serif where Noto Serif draws a box (3), and pages that rely on the default font and Noto Sans having the same line height (6).
-- **Crates:** `fontcore`, `textshape`
-- **Files:** `crates/support/fontcore/native/Source/WebCore/platform/graphics/`; `crates/support/textshape/native/Source/WebCore/platform/graphics/skia/`
-- **Stage:** paint. **Effort:** 3 days; 6.0 tests per day. **Cause is:** checked.
-- **Brief:** [gaps/default-serif-glyph-pixels.md](gaps/default-serif-glyph-pixels.md)

@@ -10,15 +10,9 @@ use margen_platform::{FontData, FontFace, Fonts};
 mod ffi;
 
 /// The OFL faces in fallback order.
-///
-/// Liberation Serif is the default font and the generic `serif`. It has the
-/// metrics of Times, which browsers use for their default serif and which the
-/// CSS tests are made with: at 16px an ascent of 14px, a descent of 3px and a
-/// line gap of 1px. It is the unmodified release file, because its licence
-/// reserves the name for unmodified copies. It comes last so that it only
-/// supplies the characters no Noto face has (some symbols and phonetic letters).
 pub const BUNDLED: &[&[u8]] = &[
     include_bytes!("../fonts/NotoSans.ttf"),
+    include_bytes!("../fonts/NotoSerif.ttf"),
     include_bytes!("../fonts/NotoSansMono.ttf"),
     include_bytes!("../fonts/NotoSansArabic.ttf"),
     include_bytes!("../fonts/NotoSansHebrew.ttf"),
@@ -27,7 +21,6 @@ pub const BUNDLED: &[&[u8]] = &[
     include_bytes!("../fonts/NotoEmoji.ttf"),
     include_bytes!("../fonts/Poppins_400Regular.ttf"),
     include_bytes!("../fonts/Poppins_700Bold.ttf"),
-    include_bytes!("../fonts/LiberationSerif.ttf"),
 ];
 
 // Ahem is a public-domain measuring tool. Keep it available for explicit

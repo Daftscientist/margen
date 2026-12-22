@@ -1,3 +1,4 @@
+wpt-reftest	css/CSS2/floats-clear/floats-154.xht
 wpt-reftest	css/CSS2/floats/overflow-scroll-float-paint-order.html
 wpt-reftest	css/CSS2/floats/overhanging-float-paint-order.html
 wpt-reftest	css/CSS2/normal-flow/overflow-scroll-paint-order.html

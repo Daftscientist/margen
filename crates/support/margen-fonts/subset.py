@@ -53,7 +53,7 @@ def make_subset(path):
                      0x1F3C6, 0x1F525, 0x1F570, 0x1F5A4, 0x200D, 0xFE0F,
                      0x1F680, 0x1F697, 0x1F6B2}
         )}
-    elif path.stem in {"NotoSans", "NotoSansMono"}:
+    elif path.stem in {"NotoSans", "NotoSerif", "NotoSansMono"}:
         codes = {c for c in codes if (
             c < 0x530 or 0x1E00 <= c < 0x2200 or 0x2DE0 <= c <= 0x2DFF
             or 0xA640 <= c <= 0xA69F or 0xFB00 <= c <= 0xFB06 or c == 0xFFFD
