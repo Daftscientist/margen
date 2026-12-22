@@ -7,6 +7,7 @@
 // thread (margen_wtf::engine), after the cssstyle crate's style layer is registered.
 #include "config.h"
 #include "Document.h"
+#include "Element.h"
 #include "Node.h"
 #include "RendererFreeDocumentLayout.h"
 #include <cstdlib>
@@ -118,6 +119,41 @@ size_t margen_boxlayout_lines(DocumentLayout* layout, Node* node, float** out)
     return lines.size();
 }
 
+// getClientRects() of an element: the border boxes of its box's pieces, as an array of (x, y, width, height) floats (free it
+// with margen_boxlayout_rects_free()); returns the number of rectangles, and `*out` is null when there are none.
+size_t margen_boxlayout_client_rects(DocumentLayout* layout, Node* node, float** out)
+{
+    auto rects = layout->clientRects(*node);
+    *out = nullptr;
+    if (rects.isEmpty())
+        return 0;
+    *out = static_cast<float*>(std::malloc(sizeof(float) * 4 * rects.size()));
+    for (size_t index = 0; index < rects.size(); ++index) {
+        auto& rect = rects[index];
+        float values[] = { rect.x(), rect.y(), rect.width(), rect.height() };
+        std::memcpy(*out + 4 * index, values, sizeof(values));
+    }
+    return rects.size();
+}
+
+// The CSSOM View geometry of an element. Returns 0 when the node is not an element; an element without a box gets zeros.
+// A non-null `out->offset_parent` carries a reference the caller takes over.
+int margen_boxlayout_element_metrics(DocumentLayout* layout, Node* node, margen_boxlayout_metrics* out)
+{
+    auto metrics = layout->elementMetrics(*node);
+    if (!metrics)
+        return 0;
+    auto& bounds = metrics->boundingClientRect;
+    *out = {
+        bounds.x(), bounds.y(), bounds.width(), bounds.height(),
+        metrics->offsetParent.leakRef(),
+        metrics->offsetLeft, metrics->offsetTop, metrics->offsetWidth, metrics->offsetHeight,
+        metrics->clientLeft, metrics->clientTop, metrics->clientWidth, metrics->clientHeight,
+        metrics->scrollWidth, metrics->scrollHeight,
+    };
+    return 1;
+}
+
 // The strings and arrays returned here are allocated here, so they are freed here.
 void margen_boxlayout_string_free(char* string)
 {
@@ -132,6 +168,11 @@ void margen_boxlayout_fragments_free(margen_boxlayout_fragment* fragments)
 void margen_boxlayout_lines_free(float* lines)
 {
     std::free(lines);
+}
+
+void margen_boxlayout_rects_free(float* rects)
+{
+    std::free(rects);
 }
 
 } // extern "C"

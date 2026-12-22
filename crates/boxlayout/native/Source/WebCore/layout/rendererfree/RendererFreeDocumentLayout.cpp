@@ -995,5 +995,201 @@ Vector<FloatRect> RendererFreeDocumentLayout::lineBoxes(const Node& node) const
     return lines;
 }
 
+std::optional<LayoutRect> RendererFreeDocumentLayout::absoluteBorderBox(const Box& box) const
+{
+    // An inline box is in pieces on its lines; only boxes with one rectangle have one here.
+    if (!is<ElementBox>(box) || box.isInlineBox() || !m_layoutState->hasBoxGeometry(box))
+        return std::nullopt;
+    auto& geometry = m_layoutState->geometryForBox(box);
+    return LayoutRect { absoluteBorderBoxTopLeft(box), LayoutSize { geometry.borderBoxWidth(), geometry.borderBoxHeight() } };
+}
+
+Vector<FloatRect> RendererFreeDocumentLayout::clientRects(const Node& node) const
+{
+    CheckedPtr box = m_boxForNode.get(&node);
+    if (!box || !is<Element>(node))
+        return { };
+    if (box->isInlineBox())
+        return fragments(node).map([](auto& fragment) { return fragment.rect; });
+    if (auto borderBox = absoluteBorderBox(*box))
+        return { FloatRect { *borderBox } };
+    return { };
+}
+
+static bool isBody(const Element& element)
+{
+    return element.document().bodyOrFrameset() == &element;
+}
+
+// The style that says how a box is positioned: a table's is on its wrapper box.
+static const Style::ComputedStyle& positioningStyle(const Box& box)
+{
+    return box.isTableBox() ? box.parent().style() : box.style();
+}
+
+static bool isContainingBlockForAbsolutelyPositionedBoxes(const Box& box)
+{
+    return box.isContainingBlockForOutOfFlowPosition() || (box.isTableBox() && box.parent().isContainingBlockForOutOfFlowPosition());
+}
+
+// https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetparent
+RefPtr<Element> RendererFreeDocumentLayout::offsetParent(const Element& element) const
+{
+    CheckedPtr box = m_boxForNode.get(&element);
+    if (!box || element.document().documentElement() == &element || isBody(element))
+        return nullptr;
+    auto position = positioningStyle(*box).position();
+    if (position == PositionType::Fixed)
+        return nullptr;
+    for (RefPtr ancestor = element.parentElement(); ancestor; ancestor = ancestor->parentElement()) {
+        // An ancestor without a box (display: contents) is not a box the element is placed in.
+        CheckedPtr ancestorBox = m_boxForNode.get(ancestor.get());
+        if (!ancestorBox)
+            continue;
+        if (isBody(*ancestor) || isContainingBlockForAbsolutelyPositionedBoxes(*ancestorBox))
+            return ancestor;
+        if (position == PositionType::Static && (ancestor->hasTagName(HTMLNames::tdTag) || ancestor->hasTagName(HTMLNames::thTag) || ancestor->hasTagName(HTMLNames::tableTag)))
+            return ancestor;
+    }
+    return nullptr;
+}
+
+// The scrollable overflow of `container`'s descendants that `scrollContainer` contains: their border boxes and the text
+// on their lines. A descendant that clips its own overflow contributes its border box only, and an out-of-flow box
+// whose containing block is outside the scroll container does not count.
+void RendererFreeDocumentLayout::addScrollableOverflow(const ElementBox& container, const ElementBox& scrollContainer, LayoutRect& area) const
+{
+    auto isInsideScrollContainer = [&](const Box& box) {
+        for (const Box* current = &box; ; current = &current->parent()) {
+            if (current == &scrollContainer)
+                return true;
+            if (is<InitialContainingBlock>(*current))
+                return false;
+        }
+    };
+    if (container.establishesInlineFormattingContext()) {
+        if (auto* contentLayout = m_layoutState->inlineContentLayout(container); contentLayout && contentLayout->result) {
+            auto topLeft = absoluteBorderBoxTopLeft(container);
+            for (auto& displayBox : contentLayout->result->displayContent.boxes) {
+                // The root inline box spans the line, not its content.
+                if (displayBox.isRootInlineBox())
+                    continue;
+                auto rect = displayBox.visualRectIgnoringBlockDirection();
+                rect.moveBy(topLeft);
+                area.unite(LayoutRect { rect });
+            }
+        }
+    }
+    for (auto* child = container.firstChild(); child; child = child->nextSibling()) {
+        auto* childBox = dynamicDowncast<ElementBox>(*child);
+        if (!childBox)
+            continue;
+        if (childBox->isOutOfFlowPositioned() && !isInsideScrollContainer(FormattingContext::containingBlock(*childBox)))
+            continue;
+        if (auto borderBox = absoluteBorderBox(*childBox))
+            area.unite(*borderBox);
+        auto clipsOverflow = childBox->style().overflowX() != Overflow::Visible || childBox->style().overflowY() != Overflow::Visible;
+        if (!clipsOverflow)
+            addScrollableOverflow(*childBox, scrollContainer, area);
+    }
+}
+
+// As LayoutUnit's snapSizeToPixel: the size of a box at `location` once both its edges are rounded to whole pixels.
+static int snappedSize(LayoutUnit size, LayoutUnit location)
+{
+    return (location + size).round() - location.round();
+}
+
+auto RendererFreeDocumentLayout::elementMetrics(const Node& node) const -> std::optional<ElementMetrics>
+{
+    RefPtr element = dynamicDowncast<Element>(node);
+    if (!element)
+        return std::nullopt;
+    auto metrics = ElementMetrics { };
+    CheckedPtr box = m_boxForNode.get(&node);
+    if (!box)
+        return metrics;
+
+    // https://drafts.csswg.org/cssom-view/#dom-element-getboundingclientrect
+    auto rects = clientRects(node);
+    if (!rects.isEmpty()) {
+        metrics.boundingClientRect = rects.first();
+        bool first = true;
+        for (auto& rect : rects) {
+            if (rect.isEmpty())
+                continue;
+            if (first)
+                metrics.boundingClientRect = rect;
+            else
+                metrics.boundingClientRect.unite(rect);
+            first = false;
+        }
+    }
+
+    // RenderBoxModelObject::adjustedPositionRelativeToOffsetParent: from the offset parent's padding edge, except that
+    // <body> and tables are measured from their border edge, and a static <body> from the edge of the root element
+    // (as it is placed there, unless the element is absolutely positioned and so placed against its containing block).
+    auto firstBorderBox = LayoutRect { rects.isEmpty() ? FloatRect { } : rects.first() };
+    if (auto geometry = boxGeometry(node); geometry && !box->isInlineBox())
+        firstBorderBox = geometry->borderBox;
+    metrics.offsetParent = offsetParent(*element);
+    auto origin = LayoutPoint { };
+    if (RefPtr parent = metrics.offsetParent) {
+        CheckedPtr parentBox = m_boxForNode.get(parent.get());
+        auto parentBorderBox = absoluteBorderBox(*parentBox).value_or(LayoutRect { });
+        if (isBody(*parent) && positioningStyle(*parentBox).position() == PositionType::Static) {
+            if (!box->isOutOfFlowPositioned()) {
+                if (auto rootBorderBox = absoluteBorderBox(parentBox->parent()))
+                    origin = rootBorderBox->location();
+            }
+        } else {
+            origin = parentBorderBox.location();
+            if (!isBody(*parent) && !parentBox->isTableBox()) {
+                auto& parentGeometry = m_layoutState->geometryForBox(*parentBox);
+                origin.move(parentGeometry.borderStart(), parentGeometry.borderBefore());
+            }
+        }
+    }
+    auto offsetLeft = firstBorderBox.x() - origin.x();
+    auto offsetTop = firstBorderBox.y() - origin.y();
+    metrics.offsetLeft = offsetLeft.round();
+    metrics.offsetTop = offsetTop.round();
+    auto bounds = LayoutRect { metrics.boundingClientRect };
+    metrics.offsetWidth = snappedSize(bounds.width(), offsetLeft);
+    metrics.offsetHeight = snappedSize(bounds.height(), offsetTop);
+
+    if (box->isInlineBox())
+        return metrics;
+    auto borderBox = absoluteBorderBox(*box);
+    if (!borderBox)
+        return metrics;
+    auto& geometry = m_layoutState->geometryForBox(*box);
+    auto paddingBox = LayoutRect { borderBox->x() + geometry.borderStart(), borderBox->y() + geometry.borderBefore(),
+        borderBox->width() - geometry.borderStart() - geometry.borderEnd(), borderBox->height() - geometry.borderBefore() - geometry.borderAfter() };
+    metrics.clientLeft = geometry.borderStart().round();
+    metrics.clientTop = geometry.borderBefore().round();
+    metrics.clientWidth = snappedSize(paddingBox.width(), paddingBox.x());
+    metrics.clientHeight = snappedSize(paddingBox.height(), paddingBox.y());
+
+    // Element::clientWidth and scrollWidth: the root element (<body> in quirks mode) reports the viewport, and scrolls
+    // the document.
+    auto isViewportElement = m_document->inQuirksMode() ? isBody(*element) : m_document->documentElement() == element;
+    if (isViewportElement) {
+        metrics.clientWidth = m_viewportSize.width().round();
+        metrics.clientHeight = m_viewportSize.height().round();
+        auto area = LayoutRect { { }, m_viewportSize };
+        addScrollableOverflow(*m_initialContainingBlock, *m_initialContainingBlock, area);
+        metrics.scrollWidth = area.maxX().round();
+        metrics.scrollHeight = area.maxY().round();
+        return metrics;
+    }
+    auto area = paddingBox;
+    if (auto* elementBox = dynamicDowncast<ElementBox>(box.get()))
+        addScrollableOverflow(*elementBox, *elementBox, area);
+    metrics.scrollWidth = snappedSize(area.maxX() - paddingBox.x(), paddingBox.x());
+    metrics.scrollHeight = snappedSize(area.maxY() - paddingBox.y(), paddingBox.y());
+    return metrics;
+}
+
 } // namespace Layout
 } // namespace WebCore

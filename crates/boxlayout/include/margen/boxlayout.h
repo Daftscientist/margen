@@ -51,6 +51,28 @@ typedef struct margen_boxlayout_fragment {
     size_t line;
 } margen_boxlayout_fragment;
 
+/*
+ * The CSSOM View geometry of an element (margen_boxlayout_element_metrics): getBoundingClientRect(), offsetParent (a
+ * node the caller owns a reference to, or null), offset*, client* and scroll* sizes. Rounded as the engine rounds them.
+ */
+typedef struct margen_boxlayout_metrics {
+    float bounding_x;
+    float bounding_y;
+    float bounding_width;
+    float bounding_height;
+    margen_dom_node* offset_parent;
+    int offset_left;
+    int offset_top;
+    int offset_width;
+    int offset_height;
+    int client_left;
+    int client_top;
+    int client_width;
+    int client_height;
+    int scroll_width;
+    int scroll_height;
+} margen_boxlayout_metrics;
+
 /* ==== Functions ============================================================================================= */
 
 /*
@@ -81,6 +103,18 @@ size_t margen_boxlayout_fragments(margen_boxlayout* layout, margen_dom_node* nod
 size_t margen_boxlayout_lines(margen_boxlayout* layout, margen_dom_node* node, float** out);
 
 /*
+ * getClientRects() of an element: the border boxes of its box's pieces, as an array of (x, y, width, height) floats (free it
+ * with margen_boxlayout_rects_free()); returns the number of rectangles, and `*out` is null when there are none.
+ */
+size_t margen_boxlayout_client_rects(margen_boxlayout* layout, margen_dom_node* node, float** out);
+
+/*
+ * The CSSOM View geometry of an element. Returns 0 when the node is not an element; an element without a box gets zeros.
+ * A non-null `out->offset_parent` carries a reference the caller takes over.
+ */
+int margen_boxlayout_element_metrics(margen_boxlayout* layout, margen_dom_node* node, margen_boxlayout_metrics* out);
+
+/*
  * The strings and arrays returned here are allocated here, so they are freed here.
  */
 void margen_boxlayout_string_free(char* string);
@@ -88,6 +122,8 @@ void margen_boxlayout_string_free(char* string);
 void margen_boxlayout_fragments_free(margen_boxlayout_fragment* fragments);
 
 void margen_boxlayout_lines_free(float* lines);
+
+void margen_boxlayout_rects_free(float* rects);
 
 #ifdef __cplusplus
 }

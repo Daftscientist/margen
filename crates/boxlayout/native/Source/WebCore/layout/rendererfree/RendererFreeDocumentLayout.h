@@ -9,6 +9,7 @@
 #include <wtf/CheckedPtr.h>
 #include <wtf/HashMap.h>
 #include <wtf/Ref.h>
+#include <wtf/RefPtr.h>
 #include <wtf/TZoneMalloc.h>
 #include <wtf/Vector.h>
 #include <wtf/text/WTFString.h>
@@ -16,6 +17,7 @@
 namespace WebCore {
 
 class Document;
+class Element;
 class Node;
 
 namespace Layout {
@@ -84,11 +86,46 @@ public:
     // initial containing block coordinates. Empty for any other element.
     Vector<FloatRect> lineBoxes(const Node&) const;
 
+    // CSSOM View (https://drafts.csswg.org/cssom-view/#extension-to-the-element-interface): the geometry an element
+    // reports to script. Nothing in this layout is scrolled or transformed, so viewport coordinates are initial containing
+    // block coordinates, scroll positions are 0, and transforms are not applied. Scrollbars take no space.
+
+    // getClientRects(): the border box of each piece of the element's box (one per line for an inline box, otherwise one).
+    // Empty when the element makes no box.
+    Vector<FloatRect> clientRects(const Node&) const;
+
+    // The rest, as Element computes them from the render tree, rounded as it rounds them.
+    struct ElementMetrics {
+        // getBoundingClientRect(): the smallest rectangle around the client rects that have an area.
+        FloatRect boundingClientRect;
+        // offsetParent, and offsetLeft and offsetTop from its padding edge (with WebKit's exceptions for <body> and tables).
+        RefPtr<Element> offsetParent;
+        int offsetLeft { 0 };
+        int offsetTop { 0 };
+        int offsetWidth { 0 };
+        int offsetHeight { 0 };
+        // The widths of the left and top borders, and the size of the padding box (of the viewport for the root element,
+        // or for <body> in quirks mode). 0 for an element without a box or with an inline box.
+        int clientLeft { 0 };
+        int clientTop { 0 };
+        int clientWidth { 0 };
+        int clientHeight { 0 };
+        // The size of the scrollable area: the padding box and the border boxes and text of the descendants it contains,
+        // from its top left corner (of the document for the root element, at least the viewport).
+        int scrollWidth { 0 };
+        int scrollHeight { 0 };
+    };
+    // Null for a node that is not an element.
+    std::optional<ElementMetrics> elementMetrics(const Node&) const;
+
 private:
     RendererFreeDocumentLayout(Document&, LayoutSize viewportSize);
 
     LayoutPoint absoluteBorderBoxTopLeft(const Box&) const;
     const ElementBox* inlineFormattingContextRoot(const Box&) const;
+    std::optional<LayoutRect> absoluteBorderBox(const Box&) const;
+    RefPtr<Element> offsetParent(const Element&) const;
+    void addScrollableOverflow(const ElementBox& container, const ElementBox& scrollContainer, LayoutRect& area) const;
 
     Ref<Document> m_document;
     LayoutSize m_viewportSize;
