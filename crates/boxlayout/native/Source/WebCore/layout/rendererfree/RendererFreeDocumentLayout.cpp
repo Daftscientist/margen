@@ -255,8 +255,11 @@ private:
             return fail(element, "elements with a shadow tree are not laid out without the render tree yet"_s);
         if (needsSpecialRenderer(element))
             return fail(element, "replaced elements, form controls and elements with a special renderer are not laid out without the render tree yet"_s);
-        if (style->position() == PositionType::Fixed || style->position() == PositionType::Sticky)
-            return fail(element, "fixed and sticky positioning are not laid out without the render tree yet"_s);
+        // A sticky box is offset against the scrollport of its nearest scrolling ancestor, which the layout core does not
+        // know about (the render tree's layers do). Fixed boxes need no scrolling: nothing here is ever scrolled, so the
+        // viewport is the initial containing block, as the layout core takes it.
+        if (style->position() == PositionType::Sticky)
+            return fail(element, "sticky positioning is not laid out without the render tree yet"_s);
 
         auto attributes = elementAttributes(element);
         auto clonedStyle = Style::ComputedStyle::clone(*style);
