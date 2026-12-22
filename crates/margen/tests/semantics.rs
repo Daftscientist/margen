@@ -187,13 +187,32 @@ fn handles_move_between_threads_and_into_closures() {
     let document = Window::new(WindowInit::default()).unwrap().document();
     let element = document.create_element("div", None).unwrap();
     let id = std::thread::spawn(move || {
-        element.set_id("moved");
+        element.set_id("moved").unwrap();
         element.id() // `element` was moved in and is dropped here, on this thread
     })
     .join()
     .unwrap();
     assert_eq!(id, "moved");
     drop(document);
+    assert_eq!(live(), before);
+}
+
+#[test]
+fn scoped_threads_may_borrow_a_handle() {
+    // Borrowing across threads needs `Sync`: no clone, no `Arc`, the borrow checker sees that the threads end first.
+    let _turn = turn();
+    let before = live();
+    {
+        let document = Window::new(WindowInit::default()).unwrap().document();
+        let element = document.create_element("div", None).unwrap();
+        std::thread::scope(|scope| {
+            for n in 0..4 {
+                let element = &element;
+                scope.spawn(move || element.set_attribute(&format!("data-{n}"), "set").unwrap());
+            }
+        });
+        assert!((0..4).all(|n| element.has_attribute(&format!("data-{n}")).unwrap()));
+    }
     assert_eq!(live(), before);
 }
 

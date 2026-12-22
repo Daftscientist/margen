@@ -11,7 +11,7 @@
 //! let callback = margen_test_callback { invoke: invoke::<F>, user_data, free_user_data };
 //! ```
 //!
-//! The engine calls `free_user_data` exactly once, on the document thread, when it no longer needs the callback;
+//! The engine calls `free_user_data` exactly once, on the thread whose call dropped the callback, when it no longer needs it;
 //! that drops the closure.
 
 use alloc::{boxed::Box, format, string::String};

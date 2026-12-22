@@ -373,7 +373,9 @@ class Handle:
 # the engine calls `free_user_data`, which happens when the object holding the callback is destroyed.
 _callbacks: Dict[int, Callable] = {}
 _callback_ids = itertools.count(1)
-_callbacks_lock = threading.Lock()
+# Reentrant: a garbage collection that starts while this thread holds the lock can release a wrapper, the last holder of
+# a listener, and the engine then calls `_free_user_data` on this same thread.
+_callbacks_lock = threading.RLock()
 
 
 def register_callback(function: Callable) -> int:

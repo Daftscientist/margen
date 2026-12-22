@@ -32,7 +32,7 @@
 //! to `add_event_listener` runs on whichever thread calls `dispatch_event`. So the closures are `Send`, and a
 //! callback may call the engine again. [`Window::batch`] runs a closure on the document thread, where its calls are
 //! direct and the callbacks it causes run on the document thread too: use it for many calls in a row, so they cost one
-//! hand-over (about eight microseconds) instead of one each.
+//! hand-over (a few microseconds) instead of one each.
 //!
 //! ```
 //! use margen::{Window, WindowInit};

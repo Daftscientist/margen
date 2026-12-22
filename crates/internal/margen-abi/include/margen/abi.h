@@ -288,15 +288,15 @@ typedef void (*margen_release_fn)(void* handle);
  * A WebIDL callback function becomes a struct of three fields, passed by value:
  *
  *     typedef struct margen_<name> {
- *         void (*invoke)(void* user_data, <arguments>);   called on the document thread
+ *         void (*invoke)(void* user_data, <arguments>);   see "Threads" for the thread
  *         void* user_data;                                passed back to invoke and free_user_data
  *         margen_free_fn free_user_data;                  may be NULL
  *     } margen_<name>;
  *
  * The engine keeps the struct for as long as it may call it, then calls free_user_data(user_data) exactly
- * once, on the document thread, so a language can release the closure stored in user_data. Rules for every
- * callback:
- *   - it runs on the document thread, synchronously, from inside an engine call;
+ * once, so a language can release the closure stored in user_data. Both run on the thread whose call caused them
+ * (see "Threads"). Rules for every callback:
+ *   - it runs synchronously, from inside an engine call;
  *   - its handle arguments are borrowed for the duration of the call (retain one to keep it);
  *   - it may call back into the engine (re-entrancy is allowed);
  *   - it cannot fail, and no exception or panic may unwind out of it.
@@ -324,8 +324,9 @@ typedef void (*margen_free_fn)(void* user_data);
  *   - Retaining and releasing are calls like the others. margen_<name>_release_later never waits: use it where
  *     blocking is wrong, such as a garbage collector's finaliser.
  *
- * The one thing to avoid is waiting, inside a callback, for another thread that is itself calling a function: the
- * document thread is busy running the first call until the callback returns, so that thread would wait for it.
+ * The one thing to avoid is waiting, inside a callback or a job run by margen_run_on_document_thread, for another
+ * thread that is calling a function, or for a lock that such a thread holds: the document thread is busy with your
+ * call until the callback or job returns, so the two would wait for each other.
  *
  * If the document thread cannot run the call (a thread of the program's own took the engine with
  * margen_init_document_thread(), or the engine thread could not start), a function that returns a

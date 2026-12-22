@@ -5,6 +5,7 @@
 #include "config.h"
 #include <margen/abi_glue.h>
 
+#include "engine_link.h"
 #include <atomic>
 #include <cstdlib>
 #include <cstring>
@@ -345,17 +346,6 @@ struct Launch {
     // The work runs on the document thread for its own sake (margen_run_on_document_thread), so its callbacks do too.
     bool direct;
 };
-
-} // namespace
-
-} // namespace margen::abi
-
-// Defined in margen-abi's Rust (src/engine_link.rs): queues a job for the engine thread, false if it cannot run one.
-extern "C" bool margen_abi_post_to_engine_thread(void (*job)(void*), void* context);
-
-namespace margen::abi {
-
-namespace {
 
 // Calls on their way to the document thread; the engine thread stays awake a moment after a call while there are none.
 std::atomic<int> incomingLaunches { 0 };
