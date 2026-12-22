@@ -76,6 +76,8 @@ under each example that it was checked this way. Nothing is run yet, because no 
 cargo test -p margen-docgen
 ```
 
+The tests read the checkout's `docs/` and WebIDL, so they run with cargo in a checkout and in the docs workflow. `scripts/margen-build margen-docgen` builds the tool, but its builder receives only `crates/` and `examples/`, so the tests that read the sources fail there with a message saying so.
+
 - `tests/signatures.rs`: exact signatures in all five languages for the most used members, and, for every available
   member, that the C signature is the one in margen-bindgen's headers, the Rust signature the one its wrappers define,
   and the C++, Python and TypeScript signatures the ones in the editor files; every member links its specification.
