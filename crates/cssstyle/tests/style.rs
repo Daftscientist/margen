@@ -370,7 +370,7 @@ mod visited_links {
         :is(.before + :visited, .other:link) { column-rule-color: rgb(255, 0, 4); padding-bottom: 7px }\
         a:nth-child(1 of :link) { text-indent: 11px }\
         a:nth-child(1 of :visited) { text-decoration-color: rgb(255, 0, 6); letter-spacing: 12px }\
-        @scope (:visited) { :scope:is(:link, a) { outline-color: rgb(255, 0, 7); outline-offset: 13px } }\
+        @scope (:visited) { :is(:link, a):scope { outline-color: rgb(255, 0, 7); outline-offset: 13px } }\
         :is(a:visited > span) { color: rgb(255, 0, 5); margin-bottom: 8px }\
         :is(a:link > span) { background-color: rgb(0, 128, 2); padding-left: 9px }\
         :is(a:is(:link, :visited) > :where(span)) { border-top-color: rgb(0, 128, 3); padding-top: 10px }\
