@@ -2,7 +2,7 @@
 //! text runs, bidi, and the two shapers that measure text (one glyph per character for simple text, the backend's
 //! shaper for complex scripts). Everything that reads a font file (finding installed fonts, glyph metrics, glyph
 //! lookup, shaping a run) is behind one interface, `FontBackend.h`, that a font backend implements and the host
-//! installs: `textshape` is the backend on Skia, HarfBuzz and fontconfig. Layout and style use the font classes here
+//! installs: `textshape` is the backend on Skia and HarfBuzz, over the font set. Layout and style use the font classes here
 //! and never see the backend.
 //!
 //! With no backend installed, every font is an empty face: zero metrics, no glyphs, and zero-width text. The font
@@ -32,6 +32,7 @@ extern crate webnames;
 
 mod engine;
 mod fonts;
+mod selection;
 
 /// The crate's C functions, generated from `include/margen/fontcore.h` (see `margen_build::Ffi`). The safe API is
 /// built on them; they are public for the crates above, whose generated declarations name the types they share.
@@ -41,6 +42,7 @@ pub mod sys {
     include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 }
 
+pub use selection::FontSelection;
 pub use fonts::{installed_family, FontCascade, FontInfo, GlyphInfo, ShapedGlyph, ShapedRun, Shaper};
 // The font values, from the crate that holds them.
 pub use fontvalues::{

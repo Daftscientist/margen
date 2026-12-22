@@ -406,6 +406,30 @@ void FontCache::removeClient(FontSelector& client)
     m_clients.remove(client);
 }
 
+#if USE(SKIA)
+RefPtr<FontBackendFontSet> FontCache::activeFontSet()
+{
+    auto* backend = this->backend();
+    return backend ? backend->activeFontSet() : nullptr;
+}
+
+RefPtr<FontBackendFontSet> FontCache::selectFontSet(Ref<FontBackendFontSet>&& fontSet)
+{
+    auto previous = activeFontSet();
+    if (previous == fontSet.ptr())
+        return previous;
+    auto* backend = this->backend();
+    if (!backend)
+        return nullptr;
+    // These two caches key their entries by family name and description, with no set in the key: drop the entries
+    // (the misses too) at the boundary. The generation is not advanced.
+    m_fontDataCaches->platformData.clear();
+    m_fontCascadeCache.invalidate();
+    backend->selectFontSet(WTF::move(fontSet));
+    return previous;
+}
+#endif
+
 void FontCache::invalidate()
 {
     m_fontDataCaches->platformData.clear();

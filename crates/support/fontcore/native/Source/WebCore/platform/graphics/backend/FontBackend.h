@@ -138,6 +138,15 @@ public:
     virtual void clearUnusedVariationCacheEntries() { }
 };
 
+// The fonts a backend finds fonts in, as one value a host can select for a while: textshape's font set (the bundled
+// fonts, or the fonts a program lists). The backend makes them and gives them meaning; the font classes only hold,
+// compare and hand them back (FontCache::selectFontSet), so that a cascade keeps finding fonts in the set it was made
+// under. A backend without sets never makes one.
+class FontBackendFontSet : public ThreadSafeRefCounted<FontBackendFontSet> {
+public:
+    virtual ~FontBackendFontSet() = default;
+};
+
 // The part of a FontCache that finds fonts. Each thread has its font cache, and each font cache asks the backend for
 // one of these the first time it needs a font.
 class FontCacheBackend {
@@ -162,6 +171,12 @@ public:
 
     // Drops the backend's caches of fonts no longer in use.
     virtual void purgeInactiveFontData() { }
+
+    // The font set families and fallback fonts are found in now, or null for a backend without font sets.
+    virtual RefPtr<FontBackendFontSet> activeFontSet() { return nullptr; }
+    // Makes a font set the active one. Called only by FontCache::selectFontSet, which first forgets what the font
+    // cache found in the previous one.
+    virtual void selectFontSet(Ref<FontBackendFontSet>&&) { }
 };
 
 // The installed backend.

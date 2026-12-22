@@ -12,8 +12,9 @@ namespace WebCore {
 
 class AXAccessibilityLayer final : public AccessibilityLayer {
 public:
-    // Constructs the AXObjectCache exactly as PageRuntimeServicesProvider::createAXSink does, then hands it
-    // the runtime host. Null when accessibility is off or the document has no frame.
+    // Constructs the document's AXObjectCache with the runtime host it is given. Null when accessibility is off.
+    // (The page runtime asks only for documents in a frame; a document without one gets its cache from
+    // attachDetachedAccessibility, AXDetachedRuntimeHost.h.)
     std::unique_ptr<AXNotificationSink> createSink(Document& topDocument, AccessibilityRuntimeHost&) final;
 };
 

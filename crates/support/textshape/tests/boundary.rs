@@ -2,8 +2,9 @@
 //! (fontcore, whose backend interface it implements), margen-wtf, gfxtypes, the font values (fontvalues), webnames and
 //! resload (with webdata below it), so every engine header its code includes must be its own or one of theirs:
 //! nothing from the drawing vocabulary, the CSS parser, the DOM, style, rendering or a paint backend. Of the system
-//! libraries it uses Skia's fonts (published by margen-skia), HarfBuzz, fontconfig and FreeType, but none of Skia's
-//! drawing or GPU headers: the crate measures and shapes text and draws nothing; the paint backend draws its fonts.
+//! libraries it uses Skia's fonts (published by margen-skia), HarfBuzz and FreeType (not fontconfig: the fonts are the
+//! font set's), but none of Skia's drawing or GPU headers: the crate measures and shapes text and draws nothing; the
+//! paint backend draws its fonts.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -130,7 +131,7 @@ fn includes_stay_inside_the_crate_and_below_it() {
             // base name.
             let engine = close == '"' || name.starts_with("WebCore/") || name.starts_with("wtf/") || name.starts_with("pal/");
             if !engine {
-                // System headers: the C and C++ libraries, ICU, HarfBuzz, fontconfig, zlib, and Skia's fonts, but
+                // System headers: the C and C++ libraries, ICU, HarfBuzz, zlib, and Skia's fonts, but
                 // nothing Skia draws with: no canvas, surface, paint, path, picture or image, and no GPU backend.
                 let drawing = ["skia/gpu/", "skia/core/SkCanvas.h", "skia/core/SkSurface.h", "skia/core/SkPaint.h", "skia/core/SkPath.h", "skia/core/SkPicture.h", "skia/core/SkImage.h"];
                 assert!(!drawing.iter().any(|d| name.starts_with(d)), "{file} includes Skia's drawing header {name}");

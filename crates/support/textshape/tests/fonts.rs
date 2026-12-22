@@ -1,44 +1,26 @@
-//! The font backend over real fonts: the two fonts in tests/data, installed through a private fontconfig
-//! configuration so that no system font takes part. Ahem's glyphs are boxes one em wide (an em of 1000 units, ascent
-//! 800, descent 200), so its widths are exact; Noto Sans Devanagari has the Devanagari script and no Latin letters,
-//! so it is the fallback font for Devanagari text and needs HarfBuzz to form its conjuncts.
+//! WebCore over a private list of two fonts. Ahem has exact one-em
+//! advances. Noto Sans Devanagari supplies the conjuncts Ahem lacks.
 
-use std::path::PathBuf;
-use std::sync::OnceLock;
-use textshape::{installed_family, Family, FontCascade, FontDescription, Shaper};
+use textshape::{installed_family, Family, FontCascade, FontCascadeExt, FontDescription, FontList, FontSet, Shaper};
 
 const AHEM: &str = "Ahem";
 const DEVANAGARI: &str = "Noto Sans Devanagari";
 /// नमस्ते ("namaste"): na, ma, the conjunct sa + virama + ta, and the vowel sign e. Six UTF-16 code units.
 const NAMASTE: &str = "\u{928}\u{92E}\u{938}\u{94D}\u{924}\u{947}";
 
-/// Point fontconfig at a configuration that lists only this crate's test fonts, before the first font lookup of the
-/// test process (the font cache reads the configuration once, when it is created).
-fn private_fonts() {
+fn private_fonts() -> FontList {
     textshape::install();
-    static CONFIG: OnceLock<PathBuf> = OnceLock::new();
-    CONFIG.get_or_init(|| {
-        let fonts = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data");
-        let dir = std::env::temp_dir().join(format!("textshape-fonts-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).expect("create the fontconfig directory");
-        let config = dir.join("fonts.conf");
-        let text = format!(
-            "<?xml version=\"1.0\"?>\n<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">\n<fontconfig>\n  <dir>{}</dir>\n  <cachedir>{}</cachedir>\n</fontconfig>\n",
-            fonts.display(),
-            dir.join("cache").display()
-        );
-        std::fs::write(&config, text).expect("write fonts.conf");
-        std::env::set_var("FONTCONFIG_FILE", &config);
-        config
-    });
+    let mut list = FontList::empty();
+    list.add_bytes(include_bytes!("data/Ahem.ttf"));
+    list.add_bytes(include_bytes!("data/NotoSansDevanagari-Regular.ttf"));
+    list
 }
 
 fn cascade(families: &[&str], size: f32) -> FontCascade {
-    private_fonts();
     let mut description = FontDescription::new();
     description.set_families(&families.iter().map(|f| Family::Named(f.to_string())).collect::<Vec<_>>());
     description.set_size(size, size);
-    FontCascade::new(&description)
+    FontCascade::with_fonts(&description, &private_fonts())
 }
 
 fn close(actual: f32, expected: f32) -> bool {
@@ -47,13 +29,14 @@ fn close(actual: f32, expected: f32) -> bool {
 
 #[test]
 fn families_are_matched_against_the_installed_fonts() {
-    private_fonts();
-    assert_eq!(installed_family("Ahem").as_deref(), Some(AHEM));
-    // Family names match case-insensitively; the answer is spelled as the font spells it.
-    assert_eq!(installed_family("ahem").as_deref(), Some(AHEM));
-    assert_eq!(installed_family("NOTO SANS DEVANAGARI").as_deref(), Some(DEVANAGARI));
-    // A family that is not installed finds nothing, rather than whatever font fontconfig would substitute.
-    assert_eq!(installed_family("No Such Family"), None);
+    FontSet::new(&private_fonts()).run(|| {
+        assert_eq!(installed_family("Ahem").as_deref(), Some(AHEM));
+        // Family names match case-insensitively; the answer is spelled as the font spells it.
+        assert_eq!(installed_family("ahem").as_deref(), Some(AHEM));
+        assert_eq!(installed_family("NOTO SANS DEVANAGARI").as_deref(), Some(DEVANAGARI));
+        // A family that is not installed finds nothing, even when a fallback font exists.
+        assert_eq!(installed_family("No Such Family"), None);
+    });
 }
 
 #[test]
@@ -72,7 +55,7 @@ fn the_primary_font_is_the_first_installed_family_of_the_list() {
 }
 
 #[test]
-fn glyphs_come_from_the_first_font_that_has_them_and_then_from_system_fallback() {
+fn glyphs_come_from_the_first_font_that_has_them_and_then_from_list_fallback() {
     // Both fonts in the list: Latin letters are not in the Devanagari font, so they come from Ahem, the second family.
     let both = cascade(&[DEVANAGARI, AHEM], 20.0);
     let a = both.glyph('A').expect("A has a glyph");
@@ -82,7 +65,7 @@ fn glyphs_come_from_the_first_font_that_has_them_and_then_from_system_fallback()
     assert_eq!(na.family, DEVANAGARI);
     assert_ne!(na.glyph, 0);
 
-    // Only Ahem in the list: fontconfig supplies the Devanagari font for the characters Ahem lacks.
+    // Only Ahem in the list: the font list supplies the Devanagari font for the characters Ahem lacks.
     let ahem = cascade(&[AHEM], 20.0);
     assert_eq!(ahem.glyph('A'), Some(a.clone()));
     assert_eq!(ahem.glyph('\u{928}'), Some(na.clone()));
@@ -157,7 +140,7 @@ fn a_run_mixing_scripts_uses_both_fonts() {
 fn a_text_run_is_drawn_as_glyphs_into_a_graphics_context() {
     use paintlist::{GraphicsContext, Recorder, TextPainting};
     let ahem = cascade(&[AHEM], 20.0);
-    // The engine's text painting (FontCascade::drawText, paintlist's) shapes the run and draws its glyphs; a recorder records them
+    // The engine's text painting (FontCascade::drawText) shapes the run and draws its glyphs; a recorder records them
     // with their font, one glyph run per font.
     let mut recorder = Recorder::new(100.0, 40.0);
     recorder.set_fill_color([0, 0, 255, 255]);

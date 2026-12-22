@@ -26,15 +26,17 @@
 
 #pragma once
 
-// The font backend on Skia, HarfBuzz and fontconfig: fontcore's FontBackend interfaces (FontBackend.h), implemented
+// The font backend on Skia and HarfBuzz, over fontconfig or, in the Cargo build (MARGEN_FONT_SET), over the font set
+// (SkiaFontSet.h: the bundled fonts, or the fonts a program lists): fontcore's FontBackend interfaces (FontBackend.h), implemented
 // with the Skia port's code. Upstream that code is compiled into the font classes themselves (FontSkia.cpp,
 // FontPlatformDataSkia.cpp, FontCacheSkia.cpp, GlyphPageSkia.cpp, ComplexTextControllerSkia.cpp,
 // FontCustomPlatformDataSkia.cpp); here it is these three classes, which the host installs with
 // installSkiaFontBackend().
 //
 // SkiaFontFace is what a FontPlatformData holds: an SkFont at the font's size, with its HarfBuzz font and the OpenType
-// features to shape with. SkiaFontCache is a font cache's part of the backend: the fontconfig font manager, the
-// HarfBuzz fonts and the cache of system fallback fonts, one per thread's font cache. SkiaCustomFont is a web font.
+// features to shape with. SkiaFontCache is a font cache's part of the backend: the font manager (fontconfig's, or the
+// font set's), the HarfBuzz fonts and, with fontconfig, the cache of system fallback fonts, one per thread's font
+// cache. SkiaCustomFont is a web font.
 
 #if USE(SKIA)
 
@@ -49,7 +51,9 @@ WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 #include <wtf/HashMap.h>
 
-#if !OS(ANDROID) && !PLATFORM(WIN)
+#if defined(MARGEN_FONT_SET)
+#include "SkiaFontSet.h"
+#elif !OS(ANDROID) && !PLATFORM(WIN)
 #include "SkiaSystemFallbackFontCache.h"
 #endif
 
@@ -117,6 +121,7 @@ public:
     // The Skia part of the current thread's font cache.
     static SkiaFontCache& forCurrentThread();
 
+    // The font manager: fontconfig's, or the font manager over the active font set.
     SkFontMgr& fontManager() const;
     SkiaHarfBuzzFontCache& harfBuzzFontCache() LIFETIME_BOUND { return m_harfBuzzFontCache; }
 
@@ -131,11 +136,20 @@ public:
     Vector<String> systemFontFamilies() final;
     RefPtr<FontBackendCustomFont> createCustomFont(SharedBuffer&, const String& itemInCollection) final;
     void purgeInactiveFontData() final;
+#if defined(MARGEN_FONT_SET)
+    RefPtr<FontBackendFontSet> activeFontSet() final;
+    void selectFontSet(Ref<FontBackendFontSet>&&) final;
+#endif
 
 private:
+#if defined(MARGEN_FONT_SET)
+    SkiaFontManager& manager() const;
+    mutable sk_sp<SkiaFontManager> m_fontManager;
+#else
     mutable sk_sp<SkFontMgr> m_fontManager;
+#endif
     SkiaHarfBuzzFontCache m_harfBuzzFontCache;
-#if !OS(ANDROID) && !PLATFORM(WIN)
+#if !defined(MARGEN_FONT_SET) && !OS(ANDROID) && !PLATFORM(WIN)
     SkiaSystemFallbackFontCache m_skiaSystemFallbackFontCache;
 #endif
 };

@@ -38,6 +38,15 @@ extern "C" {
 typedef struct margen_fontcore_cascade margen_fontcore_cascade;
 #endif
 
+/*
+ * A font set of the font backend (FontBackend.h's FontBackendFontSet): the fonts that families and fallback fonts are
+ * found in. The C++ that implements the font set functions defines MARGEN_FONTCORE_FONT_SET_TYPE and gives the handle
+ * its engine type.
+ */
+#ifndef MARGEN_FONTCORE_FONT_SET_TYPE
+typedef struct margen_fontcore_font_set margen_fontcore_font_set;
+#endif
+
 /* A run of shaped glyphs, in visual order (left to right), with the font each glyph comes from. */
 typedef struct margen_fontcore_shaped_run margen_fontcore_shaped_run;
 
@@ -116,6 +125,24 @@ void margen_fontcore_shaped_run_free(margen_fontcore_shaped_run* run);
  * name as the font spells it ("ahem" finds "Ahem"), or null when the backend has no font of the family.
  */
 char* margen_fontcore_installed_family(const char* family, size_t length, size_t* family_length);
+
+/*
+ * Font sets are what a host selects for a while and a cascade keeps for its life. A handle is an owned reference:
+ * free it once.
+ *
+ * The font set that is active on the engine thread, or null with no backend, or one without font sets.
+ */
+margen_fontcore_font_set* margen_fontcore_font_set_current(void);
+
+/*
+ * Makes `replacement` the active font set and returns the previous one (null when there was none). The font cache
+ * forgets the fonts it found in the previous set. A null replacement changes nothing.
+ */
+margen_fontcore_font_set* margen_fontcore_font_set_exchange(margen_fontcore_font_set* replacement);
+
+bool margen_fontcore_font_set_is_current(const margen_fontcore_font_set* font_set);
+
+void margen_fontcore_font_set_free(margen_fontcore_font_set* font_set);
 
 #ifdef __cplusplus
 }

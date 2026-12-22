@@ -25,7 +25,8 @@
 
 #pragma once
 
-#if USE(SKIA) && !OS(ANDROID) && !PLATFORM(WIN)
+// Margen: not part of the Cargo build, whose fonts are the font set (SkiaFontSet.h) and not fontconfig
+#if USE(SKIA) && !OS(ANDROID) && !PLATFORM(WIN) && !defined(MARGEN_FONT_SET)
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/core/SkFontStyle.h>
 #include <skia/core/SkTypeface.h>

@@ -94,7 +94,7 @@ PATH_RULES = [
     # Fonts and data that came from elsewhere and sit in the project's own areas.
     Rule(['**/Ahem.ttf*', '**/ahem.ttc*'], 'CC0-1.0', 'Todd Fahrner, Myles C. Maxfield', 'third-party',
          'the Ahem test font, which is in the public domain (and what FreeType prints for it)'),
-    Rule(['**/Inter*.ttf*', '**/Poppins*.ttf', '**/NotoSans*.ttf', '**/NotoSans*.otf*', '**/Rochester.otf*'],
+    Rule(['**/Inter*.ttf*', '**/Poppins*.ttf', '**/Noto*.ttf', '**/Noto*.otf*', '**/Rochester.otf*'],
          'OFL-1.1', 'The font\'s authors (see the OFL.txt next to it)', 'third-party', 'fonts under the SIL Open Font License'),
     Rule(['**/variabletest_*.ttf*'], 'BSD-3-Clause', 'The Chromium Authors', 'third-party', 'variable-font test fonts from Chromium'),
     # The test data of the webleaf crate, each kind with the licence its PROVENANCE.md names.

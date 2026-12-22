@@ -3,11 +3,12 @@
 //!
 //! Which fonts exist is the font backend's answer. With no backend installed there are none: every font is an empty
 //! face, with zero metrics and no glyphs, and every text is zero pixels wide. `textshape::install()` installs the
-//! Skia backend, whose fonts are fontconfig's.
+//! Skia backend, whose fonts are the font set's: the bundled fonts by default.
 
 use alloc::{borrow::ToOwned, string::String, vec::Vec};
 use fontvalues::FontDescription;
 use crate::engine::{on_engine_thread, take_string, Native};
+use crate::selection::FontSelection;
 use core::ffi::c_char;
 use crate::sys::*;
 
@@ -81,6 +82,7 @@ pub struct ShapedRun {
 #[derive(Debug)]
 pub struct FontCascade {
     native: Native<margen_fontcore_cascade>,
+    fonts: FontSelection,
 }
 
 fn string_result(f: impl FnOnce(&mut usize) -> *mut c_char) -> Option<String> {
@@ -93,7 +95,18 @@ impl FontCascade {
     /// The cascade for a copy of `description`; later changes to the description do not reach it.
     pub fn new(description: &FontDescription) -> Self {
         let description = Native(description.native_description());
-        Self { native: on_engine_thread(move || Native(unsafe { margen_fontcore_cascade_new(description.ptr()) })) }
+        on_engine_thread(move || Self {
+            // The cascade finds fonts in the set that is active now, whenever it is used.
+            fonts: FontSelection::current(),
+            native: Native(unsafe { margen_fontcore_cascade_new(description.ptr()) }),
+        })
+    }
+
+    /// Runs `job` on the engine thread with the font set this cascade was made under active, then restores the
+    /// previous one, for crates whose C++ takes the native cascade ([`Self::native_cascade`]) and may look for fonts.
+    #[doc(hidden)]
+    pub fn in_fonts<T: Send>(&self, job: impl FnOnce() -> T + Send) -> T {
+        self.fonts.run(job)
     }
 
     /// The native `WebCore::FontCascade`, for crates whose C++ takes one (paintlist draws text with it). Use it only
@@ -106,7 +119,7 @@ impl FontCascade {
     /// The primary font: the first family of the list that is installed, else the font cache's last resort font.
     pub fn primary_font(&self) -> FontInfo {
         let native = self.native;
-        on_engine_thread(move || {
+        self.fonts.run(move || {
             let mut info = RawFontInfo::default();
             let family = string_result(|len| unsafe { margen_fontcore_cascade_primary_font(native.ptr(), &mut info, len) }).unwrap_or_default();
             FontInfo {
@@ -126,7 +139,7 @@ impl FontCascade {
     /// the font backend finds. `None` when no installed font has the character.
     pub fn glyph(&self, character: char) -> Option<GlyphInfo> {
         let native = self.native;
-        on_engine_thread(move || {
+        self.fonts.run(move || {
             let mut glyph = 0;
             let family = string_result(|len| unsafe { margen_fontcore_cascade_glyph(native.ptr(), character as u32, &mut glyph, len) })?;
             Some(GlyphInfo { glyph, family })
@@ -137,7 +150,7 @@ impl FontCascade {
     pub fn shaper(&self, text: &str) -> Shaper {
         let native = self.native;
         let text = text.to_owned();
-        match on_engine_thread(move || unsafe { margen_fontcore_cascade_code_path(native.ptr(), text.as_ptr().cast(), text.len()) }) {
+        match self.fonts.run(move || unsafe { margen_fontcore_cascade_code_path(native.ptr(), text.as_ptr().cast(), text.len()) }) {
             0 => Shaper::Simple,
             1 => Shaper::Complex,
             _ => Shaper::SimpleWithGlyphOverflow,
@@ -153,7 +166,7 @@ impl FontCascade {
     pub fn width_in_direction(&self, text: &str, rtl: bool) -> f32 {
         let native = self.native;
         let text = text.to_owned();
-        on_engine_thread(move || unsafe { margen_fontcore_cascade_width(native.ptr(), text.as_ptr().cast(), text.len(), rtl) })
+        self.fonts.run(move || unsafe { margen_fontcore_cascade_width(native.ptr(), text.as_ptr().cast(), text.len(), rtl) })
     }
 
     /// Shape `text` with the given shaper (the simple shaper for [`Shaper::SimpleWithGlyphOverflow`]), laid out
@@ -161,7 +174,7 @@ impl FontCascade {
     pub fn shape(&self, text: &str, shaper: Shaper, rtl: bool) -> ShapedRun {
         let native = self.native;
         let text = text.to_owned();
-        on_engine_thread(move || unsafe {
+        self.fonts.run(move || unsafe {
             let run = margen_fontcore_cascade_shape(native.ptr(), text.as_ptr().cast(), text.len(), rtl, shaper == Shaper::Complex);
             let count = margen_fontcore_shaped_run_count(run);
             let mut glyphs = Vec::with_capacity(count);
@@ -180,7 +193,7 @@ impl FontCascade {
 impl Drop for FontCascade {
     fn drop(&mut self) {
         let native = self.native;
-        on_engine_thread(move || unsafe { margen_fontcore_cascade_free(native.ptr()) });
+        self.fonts.run(move || unsafe { margen_fontcore_cascade_free(native.ptr()) });
     }
 }
 

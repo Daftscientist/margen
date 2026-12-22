@@ -32,6 +32,9 @@ public:
     bool hasPage(const Document&) const final;
     bool isCurrentDocumentOfItsFrame(const Document&) const final;
     Vector<Ref<Document>> localFrameTreeDocumentsFromMainFrame(const Document&) const final;
+    std::optional<FrameIdentifier> frameIdentifier(const Document&) const final;
+    RefPtr<Document> documentOfFrame(const LocalFrame&) const final;
+    RefPtr<Widget> remoteFrameView(const RemoteFrame&) const final;
     bool isFocusedAndActive(const Document&) const final;
     void makeFocusedAndActive(Document&) final;
     double loadingProgress(const Document&) const final;
@@ -55,6 +58,7 @@ public:
     TextCheckerClient* textChecker(Document&) const final;
     std::optional<SimpleRange> rangeForTextCheckingResult(Document&, const TextCheckingResult&) const final;
     bool unifiedTextCheckerEnabled(const Document&) const final;
+    void checkTextOfParagraph(TextCheckerClient&, StringView, OptionSet<TextCheckingType>, Vector<TextCheckingResult>&, const VisibleSelection&) const final;
     RefPtr<Node> compositionNode(const Document&) const final;
     std::optional<SimpleRange> compositionRange(const Document&) const final;
     void willChangeSelectionForAccessibility(Document&) final;
@@ -68,6 +72,7 @@ public:
     std::optional<bool> frameViewIsMainFrame(const ScrollView&) const final;
     RenderElement* frameOwnerRenderer(const RenderView&) const final;
     RefPtr<Document> svgImageDocument(Image&) const final;
+    RefPtr<SharedBuffer> imagePixelData(Image&, const FloatSize& drawnSize, const IntRect& extractionRect) const final;
 
     bool showContextMenuAt(Document&, const IntPoint& contentsPoint) final;
     bool dispatchSimulatedTouchEvent(Document&, const IntPoint&) final;

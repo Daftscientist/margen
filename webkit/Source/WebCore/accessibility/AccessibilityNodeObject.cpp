@@ -89,7 +89,6 @@
 #include "InlineIteratorLineBoxInlines.h"
 #include "KeyboardEvent.h"
 #include "LayoutIntegrationLineLayout.h"
-#include "LocalDOMWindow.h"
 #include "LocalizedStrings.h"
 #include "MathMLNames.h"
 #include "NodeList.h"
@@ -121,6 +120,7 @@
 #include "UserInterfaceLayoutDirection.h"
 #include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
+#include "WindowServices.h"
 #include "XLinkNames.h"
 #include <numeric>
 #include <wtf/Scope.h>
@@ -1860,7 +1860,9 @@ static void InitializeLegacyKeyInitProperties(KeyboardEvent::Init &keyInit, cons
     keyInit.which = keyInit.keyCode;
     keyInit.code = keyInit.key;
 
-    keyInit.view = object.document()->window();
+    // The document's window as the event's view, through the DOM's window interface (Document::window() is the
+    // page runtime's); null without a window, as before.
+    keyInit.view = eventView(object.document()->windowServices());
     keyInit.cancelable = true;
     keyInit.composed = true;
     keyInit.bubbles = true;

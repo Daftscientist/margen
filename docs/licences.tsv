@@ -8677,6 +8677,17 @@ crates/support/imgcodec/native/Source/WebCore/platform/image-decoders/png/PNGIma
 crates/support/imgcodec/native/Source/WebCore/platform/image-decoders/png/PNGImageDecoder.h	BSD-2-Clause	permissive	header	webkit	imgcodec
 crates/support/imgcodec/native/Source/WebCore/platform/image-decoders/webp/WEBPImageDecoder.cpp	BSD-3-Clause	permissive	header	webkit	imgcodec
 crates/support/imgcodec/native/Source/WebCore/platform/image-decoders/webp/WEBPImageDecoder.h	BSD-3-Clause	permissive	header	webkit	imgcodec
+crates/support/margen-fonts/fonts/Ahem.ttf	CC0-1.0	permissive	rule	third-party	margen-fonts
+crates/support/margen-fonts/fonts/NotoEmoji.ttf	OFL-1.1	permissive	rule	third-party	margen-fonts
+crates/support/margen-fonts/fonts/NotoSans.ttf	OFL-1.1	permissive	rule	third-party	margen-fonts
+crates/support/margen-fonts/fonts/NotoSansArabic.ttf	OFL-1.1	permissive	rule	third-party	margen-fonts
+crates/support/margen-fonts/fonts/NotoSansCJK.otf	OFL-1.1	permissive	rule	third-party	margen-fonts
+crates/support/margen-fonts/fonts/NotoSansDevanagari.ttf	OFL-1.1	permissive	rule	third-party	margen-fonts
+crates/support/margen-fonts/fonts/NotoSansHebrew.ttf	OFL-1.1	permissive	rule	third-party	margen-fonts
+crates/support/margen-fonts/fonts/NotoSansMono.ttf	OFL-1.1	permissive	rule	third-party	margen-fonts
+crates/support/margen-fonts/fonts/NotoSerif.ttf	OFL-1.1	permissive	rule	third-party	margen-fonts
+crates/support/margen-fonts/fonts/Poppins_400Regular.ttf	OFL-1.1	permissive	rule	third-party	margen-fonts
+crates/support/margen-fonts/fonts/Poppins_700Bold.ttf	OFL-1.1	permissive	rule	third-party	margen-fonts
 crates/support/resload/native/Source/WebCore/css/CachedResourceType.h	LGPL-2.1-or-later	copyleft	tag	webkit	resload
 crates/support/resload/native/Source/WebCore/css/ClearPreloadsMode.h	LGPL-2.1-or-later	copyleft	tag	webkit	resload
 crates/support/resload/native/Source/WebCore/css/ImageLoadingTypes.h	LGPL-2.1-or-later	copyleft	tag	webkit	resload
@@ -8825,6 +8836,8 @@ crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaFontBa
 crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaFontBackend.h	BSD-2-Clause	permissive	header	webkit	textshape
 crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaFontCache.cpp	BSD-2-Clause	permissive	header	webkit	textshape
 crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaFontFace.cpp	BSD-2-Clause	permissive	header	webkit	textshape
+crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaFontSet.cpp	LGPL-2.1-or-later	copyleft	tag	webkit	textshape
+crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaFontSet.h	LGPL-2.1-or-later	copyleft	tag	webkit	textshape
 crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaHarfBuzzFont.cpp	BSD-2-Clause	permissive	header	webkit	textshape
 crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaHarfBuzzFont.h	BSD-2-Clause	permissive	header	webkit	textshape
 crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaHarfBuzzFontCache.cpp	BSD-2-Clause	permissive	header	webkit	textshape
@@ -8834,8 +8847,11 @@ crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaSpanEx
 crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaSystemFallbackFontCache.cpp	BSD-2-Clause	permissive	header	webkit	textshape
 crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaSystemFallbackFontCache.h	BSD-2-Clause	permissive	header	webkit	textshape
 crates/support/textshape/native/Source/WebCore/platform/skia/SharedBufferSkia.cpp	BSD-2-Clause	permissive	header	webkit	textshape
+crates/support/textshape/src/font_set.rs	LGPL-2.1-or-later	copyleft	tag	own	textshape
 crates/support/textshape/tests/data/Ahem.ttf	CC0-1.0	permissive	rule	third-party	textshape
 crates/support/textshape/tests/data/NotoSansDevanagari-Regular.ttf	OFL-1.1	permissive	rule	third-party	textshape
+crates/support/textshape/tests/determinism.rs	LGPL-2.1-or-later	copyleft	tag	own	textshape
+crates/support/textshape/tests/font_sets.rs	LGPL-2.1-or-later	copyleft	tag	own	textshape
 crates/support/webleaf/tests/data/fonts/Ahem.ttf	CC0-1.0	permissive	rule	third-party	webleaf
 crates/support/webleaf/tests/data/fonts/Ahem.ttf.face0.freetype.txt	CC0-1.0	permissive	rule	third-party	webleaf
 crates/support/webleaf/tests/data/fonts/Inter.var.subset.ttf	OFL-1.1	permissive	rule	third-party	webleaf
@@ -9432,6 +9448,8 @@ examples/html-to-png/tests/fonts/Poppins_400Regular.ttf	OFL-1.1	permissive	rule	
 examples/html-to-png/tests/fonts/Poppins_700Bold.ttf	OFL-1.1	permissive	rule	third-party	html-to-png
 scripts/g4-p8-report.py	LGPL-2.1-or-later	copyleft	tag	own	-
 scripts/upstream-sync.py	LGPL-2.1-or-later	copyleft	tag	own	-
+tests/fonts/check.py	LGPL-2.1-or-later	copyleft	tag	own	-
+tests/fonts/fonts.conf	LGPL-2.1-or-later	copyleft	tag	own	-
 tests/reftests/test_reftest_manifest.py	LGPL-2.1-or-later	copyleft	tag	own	-
 tests/reftests/test_run_reftests.py	LGPL-2.1-or-later	copyleft	tag	own	-
 tests/samples/resources/Ahem.ttf	CC0-1.0	permissive	rule	third-party	-
@@ -11508,6 +11526,8 @@ webkit/Source/WebCore/accessibility/AXCoreObject.cpp	BSD-3-Clause	permissive	hea
 webkit/Source/WebCore/accessibility/AXCoreObject.h	BSD-2-Clause	permissive	header	webkit	-
 webkit/Source/WebCore/accessibility/AXCrossProcessSearch.cpp	BSD-2-Clause	permissive	header	webkit	-
 webkit/Source/WebCore/accessibility/AXCrossProcessSearch.h	BSD-2-Clause	permissive	header	webkit	-
+webkit/Source/WebCore/accessibility/AXDetachedRuntimeHost.cpp	LGPL-2.1-or-later	copyleft	tag	webkit	-
+webkit/Source/WebCore/accessibility/AXDetachedRuntimeHost.h	LGPL-2.1-or-later	copyleft	tag	webkit	-
 webkit/Source/WebCore/accessibility/AXGeometryManager.cpp	BSD-2-Clause	permissive	header	webkit	-
 webkit/Source/WebCore/accessibility/AXGeometryManager.h	BSD-2-Clause	permissive	header	webkit	-
 webkit/Source/WebCore/accessibility/AXID.h	BSD-2-Clause	permissive	header	webkit	-

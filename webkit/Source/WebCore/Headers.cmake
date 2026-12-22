@@ -141,6 +141,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     accessibility/AXComputedObjectAttributeCache.h
     accessibility/AXCoreObject.h
     accessibility/AXCrossProcessSearch.h
+    accessibility/AXDetachedRuntimeHost.h
     accessibility/AXGeometryManager.h
     accessibility/AXID.h
     accessibility/AXListHelpers.h

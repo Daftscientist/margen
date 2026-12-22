@@ -6,6 +6,7 @@
 // accessibility (axtree) uses to reach the interaction runtime (pagerun). Pure abstract, forward
 // declared types only (G1 D11): this header includes nothing from page/, editing/ or accessibility/.
 
+#include <WebCore/FrameIdentifier.h>
 #include <WebCore/PlatformExportMacros.h>
 #include <memory>
 #include <optional>
@@ -23,15 +24,19 @@ namespace WebCore {
 class AXNotificationSink;
 class Document;
 class Element;
+class FloatSize;
 class Image;
 class IntPoint;
 class IntRect;
 class LayoutRect;
+class LocalFrame;
 class Node;
 class RenderElement;
 class RenderObject;
 class RenderView;
+class RemoteFrame;
 class ScrollView;
+class SharedBuffer;
 class TextCheckerClient;
 class VisiblePosition;
 class VisibleSelection;
@@ -42,6 +47,7 @@ struct TextCheckingResult;
 enum class ActivityState : uint16_t;
 enum class FindOption : uint16_t;
 enum class RenderingUpdateStep : uint32_t;
+enum class TextCheckingType : uint8_t;
 enum class UserInterfaceLayoutDirection : bool;
 enum class UserTriggered : bool;
 
@@ -49,7 +55,8 @@ enum class UserTriggered : bool;
 // It is installed once (AXN1: one NeverDestroyed<AccessibilityRuntimeHostImpl> that PageRuntimeServicesProvider
 // passes to every createSink) and never torn down, so the CheckedPtr that a cache holds cannot outlive it.
 // Per-Page state, if an operation ever needs it, is reached through the Document each operation receives. Implemented by pagerun
-// (page/AccessibilityRuntimeHostImpl.cpp) with the bodies the AX call sites ran before the cut.
+// (page/AccessibilityRuntimeHostImpl.cpp) with the bodies the AX call sites ran before the cut, and for documents that
+// no page runtime owns by accessibility itself (accessibility/AXDetachedRuntimeHost.cpp, the detached answers below).
 //
 // Every operation is keyed by the Document the AX call site already holds, and resolves its Page and
 // Frame from that Document exactly as the call site did (`document->page()`, `document->frame()`), so
@@ -89,6 +96,15 @@ public:
     // AXObjectCache.cpp: performDeferredCacheUpdate (when the document's frame is the main frame: the documents of every local frame of the
     // page, the main frame first, in tree order, so that their layout can be brought up to date; empty otherwise).
     virtual Vector<Ref<Document>> localFrameTreeDocumentsFromMainFrame(const Document&) const = 0;
+    // AXObjectCache.cpp: create (document.frame()->frameID(); nullopt for a document without a frame). The cache keys its
+    // isolated tree and frame geometry by it.
+    virtual std::optional<FrameIdentifier> frameIdentifier(const Document&) const = 0;
+    // AXObjectCache.cpp: frameLoadingEventNotification (frame.document(): the document a frame that the loader reports on shows now,
+    // whose render view the loading event is posted for; null if it has none). The frame is the one the sink operation received.
+    virtual RefPtr<Document> documentOfFrame(const LocalFrame&) const = 0;
+    // AXObjectCache.cpp: onRemoteFrameGainedFocus (remoteFrame.view(); null when it has none). The frame is the one the sink
+    // operation received.
+    virtual RefPtr<Widget> remoteFrameView(const RemoteFrame&) const = 0;
     // AccessibilityNodeObject.cpp: isFocused; AccessibilityObject.cpp: setFocused;
     // AXObjectCache.cpp: handleActiveDescendantChange (document.frame()->selection().isFocusedAndActive()).
     virtual bool isFocusedAndActive(const Document&) const = 0;
@@ -143,6 +159,9 @@ public:
     virtual std::optional<SimpleRange> rangeForTextCheckingResult(Document&, const TextCheckingResult&) const = 0;
     // AccessibilityObject.cpp: misspellingRanges, misspellingRange (unifiedTextCheckerEnabled(frame)).
     virtual bool unifiedTextCheckerEnabled(const Document&) const = 0;
+    // AccessibilityObject.cpp: misspellingRanges, misspellingRange (the editing runtime's checkTextOfParagraph, with the text
+    // checker that textChecker() gave: the results of checking the paragraph text, appended to `results`).
+    virtual void checkTextOfParagraph(TextCheckerClient&, StringView text, OptionSet<TextCheckingType>, Vector<TextCheckingResult>& results, const VisibleSelection& currentSelection) const = 0;
     // AccessibilityObject.cpp: textInputMarkedTextMarkerRange (editor.compositionNode(), editor.compositionRange()).
     virtual RefPtr<Node> compositionNode(const Document&) const = 0;
     virtual std::optional<SimpleRange> compositionRange(const Document&) const = 0;
@@ -173,6 +192,10 @@ public:
     virtual RenderElement* frameOwnerRenderer(const RenderView&) const = 0;
     // AccessibilityRenderObject.cpp: remoteSVGRootElement (dynamicDowncast<SVGImage>(image)->frameView()->frame().document(); null at each step).
     virtual RefPtr<Document> svgImageDocument(Image&) const = 0;
+    // AccessibilityObject.cpp: imageData (the image drawn at drawnSize into an unaccelerated sRGB buffer, and the pixels of
+    // extractionRect read back as unpremultiplied RGBA8; null when no buffer can be made). Drawing is the paint layer's, so
+    // accessibility asks for the pixels instead of drawing.
+    virtual RefPtr<SharedBuffer> imagePixelData(Image&, const FloatSize& drawnSize, const IntRect& extractionRect) const = 0;
 
     // ---- simulated input and per-frame answers ----
     // AccessibilityObject.cpp: performShowMenuAction (page->contextMenuController().showContextMenuAt(frame, contentsToWindow(point)),
@@ -209,7 +232,7 @@ class AccessibilityLayer {
 public:
     virtual ~AccessibilityLayer() = default;
     // Called once per top document by PageRuntimeServicesProvider::createAXSink after its accessibilityEnabled() test.
-    // Returns null when the document has no frame. The host outlives the returned sink.
+    // Returns null when accessibility is off. The host outlives the returned sink.
     virtual std::unique_ptr<AXNotificationSink> createSink(Document& topDocument, AccessibilityRuntimeHost&) = 0;
 };
 

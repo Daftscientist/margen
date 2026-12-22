@@ -36,7 +36,8 @@
 #include "AXTextMarker.h"
 #include "AXTreeStoreInlines.h"
 #include "AXUtilities.h"
-#include "DocumentView.h"
+#include "LocalFrameViewBase.h"
+#include "LocalFrameViewLayoutContext.h"
 #include "HTMLAreaElement.h"
 #include "HTMLOptionElement.h"
 #include "HTMLSelectElement.h"
@@ -2319,7 +2320,7 @@ bool inRenderTreeOrStyleUpdate(const Document& document)
 {
     if (document.inStyleRecalc() || document.inRenderTreeUpdate())
         return true;
-    auto* view = document.view();
+    auto* view = document.frameView();
     return view && view->layoutContext().isInRenderTreeLayout();
 }
 
