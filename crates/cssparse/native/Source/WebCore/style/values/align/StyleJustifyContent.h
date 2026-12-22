@@ -34,6 +34,7 @@ namespace Style {
 
 // <'justify-content'> = normal | <content-distribution> | <overflow-position>? [ <content-position> | left | right ]
 // https://drafts.csswg.org/css-align/#propdef-justify-content
+// <content-position> also has flow-start and flow-end; flex-start and flex-end compute to them (PrimaryKind::FlexStart, FlexEnd).
 struct JustifyContent {
      constexpr JustifyContent(CSS::Keyword::Normal);
      constexpr JustifyContent(CSS::Keyword::SpaceBetween);
@@ -45,6 +46,8 @@ struct JustifyContent {
      constexpr JustifyContent(CSS::Keyword::End, std::optional<OverflowPosition> = std::nullopt);
      constexpr JustifyContent(CSS::Keyword::FlexStart, std::optional<OverflowPosition> = std::nullopt);
      constexpr JustifyContent(CSS::Keyword::FlexEnd, std::optional<OverflowPosition> = std::nullopt);
+     constexpr JustifyContent(CSS::Keyword::FlowStart, std::optional<OverflowPosition> = std::nullopt);
+     constexpr JustifyContent(CSS::Keyword::FlowEnd, std::optional<OverflowPosition> = std::nullopt);
      constexpr JustifyContent(CSS::Keyword::Left, std::optional<OverflowPosition> = std::nullopt);
      constexpr JustifyContent(CSS::Keyword::Right, std::optional<OverflowPosition> = std::nullopt);
 
@@ -146,6 +149,17 @@ constexpr JustifyContent::JustifyContent(CSS::Keyword::FlexEnd, std::optional<Ov
 {
 }
 
+// flow-start and flow-end are the same computed values as flex-start and flex-end.
+constexpr JustifyContent::JustifyContent(CSS::Keyword::FlowStart, std::optional<OverflowPosition> overflow)
+    : JustifyContent { PrimaryKind::FlexStart, overflow }
+{
+}
+
+constexpr JustifyContent::JustifyContent(CSS::Keyword::FlowEnd, std::optional<OverflowPosition> overflow)
+    : JustifyContent { PrimaryKind::FlexEnd, overflow }
+{
+}
+
 constexpr JustifyContent::JustifyContent(CSS::Keyword::Left, std::optional<OverflowPosition> overflow)
     : JustifyContent { PrimaryKind::Left, overflow }
 {
@@ -235,9 +249,10 @@ template<typename... F> constexpr decltype(auto) JustifyContent::switchOn(F&&...
     case PrimaryKind::End:
         return visitContentPosition(CSS::Keyword::End { });
     case PrimaryKind::FlexStart:
-        return visitContentPosition(CSS::Keyword::FlexStart { });
+        // CSS Align 3: flex-start computes to flow-start.
+        return visitContentPosition(CSS::Keyword::FlowStart { });
     case PrimaryKind::FlexEnd:
-        return visitContentPosition(CSS::Keyword::FlexEnd { });
+        return visitContentPosition(CSS::Keyword::FlowEnd { });
     case PrimaryKind::Left:
         return visitContentPosition(CSS::Keyword::Left { });
     case PrimaryKind::Right:

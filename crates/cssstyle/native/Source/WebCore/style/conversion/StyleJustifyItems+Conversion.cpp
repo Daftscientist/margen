@@ -63,6 +63,10 @@ auto CSSValueConversion<JustifyItems>::operator()(BuilderState& state, const CSS
             return CSS::Keyword::FlexStart { };
         case CSSValueFlexEnd:
             return CSS::Keyword::FlexEnd { };
+        case CSSValueFlowStart:
+            return CSS::Keyword::FlowStart { };
+        case CSSValueFlowEnd:
+            return CSS::Keyword::FlowEnd { };
         case CSSValueLeft:
             return CSS::Keyword::Left { };
         case CSSValueRight:
@@ -94,6 +98,8 @@ auto CSSValueConversion<JustifyItems>::operator()(BuilderState& state, const CSS
 
     auto consumeAfterOverflowPosition = [&](auto overflowPosition, auto secondValueID) -> JustifyItems {
         switch (secondValueID) {
+        case CSSValueNormal:
+            return { CSS::Keyword::Normal { }, overflowPosition };
         case CSSValueCenter:
             return { CSS::Keyword::Center { }, overflowPosition };
         case CSSValueStart:
@@ -108,6 +114,10 @@ auto CSSValueConversion<JustifyItems>::operator()(BuilderState& state, const CSS
             return { CSS::Keyword::FlexStart { }, overflowPosition };
         case CSSValueFlexEnd:
             return { CSS::Keyword::FlexEnd { }, overflowPosition };
+        case CSSValueFlowStart:
+            return { CSS::Keyword::FlowStart { }, overflowPosition };
+        case CSSValueFlowEnd:
+            return { CSS::Keyword::FlowEnd { }, overflowPosition };
         case CSSValueLeft:
             return { CSS::Keyword::Left { }, overflowPosition };
         case CSSValueRight:

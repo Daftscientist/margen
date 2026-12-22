@@ -1360,3 +1360,20 @@ Confirmed by the hub (2026-12-22): the stylecompose crate is accepted as a decla
 - A tree header does not include the headers of layout state it only points at: RenderBox.h declares `ShapeOutsideInfo`, and RenderBlock.h no longer includes LineWidth.h.
 
 **Why.** A host that builds and inspects a render tree must be able to hold lines it did not lay out and edit the tree around them without linking the formatting contexts. Splitting by what is read against what is computed, not by directory, puts the border where the data already flows one way; moving bodies unchanged keeps the review small. What still crosses the border (the block owns the `LineLayout` object, the published runs point at layout boxes) is recorded in STUBS.md "G5 modern".
+
+## 2026-12-22: CSS feature flags, and flow-start as the computed form of flex-start (gap-css-a)
+
+**Context.** WebKit ships several CSS properties behind Settings flags that default to off, and Margen took WebKit's defaults unchanged, so these properties parsed as unknown. Separately, the pinned web-platform-tests follow a CSS Align draft in which `flow-start` and `flow-end` are position keywords, a specified `flex-start` keeps its spelling, and its computed value is `flow-start`.
+
+**Decision.**
+- **The engine turns on a CSS feature flag when the parser and the computed value are complete for what the property accepts**, even if layout or painting of it is not built. Each such gap is a row in `docs/STUBS.md` ("CSS feature flags"). The flags are set in one place, `enableCompleteCSSFeatures` in `webkit/Source/Margen/Engine.cpp`, after `applyWebKitDefaults`, so a host sees the same profile as the tests. On: `CSSRhythmicSizingEnabled`, `CSSOverflowClipMarginEnabled`, `CSSTextSpacingTrimEnabled`, `CSSTextGroupAlignEnabled`, `CSSScrollbarColorEnabled`, `CSSTextJustifyEnabled`, `CSSRubyDisplayTypesInAuthorStylesEnabled`.
+- **A flag whose grammar would accept values the current draft rejects stays off**, because turning it on makes passing tests fail. `CSSLineClampEnabled` is the one case: its longhands follow an older draft.
+- **`flex-start` and `flex-end` are the same computed values as `flow-start` and `flow-end`.** The align value types keep one kind for each pair (`FlexStart`, `FlexEnd`), take both keywords, and serialize the computed value as `flow-start` and `flow-end`; the specified value keeps the author's keyword. Layout is unchanged, since `flex-start` already behaves as `start` outside a flex container.
+- **An overflow position may precede `normal`** in align-items, align-self, justify-items and justify-self; the value types store it and pass it to layout in `StyleSelfAlignmentData`.
+
+**Alternatives.**
+- Turn on every flag that has tests. Rejected: `CSSLineClampEnabled` would make 11 tests pass and 3 fail and accept an outdated grammar.
+- Set the flags in `WebKitDefaults.cpp`. Rejected: that file is generated from WebKit's preferences and says what WebKit does; Margen's choices sit with its other overrides in `Engine.cpp`.
+- A separate `FlowStart` kind next to `FlexStart`. Rejected: the two are one computed value, and a second kind would make every layout switch handle both.
+
+**Result.** 313 more tests pass in the engine job (176 of group 1, 103 of group 5, 34 of group 9 of `docs/plans/conformance-gaps.md`), with no regression in the WPT or LayoutTests baselines.
