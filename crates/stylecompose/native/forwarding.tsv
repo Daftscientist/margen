@@ -1,0 +1,16 @@
+WebCore/G4StyleServices.h	Source/WebCore/stylecompose/G4StyleServices.h
+WebCore/RenderTreeUpdater.h	Source/WebCore/stylecompose/RenderTreeUpdater.h
+WebCore/RenderTreeUpdaterGeneratedContent.h	Source/WebCore/stylecompose/RenderTreeUpdaterGeneratedContent.h
+WebCore/RenderTreeUpdaterViewTransition.h	Source/WebCore/stylecompose/RenderTreeUpdaterViewTransition.h
+WebCore/StyleAnchorSessionAdapter.h	Source/WebCore/stylecompose/StyleAnchorSessionAdapter.h
+WebCore/StylePipeline.h	Source/WebCore/stylecompose/StylePipeline.h
+WebCore/StylePipelineUpdate.h	Source/WebCore/stylecompose/StylePipelineUpdate.h
+WebCore/StyleResolutionSessionAssembly.h	Source/WebCore/stylecompose/StyleResolutionSessionAssembly.h
+WebCore/StyleResolverInputsAdapter.h	Source/WebCore/stylecompose/StyleResolverInputsAdapter.h
+WebCore/StyleScopeInvalidationAdapter.h	Source/WebCore/stylecompose/StyleScopeInvalidationAdapter.h
+WebCore/StyleTreeResolver.h	Source/WebCore/stylecompose/StyleTreeResolver.h
+WebCore/StyleTreeResolverInlines.h	Source/WebCore/stylecompose/StyleTreeResolverInlines.h
+WebCore/StyleUpdate.h	Source/WebCore/stylecompose/StyleUpdate.h
+WebCore/StyleUsedValueExtractor.h	Source/WebCore/stylecompose/StyleUsedValueExtractor.h
+WebCore/StyleUsedValueExtractorCustom.h	Source/WebCore/stylecompose/StyleUsedValueExtractorCustom.h
+WebCore/TreeResolutionState.h	Source/WebCore/stylecompose/TreeResolutionState.h

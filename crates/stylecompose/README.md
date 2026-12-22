@@ -1,0 +1,85 @@
+# stylecompose
+
+**Keeps computed style and the render tree in step with the document: after a change, only what changed is restyled and rebuilt.**
+
+[![Pipeline step 2 of 4: Style](https://img.shields.io/badge/pipeline-2_of_4_%C2%B7_Style-B6DE39?labelColor=181B17)](../../README.md)
+[![Status: runs in the whole engine, not yet on its own](https://img.shields.io/badge/status-runs_in_the_whole_engine-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
+[![C++](https://img.shields.io/badge/C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-owns)
+
+Where it sits: Document › **Style** › Layout › Paint, between computed style ([`cssstyle`](../cssstyle/README.md)) and the tree of boxes ([`rendertree`](../rendertree/README.md)). See the [pipeline graphic](../../README.md) at the top of the main README.
+
+A page is not styled once. A class is added, an attribute changes, text is typed, a rule is inserted into a style sheet, and the next thing the program asks is where an element is now. Restyling the whole page for every such change would be correct and far too slow. WebKit instead does three things, and this crate is the second and third:
+
+1. **Invalidation** (in `cssstyle`) works out, from the selectors in the style sheets, which elements a change can affect, and marks them.
+2. **The tree resolver** (`Style::TreeResolver`) walks the marked parts of the tree, resolves their style again and records what really changed in a `Style::Update`.
+3. **The render tree updater** (`RenderTreeUpdater`) applies that update: it creates, restyles or destroys only the renderers the update names, including the boxes of `::before`, `::after`, list markers, quotes and counters.
+
+The next read of geometry, such as `getBoundingClientRect()`, then lays out what became dirty and nothing else. This is what makes a `Window` live.
+
+> **Not usable on its own yet.** The composer builds renderers, and the renderer classes are still on their way into `rendertree`. Until they are a crate, `cargo build -p stylecompose` compiles none of this crate's C++ and the crate has no Rust API. The code is built, linked and tested as part of the whole engine on every pull request ([docs/TESTING.md](../../docs/TESTING.md)). Without this crate, a program built from the crates gets style from `cssstyle` on demand and a fresh layout from `boxlayout` on every call, which is correct but not incremental.
+
+## What it takes and gives
+
+| Takes | Gives |
+|---|---|
+| A document in which something changed: an element, attribute, class or text; a style sheet or a rule; the viewport or another part of the environment | Computed styles brought up to date, for the affected elements only |
+| The record of those style changes (`Style::Update`) | The render tree updated in place: renderers created, restyled or destroyed; generated content; `display: contents` and `display: none`; top-layer backdrops and view-transition boxes |
+| A read that needs geometry (`getBoundingClientRect()`, `offsetWidth`, hit testing) | Style, the render tree and layout brought up to date first, in that order; layout is asked for through the render tree's stage contract |
+| A style that depends on layout: container queries, anchor positioning | Style resolved, the tree laid out, and the dependent styles resolved again against the result (the style pipeline) |
+| `getComputedStyle()` for an element that has a box | Used values where layout decides them: the pixel width of a `width: 50%` box, resolved grid tracks |
+
+## What works today, and what is planned
+
+**Works today, in the whole engine.** The engine job builds this crate's files with the rest of the engine and runs these checks on every pull request:
+
+| What | Checked by |
+|---|---|
+| A class, child or style sheet change invalidates through the selectors; container query, anchor and viewport dependencies are tracked | `margen_g4_p3_plumbing` |
+| A change is resolved and applied in one step; the style update of a one-element change holds one element; `display: none` and `contents`, generated content, list markers, `::first-letter` and `::first-line`, top-layer backdrops and SVG boxes are rebuilt and removed as classes change | `margen_g4_p11_plumbing` |
+| Style and layout are interleaved for size containers and anchored boxes; root changes (writing mode) reach the view | `margen_g4_p11_plumbing` |
+| `getComputedStyle()` returns used values for boxes: percentages, grid tracks, transforms, logical shorthands | `margen_g4_p5_plumbing` |
+| A style change starts CSS transitions and CSS animations, on elements and on pseudo-elements | `margen_g4_p9_plumbing` |
+| Pages render the same as before | The feature tests, the web-platform-tests subset and the LayoutTests reference tests, all of which build their render trees through this code |
+
+**Works today, in this crate alone.** Only its boundary is tested ([tests/boundary.rs](tests/boundary.rs)): every file is recorded once, no crate below the composer includes it or names it, and the composer includes nothing but its own headers, headers of the crates it will depend on, and the 38 renderer and view headers that no crate owns yet ([unclaimed-headers.tsv](unclaimed-headers.tsv)).
+
+**Planned:**
+
+- **Building and linking on its own.** It waits for `rendertree` to hold the renderer classes ([docs/plans/rendertree.md](../../docs/plans/rendertree.md)). Then this crate gets a build script like the other C++ crates, depends on `rendertree`, `animtimeline` and `cssstyle`, and installs itself as the document update driver in place of `cssstyle`'s renderer-free one.
+- **A Rust API and tests of its own**: update a document, read the shape of its render tree, and count what a change restyled.
+- **Splitting the update driver.** `DocumentUpdateDriver.cpp` still holds view work next to the composing (hit testing, the caret from a point, event regions, scroll animations, page boxes). That half belongs to the planned `pagerun`.
+- **Web-platform-tests for this area in the engine job.** Tests of dynamic restyling are written in JavaScript, which Margen does not run, so the engine job has no list for them yet.
+
+The precise limits are in [docs/STUBS.md](../../docs/STUBS.md) ("stylecompose"); the plan is in [docs/plans/stylecompose.md](../../docs/plans/stylecompose.md).
+
+## Rust API
+
+None yet. [src/lib.rs](src/lib.rs) holds the crate's description only.
+
+## Crates it pulls in
+
+None today: nothing of it is compiled by Cargo. Its C++ includes headers of [`rendertree`](../rendertree/README.md), [`animtimeline`](../animtimeline/README.md), [`cssstyle`](../cssstyle/README.md), [`svgdom`](../svgdom/README.md), [`markdom`](../markdom/README.md), [`domtree`](../domtree/README.md), [`htmlparse`](../htmlparse/README.md), [`cssparse`](../cssparse/README.md), [`textshape`](../support/textshape/README.md), [`resload`](../support/resload/README.md) and the internal crates below them, and those become its dependencies when it builds on its own. It does not include [`boxlayout`](../boxlayout/README.md): layout is reached through the render tree, so a program can compose style and boxes with a layout engine of its choice.
+
+## Inside: the C++ it owns
+
+15 `.cpp` files and 16 headers under `native/Source/WebCore/stylecompose/`, listed in [native/sources.txt](native/sources.txt):
+
+| Files | What |
+|---|---|
+| `StyleTreeResolver`, `TreeResolutionState`, `StyleUpdate` | Tree style resolution: which elements to resolve, in what order, with which parent and previous style, and the record of what changed |
+| `RenderTreeUpdater`, `RenderTreeUpdaterGeneratedContent`, `RenderTreeUpdaterViewTransition` | Applying a style update to the render tree, with the boxes of generated content and of view transitions |
+| `StylePipeline`, `StylePipelineUpdate` | Running resolution and render tree updates together, with layout in between when a style depends on it |
+| `StyleResolverInputsAdapter`, `StyleScopeInvalidationAdapter`, `StyleAnchorSessionAdapter`, `StyleResolutionSessionAssembly`, `G4StyleServices` | The render tree's answers to the questions `cssstyle` asks through its interfaces (sizes for queries, anchor boxes, what to invalidate), and their registration |
+| `StyleUsedValueExtractor`, `StyleComputedStyleServices` | `getComputedStyle()` values that need a box |
+| `DocumentUpdateDriver` | The document's entry points: update style, update layout, create and destroy the render tree |
+
+The code under `native/` is this crate's own source: edit it here. Each file lives in exactly one crate; headers that belong to a lower crate are reached through that crate. [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3: the tree resolver and the style update from `style/`, the render tree updater from `rendering/updating/`, the used-value extractor from `style/StyleExtractor`, and the rest added by Margen when the composer was separated from the layers below it.
+
+## Build and test
+
+```bash
+cargo test -p stylecompose        # the boundary tests; compiles no C++
+scripts/margen-engine             # the whole engine with this crate's code, and every check in the table above
+```
+
+Setup is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). `scripts/margen-engine` runs on a remote builder; see [docs/TESTING.md](../../docs/TESTING.md).
