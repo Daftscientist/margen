@@ -41,7 +41,7 @@ Measured on 2026-12-22 by the engine job: the web-platform-tests figures are the
 | Feature tests | 29 of 29 pass |
 | Web-platform-tests subset | Conformance 92.9%: 17,937 of 19,302 enrolled tests pass. Coverage 18.0%: 7,398 of 41,030 applicable test files are enrolled |
 | LayoutTests reftests | 1,201 of 1,385 tests pass (86.7%) |
-| LayoutTests render tree dumps | 1,026 of 1,060 tests are exact (96.8%). 31 more have the same tree with a different position, size or line of text, which is not a pass, and 3 fail |
+| LayoutTests render tree dumps | 1,031 of 1,060 tests are exact (97.3%). 26 more have the same tree with a different position, size or line of text, which is not a pass, and 3 fail |
 
 ### Web-platform-tests subset, by area
 
