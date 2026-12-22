@@ -7,8 +7,5 @@ license = "MIT OR Apache-2.0"
 repository.workspace = true
 
 [dependencies]
-# The hook interface and the request and response types.
-loader = { path = "../../loader" }
-
-
-
+# The hook interface and the request and response types; not the engine side, which a hook does not need.
+loader = { path = "../../loader", default-features = false, features = ["std-host"] }

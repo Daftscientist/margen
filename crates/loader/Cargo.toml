@@ -3,23 +3,35 @@ name = "loader"
 description = "Margen's loader: the engine asks the host for each style sheet, font, image and other subresource through one hook, enforces CORS and Content-Security-Policy, and applies the answers; with a controls wrapper (rules, private-address blocking, limits, a shared cache, record and replay, a request log)"
 version.workspace = true
 edition.workspace = true
-license = "MIT OR Apache-2.0"
+license = "LGPL-2.0-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)"
 repository.workspace = true
 links = "margen_loader"
 build = "build.rs"
 
 [features]
-default = ["std-host"]
+default = ["std-host", "engine"]
 # Links margen-host-std, the ready-made platform host on Rust's std (Linux, macOS, Windows), through margen-wtf.
 # Turn default features off to build with no operating-system host and install one of your own
 # (margen_platform::install); every Margen crate passes the feature on to the crates it uses.
-std-host = ["margen-abi/std-host"]
+std-host = ["margen-abi/std-host", "domtree?/std-host", "cssparse?/std-host", "cssstyle?/std-host", "margen-wtf?/std-host"]
+# The engine side: HostResourceRequester (shim/), the document's requester that WebKit's loading code asks for every
+# subresource. Without it the crate is the hook, controls and C interface alone, which is what a hook written for
+# Margen (crates/adapters) needs.
+engine = ["dep:domtree", "dep:cssparse", "dep:cssstyle", "dep:margen-wtf"]
 
 [dependencies]
 # Locks, a condition variable and the monotonic clock, for answers that arrive from other threads and time limits.
 margen-platform = { path = "../internal/margen-platform" }
 # The C ABI conventions (strings, status codes and the last error) of include/margen/loader.h.
 margen-abi = { path = "../internal/margen-abi", default-features = false }
+# The engine side (feature `engine`): the document, its security origin and Content-Security-Policy, and the cached
+# resources (style sheets from cssparse, fonts and images) whose loads the requester runs.
+domtree = { path = "../domtree", default-features = false, optional = true }
+cssparse = { path = "../cssparse", default-features = false, optional = true }
+# CachedFont's code (its header is domtree's).
+cssstyle = { path = "../cssstyle", default-features = false, optional = true }
+margen-wtf = { path = "../internal/margen-wtf", default-features = false, optional = true }
 
 [build-dependencies]
+margen-build = { path = "../internal/margen-build" }
 cc = { version = "1", features = ["parallel"] }

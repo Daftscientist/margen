@@ -80,6 +80,13 @@ static void test_requests_and_responses(void)
     CHECK(margen_load_response_status(response) == 200);
     CHECK(margen_load_response_body(response, NULL, 0) == 3);
     CHECK(!strcmp(READ(margen_load_response_header(response, s("content-type"), text_buffer, sizeof text_buffer - 1)), "font/woff2"));
+    CHECK(margen_load_response_header_count(response) == 1);
+    CHECK(!strcmp(READ(margen_load_response_header_name(response, 0, text_buffer, sizeof text_buffer - 1)), "Content-Type"));
+    CHECK(!strcmp(READ(margen_load_response_header_value(response, 0, text_buffer, sizeof text_buffer - 1)), "font/woff2"));
+    CHECK(margen_load_response_header_value(response, 1, NULL, 0) == MARGEN_LOAD_ABSENT);
+    CHECK(!strcmp(READ(margen_load_response_status_text(response, text_buffer, sizeof text_buffer - 1)), "OK"));
+    margen_load_response_set_status_text(response, s("Fine"));
+    CHECK(!strcmp(READ(margen_load_response_status_text(response, text_buffer, sizeof text_buffer - 1)), "Fine"));
     margen_load_response_free(response);
 }
 

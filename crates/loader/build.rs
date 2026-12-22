@@ -7,8 +7,24 @@ fn main() {
     let include = manifest.join("include");
     let abi_include = PathBuf::from(std::env::var("DEP_MARGEN_ABI_INCLUDE").expect("margen-abi publishes its include directory"));
 
-    // The C interface, include/margen/loader.h, is defined in Rust (src/ffi.rs), so nothing of the crate itself is
-    // compiled here (as in margen-platform). The C and C++ tests below call it through the header.
+    // The C interface, include/margen/loader.h, is defined in Rust (src/ffi.rs), as margen-platform's is. The C and C++
+    // tests below call it through the header.
+    let engine = std::env::var_os("CARGO_FEATURE_ENGINE").is_some();
+    if engine {
+        // The engine side (shim/HostResourceRequester.cpp), compiled against the DOM, the CSS model, the cached
+        // resources and WTF. The crates that attach it to a document include shim/HostResourceRequester.h through
+        // this crate's root (DEP_MARGEN_LOADER_ROOTS).
+        let mut build = engine_build(&manifest, &include, &abi_include);
+        build.file(manifest.join("shim/HostResourceRequester.cpp"));
+        build.compile("margen_loader_engine");
+
+        // The engine tests' fixture: C++ that makes documents and asks the requester as WebKit's elements do.
+        let mut fixture = engine_build(&manifest, &include, &abi_include);
+        fixture.file(manifest.join("tests/fixture/engine_fixture.cpp")).cargo_metadata(false);
+        fixture.compile("margen_loader_engine_fixture");
+        println!("cargo:rerun-if-changed=shim");
+        println!("cargo:rerun-if-changed=tests/fixture");
+    }
 
     // Test support, linked only by this crate's tests (cargo_metadata(false) keeps it off the crate's own link line;
     // the tests name it with #[link]). The C test is strict C11, so the header is checked as C; the C++ test uses the
@@ -39,6 +55,10 @@ fn main() {
     cpp_tests.compile("margen_loader_cpp_tests");
     // The crate has no native library of its own, so nothing else puts OUT_DIR on the search path the tests link with.
     println!("cargo:rustc-link-search=native={}", std::env::var("OUT_DIR").unwrap());
+    if !engine {
+        // Without the engine nothing else publishes the crate's root, which the `links` key expects.
+        println!("cargo:roots={}", manifest.join("shim").display());
+    }
 
     // Crates and hosts that use the C interface include <margen/loader.h> from here (DEP_MARGEN_LOADER_INCLUDE).
     println!("cargo:include={}", include.display());
@@ -46,4 +66,21 @@ fn main() {
     println!("cargo:rerun-if-changed=include");
     println!("cargo:rerun-if-changed=tests/c");
     println!("cargo:rerun-if-changed=tests/cpp");
+}
+
+/// A C++ build with WebKit's flags and the headers of the crates the engine side uses.
+fn engine_build(manifest: &std::path::Path, include: &std::path::Path, abi_include: &std::path::Path) -> cc::Build {
+    let mut build = cc::Build::new();
+    margen_build::Native::new()
+        .root(manifest.join("shim"))
+        .dep("margen_cssstyle")
+        .dep("margen_domtree")
+        .dep("margen_cssparse")
+        .dep("margen_wtf")
+        .configure(&mut build);
+    build.include(manifest.join("shim")).include(include).include(abi_include);
+    build.define("BUILDING_WebCore", None);
+    build.define("STATICALLY_LINKED_WITH_PAL", None);
+    build.define("STATICALLY_LINKED_WITH_WTF", None);
+    build
 }

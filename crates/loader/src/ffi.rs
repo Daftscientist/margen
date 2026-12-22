@@ -329,6 +329,52 @@ pub unsafe extern "C" fn margen_load_response_url(response: *const ResponseHandl
     unsafe { copy_text(&(*response).0.url, destination, capacity) }
 }
 
+/// # Safety
+/// As `margen_load_response_body`.
+#[no_mangle]
+pub unsafe extern "C" fn margen_load_response_status_text(response: *const ResponseHandle, destination: *mut c_char, capacity: usize) -> usize {
+    // SAFETY: as the function's contract.
+    unsafe { copy_text(&(*response).0.status_text, destination, capacity) }
+}
+
+/// # Safety
+/// `response` is a live response.
+#[no_mangle]
+pub unsafe extern "C" fn margen_load_response_set_status_text(response: *mut ResponseHandle, status_text: Str<'_>) {
+    // SAFETY: a live response.
+    unsafe { (*response).0.status_text = text(status_text).unwrap_or_default() };
+}
+
+/// # Safety
+/// `response` is a live response.
+#[no_mangle]
+pub unsafe extern "C" fn margen_load_response_header_count(response: *const ResponseHandle) -> usize {
+    // SAFETY: a live response.
+    unsafe { (*response).0.headers.len() }
+}
+
+/// # Safety
+/// As `margen_load_response_body`.
+#[no_mangle]
+pub unsafe extern "C" fn margen_load_response_header_name(response: *const ResponseHandle, index: usize, destination: *mut c_char, capacity: usize) -> usize {
+    // SAFETY: as the function's contract.
+    match unsafe { (&(*response).0).headers.get(index) } {
+        Some((name, _)) => unsafe { copy_text(name, destination, capacity) },
+        None => ABSENT,
+    }
+}
+
+/// # Safety
+/// As `margen_load_response_body`.
+#[no_mangle]
+pub unsafe extern "C" fn margen_load_response_header_value(response: *const ResponseHandle, index: usize, destination: *mut c_char, capacity: usize) -> usize {
+    // SAFETY: as the function's contract.
+    match unsafe { (&(*response).0).headers.get(index) } {
+        Some((_, value)) => unsafe { copy_text(value, destination, capacity) },
+        None => ABSENT,
+    }
+}
+
 // ---- Hooks and replies -----------------------------------------------------------------------------------------
 
 /// A hook made of a C function.

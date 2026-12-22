@@ -136,6 +136,14 @@ MARGEN_API size_t margen_load_response_body(const margen_load_response* response
 /* The value of the first header named name; MARGEN_LOAD_ABSENT when there is none. */
 MARGEN_API size_t margen_load_response_header(const margen_load_response* response, margen_str name, char* destination, size_t capacity);
 MARGEN_API size_t margen_load_response_url(const margen_load_response* response, char* destination, size_t capacity);
+/* The status text ("OK", "Not Found"): the usual reason phrase of the status unless the hook set another. */
+MARGEN_API size_t margen_load_response_status_text(const margen_load_response* response, char* destination, size_t capacity);
+/* Sets the status text. */
+MARGEN_API void margen_load_response_set_status_text(margen_load_response* response, margen_str text);
+/* The headers in order, by index (0 to count - 1); MARGEN_LOAD_ABSENT past the end. */
+MARGEN_API size_t margen_load_response_header_count(const margen_load_response* response);
+MARGEN_API size_t margen_load_response_header_name(const margen_load_response* response, size_t index, char* destination, size_t capacity);
+MARGEN_API size_t margen_load_response_header_value(const margen_load_response* response, size_t index, char* destination, size_t capacity);
 
 /* ==== Hooks and replies ===================================================================================== */
 
