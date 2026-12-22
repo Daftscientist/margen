@@ -25,12 +25,12 @@ dependencies = [
  "cssparse",
  "cssstyle",
  "domtree",
+ "fontcore",
  "margen-build",
  "margen-wtf",
  "markdom",
  "resload",
  "svgdom",
- "textshape",
 ]
 
 [[package]]
@@ -66,6 +66,7 @@ dependencies = [
  "cssparse",
  "cssstyle",
  "domtree",
+ "fontcore",
  "margen-build",
  "margen-wtf",
  "markdom",
@@ -165,12 +166,11 @@ name = "cssparse"
 version = "0.0.1"
 dependencies = [
  "cc",
+ "fontvalues",
  "gfxtypes",
  "margen-build",
  "margen-wtf",
- "paintlist",
  "resload",
- "textshape",
  "webdata",
  "webnames",
 ]
@@ -182,12 +182,12 @@ dependencies = [
  "cc",
  "cssparse",
  "domtree",
+ "fontcore",
  "margen-build",
  "margen-wtf",
  "markdom",
  "resload",
  "svgdom",
- "textshape",
 ]
 
 [[package]]
@@ -211,6 +211,7 @@ version = "0.0.1"
 dependencies = [
  "cc",
  "cssparse",
+ "fontcore",
  "htmlparse",
  "margen-abi",
  "margen-build",
@@ -279,6 +280,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "fontcore"
+version = "0.0.1"
+dependencies = [
+ "cc",
+ "fontvalues",
+ "gfxtypes",
+ "margen-build",
+ "margen-wtf",
+ "pkg-config",
+ "resload",
+ "webnames",
+]
+
+[[package]]
+name = "fontvalues"
+version = "0.0.1"
+dependencies = [
+ "cc",
+ "gfxtypes",
+ "margen-build",
+ "margen-wtf",
+ "webnames",
+]
+
+[[package]]
 name = "form_urlencoded"
 version = "1.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -334,9 +360,9 @@ name = "htmlparse"
 version = "0.0.1"
 dependencies = [
  "cc",
- "cssparse",
  "margen-build",
  "margen-wtf",
+ "webnames",
 ]
 
 [[package]]
@@ -711,6 +737,7 @@ name = "paintlist"
 version = "0.0.1"
 dependencies = [
  "cc",
+ "fontcore",
  "gfxtypes",
  "imgcodec",
  "margen-build",
@@ -1000,6 +1027,8 @@ name = "textshape"
 version = "0.0.1"
 dependencies = [
  "cc",
+ "fontcore",
+ "fontvalues",
  "gfxtypes",
  "margen-build",
  "margen-skia",
