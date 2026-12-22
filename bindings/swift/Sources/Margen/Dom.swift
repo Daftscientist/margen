@@ -491,14 +491,17 @@ public class EventListener: Hashable, @unchecked Sendable {
     /// `callback` is called, on the thread whose call caused the event, each time the engine calls this listener. It cannot throw. The
     /// listener stays alive while it is attached to a target; do not let the closure hold that target, or the pair is
     /// never freed (docs/BINDINGS.md, section 2).
-    public convenience init(_ callback: @escaping (Event) -> Void) {
+    ///
+    /// The closure is `@Sendable` because it runs on whichever thread dispatches the event, not necessarily the one that
+    /// made the listener: state it shares has to be safe to use from there.
+    public convenience init(_ callback: @escaping @Sendable (Event) -> Void) {
         let box = Unmanaged.passRetained(Runtime.Box(callback)).toOpaque()
         let handle = margen_event_listener_new({ userData, `event` in
-            let box = Unmanaged<Runtime.Box<(Event) -> Void>>.fromOpaque(userData!).takeUnretainedValue()
+            let box = Unmanaged<Runtime.Box<@Sendable (Event) -> Void>>.fromOpaque(userData!).takeUnretainedValue()
             // The argument handles are borrowed, so the wrappers take a reference of their own and may be kept.
             box.value(wrapEvent(margen_event_retain(`event`))!)
         }, box, { userData in
-            Unmanaged<Runtime.Box<(Event) -> Void>>.fromOpaque(userData!).release()
+            Unmanaged<Runtime.Box<@Sendable (Event) -> Void>>.fromOpaque(userData!).release()
         })
         self.init(adopting: handle!)
     }

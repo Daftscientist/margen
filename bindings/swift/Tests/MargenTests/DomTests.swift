@@ -48,6 +48,13 @@ final class DocumentThread {
     }
 }
 
+/// What a listener records. A listener's closure is `@Sendable`, so it cannot change a captured `var`; in these tests it
+/// runs on the thread that dispatches, which is the only one that reads the value.
+private final class Recorded<Value>: @unchecked Sendable {
+    var value: Value
+    init(_ value: Value) { self.value = value }
+}
+
 class EngineTestCase: XCTestCase {
     override func setUpWithError() throws {
         Library.initialize()
@@ -222,8 +229,8 @@ final class DictionaryAndUnionTests: EngineTestCase {
         try onDocumentThread {
             let document = try Window().document
             let div = try document.createElement("div")
-            var calls: [String] = []
-            let listener = EventListener { event in calls.append(event.type) }
+            let calls = Recorded<[String]>([])
+            let listener = EventListener { event in calls.value.append(event.type) }
             try div.addEventListener("a", listener, .addEventListenerOptions(AddEventListenerOptions(once: true)))
             try div.addEventListener("b", listener, .bool(true))
             try div.addEventListener("c", listener, nil)
@@ -232,7 +239,7 @@ final class DictionaryAndUnionTests: EngineTestCase {
             for name in ["a", "a", "b"] {
                 try div.dispatchEvent(try Event(name))
             }
-            XCTAssertEqual(calls, ["a", "b"])
+            XCTAssertEqual(calls.value, ["a", "b"])
         }
     }
 }
@@ -242,14 +249,14 @@ final class CallbackTests: EngineTestCase {
         try onDocumentThread {
             let document = try Window().document
             let div = try document.createElement("div")
-            var seen: [String] = []
+            let seen = Recorded<[String]>([])
             // The closure must not hold div: the engine keeps it alive as long as div lives, so the pair would never be
             // freed (docs/BINDINGS.md, section 2). It gets the target from the event instead.
             try div.addEventListener("click", EventListener { event in
-                seen.append("\(event.type) \(event.currentTarget != nil)")
+                seen.value.append("\(event.type) \(event.currentTarget != nil)")
             })
             XCTAssertTrue(try div.dispatchEvent(try Event("click")))
-            XCTAssertEqual(seen, ["click true"])
+            XCTAssertEqual(seen.value, ["click true"])
         }
     }
 
@@ -257,11 +264,11 @@ final class CallbackTests: EngineTestCase {
         try onDocumentThread {
             let document = try Window().document
             let div = try document.createElement("div")
-            var kept: Event?
-            try div.addEventListener("x", EventListener { event in kept = event })
+            let kept = Recorded<Event?>(nil)
+            try div.addEventListener("x", EventListener { event in kept.value = event })
             try div.dispatchEvent(try Event("x"))
-            XCTAssertEqual(kept?.type, "x")
-            kept = nil
+            XCTAssertEqual(kept.value?.type, "x")
+            kept.value = nil
         }
     }
 
