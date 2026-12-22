@@ -110,10 +110,10 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 80 | [text-box-edge and text-box-trim](gaps/lt-text-box-trim.md) **(0 of 4 pass)** | 4 |  |  | 4 | 2.5 | 1.6 | layout | boxlayout | checked |
 | 81 | [Inline box decorations: box-decoration-break: clone, background-clip: text](gaps/lt-inline-decoration-painting.md) | 3 |  |  | 3 | 2 | 1.5 | paint | boxpaint | unconfirmed |
 | 82 | [white-space: mixed collapse and preserve in one block](gaps/wpt-ref-white-space-mixed.md) **(2 of 3 pass)** | 3 |  | 3 |  | 2 | 1.5 | layout | boxlayout | checked |
-| 83 | [A block inside an inline together with floats or a relative position](gaps/wpt-ref-block-in-inline.md) **(2 of 4 pass)** | 4 |  | 4 |  | 3 | 1.3 | layout | boxlayout | checked |
+| 83 | [A block inside an inline together with floats or a relative position](gaps/wpt-ref-block-in-inline.md) **(2 of 4 pass)** | 4 |  | 4 |  | 3 | 1.3 | paint | paintcompose | checked |
 | 84 | [Paint singletons](gaps/lt-paint-edge-cases.md) | 2 |  |  | 2 | 1.5 | 1.3 | paint | boxpaint | unconfirmed |
 | 85 | [Auto margins on a block box, and max-height separating margins](gaps/wpt-ref-block-width-margin-edge.md) **(1 of 2 passes)** | 2 |  | 2 |  | 1.5 | 1.3 | layout | boxlayout | checked |
-| 86 | [Root element: display none on html, and margin collapsing through the root](gaps/wpt-ref-root-element.md) **(0 of 2 pass)** | 2 |  | 2 |  | 1.5 | 1.3 | layout | boxlayout, cssstyle | checked |
+| 86 | [Root element: display none on html, and margin collapsing through the root](gaps/wpt-ref-root-element.md) **(0 of 2 pass)** | 2 |  | 2 |  | 1.5 | 1.3 | paint | paintcompose | checked |
 | 87 | [Bidirectional text in lines with inline boxes](gaps/wpt-ref-bidi-lines.md) **(1 of 2 passes)** | 2 |  | 2 |  | 2 | 1.0 | layout | boxlayout | checked |
 | 88 | [:host inside :is()/:not() in declarative shadow DOM, and :visited inside :is()/:where()](gaps/wpt-ref-shadow-and-visited-selectors.md) **(done: 2 of 2 pass)** | 2 |  | 2 |  | 2 | 1.0 | document | domtree, cssparse | checked |
 | 89 | [@keyframes in a tree scope with var() and anchor positioning](gaps/wpt-ref-anchor-positioning.md) | 1 |  | 1 |  | 3 | 0.3 | style | animtimeline, cssstyle | checked |
@@ -207,11 +207,11 @@ Together `gap-inline-floats` made 10 more tests of its groups pass, 7 web-platfo
 
 | Stage | Groups | Tests | Effort (days) |
 |---|---|---|---|
-| style | 44 | 1287 | 73.5 |
+| style | 48 | 1354 | 79.5 |
 | document | 8 | 160 | 16.5 |
-| layout | 21 | 148 | 52 |
-| paint | 12 | 113 | 25 |
-| harness issue | 4 | 44 | 3.5 |
+| layout | 23 | 227 | 56.5 |
+| paint | 12 | 64 | 28.5 |
+| harness issue | 8 | 107 | 6.5 |
 
 ## By main crate
 
@@ -219,16 +219,18 @@ The first crate named by each group is its main one. A change in the main crate 
 
 | Main crate | Groups | Tests | Effort (days) | Package in flight on it |
 |---|---|---|---|---|
-| `cssparse` | 39 | 1250 | 68 | cssom-live |
-| `boxlayout` | 20 | 145 | 50.5 | boxlayout-2 and g5-modern |
+| `cssparse` | 43 | 1320 | 74 | cssom-live |
+| `boxlayout` | 20 | 158 | 51 | boxlayout-2 and g5-modern |
+| `(runner and test lists)` | 9 | 112 | 7.5 |  |
 | `htmlparse` | 2 | 101 | 5 |  |
-| `(runner and test lists)` | 6 | 99 | 4.5 |  |
-| `animtimeline` | 5 | 64 | 8.5 | anim-live |
-| `textshape` | 6 | 46 | 15 | fonts-determinism |
-| `cssstyle` | 5 | 27 | 8 | cssom-live |
+| `rendertree` | 1 | 62 | 3 |  |
+| `textshape` | 7 | 50 | 16 | fonts-determinism |
+| `animtimeline` | 3 | 47 | 5.5 | anim-live |
+| `cssstyle` | 6 | 36 | 10 | cssom-live |
 | `boxpaint` | 4 | 16 | 8.5 | g5-modern |
-| `domtree` | 1 | 2 | 2 | cssom-live |
+| `paintcompose` | 2 | 6 | 4.5 |  |
 | `markdom` | 1 | 2 | 0.5 |  |
+| `domtree` | 1 | 2 | 2 | cssom-live |
 
 ## What is already in flight
 
@@ -1449,8 +1451,8 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT reftest: `css/CSS2/visuren/float-inside-inline-between-blocks-1.html`
 - **Cause:** Checked: the layout is right. A float in an inline box with a relative offset or a layer is painted by its containing block, without the offset or the layer.
 - **Status:** 2 of 4 pass (`gap-block-floats`, 2026-12-22). The [brief](gaps/wpt-ref-block-in-inline.md#result) names the cause of every test that fails.
-- **Crates:** `boxlayout`
-- **Files:** `webkit/Source/WebCore/rendering/RenderBlockFlow.cpp`; `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
+- **Crates:** `paintcompose`
+- **Files:** `crates/paintcompose/native/Source/WebCore/paint/g5/b4/RenderBlockFlowPaint.cpp`
 - **Stage:** paint. **Effort:** 3 days; 1.3 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** 3 of 4 reftests.
 - **Brief:** [gaps/wpt-ref-block-in-inline.md](gaps/wpt-ref-block-in-inline.md)
@@ -1490,8 +1492,8 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT reftest: `css/CSS2/margin-padding-clear/margin-collapse-020.xht`
 - **Cause:** Checked: the background image of the root element is placed from the corner of the canvas instead of the root element's box. The `display: none` test contradicts CSS Backgrounds 3.
 - **Status:** 0 of 2 pass (`gap-block-floats`, 2026-12-22). The [brief](gaps/wpt-ref-root-element.md#result) names the cause of every test that fails.
-- **Crates:** `boxlayout`, `cssstyle`
-- **Files:** `webkit/Source/WebCore/page/FrameView.cpp`; `crates/cssstyle/native/Source/WebCore/style/`
+- **Crates:** `paintcompose`
+- **Files:** `crates/paintcompose/native/Source/WebCore/rendering/BackgroundPainter.cpp`
 - **Stage:** paint. **Effort:** 1.5 days; 1.3 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** 1 of 2 reftests.
 - **Brief:** [gaps/wpt-ref-root-element.md](gaps/wpt-ref-root-element.md)

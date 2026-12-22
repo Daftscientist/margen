@@ -5,8 +5,8 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | | |
 |---|---|
 | Tests in this group | 2 (2 WPT reftests); the list is [tests/wpt-ref-root-element.txt](tests/wpt-ref-root-element.txt) |
-| First goal (stage) | layout |
-| Crates | `boxlayout`, `cssstyle` |
+| First goal (stage) | paint |
+| Crates | `paintcompose` |
 | Effort estimate | 1.5 days |
 | How sure the cause is | checked (every test rendered next to its reference; see the result below) |
 

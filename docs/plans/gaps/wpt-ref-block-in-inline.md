@@ -5,8 +5,8 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | | |
 |---|---|
 | Tests in this group | 4 (4 WPT reftests); the list is [tests/wpt-ref-block-in-inline.txt](tests/wpt-ref-block-in-inline.txt) |
-| First goal (stage) | layout |
-| Crates | `boxlayout` |
+| First goal (stage) | paint |
+| Crates | `paintcompose` |
 | Effort estimate | 3 days |
 | How sure the cause is | checked (every test rendered next to its reference; see the result below) |
 
