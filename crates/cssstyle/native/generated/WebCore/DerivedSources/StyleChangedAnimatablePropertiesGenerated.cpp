@@ -188,13 +188,17 @@ public:
     static void collect_m_nonInheritedData_rareData_grid(const auto& a, const auto& b, CSSPropertiesBitSet& changingProperties)
     {
         if (a.flowTolerance != b.flowTolerance)
-            changingProperties.m_properties.set(CSSPropertyFlowTolerance);
+            changingProperties.m_properties.set(CSSPropertyFitTolerance);
         if (a.gridAutoColumns != b.gridAutoColumns)
             changingProperties.m_properties.set(CSSPropertyGridAutoColumns);
         if (a.gridAutoFlow != b.gridAutoFlow)
             changingProperties.m_properties.set(CSSPropertyGridAutoFlow);
         if (a.gridAutoRows != b.gridAutoRows)
             changingProperties.m_properties.set(CSSPropertyGridAutoRows);
+        if (a.gridLanesDirection != b.gridLanesDirection)
+            changingProperties.m_properties.set(CSSPropertyGridLanesDirection);
+        if (a.gridLanesPack != b.gridLanesPack)
+            changingProperties.m_properties.set(CSSPropertyGridLanesPack);
         if (a.gridTemplateAreas != b.gridTemplateAreas)
             changingProperties.m_properties.set(CSSPropertyGridTemplateAreas);
         if (a.gridTemplateColumns != b.gridTemplateColumns)

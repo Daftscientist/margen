@@ -84,6 +84,10 @@ RefPtr<CSSValue> consumeGridTrackSizes(CSSParserTokenRange&, CSS::PropertyParser
 std::optional<CSS::GridAutoFlow> consumeUnresolvedGridAutoFlow(CSSParserTokenRange&, CSS::PropertyParserState&);
 RefPtr<CSSValue> consumeGridAutoFlow(CSSParserTokenRange&, CSS::PropertyParserState&);
 
+// <'grid-lanes-direction'> = normal | [ row | column ] [ fill-reverse || track-reverse ]?
+// https://drafts.csswg.org/css-grid-3/#grid-lanes-direction
+RefPtr<CSSValue> consumeGridLanesDirection(CSSParserTokenRange&, CSS::PropertyParserState&);
+
 
 // MARK: - Shorthand Parser Utilities
 
