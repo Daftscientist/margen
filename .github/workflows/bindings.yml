@@ -62,8 +62,8 @@ jobs:
             echo "::notice::Pull requests from forks have no Depot credentials; the engine run happens after the merge."
             echo "available=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          echo "::error::The secret DEPOT_TOKEN and the variables DEPOT_PROJECT and DEPOT_ORG are needed (see .github/workflows/bindings.yml)."
-          exit 1
+          echo "::notice::The secret DEPOT_TOKEN and the variables DEPOT_PROJECT and DEPOT_ORG are not set, so the engine run is skipped (see the top of this file)."
+          echo "available=false" >> "$GITHUB_OUTPUT"
       - uses: depot/setup-action@v1
         if: steps.credentials.outputs.available == 'true'
       - name: Build libmargen and run the suite in every supported language
