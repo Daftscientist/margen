@@ -1,58 +1,62 @@
 {
- "commit": "f92ebebcd78fcf755c14de3eb8428d22fb85a8d0",
+ "commit": "0fb0e6469a706cfaeaf7df66719702a960a46874",
  "date": "2026-12-22",
  "languages": {
   "c": {
-   "callbacks": 1517,
-   "engine_steps": 9109007,
-   "js_only": 927137,
-   "known": 1756,
+   "callbacks": 1662,
+   "delivered": 145,
+   "engine_steps": 9085843,
+   "js_only": 918818,
+   "known": 1846,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
-   "traces": 10381,
-   "traces_complete": 10381,
+   "traces": 9695,
+   "traces_complete": 9695,
    "traces_with_mismatches": 0,
-   "translated": 9109007
+   "translated": 9085843
   },
   "cpp": {
-   "callbacks": 1517,
-   "engine_steps": 9109007,
-   "js_only": 927137,
-   "known": 1757,
+   "callbacks": 1662,
+   "delivered": 145,
+   "engine_steps": 9085843,
+   "js_only": 918818,
+   "known": 1982,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
-   "traces": 10381,
-   "traces_complete": 10381,
+   "traces": 9695,
+   "traces_complete": 9695,
    "traces_with_mismatches": 0,
-   "translated": 9109007
+   "translated": 9085843
   },
   "python": {
    "callbacks": 33,
-   "engine_steps": 9109007,
-   "js_only": 927137,
+   "delivered": 0,
+   "engine_steps": 9085843,
+   "js_only": 918818,
    "known": 0,
    "mismatches": 0,
-   "not_in_api": 103017,
-   "not_reached": 8955431,
-   "traces": 10381,
+   "not_in_api": 99260,
+   "not_reached": 8938776,
+   "traces": 9695,
    "traces_complete": 0,
    "traces_with_mismatches": 0,
-   "translated": 50559
+   "translated": 47807
   },
   "rust": {
-   "callbacks": 1517,
-   "engine_steps": 9109007,
-   "js_only": 927137,
-   "known": 1608,
+   "callbacks": 1662,
+   "delivered": 145,
+   "engine_steps": 9085843,
+   "js_only": 918818,
+   "known": 1535,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
-   "traces": 10381,
-   "traces_complete": 10381,
+   "traces": 9695,
+   "traces_complete": 9695,
    "traces_with_mismatches": 0,
-   "translated": 9109007
+   "translated": 9085843
   }
  }
 }

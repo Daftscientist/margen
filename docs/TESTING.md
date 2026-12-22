@@ -40,9 +40,10 @@ Measured on 2026-12-22 by the engine job: the web-platform-tests figures are the
 | Build | The whole engine and its 23 programs build and link |
 | Plumbing | 17 of 17 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests subset, the engine job's part | 17,651 of 19,302 enrolled tests pass (91.4%) |
-| Web-platform-tests subset, with the script tests run under Bun | Conformance 64.7%: 224,068 of 346,059 enrolled tests pass. Coverage 43.3%: 17,779 of 41,030 applicable test files are enrolled. Before the script tests were enrolled the two were 91.4% and 18.0%: conformance fell because the subset now has the tests of parts that the window lacks, not because a test stopped passing |
-| LayoutTests reftests | 1,186 of 1,385 tests pass (85.6%) |
+| Web-platform-tests subset, the engine job's part | 19,984 of 21,756 enrolled tests pass (91.9%) |
+| Web-platform-tests subset, with the script tests run under Bun | Conformance 65.6%: 226,344 of 345,119 enrolled tests pass. Coverage 47.6%: 19,547 of 41,030 applicable test files are enrolled. Before the script tests were enrolled the two were 91.9% and 24.0%: conformance fell because the subset now has the tests of parts that the window lacks, not because a test stopped passing |
+| LayoutTests reftests | 1,440 of 1,682 tests pass (85.6%) |
+| LayoutTests render tree dumps | 1,031 of 1,060 tests are exact (97.3%). 26 more have the same tree with a different position, size or line of text, which is not a pass, and 3 fail |
 
 ### Web-platform-tests subset, by area
 
@@ -184,17 +185,22 @@ The job runs on a Depot builder and needs what `scripts/margen-engine` needs. It
 - [`page.js`](../scripts/verify/wpt-bun/page.js) parses the page in a Margen `Window`, makes that window and its document the globals of the page's scripts, and runs `testharness.js` and the page's own scripts in document order. Timers, `requestAnimationFrame` and the harness's timeout use a virtual clock, so a page that waits a second does not take one.
 - The harness reports each test's result, and each becomes a row of the baseline.
 
-**Which pages are enrolled.** A page is enrolled when at least one of its tests came to a result, `PASS` or `FAIL`. A page that needs something the window does not have before its first test (`customElements`, for example), or that waits for a mouse, has not tested Margen. It counts neither as failing nor as covered. The run lists those pages, with the reason for each, in `wpt/bun-not-run.tsv`.
+**Which pages are enrolled.** A page is enrolled when it tested Margen. Two kinds of page did not:
 
-In the run of 2026-12-22, 12,141 pages were run and 10,381 enrolled, with 326,757 tests, of which 206,417 pass. The run sorts the tests that do not pass by their messages, into groups that say what is missing (`wpt/bun-causes.tsv`):
+- **No test came to a result**, `PASS` or `FAIL`. The page needs something the window does not have before its first test (`customElements`, for example), or waits for a mouse.
+- **The engine was not under test.** The page's scripts never called it, so JavaScript alone gave the answers: whether a name exists, or what a class of Bun's does. Or the page is about something that Bun or the test layer supplies in place of the engine: `AbortController` and `AbortSignal` (`dom/abort/`), which `testharness.js` needs and which the C interface has only in part, and `document.fonts` (`css/css-font-loading/`), a stand-in with nothing to load.
+
+Such a page counts neither as passing, nor as failing, nor as covered. The run lists those pages, with the reason for each, in `wpt/bun-not-run.tsv`.
+
+In the run of 2026-12-22, 12,141 pages were run and 9,695 enrolled, with 323,363 tests, of which 206,360 pass. Of the other pages, 1,760 came to no result and 686 did not test the engine. The run sorts the tests that do not pass by their messages, into groups that say what is missing (`wpt/bun-causes.tsv`):
 
 | Why tests do not pass | Tests | Pages |
 |---|---:|---:|
-| Animations and transitions do not run in the window | 46,548 | 990 |
-| An interface or member is not in the C interface yet | 24,041 | 2,206 |
-| The engine gave another answer than the test expects | 21,658 | 2,566 |
-| The window has no layout, so no positions and sizes | 21,651 | 2,181 |
-| Timed out, or never started because an earlier test did not end | 3,668 | 214 |
+| Animations and transitions do not run in the window | 46,309 | 958 |
+| The window has no layout, so no positions and sizes | 21,633 | 2,169 |
+| An interface or member is not in the C interface yet | 21,446 | 1,790 |
+| The engine gave another answer than the test expects | 21,357 | 2,389 |
+| Timed out, or never started because an earlier test did not end | 3,519 | 201 |
 | Needs a document in a frame or another window | 1,356 | 61 |
 | Switched off by a setting of the engine | 1,083 | 62 |
 
@@ -207,10 +213,14 @@ While a page runs, every step is written down, one JSON line each, with one of t
 | Tag | What it is | In a replay |
 |---|---|---|
 | `engine` | A call into the C interface: the function, its arguments as the C function received them (after JavaScript's conversions), the result, and the error if there was one | Translated into the language's own call, and compared |
-| `callback` | The engine calling back into the page: an event listener, a node filter, a mutation observer, with its arguments | The replay registers a callback of its own in that language. It must be called at the same point with the same arguments; then the page's steps inside it are replayed |
+| `callback` | A call of a function the page gave the engine, with its arguments: an event listener or a node filter, which the engine calls, or a mutation observer's callback, which the page's event loop calls (see below) | The replay registers a callback of its own in that language. It must be called at the same point with the same arguments; then the page's steps inside it are replayed |
 | `js-only` | What only JavaScript has: `instanceof`, prototype chains, listing and describing properties, converting a value of the wrong type | Never translated. Counted as skipped |
 
 Objects are numbered in the order the page first saw them, so the trace says when two calls gave the same node.
+
+**Mutation observers.** The engine queues an observer's records, but delivering them is the work of an event loop, and Margen's is the host's: the C interface has no call for it yet. Under Bun the test layer does that work after each script, timer and promise reaction: it takes the records (`takeRecords()`) and calls the page's callback with them. A replay does the same with the language's own objects. It takes the records through the language's API, compares them with the trace, and calls the callback it registered with them and the observer. So the records, their order and what the page did with them are checked in each language. That the engine can call the registered function is not, because it never does.
+
+**Promise reactions** are not callbacks here. The C interface has no promises, and those of a page are JavaScript's own. What a reaction calls in the engine is in the trace at the point it happened, and is replayed like any other step.
 
 ### The replay
 
@@ -218,23 +228,24 @@ Objects are numbered in the order the page first saw them, so the trace says whe
 
 What must be the same:
 
-- **Results.** Strings exactly, so the conversion between UTF-8 and UTF-16 is checked, and a lone surrogate becoming U+FFFD. Numbers exactly, with NaN, the infinities and -0. Null as the language's none (`None`, `Option`, `std::optional`, `NULL`). Sequences item by item.
+- **Results.** Strings exactly, whatever characters are in them. Numbers exactly, with NaN, the infinities and -0. Null as the language's none (`None`, `Option`, `std::optional`, `NULL`). Sequences item by item.
 - **Errors.** The same `DOMException` name, raised as the language raises errors.
-- **Identity.** A node that comes back a second time is the same object in the language, and two different nodes never are.
+- **Identity.** A node that comes back a second time is the same object in the language, and two different nodes never are. In Python the wrappers' own equality and hash decide that, and in C the address, which is the C interface's rule. In Rust and C++ objects are found by address, and `==` must agree: equal to the object kept from before, and not equal to the last other one.
 - **Callbacks.** The same calls, in the same order, with the same arguments.
 
-A step the language's API does not have cannot be made. If it might have changed the document, the rest of that test cannot be compared either, so the replay of the test stops there. The table counts both as steps beyond the API. This is most of Python's column: its package has 7 interfaces so far.
+A step the language's API does not have cannot be made. If it might have changed the document, the rest of that test cannot be compared either, so the replay of the test stops there. The table counts both as steps beyond the API. This is most of Python's column: its package has 7 interfaces so far. **For Python the replay is therefore only a first part**: no page has been replayed to its end, and "0 mismatches" speaks for the calls it could make. It grows by itself as the package does.
 
 <!-- replay-results:begin -->
 | Language | Test pages replayed | Replayed to the end | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Known differences | Mismatches |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Python | 10,381 | 0 | 50,559 | 33 | 927,137 | 9,058,448 | 0 | 0 |
-| Rust | 10,381 | 10,381 | 9,109,007 | 1,517 | 927,137 | 0 | 1,608 | 0 |
-| C | 10,381 | 10,381 | 9,109,007 | 1,517 | 927,137 | 0 | 1,756 | 0 |
-| C++ | 10,381 | 10,381 | 9,109,007 | 1,517 | 927,137 | 0 | 1,757 | 0 |
+| Python | 9,695 | 0 | 47,807 | 33 | 918,818 | 9,038,036 | 0 | 0 |
+| Rust | 9,695 | 9,695 | 9,085,843 | 1,662 | 918,818 | 0 | 1,535 | 0 |
+| C | 9,695 | 9,695 | 9,085,843 | 1,662 | 918,818 | 0 | 1,846 | 0 |
+| C++ | 9,695 | 9,695 | 9,085,843 | 1,662 | 918,818 | 0 | 1,982 | 0 |
 
-Replayed on 2026-12-22 at commit [`f92ebebc`](https://github.com/Daftscientist/margen/commit/f92ebebcd78fcf755c14de3eb8428d22fb85a8d0) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,757 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
-Python's package has a first part of the API, so none of its replays reach the end of their page: it makes 0.6% of the calls, and a replay stops at the first change it cannot make.
+Replayed on 2026-12-22 at commit [`0fb0e646`](https://github.com/Daftscientist/margen/commit/0fb0e6469a706cfaeaf7df66719702a960a46874) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,982 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
+Of the 1,662 callbacks, 145 are mutation records that the replay delivered itself, as a host's event loop does.
+Python's package has a first part of the API, so none of its replays reach the end of their page: it makes 0.5% of the calls, and a replay stops at the first change it cannot make.
 <!-- replay-results:end -->
 
 The table is written by [`replay-readme.py`](../scripts/verify/wpt-bun/replay-readme.py) from [`tests/wpt/replay-summary.json`](../tests/wpt/replay-summary.json), the totals of the last recorded run, and its `--check-committed` fails when the two differ. The counts for each test are in the run's `replay/replay.tsv`, and the functions each language lacks in `replay/not-in-api.tsv`. To record a run:
@@ -248,9 +259,9 @@ scripts/verify/wpt-bun/replay-readme.py --write
 
 Three kinds of difference are understood and are not a fault of a language's binding. They are listed in [`tests/wpt/replay-known.tsv`](../tests/wpt/replay-known.tsv) with their reasons, counted in a column of their own, and do not fail the run:
 
-- **CSS `random()`** gives another number on every run, as its specification asks, so each language's engine makes its own.
+- **CSS `random()`** gives another number on every run, as its specification asks, so each language's engine makes its own. On the four pages that read such values, two answers may differ in their numbers and in nothing else.
 - **The order of nodes in different trees.** For two such nodes the DOM asks `compareDocumentPosition()` only for a consistent answer. The engine orders them by address, which differs from one process to the next.
-- **An abort when the program ends.** When the main thread has measured a font (a `getComputedStyle` with a length in `lh` does), libmargen aborts after `main` returns, while it destroys the thread's data. Every step was compared before that. It is a fault of the engine, and any program that uses the library this way meets it. The C program shows it, with no wrapper in between; for another language the replay accepts the abort only on a page where C ended the same way, so that a binding that corrupts memory is not mistaken for it.
+- **An abort when the program ends.** When the main thread has measured a font (a `getComputedStyle` with a length in `lh` does), libmargen aborts after `main` returns, while it destroys the thread's data. Every step was compared before that. It is a fault of the engine, and any program that uses the library this way meets it. The C program shows it, with no wrapper in between; the pages it happens on are listed one by one, and a new one fails the run. For another language the replay accepts the abort only on a page where C ended the same way, so that a binding that corrupts memory is not mistaken for it.
 
 ### What a replay cannot test
 
@@ -260,6 +271,8 @@ A replay can only make the calls in the trace, with values that a script passed.
 |---|---|
 | Releasing objects and strings, leaks, releasing from another thread | The shared conformance suite, run in every language ([bindings/conformance](../bindings/conformance/README.md)) |
 | Arguments of the wrong type, which the language's compiler or its checks refuse | The conformance suite's cases, and each package's own tests ([bindings/README.md](../bindings/README.md#what-is-tested)) |
+| A lone surrogate, which UTF-8 cannot hold. Bun's side replaces it with U+FFFD before the C call, so the trace has none | The conformance suite's case `strings.an-unpaired-surrogate-does-not-fail`, in the languages that can build one |
+| The engine calling a mutation observer's callback | Nowhere yet: the engine has no call that delivers the records. The function the language registers for it has not been called by the engine |
 | Members a language's API does not have yet | Nowhere until they exist. [STUBS.md](STUBS.md#bindings-on-the-real-engine-2026-12-22) lists them |
 | The `margen` package for Bun | The conformance suite and the package's own tests. The pages under Bun use the test layer described above |
 | JavaScript-only steps | The page itself, under Bun |

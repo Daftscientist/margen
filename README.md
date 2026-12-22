@@ -20,8 +20,8 @@
   <a href="LICENSE.md"><img alt="Licence: per file, MIT OR Apache-2.0 for Margen's own code" src="https://img.shields.io/badge/license-per_file%3B_MIT_OR_Apache--2.0_for_our_own_code-536F0A?labelColor=181B17"></a>
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="WPT conformance 64.7%: 224,068 of 346,059 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-64.7%25-536F0A?labelColor=181B17"></a>
-  <a href="#web-platform-tests-results"><img alt="WPT coverage 43.3%: 17,779 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-43.3%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT conformance 65.6%: 226,344 of 345,119 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-65.6%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT coverage 47.6%: 19,547 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-47.6%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
 
@@ -114,23 +114,23 @@ The web's own conformance tests, [web-platform-tests](https://web-platform-tests
 
 | Area | Tests passing | Tests enrolled | Conformance | Files enrolled | Files applicable | Coverage |
 |---|---:|---:|---:|---:|---:|---:|
-| HTML parsing and serialization | 5,215 | 7,863 | 66.3% | 331 | 554 | 59.7% |
-| DOM | 56,545 | 68,541 | 82.5% | 915 | 1,257 | 72.8% |
-| HTML elements and rendering | 69,814 | 85,309 | 81.8% | 1,372 | 2,666 | 51.5% |
-| CSS selectors | 5,465 | 6,311 | 86.6% | 625 | 1,127 | 55.5% |
-| CSS cascade, values and syntax | 11,028 | 18,275 | 60.3% | 1,310 | 1,860 | 70.4% |
-| CSS block and inline layout | 23,944 | 39,479 | 60.6% | 4,526 | 11,569 | 39.1% |
-| CSS flexbox, grid, tables and columns | 7,473 | 28,157 | 26.5% | 4,555 | 7,149 | 63.7% |
-| CSS text and fonts | 7,455 | 15,102 | 49.4% | 730 | 4,525 | 16.1% |
-| CSS painting and effects | 29,022 | 54,196 | 53.6% | 915 | 5,818 | 15.7% |
-| Animations and transitions | 5,081 | 11,668 | 43.5% | 1,049 | 1,751 | 59.9% |
-| CSSOM and CSSOM View | 2,164 | 5,270 | 41.1% | 570 | 968 | 58.9% |
-| SVG | 526 | 4,115 | 12.8% | 461 | 883 | 52.2% |
-| Events, selection and observers | 335 | 1,771 | 18.9% | 418 | 835 | 50.1% |
-| Images | 1 | 2 | 50.0% | 2 | 68 | 2.9% |
-| **All** | **224,068** | **346,059** | **64.7%** | **17,779** | **41,030** | **43.3%** |
+| HTML parsing and serialization | 5,213 | 7,614 | 68.5% | 302 | 554 | 54.5% |
+| DOM | 56,481 | 67,794 | 83.3% | 822 | 1,257 | 65.4% |
+| HTML elements and rendering | 69,806 | 85,195 | 81.9% | 1,311 | 2,666 | 49.2% |
+| CSS selectors | 5,465 | 6,301 | 86.7% | 616 | 1,127 | 54.7% |
+| CSS cascade, values and syntax | 11,043 | 17,908 | 61.7% | 1,277 | 1,860 | 68.7% |
+| CSS block and inline layout | 24,081 | 39,377 | 61.2% | 4,465 | 11,569 | 38.6% |
+| CSS flexbox, grid, tables and columns | 7,507 | 28,156 | 26.7% | 4,553 | 7,149 | 63.7% |
+| CSS text and fonts | 7,620 | 14,920 | 51.1% | 688 | 4,525 | 15.2% |
+| CSS painting and effects | 31,092 | 56,628 | 54.9% | 3,354 | 5,818 | 57.6% |
+| Animations and transitions | 5,097 | 11,362 | 44.9% | 884 | 1,751 | 50.5% |
+| CSSOM and CSSOM View | 2,124 | 4,250 | 50.0% | 478 | 968 | 49.4% |
+| SVG | 480 | 4,029 | 11.9% | 445 | 883 | 50.4% |
+| Events, selection and observers | 334 | 1,584 | 21.1% | 351 | 835 | 42.0% |
+| Images | 1 | 1 | 100.0% | 1 | 68 | 1.5% |
+| **All** | **226,344** | **345,119** | **65.6%** | **19,547** | **41,030** | **47.6%** |
 
-Measured on 2026-12-22 at commit [`ca509a15`](https://github.com/Daftscientist/margen/commit/ca509a152231f9663ec2f8eebdc9cc0f65c6c3fe), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
+Measured on 2026-12-22 against web-platform-tests `4f52a077`. The script tests that run in Bun were measured by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun) at commit [`0fb0e646`](https://github.com/Daftscientist/margen/commit/0fb0e6469a706cfaeaf7df66719702a960a46874), and the other tests by the engine job, as the baseline had them at commit [`86226620`](https://github.com/Daftscientist/margen/commit/862266205228d73b751b62847a9673402862a4e1). The [engine workflow](.github/workflows/engine.yml) updates this table on every merge to `main`. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 </details>
@@ -151,13 +151,13 @@ Most of those tests are JavaScript. [Bun](https://bun.sh) runs them once, on Mar
 <!-- replay-results:begin -->
 | Language | Test pages replayed | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Mismatches |
 |---|---:|---:|---:|---:|---:|---:|
-| Python | 10,381 | 50,559 | 33 | 927,137 | 9,058,448 | 0 |
-| Rust | 10,381 | 9,109,007 | 1,517 | 927,137 | 0 | 0 |
-| C | 10,381 | 9,109,007 | 1,517 | 927,137 | 0 | 0 |
-| C++ | 10,381 | 9,109,007 | 1,517 | 927,137 | 0 | 0 |
+| Python | 9,695 | 47,807 | 33 | 918,818 | 9,038,036 | 0 |
+| Rust | 9,695 | 9,085,843 | 1,662 | 918,818 | 0 | 0 |
+| C | 9,695 | 9,085,843 | 1,662 | 918,818 | 0 | 0 |
+| C++ | 9,695 | 9,085,843 | 1,662 | 918,818 | 0 | 0 |
 
-Replayed on 2026-12-22 at commit [`f92ebebc`](https://github.com/Daftscientist/margen/commit/f92ebebcd78fcf755c14de3eb8428d22fb85a8d0) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,757 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
-Python's package has a first part of the API, so none of its replays reach the end of their page: it makes 0.6% of the calls, and a replay stops at the first change it cannot make.
+Replayed on 2026-12-22 at commit [`0fb0e646`](https://github.com/Daftscientist/margen/commit/0fb0e6469a706cfaeaf7df66719702a960a46874) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,982 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
+Python's package has a first part of the API, so none of its replays reach the end of their page: it makes 0.5% of the calls, and a replay stops at the first change it cannot make.
 <!-- replay-results:end -->
 
 [How it works, and what a replay cannot test](docs/TESTING.md#one-test-suite-five-languages).

@@ -39,7 +39,9 @@ scripts/verify/wpt-bun/margen-wpt-bun                       # compares with the 
 scripts/verify/wpt-bun/margen-wpt-bun --update-baseline     # also writes build/.margen-wpt-bun/baseline.tsv
 ```
 
-A page is enrolled when at least one of its tests came to a result, `PASS` or `FAIL`. Its other tests are then listed too, with testharness.js's status (`TIMEOUT`, `NOTRUN`, `PRECONDITION_FAILED`), and the page itself is listed as `ERROR`, `TIMEOUT` or `CRASH` when its harness did not finish cleanly. A page none of whose tests came to a result is left out; the run lists it in `wpt/bun-not-run.tsv` with the reason.
+These tests make `baseline.tsv` 46 MB, close to the 50 MB at which GitHub warns about a file. Before more pages are enrolled, it has to be split, one file per area.
+
+A page is enrolled when it tested Margen: at least one of its tests came to a result, `PASS` or `FAIL`, and its scripts called the engine. Its other tests are then listed too, with testharness.js's status (`TIMEOUT`, `NOTRUN`, `PRECONDITION_FAILED`), and the page itself is listed as `ERROR`, `TIMEOUT` or `CRASH` when its harness did not finish cleanly. Any other page is left out, and so are the pages about something Bun or the test layer supplies in place of the engine (`dom/abort/` and `css/css-font-loading/`); the run lists each in `wpt/bun-not-run.tsv` with the reason.
 
 ## How the other tests run without JavaScript
 
