@@ -14,6 +14,7 @@ Plumbing. Everything here is modular and tested like any other crate, but nobody
 | [`margen-build`](margen-build/README.md) | The build helper every crate's `build.rs` uses to compile its C++ |
 | [`margen-abi`](margen-abi/README.md) | The C ABI runtime the language bindings share: handles, strings, errors, callbacks, threads |
 | [`margen-bindgen`](margen-bindgen/README.md) | The generator that turns WebIDL into the C ABI and the language bindings |
+| [`margen-docgen`](margen-docgen/README.md) | The generator of the API reference site, per-language pages, editor files and `llms.txt`, from `docs/reference` and the WebIDL |
 | [`engine-tests`](engine-tests/README.md) | Tests that run several crates together in one program |
 | [`leaf-compare`](leaf-compare/README.md) | Tests that run the standards' URL and text encoding data through WebKit's parsers and through the Rust ecosystem's |
 

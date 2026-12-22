@@ -637,6 +637,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "margen-docgen"
+version = "0.0.1"
+dependencies = [
+ "margen-bindgen",
+]
+
+[[package]]
 name = "margen-host-std"
 version = "0.0.1"
 dependencies = [

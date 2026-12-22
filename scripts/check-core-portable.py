@@ -51,7 +51,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BASELINE = Path('scripts/core-portable-baseline.tsv')
 
 # Crates that are not part of a program: build-time helpers, generators and test harnesses.
-TOOLS = {'margen-build', 'margen-bindgen', 'engine-tests', 'leaf-compare'}
+TOOLS = {'margen-build', 'margen-bindgen', 'engine-tests', 'leaf-compare', 'margen-docgen'}
 # Core crates held to zero from the start.
 STRICT = {'margen-platform'}
 # The one dependency of a core crate on a host adapter: (crate, dependency).

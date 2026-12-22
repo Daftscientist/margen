@@ -13,8 +13,9 @@ namespace WebCore {
 // The getComputedStyle() half of the style layer: the computed-value operations of DOMStyleLayer, each with the same
 // signature and meaning. The resolved value of some properties is a used value (a box size, an offset), which only the
 // render tree knows, so these are implemented above the style layer by the style composer (stylecompose), which installs
-// them with StyleDOMServices::setComputedValueProvider(). Until one is installed, the style layer answers as the null
-// layer does (as for an element without computed style).
+// them with StyleDOMServices::setComputedValueProvider(). Until one is installed (a document styled without a render tree),
+// the style layer answers itself, from the computed style alone: every value is the computed value, as getComputedStyle()
+// reports it for an element that has no box.
 class StyleComputedValueProvider {
 public:
     using ComputedStyleTarget = DOMStyleLayer::ComputedStyleTarget;
@@ -50,8 +51,8 @@ public:
     using UpdateDriverProvider = DocumentUpdateDriver& (*)(Document&);
     void setUpdateDriverProvider(UpdateDriverProvider);
 
-    // The computed-value operations below forward to this provider (see StyleComputedValueProvider). Set once, by the
-    // style composer's registration; the provider must outlive the style layer (a process-wide singleton).
+    // The computed-value operations below forward to this provider when one is set (see StyleComputedValueProvider). Set
+    // once, by the style composer's registration; the provider must outlive the style layer (a process-wide singleton).
     void setComputedValueProvider(StyleComputedValueProvider&);
 
     // DOMStyleLayer.

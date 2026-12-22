@@ -4,6 +4,9 @@
 #include "config.h"
 #include "StyleStandaloneViewport.h"
 
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
+
 #include "CommonAtomStrings.h"
 #include "Document.h"
 #include "PaginationValues.h"
@@ -44,6 +47,9 @@ bool setStandaloneViewport(Document& document, const StandaloneViewport& viewpor
     scope.didChangeStyleSheetEnvironment();
     scope.evaluateMediaQueriesForViewportChange();
     scope.discardRendererFreeComputedStyles();
+    // matchMedia() lists measure the new environment too, and those whose answer changed fire their change event now,
+    // as a browser fires them when its window is resized or its colour scheme changes.
+    DOMLayerRegistry::style().evaluateMediaQueries(document);
     return true;
 }
 

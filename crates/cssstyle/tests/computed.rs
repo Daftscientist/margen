@@ -1,0 +1,129 @@
+//! `getComputedStyle()` and `computedStyleMap()` through the DOM: WebKit's own `CSSComputedStyleDeclaration` and
+//! `ComputedStylePropertyMapReadOnly`, answered by the style layer from the computed style when no render tree is behind it.
+
+use cssstyle::cssom::{get_computed_style, computed_typed_value, inline_style, TypedValue};
+use cssstyle::StyleError;
+use domtree::{Document, DomError, Node};
+
+/// A document parsed from `markup` with an 800 x 600 viewport.
+fn document(markup: &str) -> Document {
+    let doc = Document::new("http://example.test/");
+    cssstyle::set_viewport(&doc, 800, 600);
+    markdom::parse_html_document(&doc, markup).unwrap();
+    doc
+}
+
+fn element(doc: &Document, selector: &str) -> Node {
+    doc.node().query_selector(selector).unwrap().unwrap_or_else(|| panic!("no element matches {selector}"))
+}
+
+#[test]
+fn a_computed_style_reads_longhands_shorthands_and_custom_properties() {
+    let doc = document(
+        "<!DOCTYPE html><style>:root { --gap: 3px } p { color: green; margin: 1em 2px; font-size: 20px; padding: var(--gap) }</style><p id=p>text</p>",
+    );
+    let style = get_computed_style(&element(&doc, "#p"), "").unwrap();
+    assert_eq!(style.property("color").unwrap(), "rgb(0, 128, 0)");
+    assert_eq!(style.property("margin-top").unwrap(), "20px");
+    assert_eq!(style.property("margin").unwrap(), "20px 2px");
+    assert_eq!(style.property("padding-left").unwrap(), "3px");
+    assert_eq!(style.property("--gap").unwrap(), "3px");
+    assert_eq!(style.property("display").unwrap(), "block");
+    // A computed style has no priorities, and an unknown name has no value.
+    assert_eq!(style.property_priority("color"), "");
+    assert_eq!(style.property("no-such-property").unwrap(), "");
+}
+
+#[test]
+fn a_computed_style_lists_every_property_and_the_custom_ones_last() {
+    let doc = document("<!DOCTYPE html><style>p { --one: 1; --two: 2 }</style><p id=p>text</p>");
+    let style = get_computed_style(&element(&doc, "#p"), "").unwrap();
+    let length = style.len();
+    // Every exposed longhand, then the element's two custom properties.
+    assert!(length > 200, "a computed style lists every property, got {length}");
+    let names: Vec<String> = (0..length).map(|index| style.item(index).unwrap()).collect();
+    assert!(names.iter().any(|name| name == "color"));
+    assert!(names.iter().any(|name| name == "margin-left"));
+    let mut custom: Vec<&str> = names[names.len() - 2..].iter().map(String::as_str).collect();
+    custom.sort();
+    assert_eq!(custom, ["--one", "--two"]);
+    assert_eq!(style.item(length), None);
+}
+
+#[test]
+fn a_computed_style_stays_up_to_date() {
+    let doc = document("<!DOCTYPE html><style>#d { color: red }</style><div id=d><span id=s>text</span></div>");
+    let (d, s) = (element(&doc, "#d"), element(&doc, "#s"));
+    let style = get_computed_style(&s, "").unwrap();
+    assert_eq!(style.property("color").unwrap(), "rgb(255, 0, 0)");
+    // The same object answers again after a change to an ancestor's inline style and to the tree.
+    inline_style(&d).set_property("color", "blue").unwrap();
+    assert_eq!(style.property("color").unwrap(), "rgb(0, 0, 255)");
+    d.set_attribute("style", "color: green").unwrap();
+    assert_eq!(style.property("color").unwrap(), "rgb(0, 128, 0)");
+    cssstyle::set_viewport(&doc, 400, 300);
+    s.set_attribute("style", "width: 10vw").unwrap();
+    assert_eq!(style.property("width").unwrap(), "40px");
+}
+
+#[test]
+fn a_computed_style_is_read_only() {
+    let doc = document("<!DOCTYPE html><p id=p>text</p>");
+    let style = get_computed_style(&element(&doc, "#p"), "").unwrap();
+    // NoModificationAllowedError, as on the web.
+    assert_eq!(style.set_property("color", "red"), Err(DomError(7)));
+    assert_eq!(style.remove_property("color"), Err(DomError(7)));
+    assert_eq!(style.set_css_text("color: red"), Err(DomError(7)));
+    assert_eq!(style.property("color").unwrap(), "rgb(0, 0, 0)");
+}
+
+#[test]
+fn pseudo_elements_have_their_own_computed_style() {
+    let doc = document(
+        "<!DOCTYPE html><style>p { color: blue } p::before { content: 'x'; color: green } p::after { content: 'y' } \
+         li::marker { color: red }</style><p id=p>text</p><ul><li id=l>item</li></ul>",
+    );
+    let p = element(&doc, "#p");
+    let before = get_computed_style(&p, "::before").unwrap();
+    assert_eq!(before.property("color").unwrap(), "rgb(0, 128, 0)");
+    assert_eq!(before.property("content").unwrap(), "\"x\"");
+    // ::after inherits from the element; the old single-colon syntax is accepted, as on the web.
+    let after = get_computed_style(&p, ":after").unwrap();
+    assert_eq!(after.property("color").unwrap(), "rgb(0, 0, 255)");
+    assert_eq!(after.property("content").unwrap(), "\"y\"");
+    let marker = get_computed_style(&element(&doc, "#l"), "::marker").unwrap();
+    assert_eq!(marker.property("color").unwrap(), "rgb(255, 0, 0)");
+    // A string that does not start with a colon names the element itself; an unknown pseudo-element gives an empty block.
+    assert_eq!(get_computed_style(&p, "before").unwrap().property("color").unwrap(), "rgb(0, 0, 255)");
+    let unknown = get_computed_style(&p, "::nonsense").unwrap();
+    assert_eq!(unknown.len(), 0);
+    assert_eq!(unknown.property("color").unwrap(), "");
+}
+
+#[test]
+fn only_elements_have_a_computed_style() {
+    let doc = document("<!DOCTYPE html><p id=p>text</p>");
+    let text = element(&doc, "#p").first_child().unwrap();
+    assert_eq!(get_computed_style(&text, "").err(), Some(StyleError::NotStyled));
+    // An element that is not in the document has an empty computed style.
+    let detached = doc.create_element("div").unwrap();
+    assert_eq!(get_computed_style(&detached, "").unwrap().property("display").unwrap(), "");
+}
+
+#[test]
+fn typed_values_carry_numbers_with_their_unit_and_keywords() {
+    let doc = document(
+        "<!DOCTYPE html><style>p { width: 120px; opacity: 0.5; color: rgb(1, 2, 3); line-height: normal; --x: 5 }</style><p id=p>text</p>",
+    );
+    let p = element(&doc, "#p");
+    assert_eq!(computed_typed_value(&p, "width").unwrap(), Some(TypedValue::Unit { value: 120.0, unit: "px".into() }));
+    assert_eq!(computed_typed_value(&p, "opacity").unwrap(), Some(TypedValue::Unit { value: 0.5, unit: "number".into() }));
+    assert_eq!(computed_typed_value(&p, "display").unwrap(), Some(TypedValue::Keyword("block".into())));
+    assert_eq!(computed_typed_value(&p, "line-height").unwrap(), Some(TypedValue::Keyword("normal".into())));
+    assert_eq!(computed_typed_value(&p, "color").unwrap(), Some(TypedValue::Other("rgb(1, 2, 3)".into())));
+    // An unregistered custom property is unparsed tokens; one that is not set has no value.
+    assert!(matches!(computed_typed_value(&p, "--x").unwrap(), Some(TypedValue::Other(text)) if text.trim() == "5"));
+    assert_eq!(computed_typed_value(&p, "--unset").unwrap(), None);
+    // A name that is not a property is a TypeError, which has no legacy code.
+    assert!(computed_typed_value(&p, "no-such-property").unwrap_err().0 >= DomError::NO_LEGACY_CODE);
+}
