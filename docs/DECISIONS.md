@@ -1843,12 +1843,16 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 - **The repetitions of an intrinsic auto repeat come from a first sizing** in which every item counts as automatically placed, as the draft describes. Tracks are not stretched in it, or a container with a minimum height would always get one repetition.
 - **Baseline positions are distances from the edge the group is aligned to**, computed in one place for grid items, items of subgrids and grid lanes. The separate ascent and descent functions of WebKit are gone.
 
-Fixes that also change normal grids, each confirmed by a test of its own:
+Fixes that also change normal grids. The first four and the last were each confirmed by a test of its own; the others came with the track sizing the draft describes:
 
 - A subgrid subtracts its block margins from the first and last inherited row in the first layout too, and a negative margin makes that track larger.
 - `width: min-content` on a block also limits its max-content contribution.
 - An absolutely positioned child with automatic insets is aligned in its grid area by `align-self` and `justify-self` ([static position](https://drafts.csswg.org/css-grid-2/#static-position)).
 - An image with `width: stretch` contributes its natural width to its container instead of 0.
+- A track with a `max-content` minimum and an intrinsic maximum also grows beyond its growth limit when [extra space](https://drafts.csswg.org/css-grid-2/#extra-space) is left. Before, only tracks with an `auto` or `min-content` minimum did.
+- While the grid itself is sized under a min-content or max-content constraint, items that span more than one track, one of them flexible, count for the [automatic minimums](https://drafts.csswg.org/css-grid-2/#algo-spanning-items) of the columns.
+- An item with an aspect ratio, an automatic height and `align-self: stretch` sizes its columns with the width that follows from the height of its rows.
+- The automatic minimum of a box with an aspect ratio is its min-content size, also for its max-content contribution. This also changes flex items.
 
 **Alternatives.**
 - Turning the grid lanes feature off. Rejected: the tests are enrolled, and the property values already parse.

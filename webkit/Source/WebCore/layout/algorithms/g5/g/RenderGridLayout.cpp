@@ -998,7 +998,7 @@ RenderGrid::AutoRepeatCountTrackSizes RenderGrid::hypotheticalTrackSizesForAutoR
     sizes.autoRepeatTracks.fill(0_lu, autoRepeatLength);
     auto& sizedTracks = algorithm.tracks(direction);
     for (unsigned track = 0; track < tracksCount && track < sizedTracks.size(); ++track) {
-        // Text widths are rounded up to the next layout unit. Without that, tracks that fit exactly also count as fitting.
+        // Text widths are rounded up to the next layout unit. Take one unit off, so that tracks which fit exactly still count as fitting.
         auto size = std::max<LayoutUnit>(0_lu, sizedTracks[track]->baseSize() - LayoutUnit::fromRawValue(1));
         if (track < tracks.autoRepeatInsertionPoint || track >= tracks.autoRepeatInsertionPoint + autoRepeatTracksCount) {
             sizes.fixedTracks.append(size);
