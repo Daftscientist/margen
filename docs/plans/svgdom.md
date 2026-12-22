@@ -4,12 +4,12 @@ This page is about SVG in Margen as a whole: the elements ([`svgdom`](../../crat
 
 ## Status 2026-12-22 (package svg-render): SVG is laid out and painted in the whole engine; not yet through the `margen` crate's `Window`
 
-SVG draws in the whole-engine build, with WebKit's own SVG code: an `<svg>` in an HTML page, an SVG file opened as a document, and SVG as an image or a CSS background. It did so before this package, but nothing measured it. This package measured it, fixed what was wrong in the files it owns, and put SVG in the engine job.
+SVG draws in the whole-engine build, with WebKit's own SVG code: an `<svg>` in an HTML page, an SVG file opened as a document, and SVG as an image or a CSS background. It did so before this package, but nothing measured it. This package measured it, fixed what was wrong, and put SVG in the engine job.
 
-| Suite | Before | After | With the patch below |
-|---|---:|---:|---:|
-| Web-platform-tests, area "SVG" (1,064 tests, new in the job) | 845 | 906 | 911 |
-| All enrolled web-platform-tests (22,820) | 20,829 | 20,890 | 20,895 |
+| Suite | Before | After |
+|---|---:|---:|
+| Web-platform-tests, area "SVG" (1,064 tests, new in the job) | 845 | 911 |
+| All enrolled web-platform-tests (22,820) | 20,829 | 20,895 |
 
 **Not reached:** a program that uses the crates cannot draw SVG. `record` is not on the `margen` crate's `Window`, and neither `rendertree` nor `paintcompose` compiles the renderers or painters in its own build ([plans/paintcompose.md](paintcompose.md), "Order from here"). SVG needs nothing extra for that step: it goes through the same recording as the rest of the page.
 
@@ -27,18 +27,19 @@ Fixed in this package:
 - **Markers.** Each marker sits on a point of the path data as it is written, turned the way SVG 2 says, also on closed subpaths, on arcs and on segments without length.
 - **Text on a path.** `<textPath>` takes a path in its own `path` attribute, and `side="right"`.
 - **Views.** `#svgView(...)` and `#xywh=` are read as their specifications say, and a wrong one is ignored as a whole. A `<view>` with a wrong `viewBox` leaves the drawing's own.
-- **The outermost `<svg>`** takes a `transform` attribute.
+- **`<svg>`**, the outermost one and one inside a drawing, takes a `transform` attribute.
+- **`visibility: collapse`** hides shapes and images.
 - **Gradients and patterns** with an empty transform attribute still inherit the one of the element they refer to.
 - **`clipPath`, `mask` and `pattern`** work whatever their conditional attributes (`systemLanguage`, `requiredExtensions`) say.
 - **References** (`href`) may have white space around them.
 
 ### What does not work
 
-**SMIL, by decision.** `<animate>`, `<set>`, `<animateTransform>` and `<animateMotion>` do not run: a drawing that has them shows its state without the animation. The scope says "SMIL: no" ([PROJECT.md](../PROJECT.md), section 4.1). WebKit's code for it is in the crate and one condition keeps it still; see "A question for the owner" below.
+**SMIL, by decision.** `<animate>`, `<set>`, `<animateTransform>` and `<animateMotion>` do not run: a drawing that has them shows its state without the animation. The scope says "SMIL: no" ([PROJECT.md](../PROJECT.md), section 4.1). WebKit's code for it is in the crate and one condition keeps it still; see "SMIL: what turning it on would take" below.
 
 **`<tref>` to a text further down.** WebKit's `<tref>` hears of changes to the text it repeats through DOM mutation events, and those are off by default, in WebKitGTK as in Margen. So a `<tref>` that stands before its text stays empty, and one after it works. SVG 2 has dropped the element.
 
-**Failing tests of the SVG area**, 158 in all. The larger groups:
+**Failing tests of the SVG area**, 153 in all. The larger groups:
 
 | Tests | What is missing |
 |---:|---|
@@ -59,25 +60,23 @@ The rest are one or two tests each: `z-index` on SVG elements, `stroke-linejoin:
 
 The area "SVG" of [`scripts/verify/wpt.py`](../../scripts/verify/wpt.py) holds the reference tests of `svg/` and the parsing and computed-value tests of SVG's own properties (`svg/*/parsing/`). Tests are chosen by directory and by the rules every area uses, never by result.
 
-## A question for the owner: SMIL
+## SMIL: what turning it on would take
 
-The scope says no (2026-11-19). The web-platform-tests scope file ([`tests/wpt/scope.tsv`](../../tests/wpt/scope.tsv), 2026-12-22) counts `svg/animations` as a goal. The two disagree, and this package followed the first.
+The owner's scope says no (2026-11-19), and [`tests/wpt/scope.tsv`](../../tests/wpt/scope.tsv) still counts the 327 tests of `svg/animations` as applicable, because three of them are enrolled, so the rest lower the coverage figure. This section is for the case that the scope changes.
 
-Turning it on is small: `SMILTimeContainer` starts no timeline when the process has no ordinary page, and every page of Margen counts as a utility page. Commit `c1d1a04c0` has the change (the test becomes "does the document have a page") and `706019d0b` takes it out. It was measured while it was on: 2 more web-platform-tests, 6 more reference tests of WebKit and 35 more of its render tree dumps, with no regression.
+Turning it on is small: `SMILTimeContainer` starts no timeline when the process has no ordinary page, and every page of Margen counts as a utility page. Commit `c1d1a04c0` (in the history of the pull request) has the change (the test becomes "does the document have a page") and `706019d0b` takes it out. It was measured while it was on: 2 more web-platform-tests, 6 more reference tests of WebKit and 35 more of its render tree dumps, with no regression.
 
 ## Order from here
 
-1. Apply the patch below.
-2. The owner's answer on SMIL. If it is yes, restore the change of `c1d1a04c0`; if no, mark `svg/animations` as `out` in the scope file.
-3. `<foreignObject>` as a stacking context, and isolation at the outermost `<svg>` (13 tests): both are decided where layers are made, in `rendertree`.
-4. SVG images with a size of their own in `<image>` (5 tests): the layout half is in `webkit/Source/WebCore/layout/algorithms/g5/svg-geo/`, the paint half in `paintcompose`.
-5. `context-fill` and `context-stroke` (about 8): the values in `cssparse`, then the painters.
-6. References to other files (7).
-7. `record` on the `Window`, which is `paintcompose`'s plan.
+1. `<foreignObject>` as a stacking context, and isolation at the outermost `<svg>` (13 tests): both are decided where layers are made, in `rendertree`.
+2. SVG images with a size of their own in `<image>` (5 tests): the layout half is in `webkit/Source/WebCore/layout/algorithms/g5/svg-geo/`, the paint half in `paintcompose`.
+3. `context-fill` and `context-stroke` (about 8): the values in `cssparse`, then the painters.
+4. References to other files (7).
+5. `record` on the `Window`, which is `paintcompose`'s plan.
 
-## Handed over as a patch: changes in files this package does not own
+## Changes in the files of other packages
 
-Measured on the engine together with this branch:
+Handed over as a patch and applied with this package:
 
 - **`transform` on an inner `<svg>`** and **`visibility: collapse`** on shapes and images: 5 web-platform-tests. The paint halves are `paintcompose`'s; the tree halves go with them, because one without the other clips the content in the wrong place.
 - **A test that a recorded display list of an SVG drawing is the engine's picture**, pixel for pixel, for an `<svg>` in a page, one `<svg>` element and an SVG document (`paintcompose_plumbing.cpp`).

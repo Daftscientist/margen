@@ -43,7 +43,7 @@ cargo test -p svgdom
 - The SVG element classes, their serialization, `viewBox`, `transform` and length resolution.
 - It also holds shared headers that lower crates need: the style, render-input and animation data headers that [`cssstyle`](../cssstyle/README.md), [`animtimeline`](../animtimeline/README.md) and [`boxlayout`](../boxlayout/README.md) include. This follows the rule that each file lives in the lowest crate that needs it.
 
-**Drawing SVG works in the whole-engine build, not in a program built from the crates.** The whole engine lays out and paints an `<svg>` in a page, SVG documents and SVG images: shapes, text, gradients, patterns, markers, clip paths, masks, filters and `<foreignObject>`. It passes 906 of the 1,064 web-platform-tests of SVG that the engine job runs. The renderers belong to [`rendertree`](../rendertree/README.md) and the painters to [`paintcompose`](../paintcompose/README.md), and neither compiles them in its own build yet. What draws, what does not and what comes next is in [the SVG plan](../../docs/plans/svgdom.md).
+**Drawing SVG works in the whole-engine build, not in a program built from the crates.** The whole engine lays out and paints an `<svg>` in a page, SVG documents and SVG images: shapes, text, gradients, patterns, markers, clip paths, masks, filters and `<foreignObject>`. It passes 911 of the 1,064 web-platform-tests of SVG that the engine job runs. The renderers belong to [`rendertree`](../rendertree/README.md) and the painters to [`paintcompose`](../paintcompose/README.md), and neither compiles them in its own build yet. What draws, what does not and what comes next is in [the SVG plan](../../docs/plans/svgdom.md).
 
 **Does not work:**
 
