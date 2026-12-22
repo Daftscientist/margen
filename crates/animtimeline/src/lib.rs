@@ -30,6 +30,13 @@
 //!
 //! Every function runs on the [engine thread](margen_wtf::engine), after [`ANIMATION_LAYER`].
 
+mod web_animations;
+
+pub use web_animations::{
+    animate, new_animation, AnimateOptions, ComputedKeyframe, ComputedTiming, Composite, Direction, Duration, EffectTiming, Fill,
+    Keyframe, ReplaceState, Timing,
+};
+
 use domtree::{Document, Node};
 use margen_wtf::engine::{Initializer, NativePtr};
 use std::os::raw::{c_char, c_int};
@@ -103,6 +110,25 @@ pub fn update(document: &Document, time_ms: f64) {
     debug_assert_eq!(status, 0);
 }
 
+/// Moves the document's time forward by `delta_ms` milliseconds and runs the rendering update there, like [`update`]. Returns the
+/// new time. This is the step `Window.advance(ms)` takes: the host holds the clock, so the same calls give the same values.
+///
+/// Before the first update the document's time is 0: the first call runs an update at 0 (which creates the animations the
+/// document's style sheets ask for, started at 0) and then one at `delta_ms`. A negative `delta_ms` counts as 0.
+///
+/// One call is one rendering update, however long the step: an animation shorter than the step finishes in it, and a
+/// repeating animation sends one `animationiteration` for the step, as a browser does when frames are dropped. To see every
+/// frame, call it with the frame's length repeatedly.
+pub fn advance(document: &Document, delta_ms: f64) -> f64 {
+    let now = timeline_current_time(document).unwrap_or_else(|| {
+        update(document, 0.0);
+        0.0
+    });
+    let next = now + delta_ms.max(0.0);
+    update(document, next);
+    next
+}
+
 /// Whether `document` has animations that need another [`update`]: running ones, or events waiting to be sent.
 pub fn needs_update(document: &Document) -> bool {
     let node = document.node();
@@ -166,7 +192,8 @@ pub enum PlayState {
     Finished,
 }
 
-/// A failed Web Animations API call: the WebKit exception code it threw (for example an `InvalidStateError`).
+/// A failed Web Animations API call: the WebKit exception code it threw. [`AnimationError::name`] is the web's name for it
+/// (`"InvalidStateError"`, `"TypeError"`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct AnimationError(pub i32);
 

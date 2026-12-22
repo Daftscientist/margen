@@ -1107,3 +1107,23 @@ Owner: the five stages were too coarse (fetch should not be HTTP; navigate is ma
 - **Script is an interface, not an engine.** Margen gives a script host the script text, its realm and the DOM's C API, and the host runs it with any engine: adapters can be written for JavaScriptCore, QuickJS, V8 or others, and in Bun the host's own JavaScript runs a page's scripts against the bound `window`. Without a script host, scripts stay inert.
 - **There is no `Browser` object.** The highest object Margen has is the `Window`; a tab is a window. A browser is a host built from windows and hooks, and it alone decides processes, sandboxing and the interface. An example browser host may be written later to prove the pieces fit; it is not part of the API.
 - **Held for the owner:** the hook list, the script interface and any storage or history beyond the hooks are designed later, with the owner; nothing past the loader is built until then.
+
+## 2026-12-21: animtimeline: animations made by the host, and the style change event of the composer
+
+**Context.** The crate ran the animations that style creates (CSS animations and transitions). The brief for the Window design is that a host can also make animations as a page does with `element.animate()`, read and update them, and drive them with `Window.advance(ms)`; and the renderer-free style path left out parts of the composer's style change event (`@starting-style`, the cascade after animations) that the web-platform-tests for transitions and animations exercise.
+
+**Decision.**
+- **Script-made animations take plain values.** `animate()` and `new_animation()` take keyframes and timing as Rust values (`Keyframe`, `Timing`, `AnimateOptions`). `KeyframeEffect::setKeyframesFromHost` (in the crate's own `KeyframeEffect.cpp`) is the keyframes-argument processing without the script engine; the rest (`updateTiming`, `getComputedTiming`, `commitStyles`, the replace state) is WebKit's code, reached through new functions in `shim/animtimeline_ffi.cpp`. Errors carry the web's names.
+- **`advance(document, ms)` is one rendering update after the last one.** The first call starts the clock at 0. It is the function `Window.advance(ms)` calls; the clock stays the host's, and nothing reads the wall clock.
+- **`animateRendererFreeStyle` follows the composer's `createAnimatedElementUpdate`**: it makes the starting style for an element with no earlier style (`resolveStartingStyle`: the cascade again with `@starting-style` declarations, on the parent's after-change style), and applies the cascade after the animations (`applyCascadeAfterAnimation`, for `!important` declarations and values that depend on animated ones), then adjusts the animated style. It re-resolves the element's matched declarations for this (the matched declarations cache answers) rather than changing the `cssstyle` driver, which this crate does not own.
+- **The tests of the web-platform-tests for these areas are not added by this crate**, because the lists they are added to are outside it (STUBS.md). The crate's own tests run the real code instead.
+
+**Why.** Everything a host needs to make and control animations is then in one crate on the engine's code, so the bindings only convert arguments. Re-resolving the matched declarations costs one cache lookup per animated element and keeps the cut at the crate boundary: the driver in `cssstyle` stays unchanged and unaware of animations.
+
+**Alternatives.**
+- A `Page::advance` in the integrated engine (`webkit/Source/Margen`) instead of a crate function. Rejected as the only form: the engine job's `Page` is composition code outside the crate and the Window design wants the step on the crate, with the engine calling it.
+- Passing the match result from `cssstyle`'s driver through `DOMAnimationLayer`, which saves the second resolution. Not done: it changes `domtree`'s interface and `cssstyle`'s driver, which are other crates' files; it is listed for them.
+- Parsing the keyframes argument as a string (JSON-like). Rejected: it would be a format of ours that no script produces.
+
+**Result.** `margen-build animtimeline` green with the new tests in `tests/web_animations.rs`; the engine job (build, plumbing, features, WPT subset, layout tests) unchanged against its baselines.
+

@@ -93,6 +93,22 @@ public:
 
     const Vector<ParsedKeyframe>& parsedKeyframes() const LIFETIME_BOUND { return m_parsedKeyframes; }
 
+    // One keyframe as a host without a script engine gives it (the web's "keyframes" argument of Element.animate() and the
+    // KeyframeEffect constructor, with its JavaScript object already taken apart): the offset (none: spread evenly), the
+    // easing as CSS text (empty: linear), the composite operation, and the properties as (name, value) pairs. A name is a
+    // CSS property name (`margin-left`), the web's attribute form of it (`marginLeft`, `cssFloat`) or a custom property
+    // (`--x`); the value is CSS text.
+    struct HostKeyframe {
+        std::optional<double> offset;
+        String easing;
+        CompositeOperationOrAuto composite { CompositeOperationOrAuto::Auto };
+        Vector<std::pair<String, String>> properties;
+    };
+    // "Process a keyframes argument" of Web Animations, for keyframes given as HostKeyframe: replaces the effect's
+    // keyframes. Throws a TypeError for an offset outside 0 to 1, offsets that are not in order, or an easing that does not
+    // parse. A property the engine does not know, or a value that does not parse for it, is left out, as on the web.
+    ExceptionOr<void> setKeyframesFromHost(Document&, Vector<HostKeyframe>&&);
+
     Element* target() const { return m_target.get(); }
     void setTarget(RefPtr<Element>&&);
 
