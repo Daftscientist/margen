@@ -25,6 +25,7 @@
 #include "SVGElement.h"
 #include "SVGFitToViewBox.h"
 #include "SVGNames.h"
+#include "SVGParserUtilities.h"
 #include "SVGTransformList.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/StringParsingBuffer.h>
@@ -71,12 +72,18 @@ bool SVGViewSpec::parseViewSpec(StringView string)
         if (!skipExactly(buffer, '('))
             return false;
 
+        skipOptionalSVGSpaces(buffer);
         while (buffer.hasCharactersRemaining() && *buffer != ')') {
             if (*buffer == 'v') {
                 if (skipCharactersExactly(buffer, std::span { viewBoxSpec<CharacterType> })) {
                     if (!skipExactly(buffer, '('))
                         return false;
-                    auto viewBox = SVGFitToViewBox::parseViewBox(buffer, false);
+                    // The four numbers follow the rules of the viewBox attribute: a missing number or a negative size
+                    // makes the whole specification invalid.
+                    auto lengthOfNumbers = buffer.stringViewOfCharactersRemaining().find(')');
+                    if (lengthOfNumbers == notFound)
+                        return false;
+                    auto viewBox = SVGFitToViewBox::parseViewBox(StringView { buffer.consume(lengthOfNumbers) });
                     if (!viewBox)
                         return false;
                     setViewBox(WTF::move(*viewBox));
@@ -126,13 +133,16 @@ bool SVGViewSpec::parseViewSpec(StringView string)
             } else
                 return false;
 
+            skipOptionalSVGSpaces(buffer);
             skipExactly(buffer, ';');
+            skipOptionalSVGSpaces(buffer);
         }
 
-        if (buffer.atEnd() || *buffer != ')')
+        if (!skipExactly(buffer, ')'))
             return false;
 
-        return true;
+        // Only a time segment may follow, as in "svgView(...)&t=5".
+        return buffer.atEnd() || buffer.stringViewOfCharactersRemaining().startsWith("&t="_s);
     });
 }
 

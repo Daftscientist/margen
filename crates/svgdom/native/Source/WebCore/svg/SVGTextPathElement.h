@@ -116,6 +116,10 @@ public:
 
     const SVGLengthValue& startOffset() const LIFETIME_BOUND { return m_startOffset->currentValue(); }
     SVGTextPathMethodType method() const { return m_method->currentValue<SVGTextPathMethodType>(); }
+    // SVG 2's 'path' attribute: path data that takes the place of the element 'href' refers to.
+    String pathData() const;
+    // SVG 2's 'side' attribute: "right" puts the text on the other side of the path, running the other way.
+    bool isOnRightSide() const;
     SVGTextPathSpacingType spacing() const { return m_spacing->currentValue<SVGTextPathSpacingType>(); }
 
     SVGAnimatedLength& startOffsetAnimated() { return m_startOffset; }
@@ -125,6 +129,8 @@ public:
     using PropertyRegistry = SVGPropertyOwnerRegistry<SVGTextPathElement, SVGTextContentElement, SVGURIReference>;
 
 private:
+    static const QualifiedName& sideAttribute();
+
     SVGTextPathElement(const QualifiedName&, Document&);
     virtual ~SVGTextPathElement();
 

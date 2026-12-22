@@ -25,15 +25,16 @@ Start by running the tests of this group in the engine job (`scripts/margen-engi
 
 ### Result
 
-Done on 2026-12-22 (package `gap-inline-floats`): 6 of 12 pass. The cause was right for the lines. The brief looked in the float algorithm for the rest, but blocks place their floats in `RenderBlockFlow`. The 6 tests that pass without a patch left the list; 6 remain.
+Done on 2026-12-22 (packages `gap-inline-floats` and `gap-block-floats`): 7 of 12 pass. The cause was right for the lines. The brief looked in the float algorithm for the rest, but blocks place their floats in `RenderBlockFlow`. The list keeps the 5 tests that do not pass; no current browser passes four of them.
 
 | Test | Cause | State |
 |---|---|---|
 | `float-nowrap-7`, `-8`, `-9`, `float-wider-than-line-inside-inline-with-block`, `floats-line-wrap-shifted-001` | A float in the middle of unbreakable content made a place to break the line. `LineBuilder` now goes back to the start of that content and moves it below the float when the two do not fit side by side. | Pass. |
 | `floats-zero-height-wrap-002` | A float without height did not shorten the line at its position (`FloatingContext`). | Passes. |
 | `float-nowrap-4` | WebKit keeps content with `text-overflow: ellipsis` beside a float; its LayoutTests `text-overflow-ellipsis-behind-floats` and `-full-truncate-rtl` render that. A change that passes this test breaks those two. | Fails, also in WebKit trunk. Kept as WebKit has it ([DECISIONS.md](../../DECISIONS.md#2026-12-22-inline-layout-and-floats-where-a-test-disagrees-with-webkits-own-tests)). |
-| `floats-rule3-outside-left-002`, `-right-002`, `floats-rule7-outside-left-001`, `-right-001` | `RenderBlockFlow::computeLogicalLocationForFloat` caps the width of a float at the width of its container before it looks for room, so a float that is wider than the container is not moved below a float outside of it. | Fails, also in WebKit trunk. |
-| `zero-width-floats-positioning.tentative` | A block with its own formatting context and a negative margin on the side of a float moves below the floats, as `new-fc-beside-float-with-margin-rtl` in [group 69](wpt-ref-bfc-beside-float.md#result). | Fails, also in WebKit trunk ([286884](https://webkit.org/b/286884)). |
+| `floats-rule3-outside-left-002`, `-right-002` | A float that is wider than its container may cover a float outside of the container on its free side. WebKit does this on purpose for real pages; its LayoutTest `fast/block/float/non-intrusive-float-overlap.html` has the same boxes and wants the overlap. | Fail, also in Chrome, Firefox and Safari. Kept as WebKit has it ([DECISIONS.md](../../DECISIONS.md#2026-12-22-block-layout-next-to-floats-gap-block-floats)). |
+| `floats-rule7-outside-left-001`, `-right-001` | The float is already at the edge of its container, where rule 7 of CSS 2.2 (9.5.1) allows it to stick out. The tests want it below the other float all the same. | Fail, also in Chrome, Firefox and Safari. Same decision. |
+| `zero-width-floats-positioning.tentative` | A negative margin pulled the box past a float without any width while the box made room for a second float. | Passes. |
 
 ### Done when
 

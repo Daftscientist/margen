@@ -287,8 +287,8 @@ css/CSS2/floats-clear/margin-collapse-clear-017.xht	PASS
 css/CSS2/floats-clear/negative-clearance-after-adjoining-float.html	PASS
 css/CSS2/floats-clear/negative-clearance-after-bottom-margin.html	PASS
 css/CSS2/floats-clear/nested-clearance-new-formatting-context.html	PASS
-css/CSS2/floats-clear/no-clearance-adjoining-opposite-float.html	FAIL
-css/CSS2/floats-clear/no-clearance-due-to-large-margin-after-left-right.html	FAIL
+css/CSS2/floats-clear/no-clearance-adjoining-opposite-float.html	PASS
+css/CSS2/floats-clear/no-clearance-due-to-large-margin-after-left-right.html	PASS
 css/CSS2/floats-clear/no-clearance-due-to-large-margin.html	PASS
 css/CSS2/floats-clear/second-float-inside-empty-cleared-block-after-margin.html	PASS
 css/CSS2/floats-clear/second-float-inside-empty-cleared-block.html	PASS
@@ -368,8 +368,8 @@ css/CSS2/floats/floats-wrap-bfc-008.html	PASS
 css/CSS2/floats/floats-wrap-bfc-outside-001.xht	PASS
 css/CSS2/floats/floats-wrap-bfc-with-margin-004.html	PASS
 css/CSS2/floats/floats-wrap-bfc-with-margin-005.html	PASS
-css/CSS2/floats/floats-wrap-bfc-with-margin-006.tentative.html	FAIL
-css/CSS2/floats/floats-wrap-bfc-with-margin-007.tentative.html	FAIL
+css/CSS2/floats/floats-wrap-bfc-with-margin-006.tentative.html	PASS
+css/CSS2/floats/floats-wrap-bfc-with-margin-007.tentative.html	PASS
 css/CSS2/floats/floats-wrap-bfc-with-margin-008.tentative.html	FAIL
 css/CSS2/floats/floats-wrap-bfc-with-margin-009.tentative.html	FAIL
 css/CSS2/floats/floats-wrap-bfc-with-margin-010.html	PASS
@@ -392,7 +392,7 @@ css/CSS2/floats/negative-block-margin-pushing-float-out-of-block-formatting-cont
 css/CSS2/floats/negative-margin-float-positioning.html	PASS
 css/CSS2/floats/new-fc-beside-adjoining-float-2.html	PASS
 css/CSS2/floats/new-fc-beside-adjoining-float.html	PASS
-css/CSS2/floats/new-fc-beside-float-with-margin-rtl.html	FAIL
+css/CSS2/floats/new-fc-beside-float-with-margin-rtl.html	PASS
 css/CSS2/floats/new-fc-beside-float-with-margin.html	PASS
 css/CSS2/floats/new-fc-beside-float-with-min-width.html	PASS
 css/CSS2/floats/new-fc-relayout.html	PASS
@@ -404,7 +404,7 @@ css/CSS2/floats/overflow-scroll-float-paint-order.html	FAIL
 css/CSS2/floats/overhanging-float-paint-order.html	FAIL
 css/CSS2/floats/table-sizing-with-adjacent-floats.html	PASS
 css/CSS2/floats/zero-available-space-float-positioning.html	PASS
-css/CSS2/floats/zero-width-floats-positioning.tentative.html	FAIL
+css/CSS2/floats/zero-width-floats-positioning.tentative.html	PASS
 css/CSS2/floats/zero-width-floats.html	PASS
 css/CSS2/linebox/anonymous-inline-inherit-001.html	PASS
 css/CSS2/linebox/baseline-block-with-overflow-001.html	PASS
@@ -770,7 +770,7 @@ css/CSS2/margin-padding-clear/margin-applies-to-012.xht	PASS
 css/CSS2/margin-padding-clear/margin-applies-to-013.xht	PASS
 css/CSS2/margin-padding-clear/margin-applies-to-014.xht	PASS
 css/CSS2/margin-padding-clear/margin-applies-to-015.xht	PASS
-css/CSS2/margin-padding-clear/margin-auto-on-block-box.html	FAIL
+css/CSS2/margin-padding-clear/margin-auto-on-block-box.html	PASS
 css/CSS2/margin-padding-clear/margin-backgrounds-002.xht	PASS
 css/CSS2/margin-padding-clear/margin-backgrounds-003.xht	PASS
 css/CSS2/margin-padding-clear/margin-border-padding-001.xht	PASS
@@ -855,7 +855,7 @@ css/CSS2/margin-padding-clear/margin-collapse-015a.xht	PASS
 css/CSS2/margin-padding-clear/margin-collapse-016.xht	PASS
 css/CSS2/margin-padding-clear/margin-collapse-017.xht	PASS
 css/CSS2/margin-padding-clear/margin-collapse-019.xht	PASS
-css/CSS2/margin-padding-clear/margin-collapse-020.xht	FAIL
+css/CSS2/margin-padding-clear/margin-collapse-020.xht	PASS
 css/CSS2/margin-padding-clear/margin-collapse-021.xht	PASS
 css/CSS2/margin-padding-clear/margin-collapse-022.xht	PASS
 css/CSS2/margin-padding-clear/margin-collapse-025.xht	PASS
@@ -2599,7 +2599,7 @@ css/compositing/root-element-background-image-transparency-001.html	PASS
 css/compositing/root-element-background-image-transparency-002.html	PASS
 css/compositing/root-element-background-image-transparency-003.html	PASS
 css/compositing/root-element-background-image-transparency-004.html	PASS
-css/compositing/root-element-background-margin-opacity.html	FAIL
+css/compositing/root-element-background-margin-opacity.html	PASS
 css/compositing/root-element-background-transparency.html	FAIL
 css/compositing/root-element-blend-mode.html	PASS
 css/compositing/root-element-filter.html	PASS
@@ -3767,7 +3767,7 @@ css/css-backgrounds/background-attachment-350.html	PASS
 css/css-backgrounds/background-attachment-fixed-border-radius-offset.html	PASS
 css/css-backgrounds/background-attachment-fixed-inside-transform-1.html	FAIL
 css/css-backgrounds/background-attachment-local-hidden.html	FAIL
-css/css-backgrounds/background-attachment-margin-root-001.html	FAIL
+css/css-backgrounds/background-attachment-margin-root-001.html	PASS
 css/css-backgrounds/background-attachment-margin-root-002.html	PASS
 css/css-backgrounds/background-clip-002.html	PASS
 css/css-backgrounds/background-clip-003.html	PASS
@@ -3867,9 +3867,9 @@ css/css-backgrounds/background-image-no-repeat-does-not-wrap.html	PASS
 css/css-backgrounds/background-image-table-cells-straddling-no-repeat.html	PASS
 css/css-backgrounds/background-image-table-cells-zoomed.html	PASS
 css/css-backgrounds/background-image-with-border-radius-fidelity.html	PASS
-css/css-backgrounds/background-margin-root.html	FAIL
+css/css-backgrounds/background-margin-root.html	PASS
 css/css-backgrounds/background-margin-transformed-root.html	FAIL
-css/css-backgrounds/background-margin-will-change-root.html	FAIL
+css/css-backgrounds/background-margin-will-change-root.html	PASS
 css/css-backgrounds/background-multiple-layers-table-cell.html	PASS
 css/css-backgrounds/background-none-none-and-color.html	PASS
 css/css-backgrounds/background-origin-002.html	PASS
@@ -3898,7 +3898,7 @@ css/css-backgrounds/background-position-negative-percentage-comparison.html	PASS
 css/css-backgrounds/background-position-subpixel-at-border.tentative.html	PASS
 css/css-backgrounds/background-position-three-four-values.html	PASS
 css/css-backgrounds/background-position/background-position-bottom-right-repeat-round.html	PASS
-css/css-backgrounds/background-position/background-position-right-in-body.html	FAIL
+css/css-backgrounds/background-position/background-position-right-in-body.html	PASS
 css/css-backgrounds/background-position/subpixel-position-center.tentative.html	PASS
 css/css-backgrounds/background-repeat-round-1a.html	PASS
 css/css-backgrounds/background-repeat-round-1b.html	PASS
@@ -6382,7 +6382,7 @@ css/css-display/display-contents-text-only-content-properties.html	PASS
 css/css-display/display-contents-tr-001.html	PASS
 css/css-display/display-contents-whitespace-inside-inline.html	PASS
 css/css-display/display-flow-root-001.html	PASS
-css/css-display/display-flow-root-002.html	FAIL
+css/css-display/display-flow-root-002.html	PASS
 css/css-display/display-flow-root-list-item-001.html	FAIL
 css/css-display/display-inline-on-block-container.html	PASS
 css/css-display/display-math-on-pseudo-elements-002.html	FAIL
@@ -19640,6 +19640,1070 @@ html/syntax/parsing/resources/webkit02.dat | <table><tr><td><select><optgroup><h
 html/syntax/parsing/resources/webkit02.dat | <table><tr><td><select><optgroup><option><hr>	PASS
 html/syntax/parsing/resources/webkit02.dat | <table><tr><td><select><option><hr>	PASS
 html/syntax/parsing/resources/webkit02.dat | <table><tr><td><select><option><optgroup><hr>	PASS
+svg/animations/invalid-attribute-type-does-not-block-other-animations.html	FAIL
+svg/animations/invalid-attribute-type-does-not-block-same-group-animation.html	FAIL
+svg/animations/media-fragment-override-animation.html	FAIL
+svg/as-image/sprite-sheet-fractional-size.html	FAIL
+svg/coordinate-systems/abspos.html	PASS
+svg/coordinate-systems/out-of-flow-svg-root.html	PASS
+svg/coordinate-systems/outer-svg-intrinsic-size-003.html	PASS
+svg/coordinate-systems/outer-svg-intrinsic-size-004.html	PASS
+svg/coordinate-systems/outer-svg-intrinsic-size-005.html	PASS
+svg/coordinate-systems/outer-svg-transform-attribute-001.html	PASS
+svg/coordinate-systems/outer-svg-transform-attribute-002.html	PASS
+svg/coordinate-systems/outer-svg-transform-attribute-003.html	PASS
+svg/coordinate-systems/outer-svg-transform-attribute-individual-transform-properties-001.html	PASS
+svg/coordinate-systems/outer-svg-transform-attribute-stacking-context-001.html	PASS
+svg/coordinate-systems/outer-svg-transform-attribute-zoom-001.html	PASS
+svg/coordinate-systems/outer-svg-transform-attribute-zoom-002.html	PASS
+svg/coordinate-systems/view-invalid-viewBox.html	PASS
+svg/coordinate-systems/view-transform-viewBox.html	PASS
+svg/coordinate-systems/viewBox-fractional-valid.html	FAIL
+svg/coordinate-systems/viewBox-scaling-text-001.html	PASS
+svg/coordinate-systems/viewBox-zero-disables-rendering-001.svg	PASS
+svg/coordinate-systems/viewBox-zero-disables-rendering-002.svg	PASS
+svg/coordinate-systems/viewBox-zero-disables-rendering-003.svg	PASS
+svg/coordinate-systems/viewBox-zero-disables-rendering-contexts.html	PASS
+svg/coordinate-systems/viewBox-zero-disables-rendering-marker.svg	PASS
+svg/coordinate-systems/viewBox-zero-disables-rendering-pattern.svg	PASS
+svg/coordinate-systems/viewBox-zero-disables-rendering-symbol.svg	PASS
+svg/embedded/image-embedding-nested-data-url-png.html	PASS
+svg/embedded/image-embedding-nested-data-url.html	PASS
+svg/embedded/image-embedding-nested-external-data-url-png.html	PASS
+svg/embedded/image-embedding-nested-http-url.sub.html	PASS
+svg/embedded/image-embedding-nesteder-data-url.html	PASS
+svg/embedded/image-embedding-svg-nested-svg-in-foreignobject.html	PASS
+svg/embedded/image-embedding-svg-viewref-with-viewbox.svg	PASS
+svg/embedded/image-embedding-svg-with-auto-height.svg	PASS
+svg/embedded/image-embedding-svg-with-fractional-viewbox.svg	PASS
+svg/embedded/image-embedding-svg-with-near-integral-width.html	PASS
+svg/embedded/image-embedding-svg-with-viewport-units-inline-style.svg	PASS
+svg/embedded/image-embedding-svg-with-viewport-units.svg	PASS
+svg/embedded/image-fractional-width-vertical-fidelity.svg	FAIL
+svg/embedded/image-large-bitmap.svg	PASS
+svg/embedded/image-preserveaspectratio-ignores-svg-root-viewbox.html	FAIL
+svg/embedded/image-preserveaspectratio-meet-svg-viewbox-only.html	FAIL
+svg/embedded/image-preserveaspectratio-meet-svg-with-size.html	FAIL
+svg/embedded/image-preserveaspectratio-none-shared-document.html	PASS
+svg/embedded/image-preserveaspectratio-none-svg-viewbox-only.html	PASS
+svg/embedded/image-preserveaspectratio-overrides-svg-root.html	FAIL
+svg/embedded/image-preserveaspectratio-slice-svg.html	FAIL
+svg/extensibility/foreignObject/compositing-backface-visibility.html	FAIL
+svg/extensibility/foreignObject/foreign-object-margin-collapsing.html	PASS
+svg/extensibility/foreignObject/foreign-object-paints-before-rect.html	PASS
+svg/extensibility/foreignObject/foreign-object-scale-scroll.html	PASS
+svg/extensibility/foreignObject/foreign-object-size.html	PASS
+svg/extensibility/foreignObject/foreign-object-visibility-hidden-visible-content.html	PASS
+svg/extensibility/foreignObject/foreign-object-with-position-under-clip-path.html	FAIL
+svg/extensibility/foreignObject/isolation-with-html.html	FAIL
+svg/extensibility/foreignObject/isolation-with-svg.html	FAIL
+svg/extensibility/foreignObject/masked.html	PASS
+svg/extensibility/foreignObject/overlapped-positioned-and-will-change-transform-descendant.html	PASS
+svg/extensibility/foreignObject/position-svg-root-in-foreign-object.html	PASS
+svg/extensibility/foreignObject/scroll-transform-nested-stacked-children.html	FAIL
+svg/extensibility/foreignObject/stacking-context.html	FAIL
+svg/extensibility/foreignObject/will-change-in-foreign-object-paint-order.html	FAIL
+svg/extensibility/foreignObject/will-change-in-transformed-foreign-object.html	FAIL
+svg/fonts/font-size-adjust-scale-text.svg	PASS
+svg/geometry/parsing/cx-computed.svg | Property cx value '-10px'	PASS
+svg/geometry/parsing/cx-computed.svg | Property cx value '0.5em'	PASS
+svg/geometry/parsing/cx-computed.svg | Property cx value '40%'	PASS
+svg/geometry/parsing/cx-computed.svg | Property cx value 'calc(10px + 0.5em)'	PASS
+svg/geometry/parsing/cx-computed.svg | Property cx value 'calc(10px - 0.5em)'	PASS
+svg/geometry/parsing/cx-computed.svg | Property cx value 'calc(50% + 60px)'	PASS
+svg/geometry/parsing/cx-invalid.svg | e.style['cx'] = "10" should not set the property value	PASS
+svg/geometry/parsing/cx-invalid.svg | e.style['cx'] = "10px 20px" should not set the property value	PASS
+svg/geometry/parsing/cx-invalid.svg | e.style['cx'] = "auto" should not set the property value	PASS
+svg/geometry/parsing/cx-valid.svg | e.style['cx'] = "-1px" should set the property value	PASS
+svg/geometry/parsing/cx-valid.svg | e.style['cx'] = "0" should set the property value	PASS
+svg/geometry/parsing/cx-valid.svg | e.style['cx'] = "4%" should set the property value	PASS
+svg/geometry/parsing/cx-valid.svg | e.style['cx'] = "5ch" should set the property value	PASS
+svg/geometry/parsing/cx-valid.svg | e.style['cx'] = "calc(2em + 3ex)" should set the property value	PASS
+svg/geometry/parsing/cy-computed.svg | Property cy value '-10px'	PASS
+svg/geometry/parsing/cy-computed.svg | Property cy value '0.5em'	PASS
+svg/geometry/parsing/cy-computed.svg | Property cy value '40%'	PASS
+svg/geometry/parsing/cy-computed.svg | Property cy value 'calc(10px + 0.5em)'	PASS
+svg/geometry/parsing/cy-computed.svg | Property cy value 'calc(10px - 0.5em)'	PASS
+svg/geometry/parsing/cy-computed.svg | Property cy value 'calc(50% + 60px)'	PASS
+svg/geometry/parsing/cy-invalid.svg | e.style['cy'] = "10" should not set the property value	PASS
+svg/geometry/parsing/cy-invalid.svg | e.style['cy'] = "10px 20px" should not set the property value	PASS
+svg/geometry/parsing/cy-invalid.svg | e.style['cy'] = "auto" should not set the property value	PASS
+svg/geometry/parsing/cy-valid.svg | e.style['cy'] = "-1px" should set the property value	PASS
+svg/geometry/parsing/cy-valid.svg | e.style['cy'] = "0" should set the property value	PASS
+svg/geometry/parsing/cy-valid.svg | e.style['cy'] = "4%" should set the property value	PASS
+svg/geometry/parsing/cy-valid.svg | e.style['cy'] = "5rem" should set the property value	PASS
+svg/geometry/parsing/cy-valid.svg | e.style['cy'] = "calc(2em + 3ex)" should set the property value	PASS
+svg/geometry/parsing/r-computed.svg | Property r value '0.5em'	PASS
+svg/geometry/parsing/r-computed.svg | Property r value '10px'	PASS
+svg/geometry/parsing/r-computed.svg | Property r value '40%'	PASS
+svg/geometry/parsing/r-computed.svg | Property r value 'calc(10px + 0.5em)'	PASS
+svg/geometry/parsing/r-computed.svg | Property r value 'calc(10px - 0.5em)'	PASS
+svg/geometry/parsing/r-computed.svg | Property r value 'calc(50% + 60px)'	PASS
+svg/geometry/parsing/r-invalid.svg | e.style['r'] = "-10%" should not set the property value	PASS
+svg/geometry/parsing/r-invalid.svg | e.style['r'] = "-1px" should not set the property value	PASS
+svg/geometry/parsing/r-invalid.svg | e.style['r'] = "10" should not set the property value	PASS
+svg/geometry/parsing/r-invalid.svg | e.style['r'] = "10px 20px" should not set the property value	PASS
+svg/geometry/parsing/r-invalid.svg | e.style['r'] = "auto" should not set the property value	PASS
+svg/geometry/parsing/r-valid.svg | e.style['r'] = "0" should set the property value	PASS
+svg/geometry/parsing/r-valid.svg | e.style['r'] = "1px" should set the property value	PASS
+svg/geometry/parsing/r-valid.svg | e.style['r'] = "4%" should set the property value	PASS
+svg/geometry/parsing/r-valid.svg | e.style['r'] = "5vmin" should set the property value	PASS
+svg/geometry/parsing/r-valid.svg | e.style['r'] = "calc(2em + 3ex)" should set the property value	PASS
+svg/geometry/parsing/rx-computed.svg | Property rx value '0.5em'	PASS
+svg/geometry/parsing/rx-computed.svg | Property rx value '10px'	PASS
+svg/geometry/parsing/rx-computed.svg | Property rx value '40%'	PASS
+svg/geometry/parsing/rx-computed.svg | Property rx value 'auto'	PASS
+svg/geometry/parsing/rx-computed.svg | Property rx value 'calc(10px + 0.5em)'	PASS
+svg/geometry/parsing/rx-computed.svg | Property rx value 'calc(10px - 0.5em)'	PASS
+svg/geometry/parsing/rx-computed.svg | Property rx value 'calc(50% + 60px)'	PASS
+svg/geometry/parsing/rx-invalid.svg | e.style['rx'] = "-1px" should not set the property value	PASS
+svg/geometry/parsing/rx-invalid.svg | e.style['rx'] = "10" should not set the property value	PASS
+svg/geometry/parsing/rx-invalid.svg | e.style['rx'] = "10px 20px" should not set the property value	PASS
+svg/geometry/parsing/rx-invalid.svg | e.style['rx'] = "none" should not set the property value	PASS
+svg/geometry/parsing/rx-valid.svg | e.style['rx'] = "0" should set the property value	PASS
+svg/geometry/parsing/rx-valid.svg | e.style['rx'] = "1px" should set the property value	PASS
+svg/geometry/parsing/rx-valid.svg | e.style['rx'] = "4%" should set the property value	PASS
+svg/geometry/parsing/rx-valid.svg | e.style['rx'] = "5vw" should set the property value	PASS
+svg/geometry/parsing/rx-valid.svg | e.style['rx'] = "auto" should set the property value	PASS
+svg/geometry/parsing/rx-valid.svg | e.style['rx'] = "calc(2em + 3ex)" should set the property value	PASS
+svg/geometry/parsing/ry-computed.svg | Property ry value '0.5em'	PASS
+svg/geometry/parsing/ry-computed.svg | Property ry value '10px'	PASS
+svg/geometry/parsing/ry-computed.svg | Property ry value '40%'	PASS
+svg/geometry/parsing/ry-computed.svg | Property ry value 'auto'	PASS
+svg/geometry/parsing/ry-computed.svg | Property ry value 'calc(10px + 0.5em)'	PASS
+svg/geometry/parsing/ry-computed.svg | Property ry value 'calc(10px - 0.5em)'	PASS
+svg/geometry/parsing/ry-computed.svg | Property ry value 'calc(50% + 60px)'	PASS
+svg/geometry/parsing/ry-invalid.svg | e.style['ry'] = "-1px" should not set the property value	PASS
+svg/geometry/parsing/ry-invalid.svg | e.style['ry'] = "10" should not set the property value	PASS
+svg/geometry/parsing/ry-invalid.svg | e.style['ry'] = "10px 20px" should not set the property value	PASS
+svg/geometry/parsing/ry-invalid.svg | e.style['ry'] = "none" should not set the property value	PASS
+svg/geometry/parsing/ry-valid.svg | e.style['ry'] = "0" should set the property value	PASS
+svg/geometry/parsing/ry-valid.svg | e.style['ry'] = "1px" should set the property value	PASS
+svg/geometry/parsing/ry-valid.svg | e.style['ry'] = "4%" should set the property value	PASS
+svg/geometry/parsing/ry-valid.svg | e.style['ry'] = "5vh" should set the property value	PASS
+svg/geometry/parsing/ry-valid.svg | e.style['ry'] = "auto" should set the property value	PASS
+svg/geometry/parsing/ry-valid.svg | e.style['ry'] = "calc(2em + 3ex)" should set the property value	PASS
+svg/geometry/parsing/sizing-properties-computed.svg | Property height value '0.5em'	PASS
+svg/geometry/parsing/sizing-properties-computed.svg | Property height value '10px'	PASS
+svg/geometry/parsing/sizing-properties-computed.svg | Property height value '40%'	PASS
+svg/geometry/parsing/sizing-properties-computed.svg | Property height value 'calc(10px + 0.5em)'	PASS
+svg/geometry/parsing/sizing-properties-computed.svg | Property height value 'calc(10px - 0.5em)'	PASS
+svg/geometry/parsing/sizing-properties-computed.svg | Property height value 'calc(50% + 1.5em)'	PASS
+svg/geometry/parsing/sizing-properties-computed.svg | Property width value '0.5em'	PASS
+svg/geometry/parsing/sizing-properties-computed.svg | Property width value '10px'	PASS
+svg/geometry/parsing/sizing-properties-computed.svg | Property width value '40%'	PASS
+svg/geometry/parsing/sizing-properties-computed.svg | Property width value 'calc(10px + 0.5em)'	PASS
+svg/geometry/parsing/sizing-properties-computed.svg | Property width value 'calc(10px - 0.5em)'	PASS
+svg/geometry/parsing/sizing-properties-computed.svg | Property width value 'calc(50% + 1.5em)'	PASS
+svg/geometry/parsing/x-computed.svg | Property x value '-10px'	PASS
+svg/geometry/parsing/x-computed.svg | Property x value '0.5em'	PASS
+svg/geometry/parsing/x-computed.svg | Property x value '40%'	PASS
+svg/geometry/parsing/x-computed.svg | Property x value 'calc(10px + 0.5em)'	PASS
+svg/geometry/parsing/x-computed.svg | Property x value 'calc(10px - 0.5em)'	PASS
+svg/geometry/parsing/x-computed.svg | Property x value 'calc(50% + 60px)'	PASS
+svg/geometry/parsing/x-invalid.svg | e.style['x'] = "10" should not set the property value	PASS
+svg/geometry/parsing/x-invalid.svg | e.style['x'] = "10px 20px" should not set the property value	PASS
+svg/geometry/parsing/x-invalid.svg | e.style['x'] = "auto" should not set the property value	PASS
+svg/geometry/parsing/x-valid.svg | e.style['x'] = "-1px" should set the property value	PASS
+svg/geometry/parsing/x-valid.svg | e.style['x'] = "0" should set the property value	PASS
+svg/geometry/parsing/x-valid.svg | e.style['x'] = "4%" should set the property value	PASS
+svg/geometry/parsing/x-valid.svg | e.style['x'] = "5cm" should set the property value	PASS
+svg/geometry/parsing/x-valid.svg | e.style['x'] = "calc(2em + 3ex)" should set the property value	PASS
+svg/geometry/parsing/y-computed.svg | Property y value '-10px'	PASS
+svg/geometry/parsing/y-computed.svg | Property y value '0.5em'	PASS
+svg/geometry/parsing/y-computed.svg | Property y value '40%'	PASS
+svg/geometry/parsing/y-computed.svg | Property y value 'calc(10px + 0.5em)'	PASS
+svg/geometry/parsing/y-computed.svg | Property y value 'calc(10px - 0.5em)'	PASS
+svg/geometry/parsing/y-computed.svg | Property y value 'calc(50% + 60px)'	PASS
+svg/geometry/parsing/y-invalid.svg | e.style['y'] = "10" should not set the property value	PASS
+svg/geometry/parsing/y-invalid.svg | e.style['y'] = "10px 20px" should not set the property value	PASS
+svg/geometry/parsing/y-invalid.svg | e.style['y'] = "auto" should not set the property value	PASS
+svg/geometry/parsing/y-valid.svg | e.style['y'] = "-1px" should set the property value	PASS
+svg/geometry/parsing/y-valid.svg | e.style['y'] = "0" should set the property value	PASS
+svg/geometry/parsing/y-valid.svg | e.style['y'] = "4%" should set the property value	PASS
+svg/geometry/parsing/y-valid.svg | e.style['y'] = "5mm" should set the property value	PASS
+svg/geometry/parsing/y-valid.svg | e.style['y'] = "calc(2em + 3ex)" should set the property value	PASS
+svg/geometry/reftests/circle-001.svg	PASS
+svg/geometry/reftests/circle-002.svg	PASS
+svg/geometry/reftests/circle-003.svg	PASS
+svg/geometry/reftests/circle-004.svg	PASS
+svg/geometry/reftests/circle-006.svg	PASS
+svg/geometry/reftests/ellipse-001.svg	PASS
+svg/geometry/reftests/ellipse-002.svg	PASS
+svg/geometry/reftests/ellipse-003.svg	PASS
+svg/geometry/reftests/ellipse-004.svg	PASS
+svg/geometry/reftests/ellipse-005.svg	PASS
+svg/geometry/reftests/ellipse-006.svg	PASS
+svg/geometry/reftests/ellipse-007.svg	PASS
+svg/geometry/reftests/percentage-attribute.svg	FAIL
+svg/geometry/reftests/percentage.svg	FAIL
+svg/geometry/reftests/rect-001.svg	PASS
+svg/geometry/reftests/rect-002.svg	PASS
+svg/geometry/reftests/rect-003.svg	PASS
+svg/geometry/reftests/rect-004.svg	PASS
+svg/geometry/reftests/rect-005.svg	PASS
+svg/geometry/reftests/rect-006.svg	PASS
+svg/geometry/reftests/rect-007.svg	PASS
+svg/interact/parsing/pointer-events-computed.svg | Property pointer-events value 'all'	PASS
+svg/interact/parsing/pointer-events-computed.svg | Property pointer-events value 'auto'	PASS
+svg/interact/parsing/pointer-events-computed.svg | Property pointer-events value 'bounding-box'	PASS
+svg/interact/parsing/pointer-events-computed.svg | Property pointer-events value 'fill'	PASS
+svg/interact/parsing/pointer-events-computed.svg | Property pointer-events value 'none'	PASS
+svg/interact/parsing/pointer-events-computed.svg | Property pointer-events value 'painted'	PASS
+svg/interact/parsing/pointer-events-computed.svg | Property pointer-events value 'stroke'	PASS
+svg/interact/parsing/pointer-events-computed.svg | Property pointer-events value 'visible'	PASS
+svg/interact/parsing/pointer-events-computed.svg | Property pointer-events value 'visiblefill'	PASS
+svg/interact/parsing/pointer-events-computed.svg | Property pointer-events value 'visiblepainted'	PASS
+svg/interact/parsing/pointer-events-computed.svg | Property pointer-events value 'visiblestroke'	PASS
+svg/interact/parsing/pointer-events-invalid.svg | e.style['pointer-events'] = "0" should not set the property value	PASS
+svg/interact/parsing/pointer-events-invalid.svg | e.style['pointer-events'] = "markers" should not set the property value	PASS
+svg/interact/parsing/pointer-events-invalid.svg | e.style['pointer-events'] = "visiblePainted visibleFill" should not set the property value	PASS
+svg/interact/parsing/pointer-events-valid.svg | e.style['pointer-events'] = "all" should set the property value	PASS
+svg/interact/parsing/pointer-events-valid.svg | e.style['pointer-events'] = "auto" should set the property value	PASS
+svg/interact/parsing/pointer-events-valid.svg | e.style['pointer-events'] = "bounding-box" should set the property value	PASS
+svg/interact/parsing/pointer-events-valid.svg | e.style['pointer-events'] = "fill" should set the property value	PASS
+svg/interact/parsing/pointer-events-valid.svg | e.style['pointer-events'] = "none" should set the property value	PASS
+svg/interact/parsing/pointer-events-valid.svg | e.style['pointer-events'] = "painted" should set the property value	PASS
+svg/interact/parsing/pointer-events-valid.svg | e.style['pointer-events'] = "stroke" should set the property value	PASS
+svg/interact/parsing/pointer-events-valid.svg | e.style['pointer-events'] = "visible" should set the property value	PASS
+svg/interact/parsing/pointer-events-valid.svg | e.style['pointer-events'] = "visibleFill" should set the property value	PASS
+svg/interact/parsing/pointer-events-valid.svg | e.style['pointer-events'] = "visiblePainted" should set the property value	PASS
+svg/interact/parsing/pointer-events-valid.svg | e.style['pointer-events'] = "visibleStroke" should set the property value	PASS
+svg/layout/svg-intrinsic-size-min-size.html	PASS
+svg/layout/svg-negative-viewbox.html	PASS
+svg/linking/reftests/href-feImage-element.html	PASS
+svg/linking/reftests/href-filter-element.html	FAIL
+svg/linking/reftests/href-gradient-element.html	PASS
+svg/linking/reftests/href-image-element.html	PASS
+svg/linking/reftests/href-pattern-element.html	PASS
+svg/linking/reftests/href-textPath-element.html	PASS
+svg/linking/reftests/href-use-element.html	PASS
+svg/linking/reftests/media-fragment-override-multiple.html	PASS
+svg/linking/reftests/media-fragment-spatial-decimal-values.html	PASS
+svg/linking/reftests/media-fragment-spatial-img-element.html	PASS
+svg/linking/reftests/media-fragment-spatial-invalid-negative-width.html	PASS
+svg/linking/reftests/media-fragment-spatial-invalid-zero-height.html	PASS
+svg/linking/reftests/media-fragment-spatial-invalid-zero-width.html	PASS
+svg/linking/reftests/media-fragment-spatial-last-wins.html	PASS
+svg/linking/reftests/media-fragment-spatial-overflow-clamped-nonzero-origin.html	PASS
+svg/linking/reftests/media-fragment-spatial-overflow-clamped.html	PASS
+svg/linking/reftests/media-fragment-spatial-percent-full.html	PASS
+svg/linking/reftests/media-fragment-spatial-percent-img-element.html	PASS
+svg/linking/reftests/media-fragment-spatial-percent-no-natural-size.html	PASS
+svg/linking/reftests/media-fragment-spatial-percent-nonsquare.html	PASS
+svg/linking/reftests/media-fragment-spatial-percent-viewbox-no-size.html	FAIL
+svg/linking/reftests/media-fragment-spatial-percent.html	PASS
+svg/linking/reftests/media-fragment-spatial-pixel-explicit.html	PASS
+svg/linking/reftests/media-fragment-spatial-pixel-implicit.html	PASS
+svg/linking/reftests/media-fragment-spatial-viewbox-only.html	PASS
+svg/linking/reftests/media-fragment-spatial-viewbox-width.html	PASS
+svg/linking/reftests/svgview-and-xywh.html	PASS
+svg/linking/reftests/svgview-attribute-order.html	PASS
+svg/linking/reftests/svgview-escaped-semicolon.html	PASS
+svg/linking/reftests/svgview-img-element.html	PASS
+svg/linking/reftests/svgview-preserveaspectratio-meet.html	PASS
+svg/linking/reftests/svgview-preserveaspectratio.html	PASS
+svg/linking/reftests/svgview-spaces-around-semicolon.html	PASS
+svg/linking/reftests/svgview-spaces.html	PASS
+svg/linking/reftests/svgview-timesegment.html	PASS
+svg/linking/reftests/svgview-transform.html	PASS
+svg/linking/reftests/svgview-viewbox-invalid.html	PASS
+svg/linking/reftests/svgview-viewbox-override-multiple.html	PASS
+svg/linking/reftests/svgview-viewbox-then-transform.html	PASS
+svg/linking/reftests/svgview-viewbox-zero.html	PASS
+svg/linking/reftests/url-processing-whitespace-001.svg	PASS
+svg/linking/reftests/url-processing-whitespace-002.svg	PASS
+svg/linking/reftests/url-processing-whitespace-003.svg	PASS
+svg/linking/reftests/url-reference-local-textpath.svg	PASS
+svg/linking/reftests/use-descendant-combinator-001.html	PASS
+svg/linking/reftests/use-descendant-combinator-002.html	PASS
+svg/linking/reftests/use-keyframes.html	PASS
+svg/linking/reftests/use-nested-symbol-001.html	PASS
+svg/linking/reftests/use-symbol-rendered-001.html	PASS
+svg/linking/reftests/view-viewbox-invalid-fallback.html	PASS
+svg/painting/color-interpolation-001.svg	PASS
+svg/painting/currentColor-override-pserver-fallback.svg	PASS
+svg/painting/currentColor-override-pserver-fill.svg	PASS
+svg/painting/currentColor-override-pserver-stroke.svg	PASS
+svg/painting/foreignObject-overflow.html	PASS
+svg/painting/inner-outer-svg-overflow-auto.html	FAIL
+svg/painting/marker-001.svg	PASS
+svg/painting/marker-002.svg	PASS
+svg/painting/marker-003.svg	PASS
+svg/painting/marker-004.svg	PASS
+svg/painting/marker-005.svg	FAIL
+svg/painting/marker-006.svg	FAIL
+svg/painting/marker-007.svg	PASS
+svg/painting/marker-008.svg	PASS
+svg/painting/marker-009.svg	PASS
+svg/painting/marker-orient-001.svg	PASS
+svg/painting/negative-dashoffset-odd-dasharray.html	PASS
+svg/painting/parsing/color-interpolation-computed.svg | Property color-interpolation value 'auto'	PASS
+svg/painting/parsing/color-interpolation-computed.svg | Property color-interpolation value 'linearrgb'	PASS
+svg/painting/parsing/color-interpolation-computed.svg | Property color-interpolation value 'srgb'	PASS
+svg/painting/parsing/color-interpolation-invalid.svg | e.style['color-interpolation'] = "auto srgb" should not set the property value	PASS
+svg/painting/parsing/color-interpolation-invalid.svg | e.style['color-interpolation'] = "none" should not set the property value	PASS
+svg/painting/parsing/color-interpolation-valid.svg | e.style['color-interpolation'] = "auto" should set the property value	PASS
+svg/painting/parsing/color-interpolation-valid.svg | e.style['color-interpolation'] = "linearrgb" should set the property value	PASS
+svg/painting/parsing/color-interpolation-valid.svg | e.style['color-interpolation'] = "srgb" should set the property value	PASS
+svg/painting/parsing/fill-computed.svg | Property fill value 'none'	PASS
+svg/painting/parsing/fill-computed.svg | Property fill value 'rgb(12, 34, 56)'	PASS
+svg/painting/parsing/fill-computed.svg | Property fill value 'url("https://example.com/") none'	PASS
+svg/painting/parsing/fill-computed.svg | Property fill value 'url("https://example.com/") rgb(12, 34, 56)'	PASS
+svg/painting/parsing/fill-computed.svg | Property fill value 'url("https://example.com/")'	PASS
+svg/painting/parsing/fill-invalid.svg | e.style['fill'] = "auto" should not set the property value	PASS
+svg/painting/parsing/fill-invalid.svg | e.style['fill'] = "none red" should not set the property value	PASS
+svg/painting/parsing/fill-invalid.svg | e.style['fill'] = "none url(\"https://example.com/\")" should not set the property value	PASS
+svg/painting/parsing/fill-invalid.svg | e.style['fill'] = "red url(\"https://example.com/\")" should not set the property value	PASS
+svg/painting/parsing/fill-invalid.svg | e.style['fill'] = "url(\"https://example.com/\") none red" should not set the property value	PASS
+svg/painting/parsing/fill-opacity-computed.svg | Property fill-opacity value '-1'	PASS
+svg/painting/parsing/fill-opacity-computed.svg | Property fill-opacity value '-100%'	PASS
+svg/painting/parsing/fill-opacity-computed.svg | Property fill-opacity value '0.5'	PASS
+svg/painting/parsing/fill-opacity-computed.svg | Property fill-opacity value '3'	PASS
+svg/painting/parsing/fill-opacity-computed.svg | Property fill-opacity value '300%'	PASS
+svg/painting/parsing/fill-opacity-computed.svg | Property fill-opacity value '50%'	PASS
+svg/painting/parsing/fill-opacity-invalid.svg | e.style['fill-opacity'] = "1." should not set the property value	PASS
+svg/painting/parsing/fill-opacity-invalid.svg | e.style['fill-opacity'] = "2 3" should not set the property value	PASS
+svg/painting/parsing/fill-opacity-valid.svg | e.style['fill-opacity'] = "-1" should set the property value	PASS
+svg/painting/parsing/fill-opacity-valid.svg | e.style['fill-opacity'] = "-100%" should set the property value	PASS
+svg/painting/parsing/fill-opacity-valid.svg | e.style['fill-opacity'] = "0.5" should set the property value	PASS
+svg/painting/parsing/fill-opacity-valid.svg | e.style['fill-opacity'] = "3" should set the property value	PASS
+svg/painting/parsing/fill-opacity-valid.svg | e.style['fill-opacity'] = "300%" should set the property value	PASS
+svg/painting/parsing/fill-opacity-valid.svg | e.style['fill-opacity'] = "50%" should set the property value	PASS
+svg/painting/parsing/fill-rule-computed.svg | Property fill-rule value 'evenodd'	PASS
+svg/painting/parsing/fill-rule-computed.svg | Property fill-rule value 'nonzero'	PASS
+svg/painting/parsing/fill-rule-invalid.svg | e.style['fill-rule'] = "auto" should not set the property value	PASS
+svg/painting/parsing/fill-rule-invalid.svg | e.style['fill-rule'] = "nonzero evenodd" should not set the property value	PASS
+svg/painting/parsing/fill-rule-valid.svg | e.style['fill-rule'] = "evenodd" should set the property value	PASS
+svg/painting/parsing/fill-rule-valid.svg | e.style['fill-rule'] = "nonzero" should set the property value	PASS
+svg/painting/parsing/fill-valid.svg | e.style['fill'] = "context-fill" should set the property value	FAIL
+svg/painting/parsing/fill-valid.svg | e.style['fill'] = "context-stroke" should set the property value	FAIL
+svg/painting/parsing/fill-valid.svg | e.style['fill'] = "none" should set the property value	PASS
+svg/painting/parsing/fill-valid.svg | e.style['fill'] = "rgb(12, 34, 56)" should set the property value	PASS
+svg/painting/parsing/fill-valid.svg | e.style['fill'] = "url(\"https://example.com/\") none" should set the property value	PASS
+svg/painting/parsing/fill-valid.svg | e.style['fill'] = "url(\"https://example.com/\") rgb(12, 34, 56)" should set the property value	PASS
+svg/painting/parsing/fill-valid.svg | e.style['fill'] = "url(\"https://example.com/\")" should set the property value	PASS
+svg/painting/parsing/image-rendering-computed.svg | Property image-rendering value 'auto'	PASS
+svg/painting/parsing/image-rendering-computed.svg | Property image-rendering value 'optimizequality'	PASS
+svg/painting/parsing/image-rendering-computed.svg | Property image-rendering value 'optimizespeed'	PASS
+svg/painting/parsing/image-rendering-invalid.svg | e.style['image-rendering'] = "auto optimizequality" should not set the property value	PASS
+svg/painting/parsing/image-rendering-invalid.svg | e.style['image-rendering'] = "optimizelegibility" should not set the property value	PASS
+svg/painting/parsing/image-rendering-valid.svg | e.style['image-rendering'] = "auto" should set the property value	PASS
+svg/painting/parsing/image-rendering-valid.svg | e.style['image-rendering'] = "optimizequality" should set the property value	PASS
+svg/painting/parsing/image-rendering-valid.svg | e.style['image-rendering'] = "optimizespeed" should set the property value	PASS
+svg/painting/parsing/marker-computed.svg | Property marker value 'none'	PASS
+svg/painting/parsing/marker-computed.svg | Property marker value 'url("https://example.com/")'	PASS
+svg/painting/parsing/marker-end-computed.svg | Property marker-end value 'none'	PASS
+svg/painting/parsing/marker-end-computed.svg | Property marker-end value 'url("https://example.com/")'	PASS
+svg/painting/parsing/marker-end-invalid.svg | e.style['marker-end'] = "auto" should not set the property value	PASS
+svg/painting/parsing/marker-end-invalid.svg | e.style['marker-end'] = "none url(\"https://example.com/\")" should not set the property value	PASS
+svg/painting/parsing/marker-end-valid.svg | e.style['marker-end'] = "none" should set the property value	PASS
+svg/painting/parsing/marker-end-valid.svg | e.style['marker-end'] = "url(\"https://example.com/\")" should set the property value	PASS
+svg/painting/parsing/marker-invalid.svg | e.style['marker'] = "auto" should not set the property value	PASS
+svg/painting/parsing/marker-invalid.svg | e.style['marker'] = "none url(\"https://example.com/\")" should not set the property value	PASS
+svg/painting/parsing/marker-mid-computed.svg | Property marker-mid value 'none'	PASS
+svg/painting/parsing/marker-mid-computed.svg | Property marker-mid value 'url("https://example.com/")'	PASS
+svg/painting/parsing/marker-mid-invalid.svg | e.style['marker-mid'] = "auto" should not set the property value	PASS
+svg/painting/parsing/marker-mid-invalid.svg | e.style['marker-mid'] = "none url(\"https://example.com/\")" should not set the property value	PASS
+svg/painting/parsing/marker-mid-valid.svg | e.style['marker-mid'] = "none" should set the property value	PASS
+svg/painting/parsing/marker-mid-valid.svg | e.style['marker-mid'] = "url(\"https://example.com/\")" should set the property value	PASS
+svg/painting/parsing/marker-start-computed.svg | Property marker-start value 'none'	PASS
+svg/painting/parsing/marker-start-computed.svg | Property marker-start value 'url("https://example.com/")'	PASS
+svg/painting/parsing/marker-start-invalid.svg | e.style['marker-start'] = "auto" should not set the property value	PASS
+svg/painting/parsing/marker-start-invalid.svg | e.style['marker-start'] = "none url(\"https://example.com/\")" should not set the property value	PASS
+svg/painting/parsing/marker-start-valid.svg | e.style['marker-start'] = "none" should set the property value	PASS
+svg/painting/parsing/marker-start-valid.svg | e.style['marker-start'] = "url(\"https://example.com/\")" should set the property value	PASS
+svg/painting/parsing/marker-valid.svg | e.style['marker'] = "none" should set the property value	PASS
+svg/painting/parsing/marker-valid.svg | e.style['marker'] = "url(\"https://example.com/\")" should set the property value	PASS
+svg/painting/parsing/paint-order-computed.svg | Property paint-order value 'fill markers stroke'	PASS
+svg/painting/parsing/paint-order-computed.svg | Property paint-order value 'fill markers'	PASS
+svg/painting/parsing/paint-order-computed.svg | Property paint-order value 'fill stroke markers'	PASS
+svg/painting/parsing/paint-order-computed.svg | Property paint-order value 'fill stroke'	PASS
+svg/painting/parsing/paint-order-computed.svg | Property paint-order value 'fill'	PASS
+svg/painting/parsing/paint-order-computed.svg | Property paint-order value 'markers fill stroke'	PASS
+svg/painting/parsing/paint-order-computed.svg | Property paint-order value 'markers fill'	PASS
+svg/painting/parsing/paint-order-computed.svg | Property paint-order value 'markers stroke fill'	PASS
+svg/painting/parsing/paint-order-computed.svg | Property paint-order value 'markers stroke'	PASS
+svg/painting/parsing/paint-order-computed.svg | Property paint-order value 'markers'	PASS
+svg/painting/parsing/paint-order-computed.svg | Property paint-order value 'normal'	PASS
+svg/painting/parsing/paint-order-computed.svg | Property paint-order value 'stroke fill markers'	PASS
+svg/painting/parsing/paint-order-computed.svg | Property paint-order value 'stroke fill'	PASS
+svg/painting/parsing/paint-order-computed.svg | Property paint-order value 'stroke markers fill'	PASS
+svg/painting/parsing/paint-order-computed.svg | Property paint-order value 'stroke markers'	PASS
+svg/painting/parsing/paint-order-computed.svg | Property paint-order value 'stroke'	PASS
+svg/painting/parsing/paint-order-invalid.svg | e.style['paint-order'] = "fill fill" should not set the property value	PASS
+svg/painting/parsing/paint-order-invalid.svg | e.style['paint-order'] = "markers normal" should not set the property value	PASS
+svg/painting/parsing/paint-order-invalid.svg | e.style['paint-order'] = "normal stroke" should not set the property value	PASS
+svg/painting/parsing/paint-order-valid.svg | e.style['paint-order'] = "fill markers stroke" should set the property value	PASS
+svg/painting/parsing/paint-order-valid.svg | e.style['paint-order'] = "fill markers" should set the property value	PASS
+svg/painting/parsing/paint-order-valid.svg | e.style['paint-order'] = "fill stroke markers" should set the property value	PASS
+svg/painting/parsing/paint-order-valid.svg | e.style['paint-order'] = "fill stroke" should set the property value	PASS
+svg/painting/parsing/paint-order-valid.svg | e.style['paint-order'] = "fill" should set the property value	PASS
+svg/painting/parsing/paint-order-valid.svg | e.style['paint-order'] = "markers fill stroke" should set the property value	PASS
+svg/painting/parsing/paint-order-valid.svg | e.style['paint-order'] = "markers fill" should set the property value	PASS
+svg/painting/parsing/paint-order-valid.svg | e.style['paint-order'] = "markers stroke fill" should set the property value	PASS
+svg/painting/parsing/paint-order-valid.svg | e.style['paint-order'] = "markers stroke" should set the property value	PASS
+svg/painting/parsing/paint-order-valid.svg | e.style['paint-order'] = "markers" should set the property value	PASS
+svg/painting/parsing/paint-order-valid.svg | e.style['paint-order'] = "normal" should set the property value	PASS
+svg/painting/parsing/paint-order-valid.svg | e.style['paint-order'] = "stroke fill markers" should set the property value	PASS
+svg/painting/parsing/paint-order-valid.svg | e.style['paint-order'] = "stroke fill" should set the property value	PASS
+svg/painting/parsing/paint-order-valid.svg | e.style['paint-order'] = "stroke markers fill" should set the property value	PASS
+svg/painting/parsing/paint-order-valid.svg | e.style['paint-order'] = "stroke markers" should set the property value	PASS
+svg/painting/parsing/paint-order-valid.svg | e.style['paint-order'] = "stroke" should set the property value	PASS
+svg/painting/parsing/shape-rendering-computed.svg | Property shape-rendering value 'auto'	PASS
+svg/painting/parsing/shape-rendering-computed.svg | Property shape-rendering value 'crispedges'	PASS
+svg/painting/parsing/shape-rendering-computed.svg | Property shape-rendering value 'geometricprecision'	PASS
+svg/painting/parsing/shape-rendering-computed.svg | Property shape-rendering value 'optimizespeed'	PASS
+svg/painting/parsing/shape-rendering-invalid.svg | e.style['shape-rendering'] = "auto optimizespeed" should not set the property value	PASS
+svg/painting/parsing/shape-rendering-invalid.svg | e.style['shape-rendering'] = "optimizelegibility" should not set the property value	PASS
+svg/painting/parsing/shape-rendering-valid.svg | e.style['shape-rendering'] = "auto" should set the property value	PASS
+svg/painting/parsing/shape-rendering-valid.svg | e.style['shape-rendering'] = "crispedges" should set the property value	PASS
+svg/painting/parsing/shape-rendering-valid.svg | e.style['shape-rendering'] = "geometricprecision" should set the property value	PASS
+svg/painting/parsing/shape-rendering-valid.svg | e.style['shape-rendering'] = "optimizespeed" should set the property value	PASS
+svg/painting/parsing/stroke-computed.svg | Property stroke value 'none'	PASS
+svg/painting/parsing/stroke-computed.svg | Property stroke value 'rgb(12, 34, 56)'	PASS
+svg/painting/parsing/stroke-computed.svg | Property stroke value 'url("https://example.com/") none'	PASS
+svg/painting/parsing/stroke-computed.svg | Property stroke value 'url("https://example.com/") rgb(12, 34, 56)'	PASS
+svg/painting/parsing/stroke-computed.svg | Property stroke value 'url("https://example.com/")'	PASS
+svg/painting/parsing/stroke-dasharray-computed.svg | Property stroke-dasharray value '0, 5'	PASS
+svg/painting/parsing/stroke-dasharray-computed.svg | Property stroke-dasharray value '10'	PASS
+svg/painting/parsing/stroke-dasharray-computed.svg | Property stroke-dasharray value '10px 20% 30px'	PASS
+svg/painting/parsing/stroke-dasharray-computed.svg | Property stroke-dasharray value '40%'	PASS
+svg/painting/parsing/stroke-dasharray-computed.svg | Property stroke-dasharray value 'calc(10px + 0.5em)'	PASS
+svg/painting/parsing/stroke-dasharray-computed.svg | Property stroke-dasharray value 'calc(10px - 0.5em)'	PASS
+svg/painting/parsing/stroke-dasharray-computed.svg | Property stroke-dasharray value 'calc(50% + 60px)'	PASS
+svg/painting/parsing/stroke-dasharray-computed.svg | Property stroke-dasharray value 'none'	PASS
+svg/painting/parsing/stroke-dasharray-invalid.svg | e.style['stroke-dasharray'] = "-40px" should not set the property value	PASS
+svg/painting/parsing/stroke-dasharray-invalid.svg | e.style['stroke-dasharray'] = "20px / 30px" should not set the property value	PASS
+svg/painting/parsing/stroke-dasharray-invalid.svg | e.style['stroke-dasharray'] = "auto" should not set the property value	PASS
+svg/painting/parsing/stroke-dasharray-invalid.svg | e.style['stroke-dasharray'] = "calc(10% + 5)" should not set the property value	PASS
+svg/painting/parsing/stroke-dasharray-invalid.svg | e.style['stroke-dasharray'] = "calc(2px + 3)" should not set the property value	PASS
+svg/painting/parsing/stroke-dasharray-invalid.svg | e.style['stroke-dasharray'] = "calc(40 + calc(3px + 6%))" should not set the property value	PASS
+svg/painting/parsing/stroke-dasharray-invalid.svg | e.style['stroke-dasharray'] = "none 10px" should not set the property value	PASS
+svg/painting/parsing/stroke-dasharray-valid.svg | e.style['stroke-dasharray'] = "0, 5" should set the property value	PASS
+svg/painting/parsing/stroke-dasharray-valid.svg | e.style['stroke-dasharray'] = "10pt 20% 30pc 40in" should set the property value	PASS
+svg/painting/parsing/stroke-dasharray-valid.svg | e.style['stroke-dasharray'] = "10px" should set the property value	PASS
+svg/painting/parsing/stroke-dasharray-valid.svg | e.style['stroke-dasharray'] = "10vmin, 20vmax, 30em, 40ex" should set the property value	PASS
+svg/painting/parsing/stroke-dasharray-valid.svg | e.style['stroke-dasharray'] = "20%" should set the property value	PASS
+svg/painting/parsing/stroke-dasharray-valid.svg | e.style['stroke-dasharray'] = "calc(2 + (7 - 5))" should set the property value	PASS
+svg/painting/parsing/stroke-dasharray-valid.svg | e.style['stroke-dasharray'] = "calc(2 + 1)" should set the property value	PASS
+svg/painting/parsing/stroke-dasharray-valid.svg | e.style['stroke-dasharray'] = "calc(2em + 3ex)" should set the property value	PASS
+svg/painting/parsing/stroke-dasharray-valid.svg | e.style['stroke-dasharray'] = "calc(3)" should set the property value	PASS
+svg/painting/parsing/stroke-dasharray-valid.svg | e.style['stroke-dasharray'] = "none" should set the property value	PASS
+svg/painting/parsing/stroke-dashoffset-computed.svg | Property stroke-dashoffset value '-40%'	PASS
+svg/painting/parsing/stroke-dashoffset-computed.svg | Property stroke-dashoffset value '0.5em'	PASS
+svg/painting/parsing/stroke-dashoffset-computed.svg | Property stroke-dashoffset value '10'	PASS
+svg/painting/parsing/stroke-dashoffset-computed.svg | Property stroke-dashoffset value '10160Q'	PASS
+svg/painting/parsing/stroke-dashoffset-computed.svg | Property stroke-dashoffset value '1in'	PASS
+svg/painting/parsing/stroke-dashoffset-computed.svg | Property stroke-dashoffset value '2540mm'	PASS
+svg/painting/parsing/stroke-dashoffset-computed.svg | Property stroke-dashoffset value '254cm'	PASS
+svg/painting/parsing/stroke-dashoffset-computed.svg | Property stroke-dashoffset value '6pc'	PASS
+svg/painting/parsing/stroke-dashoffset-computed.svg | Property stroke-dashoffset value '72pt'	PASS
+svg/painting/parsing/stroke-dashoffset-computed.svg | Property stroke-dashoffset value 'calc(10px + 0.5em)'	PASS
+svg/painting/parsing/stroke-dashoffset-computed.svg | Property stroke-dashoffset value 'calc(10px - 0.5em)'	PASS
+svg/painting/parsing/stroke-dashoffset-computed.svg | Property stroke-dashoffset value 'calc(50% + 60px)'	PASS
+svg/painting/parsing/stroke-dashoffset-invalid.svg | e.style['stroke-dashoffset'] = "-10.px" should not set the property value	PASS
+svg/painting/parsing/stroke-dashoffset-invalid.svg | e.style['stroke-dashoffset'] = "30deg" should not set the property value	PASS
+svg/painting/parsing/stroke-dashoffset-invalid.svg | e.style['stroke-dashoffset'] = "40px 50%" should not set the property value	PASS
+svg/painting/parsing/stroke-dashoffset-invalid.svg | e.style['stroke-dashoffset'] = "auto" should not set the property value	PASS
+svg/painting/parsing/stroke-dashoffset-invalid.svg | e.style['stroke-dashoffset'] = "calc(10% + 5)" should not set the property value	PASS
+svg/painting/parsing/stroke-dashoffset-invalid.svg | e.style['stroke-dashoffset'] = "calc(2px + 3)" should not set the property value	PASS
+svg/painting/parsing/stroke-dashoffset-invalid.svg | e.style['stroke-dashoffset'] = "calc(40 + calc(3px + 6%))" should not set the property value	PASS
+svg/painting/parsing/stroke-dashoffset-valid.svg | e.style['stroke-dashoffset'] = "-20%" should set the property value	PASS
+svg/painting/parsing/stroke-dashoffset-valid.svg | e.style['stroke-dashoffset'] = "0" should set the property value	FAIL
+svg/painting/parsing/stroke-dashoffset-valid.svg | e.style['stroke-dashoffset'] = "10px" should set the property value	PASS
+svg/painting/parsing/stroke-dashoffset-valid.svg | e.style['stroke-dashoffset'] = "30" should set the property value	PASS
+svg/painting/parsing/stroke-dashoffset-valid.svg | e.style['stroke-dashoffset'] = "40Q" should set the property value	PASS
+svg/painting/parsing/stroke-dashoffset-valid.svg | e.style['stroke-dashoffset'] = "calc(2 + (7 - 5))" should set the property value	PASS
+svg/painting/parsing/stroke-dashoffset-valid.svg | e.style['stroke-dashoffset'] = "calc(2 + 1)" should set the property value	PASS
+svg/painting/parsing/stroke-dashoffset-valid.svg | e.style['stroke-dashoffset'] = "calc(2em + 3ex)" should set the property value	PASS
+svg/painting/parsing/stroke-dashoffset-valid.svg | e.style['stroke-dashoffset'] = "calc(3)" should set the property value	PASS
+svg/painting/parsing/stroke-invalid.svg | e.style['stroke'] = "auto" should not set the property value	PASS
+svg/painting/parsing/stroke-invalid.svg | e.style['stroke'] = "none red" should not set the property value	PASS
+svg/painting/parsing/stroke-invalid.svg | e.style['stroke'] = "none url(\"https://example.com/\")" should not set the property value	PASS
+svg/painting/parsing/stroke-invalid.svg | e.style['stroke'] = "red url(\"https://example.com/\")" should not set the property value	PASS
+svg/painting/parsing/stroke-invalid.svg | e.style['stroke'] = "url(\"https://example.com/\") none red" should not set the property value	PASS
+svg/painting/parsing/stroke-linecap-computed.svg | Property stroke-linecap value 'butt'	PASS
+svg/painting/parsing/stroke-linecap-computed.svg | Property stroke-linecap value 'round'	PASS
+svg/painting/parsing/stroke-linecap-computed.svg | Property stroke-linecap value 'square'	PASS
+svg/painting/parsing/stroke-linecap-invalid.svg | e.style['stroke-linecap'] = "auto" should not set the property value	PASS
+svg/painting/parsing/stroke-linecap-invalid.svg | e.style['stroke-linecap'] = "butt round" should not set the property value	PASS
+svg/painting/parsing/stroke-linecap-valid.svg | e.style['stroke-linecap'] = "butt" should set the property value	PASS
+svg/painting/parsing/stroke-linecap-valid.svg | e.style['stroke-linecap'] = "round" should set the property value	PASS
+svg/painting/parsing/stroke-linecap-valid.svg | e.style['stroke-linecap'] = "square" should set the property value	PASS
+svg/painting/parsing/stroke-linejoin-computed.svg | Property stroke-linejoin value 'bevel'	PASS
+svg/painting/parsing/stroke-linejoin-computed.svg | Property stroke-linejoin value 'miter'	PASS
+svg/painting/parsing/stroke-linejoin-computed.svg | Property stroke-linejoin value 'round'	PASS
+svg/painting/parsing/stroke-linejoin-invalid.svg | e.style['stroke-linejoin'] = "auto" should not set the property value	PASS
+svg/painting/parsing/stroke-linejoin-invalid.svg | e.style['stroke-linejoin'] = "round bevel" should not set the property value	PASS
+svg/painting/parsing/stroke-linejoin-valid.svg | e.style['stroke-linejoin'] = "arcs" should set the property value	FAIL
+svg/painting/parsing/stroke-linejoin-valid.svg | e.style['stroke-linejoin'] = "bevel" should set the property value	PASS
+svg/painting/parsing/stroke-linejoin-valid.svg | e.style['stroke-linejoin'] = "miter" should set the property value	PASS
+svg/painting/parsing/stroke-linejoin-valid.svg | e.style['stroke-linejoin'] = "miter-clip" should set the property value	FAIL
+svg/painting/parsing/stroke-linejoin-valid.svg | e.style['stroke-linejoin'] = "round" should set the property value	PASS
+svg/painting/parsing/stroke-miterlimit-computed.svg | Property stroke-miterlimit value '0'	PASS
+svg/painting/parsing/stroke-miterlimit-computed.svg | Property stroke-miterlimit value '0.5'	PASS
+svg/painting/parsing/stroke-miterlimit-computed.svg | Property stroke-miterlimit value '1'	PASS
+svg/painting/parsing/stroke-miterlimit-computed.svg | Property stroke-miterlimit value '7.5'	PASS
+svg/painting/parsing/stroke-miterlimit-invalid.svg | e.style['stroke-miterlimit'] = "-4" should not set the property value	PASS
+svg/painting/parsing/stroke-miterlimit-invalid.svg | e.style['stroke-miterlimit'] = "1." should not set the property value	PASS
+svg/painting/parsing/stroke-miterlimit-invalid.svg | e.style['stroke-miterlimit'] = "2 3" should not set the property value	PASS
+svg/painting/parsing/stroke-miterlimit-valid.svg | e.style['stroke-miterlimit'] = "0" should set the property value	PASS
+svg/painting/parsing/stroke-miterlimit-valid.svg | e.style['stroke-miterlimit'] = "0.5" should set the property value	PASS
+svg/painting/parsing/stroke-miterlimit-valid.svg | e.style['stroke-miterlimit'] = "1" should set the property value	PASS
+svg/painting/parsing/stroke-miterlimit-valid.svg | e.style['stroke-miterlimit'] = "7.5" should set the property value	PASS
+svg/painting/parsing/stroke-opacity-computed.svg | Property stroke-opacity value '-1'	PASS
+svg/painting/parsing/stroke-opacity-computed.svg | Property stroke-opacity value '-100%'	PASS
+svg/painting/parsing/stroke-opacity-computed.svg | Property stroke-opacity value '0.5'	PASS
+svg/painting/parsing/stroke-opacity-computed.svg | Property stroke-opacity value '3'	PASS
+svg/painting/parsing/stroke-opacity-computed.svg | Property stroke-opacity value '300%'	PASS
+svg/painting/parsing/stroke-opacity-computed.svg | Property stroke-opacity value '50%'	PASS
+svg/painting/parsing/stroke-opacity-invalid.svg | e.style['stroke-opacity'] = "1." should not set the property value	PASS
+svg/painting/parsing/stroke-opacity-invalid.svg | e.style['stroke-opacity'] = "2 3" should not set the property value	PASS
+svg/painting/parsing/stroke-opacity-valid.svg | e.style['stroke-opacity'] = "-1" should set the property value	PASS
+svg/painting/parsing/stroke-opacity-valid.svg | e.style['stroke-opacity'] = "-100%" should set the property value	PASS
+svg/painting/parsing/stroke-opacity-valid.svg | e.style['stroke-opacity'] = "0.5" should set the property value	PASS
+svg/painting/parsing/stroke-opacity-valid.svg | e.style['stroke-opacity'] = "3" should set the property value	PASS
+svg/painting/parsing/stroke-opacity-valid.svg | e.style['stroke-opacity'] = "300%" should set the property value	PASS
+svg/painting/parsing/stroke-opacity-valid.svg | e.style['stroke-opacity'] = "50%" should set the property value	PASS
+svg/painting/parsing/stroke-valid.svg | e.style['stroke'] = "context-fill" should set the property value	FAIL
+svg/painting/parsing/stroke-valid.svg | e.style['stroke'] = "context-stroke" should set the property value	FAIL
+svg/painting/parsing/stroke-valid.svg | e.style['stroke'] = "none" should set the property value	PASS
+svg/painting/parsing/stroke-valid.svg | e.style['stroke'] = "rgb(12, 34, 56)" should set the property value	PASS
+svg/painting/parsing/stroke-valid.svg | e.style['stroke'] = "url(\"https://example.com/\") none" should set the property value	PASS
+svg/painting/parsing/stroke-valid.svg | e.style['stroke'] = "url(\"https://example.com/\") rgb(12, 34, 56)" should set the property value	PASS
+svg/painting/parsing/stroke-valid.svg | e.style['stroke'] = "url(\"https://example.com/\")" should set the property value	PASS
+svg/painting/parsing/stroke-width-computed.svg | Property stroke-width value '10'	PASS
+svg/painting/parsing/stroke-width-computed.svg | Property stroke-width value '40%'	PASS
+svg/painting/parsing/stroke-width-computed.svg | Property stroke-width value 'calc(10px + 0.5em)'	PASS
+svg/painting/parsing/stroke-width-computed.svg | Property stroke-width value 'calc(10px - 0.5em)'	PASS
+svg/painting/parsing/stroke-width-computed.svg | Property stroke-width value 'calc(50% + 60px)'	PASS
+svg/painting/parsing/stroke-width-invalid.svg | e.style['stroke-width'] = "-10%" should not set the property value	PASS
+svg/painting/parsing/stroke-width-invalid.svg | e.style['stroke-width'] = "-1px" should not set the property value	PASS
+svg/painting/parsing/stroke-width-invalid.svg | e.style['stroke-width'] = "10px 20px" should not set the property value	PASS
+svg/painting/parsing/stroke-width-invalid.svg | e.style['stroke-width'] = "auto" should not set the property value	PASS
+svg/painting/parsing/stroke-width-invalid.svg | e.style['stroke-width'] = "calc(10% + 5)" should not set the property value	PASS
+svg/painting/parsing/stroke-width-invalid.svg | e.style['stroke-width'] = "calc(2px + 3)" should not set the property value	PASS
+svg/painting/parsing/stroke-width-invalid.svg | e.style['stroke-width'] = "calc(40 + calc(3px + 6%))" should not set the property value	PASS
+svg/painting/parsing/stroke-width-valid.svg | e.style['stroke-width'] = "0" should set the property value	FAIL
+svg/painting/parsing/stroke-width-valid.svg | e.style['stroke-width'] = "10" should set the property value	PASS
+svg/painting/parsing/stroke-width-valid.svg | e.style['stroke-width'] = "1px" should set the property value	PASS
+svg/painting/parsing/stroke-width-valid.svg | e.style['stroke-width'] = "4%" should set the property value	PASS
+svg/painting/parsing/stroke-width-valid.svg | e.style['stroke-width'] = "5vmin" should set the property value	PASS
+svg/painting/parsing/stroke-width-valid.svg | e.style['stroke-width'] = "calc(2 + (7 - 5))" should set the property value	PASS
+svg/painting/parsing/stroke-width-valid.svg | e.style['stroke-width'] = "calc(2 + 1)" should set the property value	PASS
+svg/painting/parsing/stroke-width-valid.svg | e.style['stroke-width'] = "calc(2em + 3ex)" should set the property value	PASS
+svg/painting/parsing/stroke-width-valid.svg | e.style['stroke-width'] = "calc(3)" should set the property value	PASS
+svg/painting/parsing/stroke-width-valid.svg | e.style['stroke-width'] = "calc(50% + 60px)" should set the property value	PASS
+svg/painting/parsing/text-rendering-computed.svg | Property text-rendering value 'auto'	PASS
+svg/painting/parsing/text-rendering-computed.svg | Property text-rendering value 'geometricprecision'	PASS
+svg/painting/parsing/text-rendering-computed.svg | Property text-rendering value 'optimizelegibility'	PASS
+svg/painting/parsing/text-rendering-computed.svg | Property text-rendering value 'optimizespeed'	PASS
+svg/painting/parsing/text-rendering-invalid.svg | e.style['text-rendering'] = "auto optimizespeed" should not set the property value	PASS
+svg/painting/parsing/text-rendering-invalid.svg | e.style['text-rendering'] = "crispedges" should not set the property value	PASS
+svg/painting/parsing/text-rendering-valid.svg | e.style['text-rendering'] = "auto" should set the property value	PASS
+svg/painting/parsing/text-rendering-valid.svg | e.style['text-rendering'] = "geometricprecision" should set the property value	PASS
+svg/painting/parsing/text-rendering-valid.svg | e.style['text-rendering'] = "optimizelegibility" should set the property value	PASS
+svg/painting/parsing/text-rendering-valid.svg | e.style['text-rendering'] = "optimizespeed" should set the property value	PASS
+svg/painting/reftests/display-none-mask.html	FAIL
+svg/painting/reftests/fallback-001.svg	PASS
+svg/painting/reftests/fallback-002.svg	PASS
+svg/painting/reftests/gradient-external-reference.svg	FAIL
+svg/painting/reftests/large-transform-001.html	PASS
+svg/painting/reftests/marker-data-uri-reference.svg	FAIL
+svg/painting/reftests/marker-external-reference.svg	FAIL
+svg/painting/reftests/marker-implicit-subpaths.html	PASS
+svg/painting/reftests/marker-orient-auto-closepath.svg	PASS
+svg/painting/reftests/marker-path-001.svg	PASS
+svg/painting/reftests/marker-path-002.svg	PASS
+svg/painting/reftests/marker-path-003.svg	PASS
+svg/painting/reftests/marker-path-011.svg	PASS
+svg/painting/reftests/marker-path-012.svg	PASS
+svg/painting/reftests/marker-path-013.svg	PASS
+svg/painting/reftests/marker-path-021.svg	PASS
+svg/painting/reftests/marker-path-022.svg	PASS
+svg/painting/reftests/marker-path-023.svg	PASS
+svg/painting/reftests/marker-units-strokewidth-non-scaling-stroke.svg	PASS
+svg/painting/reftests/marker-units-userspaceonuse-non-scaling-stroke.svg	PASS
+svg/painting/reftests/markers-orient-001.svg	PASS
+svg/painting/reftests/markers-orient-002.svg	PASS
+svg/painting/reftests/mask-percentage.html	PASS
+svg/painting/reftests/non-scaling-stroke-001.html	PASS
+svg/painting/reftests/non-scaling-stroke-003.html	PASS
+svg/painting/reftests/non-scaling-stroke-004.html	PASS
+svg/painting/reftests/non-scaling-stroke-005.html	PASS
+svg/painting/reftests/non-scaling-stroke-006.html	FAIL
+svg/painting/reftests/non-scaling-stroke-007.html	PASS
+svg/painting/reftests/non-scaling-stroke-008.html	PASS
+svg/painting/reftests/non-scaling-stroke-009.html	PASS
+svg/painting/reftests/non-scaling-stroke-010.html	PASS
+svg/painting/reftests/non-scaling-stroke-non-uniform-scale.html	FAIL
+svg/painting/reftests/non-scaling-stroke-outer-svg-transform.html	PASS
+svg/painting/reftests/non-scaling-stroke-paint-server-transform.html	FAIL
+svg/painting/reftests/non-scaling-stroke-text-css-transform.html	PASS
+svg/painting/reftests/non-scaling-stroke-with-none-preserve-aspect-ratio.html	FAIL
+svg/painting/reftests/paint-context-001.svg	FAIL
+svg/painting/reftests/paint-context-002.svg	FAIL
+svg/painting/reftests/paint-context-003.svg	PASS
+svg/painting/reftests/paint-context-004.svg	FAIL
+svg/painting/reftests/paint-context-006.svg	FAIL
+svg/painting/reftests/paint-context-007.svg	FAIL
+svg/painting/reftests/paint-context-008.svg	PASS
+svg/painting/reftests/paint-fill-a98-rgb.svg	PASS
+svg/painting/reftests/paint-fill-attr-a98-rgb.svg	PASS
+svg/painting/reftests/paint-fill-attr-display-p3.svg	PASS
+svg/painting/reftests/paint-fill-attr-hex.svg	PASS
+svg/painting/reftests/paint-fill-attr-hsl-legacy.svg	PASS
+svg/painting/reftests/paint-fill-attr-hsl.svg	PASS
+svg/painting/reftests/paint-fill-attr-hwb.svg	PASS
+svg/painting/reftests/paint-fill-attr-lab.svg	PASS
+svg/painting/reftests/paint-fill-attr-lch.svg	PASS
+svg/painting/reftests/paint-fill-attr-oklab.svg	PASS
+svg/painting/reftests/paint-fill-attr-oklch.svg	PASS
+svg/painting/reftests/paint-fill-attr-prophoto-rgb.svg	PASS
+svg/painting/reftests/paint-fill-attr-rec2020.svg	FAIL
+svg/painting/reftests/paint-fill-attr-rgb-legacy-percent.svg	PASS
+svg/painting/reftests/paint-fill-attr-rgb-legacy.svg	PASS
+svg/painting/reftests/paint-fill-attr-rgb-modern.svg	PASS
+svg/painting/reftests/paint-fill-attr-rgb-percent-rounding.svg	PASS
+svg/painting/reftests/paint-fill-attr-srgb-linear.svg	PASS
+svg/painting/reftests/paint-fill-attr-srgb.svg	PASS
+svg/painting/reftests/paint-fill-attr-xyz-d50.svg	PASS
+svg/painting/reftests/paint-fill-attr-xyz-d65.svg	PASS
+svg/painting/reftests/paint-fill-attr-xyz.svg	PASS
+svg/painting/reftests/paint-fill-display-p3.svg	PASS
+svg/painting/reftests/paint-fill-hex.svg	PASS
+svg/painting/reftests/paint-fill-hsl-legacy.svg	PASS
+svg/painting/reftests/paint-fill-hsl.svg	PASS
+svg/painting/reftests/paint-fill-hwb.svg	PASS
+svg/painting/reftests/paint-fill-lab.svg	PASS
+svg/painting/reftests/paint-fill-lch.svg	PASS
+svg/painting/reftests/paint-fill-oklab.svg	PASS
+svg/painting/reftests/paint-fill-oklch.svg	PASS
+svg/painting/reftests/paint-fill-prophoto-rgb.svg	PASS
+svg/painting/reftests/paint-fill-rec2020.svg	FAIL
+svg/painting/reftests/paint-fill-rgb-legacy-percent.svg	PASS
+svg/painting/reftests/paint-fill-rgb-legacy.svg	PASS
+svg/painting/reftests/paint-fill-rgb-modern.svg	PASS
+svg/painting/reftests/paint-fill-rgb-percent-rounding.svg	PASS
+svg/painting/reftests/paint-fill-srgb-linear.svg	PASS
+svg/painting/reftests/paint-fill-srgb.svg	PASS
+svg/painting/reftests/paint-fill-xyz-d50.svg	PASS
+svg/painting/reftests/paint-fill-xyz-d65.svg	PASS
+svg/painting/reftests/paint-fill-xyz.svg	PASS
+svg/painting/reftests/paint-order-001.svg	PASS
+svg/painting/reftests/paint-order-002.svg	PASS
+svg/painting/reftests/paint-order-003.svg	PASS
+svg/painting/reftests/paint-order-text-decorations.svg	PASS
+svg/painting/reftests/pattern-external-reference.svg	FAIL
+svg/painting/reftests/percentage-attribute.svg	FAIL
+svg/painting/reftests/percentage.svg	FAIL
+svg/painting/reftests/small-nested-viewbox.html	PASS
+svg/painting/reftests/symbol-in-mask.html	PASS
+svg/painting/reftests/text-shadow-01.html	FAIL
+svg/painting/reftests/text-shadow-02.html	FAIL
+svg/painting/reftests/text-shadow-03.html	FAIL
+svg/painting/reftests/visibility-collapse-001.html	PASS
+svg/painting/subpixel-clip-path-transform.html	PASS
+svg/painting/text-clip-path-transform.html	PASS
+svg/painting/text-mask-transform.html	PASS
+svg/painting/will-change-under-mask.html	PASS
+svg/path/bearing/absolute.svg	FAIL
+svg/path/bearing/relative.svg	FAIL
+svg/path/bearing/zero.svg	FAIL
+svg/path/distance/path-length-css-overrides-presentation-attribute.tentative.svg	FAIL
+svg/path/distance/path-length-css-property.tentative.svg	FAIL
+svg/path/distance/path-length-css-zero.tentative.svg	FAIL
+svg/path/distance/path-length-css-zoom.tentative.svg	FAIL
+svg/path/distance/pathLength-positive-percentage.svg	PASS
+svg/path/distance/pathLength-positive.svg	PASS
+svg/path/distance/pathLength-zero-percentage.svg	PASS
+svg/path/distance/pathLength-zero.svg	PASS
+svg/path/distance/pathlength-path-negative.svg	PASS
+svg/path/distance/pathlength-path-zero.svg	PASS
+svg/path/distance/pathlength-path.svg	PASS
+svg/path/distance/pathlength-rect.svg	PASS
+svg/path/error-handling/render-until-error.svg	PASS
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value '0'	FAIL
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value '100px'	FAIL
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value '10em'	FAIL
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value '2rem'	FAIL
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value 'calc(-1px)'	FAIL
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value 'calc(1px + 2px)'	FAIL
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value 'none'	FAIL
+svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "-0.5" should not set the property value	PASS
+svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "-1" should not set the property value	PASS
+svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "-10px" should not set the property value	PASS
+svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "0.5" should not set the property value	PASS
+svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "1 2" should not set the property value	PASS
+svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "1" should not set the property value	PASS
+svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "10%" should not set the property value	PASS
+svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "100" should not set the property value	PASS
+svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "1e2" should not set the property value	PASS
+svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "auto" should not set the property value	PASS
+svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "calc(10px + 5%)" should not set the property value	PASS
+svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "calc(infinity)" should not set the property value	PASS
+svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "none 1" should not set the property value	PASS
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "0" should set the property value	FAIL
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "100px" should set the property value	FAIL
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "10em" should set the property value	FAIL
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "2rem" should set the property value	FAIL
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "calc(10px + 2em)" should set the property value	FAIL
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "calc(1px + 2px)" should set the property value	FAIL
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "none" should set the property value	FAIL
+svg/path/property/d-none.svg	FAIL
+svg/path/property/marker-path.svg	FAIL
+svg/path/property/mpath.svg	FAIL
+svg/path/property/priority.svg	FAIL
+svg/pservers/parsing/stop-color-computed.svg | Property stop-color value '#ffffff'	PASS
+svg/pservers/parsing/stop-color-computed.svg | Property stop-color value 'currentcolor'	PASS
+svg/pservers/parsing/stop-color-computed.svg | Property stop-color value 'hsl(0deg, 100%, 100%)'	PASS
+svg/pservers/parsing/stop-color-computed.svg | Property stop-color value 'hsla(0deg, 100%, 100%, 0.4)'	PASS
+svg/pservers/parsing/stop-color-computed.svg | Property stop-color value 'hsla(0deg, 100%, 100%, 1.0)'	PASS
+svg/pservers/parsing/stop-color-computed.svg | Property stop-color value 'rgb(255, 255, 255)'	PASS
+svg/pservers/parsing/stop-color-computed.svg | Property stop-color value 'rgba(255, 255, 255, 0.4)'	PASS
+svg/pservers/parsing/stop-color-computed.svg | Property stop-color value 'rgba(255, 255, 255, 1.0)'	PASS
+svg/pservers/parsing/stop-color-computed.svg | Property stop-color value 'transparent'	PASS
+svg/pservers/parsing/stop-color-computed.svg | Property stop-color value 'white'	PASS
+svg/pservers/parsing/stop-color-invalid.svg | e.style['stop-color'] = "#12" should not set the property value	PASS
+svg/pservers/parsing/stop-color-invalid.svg | e.style['stop-color'] = "#123456789" should not set the property value	PASS
+svg/pservers/parsing/stop-color-invalid.svg | e.style['stop-color'] = "123" should not set the property value	PASS
+svg/pservers/parsing/stop-color-invalid.svg | e.style['stop-color'] = "auto" should not set the property value	PASS
+svg/pservers/parsing/stop-color-invalid.svg | e.style['stop-color'] = "hsla(1,2,3,4,5)" should not set the property value	PASS
+svg/pservers/parsing/stop-color-invalid.svg | e.style['stop-color'] = "rgb" should not set the property value	PASS
+svg/pservers/parsing/stop-color-invalid.svg | e.style['stop-color'] = "rgb(1)" should not set the property value	PASS
+svg/pservers/parsing/stop-color-invalid.svg | e.style['stop-color'] = "rgb(1,2,3,4,5)" should not set the property value	PASS
+svg/pservers/parsing/stop-color-invalid.svg | e.style['stop-color'] = "rgb(10%, 20, 30%)" should not set the property value	PASS
+svg/pservers/parsing/stop-color-invalid.svg | e.style['stop-color'] = "rgba(-2, 300, 400%, -0.5)" should not set the property value	PASS
+svg/pservers/parsing/stop-color-valid.svg | e.style['stop-color'] = "#ffffff" should set the property value	PASS
+svg/pservers/parsing/stop-color-valid.svg | e.style['stop-color'] = "currentcolor" should set the property value	PASS
+svg/pservers/parsing/stop-color-valid.svg | e.style['stop-color'] = "hsl(0deg, 100%, 100%)" should set the property value	PASS
+svg/pservers/parsing/stop-color-valid.svg | e.style['stop-color'] = "hsla(0deg, 100%, 100%, 0.4)" should set the property value	PASS
+svg/pservers/parsing/stop-color-valid.svg | e.style['stop-color'] = "hsla(0deg, 100%, 100%, 1.0)" should set the property value	PASS
+svg/pservers/parsing/stop-color-valid.svg | e.style['stop-color'] = "rgb(255, 255, 255)" should set the property value	PASS
+svg/pservers/parsing/stop-color-valid.svg | e.style['stop-color'] = "rgba(255, 255, 255, 0.4)" should set the property value	PASS
+svg/pservers/parsing/stop-color-valid.svg | e.style['stop-color'] = "rgba(255, 255, 255, 1.0)" should set the property value	PASS
+svg/pservers/parsing/stop-color-valid.svg | e.style['stop-color'] = "transparent" should set the property value	PASS
+svg/pservers/parsing/stop-color-valid.svg | e.style['stop-color'] = "white" should set the property value	PASS
+svg/pservers/parsing/stop-opacity-computed.svg | Property stop-opacity value '-1'	PASS
+svg/pservers/parsing/stop-opacity-computed.svg | Property stop-opacity value '-100%'	PASS
+svg/pservers/parsing/stop-opacity-computed.svg | Property stop-opacity value '0.5'	PASS
+svg/pservers/parsing/stop-opacity-computed.svg | Property stop-opacity value '3'	PASS
+svg/pservers/parsing/stop-opacity-computed.svg | Property stop-opacity value '300%'	PASS
+svg/pservers/parsing/stop-opacity-computed.svg | Property stop-opacity value '50%'	PASS
+svg/pservers/parsing/stop-opacity-invalid.svg | e.style['stop-opacity'] = "1." should not set the property value	PASS
+svg/pservers/parsing/stop-opacity-invalid.svg | e.style['stop-opacity'] = "2 3" should not set the property value	PASS
+svg/pservers/parsing/stop-opacity-valid.svg | e.style['stop-opacity'] = "-1" should set the property value	PASS
+svg/pservers/parsing/stop-opacity-valid.svg | e.style['stop-opacity'] = "-100%" should set the property value	PASS
+svg/pservers/parsing/stop-opacity-valid.svg | e.style['stop-opacity'] = "0.5" should set the property value	PASS
+svg/pservers/parsing/stop-opacity-valid.svg | e.style['stop-opacity'] = "3" should set the property value	PASS
+svg/pservers/parsing/stop-opacity-valid.svg | e.style['stop-opacity'] = "300%" should set the property value	PASS
+svg/pservers/parsing/stop-opacity-valid.svg | e.style['stop-opacity'] = "50%" should set the property value	PASS
+svg/pservers/reftests/css-color-visited-currentcolor-svg-fill.html	PASS
+svg/pservers/reftests/fill-fallback-currentcolor-1.svg	PASS
+svg/pservers/reftests/fill-fallback-currentcolor-2.svg	PASS
+svg/pservers/reftests/fill-fallback-invalid-uri.svg	PASS
+svg/pservers/reftests/fill-fallback-none-1.svg	PASS
+svg/pservers/reftests/fill-fallback-none-2.svg	PASS
+svg/pservers/reftests/fill-fallback-none-3.svg	PASS
+svg/pservers/reftests/gradient-color-interpolation.svg	PASS
+svg/pservers/reftests/gradient-inheritance-not-in-rendertree-01.tentative.svg	FAIL
+svg/pservers/reftests/gradient-inheritance-not-in-rendertree-02.tentative.svg	FAIL
+svg/pservers/reftests/gradient-objectBoundingBox-absolute-units.svg	PASS
+svg/pservers/reftests/gradient-transform-01.svg	PASS
+svg/pservers/reftests/gradient-transform-02.svg	PASS
+svg/pservers/reftests/linear-gradient-transform-empty-attr.svg	PASS
+svg/pservers/reftests/pattern-inheritance-not-in-rendertree-01.tentative.svg	PASS
+svg/pservers/reftests/pattern-inheritance-not-in-rendertree-02.tentative.svg	PASS
+svg/pservers/reftests/pattern-opacity-01.svg	FAIL
+svg/pservers/reftests/pattern-text-01.svg	PASS
+svg/pservers/reftests/pattern-transform-01.svg	PASS
+svg/pservers/reftests/pattern-transform-02.svg	PASS
+svg/pservers/reftests/pattern-transform-empty-attr.svg	PASS
+svg/pservers/reftests/pattern-viewbox-01.svg	PASS
+svg/pservers/reftests/percent-encoded-fragment-fill-stroke.html	PASS
+svg/pservers/reftests/radial-gradient-transform-empty-attr.svg	PASS
+svg/pservers/reftests/radialgradient-basic-002.svg	PASS
+svg/pservers/reftests/radialgradient-basic-003.svg	PASS
+svg/pservers/reftests/radialgradient-fully-overlapping.svg	PASS
+svg/pservers/reftests/stroke-fallback-invalid-uri.svg	PASS
+svg/render/order/clip-path-filter-order.svg	PASS
+svg/render/order/z-index.tentative.svg	FAIL
+svg/render/reftests/blending-001.svg	FAIL
+svg/render/reftests/blending-002.svg	PASS
+svg/render/reftests/blending-svg-2d-transform.html	PASS
+svg/render/reftests/blending-svg-foreign-object.html	PASS
+svg/render/reftests/blending-svg-root-contain-paint.html	FAIL
+svg/render/reftests/blending-svg-root-flex-item-z-index.html	FAIL
+svg/render/reftests/blending-svg-root-position-sticky.html	FAIL
+svg/render/reftests/blending-svg-root.html	PASS
+svg/render/reftests/blending-svg-stacking-context.html	PASS
+svg/render/reftests/blending-svg-will-change-opacity.html	FAIL
+svg/render/reftests/filter-effects-on-pattern.html	PASS
+svg/render/reftests/nested-svg-overflow-clip.html	PASS
+svg/render/reftests/outer-svg-mask.html	PASS
+svg/render/reftests/outer-svg-outline.html	PASS
+svg/render/reftests/outer-svg-transform-box-shadow.html	PASS
+svg/render/reftests/outer-svg-transform-outline.html	PASS
+svg/render/reftests/outer-svg-transform-overflow-clip.html	PASS
+svg/render/reftests/overflow-clip.html	PASS
+svg/render/reftests/svg-filter-unresolved-reference.html	PASS
+svg/render/reftests/visibility-hidden-container-mask-clip.html	PASS
+svg/shapes/circle-01.svg	PASS
+svg/shapes/ellipse-01.svg	PASS
+svg/shapes/ellipse-02.svg	PASS
+svg/shapes/ellipse-03.svg	PASS
+svg/shapes/ellipse-04.svg	PASS
+svg/shapes/ellipse-05.svg	PASS
+svg/shapes/ellipse-06.svg	PASS
+svg/shapes/ellipse-07.svg	PASS
+svg/shapes/ellipse-08.svg	PASS
+svg/shapes/ellipse-09.svg	PASS
+svg/shapes/line-dasharray.svg	PASS
+svg/shapes/rect-01.svg	PASS
+svg/shapes/rect-02.svg	PASS
+svg/shapes/rect-03.svg	FAIL
+svg/shapes/rect-04.svg	PASS
+svg/shapes/rect-05.svg	PASS
+svg/shapes/rect-rx-set-by-css.svg	PASS
+svg/shapes/reftests/disabled-shapes-01.svg	PASS
+svg/shapes/reftests/ellipse-auto-rx-clip-path.html	PASS
+svg/shapes/reftests/ellipse-auto-rx-css-clip-path.html	PASS
+svg/shapes/reftests/ellipse-auto-rx-percent-clip-path.html	PASS
+svg/shapes/reftests/ellipse-auto-rx-textpath.html	PASS
+svg/shapes/reftests/pathlength-001.svg	PASS
+svg/shapes/reftests/pathlength-002.svg	FAIL
+svg/shapes/reftests/pathlength-003.svg	FAIL
+svg/shapes/reftests/pathlength-004a.svg	PASS
+svg/shapes/reftests/pathlength-005.html	PASS
+svg/shapes/reftests/polygon-with-filtered-marker.html	PASS
+svg/struct/reftests/conditional-processing-never-rendered-resources.svg	PASS
+svg/struct/reftests/gradient-in-symbol.svg	PASS
+svg/struct/reftests/image-symbol.svg	PASS
+svg/struct/reftests/inner-svg-css-transform.svg	PASS
+svg/struct/reftests/inner-svg-rotate-transform.svg	FAIL
+svg/struct/reftests/inner-svg-transform-and-viewbox.svg	PASS
+svg/struct/reftests/inner-svg-transform.svg	PASS
+svg/struct/reftests/nested-svg-through-display-contents.svg	PASS
+svg/struct/reftests/outer-svg-css-transform-in-html-scale.html	PASS
+svg/struct/reftests/outer-svg-transform-in-html-scale.html	PASS
+svg/struct/reftests/outer-svg-transform-in-html.html	PASS
+svg/struct/reftests/outer-svg-transform.svg	PASS
+svg/struct/reftests/requiredextensions-empty-string.svg	PASS
+svg/struct/reftests/requiredextensions-xhtml.tentative.svg	PASS
+svg/struct/reftests/use-a.svg	PASS
+svg/struct/reftests/use-data-url-set-attributeName.tentative.svg	PASS
+svg/struct/reftests/use-data-url.tentative.svg	PASS
+svg/struct/reftests/use-encoding.svg	PASS
+svg/struct/reftests/use-external-html-resource-with-content-type-svg.html	PASS
+svg/struct/reftests/use-external-html-resource-with-doctype.html	PASS
+svg/struct/reftests/use-external-html-resource.html	PASS
+svg/struct/reftests/use-external-resource-nested-image.html	FAIL
+svg/struct/reftests/use-external-resource-nested-symbol.html	FAIL
+svg/struct/reftests/use-external-resource-no-svg-root.html	PASS
+svg/struct/reftests/use-external-resource-target-pseudo-001.html	PASS
+svg/struct/reftests/use-external-resource-target-pseudo-002.html	FAIL
+svg/struct/reftests/use-external-svg-resource-no-fragment-id.html	PASS
+svg/struct/reftests/use-external-use.svg	PASS
+svg/struct/reftests/use-foreignObject.html	FAIL
+svg/struct/reftests/use-inheritance-001.svg	FAIL
+svg/struct/reftests/use-inheritance-nth-child-of.svg	FAIL
+svg/struct/reftests/use-inheritance-nth-last-child-of.svg	FAIL
+svg/struct/reftests/use-no-tspan.svg	PASS
+svg/struct/reftests/use-ref-inside-data-url.tentative.html	PASS
+svg/struct/reftests/use-same-origin.svg	PASS
+svg/struct/reftests/use-svg-dimensions-override-001.svg	PASS
+svg/struct/reftests/use-svg-dimensions-override-002.svg	PASS
+svg/struct/reftests/use-svg-inline-css.svg	PASS
+svg/struct/reftests/use-switch.svg	PASS
+svg/struct/reftests/use-symbol-dimensions-override-001.svg	PASS
+svg/struct/reftests/use-symbol-dimensions-override-002.svg	PASS
+svg/struct/reftests/use-symbol-display-none.svg	PASS
+svg/struct/reftests/use-symbol-inline-css-001.svg	PASS
+svg/struct/reftests/use-symbol-inline-css-002.svg	PASS
+svg/struct/reftests/use-symbol-inline-css-003.svg	PASS
+svg/styling/border-spacing-svg-zoom-table-display.html	PASS
+svg/styling/color-inherit-link-visited.svg	PASS
+svg/styling/css-linked-parameters/css-linked-parameters-precedence-1.html	FAIL
+svg/styling/css-linked-parameters/css-linked-parameters-precedence-2.html	FAIL
+svg/styling/css-linked-parameters/img-with-linked-parameters-1.html	FAIL
+svg/styling/css-linked-parameters/img-with-linked-parameters-2.html	FAIL
+svg/styling/css-linked-parameters/img-with-url-fragment-identifiers-1.html	FAIL
+svg/styling/css-linked-parameters/img-with-url-fragment-identifiers-2.html	FAIL
+svg/styling/css-linked-parameters/img-with-url-function-1.html	FAIL
+svg/styling/css-linked-parameters/img-with-url-function-2.html	FAIL
+svg/styling/css-linked-parameters/link-parameters-background-image.html	FAIL
+svg/styling/css-linked-parameters/link-parameters-basic.html	FAIL
+svg/styling/css-linked-parameters/link-parameters-currentcolor-typed.html	FAIL
+svg/styling/css-linked-parameters/link-parameters-currentcolor-untyped.html	FAIL
+svg/styling/css-linked-parameters/link-parameters-duplicate-name.html	FAIL
+svg/styling/css-linked-parameters/link-parameters-fallback.html	FAIL
+svg/styling/css-linked-parameters/link-parameters-feimage-resolution.html	FAIL
+svg/styling/css-linked-parameters/link-parameters-feimage-subregion.html	FAIL
+svg/styling/css-linked-parameters/link-parameters-feimage.html	FAIL
+svg/styling/css-linked-parameters/link-parameters-fragment-identifier-background.html	FAIL
+svg/styling/css-linked-parameters/link-parameters-fragment-identifier.html	FAIL
+svg/styling/css-linked-parameters/link-parameters-fragment-shared-resource.html	FAIL
+svg/styling/css-linked-parameters/link-parameters-geometry.html	FAIL
+svg/styling/css-linked-parameters/link-parameters-invalid-typed-value.html	FAIL
+svg/styling/css-linked-parameters/link-parameters-none.html	PASS
+svg/styling/css-linked-parameters/link-parameters-per-container.html	FAIL
+svg/styling/css-var-on-length-attributes-01.svg	PASS
+svg/styling/css-var-on-length-attributes-03.svg	PASS
+svg/styling/css-var-on-length-attributes-06.html	PASS
+svg/styling/css-var-on-length-attributes-quirk.html	PASS
+svg/styling/image-sizing-min-content.tentative.svg	FAIL
+svg/styling/nested-svg-sizing-auto.tentative.svg	PASS
+svg/styling/nested-svg-sizing-calc-size.tentative.svg	PASS
+svg/styling/nested-svg-sizing-calc.tentative.svg	PASS
+svg/styling/nested-svg-sizing-ems.tentative.svg	PASS
+svg/styling/nested-svg-sizing-fit-content.tentative.svg	PASS
+svg/styling/nested-svg-sizing-inherit.tentative.svg	PASS
+svg/styling/nested-svg-sizing-initial.tentative.svg	PASS
+svg/styling/nested-svg-sizing-max-content.tentative.svg	PASS
+svg/styling/nested-svg-sizing-min-content.tentative.svg	PASS
+svg/styling/nested-svg-sizing-percent.tentative.svg	PASS
+svg/styling/nested-svg-sizing-rems.tentative.svg	PASS
+svg/styling/nested-svg-sizing-stretch.tentative.svg	PASS
+svg/styling/nested-svg-sizing-viewport-units-with-ICB.tentative.html	FAIL
+svg/styling/nested-svg-sizing-viewport-units.tentative.svg	FAIL
+svg/styling/nested-svg-sizing-with-use.svg	PASS
+svg/styling/nested-svg-sizing.svg	PASS
+svg/styling/outermost-svg-sizing-viewport-units.svg	PASS
+svg/styling/padding-on-svg-via-img.tentative.html	PASS
+svg/styling/rect-sizing-viewport-units.svg	PASS
+svg/styling/render/transform-box.svg	PASS
+svg/styling/render/transform-origin.svg	PASS
+svg/styling/render/transform.svg	PASS
+svg/styling/stroke-color-inherit-link-visited.svg	PASS
+svg/styling/text-overflow-presentation-attribute-foreignobject.html	FAIL
+svg/styling/use-element-animations.html	PASS
+svg/styling/use-element-non-rendered-has-selector.html	PASS
+svg/styling/use-element-non-rendered-sibling-selector.html	PASS
+svg/text/parsing/inline-size-invalid.svg | e.style['inline-size'] = "-10px" should not set the property value	PASS
+svg/text/parsing/inline-size-invalid.svg | e.style['inline-size'] = "20" should not set the property value	PASS
+svg/text/parsing/inline-size-invalid.svg | e.style['inline-size'] = "30deg" should not set the property value	PASS
+svg/text/parsing/inline-size-invalid.svg | e.style['inline-size'] = "40px 50%" should not set the property value	PASS
+svg/text/parsing/inline-size-invalid.svg | e.style['inline-size'] = "none" should not set the property value	PASS
+svg/text/parsing/inline-size-valid.svg | e.style['inline-size'] = "0" should set the property value	PASS
+svg/text/parsing/inline-size-valid.svg | e.style['inline-size'] = "10px" should set the property value	PASS
+svg/text/parsing/inline-size-valid.svg | e.style['inline-size'] = "20%" should set the property value	PASS
+svg/text/parsing/inline-size-valid.svg | e.style['inline-size'] = "auto" should set the property value	PASS
+svg/text/parsing/inline-size-valid.svg | e.style['inline-size'] = "calc(2em + 3ex)" should set the property value	PASS
+svg/text/parsing/shape-margin-invalid.svg | e.style['shape-margin'] = "-10px" should not set the property value	PASS
+svg/text/parsing/shape-margin-invalid.svg | e.style['shape-margin'] = "20" should not set the property value	PASS
+svg/text/parsing/shape-margin-invalid.svg | e.style['shape-margin'] = "30deg" should not set the property value	PASS
+svg/text/parsing/shape-margin-invalid.svg | e.style['shape-margin'] = "40px 50%" should not set the property value	PASS
+svg/text/parsing/shape-margin-invalid.svg | e.style['shape-margin'] = "auto" should not set the property value	PASS
+svg/text/parsing/shape-margin-valid.svg | e.style['shape-margin'] = "0" should set the property value	PASS
+svg/text/parsing/shape-margin-valid.svg | e.style['shape-margin'] = "10px" should set the property value	PASS
+svg/text/parsing/shape-margin-valid.svg | e.style['shape-margin'] = "20%" should set the property value	PASS
+svg/text/parsing/shape-margin-valid.svg | e.style['shape-margin'] = "calc(2em + 3ex)" should set the property value	PASS
+svg/text/parsing/text-anchor-computed.svg | Property text-anchor value 'end'	PASS
+svg/text/parsing/text-anchor-computed.svg | Property text-anchor value 'middle'	PASS
+svg/text/parsing/text-anchor-computed.svg | Property text-anchor value 'start'	PASS
+svg/text/parsing/text-anchor-invalid.svg | e.style['text-anchor'] = "auto" should not set the property value	PASS
+svg/text/parsing/text-anchor-invalid.svg | e.style['text-anchor'] = "start middle" should not set the property value	PASS
+svg/text/parsing/text-anchor-valid.svg | e.style['text-anchor'] = "end" should set the property value	PASS
+svg/text/parsing/text-anchor-valid.svg | e.style['text-anchor'] = "middle" should set the property value	PASS
+svg/text/parsing/text-anchor-valid.svg | e.style['text-anchor'] = "start" should set the property value	PASS
+svg/text/parsing/text-decoration-color-computed.svg | Property text-decoration-color value 'currentcolor'	PASS
+svg/text/parsing/text-decoration-color-computed.svg | Property text-decoration-color value 'inherit'	PASS
+svg/text/parsing/text-decoration-color-computed.svg | Property text-decoration-color value 'rgb(0, 0, 255)'	PASS
+svg/text/parsing/text-decoration-line-computed.svg | Property text-decoration-line value 'blink'	PASS
+svg/text/parsing/text-decoration-line-computed.svg | Property text-decoration-line value 'grammar-error'	PASS
+svg/text/parsing/text-decoration-line-computed.svg | Property text-decoration-line value 'line-through blink'	PASS
+svg/text/parsing/text-decoration-line-computed.svg | Property text-decoration-line value 'line-through'	PASS
+svg/text/parsing/text-decoration-line-computed.svg | Property text-decoration-line value 'none'	PASS
+svg/text/parsing/text-decoration-line-computed.svg | Property text-decoration-line value 'overline blink'	PASS
+svg/text/parsing/text-decoration-line-computed.svg | Property text-decoration-line value 'overline line-through blink'	PASS
+svg/text/parsing/text-decoration-line-computed.svg | Property text-decoration-line value 'overline line-through'	PASS
+svg/text/parsing/text-decoration-line-computed.svg | Property text-decoration-line value 'overline'	PASS
+svg/text/parsing/text-decoration-line-computed.svg | Property text-decoration-line value 'spelling-error'	PASS
+svg/text/parsing/text-decoration-line-computed.svg | Property text-decoration-line value 'underline blink'	PASS
+svg/text/parsing/text-decoration-line-computed.svg | Property text-decoration-line value 'underline line-through blink'	PASS
+svg/text/parsing/text-decoration-line-computed.svg | Property text-decoration-line value 'underline line-through'	PASS
+svg/text/parsing/text-decoration-line-computed.svg | Property text-decoration-line value 'underline overline blink'	PASS
+svg/text/parsing/text-decoration-line-computed.svg | Property text-decoration-line value 'underline overline line-through blink'	PASS
+svg/text/parsing/text-decoration-line-computed.svg | Property text-decoration-line value 'underline overline line-through'	PASS
+svg/text/parsing/text-decoration-line-computed.svg | Property text-decoration-line value 'underline overline'	PASS
+svg/text/parsing/text-decoration-line-computed.svg | Property text-decoration-line value 'underline'	PASS
+svg/text/parsing/text-decoration-style-computed.svg | Property text-decoration-style value 'dashed'	PASS
+svg/text/parsing/text-decoration-style-computed.svg | Property text-decoration-style value 'dotted'	PASS
+svg/text/parsing/text-decoration-style-computed.svg | Property text-decoration-style value 'double'	PASS
+svg/text/parsing/text-decoration-style-computed.svg | Property text-decoration-style value 'solid'	PASS
+svg/text/parsing/text-decoration-style-computed.svg | Property text-decoration-style value 'wavy'	PASS
+svg/text/reftests/dominant-baseline-central-large-font-size.svg	PASS
+svg/text/reftests/dominant-baseline-hanging-small-font-size.svg	FAIL
+svg/text/reftests/dominant-baseline-text-after-edge.svg	PASS
+svg/text/reftests/dominant-baseline-text-before-edge.svg	PASS
+svg/text/reftests/first-letter.svg	FAIL
+svg/text/reftests/font-size-scaling.html	PASS
+svg/text/reftests/lang-attribute.svg	FAIL
+svg/text/reftests/lengthAdjust-large-font-vertical.svg	PASS
+svg/text/reftests/lengthAdjust-large-font.svg	PASS
+svg/text/reftests/lengthAdjust-vertical.svg	PASS
+svg/text/reftests/multiple-textpaths.svg	PASS
+svg/text/reftests/no-background.svg	PASS
+svg/text/reftests/no-margin-border-padding.svg	PASS
+svg/text/reftests/opacity.svg	FAIL
+svg/text/reftests/rtl-text-path.html	FAIL
+svg/text/reftests/text-bidi-controls-anchors-1.svg	FAIL
+svg/text/reftests/text-bidi-controls-anchors-2.svg	FAIL
+svg/text/reftests/text-context-fill.svg	FAIL
+svg/text/reftests/text-font-face-load-image.html	PASS
+svg/text/reftests/text-inline-size-001.svg	FAIL
+svg/text/reftests/text-inline-size-002.svg	FAIL
+svg/text/reftests/text-inline-size-003.svg	FAIL
+svg/text/reftests/text-inline-size-005.svg	FAIL
+svg/text/reftests/text-inline-size-006.svg	FAIL
+svg/text/reftests/text-inline-size-007.svg	FAIL
+svg/text/reftests/text-inline-size-101.svg	FAIL
+svg/text/reftests/text-inline-size-201.svg	FAIL
+svg/text/reftests/text-multiline-001.svg	FAIL
+svg/text/reftests/text-multiline-002.svg	FAIL
+svg/text/reftests/text-multiline-003.svg	FAIL
+svg/text/reftests/text-path-transformed-002.html	PASS
+svg/text/reftests/text-path-transformed.html	PASS
+svg/text/reftests/text-positioning-list-combining-marks-indexing.html	FAIL
+svg/text/reftests/text-positioning-list-combining-marks.html	FAIL
+svg/text/reftests/text-transform-001.html	PASS
+svg/text/reftests/text-transform-002.html	PASS
+svg/text/reftests/text-unknown-element-not-rendered.svg	FAIL
+svg/text/reftests/text-visibility-hidden-tspan-visible.html	PASS
+svg/text/reftests/text-xml-space-001.svg	FAIL
+svg/text/reftests/textpath-combining-marks.html	PASS
+svg/text/reftests/textpath-letter-spacing-01.svg	PASS
+svg/text/reftests/textpath-path-attr-ancestor-transform.svg	PASS
+svg/text/reftests/textpath-path-attr-combining-marks.html	PASS
+svg/text/reftests/textpath-path-attr-dangling-href.svg	PASS
+svg/text/reftests/textpath-path-attr-empty-fallback.svg	PASS
+svg/text/reftests/textpath-path-attr-invalid-path-fallback.svg	PASS
+svg/text/reftests/textpath-path-attr-multiple-subpaths.svg	PASS
+svg/text/reftests/textpath-path-attr-pathlength-ignored.svg	PASS
+svg/text/reftests/textpath-path-attr-precedence-over-href.svg	PASS
+svg/text/reftests/textpath-path-attr-rtl.html	PASS
+svg/text/reftests/textpath-path-attr-side-right.svg	PASS
+svg/text/reftests/textpath-path-attr-truncated-coordinate.svg	PASS
+svg/text/reftests/textpath-path-attr-two-textpaths.svg	PASS
+svg/text/reftests/textpath-path-attr-use-up-to-first-error.svg	PASS
+svg/text/reftests/textpath-path-attr-user-space.svg	PASS
+svg/text/reftests/textpath-path-attr-whitespace-fallback.svg	PASS
+svg/text/reftests/textpath-path-attr.svg	PASS
+svg/text/reftests/textpath-pathlength-css-display-none.tentative.svg	FAIL
+svg/text/reftests/textpath-pathlength-zero-offset-percentage.svg	PASS
+svg/text/reftests/textpath-pathlength-zero-offset-positive.svg	PASS
+svg/text/reftests/textpath-pathlength-zero-offset-zero.svg	PASS
+svg/text/reftests/textpath-shape-001.svg	FAIL
+svg/text/reftests/textpath-side-001.svg	PASS
+svg/text/reftests/textpath-side-002.svg	PASS
+svg/text/reftests/textpath-side-003.svg	PASS
+svg/text/reftests/textpath-side-004.svg	PASS
+svg/text/reftests/textpath-side-005.svg	PASS
+svg/text/reftests/textpath-side-right-startoffset.svg	PASS
+svg/text/reftests/textpath-side-right-subpaths.svg	PASS
+svg/text/reftests/tspan-opacity-mixed-direction.svg	PASS
+svg/text/reftests/xml-lang-attribute.svg	FAIL
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-content: "flex-end" onto "flex-start"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-content: "flex-start" onto "flex-end"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-items: "flex-end" onto "flex-start"	PASS
