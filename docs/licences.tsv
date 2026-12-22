@@ -3431,6 +3431,7 @@ crates/internal/gfxtypes/native/Source/WebCore/platform/graphics/transforms/Tran
 crates/internal/gfxtypes/native/Source/WebCore/platform/graphics/transforms/TranslateTransformOperation.cpp	LGPL-2.0-or-later	copyleft	header	webkit	gfxtypes
 crates/internal/gfxtypes/native/Source/WebCore/platform/graphics/transforms/TranslateTransformOperation.h	LGPL-2.0-or-later	copyleft	header	webkit	gfxtypes
 crates/internal/gfxtypes/native/Source/WebCore/platform/text/WritingMode.h	BSD-3-Clause	permissive	header	webkit	gfxtypes
+crates/internal/margen-abi/cxx/abi.cpp	LGPL-2.1-or-later	copyleft	tag	own	margen-abi
 crates/internal/margen-bindgen/generated/glue/MargenGlue.h	LGPL-2.1-or-later	copyleft	tag	generated	margen-bindgen
 crates/internal/margen-bindgen/generated/glue/cssom.cpp	LGPL-2.1-or-later	copyleft	tag	generated	margen-bindgen
 crates/internal/margen-bindgen/generated/glue/cssom_view.cpp	LGPL-2.1-or-later	copyleft	tag	generated	margen-bindgen
@@ -10437,6 +10438,7 @@ webkit/Source/Margen/MargenPlatformStrategies.cpp	BSD-2-Clause	permissive	header
 webkit/Source/Margen/MargenPlatformStrategies.h	BSD-2-Clause	permissive	header	own	-
 webkit/Source/Margen/WebKitDefaults.cpp	LGPL-2.1-or-later	copyleft	tag	own	-
 webkit/Source/Margen/feature_images.h	LGPL-2.1-or-later	copyleft	tag	own	-
+webkit/Source/Margen/g5_modern_plumbing.cpp	LGPL-2.1-or-later	copyleft	tag	own	-
 webkit/Source/PlatformGTK.cmake	LGPL-2.1-or-later	copyleft	rule	webkit	-
 webkit/Source/ThirdParty/unifdef/CMakeLists.txt	BSD-2-Clause	permissive	rule	third-party	-
 webkit/Source/ThirdParty/unifdef/README.WebKit	BSD-2-Clause	permissive	rule	third-party	-
@@ -11650,6 +11652,9 @@ webkit/Source/WebCore/layout/algorithms/g5/m/RenderFragmentContainerSetLayout.cp
 webkit/Source/WebCore/layout/algorithms/g5/m/RenderFragmentedFlowLayout.cpp	BSD-2-Clause	permissive	header	webkit	-
 webkit/Source/WebCore/layout/algorithms/g5/m/RenderMultiColumnFlowLayout.cpp	BSD-2-Clause	permissive	header	webkit	-
 webkit/Source/WebCore/layout/algorithms/g5/m/RenderMultiColumnSetLayout.cpp	BSD-2-Clause	permissive	header	webkit	-
+webkit/Source/WebCore/layout/algorithms/g5/modern/LegacyInlineFlowBoxLayout.cpp	LGPL-2.0-or-later	copyleft	header	webkit	-
+webkit/Source/WebCore/layout/algorithms/g5/modern/LegacyLineLayoutLayout.cpp	LGPL-2.0-or-later	copyleft	header	webkit	-
+webkit/Source/WebCore/layout/algorithms/g5/modern/LineLayoutLayout.cpp	BSD-2-Clause	permissive	header	webkit	-
 webkit/Source/WebCore/layout/algorithms/g5/q/RenderLayerScrollableAreaLayout.cpp	LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-only	copyleft	header	webkit	-
 webkit/Source/WebCore/layout/algorithms/g5/svg-geo/LegacyRenderSVGContainerLayout.cpp	LGPL-2.0-or-later	copyleft	header	webkit	-
 webkit/Source/WebCore/layout/algorithms/g5/svg-geo/LegacyRenderSVGForeignObjectLayout.cpp	LGPL-2.0-or-later	copyleft	header	webkit	-
@@ -12236,9 +12241,10 @@ webkit/Source/WebCore/paint/g5/h/RenderLayerStageRegistration.cpp	LGPL-2.1-or-la
 webkit/Source/WebCore/paint/g5/i1/InlineRendererStageRegistration.cpp	LGPL-2.1-or-later	copyleft	tag	webkit	-
 webkit/Source/WebCore/paint/g5/i1/RenderCombineTextPaint.cpp	LGPL-2.0-or-later	copyleft	header	webkit	-
 webkit/Source/WebCore/paint/g5/i1/RenderInlinePaint.cpp	LGPL-2.0-or-later	copyleft	header	webkit	-
-webkit/Source/WebCore/paint/g5/l3/LayoutIntegrationLineLayoutPaint.cpp	BSD-2-Clause	permissive	header	webkit	-
 webkit/Source/WebCore/paint/g5/m/RenderFragmentStageRegistration.cpp	LGPL-2.1-or-later	copyleft	tag	webkit	-
 webkit/Source/WebCore/paint/g5/m/RenderMultiColumnSetPaint.cpp	BSD-2-Clause	permissive	header	webkit	-
+webkit/Source/WebCore/paint/g5/modern/LayoutIntegrationLineLayoutPaint.cpp	BSD-2-Clause	permissive	header	webkit	-
+webkit/Source/WebCore/paint/g5/modern/LineLayoutStageRegistration.cpp	LGPL-2.1-or-later	copyleft	tag	webkit	-
 webkit/Source/WebCore/paint/g5/p0/G5IntegratedStageRegistration.cpp	LGPL-2.1-or-later	copyleft	tag	webkit	-
 webkit/Source/WebCore/paint/g5/q/RenderLayerScrollableAreaPaint.cpp	LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-only	copyleft	header	webkit	-
 webkit/Source/WebCore/paint/g5/q/RenderLayerScrollableAreaStageRegistration.cpp	LGPL-2.1-or-later	copyleft	tag	webkit	-
@@ -13494,6 +13500,10 @@ webkit/Source/WebCore/rendering/stage/i1/InlineRendererStageClients.h	LGPL-2.1-o
 webkit/Source/WebCore/rendering/stage/i1/InlineRendererStageState.h	LGPL-2.1-or-later	copyleft	tag	webkit	-
 webkit/Source/WebCore/rendering/stage/m/RenderFragmentStageClients.h	LGPL-2.1-or-later	copyleft	tag	webkit	-
 webkit/Source/WebCore/rendering/stage/m/RenderFragmentStageState.h	LGPL-2.1-or-later	copyleft	tag	webkit	-
+webkit/Source/WebCore/rendering/stage/modern/LayoutIntegrationLayerPaintScope.cpp	BSD-2-Clause	permissive	header	webkit	-
+webkit/Source/WebCore/rendering/stage/modern/LayoutIntegrationLayerPaintScope.h	BSD-2-Clause	permissive	header	webkit	-
+webkit/Source/WebCore/rendering/stage/modern/LineLayoutStageClients.h	LGPL-2.1-or-later	copyleft	tag	webkit	-
+webkit/Source/WebCore/rendering/stage/modern/LineLayoutStageState.h	LGPL-2.1-or-later	copyleft	tag	webkit	-
 webkit/Source/WebCore/rendering/stage/q/RenderLayerScrollableAreaStageClients.h	LGPL-2.1-or-later	copyleft	tag	webkit	-
 webkit/Source/WebCore/rendering/stage/q/RenderLayerScrollableAreaStageState.h	LGPL-2.1-or-later	copyleft	tag	webkit	-
 webkit/Source/WebCore/rendering/stage/svg-geo/SvgGeometryShared.h	LGPL-2.1-or-later	copyleft	tag	webkit	-
