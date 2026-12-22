@@ -127,7 +127,9 @@ typedef struct margen_animate_request {
 /*
  * An effect's timing, specified (AnimationEffect.getTiming()) or computed (getComputedTiming()). duration_auto
  * is 1 when the specified duration is "auto" (the computed one is always a number). Times are in milliseconds; an
- * unresolved value has its *_resolved flag 0. easing is owned: free it with margen_animation_string_free().
+ * unresolved value has its *_resolved flag 0. start_time, end_time, active_duration, local_time, progress and
+ * current_iteration are filled for the computed timing only (0 for the specified one). easing is owned: free it with
+ * margen_animation_string_free().
  */
 typedef struct margen_effect_timing {
     double delay;
@@ -140,6 +142,7 @@ typedef struct margen_effect_timing {
     int direction;
     char* easing;
     size_t easing_len;
+    double start_time;
     double end_time;
     double active_duration;
     int local_time_resolved;

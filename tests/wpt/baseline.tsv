@@ -15658,7 +15658,7 @@ html/syntax/parsing/resources/pending-spec-changes-plain-text-unsafe.dat | <body
 html/syntax/parsing/resources/pending-spec-changes.dat | <!DOCTYPE html><table><caption><svg>foo</table>bar	PASS
 html/syntax/parsing/resources/pending-spec-changes.dat | <input type="hidden"><frameset>	PASS
 html/syntax/parsing/resources/pending-spec-changes.dat | <table><tr><td><svg><desc><td></desc><circle>	PASS
-html/syntax/parsing/resources/plain-text-unsafe.dat | <!DOCTYPE html><body>a<\x00b: U+0000 NULL after a less-than sign is ignored in body	FAIL
+html/syntax/parsing/resources/plain-text-unsafe.dat | <!DOCTYPE html><body>a<\x00b: U+0000 NULL after a less-than sign is ignored in body	PASS
 html/syntax/parsing/resources/plain-text-unsafe.dat | <!DOCTYPE html><math><mi>a\x00b	PASS
 html/syntax/parsing/resources/plain-text-unsafe.dat | <!DOCTYPE html><math><mn>a\x00b	PASS
 html/syntax/parsing/resources/plain-text-unsafe.dat | <!DOCTYPE html><math><mo>a\x00b	PASS
@@ -15687,12 +15687,12 @@ html/syntax/parsing/resources/plain-text-unsafe.dat | <plaintext>\x00filler\x00t
 html/syntax/parsing/resources/plain-text-unsafe.dat | <svg><![CDATA[\x00]]></svg><frameset>: U+0000 NULL in a CDATA section in foreign content does not set frameset-ok to "not ok"	PASS
 html/syntax/parsing/resources/plain-text-unsafe.dat | <svg><![CDATA[\x00filler\x00text\x00]]>	PASS
 html/syntax/parsing/resources/plain-text-unsafe.dat | <svg><foreignObject><![CDATA[\x00]]></foreignObject></svg><frameset>: U+0000 NULL in a CDATA section at an HTML integration point does not set frameset-ok to "not ok"	PASS
-html/syntax/parsing/resources/plain-text-unsafe.dat | <svg><foreignObject><![CDATA[a\x00b]]>: U+0000 NULL in a CDATA section at an HTML integration point is ignored	FAIL
+html/syntax/parsing/resources/plain-text-unsafe.dat | <svg><foreignObject><![CDATA[a\x00b]]>: U+0000 NULL in a CDATA section at an HTML integration point is ignored	PASS
 html/syntax/parsing/resources/plain-text-unsafe.dat | <svg><p><frameset>	PASS
 html/syntax/parsing/resources/plain-text-unsafe.dat | <svg><path></path></svg><frameset>	PASS
 html/syntax/parsing/resources/plain-text-unsafe.dat | <svg>\x00 </svg><frameset>	PASS
 html/syntax/parsing/resources/plain-text-unsafe.dat | <svg>\x00 <frameset>	PASS
-html/syntax/parsing/resources/plain-text-unsafe.dat | <svg>\x00&#xFFFD;</svg><frameset>: U+FFFD after U+0000 NULL in foreign content sets frameset-ok to "not ok"	FAIL
+html/syntax/parsing/resources/plain-text-unsafe.dat | <svg>\x00&#xFFFD;</svg><frameset>: U+FFFD after U+0000 NULL in foreign content sets frameset-ok to "not ok"	PASS
 html/syntax/parsing/resources/plain-text-unsafe.dat | <svg>\x00</svg><frameset>	PASS
 html/syntax/parsing/resources/plain-text-unsafe.dat | <svg>\x00<frameset>	PASS
 html/syntax/parsing/resources/plain-text-unsafe.dat | <svg>\x00a</svg><frameset>	PASS
@@ -15704,13 +15704,13 @@ html/syntax/parsing/resources/plain-text-unsafe.dat | \x00filler\x00text (innerH
 html/syntax/parsing/resources/plain-text-unsafe.dat | \x00filler\x00text (innerHTML in math ms)	PASS
 html/syntax/parsing/resources/plain-text-unsafe.dat | \x00filler\x00text (innerHTML in plaintext)	PASS
 html/syntax/parsing/resources/plain-text-unsafe.dat | \x00filler\x00text (innerHTML in script)	PASS
-html/syntax/parsing/resources/plain-text-unsafe.dat | \x00filler\x00text (innerHTML in style)	FAIL
-html/syntax/parsing/resources/plain-text-unsafe.dat | \x00filler\x00text (innerHTML in svg path)	FAIL
+html/syntax/parsing/resources/plain-text-unsafe.dat | \x00filler\x00text (innerHTML in style)	PASS
+html/syntax/parsing/resources/plain-text-unsafe.dat | \x00filler\x00text (innerHTML in svg path)	PASS
 html/syntax/parsing/resources/plain-text-unsafe.dat | \x00filler\x00text (innerHTML in svg title)	PASS
-html/syntax/parsing/resources/plain-text-unsafe.dat | \x00filler\x00text (innerHTML in textarea)	FAIL
-html/syntax/parsing/resources/plain-text-unsafe.dat | \x00filler\x00text (innerHTML in title)	FAIL
-html/syntax/parsing/resources/plain-text-unsafe.dat | \x00filler\x00text (innerHTML in xmp)	FAIL
-html/syntax/parsing/resources/plain-text-unsafe.dat | \x00x (innerHTML in math annotation-xml)	FAIL
+html/syntax/parsing/resources/plain-text-unsafe.dat | \x00filler\x00text (innerHTML in textarea)	PASS
+html/syntax/parsing/resources/plain-text-unsafe.dat | \x00filler\x00text (innerHTML in title)	PASS
+html/syntax/parsing/resources/plain-text-unsafe.dat | \x00filler\x00text (innerHTML in xmp)	PASS
+html/syntax/parsing/resources/plain-text-unsafe.dat | \x00x (innerHTML in math annotation-xml)	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <?something>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><? 	PASS
@@ -15965,12 +15965,12 @@ html/syntax/parsing/resources/template.dat | <body><template><tr></tr><td></td><
 html/syntax/parsing/resources/template.dat | <body><template><tr></tr><template></template><td></td></template>	PASS
 html/syntax/parsing/resources/template.dat | <body><template><tr><div></div></tr></template>	PASS
 html/syntax/parsing/resources/template.dat | <body><template>Hello</template>	PASS
-html/syntax/parsing/resources/template.dat | <br>BC<form>D<div>E</form>F</div>G (innerHTML in template)	FAIL
+html/syntax/parsing/resources/template.dat | <br>BC<form>D<div>E</form>F</div>G (innerHTML in template)	PASS
 html/syntax/parsing/resources/template.dat | <div></template></div>	PASS
 html/syntax/parsing/resources/template.dat | <div><template></div>Hello	PASS
 html/syntax/parsing/resources/template.dat | <div><template><div><span></template><b>	PASS
 html/syntax/parsing/resources/template.dat | <dummy><template><span></dummy>	PASS
-html/syntax/parsing/resources/template.dat | <form><form> (innerHTML in template)	FAIL
+html/syntax/parsing/resources/template.dat | <form><form> (innerHTML in template)	PASS
 html/syntax/parsing/resources/template.dat | <form><template><form></template><form>	PASS
 html/syntax/parsing/resources/template.dat | <frameset><template><frame></frame></template></frameset>	PASS
 html/syntax/parsing/resources/template.dat | <head></head><template>	PASS
@@ -16491,8 +16491,8 @@ html/syntax/parsing/resources/tests18.dat | <!doctype html><table><tr><style></s
 html/syntax/parsing/resources/tests18.dat | <!doctype html><template><plaintext>a</template>b	PASS
 html/syntax/parsing/resources/tests18.dat | <plaintext></plaintext>	PASS
 html/syntax/parsing/resources/tests19.dat | <!DOCTYPE html><div>a<a></div>b<p>c</p>d	PASS
-html/syntax/parsing/resources/tests19.dat | <!doctype html>&#0;<frameset><frame>: Null character reference becomes U+FFFD and sets frameset-ok to "not ok"	FAIL
-html/syntax/parsing/resources/tests19.dat | <!doctype html>&#xFFFD;<frameset><frame>: U+FFFD from a character reference sets frameset-ok to "not ok"	FAIL
+html/syntax/parsing/resources/tests19.dat | <!doctype html>&#0;<frameset><frame>: Null character reference becomes U+FFFD and sets frameset-ok to "not ok"	PASS
+html/syntax/parsing/resources/tests19.dat | <!doctype html>&#xFFFD;<frameset><frame>: U+FFFD from a character reference sets frameset-ok to "not ok"	PASS
 html/syntax/parsing/resources/tests19.dat | <!doctype html><a><b></a><basefont>	PASS
 html/syntax/parsing/resources/tests19.dat | <!doctype html><a><b></a><bgsound>	PASS
 html/syntax/parsing/resources/tests19.dat | <!doctype html><applet><frameset>	PASS
@@ -16573,7 +16573,7 @@ html/syntax/parsing/resources/tests19.dat | <!doctype html><select><option><opti
 html/syntax/parsing/resources/tests19.dat | <!doctype html><summary><article></summary>a	PASS
 html/syntax/parsing/resources/tests19.dat | <!doctype html><svg/><foo>	PASS
 html/syntax/parsing/resources/tests19.dat | <!doctype html><svg> </svg><frameset><frame>	PASS
-html/syntax/parsing/resources/tests19.dat | <!doctype html><svg>&#xFFFD;</svg><frameset><frame>: U+FFFD in foreign content sets frameset-ok to "not ok"	FAIL
+html/syntax/parsing/resources/tests19.dat | <!doctype html><svg>&#xFFFD;</svg><frameset><frame>: U+FFFD in foreign content sets frameset-ok to "not ok"	PASS
 html/syntax/parsing/resources/tests19.dat | <!doctype html><svg></svg><frameset><frame>	PASS
 html/syntax/parsing/resources/tests19.dat | <!doctype html><svg><foreignObject><div> <frameset><frame>	PASS
 html/syntax/parsing/resources/tests19.dat | <!doctype html><svg>a</svg><frameset><frame>	PASS
@@ -16589,7 +16589,7 @@ html/syntax/parsing/resources/tests19.dat | <!doctype html><textarea></textarea>
 html/syntax/parsing/resources/tests19.dat | <!doctype html><wbr><frameset>	PASS
 html/syntax/parsing/resources/tests19.dat | <!doctype html><xmp></xmp><frameset>	PASS
 html/syntax/parsing/resources/tests19.dat | <!doctype html>a<i>b<table>c<b>d</i>e</b>f	PASS
-html/syntax/parsing/resources/tests19.dat | <!doctype html>�<frameset><frame>: U+FFFD character sets frameset-ok to "not ok"	FAIL
+html/syntax/parsing/resources/tests19.dat | <!doctype html>�<frameset><frame>: U+FFFD character sets frameset-ok to "not ok"	PASS
 html/syntax/parsing/resources/tests19.dat | <html> a <frameset></frameset>	PASS
 html/syntax/parsing/resources/tests19.dat | <html><frameset></frameset></html><!doctype html>	PASS
 html/syntax/parsing/resources/tests19.dat | <html><ruby>a<rb>b<rt></ruby></html>	PASS
@@ -17671,7 +17671,7 @@ web-animations/animation-model/animation-types/accumulation-per-property-002.htm
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | stroke-linecap: "round" onto "square"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | stroke-linecap: "square" onto "round"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | stroke-linejoin: "miter" onto "round"	PASS
-web-animations/animation-model/animation-types/accumulation-per-property-002.html | stroke-linejoin: "round" onto "miter"	FAIL
+web-animations/animation-model/animation-types/accumulation-per-property-002.html | stroke-linejoin: "round" onto "miter"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | stroke-miterlimit: positive number	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | stroke-opacity: [0, 1] number	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | stroke-opacity: [0, 1] number (clamped)	PASS
@@ -18245,7 +18245,7 @@ web-animations/animation-model/animation-types/addition-per-property-002.html | 
 web-animations/animation-model/animation-types/addition-per-property-002.html | stroke-linecap: "round" onto "square"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | stroke-linecap: "square" onto "round"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | stroke-linejoin: "miter" onto "round"	PASS
-web-animations/animation-model/animation-types/addition-per-property-002.html | stroke-linejoin: "round" onto "miter"	FAIL
+web-animations/animation-model/animation-types/addition-per-property-002.html | stroke-linejoin: "round" onto "miter"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | stroke-miterlimit: positive number	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | stroke-opacity: [0, 1] number	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | stroke-opacity: [0, 1] number (clamped)	PASS
@@ -18374,9 +18374,9 @@ web-animations/animation-model/animation-types/interpolation-per-property-001.ht
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-color supports animating as color of hsla()	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-color supports animating as color of rgb()	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-color supports animating as color of rgba()	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with linear easing	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-origin uses discrete animation when animating between "padding-box" and "content-box" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-origin uses discrete animation when animating between "padding-box" and "content-box" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-origin uses discrete animation when animating between "padding-box" and "content-box" with linear easing	PASS
@@ -18429,9 +18429,9 @@ web-animations/animation-model/animation-types/interpolation-per-property-001.ht
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-image-repeat uses discrete animation when animating between "stretch repeat" and "round space" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-image-repeat uses discrete animation when animating between "stretch repeat" and "round space" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-image-repeat uses discrete animation when animating between "stretch repeat" and "round space" with linear easing	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-image-source uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-image-source uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-image-source uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with linear easing	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-image-source uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-image-source uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-image-source uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-left-color supports animating as color of #RGB	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-left-color supports animating as color of #RGBa	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-left-color supports animating as color of hsl()	PASS
@@ -18762,12 +18762,12 @@ web-animations/animation-model/animation-types/interpolation-per-property-002.ht
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | line-height uses discrete animation when animating between "normal" and "10px" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | line-height uses discrete animation when animating between "normal" and "10px" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | line-height uses discrete animation when animating between "normal" and "10px" with linear easing	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style uses discrete animation when animating between "inside url("http://localhost/test-1") circle" and "outside url("http://localhost/test-2") square" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style uses discrete animation when animating between "inside url("http://localhost/test-1") circle" and "outside url("http://localhost/test-2") square" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style uses discrete animation when animating between "inside url("http://localhost/test-1") circle" and "outside url("http://localhost/test-2") square" with linear easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with linear easing	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style uses discrete animation when animating between "inside url("http://localhost/test-1") circle" and "outside url("http://localhost/test-2") square" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style uses discrete animation when animating between "inside url("http://localhost/test-1") circle" and "outside url("http://localhost/test-2") square" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style uses discrete animation when animating between "inside url("http://localhost/test-1") circle" and "outside url("http://localhost/test-2") square" with linear easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style-position uses discrete animation when animating between "inside" and "outside" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style-position uses discrete animation when animating between "inside" and "outside" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style-position uses discrete animation when animating between "inside" and "outside" with linear easing	PASS
@@ -18982,9 +18982,9 @@ web-animations/animation-model/animation-types/interpolation-per-property-002.ht
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | stroke-linecap uses discrete animation when animating between "round" and "square" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | stroke-linecap uses discrete animation when animating between "round" and "square" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | stroke-linecap uses discrete animation when animating between "round" and "square" with linear easing	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | stroke-linejoin uses discrete animation when animating between "round" and "miter" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | stroke-linejoin uses discrete animation when animating between "round" and "miter" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | stroke-linejoin uses discrete animation when animating between "round" and "miter" with linear easing	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | stroke-linejoin uses discrete animation when animating between "round" and "miter" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | stroke-linejoin uses discrete animation when animating between "round" and "miter" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | stroke-linejoin uses discrete animation when animating between "round" and "miter" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | stroke-miterlimit supports animating as a positive number	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | stroke-opacity supports animating as a [0, 1] number	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | table-layout uses discrete animation when animating between "auto" and "fixed" with effect easing	PASS
@@ -19209,12 +19209,12 @@ web-animations/interfaces/AnimationEffect/getComputedTiming.html | getComputedTi
 web-animations/interfaces/AnimationEffect/getComputedTiming.html | getComputedTiming().endTime for an infinite iteration count	PASS
 web-animations/interfaces/AnimationEffect/getComputedTiming.html | getComputedTiming().endTime for an non-zero duration and negative delay	PASS
 web-animations/interfaces/AnimationEffect/getComputedTiming.html | getComputedTiming().endTime for an non-zero duration and negative delay greater than active duration	PASS
-web-animations/interfaces/AnimationEffect/getComputedTiming.html | getComputedTiming().startTime for a negative delay	FAIL
-web-animations/interfaces/AnimationEffect/getComputedTiming.html | getComputedTiming().startTime for a non-default iteration count and iterationStart	FAIL
-web-animations/interfaces/AnimationEffect/getComputedTiming.html | getComputedTiming().startTime for a non-zero duration and delay	FAIL
-web-animations/interfaces/AnimationEffect/getComputedTiming.html | getComputedTiming().startTime for an empty KeyframeEffectOptions object	FAIL
-web-animations/interfaces/AnimationEffect/getComputedTiming.html | getComputedTiming().startTime for an infinite duration	FAIL
-web-animations/interfaces/AnimationEffect/getComputedTiming.html | values of getComputedTiming() when a KeyframeEffect is constructed without any KeyframeEffectOptions object	FAIL
+web-animations/interfaces/AnimationEffect/getComputedTiming.html | getComputedTiming().startTime for a negative delay	PASS
+web-animations/interfaces/AnimationEffect/getComputedTiming.html | getComputedTiming().startTime for a non-default iteration count and iterationStart	PASS
+web-animations/interfaces/AnimationEffect/getComputedTiming.html | getComputedTiming().startTime for a non-zero duration and delay	PASS
+web-animations/interfaces/AnimationEffect/getComputedTiming.html | getComputedTiming().startTime for an empty KeyframeEffectOptions object	PASS
+web-animations/interfaces/AnimationEffect/getComputedTiming.html | getComputedTiming().startTime for an infinite duration	PASS
+web-animations/interfaces/AnimationEffect/getComputedTiming.html | values of getComputedTiming() when a KeyframeEffect is constructed without any KeyframeEffectOptions object	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Allows setting iterations to a double value	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Allows setting iterations to infinity	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Allows setting the delay of an animation in progress: large negative delay that causes the animation to be finished	PASS

@@ -214,6 +214,8 @@ pub struct EffectTiming {
 pub struct ComputedTiming {
     /// The timing, with `fill: auto` as `none` and the duration as a number.
     pub timing: EffectTiming,
+    /// `startTime`: where the effect's own timeline begins, always 0 (the delay is not an offset of it).
+    pub start_time: f64,
     /// `endTime`: delay plus active duration plus end delay.
     pub end_time: f64,
     pub active_duration: f64,
@@ -446,6 +448,7 @@ impl Animation {
             }
             Some(ComputedTiming {
                 timing: effect_timing(&raw),
+                start_time: raw.start_time,
                 end_time: raw.end_time,
                 active_duration: raw.active_duration,
                 local_time: time(raw.local_time_resolved, raw.local_time),

@@ -43,6 +43,23 @@ using namespace HTMLNames;
 // same name and value (CSSTokenizerInputStream.h); the HTML tokenizer has its own so that it does not need the CSS parser.
 static constexpr char16_t kHTMLTokenizerEndOfFile = 0;
 
+// A U+0000 in the input comes out of the input stream preprocessor as U+FFFD, except in the states that skip it (Data,
+// RCDATA and RAWTEXT, unless the tree builder forces the replacement). Some states hand a character they already read to
+// the Data state or to a CDATA section ("reconsume"); a U+0000 there arrives as the replacement character, and this tells it
+// from a U+FFFD that was in the input, which the source still holds as it was.
+// https://html.spec.whatwg.org/multipage/parsing.html#preprocessing-the-input-stream
+static bool isReplacedNullCharacter(const SegmentedString& source, char16_t character)
+{
+    return character == replacementCharacter && !source.isEmpty() && !source.currentCharacter();
+}
+
+// Buffers a U+0000 that was in the input. The end-of-file marker has the same value, so bufferCharacter(), which asserts that
+// it is not given the marker, cannot take it.
+static void bufferNullCharacter(HTMLToken& token)
+{
+    token.appendToCharacter(Latin1Character { 0 });
+}
+
 // https://html.spec.whatwg.org/multipage/parsing.html#data-state
 // In the Data state, '<' switches to TagOpenState, '&' switches to a character
 // reference, and '\0' is a parse error. '\r' and '\n' require special handling
@@ -262,6 +279,16 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
         }
         if (character == kHTMLTokenizerEndOfFile)
             return emitEndOfFile(source);
+        if (isReplacedNullCharacter(source, character)) {
+            // Only reached by reconsuming a U+0000 that another state read ("<" followed by U+0000), or in foreign content,
+            // where the preprocessor does not skip it. The standard emits it as it is. HTML content ignores it (the tree
+            // builder does that for us here, by never seeing it); foreign content turns it into U+FFFD itself, which is
+            // why it must not be replaced here: a U+FFFD that comes from U+0000 leaves the frameset-ok flag alone, one that
+            // was in the input clears it.
+            if (m_forceNullCharacterReplacement)
+                bufferNullCharacter(m_token);
+            ADVANCE_TO(DataState);
+        }
         bufferCharacter(character);
         // Optimization: scan ahead for a run of plain-text characters in the
         // current 8-bit substring and buffer them all at once, avoiding the
@@ -1493,6 +1520,12 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             ADVANCE_PAST_NON_NEWLINE_TO(CDATASectionRightSquareBracketState);
         if (character == kHTMLTokenizerEndOfFile)
             RECONSUME_IN(DataState);
+        if (isReplacedNullCharacter(source, character)) {
+            // As in the Data state: foreign content makes U+FFFD of it, an HTML integration point ignores it.
+            if (m_forceNullCharacterReplacement)
+                bufferNullCharacter(m_token);
+            ADVANCE_TO(CDATASectionState);
+        }
         bufferCharacter(character);
         ADVANCE_TO(CDATASectionState);
     END_STATE()

@@ -522,11 +522,11 @@ void HTMLConstructionSite::insertHTMLBodyElement(AtomHTMLToken&& token)
 
 void HTMLConstructionSite::insertHTMLFormElement(AtomHTMLToken&& token)
 {
+    // Only for a form outside template contents (the tree builder inserts one inside them with insertHTMLElement), so
+    // the form element pointer is always set to the new element.
+    ASSERT(!openElements().hasTemplateInHTMLScope());
     auto formElement = downcast<HTMLFormElement>(createHTMLElement(token));
-    // If there is no template element on the stack of open elements, set the
-    // form element pointer to point to the element created.
-    if (!openElements().hasTemplateInHTMLScope())
-        m_form = formElement.ptr();
+    m_form = formElement.ptr();
     attachLater(protect(currentNode()), formElement.copyRef());
     m_openElements.push(HTMLStackItem(WTF::move(formElement), WTF::move(token)));
 }

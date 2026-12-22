@@ -64,11 +64,65 @@ using namespace HTMLNames;
 
 namespace {
 
-inline bool NODELETE isASCIIWhitespaceOrReplacementCharacter(char16_t character)
+// The characters that leave the frameset-ok flag alone: the whitespace of the standard (a U+0000 that reaches the tree
+// builder is one the standard ignores or replaces without touching the flag). U+FFFD is not among them: when the input
+// holds one, or a character reference makes one, the flag is cleared.
+// https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody
+inline bool NODELETE isFramesetOkCharacter(char16_t character)
 {
-    return isASCIIWhitespace(character) || character == replacementCharacter;
+    return isASCIIWhitespace(character) || !character;
 }
 
+// The context elements of a fragment whose content the tokenizer starts out reading as RCDATA or RAWTEXT (the same list as
+// HTMLTokenizer::updateStateFor). Their fragment is parsed in the "in body" insertion mode, so the context element is the only
+// thing that says the characters are text: U+0000 in it becomes U+FFFD instead of being ignored.
+// https://html.spec.whatwg.org/multipage/parsing.html#parsing-html-fragments
+bool isTextContentContextElement(const Element& contextElement, bool scriptingEnabled)
+{
+    if (!contextElement.isHTMLElement())
+        return false;
+    switch (contextElement.elementName()) {
+    case HTML::title:
+    case HTML::textarea:
+    case HTML::style:
+    case HTML::xmp:
+    case HTML::iframe:
+    case HTML::noembed:
+    case HTML::noframes:
+        return true;
+    case HTML::noscript:
+        return scriptingEnabled;
+    default:
+        return false;
+    }
+}
+
+// What the tokenizer needs to know about the adjusted current node after each token, and before the first one:
+//  - forceNullCharacterReplacement: U+0000 must not be skipped. It is turned into U+FFFD by the tokenizer in text (RCDATA,
+//    RAWTEXT and script data), and passed on to the tree builder as it is in foreign content, which replaces it itself.
+//    Where the standard has the tree builder ignore U+0000 (HTML content), the tokenizer skips it.
+//  - shouldAllowCDATA: a CDATA section is a section of characters whenever the adjusted current node is not in the HTML
+//    namespace.
+// Both follow the tree construction dispatcher; integration points count as HTML content for the first and not for the second.
+// https://html.spec.whatwg.org/multipage/parsing.html#tree-construction
+void updateTokenizerForAdjustedCurrentNode(HTMLTokenizer& tokenizer, bool inTextInsertionMode, bool inTextContentContext, bool adjustedCurrentNodeIsForeign, bool inForeignContent)
+{
+    tokenizer.setForceNullCharacterReplacement(inTextInsertionMode || inTextContentContext || inForeignContent);
+    tokenizer.setShouldAllowCDATA(adjustedCurrentNodeIsForeign);
+}
+
+}
+
+// Inserts a form element for the "form" start tag, which the "in body" and "in table" rules handle alike. Inside template
+// contents the form element pointer is neither read nor set (a form inside a template is not "the" form of the document),
+// so there the form is inserted like any other element.
+// https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody
+static void insertFormElement(HTMLConstructionSite& tree, AtomHTMLToken&& token, bool inTemplateContents)
+{
+    if (inTemplateContents)
+        tree.insertHTMLElement(WTF::move(token));
+    else
+        tree.insertHTMLFormElement(WTF::move(token));
 }
 
 static inline TextPosition NODELETE uninitializedPositionValue1()
@@ -233,8 +287,13 @@ private:
 
 inline bool HTMLTreeBuilder::isParsingTemplateContents() const
 {
-    return m_tree.openElements().containsTemplateElement()
-        && m_tree.openElements().hasTemplateInHTMLScope();
+    if (m_tree.openElements().containsTemplateElement() && m_tree.openElements().hasTemplateInHTMLScope())
+        return true;
+    // A fragment parsed for a template element as its context has no template on the stack of open elements (the context
+    // element is not on it), but "in template" is on the stack of template insertion modes from the start: its content is
+    // template content, parsed by the same rules.
+    // https://html.spec.whatwg.org/multipage/parsing.html#parsing-html-fragments
+    return isParsingFragment() && !m_templateInsertionModes.isEmpty();
 }
 
 inline bool HTMLTreeBuilder::isParsingFragmentOrTemplateContents() const
@@ -271,6 +330,14 @@ HTMLTreeBuilder::HTMLTreeBuilder(HTMLDocumentParser& parser, DocumentFragment& f
 
     auto* formElement = dynamicDowncast<HTMLFormElement>(contextElement);
     m_tree.setForm(protect(formElement ? formElement : HTMLFormElement::findClosestFormAncestor(contextElement)));
+
+    // The first token is read before constructTree has run: tell the tokenizer about the context element now. (Its state is set
+    // from the context element by the parser right after this, which is why the check is on the element.)
+    bool adjustedCurrentNodeIsForeign = !isInHTMLNamespace(adjustedCurrentStackItem());
+    bool inForeignContent = adjustedCurrentNodeIsForeign
+        && !HTMLElementStack::isHTMLIntegrationPoint(adjustedCurrentStackItem())
+        && !HTMLElementStack::isMathMLTextIntegrationPoint(adjustedCurrentStackItem());
+    updateTokenizerForAdjustedCurrentNode(m_parser->tokenizer(), false, isTextContentContextElement(contextElement, m_options.scriptingFlag), adjustedCurrentNodeIsForeign, inForeignContent);
 
 #if ASSERT_ENABLED
     m_destructionProhibited = false;
@@ -310,27 +377,25 @@ void HTMLTreeBuilder::constructTree(AtomHTMLToken&& token)
     else
         processToken(WTF::move(token));
 
-    // Both flags are computed from the adjusted current node, matching the tree construction
-    // dispatcher. When fragment-parsing with only one element on the stack, the adjusted current
-    // node is the context element, not the DocumentFragment.
+    // The tokenizer's two flags follow the adjusted current node (see updateTokenizerForAdjustedCurrentNode). When
+    // fragment-parsing with only one element on the stack, the adjusted current node is the context element, not the
+    // DocumentFragment.
     //
-    // These two flags use different conditions:
-    // - shouldAllowCDATA follows the tokenizer's markup declaration open state, which switches to
-    //   the CDATA section state whenever there is an adjusted current node and it is not an element
-    //   in the HTML namespace. Integration points are NOT a consideration there, so CDATA sections
-    //   are allowed even when the adjusted current node is an integration point.
-    //   https://html.spec.whatwg.org/multipage/parsing.html#markup-declaration-open-state
-    // - forceNullCharacterReplacement follows the dispatcher's notion of foreign content (used to
-    //   replace U+0000 NULL with U+FFFD), which treats integration points as HTML content and thus
-    //   excludes them.
-    //   https://html.spec.whatwg.org/multipage/parsing.html#tree-construction
+    // shouldAllowCDATA follows the tokenizer's markup declaration open state, which switches to the CDATA section state
+    // whenever there is an adjusted current node and it is not an element in the HTML namespace. Integration points are NOT a
+    // consideration there, so CDATA sections are allowed even when the adjusted current node is an integration point.
+    // https://html.spec.whatwg.org/multipage/parsing.html#markup-declaration-open-state
+    // forceNullCharacterReplacement follows the dispatcher's notion of foreign content, which treats integration points as HTML
+    // content and thus excludes them.
     bool adjustedCurrentNodeIsForeign = !m_tree.isEmpty() && !isInHTMLNamespace(adjustedCurrentStackItem());
     bool inForeignContent = adjustedCurrentNodeIsForeign
         && !HTMLElementStack::isHTMLIntegrationPoint(adjustedCurrentStackItem())
         && !HTMLElementStack::isMathMLTextIntegrationPoint(adjustedCurrentStackItem());
+    // The tokenizer stays in its RCDATA or RAWTEXT state for the context element of a fragment until the element's end tag.
+    bool inTextContentContext = isParsingFragment() && !m_parser->tokenizer().isInDataState()
+        && isTextContentContextElement(m_fragmentContext.contextElement(), m_options.scriptingFlag);
 
-    m_parser->tokenizer().setForceNullCharacterReplacement(m_insertionMode == InsertionMode::Text || inForeignContent);
-    m_parser->tokenizer().setShouldAllowCDATA(adjustedCurrentNodeIsForeign);
+    updateTokenizerForAdjustedCurrentNode(m_parser->tokenizer(), m_insertionMode == InsertionMode::Text, inTextContentContext, adjustedCurrentNodeIsForeign, inForeignContent);
 
 #if ASSERT_ENABLED
     m_destructionProhibited = false;
@@ -713,7 +778,7 @@ void HTMLTreeBuilder::processStartTagForInBody(AtomHTMLToken&& token)
             return;
         }
         processFakePEndTagIfPInButtonScope();
-        m_tree.insertHTMLFormElement(WTF::move(token));
+        insertFormElement(m_tree, WTF::move(token), isParsingTemplateContents());
         return;
     case TagName::li:
         processCloseWhenNestedTag<isLi>(WTF::move(token));
@@ -1117,7 +1182,7 @@ void HTMLTreeBuilder::processStartTagForInTable(AtomHTMLToken&& token)
         parseError(token);
         if (m_tree.form() && !isParsingTemplateContents())
             return;
-        m_tree.insertHTMLFormElement(WTF::move(token));
+        insertFormElement(m_tree, WTF::move(token), isParsingTemplateContents());
         m_tree.openElements().pop();
         return;
     case TagName::template_:
@@ -2645,7 +2710,7 @@ void HTMLTreeBuilder::processCharacterBufferForInBody(ExternalCharacterTokenBuff
     m_tree.reconstructTheActiveFormattingElements();
     String characters = buffer.takeRemaining();
     m_tree.insertTextNode(characters);
-    if (m_framesetOk && !characters.containsOnly<isASCIIWhitespaceOrReplacementCharacter>())
+    if (m_framesetOk && !characters.containsOnly<isFramesetOkCharacter>())
         m_framesetOk = false;
 }
 
@@ -3043,9 +3108,14 @@ void HTMLTreeBuilder::processTokenInForeignContent(AtomHTMLToken&& token)
         m_tree.insertComment(WTF::move(token));
         return;
     case HTMLToken::Type::Character: {
+        // The tokenizer leaves a U+0000 in foreign content as it is (see updateTokenizerForAdjustedCurrentNode); it becomes
+        // U+FFFD here, and does not clear the frameset-ok flag, while a U+FFFD from the input or from a character reference does.
         String characters = token.characters();
+        bool onlyFramesetOkCharacters = characters.containsOnly<isFramesetOkCharacter>();
+        if (characters.contains(char16_t { 0 }))
+            characters = makeStringByReplacingAll(characters, char16_t { 0 }, replacementCharacter);
         m_tree.insertTextNode(characters);
-        if (m_framesetOk && !characters.containsOnly<isASCIIWhitespaceOrReplacementCharacter>())
+        if (m_framesetOk && !onlyFramesetOkCharacters)
             m_framesetOk = false;
         break;
     }
