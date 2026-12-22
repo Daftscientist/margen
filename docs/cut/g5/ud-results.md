@@ -39,7 +39,7 @@ not from Sources.txt, like the other registrars).
 
 The rule from the design (building, editing, traversing and destroying a tree works with no layout engine, no painter and
 no Page) holds for both: a tree whose context never had a layout service has no lines (only layout makes them), so the
-builder returns without asking (`layoutServiceNeverInstalled`, the I1 helper) and nothing asserts; the dump asks for the
+builder returns without asking (`layoutServiceNeverInstalled`, the I1 helper, applied to the renderer's parent: the lines belong to the block that holds it, and new text without a layout service can join a block that has lines, which then drops them) and nothing asserts; the dump asks for the
 compositor line only for a composited layer. Detaching a layout service after it had run leaves lines in the blocks, so
 the request then needs the service and stops with the capability assertion, as I1's text operations do (STUBS.md
 "G5 U and D").
@@ -138,3 +138,11 @@ file's 6 the closure of the block flow headers.
   family's install function.
 - `scripts/margen-vendor --syntax-check` of the eight files: all OK; again with `-Werror=undefined-inline
   -Werror=undefined-internal -Werror=missing-declarations -Werror=unused-function -UNDEBUG -DASSERT_ENABLED=1`: all OK.
+- Engine job (`scripts/margen-engine`, on Depot, after rebasing onto main 7672eccaa): plumbing 15 of 15, feature tests 29 of 29,
+  WPT subset 11142 of 12465 and LayoutTests 903 of 1074, both with no regression against their baselines. A first run
+  failed one B2 plumbing check (`margen_g5_plumbing`, line 1065, text without a layout service attached to a block that has
+  lines): the builder had asked the new text's own services instead of its parent's, so the block kept stale lines. Fixed
+  in `invalidateLineLayout` (it now asks the parent's services) and the job passes.
+- `margen-vendor --syntax-check-built` on rendering/, paint/g5/ud, layout/algorithms/g5/ud and Margen: 333 checked, 0 failed
+  (the four files already failing at the base commit are not counted). `margen-build` on the ten crates that are packages:
+  all green, tests unchanged.

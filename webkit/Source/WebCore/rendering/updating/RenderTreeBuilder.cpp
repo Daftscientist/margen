@@ -85,11 +85,15 @@ RenderTreeBuilder* RenderTreeBuilder::s_current;
 // After a renderer was inserted or before it is removed, the inline layout of the block that holds it has to
 // follow. That is a layout operation (rendering/stage/ud/TreeBuilderStageClients.h). A tree whose context never
 // had a layout service has no lines, so building one needs no layout engine and there is nothing to ask.
+// The lines belong to the block that holds the renderer, so the request goes to the layout service of the
+// renderer's parent, not the renderer's own: new text that never had a layout service can be attached to a block
+// that has lines, and those lines must then be dropped.
 static void invalidateLineLayout(RenderObject& renderer, IsRemoval isRemoval)
 {
-    if (layoutServiceNeverInstalled(renderer))
+    CheckedPtr parent = renderer.parent();
+    if (!parent || layoutServiceNeverInstalled(*parent))
         return;
-    renderTreeBuilderLayoutClient(renderer).invalidateLineLayoutAfterTreeMutation(renderer, isRemoval);
+    renderTreeBuilderLayoutClient(*parent).invalidateLineLayoutAfterTreeMutation(renderer, isRemoval);
 }
 
 static void getInlineRun(RenderObject* start, RenderObject* boundary, RenderObject*& inlineRunStart, RenderObject*& inlineRunEnd)
