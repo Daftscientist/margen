@@ -1,13 +1,17 @@
 # The integrated engine: build it, link its test programs and run them (docs/TESTING.md).
 #
-# The work runs on a Depot builder through scripts/margen-engine, which keeps the build tree and the compiler cache between
-# runs, so a pull request recompiles only what it changed. This job only starts it, reports the results and keeps them as
-# an artifact. Steps, in order: the build, every plumbing program, the feature tests, the web-platform-tests subset
-# (tests/wpt/) and the WebKit LayoutTests reftests (tests/layouttests/). Any failure, or a test of a baseline that stops
-# passing, fails the job.
+# Steps, in order: the build, every plumbing program, the feature tests, the web-platform-tests subset (tests/wpt/) and the
+# WebKit LayoutTests reftests (tests/layouttests/). Any failure, or a test of a baseline that stops passing, fails the job.
 #
-# Needs the repository secret DEPOT_TOKEN (a Depot project token) and the repository variable DEPOT_PROJECT (the
-# project's id). Pull requests from forks get no secrets, so for them the job reports that it was skipped.
+# Where it runs (docs/BUILDING.md):
+# - On Depot, when the repository secret DEPOT_TOKEN (a Depot project token) and the repository variable DEPOT_PROJECT
+#   (the project's id) are set: scripts/margen-engine runs on a Depot builder, which keeps the build tree and the
+#   compiler cache between runs, so a pull request recompiles only what it changed.
+# - Otherwise, and also when Depot gives no result at all (a token that no longer works, an ended plan), on a
+#   GitHub-hosted runner, through the engine job of remote-build.yml: the same stage in a container of the same image,
+#   with the compiler cache in the GitHub Actions cache. It needs no secret, so it also runs for pull requests from
+#   forks. A build from an empty cache takes about an hour and a half on a standard runner.
+# Either way the results are kept as the engine-results artifact and shown in the job summary.
 #
 # After a merge to main, the readme job writes the web-platform-tests results into README.md (badge and per-area
 # table, scripts/verify/wpt-readme.py) and commits the change.
@@ -28,52 +32,66 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  backend:
+    name: Choose where to build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      depot: ${{ steps.credentials.outputs.depot }}
+    steps:
+      - name: Check the Depot credentials
+        id: credentials
+        env:
+          DEPOT_TOKEN: ${{ secrets.DEPOT_TOKEN }}
+          DEPOT_PROJECT: ${{ vars.DEPOT_PROJECT }}
+        run: |
+          if [ -n "$DEPOT_TOKEN" ] && [ -n "$DEPOT_PROJECT" ]; then
+            echo "depot=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No Depot credentials (DEPOT_TOKEN, DEPOT_PROJECT): the engine is built on a GitHub-hosted runner."
+            echo "depot=false" >> "$GITHUB_OUTPUT"
+          fi
+
   engine:
-    name: Build and test the integrated engine
+    name: Build and test the integrated engine on Depot
+    needs: backend
+    if: needs.backend.outputs.depot == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 180
+    outputs:
+      # yes when Depot gave a result (passing or not); otherwise the engine-gha job builds on GitHub instead.
+      result: ${{ steps.run.outputs.result }}
     env:
       DEPOT_TOKEN: ${{ secrets.DEPOT_TOKEN }}
       DEPOT_PROJECT: ${{ vars.DEPOT_PROJECT }}
+      MARGEN_BUILDER: depot
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4
 
-      - name: Check the Depot credentials
-        id: credentials
-        env:
-          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
-        run: |
-          if [ -n "$DEPOT_TOKEN" ] && [ -n "$DEPOT_PROJECT" ]; then echo "available=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if [ -n "$HEAD_REPOSITORY" ] && [ "$HEAD_REPOSITORY" != "$GITHUB_REPOSITORY" ]; then
-            echo "::notice::Pull requests from forks have no Depot credentials; the engine checks run after the merge."
-            echo "available=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          echo "::error::The repository secret DEPOT_TOKEN and the variable DEPOT_PROJECT are needed (see .github/workflows/engine.yml)."
-          exit 1
-
       - name: Install the Depot CLI
-        if: steps.credentials.outputs.available == 'true'
         uses: depot/setup-action@v1
 
       - name: Build and test on Depot
-        if: steps.credentials.outputs.available == 'true'
-        run: scripts/margen-engine
+        id: run
+        run: |
+          rc=0; scripts/margen-engine || rc=$?
+          if [ ! -f build/.margen-engine/result/status ]; then
+            # A token that no longer works, an ended plan, a builder problem: no result at all. Not this job's
+            # failure to report: the engine-gha job runs the same checks on a GitHub-hosted runner instead.
+            echo "result=none" >> "$GITHUB_OUTPUT"
+            echo "::warning::Depot gave no result (exit $rc); the engine is built on a GitHub-hosted runner instead."
+            exit 0
+          fi
+          echo "result=yes" >> "$GITHUB_OUTPUT"
+          exit "$rc"
 
       - name: Summarize the results
-        if: always() && steps.credentials.outputs.available == 'true'
-        run: |
-          r=build/.margen-engine/result
-          { echo "## Integrated engine"; echo; echo '```'; cat "$r/summary.txt" 2>/dev/null; echo '```'
-            if [ -f "$r/wpt/areas.json" ]; then
-              echo; echo "### Web-platform-tests subset"; echo; python3 scripts/verify/wpt-readme.py "$r/wpt/areas.json" --markdown
-              echo; echo '```'; head -40 "$r/wpt/compare.txt"; echo '```'
-            fi
-            if [ -f "$r/layouttests/run.log" ]; then echo; echo "### LayoutTests reftests"; echo; echo '```'; tail -5 "$r/layouttests/run.log"; echo '```'; fi
-          } >> "$GITHUB_STEP_SUMMARY"
+        if: always() && steps.run.outputs.result == 'yes'
+        run: scripts/gha-build/runner.sh summary build/.margen-engine/result >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the results
-        if: always() && steps.credentials.outputs.available == 'true'
+        if: always() && steps.run.outputs.result == 'yes'
         uses: actions/upload-artifact@v4
         with:
           name: engine-results
@@ -81,11 +99,29 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
+  engine-gha:
+    name: Build and test the integrated engine on GitHub
+    needs: [backend, engine]
+    # Without Depot credentials, or when Depot gave no result. Not after a cancellation (a newer push to the pull request).
+    if: >-
+      !cancelled() && needs.backend.result == 'success' &&
+      (needs.backend.outputs.depot != 'true' || needs.engine.outputs.result != 'yes')
+    permissions:
+      contents: read
+      packages: write
+      actions: write
+    uses: ./.github/workflows/remote-build.yml
+    with:
+      mode: engine
+      artifact: engine-results
+
   readme:
     name: Update the README's web-platform-tests results
-    needs: engine
+    needs: [engine, engine-gha]
     # Also after a failed run: the README shows what main does, regressions included.
-    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.engine.result != 'skipped'
+    if: >-
+      !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      (needs.engine.outputs.result == 'yes' || needs.engine-gha.result == 'success' || needs.engine-gha.result == 'failure')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
