@@ -5,10 +5,10 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | | |
 |---|---|
 | Tests in this group | 4 (4 WPT reftests); the list is [tests/wpt-ref-block-in-inline.txt](tests/wpt-ref-block-in-inline.txt) |
-| First goal (stage) | layout |
-| Crates | `boxlayout` |
+| First goal (stage) | paint |
+| Crates | `paintcompose` |
 | Effort estimate | 3 days |
-| How sure the cause is | unconfirmed (first guess from the failing output or the pixel difference; confirm before building) |
+| How sure the cause is | checked (every test rendered next to its reference; see the result below) |
 
 ### Cause
 
@@ -19,6 +19,15 @@ A block-level child of an inline splits the line; in these tests a float or a po
 1. Diff each of the four renders and name the rule (anonymous block split, float next to a split, relative offset of the continuation); split the group.
 
 Start by running the tests of this group in the engine job (`scripts/margen-engine --steps build,wpt,layouttests`) and reading the first failure line of three of them, to confirm the cause above before you change code.
+
+### Result
+
+Done on 2026-12-22 (package `gap-block-floats`): 2 of 4 pass, both before this package. The layout of the other two is right; the difference is paint, so the group belongs to the crate that paints blocks and layers.
+
+| Test | Cause | State |
+|---|---|---|
+| `block-in-inline-relpos-002` | The float is in an inline box with `position: relative`. Its containing block paints it and does not add the offset of the inline box. | Fails, also in Firefox and Safari. |
+| `block-in-inline-float-in-layer-001` | The same with a layer: the inline box has a filter, and the containing block paints the float outside of that layer, without the filter. | Fails, also in Safari. |
 
 ### Done when
 

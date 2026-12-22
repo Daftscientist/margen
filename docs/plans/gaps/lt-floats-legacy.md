@@ -26,13 +26,13 @@ Updated 2026-12-22 by the package `gap-font-strut`: `fast/block/float/float-box-
 
 ### Result
 
-Done on 2026-12-22 (package `gap-inline-floats`): 5 of 7 pass. The first guess (float avoidance off by the margin) holds for one test only. The list keeps the 2 tests that do not pass in this tree.
+Done on 2026-12-22 (packages `gap-inline-floats` and `gap-block-floats`): 6 of 7 pass. The first guess (float avoidance off by the margin) holds for one test only. The list keeps the test that does not pass.
 
 | Test | Cause | State |
 |---|---|---|
 | `float-box-with-negative-horizontal-margin` | The vertical metrics of the default font. | Passes since group 16. |
 | `floats-offset-image-quirk`, `-quirk-lineheight`, `-strict`, `-strict-lineheight` | `GraphicsContextSkia::drawRect` strokes the region that is the border itself, so the grey outline of an image without a source is painted half a pixel outside of its box and shows around the black cover (160 pixels). | Pass since the merge of `gap-inline-floats`. |
-| `float-avoider-with-negative-margin` | The block with the negative margin moves below the float, as `new-fc-beside-float-with-margin-rtl` in [group 69](wpt-ref-bfc-beside-float.md#result). | Fails, also in WebKit trunk ([279297](https://webkit.org/b/279297)). |
+| `float-avoider-with-negative-margin` | The block with the negative margin moved below the float, as `new-fc-beside-float-with-margin-rtl` in [group 69](wpt-ref-bfc-beside-float.md#result). | Passes since `gap-block-floats`. |
 | `floats-wrap-inside-inline-007` | The first word is 60.57px wide in the default font and 60px are free beside the floats, so it moves down one line more than the test expects. Passes with Liberation Serif, whose letters are narrower. | Fails. The layout is right for this font. |
 
 ### Done when
