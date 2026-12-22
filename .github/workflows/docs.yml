@@ -77,6 +77,14 @@ jobs:
       - name: The menu, search, languages, themes, demo and keyboard work
         run: node docs/site/checks/use.mjs target/margen-docs
 
+      - name: Take pictures of the main pages, on a desk and on a phone, light and dark
+        run: node docs/site/checks/shots.mjs target/margen-docs target/shots
+      - name: Keep the pictures, for whoever reviews the change
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: target/shots
+
       - name: Keep the site for GitHub Pages
         uses: actions/upload-pages-artifact@v3
         with:

@@ -12,12 +12,14 @@ node docs/site/checks/shots.mjs target/margen-docs target/shots  # pictures to l
 `phone.mjs` fails if a page is wider than the screen, if something sticks out of it, if a target is smaller than 44
 pixels, or if a page asks for a file that is not there.
 
-The [docs workflow](../../../.github/workflows/docs.yml) runs the first two on every push.
+The [docs workflow](../../../.github/workflows/docs.yml) runs all three on every push. Its run page has the pictures to
+download, under "screenshots".
 
 ## Ask a reader
 
 No program can tell whether a page is clear. After a large change, give the built site, and nothing else, to somebody
-who has never seen Margen (a person, or an agent in a folder of its own with the engine installed). Once per language:
+who has never seen Margen: a person, or an agent in a folder of its own with the engine installed. An agent without tools
+works too: paste the pages it asks for, run its programs, and send back what they print. Once per language:
 
 > Write a program that opens `<ul id=list class=fruit><li>Lemon</li><li>Plum</li></ul>`, adds a class, an attribute and
 > an item, reads them back and prints them. Run it. Then list every page you read, every failed run and why, and every
