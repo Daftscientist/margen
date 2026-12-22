@@ -55,6 +55,7 @@
 #include "CSSPropertyParserOptions.h"
 #include "CSSPropertyParserState.h"
 #include "CSSPropertyParsing.h"
+#include "CSSStringValue.h"
 #include "CSSUnicodeRangeValue.h"
 #include "CSSValuePair.h"
 #include "StyleKeyword+Mappings.h"
@@ -459,6 +460,36 @@ std::optional<UnresolvedFont> parseUnresolvedFont(const String& string, NOESCAPE
 }
 
 // MARK: 'font-size-adjust'
+
+RefPtr<CSSValue> consumeFontLanguageOverride(CSSParserTokenRange& range, CSS::PropertyParserState&)
+{
+    // normal | <string>
+    // https://drafts.csswg.org/css-fonts-4/#font-language-override-prop
+    // The string is an OpenType language system tag: one to four printable ASCII characters, padded with spaces to
+    // four. A string that cannot be such a tag ("", "turkish", "xøx", "ENG  ") is invalid. Trailing spaces are not
+    // significant, so the shortest form leaves them out ("ENG " is "ENG"); leading spaces are kept.
+
+    if (range.peek().id() == CSSValueNormal)
+        return CSSKeywordValue::create(range.consumeIncludingWhitespace().id());
+
+    if (range.peek().type() != StringToken)
+        return nullptr;
+
+    constexpr unsigned maximumTagLength = 4;
+    auto tag = range.peek().value();
+    if (tag.isEmpty() || tag.length() > maximumTagLength)
+        return nullptr;
+    for (auto character : tag.codeUnits()) {
+        if (!isASCIIPrintable(character))
+            return nullptr;
+    }
+    range.consumeIncludingWhitespace();
+
+    size_t length = tag.length();
+    while (length && tag[length - 1] == ' ')
+        --length;
+    return CSSStringValue::create(CSS::String { tag.left(length).toString() });
+}
 
 RefPtr<CSSValue> consumeFontSizeAdjust(CSSParserTokenRange& range, CSS::PropertyParserState& state)
 {

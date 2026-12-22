@@ -147,6 +147,7 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyFloodColor,
         CSSPropertyID::CSSPropertyFloodOpacity,
         CSSPropertyID::CSSPropertyFlowTolerance,
+        CSSPropertyID::CSSPropertyFontLanguageOverride,
         CSSPropertyID::CSSPropertyGlyphOrientationVertical,
         CSSPropertyID::CSSPropertyGridAutoColumns,
         CSSPropertyID::CSSPropertyGridAutoFlow,
@@ -1178,6 +1179,24 @@ StylePropertyShorthand maskPositionShorthand()
     return StylePropertyShorthand(CSSPropertyID::CSSPropertyMaskPosition, std::span { maskPositionProperties });
 }
 
+StylePropertyShorthand maxSizeShorthand()
+{
+    static const CSSPropertyID maxSizeProperties[] = {
+        CSSPropertyID::CSSPropertyMaxWidth,
+        CSSPropertyID::CSSPropertyMaxHeight,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyMaxSize, std::span { maxSizeProperties });
+}
+
+StylePropertyShorthand minSizeShorthand()
+{
+    static const CSSPropertyID minSizeProperties[] = {
+        CSSPropertyID::CSSPropertyMinWidth,
+        CSSPropertyID::CSSPropertyMinHeight,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyMinSize, std::span { minSizeProperties });
+}
+
 StylePropertyShorthand offsetShorthand()
 {
     static const CSSPropertyID offsetProperties[] = {
@@ -1737,6 +1756,10 @@ StylePropertyShorthand shorthandForProperty(CSSPropertyID id)
         return maskBorderShorthand();
     case CSSPropertyID::CSSPropertyMaskPosition:
         return maskPositionShorthand();
+    case CSSPropertyID::CSSPropertyMaxSize:
+        return maxSizeShorthand();
+    case CSSPropertyID::CSSPropertyMinSize:
+        return minSizeShorthand();
     case CSSPropertyID::CSSPropertyOffset:
         return offsetShorthand();
     case CSSPropertyID::CSSPropertyOutline:
@@ -2056,6 +2079,12 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyMaskComposite:
     case CSSPropertyID::CSSPropertyMaskMode:
         return StylePropertyShorthandVector{allShorthand(), maskShorthand()};
+    case CSSPropertyID::CSSPropertyMaxHeight:
+    case CSSPropertyID::CSSPropertyMaxWidth:
+        return StylePropertyShorthandVector{allShorthand(), maxSizeShorthand()};
+    case CSSPropertyID::CSSPropertyMinHeight:
+    case CSSPropertyID::CSSPropertyMinWidth:
+        return StylePropertyShorthandVector{allShorthand(), minSizeShorthand()};
     case CSSPropertyID::CSSPropertyOffsetAnchor:
     case CSSPropertyID::CSSPropertyOffsetDistance:
     case CSSPropertyID::CSSPropertyOffsetPath:
@@ -2285,6 +2314,7 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyFloodColor:
     case CSSPropertyID::CSSPropertyFloodOpacity:
     case CSSPropertyID::CSSPropertyFlowTolerance:
+    case CSSPropertyID::CSSPropertyFontLanguageOverride:
     case CSSPropertyID::CSSPropertyFontPalette:
     case CSSPropertyID::CSSPropertyGlyphOrientationVertical:
     case CSSPropertyID::CSSPropertyHangingPunctuation:
@@ -2306,13 +2336,9 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyMathShift:
     case CSSPropertyID::CSSPropertyMathStyle:
     case CSSPropertyID::CSSPropertyMaxBlockSize:
-    case CSSPropertyID::CSSPropertyMaxHeight:
     case CSSPropertyID::CSSPropertyMaxInlineSize:
-    case CSSPropertyID::CSSPropertyMaxWidth:
     case CSSPropertyID::CSSPropertyMinBlockSize:
-    case CSSPropertyID::CSSPropertyMinHeight:
     case CSSPropertyID::CSSPropertyMinInlineSize:
-    case CSSPropertyID::CSSPropertyMinWidth:
     case CSSPropertyID::CSSPropertyMixBlendMode:
     case CSSPropertyID::CSSPropertyObjectFit:
     case CSSPropertyID::CSSPropertyObjectPosition:

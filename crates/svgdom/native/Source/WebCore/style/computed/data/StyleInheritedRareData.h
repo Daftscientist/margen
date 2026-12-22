@@ -33,6 +33,7 @@
 #include <WebCore/StyleColor.h>
 #include <WebCore/StyleCursor.h>
 #include <WebCore/StyleDynamicRangeLimit.h>
+#include <WebCore/StyleFontLanguageOverride.h>
 #include <WebCore/StyleHangingPunctuation.h>
 #include <WebCore/StyleHyphenateCharacter.h>
 #include <WebCore/StyleHyphenateLimitEdge.h>
@@ -151,6 +152,7 @@ public:
     DynamicRangeLimit dynamicRangeLimit;
     TextShadows textShadow;
     HyphenateCharacter hyphenateCharacter;
+    FontLanguageOverride fontLanguageOverride;
     DataRef<CustomPropertyData> customProperties;
     OptionSet<EventListenerRegionType> eventListenerRegionTypes;
     StrokeWidth strokeWidth;
