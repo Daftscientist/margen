@@ -30,7 +30,7 @@ The next read of geometry, such as `getBoundingClientRect()`, then lays out what
 
 ## What works today, and what is planned
 
-**Works today, in the whole engine.** The engine job builds this crate's files with the rest of the engine and runs these checks:
+**Works today, in the whole engine.** The engine job builds this crate's files with the rest of the engine and runs these checks, except the two marked ¹, which it runs once their program has a build target:
 
 | What | Checked by |
 |---|---|
@@ -52,7 +52,7 @@ The next read of geometry, such as `getBoundingClientRect()`, then lays out what
 - **Building and linking on its own.** It waits for `rendertree` to hold the renderer classes ([docs/plans/rendertree.md](../../docs/plans/rendertree.md)). Then this crate gets a build script like the other C++ crates, depends on `rendertree`, `animtimeline` and `cssstyle`, and installs itself as the document update driver in place of `cssstyle`'s renderer-free one.
 - **A Rust API and tests of its own**: update a document, read the shape of its render tree, and count what a change restyled.
 - **Splitting the update driver.** `DocumentUpdateDriver.cpp` still holds view work next to the composing (hit testing, the caret from a point, event regions, scroll animations, page boxes). That half belongs to the planned `pagerun`.
-- **Tests of this area in the engine job's lists.** The reference tests for generated content, list markers, pseudo-elements and `display` (598 web-platform-tests, of which 394 passed in a trial run on 2026-12-22) are not in the subset yet, nor are WebKit's own for generated content and lists. Tests of restyling after a change are written in JavaScript, which Margen does not run; until a script engine can be plugged in, `margen_stylecompose_plumbing` covers that ground.
+- **Tests of this area in the engine job's lists.** The reference tests for generated content, list markers, pseudo-elements and `display` (598 web-platform-tests, of which 394 passed in a trial run on 2026-12-22) are not in the subset yet, nor are WebKit's own for generated content and lists (34, of which 23 passed). Tests of restyling after a change are written in JavaScript, which Margen does not run; until a script engine can be plugged in, `margen_stylecompose_plumbing` covers that ground.
 
 The precise limits are in [docs/STUBS.md](../../docs/STUBS.md) ("stylecompose"); the plan is in [docs/plans/stylecompose.md](../../docs/plans/stylecompose.md).
 

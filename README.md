@@ -30,8 +30,8 @@
   <br>
   <!-- readme-stats:begin -->
   <img alt="31 crates" src="https://img.shields.io/badge/crates-31-536F0A?labelColor=181B17">
-  <img alt="625 test functions in the crates" src="https://img.shields.io/badge/tests-625-536F0A?labelColor=181B17">
-  <img alt="952,441 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-952%2C441-536F0A?labelColor=181B17">
+  <img alt="626 test functions in the crates" src="https://img.shields.io/badge/tests-626-536F0A?labelColor=181B17">
+  <img alt="952,505 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-952%2C505-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-22" src="https://img.shields.io/badge/counted-2026--12--22-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
   <br>
@@ -135,7 +135,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 
 ## Status
 
-31 crates exist today (14 crates you use; the rest are support crates, internal plumbing and tools, and the 2 platform hosts in [`crates/hosts/`](crates/hosts/README.md)); 3 more crates are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
+31 crates exist today (13 crates you use, and `stylecompose`, which owns its code but has no API until it builds on its own; the rest are support crates, internal plumbing and tools, and the 2 platform hosts in [`crates/hosts/`](crates/hosts/README.md)); 3 more crates are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
 
 | Crates | State |
 |---|---|
