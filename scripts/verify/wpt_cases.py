@@ -318,3 +318,36 @@ def all_cases(wpt):
     pages, left_out_pages = page_script_cases(wpt)
     return (_unique(html5lib_cases(wpt)) + qsa_cases(wpt) + css + _unique(animations) + _unique(pages),
             skipped + left_out + left_out_pages)
+
+
+def _selftest():
+    """Checks strip_js_comments and the reading of helper calls on a made-up test page (python3 wpt_cases.py --selftest)."""
+    page = '\n'.join([
+        '<script>',
+        'test_valid_value("float", "left");',
+        '// The following are not yet supported by browsers:',
+        '// test_valid_value("float", "start");',
+        '/* test_valid_value("float", "end");',
+        '   test_valid_value("float", "top"); */',
+        '// Tests basic parsing of the color function',
+        'test_valid_value("float", "right"); // test_valid_value("float", "bottom");',
+        'test_valid_value("content", "\'//\' attr(a)");',
+        "test_valid_value('content', '\"/* not a comment */\"');",
+        '</script>',
+    ])
+    cases, skipped = _helper_cases("t.html", page, lambda kind: "CSSOM")
+    got = [(c["property"], c["value"]) for c in cases]
+    want = [("float", "left"), ("float", "right"), ("content", "'//' attr(a)"), ("content", '"/* not a comment */"')]
+    assert got == want and skipped == 0, "read %r (%d left out), expected %r" % (got, skipped, want)
+    text = "a // b\n/* c\nd */ e 'f // g' \"h /* i */\"\n"
+    stripped = strip_js_comments(text)
+    assert len(stripped) == len(text) and stripped.count("\n") == text.count("\n"), "offsets and lines must be kept"
+    assert stripped == "a     \n    \n     e 'f // g' \"h /* i */\"\n", repr(stripped)
+    print("wpt_cases selftest: ok")
+
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] != ["--selftest"]:
+        sys.exit("usage: wpt_cases.py --selftest")
+    _selftest()
