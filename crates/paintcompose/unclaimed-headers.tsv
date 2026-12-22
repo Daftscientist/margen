@@ -1,0 +1,203 @@
+# Headers the painters include that no crate owns yet: they are still in webkit/, which a crate's own build cannot
+# see. They are why `cargo build -p paintcompose` compiles none of the painters' C++ (README.md). Almost all are the
+# render tree's (the renderer classes, the stage clients the painters implement) or the line boxes of layout.
+# tests/boundary.rs fails when a painter file includes a header that is in no crate and is not listed here.
+# When a crate below the painters takes one of these headers, delete its row (the test prints the rows it found stale).
+#
+# header	where it was on 2026-12-22 (under webkit/)	the painter files that include it
+LayoutIntegrationBoxTreeUpdater.h	Source/WebCore/layout/integration/LayoutIntegrationBoxTreeUpdater.h	LayoutIntegrationInlineContentPainter.h
+LayoutIntegrationCoverage.h	Source/WebCore/layout/integration/LayoutIntegrationCoverage.h	RenderObjectPaint.cpp
+InlineIteratorBoxInlines.h	Source/WebCore/layout/integration/inline/InlineIteratorBoxInlines.h	InlineBoxPainter.cpp, OutlinePainter.cpp, RenderBlockFlowPaint.cpp, RenderImagePaint.cpp, RenderSVGTextPaint.cpp, TextBoxPainter.cpp
+InlineIteratorLineBox.h	Source/WebCore/layout/integration/inline/InlineIteratorLineBox.h	BorderPainter.cpp, EllipsisBoxPainter.h, InlineBoxPainter.cpp, OutlinePainter.cpp, RenderElementPaint.cpp, RenderImagePaint.cpp, TextBoxPainter.cpp, TextDecorationPainter.cpp
+InlineIteratorLineBoxInlines.h	Source/WebCore/layout/integration/inline/InlineIteratorLineBoxInlines.h	RenderBlockFlowPaint.cpp, RenderReplacedPaint.cpp
+InlineIteratorLogicalOrderTraversal.h	Source/WebCore/layout/integration/inline/InlineIteratorLogicalOrderTraversal.h	RenderBlockFlowPaint.cpp, RenderSVGTextPaint.cpp
+InlineIteratorTextBoxInlines.h	Source/WebCore/layout/integration/inline/InlineIteratorTextBoxInlines.h	TextBoxPainter.cpp
+LayoutIntegrationLineLayout.h	Source/WebCore/layout/integration/inline/LayoutIntegrationLineLayout.h	LayoutIntegrationLineLayoutPaint.cpp, RenderBlockFlowPaint.cpp, RenderElementPaint.cpp, RenderInlinePaint.cpp, RenderSVGTextPaint.cpp
+LineSelection.h	Source/WebCore/layout/integration/inline/LineSelection.h	EllipsisBoxPainter.cpp, RenderBlockFlowPaint.cpp, RenderImagePaint.cpp, RenderReplacedPaint.cpp, TextBoxPainter.cpp
+ScrollAnimator.h	Source/WebCore/platform/ScrollAnimator.h	RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerScrollableAreaPaint.cpp, RenderListBoxPaint.cpp
+ScrollbarsController.h	Source/WebCore/platform/ScrollbarsController.h	RenderLayerScrollableAreaPaint.cpp
+BitmapImage.h	Source/WebCore/platform/graphics/BitmapImage.h	RenderBoxModelPaint.cpp, RenderImagePaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderSVGImagePaint.cpp
+GraphicsLayer.h	Source/WebCore/platform/graphics/GraphicsLayer.h	IntegratedCompositing.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerScrollableAreaPaint.cpp, RenderTreeAsTextPaint.cpp
+AccessibilityRegionContext.h	Source/WebCore/rendering/AccessibilityRegionContext.h	FrameViewPaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp
+AutoTableLayout.h	Source/WebCore/rendering/AutoTableLayout.h	RenderTablePaint.cpp
+BlockStepSizing.h	Source/WebCore/rendering/BlockStepSizing.h	RenderBlockFlowPaint.cpp
+BorderEdge.h	Source/WebCore/rendering/BorderEdge.h	BorderPainter.cpp, OutlinePainter.cpp
+BorderShape.h	Source/WebCore/rendering/BorderShape.h	BackgroundPainter.cpp, BorderPainter.cpp, BorderShapePaint.cpp, OutlinePainter.cpp, RenderBlockPaint.cpp, RenderBoxPaint.cpp, RenderElementPaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderReplacedPaint.cpp, RenderSVGRootPaint.cpp, RenderTablePaint.cpp
+CachedImageRendererInputs.h	Source/WebCore/rendering/CachedImageRendererInputs.h	RenderImagePaint.cpp
+CaretRectComputation.h	Source/WebCore/rendering/CaretRectComputation.h	TextBoxPainter.cpp
+DebugOverlayRegions.h	Source/WebCore/rendering/DebugOverlayRegions.h	RenderLayerCompositing.cpp, RenderLayerPaint.cpp
+FixedTableLayout.h	Source/WebCore/rendering/FixedTableLayout.h	RenderTablePaint.cpp
+FloatingObjects.h	Source/WebCore/rendering/FloatingObjects.h	RenderBlockFlowPaint.cpp
+HitTestLocation.h	Source/WebCore/rendering/HitTestLocation.h	RenderBlockFlowPaint.cpp, RenderBlockPaint.cpp
+HitTestRequestStyle.h	Source/WebCore/rendering/HitTestRequestStyle.h	LegacyRenderSVGImagePaint.cpp, LegacyRenderSVGShapePaint.cpp, RenderSVGImagePaint.cpp, RenderSVGShapePaint.cpp, RenderSVGTextPaint.cpp
+HitTestResult.h	Source/WebCore/rendering/HitTestResult.h	LegacyRenderSVGContainerPaint.cpp, LegacyRenderSVGForeignObjectPaint.cpp, LegacyRenderSVGImagePaint.cpp, LegacyRenderSVGResourceClipperPaint.cpp, LegacyRenderSVGRootPaint.cpp, LegacyRenderSVGShapePaint.cpp, RenderBlockPaint.cpp, RenderImagePaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerSVGAdditionsPaint.cpp, RenderLayerScrollableAreaPaint.cpp, RenderListBoxPaint.cpp, RenderMultiColumnSetPaint.cpp, RenderObjectPaint.cpp, RenderSVGContainerPaint.cpp, RenderSVGForeignObjectPaint.cpp, RenderSVGImagePaint.cpp, RenderSVGResourceClipperPaint.cpp, RenderSVGRootPaint.cpp, RenderSVGShapePaint.cpp, RenderSVGTextPaint.cpp, RenderTablePaint.cpp, RenderTableRowPaint.cpp, RenderTableSectionPaint.cpp, RenderWidgetPaint.cpp
+HitTestingTransformState.h	Source/WebCore/rendering/HitTestingTransformState.h	RenderLayerCompositing.cpp, RenderLayerPaint.cpp
+InlineWalker.h	Source/WebCore/rendering/InlineWalker.h	RenderBlockFlowPaint.cpp, RenderElementPaint.cpp
+LayoutScope.h	Source/WebCore/rendering/LayoutScope.h	RenderLayerScrollableAreaPaint.cpp, RenderTableCellPaint.cpp
+LegacyLineLayout.h	Source/WebCore/rendering/LegacyLineLayout.h	RenderBlockFlowPaint.cpp
+LineClampUpdater.h	Source/WebCore/rendering/LineClampUpdater.h	RenderBlockFlowPaint.cpp
+LogicalSelectionOffsetCachesInlines.h	Source/WebCore/rendering/LogicalSelectionOffsetCachesInlines.h	RenderBlockPaint.cpp, RenderImagePaint.cpp
+MarkedText.h	Source/WebCore/rendering/MarkedText.h	StyledMarkedText.h
+NodeRendererInlines.h	Source/WebCore/rendering/NodeRendererInlines.h	RenderBlockPaint.cpp, RenderFileUploadControlPaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerScrollableAreaPaint.cpp
+PaintInfo.h	Source/WebCore/rendering/PaintInfo.h	BackgroundPainter.cpp, BorderPainter.cpp, EllipsisBoxPainter.cpp, FrameViewPaint.cpp, GlyphDisplayListCache.cpp, InlineBoxPainter.cpp, LayoutIntegrationInlineContentPainter.cpp, LayoutIntegrationLineLayoutPaint.cpp, LegacyRenderSVGViewportContainerPaint.cpp, OutlinePainter.cpp, RenderBlockPaint.cpp, RenderBoxPaint.cpp, RenderFileUploadControlPaint.cpp, RenderFlexibleBoxPaint.cpp, RenderGridPaint.cpp, RenderImagePaint.cpp, RenderListBoxPaint.cpp, RenderMultiColumnSetPaint.cpp, RenderScrollbarPartPaint.cpp, RenderTableCellPaint.cpp, RenderTableRowPaint.cpp, RenderTableSectionPaint.cpp, TextBoxPainter.cpp, TextBoxPainter.h, TextPaintStyle.cpp
+PaintInfoInlines.h	Source/WebCore/rendering/PaintInfoInlines.h	InlineBoxPainter.cpp, LayoutIntegrationInlineContentPainter.cpp, RenderBlockPaint.cpp, RenderListMarkerPaint.cpp, RenderReplacedPaint.cpp, RenderTablePaint.cpp, RenderTableRowPaint.cpp, RenderTableSectionPaint.cpp, TextBoxPainter.cpp
+PlatformRenderTheme.h	Source/WebCore/rendering/PlatformRenderTheme.h	OutlinePainter.cpp, RenderImagePaint.cpp, RenderObjectPaint.cpp, TextBoxPainter.cpp, TextPaintStyle.cpp
+PointerEventsHitRules.h	Source/WebCore/rendering/PointerEventsHitRules.h	LegacyRenderSVGImagePaint.cpp, LegacyRenderSVGShapePaint.cpp, RenderSVGImagePaint.cpp, RenderSVGShapePaint.cpp, RenderSVGTextPaint.cpp
+PositionedLayoutConstraints.h	Source/WebCore/rendering/PositionedLayoutConstraints.h	RenderReplacedPaint.cpp
+ReferencedSVGResources.h	Source/WebCore/rendering/ReferencedSVGResources.h	CSSFilterRenderer.cpp, RenderElementPaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerSVGAdditionsPaint.cpp, RenderObjectPaint.cpp, RenderSVGPathPaint.cpp, RenderSVGResourceClipperPaint.cpp
+RenderBlockFlowInlines.h	Source/WebCore/rendering/RenderBlockFlowInlines.h	RenderBlockFlowPaint.cpp, RenderBoxPaint.cpp, RenderElementPaint.cpp, RenderSVGTextPaint.cpp
+RenderBlockInlines.h	Source/WebCore/rendering/RenderBlockInlines.h	RenderBlockFlowPaint.cpp, RenderBlockPaint.cpp, RenderBoxPaint.cpp, RenderFileUploadControlPaint.cpp, RenderFlexibleBoxPaint.cpp, RenderListMarkerPaint.cpp, RenderMultiColumnSetPaint.cpp, RenderTablePaint.cpp
+RenderBoxFragmentInfo.h	Source/WebCore/rendering/RenderBoxFragmentInfo.h	RenderBlockPaint.cpp, RenderMultiColumnSetPaint.cpp
+RenderButton.h	Source/WebCore/rendering/RenderButton.h	RenderBlockPaint.cpp, RenderFileUploadControlPaint.cpp
+RenderCombineText.h	Source/WebCore/rendering/RenderCombineText.h	RenderBlockFlowPaint.cpp, RenderBlockPaint.cpp, RenderCombineTextPaint.cpp, RenderInlinePaint.cpp, TextBoxPainter.cpp, TextPainter.cpp
+RenderCounter.h	Source/WebCore/rendering/RenderCounter.h	RenderBlockFlowPaint.cpp, RenderElementPaint.cpp, RenderObjectPaint.cpp
+RenderDeprecatedFlexibleBox.h	Source/WebCore/rendering/RenderDeprecatedFlexibleBox.h	RenderBlockFlowPaint.cpp, RenderBlockPaint.cpp, RenderElementPaint.cpp
+RenderDescendantIterator.h	Source/WebCore/rendering/RenderDescendantIterator.h	RenderElementPaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerSVGAdditionsPaint.cpp, RenderTablePaint.cpp
+RenderEditingNotifications.h	Source/WebCore/rendering/RenderEditingNotifications.h	RenderLayerScrollableAreaPaint.cpp
+RenderElementStyleInlines.h	Source/WebCore/rendering/RenderElementStyleInlines.h	BackgroundPainter.cpp, InlineBoxPainter.cpp, LegacyRenderSVGRootPaint.cpp, OutlinePainter.cpp, RenderBlockFlowPaint.cpp, RenderBlockPaint.cpp, RenderBoxPaint.cpp, RenderElementPaint.cpp, RenderFileUploadControlPaint.cpp, RenderImagePaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderListBoxPaint.cpp, RenderListItemPaint.cpp, RenderObjectPaint.cpp, RenderReplacedPaint.cpp, RenderSVGContainerPaint.cpp, RenderSVGImagePaint.cpp, RenderSVGRootPaint.cpp, RenderSVGTextPaint.cpp, RenderTablePaint.cpp, RenderTableRowPaint.cpp, RenderTableSectionPaint.cpp, RenderWidgetPaint.cpp, TextBoxPainter.cpp
+RenderFileUploadControl.h	Source/WebCore/rendering/RenderFileUploadControl.h	NativeControlPaintFamily.cpp, RenderFileUploadControlPaint.cpp
+RenderFlexibleBox.h	Source/WebCore/rendering/RenderFlexibleBox.h	RenderBlockFlowPaint.cpp, RenderBlockPaint.cpp, RenderElementPaint.cpp, RenderFlexibleBoxPaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerScrollableAreaPaint.cpp, RenderListBoxPaint.cpp, RenderReplacedPaint.cpp, RenderTableCellPaint.cpp, RenderTablePaint.cpp
+RenderFragmentContainer.h	Source/WebCore/rendering/RenderFragmentContainer.h	RenderElementPaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp
+RenderFragmentedFlow.h	Source/WebCore/rendering/RenderFragmentedFlow.h	RenderBlockPaint.cpp, RenderElementPaint.cpp, RenderImagePaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderObjectPaint.cpp, RenderReplacedPaint.cpp, RenderSVGRootPaint.cpp
+RenderGeometryMap.h	Source/WebCore/rendering/RenderGeometryMap.h	RenderElementPaint.cpp, RenderLayerScrollableAreaPaint.cpp, RenderSVGModelObjectPaint.cpp
+RenderGrid.h	Source/WebCore/rendering/RenderGrid.h	RenderBlockPaint.cpp, RenderElementPaint.cpp, RenderGridPaint.cpp, RenderObjectPaint.cpp
+RenderImage.h	Source/WebCore/rendering/RenderImage.h	BackgroundPainter.cpp, RenderElementPaint.cpp, RenderImagePaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderReplacedPaint.cpp
+RenderImageResource.h	Source/WebCore/rendering/RenderImageResource.h	LegacyRenderSVGImagePaint.cpp, RenderImagePaint.cpp, RenderSVGImagePaint.cpp
+RenderLayer.h	Source/WebCore/rendering/RenderLayer.h	BackgroundPainter.cpp, FrameViewPaint.cpp, GlyphDisplayListCache.cpp, InlineBoxPainter.cpp, IntegratedCompositing.cpp, LegacyRenderSVGImagePaint.cpp, LegacyRenderSVGRootPaint.cpp, RenderBlockFlowPaint.cpp, RenderBlockPaint.cpp, RenderBoxModelPaint.cpp, RenderElementPaint.cpp, RenderLayerCompositing.cpp, RenderLayerFilters.h, RenderLayerPaint.cpp, RenderLayerSVGAdditionsPaint.cpp, RenderListBoxPaint.cpp, RenderListMarkerPaint.cpp, RenderMultiColumnSetPaint.cpp, RenderObjectPaint.cpp, RenderReplacedPaint.cpp, RenderReplicaPaint.cpp, RenderSVGContainerPaint.cpp, RenderSVGForeignObjectPaint.cpp, RenderSVGImagePaint.cpp, RenderSVGModelObjectPaint.cpp, RenderSVGPathPaint.cpp, RenderSVGResourceMaskerPaint.cpp, RenderSVGResourcePatternPaint.cpp, RenderSVGTextPaint.cpp, RenderTablePaint.cpp, RenderTreeAsTextPaint.cpp, RenderWidgetPaint.cpp, SVGRenderingContextPaint.cpp, TextPainter.cpp, TransformPaintScope.h
+RenderLayerBacking.h	Source/WebCore/rendering/RenderLayerBacking.h	BackgroundPainter.cpp, IntegratedCompositing.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerSVGAdditionsPaint.cpp, RenderLayerScrollableAreaPaint.cpp, RenderTreeAsTextPaint.cpp, RenderWidgetPaint.cpp
+RenderLayerCompositor.h	Source/WebCore/rendering/RenderLayerCompositor.h	IntegratedCompositing.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerScrollableAreaPaint.cpp, RenderTreeAsTextPaint.cpp
+RenderLayerInlines.h	Source/WebCore/rendering/RenderLayerInlines.h	FrameViewPaint.cpp, RenderBoxPaint.cpp, RenderElementPaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerSVGAdditionsPaint.cpp, RenderLayerScrollableAreaPaint.cpp, RenderSVGModelObjectPaint.cpp, RenderSVGResourceClipperPaint.cpp, RenderSVGResourceMaskerPaint.cpp
+RenderLayerModelObjectInlines.h	Source/WebCore/rendering/RenderLayerModelObjectInlines.h	RenderLayerCompositing.cpp, RenderLayerPaint.cpp
+RenderLayerSVGAdditionsInlines.h	Source/WebCore/rendering/RenderLayerSVGAdditionsInlines.h	RenderElementPaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerSVGAdditionsPaint.cpp
+RenderLayerScrollableArea.h	Source/WebCore/rendering/RenderLayerScrollableArea.h	FrameViewPaint.cpp, RenderBlockFlowPaint.cpp, RenderBlockPaint.cpp, RenderBoxPaint.cpp, RenderElementPaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerScrollableAreaPaint.cpp, RenderListBoxPaint.cpp, RenderObjectPaint.cpp, RenderSVGRootPaint.cpp, RenderWidgetPaint.cpp
+RenderLayoutState.h	Source/WebCore/rendering/RenderLayoutState.h	LegacyRenderSVGRootPaint.cpp, RenderBlockFlowPaint.cpp, RenderListBoxPaint.cpp, RenderReplacedPaint.cpp, RenderSVGRootPaint.cpp, RenderTablePaint.cpp, RenderTableRowPaint.cpp, RenderTableSectionPaint.cpp
+RenderLineBreak.h	Source/WebCore/rendering/RenderLineBreak.h	LayoutIntegrationInlineContentPainter.cpp, RenderBlockFlowPaint.cpp, RenderElementPaint.cpp, RenderObjectPaint.cpp
+RenderListBox.h	Source/WebCore/rendering/RenderListBox.h	BorderPainter.cpp, NativeControlPaintFamily.cpp, OutlinePainter.cpp, RenderListBoxPaint.cpp
+RenderListItem.h	Source/WebCore/rendering/RenderListItem.h	NativeControlPaintFamily.cpp, RenderBlockFlowPaint.cpp, RenderElementPaint.cpp, RenderListItemPaint.cpp, RenderListMarkerPaint.cpp
+RenderListMarker.h	Source/WebCore/rendering/RenderListMarker.h	NativeControlPaintFamily.cpp, RenderBlockPaint.cpp, RenderListMarkerPaint.cpp
+RenderMenuList.h	Source/WebCore/rendering/RenderMenuList.h	RenderBlockPaint.cpp
+RenderMultiColumnFlow.h	Source/WebCore/rendering/RenderMultiColumnFlow.h	RenderBlockFlowPaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderListMarkerPaint.cpp, RenderMultiColumnSetPaint.cpp, RenderObjectPaint.cpp
+RenderMultiColumnSet.h	Source/WebCore/rendering/RenderMultiColumnSet.h	RenderBlockFlowPaint.cpp, RenderMultiColumnSetPaint.cpp, RenderObjectPaint.cpp
+RenderMultiColumnSpannerPlaceholder.h	Source/WebCore/rendering/RenderMultiColumnSpannerPlaceholder.h	RenderElementPaint.cpp, RenderListMarkerPaint.cpp, RenderMultiColumnSetPaint.cpp, RenderObjectPaint.cpp
+RenderReplica.h	Source/WebCore/rendering/RenderReplica.h	RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderObjectPaint.cpp, RenderReplicaPaint.cpp
+RenderScrollbar.h	Source/WebCore/rendering/RenderScrollbar.h	RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerScrollableAreaPaint.cpp, RenderListBoxPaint.cpp, RenderScrollbarPartPaint.cpp
+RenderScrollbarPart.h	Source/WebCore/rendering/RenderScrollbarPart.h	NativeControlPaintFamily.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerScrollableAreaPaint.cpp, RenderObjectPaint.cpp, RenderScrollbarPartPaint.cpp
+RenderScrollbarTheme.h	Source/WebCore/rendering/RenderScrollbarTheme.h	RenderScrollbarPartPaint.cpp
+RenderTable.h	Source/WebCore/rendering/RenderTable.h	RenderTablePaint.cpp
+RenderTableCaption.h	Source/WebCore/rendering/RenderTableCaption.h	RenderElementPaint.cpp, RenderTablePaint.cpp
+RenderTableCell.h	Source/WebCore/rendering/RenderTableCell.h	BackgroundPainter.cpp, RenderBlockPaint.cpp, RenderElementPaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderTableCellPaint.cpp, RenderTableRowPaint.cpp
+RenderTableCellInlines.h	Source/WebCore/rendering/RenderTableCellInlines.h	RenderBlockFlowPaint.cpp, RenderBoxPaint.cpp, RenderTableCellPaint.cpp, RenderTablePaint.cpp, RenderTableSectionPaint.cpp
+RenderTableCol.h	Source/WebCore/rendering/RenderTableCol.h	RenderElementPaint.cpp, RenderTableCellPaint.cpp, RenderTablePaint.cpp, RenderTableSectionPaint.cpp
+RenderTableInlines.h	Source/WebCore/rendering/RenderTableInlines.h	RenderTableCellPaint.cpp, RenderTablePaint.cpp
+RenderTableRow.h	Source/WebCore/rendering/RenderTableRow.h	RenderElementPaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderObjectPaint.cpp, RenderTableRowPaint.cpp, RenderTableSectionPaint.cpp
+RenderTableRowInlines.h	Source/WebCore/rendering/RenderTableRowInlines.h	RenderTablePaint.cpp
+RenderTableSection.h	Source/WebCore/rendering/RenderTableSection.h	RenderTableSectionPaint.cpp
+RenderTableSectionInlines.h	Source/WebCore/rendering/RenderTableSectionInlines.h	RenderTablePaint.cpp, RenderTableSectionPaint.cpp
+RenderTextControl.h	Source/WebCore/rendering/RenderTextControl.h	RenderBlockPaint.cpp, RenderObjectPaint.cpp, RenderTableSectionPaint.cpp
+RenderTextFragment.h	Source/WebCore/rendering/RenderTextFragment.h	RenderBlockPaint.cpp, RenderObjectPaint.cpp
+RenderTheme.h	Source/WebCore/rendering/RenderTheme.h	BorderPainter.cpp, OutlinePainter.cpp, RenderBlockPaint.cpp, RenderBoxPaint.cpp, RenderElementPaint.cpp, RenderFileUploadControlPaint.cpp, RenderImagePaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerScrollableAreaPaint.cpp, RenderListBoxPaint.cpp, RenderObjectPaint.cpp, RenderReplacedPaint.cpp, RenderTableCellPaint.cpp, StyledMarkedText.cpp, TextBoxPainter.cpp, TextPaintStyle.cpp
+RenderTreeAsText.h	Source/WebCore/rendering/RenderTreeAsText.h	RenderLayerCompositing.cpp, RenderLayerPaint.cpp
+RenderTreeMutationDisallowedScope.h	Source/WebCore/rendering/RenderTreeMutationDisallowedScope.h	RenderLayerCompositing.cpp, RenderLayerPaint.cpp
+RenderViewTransitionCapture.h	Source/WebCore/rendering/RenderViewTransitionCapture.h	RenderObjectPaint.cpp
+RenderWidgetInlines.h	Source/WebCore/rendering/RenderWidgetInlines.h	RenderWidgetPaint.cpp
+RenderedPosition.h	Source/WebCore/rendering/RenderedPosition.h	RenderObjectPaint.cpp
+ScrollAnchoringController.h	Source/WebCore/rendering/ScrollAnchoringController.h	RenderElementPaint.cpp, RenderLayerScrollableAreaPaint.cpp, RenderObjectPaint.cpp
+ScrollbarUpdateScope.h	Source/WebCore/rendering/ScrollbarUpdateScope.h	RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerScrollableAreaPaint.cpp
+ScrollingNodeRegistry.h	Source/WebCore/rendering/ScrollingNodeRegistry.h	RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerScrollableAreaPaint.cpp
+StyleFilterEffects.h	Source/WebCore/rendering/StyleFilterEffects.h	CSSFilterRenderer.cpp
+StyleImageRenderer.h	Source/WebCore/rendering/StyleImageRenderer.h	BackgroundPainter.cpp, BorderPainter.cpp, InlineBoxPainter.cpp, NinePieceImagePainter.cpp, RenderBoxPaint.cpp, RenderElementPaint.cpp, RenderListMarkerPaint.cpp
+StyleableRenderAdapter.h	Source/WebCore/rendering/StyleableRenderAdapter.h	RenderBoxModelPaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp
+TextAutoSizing.h	Source/WebCore/rendering/TextAutoSizing.h	RenderBlockFlowPaint.cpp, RenderElementPaint.cpp
+TextBoxTrimmer.h	Source/WebCore/rendering/TextBoxTrimmer.h	RenderBlockFlowPaint.cpp
+TextDecorationStyles.h	Source/WebCore/rendering/TextDecorationStyles.h	StyledMarkedText.h, TextDecorationPainter.h
+VisiblePosition.h	Source/WebCore/rendering/editing/VisiblePosition.h	RenderBlockFlowPaint.cpp, RenderFileUploadControlPaint.cpp, RenderReplacedPaint.cpp, RenderSVGTextPaint.cpp
+VisibleUnits.h	Source/WebCore/rendering/editing/VisibleUnits.h	RenderObjectPaint.cpp
+G4InlineTextBoxStyle.h	Source/WebCore/rendering/line/G4InlineTextBoxStyle.h	TextBoxPainter.cpp, TextDecorationPainter.cpp, TextDecorationPainter.h
+BoxLayoutShape.h	Source/WebCore/rendering/shapes/BoxLayoutShape.h	RenderLayerCompositing.cpp, RenderLayerPaint.cpp
+RenderObjectStageClients.h	Source/WebCore/rendering/stage/a1/RenderObjectStageClients.h	RenderObjectPaint.cpp
+RenderElementStageClients.h	Source/WebCore/rendering/stage/a2/RenderElementStageClients.h	RenderElementPaint.cpp
+RenderBoxStageClients.h	Source/WebCore/rendering/stage/b1/RenderBoxStageClients.h	RenderBoxPaint.cpp
+RenderBoxModelStageClients.h	Source/WebCore/rendering/stage/b2/RenderBoxModelStageClients.h	RenderBoxModelPaint.cpp
+RenderBlockStageClients.h	Source/WebCore/rendering/stage/b3/RenderBlockStageClients.h	RenderBlockPaint.cpp
+RenderBlockFlowStageClients.h	Source/WebCore/rendering/stage/b4/RenderBlockFlowStageClients.h	RenderBlockFlowPaint.cpp
+NativeControlSharedMetrics.h	Source/WebCore/rendering/stage/c/NativeControlSharedMetrics.h	RenderFileUploadControlPaint.cpp, RenderListBoxPaint.cpp
+NativeControlStageClients.h	Source/WebCore/rendering/stage/c/NativeControlStageClients.h	NativeControlPaintFamily.cpp, RenderFileUploadControlPaint.cpp, RenderListBoxPaint.cpp, RenderListItemPaint.cpp, RenderListMarkerPaint.cpp, RenderScrollbarPartPaint.cpp
+RenderListMarkerText.h	Source/WebCore/rendering/stage/c/RenderListMarkerText.h	RenderListMarkerPaint.cpp
+RenderReplacedStageClients.h	Source/WebCore/rendering/stage/e/RenderReplacedStageClients.h	RenderImagePaint.cpp, RenderReplacedPaint.cpp, RenderReplicaPaint.cpp, RenderWidgetPaint.cpp
+RenderFlexibleBoxStageClients.h	Source/WebCore/rendering/stage/f/RenderFlexibleBoxStageClients.h	RenderFlexibleBoxPaint.cpp
+RenderGridStageClients.h	Source/WebCore/rendering/stage/g/RenderGridStageClients.h	RenderGridPaint.cpp
+RenderLayerStageClients.h	Source/WebCore/rendering/stage/h/RenderLayerStageClients.h	RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerSVGAdditionsPaint.cpp
+InlineRendererStageClients.h	Source/WebCore/rendering/stage/i1/InlineRendererStageClients.h	RenderInlinePaint.cpp
+RenderFragmentStageClients.h	Source/WebCore/rendering/stage/m/RenderFragmentStageClients.h	RenderMultiColumnSetPaint.cpp
+LayoutIntegrationLayerPaintScope.h	Source/WebCore/rendering/stage/modern/LayoutIntegrationLayerPaintScope.h	LayoutIntegrationInlineContentPainter.cpp
+RenderLayerScrollableAreaStageClients.h	Source/WebCore/rendering/stage/q/RenderLayerScrollableAreaStageClients.h	RenderLayerScrollableAreaPaint.cpp
+SvgGeometryShared.h	Source/WebCore/rendering/stage/svg-geo/SvgGeometryShared.h	LegacyRenderSVGPathPaint.cpp, RenderSVGPathPaint.cpp, SVGRenderingContextPaint.cpp
+SvgGeometryStageClients.h	Source/WebCore/rendering/stage/svg-geo/SvgGeometryStageClients.h	SvgGeometryPaintFamily.cpp
+SVGResourceStageClients.h	Source/WebCore/rendering/stage/svg-res/SVGResourceStageClients.h	LegacyRenderSVGResourceClipperPaint.cpp, LegacyRenderSVGResourceFilterPaint.cpp, LegacyRenderSVGResourceGradientPaint.cpp, LegacyRenderSVGResourceLinearGradientPaint.cpp, LegacyRenderSVGResourceMarkerPaint.cpp, LegacyRenderSVGResourceMaskerPaint.cpp, LegacyRenderSVGResourcePatternPaint.cpp, LegacyRenderSVGResourceRadialGradientPaint.cpp, LegacyRenderSVGResourceSolidColorPaint.cpp, RenderSVGResourceClipperPaint.cpp, RenderSVGResourceGradientPaint.cpp, RenderSVGResourceLinearGradientPaint.cpp, RenderSVGResourcePatternPaint.cpp, RenderSVGResourceRadialGradientPaint.cpp, SVGResourcePaintFamily.cpp
+SVGTextStageClients.h	Source/WebCore/rendering/stage/svg-res/SVGTextStageClients.h	RenderSVGTextPaint.cpp, SVGTextPaintFamily.cpp
+RenderTableStageClients.h	Source/WebCore/rendering/stage/t/RenderTableStageClients.h	RenderTablePaint.cpp
+TreeDumpStageClients.h	Source/WebCore/rendering/stage/ud/TreeDumpStageClients.h	RenderTreeAsTextPaint.cpp
+FrameViewStageClients.h	Source/WebCore/rendering/stage/v/FrameViewStageClients.h	FrameViewPaint.cpp, RenderBoxModelPaint.cpp
+StyleComputedValueAdapter.h	Source/WebCore/rendering/style-inputs/StyleComputedValueAdapter.h	RenderBlockFlowPaint.cpp
+RenderSVGBlockInlines.h	Source/WebCore/rendering/svg/RenderSVGBlockInlines.h	LegacyRenderSVGForeignObjectPaint.cpp, RenderSVGForeignObjectPaint.cpp, RenderSVGTextPaint.cpp
+RenderSVGDOMUpdates.h	Source/WebCore/rendering/svg/RenderSVGDOMUpdates.h	RenderSVGResourceClipperPaint.cpp, RenderSVGResourceMaskerPaint.cpp
+RenderSVGEllipse.h	Source/WebCore/rendering/svg/RenderSVGEllipse.h	RenderSVGEllipsePaint.cpp, SvgGeometryPaintFamily.cpp
+RenderSVGForeignObject.h	Source/WebCore/rendering/svg/RenderSVGForeignObject.h	RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerSVGAdditionsPaint.cpp, RenderSVGForeignObjectPaint.cpp, SvgGeometryPaintFamily.cpp
+RenderSVGGradientStop.h	Source/WebCore/rendering/svg/RenderSVGGradientStop.h	SVGResourcePaintFamily.cpp
+RenderSVGImage.h	Source/WebCore/rendering/svg/RenderSVGImage.h	RenderSVGImagePaint.cpp, SvgGeometryPaintFamily.cpp
+RenderSVGModelObjectInlines.h	Source/WebCore/rendering/svg/RenderSVGModelObjectInlines.h	RenderLayerSVGAdditionsPaint.cpp, RenderSVGImagePaint.cpp, RenderSVGModelObjectPaint.cpp, RenderSVGResourceGradientPaint.cpp, RenderSVGResourceLinearGradientPaint.cpp, RenderSVGResourceMaskerPaint.cpp, RenderSVGResourcePatternPaint.cpp, RenderSVGResourceRadialGradientPaint.cpp
+RenderSVGRect.h	Source/WebCore/rendering/svg/RenderSVGRect.h	RenderSVGRectPaint.cpp, SvgGeometryPaintFamily.cpp
+RenderSVGResourceClipper.h	Source/WebCore/rendering/svg/RenderSVGResourceClipper.h	RenderBoxPaint.cpp, RenderElementPaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerSVGAdditionsPaint.cpp, RenderSVGResourceClipperPaint.cpp, SVGResourcePaintFamily.cpp
+RenderSVGResourceClipperInlines.h	Source/WebCore/rendering/svg/RenderSVGResourceClipperInlines.h	RenderSVGResourceClipperPaint.cpp
+RenderSVGResourceGradientInlines.h	Source/WebCore/rendering/svg/RenderSVGResourceGradientInlines.h	RenderSVGResourceGradientPaint.cpp
+RenderSVGResourceLinearGradient.h	Source/WebCore/rendering/svg/RenderSVGResourceLinearGradient.h	RenderSVGResourceLinearGradientPaint.cpp, SVGResourcePaintFamily.cpp
+RenderSVGResourceLinearGradientInlines.h	Source/WebCore/rendering/svg/RenderSVGResourceLinearGradientInlines.h	RenderSVGResourceLinearGradientPaint.cpp
+RenderSVGResourceMarker.h	Source/WebCore/rendering/svg/RenderSVGResourceMarker.h	SVGResourcePaintFamily.cpp
+RenderSVGResourceMarkerInlines.h	Source/WebCore/rendering/svg/RenderSVGResourceMarkerInlines.h	RenderSVGPathPaint.cpp
+RenderSVGResourceMasker.h	Source/WebCore/rendering/svg/RenderSVGResourceMasker.h	RenderElementPaint.cpp, RenderSVGResourceMaskerPaint.cpp
+RenderSVGResourceMaskerInlines.h	Source/WebCore/rendering/svg/RenderSVGResourceMaskerInlines.h	RenderSVGResourceMaskerPaint.cpp
+RenderSVGResourcePattern.h	Source/WebCore/rendering/svg/RenderSVGResourcePattern.h	RenderSVGResourcePatternPaint.cpp, SVGResourcePaintFamily.cpp
+RenderSVGResourcePatternInlines.h	Source/WebCore/rendering/svg/RenderSVGResourcePatternInlines.h	RenderSVGResourcePatternPaint.cpp
+RenderSVGResourceRadialGradient.h	Source/WebCore/rendering/svg/RenderSVGResourceRadialGradient.h	RenderSVGResourceRadialGradientPaint.cpp, SVGResourcePaintFamily.cpp
+RenderSVGResourceRadialGradientInlines.h	Source/WebCore/rendering/svg/RenderSVGResourceRadialGradientInlines.h	RenderSVGResourceRadialGradientPaint.cpp
+RenderSVGShapeInlines.h	Source/WebCore/rendering/svg/RenderSVGShapeInlines.h	RenderSVGEllipsePaint.cpp, RenderSVGPathPaint.cpp, RenderSVGRectPaint.cpp, RenderSVGShapePaint.cpp
+RenderSVGTextPath.h	Source/WebCore/rendering/svg/RenderSVGTextPath.h	RenderSVGTextPaint.cpp
+SVGContainerLayout.h	Source/WebCore/rendering/svg/SVGContainerLayout.h	RenderSVGContainerPaint.cpp, RenderSVGResourceMaskerPaint.cpp, RenderSVGRootPaint.cpp
+SVGInlineFlowBox.h	Source/WebCore/rendering/svg/SVGInlineFlowBox.h	RenderSVGTextPaint.cpp
+SVGInlineTextBoxInlines.h	Source/WebCore/rendering/svg/SVGInlineTextBoxInlines.h	RenderSVGTextPaint.cpp
+SVGLayerTransformUpdater.h	Source/WebCore/rendering/svg/SVGLayerTransformUpdater.h	RenderSVGContainerPaint.cpp, RenderSVGRootPaint.cpp
+SVGPaintServerHandlingInlines.h	Source/WebCore/rendering/svg/SVGPaintServerHandlingInlines.h	RenderSVGShapePaint.cpp, SVGTextBoxPainter.cpp
+SVGPathFromElement.h	Source/WebCore/rendering/svg/SVGPathFromElement.h	LegacyRenderSVGShapePaint.cpp, RenderSVGModelObjectPaint.cpp, RenderSVGShapePaint.cpp
+SVGRenderingContext.h	Source/WebCore/rendering/svg/SVGRenderingContext.h	LegacyRenderSVGContainerPaint.cpp, LegacyRenderSVGForeignObjectPaint.cpp, LegacyRenderSVGImagePaint.cpp, LegacyRenderSVGResourceClipperPaint.cpp, LegacyRenderSVGResourceFilterPaint.cpp, LegacyRenderSVGResourceGradientPaint.cpp, LegacyRenderSVGResourceMaskerPaint.cpp, LegacyRenderSVGResourcePatternPaint.cpp, LegacyRenderSVGRootPaint.cpp, LegacyRenderSVGShapePaint.cpp, RenderSVGTextPaint.cpp, SVGRenderingContextPaint.cpp
+SVGRootInlineBox.h	Source/WebCore/rendering/svg/SVGRootInlineBox.h	RenderSVGTextPaint.cpp
+SVGSubpathData.h	Source/WebCore/rendering/svg/SVGSubpathData.h	LegacyRenderSVGPathPaint.cpp, RenderSVGPathPaint.cpp
+SVGTextLayoutEngine.h	Source/WebCore/rendering/svg/SVGTextLayoutEngine.h	RenderSVGTextPaint.cpp
+SVGTransformComputation.h	Source/WebCore/rendering/svg/SVGTransformComputation.h	RenderLayerFilters.cpp
+SVGVisitedRendererTracking.h	Source/WebCore/rendering/svg/SVGVisitedRendererTracking.h	LegacyRenderSVGContainerPaint.cpp, LegacyRenderSVGImagePaint.cpp, LegacyRenderSVGResourceClipperPaint.cpp, LegacyRenderSVGShapePaint.cpp, RenderSVGContainerPaint.cpp, RenderSVGImagePaint.cpp, RenderSVGPathPaint.cpp, RenderSVGResourceClipperPaint.cpp, RenderSVGResourceMaskerPaint.cpp, RenderSVGResourcePatternPaint.cpp, RenderSVGShapePaint.cpp, RenderSVGTextPaint.cpp
+LegacyRenderSVGEllipse.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGEllipse.h	LegacyRenderSVGEllipsePaint.cpp, SvgGeometryPaintFamily.cpp
+LegacyRenderSVGForeignObject.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGForeignObject.h	LegacyRenderSVGForeignObjectPaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, SvgGeometryPaintFamily.cpp
+LegacyRenderSVGImage.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGImage.h	LegacyRenderSVGImagePaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, SVGRenderingContextPaint.cpp, SvgGeometryPaintFamily.cpp
+LegacyRenderSVGModelObjectInlines.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGModelObjectInlines.h	LegacyRenderSVGImagePaint.cpp, LegacyRenderSVGResourceFilterPaint.cpp, LegacyRenderSVGResourceMarkerPaint.cpp, LegacyRenderSVGResourcePatternPaint.cpp, LegacyRenderSVGViewportContainerPaint.cpp
+LegacyRenderSVGRect.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGRect.h	LegacyRenderSVGRectPaint.cpp, SvgGeometryPaintFamily.cpp
+LegacyRenderSVGResourceClipper.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceClipper.h	LegacyRenderSVGResourceClipperPaint.cpp, LegacyRenderSVGResourcePaint.cpp, RenderBoxPaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, SVGRenderingContextPaint.cpp, SVGResourcePaintFamily.cpp
+LegacyRenderSVGResourceClipperInlines.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceClipperInlines.h	LegacyRenderSVGResourceClipperPaint.cpp
+LegacyRenderSVGResourceFilter.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceFilter.h	LegacyRenderSVGResourceFilterPaint.cpp, LegacyRenderSVGResourcePaint.cpp, RenderLayerFilters.cpp, SVGRenderingContextPaint.cpp, SVGResourcePaintFamily.cpp
+LegacyRenderSVGResourceFilterInlines.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceFilterInlines.h	LegacyRenderSVGResourceFilterPaint.cpp
+LegacyRenderSVGResourceGradient.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceGradient.h	LegacyRenderSVGResourceGradientPaint.cpp, SVGResourcePaintFamily.cpp
+LegacyRenderSVGResourceGradientInlines.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceGradientInlines.h	LegacyRenderSVGResourceGradientPaint.cpp, LegacyRenderSVGResourceLinearGradientPaint.cpp
+LegacyRenderSVGResourceLinearGradient.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceLinearGradient.h	LegacyRenderSVGResourceLinearGradientPaint.cpp, SVGResourcePaintFamily.cpp
+LegacyRenderSVGResourceLinearGradientInlines.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceLinearGradientInlines.h	LegacyRenderSVGResourceLinearGradientPaint.cpp
+LegacyRenderSVGResourceMarker.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceMarker.h	LegacyRenderSVGResourceMarkerPaint.cpp, LegacyRenderSVGShapePaint.cpp, RenderSVGShapePaint.cpp, SVGResourcePaintFamily.cpp
+LegacyRenderSVGResourceMarkerInlines.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceMarkerInlines.h	LegacyRenderSVGResourceMarkerPaint.cpp
+LegacyRenderSVGResourceMasker.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceMasker.h	LegacyRenderSVGResourceMaskerPaint.cpp, LegacyRenderSVGResourcePaint.cpp, SVGRenderingContextPaint.cpp, SVGResourcePaintFamily.cpp
+LegacyRenderSVGResourceMaskerInlines.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceMaskerInlines.h	LegacyRenderSVGResourceMaskerPaint.cpp
+LegacyRenderSVGResourcePattern.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourcePattern.h	LegacyRenderSVGResourcePatternPaint.cpp, SVGResourcePaintFamily.cpp
+LegacyRenderSVGResourceRadialGradient.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceRadialGradient.h	LegacyRenderSVGResourceRadialGradientPaint.cpp, SVGResourcePaintFamily.cpp
+LegacyRenderSVGResourceRadialGradientInlines.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceRadialGradientInlines.h	LegacyRenderSVGResourceRadialGradientPaint.cpp
+LegacyRenderSVGResourceSolidColor.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceSolidColor.h	LegacyRenderSVGResourcePaint.cpp, LegacyRenderSVGResourceSolidColorPaint.cpp, LegacyRenderSVGShapePaint.cpp, SVGResourcePaintFamily.cpp, SVGTextBoxPainter.cpp
+LegacyRenderSVGShapeInlines.h	Source/WebCore/rendering/svg/legacy/LegacyRenderSVGShapeInlines.h	LegacyRenderSVGEllipsePaint.cpp, LegacyRenderSVGPathPaint.cpp, LegacyRenderSVGRectPaint.cpp, LegacyRenderSVGShapePaint.cpp
+SVGResources.h	Source/WebCore/rendering/svg/legacy/SVGResources.h	LegacyRenderSVGContainerPaint.cpp, LegacyRenderSVGImagePaint.cpp, LegacyRenderSVGPathPaint.cpp, LegacyRenderSVGResourceClipperPaint.cpp, LegacyRenderSVGResourcePaint.cpp, LegacyRenderSVGResourcePatternPaint.cpp, LegacyRenderSVGRootPaint.cpp, LegacyRenderSVGShapePaint.cpp, RenderReplacedPaint.cpp, SVGRenderingContextPaint.cpp, SVGResourcePaintFamily.cpp
+RenderTreeBuilder.h	Source/WebCore/rendering/updating/RenderTreeBuilder.h	LegacyRenderSVGContainerPaint.cpp, LegacyRenderSVGRootPaint.cpp, RenderBlockFlowPaint.cpp, RenderBlockPaint.cpp, RenderElementPaint.cpp, RenderListItemPaint.cpp, RenderObjectPaint.cpp, RenderSVGContainerPaint.cpp, RenderSVGRootPaint.cpp, RenderTablePaint.cpp, RenderTableRowPaint.cpp, RenderTableSectionPaint.cpp
+RenderTreeBuilderRuby.h	Source/WebCore/rendering/updating/RenderTreeBuilderRuby.h	RenderElementPaint.cpp
+RenderTreePosition.h	Source/WebCore/rendering/updating/RenderTreePosition.h	RenderBlockPaint.cpp
+SVGFilterRenderer.h	Source/WebCore/svg/graphics/filters/SVGFilterRenderer.h	CSSFilterRenderer.cpp

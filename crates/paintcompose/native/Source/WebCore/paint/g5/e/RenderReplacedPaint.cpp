@@ -76,9 +76,6 @@
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/TypeCasts.h>
-#if PLATFORM(COCOA)
-#include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
-#endif
 #include <WebCore/RenderReplacedStageClients.h>
 
 namespace WebCore {
