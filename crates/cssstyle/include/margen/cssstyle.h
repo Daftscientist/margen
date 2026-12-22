@@ -2,11 +2,12 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  * Copyright (c) 2026 Margen contributors
  *
- * margen/cssstyle.h: the C functions of the . crate.
+ * margen/cssstyle.h: the C functions of the cssstyle crate.
  *
  * WebKit's style system over the DOM tree (shim/cssstyle_ffi.cpp): the style layer, the environment (viewport, page
  * zoom, device pixel ratio, colour scheme, media type), computed values as getComputedStyle() serializes them, and the
- * CSSOM edits that change style. Nodes are domtree's handles (margen/domtree.h).
+ * CSS object model (style sheets, rules, declarations, getComputedStyle(), matchMedia(), the CSS namespace). Nodes are
+ * domtree's handles (margen/domtree.h).
  *
  * Strings come back as UTF-8 allocated by this crate; free them with margen_style_string_free(). Every
  * function runs on the engine thread, after margen_style_register_layer().
@@ -68,43 +69,260 @@ int margen_style_environment(margen_dom_node* document_node, margen_style_enviro
  */
 char* margen_style_computed_value(margen_dom_node* node, const char* name, size_t name_length, size_t* out_length, int* status);
 
-/*
- * The CSSOM edits that change style: inserting and deleting rules, changing a rule's or an element's declarations, and
- * disabling a sheet. `owner_node` is the `<style>` element that owns the sheet (or, for the declaration functions with a
- * negative `rule_index`, the element whose `style` is meant). Every function returns 0 on success, the code of the
- * DOMException the CSSOM throws (12 SyntaxError, 1 IndexSizeError, 3 HierarchyRequestError...), or -1 when the node is
- * not a `<style>` element or the rule is not a style rule.
- */
-
-/* CSSStyleSheet.cssRules.length. */
-int margen_style_sheet_rule_count(margen_dom_node* owner_node, unsigned* count);
-
-/* CSSStyleSheet.insertRule(rule, index); `*inserted` is the index the rule took. */
-int margen_style_sheet_insert_rule(margen_dom_node* owner_node, const char* rule, size_t rule_length, unsigned index, unsigned* inserted);
-
-/* CSSStyleSheet.deleteRule(index). */
-int margen_style_sheet_delete_rule(margen_dom_node* owner_node, unsigned index);
-
-/* CSSStyleSheet.disabled. */
-int margen_style_sheet_disabled(margen_dom_node* owner_node, int* disabled);
-
-/* Sets CSSStyleSheet.disabled. */
-int margen_style_sheet_set_disabled(margen_dom_node* owner_node, int disabled);
+/* ==== The CSSOM =============================================================================================== */
 
 /*
- * CSSStyleDeclaration.setProperty(name, value, priority) on the declarations of rule `rule_index` of the owner's sheet, or
- * on `element.style` when `rule_index` is negative. `priority` is "important" or empty.
+ * WebKit's CSS object model, live on the document: style sheets (a `<style>` element's, `document.styleSheets`, sheets
+ * built with `new CSSStyleSheet()` and adopted), their rules, declaration blocks (a rule's `style`, `element.style`,
+ * `getComputedStyle()`), `matchMedia()` with its change events, and the `CSS` namespace (`supports`, `escape`,
+ * `registerProperty`). Every edit is seen by the next computed style read.
+ *
+ * Objects cross as owning handles (one reference each), released with their `_release` function and shared with their
+ * `_retain` function. A function that fails returns the code of the DOMException the web throws (margen_dom_error_code():
+ * 12 SyntaxError, 1 IndexSizeError, 7 NoModificationAllowedError, 1000 plus WebKit's number for newer names such as
+ * NotAllowedError), or MARGEN_STYLE_NOT_APPLICABLE when the object is not of the kind the function needs (a node that is
+ * not a document, a rule that has no declarations). Strings are UTF-8, freed with margen_style_string_free(); a function
+ * that returns a string returns null for the web's `null`.
  */
-int margen_style_declaration_set_property(margen_dom_node* owner_node, int rule_index, const char* name, size_t name_length, const char* value, size_t value_length, const char* priority, size_t priority_length);
+#ifndef MARGEN_CSSSTYLE_HANDLE_TYPES
+/* CSSStyleSheet. */
+typedef struct margen_style_sheet margen_style_sheet;
+/* CSSRule and its kinds. */
+typedef struct margen_style_rule margen_style_rule;
+/* CSSStyleDeclaration: a rule's or an element's declarations, or a computed style. */
+typedef struct margen_style_declaration margen_style_declaration;
+/* MediaQueryList. */
+typedef struct margen_style_media_query_list margen_style_media_query_list;
+/* A change listener added to a MediaQueryList. */
+typedef struct margen_style_listener margen_style_listener;
+#endif
 
-/* CSSStyleDeclaration.removeProperty(name). */
-int margen_style_declaration_remove_property(margen_dom_node* owner_node, int rule_index, const char* name, size_t name_length);
+#define MARGEN_STYLE_NOT_APPLICABLE (-1)
+
+/* ---- Style sheets ---- */
+
+/* The sheet of a `<style>` element (HTMLStyleElement.sheet), or null when the node is not one or has no sheet. */
+margen_style_sheet* margen_style_sheet_of(margen_dom_node* style_element);
+
+/* `document.styleSheets` (or a shadow root's `styleSheets`): the number of sheets, 0 for any other node. */
+unsigned margen_style_sheet_list_length(margen_dom_node* document_or_shadow_root);
+
+/* `document.styleSheets[index]`, or null past the end. Only CSS style sheets are listed. */
+margen_style_sheet* margen_style_sheet_list_item(margen_dom_node* document_or_shadow_root, unsigned index);
 
 /*
- * CSSStyleDeclaration.getPropertyValue(name): a UTF-8 string (free it with margen_style_string_free()), or null with
- * `*status` set as above.
+ * `new CSSStyleSheet(options)` for `document`: an empty sheet with no owner node, which a document or shadow root can
+ * adopt. `base_url` (when `has_base_url`) is resolved against the document's base URL; `media` is the media list's text.
+ * Returns 0 and the sheet in `*sheet`, or the error (NotAllowedError for a base URL that is not valid).
  */
-char* margen_style_declaration_property(margen_dom_node* owner_node, int rule_index, const char* name, size_t name_length, size_t* out_length, int* status);
+int margen_style_sheet_new(margen_dom_node* document, bool has_base_url, const char* base_url, size_t base_url_length, const char* media, size_t media_length, bool disabled, margen_style_sheet** sheet);
+
+margen_style_sheet* margen_style_sheet_retain(margen_style_sheet* sheet);
+void margen_style_sheet_release(margen_style_sheet* sheet);
+
+/* `CSSStyleSheet.replaceSync(text)`: the rules of `text` replace the sheet's (only for a constructed sheet: NotAllowedError otherwise). */
+int margen_style_sheet_replace_sync(margen_style_sheet* sheet, const char* text, size_t text_length);
+
+/* `cssRules.length`. */
+unsigned margen_style_sheet_rule_count(margen_style_sheet* sheet);
+
+/* `cssRules[index]`, or null past the end. */
+margen_style_rule* margen_style_sheet_rule(margen_style_sheet* sheet, unsigned index);
+
+/* `insertRule(rule, index)`; `*inserted` is the index the rule took. */
+int margen_style_sheet_insert_rule(margen_style_sheet* sheet, const char* rule, size_t rule_length, unsigned index, unsigned* inserted);
+
+/* `deleteRule(index)`. */
+int margen_style_sheet_delete_rule(margen_style_sheet* sheet, unsigned index);
+
+/* `disabled`, and setting it. A disabled sheet takes no part in the cascade. */
+bool margen_style_sheet_disabled(margen_style_sheet* sheet);
+void margen_style_sheet_set_disabled(margen_style_sheet* sheet, bool disabled);
+
+/* `media.mediaText`, and setting it. */
+char* margen_style_sheet_media_text(margen_style_sheet* sheet, size_t* length);
+void margen_style_sheet_set_media_text(margen_style_sheet* sheet, const char* media, size_t media_length);
+
+/* `title` and `href` (null when the sheet has none). */
+char* margen_style_sheet_title(margen_style_sheet* sheet, size_t* length);
+char* margen_style_sheet_href(margen_style_sheet* sheet, size_t* length);
+
+/* `ownerNode`: the `<style>` or `<link>` element (an owning node handle), or null for a constructed sheet. */
+margen_dom_node* margen_style_sheet_owner_node(margen_style_sheet* sheet);
+
+/* ---- Adopted style sheets ---- */
+
+/* `adoptedStyleSheets.length` of a document or shadow root, 0 for any other node. */
+unsigned margen_style_adopted_sheet_count(margen_dom_node* document_or_shadow_root);
+
+/* `adoptedStyleSheets[index]`, or null past the end. */
+margen_style_sheet* margen_style_adopted_sheet(margen_dom_node* document_or_shadow_root, unsigned index);
+
+/*
+ * Sets `adoptedStyleSheets` to the `count` sheets in `sheets`, in order: they follow the document's own sheets in the
+ * cascade. Fails with NotAllowedError for a sheet that was not constructed or was constructed for another document.
+ */
+int margen_style_set_adopted_sheets(margen_dom_node* document_or_shadow_root, margen_style_sheet* const* sheets, size_t count);
+
+/* ---- Rules ---- */
+
+margen_style_rule* margen_style_rule_retain(margen_style_rule* rule);
+void margen_style_rule_release(margen_style_rule* rule);
+
+/*
+ * The kind of rule: WebKit's StyleRuleType numbers, which match `CSSRule.type` for the kinds that have one (1 style,
+ * 3 @import, 4 @media, 5 @font-face, 6 @page, 7 @keyframes, 8 a keyframe, 10 @namespace, 11 @counter-style,
+ * 12 @supports, 14 @font-feature-values) and continue for the newer kinds: 15 @view-transition, 16 an @layer block,
+ * 17 an @layer statement, 18 @container, 19 @font-palette-values, 20 a @font-feature-values block, 21 @property,
+ * 23 @scope, 24 @starting-style, 25 nested declarations, 26 @position-try,
+ * 27 @function, 28 @function declarations.
+ */
+unsigned margen_style_rule_kind(margen_style_rule* rule);
+
+/* `cssText`. */
+char* margen_style_rule_css_text(margen_style_rule* rule, size_t* length);
+
+/* The sheet the rule is in (`parentStyleSheet`), or null once it was removed. */
+margen_style_sheet* margen_style_rule_parent_sheet(margen_style_rule* rule);
+
+/* `selectorText` of a style or @page rule, null for other kinds; and setting it (an invalid selector is ignored). */
+char* margen_style_rule_selector_text(margen_style_rule* rule, size_t* length);
+int margen_style_rule_set_selector_text(margen_style_rule* rule, const char* selector, size_t selector_length);
+
+/* `style`: the declarations of a style, @font-face, @page or keyframe rule or of nested declarations; null for other kinds. */
+margen_style_declaration* margen_style_rule_style(margen_style_rule* rule);
+
+/* `cssRules.length` of a rule that holds rules (@media, @supports, @container, @layer, @scope, @starting-style, a style
+ * rule with nested rules, @keyframes); MARGEN_STYLE_NOT_APPLICABLE for other kinds. */
+int margen_style_rule_child_count(margen_style_rule* rule, unsigned* count);
+
+/* `cssRules[index]` of such a rule, or null. */
+margen_style_rule* margen_style_rule_child(margen_style_rule* rule, unsigned index);
+
+/* `insertRule(rule, index)` and `deleteRule(index)` of a grouping rule (not of @keyframes, whose rules are keyed). */
+int margen_style_rule_insert_rule(margen_style_rule* rule, const char* text, size_t text_length, unsigned index, unsigned* inserted);
+int margen_style_rule_delete_rule(margen_style_rule* rule, unsigned index);
+
+/* `conditionText` of @media, @supports and @container rules; null for other kinds. */
+char* margen_style_rule_condition_text(margen_style_rule* rule, size_t* length);
+
+/*
+ * The name of a named rule, null for other kinds: an @layer block's `name` (empty for an anonymous layer), an @layer
+ * statement's `nameList` joined with ", ", @property's, @keyframes', @counter-style's and @font-palette-values' `name`,
+ * @container's `containerName`, a keyframe's `keyText`.
+ */
+char* margen_style_rule_name(margen_style_rule* rule, size_t* length);
+
+/* The descriptors of an @property rule: `syntax`, `inherits` and `initialValue` (null when it has none). For other kinds
+ * the strings are null and margen_style_property_rule_inherits() returns MARGEN_STYLE_NOT_APPLICABLE. */
+char* margen_style_property_rule_syntax(margen_style_rule* rule, size_t* length);
+int margen_style_property_rule_inherits(margen_style_rule* rule, bool* inherits);
+char* margen_style_property_rule_initial_value(margen_style_rule* rule, size_t* length);
+
+/* ---- Declarations ---- */
+
+/* `element.style`: the declarations of the element's `style` attribute, or null for a node that has none. */
+margen_style_declaration* margen_style_inline_style(margen_dom_node* element);
+
+/*
+ * `getComputedStyle(element, pseudo_element)`: the element's computed style as a read-only, live declaration block.
+ * `pseudo_element` is empty or a pseudo-element (`::before`, `::after`, `::marker`, `::first-line`, `::placeholder`...);
+ * an unknown one gives an empty block, as on the web. Null for a node that is not an element.
+ */
+margen_style_declaration* margen_style_computed_style(margen_dom_node* element, const char* pseudo_element, size_t pseudo_element_length);
+
+margen_style_declaration* margen_style_declaration_retain(margen_style_declaration* declaration);
+void margen_style_declaration_release(margen_style_declaration* declaration);
+
+/* `cssText`, and setting it (NoModificationAllowedError on a computed style). */
+char* margen_style_declaration_css_text(margen_style_declaration* declaration, size_t* length);
+int margen_style_declaration_set_css_text(margen_style_declaration* declaration, const char* text, size_t text_length);
+
+/* `length` and `item(index)` (null past the end): the longhands set in the block, or every property of a computed style. */
+unsigned margen_style_declaration_length(margen_style_declaration* declaration);
+char* margen_style_declaration_item(margen_style_declaration* declaration, unsigned index, size_t* length);
+
+/* `getPropertyValue(name)` and `getPropertyPriority(name)`: empty when the block has no such declaration. */
+char* margen_style_declaration_property_value(margen_style_declaration* declaration, const char* name, size_t name_length, size_t* length);
+char* margen_style_declaration_property_priority(margen_style_declaration* declaration, const char* name, size_t name_length, size_t* length);
+
+/*
+ * `setProperty(name, value, priority)`; `priority` is "important" or empty. A value that does not parse is ignored, as on
+ * the web. NoModificationAllowedError on a computed style.
+ */
+int margen_style_declaration_set_property(margen_style_declaration* declaration, const char* name, size_t name_length, const char* value, size_t value_length, const char* priority, size_t priority_length);
+
+/* `removeProperty(name)`; `*removed` (when not null) receives the value it had, freed with margen_style_string_free(). */
+int margen_style_declaration_remove_property(margen_style_declaration* declaration, const char* name, size_t name_length, char** removed, size_t* removed_length);
+
+/* ---- Typed computed values ---- */
+
+/* What a typed computed value is (`computedStyleMap().get(name)`). */
+#define MARGEN_STYLE_TYPED_NONE 0    /* The property has no value (`undefined`). */
+#define MARGEN_STYLE_TYPED_KEYWORD 1 /* CSSKeywordValue: `text` is the keyword. */
+#define MARGEN_STYLE_TYPED_UNIT 2    /* CSSUnitValue: `number` in `unit` ("px", "number", "percent", "deg"...). */
+#define MARGEN_STYLE_TYPED_OTHER 3   /* Another CSSStyleValue (a colour, a transform, a math sum, a list...): `text` is its serialization. */
+
+typedef struct margen_style_typed_value {
+    int kind;
+    double number;
+    char* text;
+    size_t text_length;
+    char* unit;
+    size_t unit_length;
+} margen_style_typed_value;
+
+/*
+ * `element.computedStyleMap().get(name)` into `*value`; its strings (null when unused) are freed with
+ * margen_style_string_free(). Returns 0, MARGEN_STYLE_NOT_APPLICABLE for a node that is not an element, or the error
+ * (TypeError, as 1000 plus WebKit's number, for an unknown property).
+ */
+int margen_style_computed_typed_value(margen_dom_node* element, const char* name, size_t name_length, margen_style_typed_value* value);
+
+/* ---- matchMedia ---- */
+
+/* `matchMedia(query)` for a document: null when the node is not a document. */
+margen_style_media_query_list* margen_style_match_media(margen_dom_node* document, const char* query, size_t query_length);
+
+margen_style_media_query_list* margen_style_media_query_list_retain(margen_style_media_query_list* list);
+void margen_style_media_query_list_release(margen_style_media_query_list* list);
+
+/* `media` (the query list, serialized) and `matches` (against the document's environment now). */
+char* margen_style_media_query_list_media(margen_style_media_query_list* list, size_t* length);
+bool margen_style_media_query_list_matches(margen_style_media_query_list* list);
+
+/* A `change` event: the list's `media` and its new `matches`. Called on the engine thread. */
+typedef void (*margen_style_media_change_callback)(void* context, const char* media, size_t media_length, bool matches);
+/* Frees a listener's context, when its listener is destroyed. */
+typedef void (*margen_style_context_free)(void* context);
+
+/*
+ * `addEventListener("change", ...)`: `callback` runs with `context` each time the list's answer changes, which happens when
+ * the environment changes (margen_style_set_environment()). Returns the listener (an owning handle), whose release does not
+ * remove it; `free_context` runs once the listener is removed and released, or when the list is destroyed.
+ */
+margen_style_listener* margen_style_media_query_list_add_change_listener(margen_style_media_query_list* list, margen_style_media_change_callback callback, margen_style_context_free free_context, void* context);
+
+/* `removeEventListener("change", listener)`. */
+void margen_style_media_query_list_remove_change_listener(margen_style_media_query_list* list, margen_style_listener* listener);
+
+void margen_style_listener_release(margen_style_listener* listener);
+
+/* ---- The CSS namespace ---- */
+
+/* `CSS.supports(property, value)` and `CSS.supports(condition)` for a document (false for another node). */
+bool margen_style_supports(margen_dom_node* document, const char* property, size_t property_length, const char* value, size_t value_length);
+bool margen_style_supports_condition(margen_dom_node* document, const char* condition, size_t condition_length);
+
+/* `CSS.escape(ident)`. */
+char* margen_style_escape(const char* ident, size_t ident_length, size_t* length);
+
+/*
+ * `CSS.registerProperty({ name, syntax, inherits, initialValue })` for a document. `initial_value` is used when
+ * `has_initial_value`. Fails with SyntaxError for an invalid name, syntax or initial value, and InvalidModificationError
+ * (13) for a name already registered.
+ */
+int margen_style_register_property(margen_dom_node* document, const char* name, size_t name_length, const char* syntax, size_t syntax_length, bool inherits, bool has_initial_value, const char* initial_value, size_t initial_value_length);
 
 /*
  * Frees a string returned by a margen_style_* function. The strings are allocated here, so they are freed here.
