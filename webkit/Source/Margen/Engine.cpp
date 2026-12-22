@@ -323,9 +323,14 @@ bool Page::loadHTML(const std::string& content, const std::string& baseURL, cons
         }
     }
     auto bytes = std::span(reinterpret_cast<const uint8_t*>(content.data()), content.size());
-    if (mimeType == "text/html")
+    if (mimeType == "text/html") {
+        // A byte order mark tells the encoding and is not part of the document. As text it would come before
+        // the DOCTYPE and open the body.
+        constexpr std::array<uint8_t, 3> byteOrderMark { 0xEF, 0xBB, 0xBF };
+        if (bytes.size() >= byteOrderMark.size() && std::ranges::equal(bytes.first(byteOrderMark.size()), byteOrderMark))
+            bytes = bytes.subspan(byteOrderMark.size());
         writer.insertDataSynchronously(String::fromUTF8(bytes));
-    else {
+    } else {
         // The XML parser does not support insertDataSynchronously; feed it bytes, as SVGImage does.
         writer.addData(SharedBuffer::create(bytes));
     }

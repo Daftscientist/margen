@@ -609,6 +609,13 @@ inline void ComputedStyleProperties::setFilter(Style::Filter&& value)
     }
 }
 
+inline void ComputedStyleProperties::setFlowTolerance(Style::FlowTolerance&& value)
+{
+    if (value != m_nonInheritedData->rareData->grid->flowTolerance) {
+        m_nonInheritedData.access().rareData.access().grid.access().flowTolerance = WTF::move(value);
+    }
+}
+
 inline void ComputedStyleProperties::setFlexBasis(Style::FlexBasis&& value)
 {
     if (value != m_nonInheritedData->miscData->flexibleBox->flexBasis) {
@@ -665,13 +672,6 @@ inline void ComputedStyleProperties::setFloodOpacity(Style::Opacity value)
     }
 }
 
-inline void ComputedStyleProperties::setFlowTolerance(Style::FlowTolerance&& value)
-{
-    if (value != m_nonInheritedData->rareData->grid->flowTolerance) {
-        m_nonInheritedData.access().rareData.access().grid.access().flowTolerance = WTF::move(value);
-    }
-}
-
 inline void ComputedStyleProperties::setFontLanguageOverride(Style::FontLanguageOverride&& value)
 {
     if (value != m_inheritedRareData->fontLanguageOverride) {
@@ -725,6 +725,20 @@ inline void ComputedStyleProperties::setGridItemColumnStart(Style::GridPosition&
 {
     if (value != m_nonInheritedData->rareData->gridItem->gridItemColumnStart) {
         m_nonInheritedData.access().rareData.access().gridItem.access().gridItemColumnStart = WTF::move(value);
+    }
+}
+
+inline void ComputedStyleProperties::setGridLanesDirection(Style::GridLanesDirection value)
+{
+    if (value != m_nonInheritedData->rareData->grid->gridLanesDirection) {
+        m_nonInheritedData.access().rareData.access().grid.access().gridLanesDirection = value;
+    }
+}
+
+inline void ComputedStyleProperties::setGridLanesPack(GridLanesPack value)
+{
+    if (value != static_cast<GridLanesPack>(m_nonInheritedData->rareData->grid->gridLanesPack)) {
+        m_nonInheritedData.access().rareData.access().grid.access().gridLanesPack = static_cast<unsigned>(value);
     }
 }
 

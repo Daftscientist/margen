@@ -550,6 +550,11 @@ inline Style::Filter ComputedStyleProperties::initialFilter()
     return CSS::Keyword::None { };
 }
 
+inline Style::FlowTolerance ComputedStyleProperties::initialFlowTolerance()
+{
+    return CSS::Keyword::Normal { };
+}
+
 inline Style::FlexBasis ComputedStyleProperties::initialFlexBasis()
 {
     return CSS::Keyword::Auto { };
@@ -593,11 +598,6 @@ constexpr Style::Opacity ComputedStyleProperties::initialFloodOpacity()
     return 1_css_number;
 }
 
-inline Style::FlowTolerance ComputedStyleProperties::initialFlowTolerance()
-{
-    return CSS::Keyword::Normal { };
-}
-
 inline Style::FontLanguageOverride ComputedStyleProperties::initialFontLanguageOverride()
 {
     return CSS::Keyword::Normal { };
@@ -636,6 +636,16 @@ inline Style::GridPosition ComputedStyleProperties::initialGridItemColumnEnd()
 inline Style::GridPosition ComputedStyleProperties::initialGridItemColumnStart()
 {
     return CSS::Keyword::Auto { };
+}
+
+constexpr Style::GridLanesDirection ComputedStyleProperties::initialGridLanesDirection()
+{
+    return CSS::Keyword::Normal { };
+}
+
+constexpr GridLanesPack ComputedStyleProperties::initialGridLanesPack()
+{
+    return GridLanesPack::Normal;
 }
 
 inline Style::GridPosition ComputedStyleProperties::initialGridItemRowEnd()

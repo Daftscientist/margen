@@ -768,6 +768,10 @@ row
 row-reverse
 column
 column-reverse
+
+// grid-lanes-direction
+fill-reverse
+track-reverse
 // nowrap
 // wrap
 wrap-reverse

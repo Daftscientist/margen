@@ -254,7 +254,7 @@ fn a_document_outlives_its_tree_and_a_handle_its_renderer() {
 }
 
 /// Documents with one feature each that has renderer, style or stage code of its own.
-const CONTENT: [&str; 52] = [
+const CONTENT: [&str; 53] = [
     "<div style='overflow:scroll;height:10px'><p>x</p></div>",
     "<div style='columns:2'>a<h2 style='column-span: all'>b</h2>c</div>",
     "<div style='filter: blur(2px); opacity:.5'>f</div>",
@@ -290,6 +290,7 @@ const CONTENT: [&str; 52] = [
     "<svg><foreignObject><p>x</p></foreignObject><image href=a.png /><textPath>x</textPath><svg></svg></svg>",
     "<div style='float:left'>f</div>x<div style='position:absolute'>a</div>",
     "<div style='display:grid;grid-template:1fr/1fr'><p>a</p>b</div>",
+    "<div style='display:grid-lanes;grid-template-columns:1fr 1fr;grid-lanes-direction:row'><p style='align-self:end'>a</p>b</div>",
     "<div style='background:url(a.png) fixed;border-image:url(b.png);list-style:url(c.png);cursor:pointer'>x</div>",
     "<style>@keyframes k{to{opacity:0}}</style><div style='animation:k 1s;transition:color 1s'>x</div>",
     "<div style='anchor-name:--a'>x</div><div style='position:absolute;position-anchor:--a;top:anchor(bottom);position-try-fallbacks:flip-block'>y</div>",

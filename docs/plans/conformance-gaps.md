@@ -122,16 +122,21 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 
 | 92 | [text-spacing-trim: normal, space-first, trim-start and trim-both](gaps/css-text-spacing-trim-values.md) **(done: 13 pass)** (opened 2026-12-22) | 13 | 13 |  |  | 1.5 | 8.7 | style | cssparse, cssstyle, textshape | checked |
 | 93 | [font-size-adjust: from-font reads the fallback font in the WPT runner](gaps/wpt-web-font-in-runner.md) (opened 2026-12-22) | 3 | 3 |  |  | 1.5 | 2.0 | harness issue | - | probable |
-| 94 | [Grid lanes: how many times an intrinsic auto repeat repeats](gaps/grid-lanes-intrinsic-auto-repeat-count.md) (opened 2026-12-22) | 14 | 14 |  |  | 3 | 4.7 | layout | boxlayout | checked |
+| 94 | [Grid lanes: how many times an intrinsic auto repeat repeats](gaps/grid-lanes-intrinsic-auto-repeat-count.md) **(done: 12 pass, 2 moved to group 114)** (opened 2026-12-22) | 14 | 14 |  |  | 3 | 4.7 | layout | boxlayout | checked |
 | 95 | [size as a shorthand of width and height: the name is the @page descriptor](gaps/css-size-shorthand-name.md) (opened 2026-12-22) **(done with the package's patch: 10 pass)** | 10 | 10 |  |  | 2 | 5.0 | style | cssparse, cssstyle | checked |
 | 96 | [Reversed counters count down: counter-reset: reversed(name) without an integer](gaps/css-counter-reversed-count-down.md) **(done: 56 of 62 pass)** (opened 2026-12-22) | 62 |  | 62 |  | 3 | 20.7 | layout | rendertree | checked |
 | 97 | [Pages that need the default font to match another font](gaps/lt-default-font-metrics.md) (opened 2026-12-22) | 4 |  |  | 4 | 1 | 4.0 | layout | textshape | checked |
 | 100 | [fit-content() and stretch(): the argument in layout](gaps/fit-content-function-layout.md) (opened 2026-12-22) | 2 |  | 2 |  | 2 | 1.0 | layout | boxlayout, svgdom | checked |
 | 101 | [Values one test requires and another forbids: cursor with gradients, opacity: auto, line-break: after-white-space](gaps/wpt-contradicting-value-tests.md) (opened 2026-12-22) | 6 | 6 |  |  | 0.5 | 12.0 | harness issue | - | checked |
 | 102 | [text-autospace and text-spacing-trim: the initial value normal](gaps/css-text-spacing-initial-values.md) (opened 2026-12-22) | 2 | 2 |  |  | 3 | 0.7 | layout | cssparse, fontvalues, fontcore, boxlayout | checked |
+| 110 | [Baseline content alignment in grid items: align-content: baseline](gaps/grid-baseline-content-alignment.md) (opened 2026-12-22) | 12 |  | 12 |  | 4 | 3.0 | layout | rendertree, boxlayout | checked |
+| 111 | [The baselines and heights of multi-column containers](gaps/multicol-container-baselines.md) (opened 2026-12-22) | 9 |  | 9 |  | 2 | 4.5 | layout | boxlayout | checked |
+| 112 | [Form controls as grid items: fixed theme sizes, button text colour, overflow of text fields](gaps/grid-form-control-items.md) (opened 2026-12-22) | 6 |  | 6 |  | 2 | 3.0 | style | cssstyle | checked |
+| 113 | [Grid: sizes that depend on each other across the two axes](gaps/grid-track-sizing-cycles.md) (opened 2026-12-22) | 9 |  | 9 |  | 5 | 1.8 | layout | rendertree, boxlayout | checked |
+| 114 | [Grid tests whose reference does not follow the specification or needs another font](gaps/grid-tests-against-reference.md) (opened 2026-12-22) | 25 | 2 | 23 |  | 1 | 25.0 | harness issue | - | checked |
 | | **All 89 groups** | **1752** | **1461** | **120** | **171** | **170.5** | | | | |
 
-The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either. Group 97 holds four LayoutTests that passed before group 16 was done; they are not in the totals either. Group 100 holds two reftests that failed in the baseline but were in no group, group 101 five tests of group 49, and group 102 two tests of group 7; none is added to the totals.
+The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either. Group 97 holds four LayoutTests that passed before group 16 was done; they are not in the totals either. Group 100 holds two reftests that failed in the baseline but were in no group, group 101 five tests of group 49, and group 102 two tests of group 7; none is added to the totals. Groups 110 to 114 hold the 61 tests of `css/css-grid` that fail after `gap-grid-lanes`: 59 reftests that were in no group, because grid tests were enrolled after the triage (#175), and two cases of group 94. They are not added to the totals.
 
 ## Progress
 
@@ -193,6 +198,7 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 8. font-palette: palette-mix() | `gap-css-d` (2026-12-22) | Done. 78 of 78 pass (parsing and computed values). The mixed colours are not painted. |
 | 32. Align: baseline for content alignment, and anchor-center only for self-alignment | `gap-css-d` (2026-12-22) | Done. 8 of 8 pass. |
 | 39. Computed values that keep a keyword or an angle | `gap-css-d` (2026-12-22) | Done. 2 of 6 pass. The 4 background-position cases contradict their own test file and stay failing ([brief](gaps/css-computed-value-keywords.md)). |
+| 94. Grid lanes: how many times an intrinsic auto repeat repeats | `gap-grid-lanes` (2026-12-22) | Done. 12 of 14 pass; the other two contradict the rest of their files and moved to group 114. |
 | 22. Unprefixed box-decoration-break | `gap-css-e` (2026-12-22) | Done. 7 of 7 pass. |
 | 24. Unprefixed initial-letter | `gap-css-e` (2026-12-22) | Done. 7 of 7 pass. |
 | 35. Legacy values: margin-trim keyword pairs and line-break: after-white-space | `gap-css-e` (2026-12-22) | Done. 6 of 7 pass. The `line-break` case contradicts LayoutTests of WebKit that pass, and moved to group 101 ([brief](gaps/css-legacy-value-grammar.md)). |
@@ -214,6 +220,8 @@ Together `gap-parser-anim` made 26 more WPT tests pass in the committed state (1
 Together `gap-css-c` made 275 more tests pass together with its changes outside the package: 274 web-platform-tests, 17,613 to 17,887 of 19,302 in the engine job, and one LayoutTest, non-blank passes 1,162 to 1,163 of 1,385 (`fast/block/css-line-clamp-simple.html`), with no regression in either baseline. All of them are tests of its groups. Without the patch the package does not build: its `CSSProperties.json` names new value types and their storage.
 
 Together `gap-inline-floats` made 10 more tests of its groups pass, 7 web-platform-tests and 3 LayoutTests, with no regression in either baseline. Its changes outside its paths added 15 more: 4 web-platform-tests and 11 LayoutTests, 9 of the 15 in these groups. The counts of the groups above are those of the first triage.
+
+`gap-grid-lanes`, with its changes outside its paths, made 494 more web-platform-tests pass (292 without them), 17,937 to 18,443 of 19,302 in the engine job; the other 12 of the difference are list tests that merges after the last baseline update had fixed. LayoutTests are unchanged at 1,201 of 1,385 and 1,031 of 1,060 render tree dumps, with no regression in either baseline. 471 of them are in `css/css-grid`, where 2,540 of 2,601 pass now: grid lanes (CSS Grid 3) placement, stacking-axis alignment, track sizing, baselines, subgrids and `grid-lanes-direction`, the static position of absolutely positioned boxes in a grid, and intrinsic auto repeats. The other 23 are in `css/css-flexbox`: 21 files start with a byte order mark, which was read as text. With `main` at #197 merged, the engine job passes 20,669 of 21,756 web-platform-tests and 1,440 of 1,682 LayoutTests.
 
 Together `gap-css-e` made 35 more web-platform-tests pass in the committed state, 20,162 to 20,197 of 21,756 in the engine job, and 30 more with its patch, to 20,227. The LayoutTests are unchanged at 1,440 of 1,682, with no regression in either baseline. Of the 65, 63 are tests of its groups. The other two are reftests: `css/css-backgrounds/box-shadow/block-in-inline-fragmentation-001.html`, which sets `box-decoration-break`, and with the patch `css/css-backgrounds/background-clip/clip-border-area-text.html`.
 
@@ -1608,6 +1616,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Crates:** `boxlayout`
 - **Files:** `webkit/Source/WebCore/layout/algorithms/g5/g/RenderGridLayout.cpp`
 - **Stage:** layout. **Effort:** 3 days; 4.7 tests per day. **Cause is:** checked.
+- **Status:** done (`gap-grid-lanes`, 2026-12-22): 12 of 14 pass, and the list is empty. The tracks are sized as if every item were placed automatically, and the count comes from those sizes. The two that remain moved to group 114.
 - **Brief:** [gaps/grid-lanes-intrinsic-auto-repeat-count.md](gaps/grid-lanes-intrinsic-auto-repeat-count.md)
 
 ### 95. size as a shorthand of width and height: the name is the @page descriptor
@@ -1682,3 +1691,63 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/internal/fontvalues/native/Source/WebCore/platform/text/TextSpacing.cpp`; `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
 - **Stage:** layout. **Effort:** 3 days; 0.7 tests per day. **Cause is:** checked.
 - **Brief:** [gaps/css-text-spacing-initial-values.md](gaps/css-text-spacing-initial-values.md)
+
+### 110. Baseline content alignment in grid items: align-content: baseline
+
+- **Tests:** 12 (12 WPT reftests). List: [gaps/tests/grid-baseline-content-alignment.txt](gaps/tests/grid-baseline-content-alignment.txt). Opened 2026-12-22 by `gap-grid-lanes`.
+- **Examples:**
+  - WPT reftest: `css/css-grid/alignment/grid-baseline-align-001.html`
+  - WPT reftest: `css/css-grid/alignment/grid-baseline-align-cycles-001.html`
+- **Cause:** WebKit does not implement baseline *content* alignment: `align-content: baseline` and `last baseline` on a grid item behave as `start`.
+- **Crates:** `rendertree`, `boxlayout`
+- **Files:** `webkit/Source/WebCore/layout/algorithms/g5/g/RenderGridLayout.cpp`; `webkit/Source/WebCore/rendering/GridBaselineAlignment.cpp`; the block layout of an item that aligns its content (`RenderBlockFlow`)
+- **Stage:** layout. **Effort:** 4 days; 3.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/grid-baseline-content-alignment.md](gaps/grid-baseline-content-alignment.md)
+
+### 111. The baselines and heights of multi-column containers
+
+- **Tests:** 9 (9 WPT reftests). List: [gaps/tests/multicol-container-baselines.txt](gaps/tests/multicol-container-baselines.txt). Opened 2026-12-22 by `gap-grid-lanes`.
+- **Examples:**
+  - WPT reftest: `css/css-grid/grid-lanes/alignment/grid-lanes-align-content-001.html`
+  - WPT reftest: `css/css-grid/grid-lanes/baseline/column-grid-lanes-container-baseline-001a.html`
+- **Cause:** The references of these grid lanes tests are multi-column containers, and ours get the baseline and the breaks between columns wrong. The grid lanes pages look as they should.
+- **Crates:** `boxlayout`
+- **Files:** `webkit/Source/WebCore/layout/algorithms/g5/m/`; `RenderBlockFlow`, where the baselines of a block container are read
+- **Stage:** layout. **Effort:** 2 days; 4.5 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/multicol-container-baselines.md](gaps/multicol-container-baselines.md)
+
+### 112. Form controls as grid items: fixed theme sizes, button text colour, overflow of text fields
+
+- **Tests:** 6 (6 WPT reftests). List: [gaps/tests/grid-form-control-items.txt](gaps/tests/grid-form-control-items.txt). Opened 2026-12-22 by `gap-grid-lanes`.
+- **Examples:**
+  - WPT reftest: `css/css-grid/grid-lanes/subgrid/grid-subgridded-to-grid-lanes/column-subgrid-button.html`
+  - WPT reftest: `css/css-grid/grid-lanes/subgrid/grid-subgridded-to-grid-lanes/row-subgrid-button.html`
+- **Cause:** The built-in theme writes a fixed size into the style of a check box, so it cannot stretch; its button text is dark grey where the tests expect black; and text fields still honour `overflow`.
+- **Crates:** `cssstyle`
+- **Files:** `crates/cssstyle/native/Source/WebCore/style/theme/StyleThemeAdwaita.cpp`; the user agent style sheet, `webkit/Source/WebCore/css/html.css`
+- **Stage:** style. **Effort:** 2 days; 3.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/grid-form-control-items.md](gaps/grid-form-control-items.md)
+
+### 113. Grid: sizes that depend on each other across the two axes
+
+- **Tests:** 9 (9 WPT reftests). List: [gaps/tests/grid-track-sizing-cycles.txt](gaps/tests/grid-track-sizing-cycles.txt). Opened 2026-12-22 by `gap-grid-lanes`.
+- **Examples:**
+  - WPT reftest: `css/css-grid/firefox-bug-1881495.html`
+  - WPT reftest: `css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid-lanes/track-sizing/column-auto-placed-subgrid-standalone-rows-004.html`
+- **Cause:** A width that depends on a height that depends on the same width: nested subgrids with aspect-ratio items, grids with vertical text, a subgrid in a scroll container. Each needs one more, or one differently ordered, sizing pass.
+- **Crates:** `rendertree`, `boxlayout`
+- **Files:** `webkit/Source/WebCore/rendering/GridTrackSizingAlgorithm.cpp`; `webkit/Source/WebCore/rendering/GridMasonryLayout.cpp`
+- **Stage:** layout. **Effort:** 5 days; 1.8 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/grid-track-sizing-cycles.md](gaps/grid-track-sizing-cycles.md)
+
+### 114. Grid tests whose reference does not follow the specification or needs another font
+
+- **Tests:** 25 (2 WPT cases and 23 WPT reftests). List: [gaps/tests/grid-tests-against-reference.txt](gaps/tests/grid-tests-against-reference.txt). Opened 2026-12-22 by `gap-grid-lanes`.
+- **Examples:**
+  - WPT reftest: `css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-outer-cb-001.tentative.html`
+  - WPT reftest: `css/css-grid/grid-lanes/alignment/column-grid-lanes-justify-self-003.html`
+- **Cause:** The test page has the layout the specification asks for; the reference has another one, contradicts another test that passes, or differs only in the width of a font.
+- **Crates:** none (the test lists)
+- **Files:** `tests/wpt/`
+- **Stage:** harness issue. **Effort:** 1 days; 25.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/grid-tests-against-reference.md](gaps/grid-tests-against-reference.md)

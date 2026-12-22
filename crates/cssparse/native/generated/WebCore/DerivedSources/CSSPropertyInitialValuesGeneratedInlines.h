@@ -124,7 +124,7 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyContainerType:
     case CSSPropertyID::CSSPropertyContent:
     case CSSPropertyID::CSSPropertyContinue:
-    case CSSPropertyID::CSSPropertyFlowTolerance:
+    case CSSPropertyID::CSSPropertyFitTolerance:
     case CSSPropertyID::CSSPropertyFontFeatureSettings:
     case CSSPropertyID::CSSPropertyFontLanguageOverride:
     case CSSPropertyID::CSSPropertyFontPalette:
@@ -140,6 +140,8 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyFontWeight:
     case CSSPropertyID::CSSPropertyFontWidth:
     case CSSPropertyID::CSSPropertyGridAutoFlow:
+    case CSSPropertyID::CSSPropertyGridLanesDirection:
+    case CSSPropertyID::CSSPropertyGridLanesPack:
     case CSSPropertyID::CSSPropertyInitialLetter:
     case CSSPropertyID::CSSPropertyJustifyContent:
     case CSSPropertyID::CSSPropertyLetterSpacing:

@@ -5429,7 +5429,7 @@
                 "url": "https://www.w3.org/TR/css-logical/#inset-properties"
             }
         },
-        "flow-tolerance": {
+        "fit-tolerance": {
             "animation-type": "by computed value",
             "initial": "normal",
             "values": [
@@ -5437,6 +5437,7 @@
                 "infinite"
             ],
             "codegen-properties": {
+                "computed-style-name-for-methods": "FlowTolerance",
                 "computed-style-storage-path": ["m_nonInheritedData", "rareData", "grid"],
                 "computed-style-storage-kind": "reference",
                 "computed-style-type": "Style::FlowTolerance",
@@ -11304,6 +11305,48 @@
             "specification": {
                 "category": "css-grid",
                 "url": "https://www.w3.org/TR/css-grid-1/#propdef-grid-auto-flow"
+            }
+        },
+        "grid-lanes-direction": {
+            "animation-type": "discrete",
+            "initial": "normal",
+            "values": [
+                "normal",
+                "row",
+                "column",
+                "fill-reverse",
+                "track-reverse"
+            ],
+            "codegen-properties": {
+                "computed-style-initial-constexpr": true,
+                "computed-style-storage-path": ["m_nonInheritedData", "rareData", "grid"],
+                "computed-style-storage-kind": "value",
+                "computed-style-type": "Style::GridLanesDirection",
+                "parser-function": "consumeGridLanesDirection",
+                "parser-grammar-unused": "normal | [ [ row | column ] [ fill-reverse || track-reverse ]? ]",
+                "parser-grammar-unused-reason": "The specified value keeps the order of fill-reverse and track-reverse."
+            },
+            "specification": {
+                "category": "css-grid",
+                "url": "https://drafts.csswg.org/css-grid-3/#grid-lanes-direction"
+            }
+        },
+        "grid-lanes-pack": {
+            "animation-type": "discrete",
+            "initial": "normal",
+            "values": [
+                "normal",
+                "dense"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-path": ["m_nonInheritedData", "rareData", "grid"],
+                "computed-style-storage-kind": "enum",
+                "computed-style-type": "GridLanesPack",
+                "parser-grammar": "<<values>>"
+            },
+            "specification": {
+                "category": "css-grid",
+                "url": "https://drafts.csswg.org/css-grid-3/#grid-lanes-pack"
             }
         },
         "font-language-override": {

@@ -169,6 +169,7 @@ WrapperMap::WrapperMap()
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyFillOpacity, &ComputedStyle::fillOpacity, &ComputedStyle::setFillOpacity), // CSSPropertyID::CSSPropertyFillOpacity
         new DiscreteWrapper(CSSPropertyID::CSSPropertyFillRule, &ComputedStyle::fillRule, &ComputedStyle::setFillRule), // CSSPropertyID::CSSPropertyFillRule
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyFilter, &ComputedStyle::filter, &ComputedStyle::setFilter), // CSSPropertyID::CSSPropertyFilter
+        new StyleTypeWrapper(CSSPropertyID::CSSPropertyFitTolerance, &ComputedStyle::flowTolerance, &ComputedStyle::setFlowTolerance), // CSSPropertyID::CSSPropertyFitTolerance
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyFlexBasis, &ComputedStyle::flexBasis, &ComputedStyle::setFlexBasis), // CSSPropertyID::CSSPropertyFlexBasis
         new DiscreteWrapper(CSSPropertyID::CSSPropertyFlexDirection, &ComputedStyle::flexDirection, &ComputedStyle::setFlexDirection), // CSSPropertyID::CSSPropertyFlexDirection
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyFlexGrow, &ComputedStyle::flexGrow, &ComputedStyle::setFlexGrow), // CSSPropertyID::CSSPropertyFlexGrow
@@ -177,7 +178,6 @@ WrapperMap::WrapperMap()
         new DiscreteWrapper(CSSPropertyID::CSSPropertyFloat, &ComputedStyle::floating, &ComputedStyle::setFloating), // CSSPropertyID::CSSPropertyFloat
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyFloodColor, &ComputedStyle::floodColor, &ComputedStyle::setFloodColor), // CSSPropertyID::CSSPropertyFloodColor
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyFloodOpacity, &ComputedStyle::floodOpacity, &ComputedStyle::setFloodOpacity), // CSSPropertyID::CSSPropertyFloodOpacity
-        new StyleTypeWrapper(CSSPropertyID::CSSPropertyFlowTolerance, &ComputedStyle::flowTolerance, &ComputedStyle::setFlowTolerance), // CSSPropertyID::CSSPropertyFlowTolerance
         nullptr, // CSSPropertyID::CSSPropertyFontDisplay - not animatable (descriptor only)
         new DiscreteWrapper(CSSPropertyID::CSSPropertyFontLanguageOverride, &ComputedStyle::fontLanguageOverride, &ComputedStyle::setFontLanguageOverride), // CSSPropertyID::CSSPropertyFontLanguageOverride
         new DiscreteWrapper(CSSPropertyID::CSSPropertyFontSynthesisPosition, &ComputedStyle::fontSynthesisPosition, &ComputedStyle::setFontSynthesisPosition), // CSSPropertyID::CSSPropertyFontSynthesisPosition
@@ -187,6 +187,8 @@ WrapperMap::WrapperMap()
         new DiscreteWrapper(CSSPropertyID::CSSPropertyGridAutoRows, &ComputedStyle::gridAutoRows, &ComputedStyle::setGridAutoRows), // CSSPropertyID::CSSPropertyGridAutoRows
         new DiscreteWrapper(CSSPropertyID::CSSPropertyGridColumnEnd, &ComputedStyle::gridItemColumnEnd, &ComputedStyle::setGridItemColumnEnd), // CSSPropertyID::CSSPropertyGridColumnEnd
         new DiscreteWrapper(CSSPropertyID::CSSPropertyGridColumnStart, &ComputedStyle::gridItemColumnStart, &ComputedStyle::setGridItemColumnStart), // CSSPropertyID::CSSPropertyGridColumnStart
+        new DiscreteWrapper(CSSPropertyID::CSSPropertyGridLanesDirection, &ComputedStyle::gridLanesDirection, &ComputedStyle::setGridLanesDirection), // CSSPropertyID::CSSPropertyGridLanesDirection
+        new DiscreteWrapper(CSSPropertyID::CSSPropertyGridLanesPack, &ComputedStyle::gridLanesPack, &ComputedStyle::setGridLanesPack), // CSSPropertyID::CSSPropertyGridLanesPack
         new DiscreteWrapper(CSSPropertyID::CSSPropertyGridRowEnd, &ComputedStyle::gridItemRowEnd, &ComputedStyle::setGridItemRowEnd), // CSSPropertyID::CSSPropertyGridRowEnd
         new DiscreteWrapper(CSSPropertyID::CSSPropertyGridRowStart, &ComputedStyle::gridItemRowStart, &ComputedStyle::setGridItemRowStart), // CSSPropertyID::CSSPropertyGridRowStart
         new DiscreteWrapper(CSSPropertyID::CSSPropertyGridTemplateAreas, &ComputedStyle::gridTemplateAreas, &ComputedStyle::setGridTemplateAreas), // CSSPropertyID::CSSPropertyGridTemplateAreas
