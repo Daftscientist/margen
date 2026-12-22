@@ -1,5 +1,5 @@
-//! WebKit's layout algorithms (the layout formatting contexts: block and inline layout, floats, margin collapsing and
-//! line building) laying out a [`domtree`] document styled by [`cssstyle`], in a viewport the caller gives.
+//! WebKit's layout algorithms (the layout formatting contexts: block, inline and table layout, floats, positioning,
+//! margin collapsing and line building) laying out a [`domtree`] document styled by [`cssstyle`], in a viewport the caller gives.
 //!
 //! ```
 //! use domtree::Document;
@@ -23,10 +23,13 @@
 //! [`layout`] builds the layout boxes straight from the DOM and the computed style of its elements, following the
 //! render tree's rules for the boxes it supports, and runs the layout formatting contexts on them from the initial
 //! containing block (the viewport). Supported: block containers (`block`, `flow-root`, `list-item` without its
-//! marker), inline boxes, `inline-block`, line breaks, text, floats, relative positioning, `display: none` and
-//! `display: contents`. A document that needs anything else (tables, flex, grid, ruby, replaced elements and form
-//! controls, fixed or sticky positioning, shadow trees, a block inside an inline box) is reported as
+//! marker), inline boxes, `inline-block`, line breaks, text, floats, relative, absolute and fixed positioning, tables
+//! (without captions), `<canvas>`, `<iframe>`, `<img>` with both sizes given, `display: none` and `display: contents`.
+//! A document that needs anything else (flex, grid, multi-column, ruby, table captions and inline tables, other
+//! replaced elements and form controls, sticky positioning, shadow trees, a block inside an inline box) is reported as
 //! [`LayoutError::Unsupported`] instead of being laid out wrongly.
+//!
+//! [`Layout::client_rects`] and [`Layout::element_metrics`] give the geometry elements report to script (CSSOM View).
 //!
 //! Every function runs on the [engine thread](margen_wtf::engine), after the [`cssstyle::STYLE_LAYER`].
 

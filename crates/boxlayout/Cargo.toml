@@ -1,6 +1,6 @@
 [package]
 name = "boxlayout"
-description = "WebKit's layout algorithms: the layout box tree, block and inline formatting contexts, floats and line geometry, laying out a styled DOM document without a render tree, page or painter"
+description = "WebKit's layout algorithms: the layout box tree, block, inline and table formatting contexts, floats, positioning and line geometry, laying out a styled DOM document without a render tree, page or painter"
 version.workspace = true
 edition.workspace = true
 license = "LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND CC0-1.0 AND (MIT OR Apache-2.0)"

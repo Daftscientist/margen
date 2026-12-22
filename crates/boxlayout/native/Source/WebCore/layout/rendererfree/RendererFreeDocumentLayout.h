@@ -42,9 +42,11 @@ class LayoutState;
 // The result describes the document as it was when laid out; after the document or its style changes, lay it out again.
 //
 // Supported: block containers (block, flow-root, list-item without its marker), inline boxes, inline-blocks, line breaks,
-// text, floats, relatively positioned boxes, display: none and display: contents. Anything else (tables, flex, grid,
-// ruby, replaced elements and form controls, shadow trees, generated content, blocks inside inline boxes) makes layout()
-// fail with Status::Unsupported and the element that needs it, rather than lay it out wrongly.
+// text, floats, relative, absolute and fixed positioning, tables without captions (with the anonymous table boxes of
+// CSS 2 17.2.1), canvases, iframes, images with both sizes given, display: none and display: contents. Anything else
+// (flex, grid, multi-column, ruby, table captions and inline tables, other replaced elements and form controls, sticky
+// positioning, shadow trees, generated content, blocks inside inline boxes) makes layout() fail with Status::Unsupported
+// and the element that needs it, rather than lay it out wrongly.
 class RendererFreeDocumentLayout {
     WTF_MAKE_TZONE_ALLOCATED(RendererFreeDocumentLayout);
     WTF_MAKE_NONCOPYABLE(RendererFreeDocumentLayout);
