@@ -1,0 +1,14 @@
+[package]
+name = "load-files"
+description = "A ready-made load hook for Margen's loader that serves files under one directory, and nothing outside it"
+version.workspace = true
+edition.workspace = true
+license = "MIT OR Apache-2.0"
+repository.workspace = true
+
+[dependencies]
+# The hook interface and the request and response types.
+loader = { path = "../../loader" }
+
+
+
