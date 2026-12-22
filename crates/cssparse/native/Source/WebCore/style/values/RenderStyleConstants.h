@@ -309,6 +309,7 @@ enum class FillBox : uint8_t {
     ContentBox,
     BorderArea,
     Text,
+    BorderAreaText, // The two keywords together: the border area and the text.
     NoClip
 };
 

@@ -584,3 +584,12 @@ fn margin_trim_has_block_edges_only() {
     );
     assert_rejects("margin-trim", &["block block", "block-start block-start", "block-start block-end block", "none block", "auto"]);
 }
+
+#[test]
+fn background_clip_takes_border_area_with_text() {
+    // css/css-backgrounds/parsing/background-clip-valid.html and background-shorthand-serialization.html
+    assert_round_trips("background-clip", &["border-area", "text", "border-area text", "border-area text, content-box"]);
+    assert_serializes("background-clip", &[("text border-area", "border-area text")]);
+    assert_rejects("background-clip", &["border-area border-area", "text border-area text", "border-area border-box"]);
+    assert_serializes("background", &[("text border-area", "border-area text"), ("border-area text", "border-area text")]);
+}

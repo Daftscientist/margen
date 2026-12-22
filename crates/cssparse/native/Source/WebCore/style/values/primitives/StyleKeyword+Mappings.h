@@ -460,6 +460,9 @@ constexpr CSSValueID toCSSValueID(FillBox e)
         return CSSValueBorderArea;
     case FillBox::Text:
         return CSSValueText;
+    case FillBox::BorderAreaText:
+        // Two keywords; StyleKeyword+Serialization.h and StyleKeyword+CSSValueCreation.h write them.
+        return CSSValueInvalid;
     case FillBox::NoClip:
         return CSSValueNoClip;
     }

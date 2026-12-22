@@ -189,3 +189,13 @@ fn margin_trim_computes_both_block_edges_to_block() {
         ("margin-trim", "inline", "none"),
     ]);
 }
+
+#[test]
+fn background_clip_keeps_border_area_with_text() {
+    // css/css-backgrounds/parsing/background-clip-computed.html
+    check(&[
+        ("background-clip", "border-area", "border-area"),
+        ("background-clip", "text border-area", "border-area text"),
+        ("background-clip", "border-area text, content-box", "border-area text, content-box"),
+    ]);
+}
