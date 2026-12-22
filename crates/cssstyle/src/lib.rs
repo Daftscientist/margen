@@ -31,7 +31,7 @@
 
 use domtree::{Document, Node};
 use margen_wtf::engine::{Initializer, NativePtr};
-use std::os::raw::{c_char, c_int, c_uint};
+use core::ffi::{c_char, c_int, c_uint};
 
 // The native code calls the SVG classes, the CSS model and the font backend; name the crates so their static libraries
 // are part of the link.
@@ -194,7 +194,7 @@ pub fn set_viewport(document: &Document, width: u32, height: u32) {
 
 /// Copies a string the native side allocated and frees it. Runs on the engine thread, inside the job that got it.
 fn take(ptr: *mut c_char, len: usize) -> String {
-    let s = unsafe { String::from_utf8_lossy(std::slice::from_raw_parts(ptr as *const u8, len)).into_owned() };
+    let s = unsafe { String::from_utf8_lossy(core::slice::from_raw_parts(ptr as *const u8, len)).into_owned() };
     unsafe { margen_cssstyle_string_free(ptr) };
     s
 }
@@ -257,11 +257,11 @@ pub fn computed_value(element: &Node, property: &str) -> Result<String, StyleErr
 pub mod cssom {
     use super::*;
     pub use domtree::DomError;
-    use std::os::raw::c_void;
+    use core::ffi::c_void;
 
     /// The result of a CSSOM call: the `DOMException` code it throws (12 for `SyntaxError`, 1 for `IndexSizeError`, 7 for
     /// `NoModificationAllowedError`...), or [`NOT_APPLICABLE`] when the call does not apply to the object (see [`DomError`]).
-    pub type Result<T> = std::result::Result<T, DomError>;
+    pub type Result<T> = core::result::Result<T, DomError>;
 
     /// The error of a call that does not apply to the object it was made on: a rule of a kind that has no declarations,
     /// a node that is not a document.
@@ -327,8 +327,8 @@ pub mod cssom {
 
             impl Eq for $name {}
 
-            impl std::fmt::Debug for $name {
-                fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            impl core::fmt::Debug for $name {
+                fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
                     write!(f, "{}({:p})", stringify!($name), self.raw.get::<c_void>())
                 }
             }
@@ -382,7 +382,7 @@ pub mod cssom {
             let target = node_ptr(&document.node());
             run(move || {
                 let base = init.base_url.as_deref().unwrap_or("");
-                let mut sheet = std::ptr::null_mut();
+                let mut sheet = core::ptr::null_mut();
                 check(unsafe {
                     margen_cssstyle_sheet_new(
                         target.get(),
@@ -720,7 +720,7 @@ pub mod cssom {
     /// that does not apply gives an empty block, as on the web.
     ///
     /// The values are computed values, as for an element without a box: `width: 50%` stays `50%`.
-    pub fn get_computed_style(element: &Node, pseudo_element: &str) -> std::result::Result<StyleDeclaration, StyleError> {
+    pub fn get_computed_style(element: &Node, pseudo_element: &str) -> core::result::Result<StyleDeclaration, StyleError> {
         let target = node_ptr(element);
         run(move || {
             StyleDeclaration::adopt(unsafe { margen_cssstyle_computed_style(target.get(), pseudo_element.as_ptr() as *const c_char, pseudo_element.len()) })
@@ -802,7 +802,7 @@ pub mod cssom {
         pub fn remove_property(&self, name: &str) -> Result<String> {
             let raw = self.raw;
             run(move || {
-                let (mut removed, mut len) = (std::ptr::null_mut(), 0usize);
+                let (mut removed, mut len) = (core::ptr::null_mut(), 0usize);
                 check(unsafe { margen_cssstyle_declaration_remove_property(raw.get(), name.as_ptr() as *const c_char, name.len(), &mut removed, &mut len) })?;
                 Ok(if removed.is_null() { String::new() } else { take(removed, len) })
             })
@@ -831,7 +831,7 @@ pub mod cssom {
     pub fn computed_typed_value(element: &Node, property: &str) -> Result<Option<TypedValue>> {
         let target = node_ptr(element);
         run(move || {
-            let mut raw = margen_cssstyle_typed_value { kind: 0, number: 0.0, text: std::ptr::null_mut(), text_length: 0, unit: std::ptr::null_mut(), unit_length: 0 };
+            let mut raw = margen_cssstyle_typed_value { kind: 0, number: 0.0, text: core::ptr::null_mut(), text_length: 0, unit: core::ptr::null_mut(), unit_length: 0 };
             let code = unsafe { margen_cssstyle_computed_typed_value(target.get(), property.as_ptr() as *const c_char, property.len(), &mut raw) };
             let text = (!raw.text.is_null()).then(|| take(raw.text, raw.text_length)).unwrap_or_default();
             let unit = (!raw.unit.is_null()).then(|| take(raw.unit, raw.unit_length)).unwrap_or_default();
@@ -874,8 +874,8 @@ pub mod cssom {
         }
     }
 
-    impl std::fmt::Debug for ChangeListener {
-        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    impl core::fmt::Debug for ChangeListener {
+        fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
             write!(f, "ChangeListener({:p})", self.raw.get::<c_void>())
         }
     }
@@ -886,7 +886,7 @@ pub mod cssom {
         // A panic must not unwind into C++.
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             let callback = unsafe { &mut *(context as *mut ChangeCallback) };
-            let media = unsafe { String::from_utf8_lossy(std::slice::from_raw_parts(media as *const u8, media_length)).into_owned() };
+            let media = unsafe { String::from_utf8_lossy(core::slice::from_raw_parts(media as *const u8, media_length)).into_owned() };
             callback(&MediaQueryListChange { media, matches });
         }));
         if result.is_err() {
