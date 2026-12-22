@@ -1,16 +1,16 @@
 # svgdom
 
-**WebKit's SVG elements on top of the DOM: their classes, attributes and lengths, without any drawing.**
+**WebKit's SVG elements on top of the DOM: their classes, attributes and lengths. The crate itself draws nothing.**
 
 [![Pipeline 1 of 4 · Document](https://img.shields.io/badge/pipeline-1_of_4_%C2%B7_Document-B6DE39?labelColor=181B17)](../../README.md)
 [![Status: done](https://img.shields.io/badge/status-done-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
 [![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-compiles)
 
-Where it sits: **Document** › Style › Layout › Paint (SVG elements for the document, no SVG drawing yet). See the [pipeline graphic](../../README.md) at the top of the main README.
+Where it sits: **Document** › Style › Layout › Paint (the SVG elements; the whole engine draws them, a program built from the crates cannot yet). See the [pipeline graphic](../../README.md) at the top of the main README.
 
 An SVG element is more than a node with attributes. `<svg viewBox="0 0 100 50">` has a parsed `viewBox`, `<rect transform="rotate(45)">` has a transform matrix, and `width="50%"` means a number that depends on the element's context. WebKit implements each SVG element as its own C++ class that parses and exposes these values. This crate contains those classes, so you can build SVG trees and read their geometry without a renderer. Where an SVG element would normally ask the rendering or style code something, it asks the layer registry that [`domtree`](../domtree/README.md) provides, and gets a neutral answer when no rendering crate is linked.
 
-It does not parse SVG files on its own. Build the tree with this crate's `create_svg_element`, or parse markup with [`markdom`](../markdom/README.md). Stop here when you want SVG documents as data: icon tools, geometry readers.
+It has no parser. Build the tree with this crate's `create_svg_element`, or parse markup with [`markdom`](../markdom/README.md). Stop here when you want SVG documents as data: icon tools, geometry readers.
 
 ## Example
 
@@ -43,10 +43,13 @@ cargo test -p svgdom
 - The SVG element classes, their serialization, `viewBox`, `transform` and length resolution.
 - It also holds shared headers that lower crates need: the style, render-input and animation data headers that [`cssstyle`](../cssstyle/README.md), [`animtimeline`](../animtimeline/README.md) and [`boxlayout`](../boxlayout/README.md) include. This follows the rule that each file lives in the lowest crate that needs it.
 
-**Planned:**
+**Drawing SVG works in the whole-engine build, not in a program built from the crates.** The whole engine lays out and paints an `<svg>` in a page, SVG documents and SVG images: shapes, text, gradients, patterns, markers, clip paths, masks, filters and `<foreignObject>`. It passes 911 of the 1,064 web-platform-tests of SVG that the engine job runs. The renderers belong to [`rendertree`](../rendertree/README.md) and the painters to [`paintcompose`](../paintcompose/README.md), and neither compiles them in its own build yet. What draws, what does not and what comes next is in [the SVG plan](../../docs/plans/svgdom.md).
 
-- SVG drawing and layout: there is none yet.
-- The SVG filter primitive elements (`feBlend`, `feFlood`, ...) keep their attributes, but their filter effects are built by the render layer, which is not in a crate yet: `filterEffect()` gives null until then ([docs/STUBS.md](../../docs/STUBS.md), "Stage 1 tests").
+**Does not work:**
+
+- SVG's own animation elements (`<animate>`, `<set>` and the others) do not run, by decision. CSS animations of SVG elements do, in the whole engine.
+- The CSS property `d` is off, as in WebKit.
+- With this crate alone, the SVG filter primitives (`feBlend`, `feFlood`, ...) keep their attributes but build no effect: `filterEffect()` gives null, because the render layer builds the effects ([docs/STUBS.md](../../docs/STUBS.md), "Stage 1 tests").
 
 ## Rust API
 
@@ -101,7 +104,7 @@ cargo test -p svgdom    # links and passes
 
 Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
-Tests: [tests/svg.rs](tests/svg.rs) covers element classes and serialization, `viewBox`, `transform` and length resolution. The example above runs as a documentation test.
+Tests: [tests/svg.rs](tests/svg.rs) covers element classes and serialization, `viewBox`, `transform` and length resolution. The example above runs as a documentation test. How SVG is drawn is tested on the whole engine, in the "SVG" area of the [web-platform-tests](../../tests/wpt/README.md).
 
 ## License
 

@@ -37,6 +37,7 @@ public:
     virtual ~RenderSVGTextPath();
 
     SVGTextPathElement& NODELETE textPathElement() const;
+    // The element 'href' refers to; null when the 'path' attribute gives the path instead.
     RefPtr<SVGGeometryElement> targetElement() const;
 
     Path layoutPath() const;
@@ -44,6 +45,8 @@ public:
 
 private:
     void graphicsElement() const = delete;
+
+    Path pathOnLeftSide() const;
 
     ASCIILiteral renderName() const override { return "RenderSVGTextPath"_s; }
 };

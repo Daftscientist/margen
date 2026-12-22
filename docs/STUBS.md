@@ -872,3 +872,14 @@ Grid lanes (`display: grid-lanes`, CSS Grid 3) lay out as the draft of the pinne
 | A float inside an inline box with `position: relative`, or with a layer (a filter, for example) | Laid out in the right place and painted without the offset or the filter, as in WebKit. Removed when blocks paint such floats with their inline box ([group 83](plans/gaps/wpt-ref-block-in-inline.md#result)). |
 | List marker of an item whose text is in a flex container | Placed from the start of the container in the first layout, because the position of the flex item is not known yet. Wrong when the first flex item is not at the start (`justify-content: center`, for example). |
 | `line-fit-edge` | Off, as in WebKit. `text-box-edge` has an effect with `text-box-trim` only, as the current draft says. |
+
+## SVG drawing (2026-12-22)
+
+Scope that SVG leaves out. Nothing was stubbed to draw it. What works, and the smaller gaps, are in [plans/svgdom.md](plans/svgdom.md).
+
+| What | Status |
+|---|---|
+| SVG through the `margen` crate's `Window` | SVG is laid out and painted in the whole-engine build only. A program built from the crates cannot draw it, as it cannot draw any page with WebKit's painters: `record` is not on the `Window`. Removed by the same step as for the rest of the page ([plans/paintcompose.md](plans/paintcompose.md), "Order from here"). |
+| SMIL: `<animate>`, `<set>`, `<animateTransform>`, `<animateMotion>` | The elements parse and have their classes; their timeline does not start (`SMILTimeContainer`), so a drawing shows its state without the animation. By the scope decision "SMIL: no" ([PROJECT.md](PROJECT.md)). Removed only if the owner decides otherwise. |
+| `<tref>` before the text it refers to | Stays empty. WebKit updates it through DOM mutation events (`SVGTRefTargetEventListener`), which are off by default (`MutationEventsEnabled`), in WebKitGTK too. A `<tref>` after its text works. SVG 2 has no `<tref>`. Removed if the element gets another way to follow its text. |
+| The CSS property `d` | Off, as WebKit ships it (`CSSDPropertyEnabled`). The `d` attribute works. Removed if WebKit turns it on. |
