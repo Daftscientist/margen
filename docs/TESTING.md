@@ -9,6 +9,7 @@ How Margen is tested, what runs on a pull request, and where the results stand. 
 | [Checks workflow](../.github/workflows/checks.yml) | Every push and pull request, on GitHub's runners | Every file has one owner, Markdown links resolve, the Cargo workspace matches its lock file, the checking tools pass their self-tests, the README's web-platform-tests numbers match the result files |
 | Crate tests, [`scripts/margen-build`](../scripts/margen-build) | By hand, on Depot | Each crate builds on its own and passes its Rust tests |
 | [Engine workflow](../.github/workflows/engine.yml), [`scripts/margen-engine`](../scripts/margen-engine) | Every pull request to `main`, every push to `main`, on Depot | The whole engine: built, linked and tested end to end, as described below |
+| Script tests, [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) | By hand, on Depot | The web-platform-tests that are scripts, run under Bun on the engine, and their calls replayed in Python, Rust, C and C++ ([below](#one-test-suite-five-languages)) |
 
 The engine workflow, like the size and security workflows, builds C++ on Depot, so it needs the repository's `DEPOT_TOKEN` secret and `DEPOT_PROJECT` variable (`DEPOT_ORG` for the compiler cache and the fuzzers). They are not set yet. Until they are, the engine and size workflows fail for lack of them, the fuzz and sanitizer jobs skip themselves, and the results below come from running the same scripts by hand.
 
@@ -39,9 +40,9 @@ Measured on 2026-12-22 by the engine job: the web-platform-tests figures are the
 | Build | The whole engine and its 23 programs build and link |
 | Plumbing | 17 of 17 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests subset | Conformance 91.9%: 19,984 of 21,756 enrolled tests pass. Coverage 24.0%: 9,852 of 41,030 applicable test files are enrolled |
-| LayoutTests reftests | 1,440 of 1,682 tests pass (85.6%) |
-| LayoutTests render tree dumps | 1,031 of 1,060 tests are exact (97.3%). 26 more have the same tree with a different position, size or line of text, which is not a pass, and 3 fail |
+| Web-platform-tests subset, the engine job's part | 17,613 of 19,302 enrolled tests pass (91.2%) |
+| Web-platform-tests subset, with the script tests run under Bun | Conformance 64.7%: 224,025 of 346,059 enrolled tests pass. Coverage 43.3%: 17,779 of 41,030 applicable test files are enrolled. Before the script tests were enrolled the two were 91.2% and 18.0%: conformance fell because the subset now has the tests of parts that the window lacks, not because a test stopped passing |
+| LayoutTests reftests | 1,186 of 1,385 tests pass (85.6%) |
 
 ### Web-platform-tests subset, by area
 
@@ -113,11 +114,11 @@ The runner's judging and the list are tested without the engine or a WPT checkou
 
 Two numbers say where Margen stands on web-platform-tests (WPT). They answer different questions, so they are reported separately, as the two badges at the top of the [README](../README.md) and in its [per-area table](../README.md#web-platform-tests-results).
 
-**Conformance** is how well the tests Margen runs pass: the enrolled tests that pass, divided by the enrolled tests. An *enrolled* test is one the subset ([tests/wpt/README.md](../tests/wpt/README.md)) runs and lists in [`tests/wpt/baseline.tsv`](../tests/wpt/baseline.tsv): a reftest, or one check inside a testharness.js file (a parsing case, a selector, a property value, a point of a timing model). The count is of these tests, so a file with a thousand checks counts a thousand times. It is measured on the engine, on every pull request and merge. A test that the subset cannot read without a JavaScript engine is not enrolled, and so does not lower conformance; coverage is what shows it.
+**Conformance** is how well the tests Margen runs pass: the enrolled tests that pass, divided by the enrolled tests. An *enrolled* test is one the subset ([tests/wpt/README.md](../tests/wpt/README.md)) runs and lists in [`tests/wpt/baseline.tsv`](../tests/wpt/baseline.tsv): a reftest, or one check inside a testharness.js file (a parsing case, a selector, a property value, a point of a timing model). The count is of these tests, so a file with a thousand checks counts a thousand times. The engine job measures the reftests and the script tests it can read without running them; the other script tests run under Bun, in [a job of their own](#one-test-suite-five-languages). A page that cannot run at all in Margen's window is not enrolled, and so does not lower conformance; coverage is what shows it.
 
 **Coverage** is how much of WPT the subset takes in: the enrolled test files, divided by the applicable test files. A file counts as enrolled when at least one of its tests is. The *applicable* files are the tests of WPT in the directories that Margen implements, or will implement in the first goal and painting. Conformance can be raised by fixing the engine, and coverage by enrolling more tests; a run that passes everything it has still has a low coverage when it has little.
 
-The units differ, deliberately. WPT does not say how many checks a testharness.js file makes until the file runs, and Margen runs no JavaScript, so the applicable total can only be counted in files, as WPT's own manifest counts tests. Coverage therefore counts files on both sides. Two things follow, and the table shows both counts so that neither hides: a file with many tests (the html5lib page has 1,941 enrolled tests) counts once, so a row can have high conformance and a coverage near zero; and a file the subset enrolls only in part counts as enrolled whole.
+The units differ, deliberately. WPT does not say how many checks a testharness.js file makes until the file runs, and not every applicable file runs in Margen's window yet, so the applicable total can only be counted in files, as WPT's own manifest counts tests. Coverage therefore counts files on both sides. Two things follow, and the table shows both counts so that neither hides: a file with many tests (the html5lib page has 1,941 enrolled tests) counts once, so a row can have high conformance and a coverage near zero; and a file the subset enrolls only in part counts as enrolled whole.
 
 ### The scope
 
@@ -145,7 +146,7 @@ The counts per directory are in `scope.tsv`, so the README and its check need no
 
 ```bash
 scripts/verify/fetch-suites.sh                        # the pinned checkout, in third_party/wpt
-scripts/verify/wpt-scope.py --fetch                   # adds the other directories that are in scope (some GB)
+scripts/verify/wpt-scope.py --fetch                   # adds the other directories that are in scope
 scripts/verify/wpt-scope.py --write                   # recounts and updates scope.tsv
 scripts/verify/wpt-scope.py --check                   # exits 1 if scope.tsv differs from the checkout
 scripts/verify/wpt-readme.py --baseline --write       # updates the README's badges and table
@@ -161,6 +162,107 @@ The engine workflow writes the README's numbers from a run's `areas.json` and `r
 - the revision the README names is not the pinned one.
 
 A README that is higher than the baseline is not stale: a run that gained passes does not change the baseline until `scripts/margen-engine --update-baselines` is run and committed. The same step, `scripts/verify/wpt-scope.py --lint`, checks the format of `scope.tsv` and that every test in the baseline lies in an `in` directory. When a pull request changes the baseline, run `scripts/verify/wpt-readme.py --baseline --write` in it, so that the check passes.
+
+## One test suite, five languages
+
+Most of web-platform-tests is scripts: pages that load `testharness.js` and check the platform from JavaScript. Margen has no JavaScript engine of its own, and its API is offered in five languages. So those pages are used twice. They **run once**, as written, in [Bun](https://bun.sh) on Margen's window and document, which tests the engine. Then the calls they made are **replayed** through the Python, Rust, C and C++ APIs, which tests the bindings: each language must get what the page got.
+
+```bash
+scripts/verify/wpt-bun/margen-wpt-bun                          # everything: every page, then every replay
+scripts/verify/wpt-bun/margen-wpt-bun --pages dom/nodes/Node-cloneNode.html     # one page, or several with commas
+scripts/verify/wpt-bun/margen-wpt-bun --keep                   # also bring back the library and every trace
+scripts/verify/wpt-bun/margen-wpt-bun --update-baseline        # also write the baseline with this run's rows
+```
+
+The job runs on a Depot builder and needs what `scripts/margen-engine` needs. It builds `libmargen.so` from the crates, not the whole engine, and takes about 7 to 9 minutes with a warm cache. It fails when a test of the baseline stops passing, or when a language differs from Bun. **It is run by hand today**: no GitHub workflow starts it yet. The engine job has no Bun, so it reports this part of the baseline as not checked and compares the rest.
+
+### Running a page under Bun
+
+[`run.py`](../scripts/verify/wpt-bun/run.py) takes every testharness.js page of the directories that [`scope.tsv`](../tests/wpt/scope.tsv) marks `in`, except those the subset already reads without running them, and those WPT's own server must fill in (`.sub.` files). Each page runs in its own Bun process:
+
+- [`gen.py`](../scripts/verify/wpt-bun/gen.py) reads libmargen's C headers and writes a table of the whole C interface, and small C functions that Bun can call. [`runtime.js`](../scripts/verify/wpt-bun/runtime.js) builds the web API's classes from that table: `Element`, `Range`, `CSSStyleSheet` and the others, with the prototypes, conversions and exceptions WebIDL gives them. This layer exists for the tests. It is not the `margen` package for Bun, whose classes still cover [a sample of the API](STUBS.md#bindings-on-the-real-engine-2026-12-22).
+- [`page.js`](../scripts/verify/wpt-bun/page.js) parses the page in a Margen `Window`, makes that window and its document the globals of the page's scripts, and runs `testharness.js` and the page's own scripts in document order. Timers, `requestAnimationFrame` and the harness's timeout use a virtual clock, so a page that waits a second does not take one.
+- The harness reports each test's result, and each becomes a row of the baseline.
+
+**Which pages are enrolled.** A page is enrolled when at least one of its tests came to a result, `PASS` or `FAIL`. A page that needs something the window does not have before its first test (`customElements`, for example), or that waits for a mouse, has not tested Margen. It counts neither as failing nor as covered. The run lists those pages, with the reason for each, in `wpt/bun-not-run.tsv`.
+
+In the run of 2026-12-22, 12,141 pages were run and 10,381 enrolled, with 326,757 tests, of which 206,412 pass. The run sorts the tests that do not pass by their messages, into groups that say what is missing (`wpt/bun-causes.tsv`):
+
+| Why tests do not pass | Tests | Pages |
+|---|---:|---:|
+| Animations and transitions do not run in the window | 46,548 | 990 |
+| An interface or member is not in the C interface yet | 24,041 | 2,206 |
+| The engine gave another answer than the test expects | 21,663 | 2,568 |
+| The window has no layout, so no positions and sizes | 21,651 | 2,181 |
+| Timed out, or never started because an earlier test did not end | 3,668 | 214 |
+| Needs a document in a frame or another window | 1,356 | 61 |
+| Switched off by a setting of the engine | 1,083 | 62 |
+
+Animations and layout are parts of the engine that the `Window` of `libmargen` does not reach yet; the whole engine has both, and the engine job's reftests measure them there. In the group of missing interfaces, four stop almost a third of the tests: `getSelection()`, `customElements`, `DOMParser` and `matchMedia()`. The tests where the engine gave another answer are the place to look for faults, of the engine and of the test layer.
+
+### The trace
+
+While a page runs, every step is written down, one JSON line each, with one of three tags:
+
+| Tag | What it is | In a replay |
+|---|---|---|
+| `engine` | A call into the C interface: the function, its arguments as the C function received them (after JavaScript's conversions), the result, and the error if there was one | Translated into the language's own call, and compared |
+| `callback` | The engine calling back into the page: an event listener, a node filter, a mutation observer, with its arguments | The replay registers a callback of its own in that language. It must be called at the same point with the same arguments; then the page's steps inside it are replayed |
+| `js-only` | What only JavaScript has: `instanceof`, prototype chains, listing and describing properties, converting a value of the wrong type | Never translated. Counted as skipped |
+
+Objects are numbered in the order the page first saw them, so the trace says when two calls gave the same node.
+
+### The replay
+
+[`replay.py`](../scripts/verify/wpt-bun/replay.py) sends the trace to one small program per language ([Python](../bindings/python/tests/replay/replay.py), [Rust](../bindings/rust/tests/replay/), [C](../bindings/c/tests/replay/replay.c), [C++](../bindings/cpp/tests/replay/replay.cpp)), step by step, and compares each answer with the trace. The programs use the API a user of that language has: `element.set_attribute(name, value)` in Python, `element.set_attribute(name, value)?` in Rust, the class's method in C++. For C, the C interface is the public API. The tables of calls for Rust, C and C++ are written by [`replaygen.py`](../scripts/verify/wpt-bun/replaygen.py) from the same headers the languages are used through.
+
+What must be the same:
+
+- **Results.** Strings exactly, so the conversion between UTF-8 and UTF-16 is checked, and a lone surrogate becoming U+FFFD. Numbers exactly, with NaN, the infinities and -0. Null as the language's none (`None`, `Option`, `std::optional`, `NULL`). Sequences item by item.
+- **Errors.** The same `DOMException` name, raised as the language raises errors.
+- **Identity.** A node that comes back a second time is the same object in the language, and two different nodes never are.
+- **Callbacks.** The same calls, in the same order, with the same arguments.
+
+A step the language's API does not have cannot be made. If it might have changed the document, the rest of that test cannot be compared either, so the replay of the test stops there. The table counts both as steps beyond the API. This is most of Python's column: its package has 7 interfaces so far.
+
+<!-- replay-results:begin -->
+| Language | Test pages replayed | Replayed to the end | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Known differences | Mismatches |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Python | 10,381 | 0 | 50,559 | 33 | 927,166 | 9,058,482 | 0 | 0 |
+| Rust | 10,381 | 10,381 | 9,109,041 | 1,517 | 927,166 | 0 | 1,593 | 0 |
+| C | 10,381 | 10,381 | 9,109,041 | 1,517 | 927,166 | 0 | 1,566 | 0 |
+| C++ | 10,381 | 10,381 | 9,109,041 | 1,517 | 927,166 | 0 | 1,602 | 0 |
+
+Replayed on 2026-12-22 at commit [`0f3b57a3`](https://github.com/Daftscientist/margen/commit/0f3b57a3437b3903c1102beb18e36cf28d95c807) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,602 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
+Python's package has a first part of the API, so none of its replays reach the end of their page: it makes 0.6% of the calls, and a replay stops at the first change it cannot make.
+<!-- replay-results:end -->
+
+The table is written by [`replay-readme.py`](../scripts/verify/wpt-bun/replay-readme.py) from [`tests/wpt/replay-summary.json`](../tests/wpt/replay-summary.json), the totals of the last recorded run, and its `--check-committed` fails when the two differ. The counts for each test are in the run's `replay/replay.tsv`, and the functions each language lacks in `replay/not-in-api.tsv`. To record a run:
+
+```bash
+scripts/verify/wpt-bun/replay-readme.py --record build/.margen-wpt-bun/replay/summary.json
+scripts/verify/wpt-bun/replay-readme.py --write
+```
+
+### Known differences
+
+Three kinds of difference are understood and are not a fault of a language's binding. They are listed in [`tests/wpt/replay-known.tsv`](../tests/wpt/replay-known.tsv) with their reasons, counted in a column of their own, and do not fail the run:
+
+- **CSS `random()`** gives another number on every run, as its specification asks, so each language's engine makes its own.
+- **The order of nodes in different trees.** For two such nodes the DOM asks `compareDocumentPosition()` only for a consistent answer. The engine orders them by address, which differs from one process to the next.
+- **An abort when the program ends.** When the main thread has measured a font (a `getComputedStyle` with a length in `lh` does), libmargen aborts after `main` returns, while it destroys the thread's data. Every step was compared before that. It is a fault of the engine, and any program that uses the library this way meets it. The C program shows it, with no wrapper in between; for another language the replay accepts the abort only on a page where C ended the same way, so that a binding that corrupts memory is not mistaken for it.
+
+### What a replay cannot test
+
+A replay can only make the calls in the trace, with values that a script passed. What a language can get wrong in its own way is tested elsewhere:
+
+| Not tested by the replay | Where it is tested |
+|---|---|
+| Releasing objects and strings, leaks, releasing from another thread | The shared conformance suite, run in every language ([bindings/conformance](../bindings/conformance/README.md)) |
+| Arguments of the wrong type, which the language's compiler or its checks refuse | The conformance suite's cases, and each package's own tests ([bindings/README.md](../bindings/README.md#what-is-tested)) |
+| Members a language's API does not have yet | Nowhere until they exist. [STUBS.md](STUBS.md#bindings-on-the-real-engine-2026-12-22) lists them |
+| The `margen` package for Bun | The conformance suite and the package's own tests. The pages under Bun use the test layer described above |
+| JavaScript-only steps | The page itself, under Bun |
 
 ## Baselines and regressions
 

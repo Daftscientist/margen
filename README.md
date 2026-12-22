@@ -20,8 +20,8 @@
   <a href="LICENSE.md"><img alt="Licence: per file, MIT OR Apache-2.0 for Margen's own code" src="https://img.shields.io/badge/license-per_file%3B_MIT_OR_Apache--2.0_for_our_own_code-536F0A?labelColor=181B17"></a>
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="WPT conformance 91.9%: 19,984 of 21,756 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-91.9%25-536F0A?labelColor=181B17"></a>
-  <a href="#web-platform-tests-results"><img alt="WPT coverage 24.0%: 9,852 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-24.0%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT conformance 64.7%: 224,063 of 346,059 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-64.7%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT coverage 43.3%: 17,779 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-43.3%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
 
@@ -104,7 +104,7 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 
 ### Web-platform-tests results
 
-A curated subset of [web-platform-tests](https://web-platform-tests.org/), run against the whole engine. Margen has no JavaScript engine, so the script-based tests are read without running them and checked through the engine's own DOM and CSSOM; how, and what each area contains, is in [tests/wpt/README.md](tests/wpt/README.md).
+The web's own conformance tests, [web-platform-tests](https://web-platform-tests.org/), run on Margen. Page comparisons run on the whole engine. Script tests either have their data read and checked through the engine's DOM and CSSOM, or run as written in Bun on Margen's window ([below](#one-test-suite-five-languages)). [What each area contains](tests/wpt/README.md).
 
 <details>
 <summary><b>Results for each area</b></summary>
@@ -114,26 +114,53 @@ A curated subset of [web-platform-tests](https://web-platform-tests.org/), run a
 
 | Area | Tests passing | Tests enrolled | Conformance | Files enrolled | Files applicable | Coverage |
 |---|---:|---:|---:|---:|---:|---:|
-| HTML parsing and serialization | 1,941 | 1,941 | 100.0% | 1 | 554 | 0.2% |
-| DOM | 963 | 963 | 100.0% | 1 | 1,257 | 0.1% |
-| HTML elements and rendering | 0 | 0 | n/a | 0 | 2,666 | 0.0% |
-| CSS selectors | 449 | 491 | 91.4% | 247 | 1,127 | 21.9% |
-| CSS cascade, values and syntax | 401 | 417 | 96.2% | 409 | 1,860 | 22.0% |
-| CSS block and inline layout | 5,280 | 5,526 | 95.5% | 3,242 | 11,569 | 28.0% |
-| CSS flexbox, grid, tables and columns | 3,485 | 4,297 | 81.1% | 3,128 | 7,149 | 43.8% |
-| CSS text and fonts | 1,415 | 1,586 | 89.2% | 178 | 4,525 | 3.9% |
-| CSS painting and effects | 3,389 | 3,825 | 88.6% | 2,550 | 5,818 | 43.8% |
-| Animations and transitions | 2,661 | 2,710 | 98.2% | 96 | 1,751 | 5.5% |
-| CSSOM and CSSOM View | 0 | 0 | n/a | 0 | 968 | 0.0% |
-| SVG | 0 | 0 | n/a | 0 | 883 | 0.0% |
-| Events, selection and observers | 0 | 0 | n/a | 0 | 835 | 0.0% |
-| Images | 0 | 0 | n/a | 0 | 68 | 0.0% |
-| **All** | **19,984** | **21,756** | **91.9%** | **9,852** | **41,030** | **24.0%** |
+| HTML parsing and serialization | 5,210 | 7,863 | 66.3% | 331 | 554 | 59.7% |
+| DOM | 56,545 | 68,541 | 82.5% | 915 | 1,257 | 72.8% |
+| HTML elements and rendering | 69,814 | 85,309 | 81.8% | 1,372 | 2,666 | 51.5% |
+| CSS selectors | 5,465 | 6,311 | 86.6% | 625 | 1,127 | 55.5% |
+| CSS cascade, values and syntax | 11,028 | 18,275 | 60.3% | 1,310 | 1,860 | 70.4% |
+| CSS block and inline layout | 23,944 | 39,479 | 60.6% | 4,526 | 11,569 | 39.1% |
+| CSS flexbox, grid, tables and columns | 7,473 | 28,157 | 26.5% | 4,555 | 7,149 | 63.7% |
+| CSS text and fonts | 7,455 | 15,102 | 49.4% | 730 | 4,525 | 16.1% |
+| CSS painting and effects | 29,022 | 54,196 | 53.6% | 915 | 5,818 | 15.7% |
+| Animations and transitions | 5,081 | 11,668 | 43.5% | 1,049 | 1,751 | 59.9% |
+| CSSOM and CSSOM View | 2,164 | 5,270 | 41.1% | 570 | 968 | 58.9% |
+| SVG | 526 | 4,115 | 12.8% | 461 | 883 | 52.2% |
+| Events, selection and observers | 335 | 1,771 | 18.9% | 418 | 835 | 50.1% |
+| Images | 1 | 2 | 50.0% | 2 | 68 | 2.9% |
+| **All** | **224,063** | **346,059** | **64.7%** | **17,779** | **41,030** | **43.3%** |
 
 Measured on 2026-12-22 at commit [`ca509a15`](https://github.com/Daftscientist/margen/commit/ca509a152231f9663ec2f8eebdc9cc0f65c6c3fe), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 </details>
+
+### One test suite, five languages
+
+Most of those tests are JavaScript. [Bun](https://bun.sh) runs them once, on Margen's own `window` and `document`, and every call they make is written down with its answer. Then the same calls are made again from Rust, C and C++, and from Python as far as its package goes, through the API you would use. Each language must get the same strings, the same errors, the same callbacks in the same order, and the same object when the same node comes back.
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 520px) and (prefers-color-scheme: dark)" srcset="docs/assets/replay-narrow-dark.svg">
+    <source media="(max-width: 520px)" srcset="docs/assets/replay-narrow-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/replay-dark.svg">
+    <img alt="A web-platform-tests page runs in Bun on Margen's engine; the trace of its calls is replayed through Python, Rust, C and C++, which must get the same results" src="docs/assets/replay-light.svg" width="680">
+  </picture>
+</p>
+
+<!-- replay-results:begin -->
+| Language | Test pages replayed | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Mismatches |
+|---|---:|---:|---:|---:|---:|---:|
+| Python | 10,381 | 50,559 | 33 | 927,166 | 9,058,482 | 0 |
+| Rust | 10,381 | 9,109,041 | 1,517 | 927,166 | 0 | 0 |
+| C | 10,381 | 9,109,041 | 1,517 | 927,166 | 0 | 0 |
+| C++ | 10,381 | 9,109,041 | 1,517 | 927,166 | 0 | 0 |
+
+Replayed on 2026-12-22 at commit [`0f3b57a3`](https://github.com/Daftscientist/margen/commit/0f3b57a3437b3903c1102beb18e36cf28d95c807) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,602 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
+Python's package has a first part of the API, so none of its replays reach the end of their page: it makes 0.6% of the calls, and a replay stops at the first change it cannot make.
+<!-- replay-results:end -->
+
+[How it works, and what a replay cannot test](docs/TESTING.md#one-test-suite-five-languages).
 
 <p align="center">
   <!-- readme-stats:begin -->
