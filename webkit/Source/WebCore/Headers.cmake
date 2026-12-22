@@ -145,6 +145,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     accessibility/AXComputedObjectAttributeCache.h
     accessibility/AXCoreObject.h
     accessibility/AXDetachedRuntimeHost.h
+    accessibility/AXDocumentTree.h
     accessibility/AXID.h
     accessibility/AXListHelpers.h
     accessibility/AXLogger.h
@@ -152,6 +153,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/AXNotifications.h
     accessibility/AXObjectCache.h
     accessibility/AXObjectCacheInlines.h
+    accessibility/AXObjectProperties.h
     accessibility/AXObjectTypes.h
     accessibility/AXObjectRareData.h
     accessibility/AXPlatformBridge.h

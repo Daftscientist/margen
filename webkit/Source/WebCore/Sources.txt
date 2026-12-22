@@ -27,10 +27,12 @@ accessibility/AXAccessibilityLayer.cpp
 accessibility/AXAttributeCacheScope.cpp
 accessibility/AXComputedObjectAttributeCache.cpp
 accessibility/AXDetachedRuntimeHost.cpp
+accessibility/AXDocumentTree.cpp
 accessibility/AXCoreObject.cpp @header:RenderStyleGetters
 accessibility/AXLogger.cpp
 accessibility/AXLoggerBase.cpp
 accessibility/AXObjectCache.cpp @header:RenderStyleGetters
+accessibility/AXObjectProperties.cpp @header:RenderStyleGetters
 accessibility/AXObjectRareData.cpp
 accessibility/AXPlatformBridge.cpp
 accessibility/AXRemoteFrame.cpp
@@ -1820,6 +1822,7 @@ rendering/BorderPainter.cpp @header:RenderStyleGetters @cost:6
 rendering/BorderShape.cpp @header:RenderStyleGetters @cost:5
 rendering/BreakablePositions.cpp
 rendering/CSSFilterRenderer.cpp @header:RenderStyleGetters @cost:6
+rendering/StandaloneFrameView.cpp
 rendering/StyleFilterEffects.cpp
 rendering/CaretRectComputation.cpp @header:RenderStyleGetters @cost:6
 rendering/ClipRect.cpp
