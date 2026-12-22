@@ -545,7 +545,7 @@ UniqueRef<LineContent> LineBuilder::placeInlineAndFloatContent(const InlineItemR
             // Now check if we can put this content on the current line.
             if (auto* floatItem = lineCandidate->floatItem) {
                 ASSERT(lineCandidate->inlineContent.isEmpty());
-                if (!tryPlacingFloatBox(floatItem->layoutBox(), m_line.runs().isEmpty() ? MayOverConstrainLine::Yes : MayOverConstrainLine::No)) {
+                if (unbreakableContentAfterFloatOverflows(currentItemIndex, needsLayoutRange) || !tryPlacingFloatBox(floatItem->layoutBox(), m_line.runs().isEmpty() ? MayOverConstrainLine::Yes : MayOverConstrainLine::No)) {
                     // This float overconstrains the line (it simply means shrinking the line box by the float would cause inline content overflow.)
                     // At this point we suspend float layout but continue with inline layout.
                     // Such suspended float will be placed at the next available vertical positon when this line "closes".
@@ -566,7 +566,7 @@ UniqueRef<LineContent> LineBuilder::placeInlineAndFloatContent(const InlineItemR
                 // It's always end of line before/after a block level box.
                 return;
             } else {
-                auto result = handleInlineContent(needsLayoutRange, lineCandidate);
+                auto result = handleInlineContent(needsLayoutRange, lineCandidate, currentItemIndex);
                 auto isEndOfLine = result.isEndOfLine == InlineContentBreaker::IsEndOfLine::Yes;
                 if (!result.committedCount.isRevert) {
                     placedInlineItemCount += result.committedCount.value;
@@ -1323,6 +1323,119 @@ bool LineBuilder::shouldTryToPlaceFloatBox(const Box& floatBox, LayoutUnit float
     }
 }
 
+static bool isCollapsibleWhitespace(const InlineItem& inlineItem)
+{
+    auto* inlineTextItem = dynamicDowncast<InlineTextItem>(inlineItem);
+    return inlineTextItem && inlineTextItem->isWhitespace() && !TextUtil::shouldPreserveSpacesAndTabs(inlineTextItem->layoutBox());
+}
+
+std::optional<size_t> LineBuilder::unbreakableContentIndexAfterFloat(size_t floatIndex, const InlineItemRange& layoutRange) const
+{
+    // Floats do not introduce soft wrap opportunities even though we stop at them to be able to place them on the line (see InlineFormattingUtils::nextWrapOpportunity).
+    // When the content before and after the float is a continuous, unbreakable content, this function returns the index of the content after the float.
+    // e.g. [text][float][content]                     -> index of [content]
+    //      [text][ ][float][content]                  -> nothing, unless the whitespace is inside a "white-space: nowrap" box.
+    ASSERT(m_inlineItemList[floatIndex].isFloat());
+    auto isTransparentToLineBreaking = [](auto& inlineItem) {
+        return inlineItem.isInlineBoxStartOrEnd() || inlineItem.isOutOfFlow() || inlineItem.isFloat();
+    };
+
+    const InlineItem* previousItem = nullptr;
+    auto hasContentBeforeFloat = false;
+    for (auto index = floatIndex; !hasContentBeforeFloat && index-- > layoutRange.startIndex();) {
+        auto& inlineItem = m_inlineItemList[index];
+        if (isTransparentToLineBreaking(inlineItem))
+            continue;
+        if (!inlineItem.isText() && !inlineItem.isAtomicInlineBox())
+            return { };
+        // Adjoining whitespace collapses into the first one, that's the whitespace that decides whether there's a soft wrap opportunity here.
+        auto isWhitespace = isCollapsibleWhitespace(inlineItem);
+        if (!previousItem || isWhitespace)
+            previousItem = &inlineItem;
+        hasContentBeforeFloat = !isWhitespace;
+    }
+    if (!hasContentBeforeFloat) {
+        // There's nothing but leading (collapsed) whitespace on this line.
+        return { };
+    }
+
+    for (auto index = floatIndex + 1; index < layoutRange.endIndex(); ++index) {
+        auto& inlineItem = m_inlineItemList[index];
+        if (isTransparentToLineBreaking(inlineItem))
+            continue;
+        if (!inlineItem.isText() && !inlineItem.isAtomicInlineBox())
+            return { };
+        if (isCollapsibleWhitespace(*previousItem) && isCollapsibleWhitespace(inlineItem))
+            continue;
+        CheckedRef style = inlineItem.layoutBox().parent().style();
+        auto mayBreakBetweenAnyCharacters = style->wordBreak() == WordBreak::BreakAll || style->lineBreak() == LineBreak::Anywhere;
+        if (mayBreakBetweenAnyCharacters || formattingContext().formattingUtils().isAtSoftWrapOpportunity(*previousItem, inlineItem))
+            return { };
+        return index;
+    }
+    return { };
+}
+
+bool LineBuilder::unbreakableContentAfterFloatOverflows(size_t floatIndex, const InlineItemRange& layoutRange) const
+{
+    // A float only stays on the current line when it fits next to the entire unbreakable content it is inside of.
+    // e.g. <div style="width: 5ch">some<span style="float: left">x</span>content</div>, where the float goes below "somecontent".
+    auto floatWidth = formattingContext().geometryForBox(m_inlineItemList[floatIndex].layoutBox()).marginBoxWidth();
+    if (floatWidth <= 0)
+        return false;
+
+    auto contentIndex = unbreakableContentIndexAfterFloat(floatIndex, layoutRange);
+    if (!contentIndex)
+        return false;
+
+    auto availableWidthForContent = availableWidth(m_line, m_lineLogicalRect.width(), intrinsicWidthMode()) - floatWidth;
+    auto& formattingUtils = formattingContext().formattingUtils();
+    auto contentWidth = InlineLayoutUnit { };
+    auto trailingWhitespaceWidth = InlineLayoutUnit { };
+    const InlineItem* previousItem = nullptr;
+    for (auto index = *contentIndex; index < layoutRange.endIndex(); ++index) {
+        auto& inlineItem = m_inlineItemList[index];
+        if (inlineItem.isFloat() || inlineItem.isOutOfFlow())
+            continue;
+        if (!inlineItem.isText() && !inlineItem.isAtomicInlineBox() && !inlineItem.isInlineBoxStartOrEnd())
+            break;
+        if (!inlineItem.isInlineBoxStartOrEnd()) {
+            if (previousItem && formattingUtils.isAtSoftWrapOpportunity(*previousItem, inlineItem))
+                break;
+            if (previousItem && isCollapsibleWhitespace(*previousItem) && isCollapsibleWhitespace(inlineItem))
+                continue;
+            previousItem = &inlineItem;
+        }
+        if (inlineItem.isAtomicInlineBox() && !isInIntrinsicWidthMode())
+            formattingContext().integrationUtils().layoutWithFormattingContextForBox(downcast<ElementBox>(inlineItem.layoutBox()));
+        auto itemWidth = formattingUtils.inlineItemWidth(inlineItem, m_lineContentEdgeOffset + m_line.contentLogicalRight() + contentWidth + trailingWhitespaceWidth, isFirstFormattedLineCandidate());
+        if (isCollapsibleWhitespace(inlineItem)) {
+            // Trailing whitespace does not need space on the line.
+            trailingWhitespaceWidth += itemWidth;
+            continue;
+        }
+        contentWidth += std::exchange(trailingWhitespaceWidth, { }) + itemWidth;
+        if (contentWidth > availableWidthForContent)
+            return true;
+    }
+    return false;
+}
+
+InlineContentBreaker::Result LineBuilder::adjustedLineBreakingResultAfterFloat(size_t candidateStartIndex, const InlineItemRange& layoutRange, const InlineContentBreaker::Result& lineBreakingResult) const
+{
+    // The content breaker only sees the content after the float. In case of [text][float][content] there's no soft wrap opportunity before [content], so
+    // instead of wrapping it we have to go back to where the unbreakable content starts.
+    // FIXME: When there's no earlier wrap opportunity, all of the unbreakable content should stay on the line. We still wrap after the float in that case
+    // (fast/inline/float-prevents-adjacent-content-on-zero-width-line.html relies on it).
+    if (lineBreakingResult.action != InlineContentBreaker::Result::Action::Wrap || m_wrapOpportunityList.isEmpty())
+        return lineBreakingResult;
+
+    auto isAfterFloat = candidateStartIndex > layoutRange.startIndex() && m_inlineItemList[candidateStartIndex - 1].isFloat();
+    if (!isAfterFloat || !unbreakableContentIndexAfterFloat(candidateStartIndex - 1, layoutRange))
+        return lineBreakingResult;
+    return { InlineContentBreaker::Result::Action::RevertToLastWrapOpportunity, InlineContentBreaker::IsEndOfLine::Yes };
+}
+
 static bool haveEnoughSpaceForFloatWithClear(const LayoutRect& floatBoxMarginBox, bool isLeftPositioned, const InlineRect& lineLogicalRect, InlineLayoutUnit contentLogicalWidth)
 {
     auto adjustedLineLogicalLeft = lineLogicalRect.left();
@@ -1440,7 +1553,7 @@ void LineBuilder::handleBlockContent(const InlineItem& blockItem)
     m_line.appendBlock(blockItem, contentWidth);
 }
 
-LineBuilder::Result LineBuilder::handleInlineContent(const InlineItemRange& layoutRange, LineCandidate& lineCandidate)
+LineBuilder::Result LineBuilder::handleInlineContent(const InlineItemRange& layoutRange, LineCandidate& lineCandidate, size_t candidateStartIndex)
 {
     auto result = LineBuilder::Result { };
     auto& inlineContent = lineCandidate.inlineContent;
@@ -1476,6 +1589,7 @@ LineBuilder::Result LineBuilder::handleInlineContent(const InlineItemRange& layo
             lineBreakingResult = handleInlineContentWithClonedDecoration(lineCandidate, lineStatus);
         else if (continuousInlineContent.logicalWidth() > availableWidthForCandidateContent)
             lineBreakingResult = inlineContentBreaker().processInlineContent(continuousInlineContent, lineStatus);
+        lineBreakingResult = adjustedLineBreakingResultAfterFloat(candidateStartIndex, layoutRange, lineBreakingResult);
     }
     result = processLineBreakingResult(lineCandidate, layoutRange, lineBreakingResult);
 
@@ -1880,16 +1994,16 @@ size_t LineBuilder::rebuildLineWithInlineContent(const InlineItemRange& layoutRa
     auto result = processLineBreakingResult(lineCandidate, layoutRange, { InlineContentBreaker::Result::Action::Keep, InlineContentBreaker::IsEndOfLine::Yes, { }, { } });
 
     // Remove floats that are outside of this "rebuild" range to ensure we don't add them twice.
-    auto unplaceFloatBox = [&](const Box& floatBox) -> bool {
+    auto unplaceFloatBox = [&](const Box& floatBox) {
         m_placedFloats.removeFirstMatching([&floatBox](auto& placedFloatItem) {
             return placedFloatItem.layoutBox() == &floatBox;
         });
-        return layoutState().placedFloats().remove(floatBox);
+        layoutState().placedFloats().remove(floatBox);
     };
     for (auto index = endOfCandidateContent; index < layoutRange.endIndex(); ++index) {
         auto& inlineItem = m_inlineItemList[index];
-        if (inlineItem.isFloat() && unplaceFloatBox(inlineItem.layoutBox()))
-            break;
+        if (inlineItem.isFloat())
+            unplaceFloatBox(inlineItem.layoutBox());
     }
 
     return result.committedCount.value + numberOfFloatsInRange;
