@@ -301,7 +301,7 @@ fn unknown_properties_and_unstyled_nodes_are_errors() {
 }
 
 /// Every computed value is a string the native side allocates; the crate copies it and hands it back to
-/// `margen_style_string_free`, the native side's own free, instead of freeing it from Rust. Reading many long values
+/// `margen_cssstyle_string_free`, the native side's own free, instead of freeing it from Rust. Reading many long values
 /// makes a free with the wrong allocator, or a double free, show up as a crash or heap corruption here.
 #[test]
 fn returned_strings_are_freed_by_the_side_that_allocated_them() {
