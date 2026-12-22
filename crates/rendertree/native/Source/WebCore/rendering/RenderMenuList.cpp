@@ -1,0 +1,182 @@
+/*
+ * This file is part of the select element renderer in WebCore.
+ *
+ * Copyright (C) 2010 Nokia Corporation and/or its subsidiary(-ies).
+ * Copyright (C) 2006-2026 Apple Inc. All rights reserved.
+ *               2009 Torch Mobile Inc. All rights reserved. (http://www.torchmobile.com/)
+ *
+ * This library is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Library General Public
+ * License as published by the Free Software Foundation; either
+ * version 2 of the License, or (at your option) any later version.
+ *
+ * This library is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Library General Public License for more details.
+ *
+ * You should have received a copy of the GNU Library General Public License
+ * along with this library; see the file COPYING.LIB.  If not, write to
+ * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
+ * Boston, MA 02110-1301, USA.
+ *
+ */
+
+#include "config.h"
+#include "RenderMenuList.h"
+
+#include "ColorBlending.h"
+#include "DocumentInlines.h"
+#include "ElementInlines.h"
+#include "HTMLSelectElement.h"
+#include "LayoutIntegrationLineLayout.h"
+#include "RenderBoxInlines.h"
+#include "RenderBoxModelObjectInlines.h"
+#include "RenderElementStyleInlines.h"
+#include "RenderElementInlines.h"
+#include "RenderObjectInlines.h"
+#include "RenderTheme.h"
+#include "StyleComputedStyle+SettersInlines.h"
+#include <WebCore/ControlStageState.h>
+#include <WebCore/NativeControlStageClients.h>
+#include <math.h>
+#include <wtf/TZoneMallocInlines.h>
+
+namespace WebCore {
+
+WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderMenuList);
+
+RenderMenuList::RenderMenuList(HTMLSelectElement& element, Style::ComputedStyle&& style)
+    : RenderFlexibleBox(Type::MenuList, element, WTF::move(style))
+    , m_needsOptionsWidthUpdate(true)
+    , m_optionsWidth(0)
+{
+    ASSERT(isRenderMenuList());
+}
+
+RenderMenuList::~RenderMenuList() = default;
+
+HTMLSelectElement& NODELETE RenderMenuList::selectElement() const
+{
+    return downcast<HTMLSelectElement>(nodeForNonAnonymous());
+}
+
+void RenderMenuList::styleDidChange(Style::Difference diff, const Style::ComputedStyle* oldStyle)
+{
+    RenderBlock::styleDidChange(diff, oldStyle);
+
+    bool fontChanged = !oldStyle || !oldStyle->fontCascadeEqual(style());
+    if (fontChanged) {
+        updateOptionsWidth();
+        m_needsOptionsWidthUpdate = false;
+    }
+}
+
+void RenderMenuList::updateOptionsWidth()
+{
+    float maxOptionWidth = 0;
+    Ref protectedSelect = selectElement();
+    const auto& listItems = protectedSelect->listItems();
+    int size = listItems.size();
+
+    for (int i = 0; i < size; ++i) {
+        RefPtr option = dynamicDowncast<HTMLOptionElement>(listItems[i].get());
+        if (!option)
+            continue;
+
+        String text = option->textIndentedToRespectGroupLabel();
+        text = applyTextTransform(style(), text);
+        if (!text.isEmpty()) {
+            CheckedRef font = style().fontCascade();
+            TextRun run = RenderBlock::constructTextRun(text, style());
+            maxOptionWidth = std::max(maxOptionWidth, font->width(run));
+        }
+    }
+
+    int width = static_cast<int>(ceilf(maxOptionWidth));
+    if (m_optionsWidth == width)
+        return;
+
+    m_optionsWidth = width;
+    if (parent())
+        setNeedsLayoutAndInvalidateContentLogicalWidths();
+}
+
+void RenderMenuList::updateFromElement()
+{
+    if (m_needsOptionsWidthUpdate) {
+        updateOptionsWidth();
+        m_needsOptionsWidthUpdate = false;
+    }
+}
+
+LayoutRect RenderMenuList::controlClipRect(const LayoutPoint& additionalOffset) const
+{
+    auto internalPadding = theme().popupInternalPaddingBox(style());
+    auto zoom = style().usedZoomForLength();
+
+    float paddingBoxTop = 0;
+    float paddingBoxBottom = 0;
+    float paddingBoxLeft = 0;
+    float paddingBoxRight = 0;
+
+    if (auto top = internalPadding.top().tryFixed())
+        paddingBoxTop = top->resolveZoom(zoom);
+    if (auto bottom = internalPadding.bottom().tryFixed())
+        paddingBoxBottom = bottom->resolveZoom(zoom);
+    if (auto left = internalPadding.left().tryFixed())
+        paddingBoxLeft = left->resolveZoom(zoom);
+    if (auto right = internalPadding.right().tryFixed())
+        paddingBoxRight = right->resolveZoom(zoom);
+
+    LayoutRect clipRect(additionalOffset.x() + borderLeft() + paddingLeft() + paddingBoxLeft,
+        additionalOffset.y() + borderTop() + paddingTop() + paddingBoxTop,
+        contentBoxWidth() - paddingBoxLeft - paddingBoxRight,
+        contentBoxHeight() - paddingBoxTop - paddingBoxBottom);
+    return clipRect;
+}
+
+std::pair<LayoutUnit, LayoutUnit> RenderMenuList::computeIntrinsicLogicalWidths() const
+{
+    return nativeControlLayoutClient(*this).computeIntrinsicLogicalWidths(*this);
+}
+
+void RenderMenuList::computeIntrinsicLogicalWidthContributions()
+{
+    nativeControlLayoutClient(*this).computeIntrinsicLogicalWidthContributions(*this);
+}
+
+void RenderMenuList::getItemBackgroundColor(unsigned listIndex, Color& itemBackgroundColor, bool& itemHasCustomBackgroundColor) const
+{
+    Ref protectedSelect = selectElement();
+    const auto& listItems = protectedSelect->listItems();
+    if (listIndex >= listItems.size()) {
+        itemBackgroundColor = style().visitedDependentBackgroundColorApplyingColorFilter();
+        itemHasCustomBackgroundColor = false;
+        return;
+    }
+    RefPtr element = listItems[listIndex].get();
+
+    Color backgroundColor;
+    if (CheckedPtr style = element->computedStyleForEditability())
+        backgroundColor = style->visitedDependentBackgroundColorApplyingColorFilter();
+
+    itemHasCustomBackgroundColor = backgroundColor.isValid() && backgroundColor.isVisible();
+    // If the item has an opaque background color, return that.
+    if (backgroundColor.isOpaque()) {
+        itemBackgroundColor = backgroundColor;
+        return;
+    }
+
+    // Otherwise, the item's background is overlayed on top of the menu background.
+    backgroundColor = blendSourceOver(style().visitedDependentBackgroundColorApplyingColorFilter(), backgroundColor);
+    if (backgroundColor.isOpaque()) {
+        itemBackgroundColor = backgroundColor;
+        return;
+    }
+
+    // If the menu background is not opaque, then add an opaque white background behind.
+    itemBackgroundColor = blendSourceOver(Color::white, backgroundColor);
+}
+
+}

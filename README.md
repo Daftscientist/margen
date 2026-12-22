@@ -30,8 +30,8 @@
   <br>
   <!-- readme-stats:begin -->
   <img alt="35 crates" src="https://img.shields.io/badge/crates-35-536F0A?labelColor=181B17">
-  <img alt="722 test functions in the crates" src="https://img.shields.io/badge/tests-722-536F0A?labelColor=181B17">
-  <img alt="1,016,173 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C016%2C173-536F0A?labelColor=181B17">
+  <img alt="737 test functions in the crates" src="https://img.shields.io/badge/tests-737-536F0A?labelColor=181B17">
+  <img alt="1,113,653 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C113%2C653-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-22" src="https://img.shields.io/badge/counted-2026--12--22-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
   <br>
@@ -133,9 +133,9 @@ Each of these uses only the crates it needs. They are what Margen is being built
 | **2. Style**<br>`cssparse` | **Done.** Style sheets, rules, selectors and values |
 | `cssstyle` | **First part.** Selector matching, the cascade and computed style, measured against the screen you give (viewport, zoom, pixel ratio, dark or print) and kept up to date with CSSOM edits |
 | `animtimeline` | **First part.** CSS animations and transitions, and animations your program makes (`animate()`), stepped by the time your program gives |
-| `stylecompose` | **In the whole engine** (2026-12-22). WebKit's own restyling: after a change to the document or a style sheet, only what changed is restyled and its boxes rebuilt, so the next read of geometry is up to date. The crate owns this code and tests its boundary; the code is built and tested with the whole engine by the engine job. It cannot be built on its own until `rendertree` holds the box tree, so a program made from the crates stays correct after a change but redoes the work |
+| `stylecompose` | **In the whole engine** (2026-12-22). WebKit's own restyling: after a change to the document or a style sheet, only what changed is restyled and its boxes rebuilt, so the next read of geometry is up to date. The crate owns this code and tests its boundary; the code is built and tested with the whole engine by the engine job. It cannot be built on its own until `rendertree` builds the box tree on its own, so a program made from the crates stays correct after a change but redoes the work |
 | **3. Layout**<br>`boxlayout` | **First part.** Block and inline layout, floats and line breaking, without a render tree. Tables, flex and grid are not built yet |
-| `rendertree` | **First part.** The contract between the render stages; the box tree itself is not in it yet |
+| `rendertree` | **In the whole engine** (2026-12-22). The tree of boxes built from the DOM and computed style, with WebKit's own renderers, tree builder and render tree dump: on 93 LayoutTests pages the tree equals the one WebKitGTK builds, and editing the page rebuilds it without running layout. The crate owns this code and tests its boundary; the engine job builds and tests the tree. Its own build compiles the contract between the render stages only, so it has no API for the tree yet |
 | **4. Paint**<br>`boxpaint` | **First part** (2026-12-21). New code in safe Rust: the boxes `boxlayout` lays out become drawing commands in CSS painting order (backgrounds, borders, text, floats, `z-index`, clipping). With it, simple pages render from an HTML string to a PNG: the [html-to-png example](examples/html-to-png/README.md) |
 | `paintlist` | **First part.** Display lists are recorded, dumped and replayed |
 | `pixpaint` | **First part.** Display lists are drawn into pixels by Skia on the CPU |
@@ -239,13 +239,13 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 | [`cssparse`](crates/cssparse/README.md) | CSS text | A parsed stylesheet; serialization back to CSS |
 | [`cssstyle`](crates/cssstyle/README.md) | A document, its CSS, and the screen: viewport, zoom, pixel ratio, colour scheme, media type | The computed style of every element |
 | [`animtimeline`](crates/animtimeline/README.md) | Computed styles and a time | Animated values |
-| [`stylecompose`](crates/stylecompose/README.md) | A document in which something changed | Style and the box tree brought up to date together, for what changed only. Runs in the whole engine today; on its own once `rendertree` holds the box tree |
+| [`stylecompose`](crates/stylecompose/README.md) | A document in which something changed | Style and the box tree brought up to date together, for what changed only. Runs in the whole engine today; on its own once `rendertree` builds the box tree on its own |
 
 ### 3. Styles into boxes
 
 | Crate | Takes | Gives |
 |---|---|---|
-| [`rendertree`](crates/rendertree/README.md) | DOM and computed styles | The tree of boxes to lay out. So far only the contract between the render stages; the tree itself is planned |
+| [`rendertree`](crates/rendertree/README.md) | DOM and computed styles | The tree of boxes to lay out. Runs in the whole engine today; on its own, so far only the contract between the render stages |
 | [`boxlayout`](crates/boxlayout/README.md) | A document with computed styles and a viewport size | Positions and sizes of boxes and text lines: block and inline layout and floats today; flex, grid and tables are planned |
 
 ### 4. Boxes into pixels

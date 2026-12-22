@@ -1,9 +1,11 @@
-//! WebKit's render tree, starting with its stage contract: the per-tree switchboard between the render tree and the stages that
-//! work on it (layout, paint, compositing, invalidation and control metrics).
+//! WebKit's render tree and its stage contract: the per-tree switchboard between the render tree and the stages that work on it
+//! (layout, paint, compositing, invalidation and control metrics).
 //!
-//! This is version 0 of the crate. It holds one translation unit, `rendering/stage/RenderStageServices.cpp`, with its headers; the
-//! renderer classes themselves come later. The contract lets the render tree exist and be inspected with any stage missing: a tree
-//! without layout reports [`Status::MissingLayout`] instead of pulling in a layout engine.
+//! The crate owns the renderer classes, the tree builder and the renderer factory (`native/`), which the whole engine builds and
+//! tests. Its own build compiles one translation unit, `rendering/stage/RenderStageServices.cpp`, the contract, and this API is the
+//! contract's: the renderer files still include headers that no crate owns yet and headers of the crates above (README.md). The
+//! contract lets the render tree exist and be inspected with any stage missing: a tree without layout reports
+//! [`Status::MissingLayout`] instead of pulling in a layout engine.
 //!
 //! The Rust API drives the real native code through `shim/rendertree_ffi.cpp`. Renderers and documents are opaque identities
 //! ([`Renderer`], [`Document`]): the stage code only uses their addresses as keys. Stage clients are probes: a [`StageClient`] for
@@ -159,7 +161,7 @@ pub struct DocumentId(usize);
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct ServicesId(usize);
 
-/// A renderer identity. The stage contract never looks inside a renderer, so v0 renderers are opaque tokens.
+/// A renderer identity. The stage contract never looks inside a renderer, so the renderers of this API are opaque tokens.
 ///
 /// Dropping a renderer unbinds it from any services it is still bound to, as a real renderer's destruction does.
 pub struct Renderer {
