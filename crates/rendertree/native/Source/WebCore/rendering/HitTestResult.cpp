@@ -35,6 +35,7 @@
 #include "HTMLInputElement.h"
 #include "HTMLTextAreaElement.h"
 #include "ImageOverlay.h"
+#include "InlineIteratorLineBox.h"
 #include "LocalFrameViewBase.h"
 #include "NodeRendererInlines.h"
 #include "PseudoElement.h"
@@ -49,9 +50,7 @@
 #include "SVGAElement.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGImageElement.h"
-#include "TextIterator.h"
 #include "UserGestureIndicator.h"
-#include "VisibleUnits.h"
 #include "XLinkNames.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -251,32 +250,6 @@ bool HitTestResult::allowsFollowingImageURL() const
         return false;
 
     return host->canDisplayURL(*document, linkURL);
-}
-
-String HitTestResult::selectedText() const
-{
-    if (!m_innerNonSharedNode)
-        return emptyString();
-
-    RefPtr host = m_innerNonSharedNode->document().boundHost();
-    if (!host)
-        return emptyString();
-
-    auto range = protect(host->document())->editing().selection().toNormalizedRange();
-    if (!range)
-        return emptyString();
-
-    // Look for a character that's not just a separator.
-    for (TextIterator it(*range); !it.atEnd(); it.advance()) {
-        int length = it.text().length();
-        for (int i = 0; i < length; ++i) {
-            if (!(U_GET_GC_MASK(it.text()[i]) & U_GC_Z_MASK)) {
-                Ref currentDocument = *host->document();
-                return currentDocument->displayStringModifiedByEncoding(currentDocument->editing().selectedText());
-            }
-        }
-    }
-    return emptyString();
 }
 
 String HitTestResult::spellingToolTip(TextDirection& dir) const
@@ -668,32 +641,6 @@ bool HitTestResult::isDownloadableMedia() const
 #endif
 
     return false;
-}
-
-bool HitTestResult::isOverTextInsideFormControlElement() const
-{
-    RefPtr element = dynamicDowncast<Element>(innerNode());
-    if (!element || !element->isTextField())
-        return false;
-
-    RefPtr host = element->document().boundHost();
-    if (!host)
-        return false;
-
-    RefPtr view = element->document().frameView();
-    if (!view)
-        return false;
-
-    auto framePoint = roundedPointInInnerNodeFrame();
-    if (!view->host().rangeForPoint(framePoint))
-        return false;
-
-    auto position = view->host().visiblePositionForPoint(framePoint);
-    if (position.isNull())
-        return false;
-
-    auto wordRange = enclosingTextUnitOfGranularity(position, TextGranularity::WordGranularity, SelectionDirection::Forward);
-    return wordRange && hasAnyPlainText(*wordRange);
 }
 
 URL HitTestResult::absoluteLinkURL() const

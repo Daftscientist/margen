@@ -28,6 +28,7 @@
 #include "config.h"
 #include "LegacyRenderSVGResourceRadialGradient.h"
 
+#include "Gradient.h"
 #include "LegacyRenderSVGResourceRadialGradientInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <WebCore/SVGResourceStageClients.h>

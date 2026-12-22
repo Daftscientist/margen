@@ -32,8 +32,7 @@
 #include "RenderSVGText.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGInlineTextBoxInlines.h"
-#include "SVGTextBoxPainter.h"
-#include "VisiblePosition.h"
+#include "SVGTextFragmentGeometry.h"
 #include <wtf/MathExtras.h>
 
 namespace WebCore {

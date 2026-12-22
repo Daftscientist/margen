@@ -58,7 +58,7 @@ void RenderSVGResourceLinearGradient::collectGradientAttributesIfNeeded()
 // are the <name>Implementation members, defined in paint/g5/svg-res/RenderSVGResourceLinearGradientPaint.cpp and
 // reached through the typed families of rendering/stage/svg-res/SVGResourceStageClients.h.
 
-RefPtr<Gradient> RenderSVGResourceLinearGradient::createGradient(const Style::ComputedStyle& style)
+StageOwnedPtr<Gradient> RenderSVGResourceLinearGradient::createGradient(const Style::ComputedStyle& style)
 {
     return svgResourcePaintClient(*this).createGradient(*this, style);
 }

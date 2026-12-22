@@ -8,6 +8,7 @@
 #include "config.h"
 
 #include "LegacyRenderSVGResourceClipper.h"
+#include "Gradient.h"
 #include "LegacyRenderSVGResourceContainer.h"
 #include "LegacyRenderSVGResourceFilter.h"
 #include "LegacyRenderSVGResourceGradient.h"
@@ -25,6 +26,7 @@
 #include "RenderSVGResourceMarker.h"
 #include "RenderSVGResourcePattern.h"
 #include "RenderSVGResourceRadialGradient.h"
+#include "SVGFilterRenderer.h"
 #include "SVGGraphicsElement.h"
 #include "SVGResources.h"
 #include <WebCore/SVGResourceStageClients.h>
@@ -44,9 +46,9 @@ public:
     bool prepareFillOperation(RenderSVGResourceGradient& renderer, GraphicsContext& context, const RenderLayerModelObject& targetRenderer, const Style::ComputedStyle& style) final { return renderer.prepareFillOperationImplementation(context, targetRenderer, style); }
     bool prepareStrokeOperation(RenderSVGResourceGradient& renderer, GraphicsContext& context, const RenderLayerModelObject& targetRenderer, const Style::ComputedStyle& style) final { return renderer.prepareStrokeOperationImplementation(context, targetRenderer, style); }
 
-    RefPtr<Gradient> createGradient(RenderSVGResourceLinearGradient& renderer, const Style::ComputedStyle& style) final { return renderer.createGradientImplementation(style); }
+    StageOwnedPtr<Gradient> createGradient(RenderSVGResourceLinearGradient& renderer, const Style::ComputedStyle& style) final { return renderer.createGradientImplementation(style); }
 
-    RefPtr<Gradient> createGradient(RenderSVGResourceRadialGradient& renderer, const Style::ComputedStyle& style) final { return renderer.createGradientImplementation(style); }
+    StageOwnedPtr<Gradient> createGradient(RenderSVGResourceRadialGradient& renderer, const Style::ComputedStyle& style) final { return renderer.createGradientImplementation(style); }
 
     bool prepareFillOperation(RenderSVGResourcePattern& renderer, GraphicsContext& context, const RenderLayerModelObject& targetRenderer, const Style::ComputedStyle& style) final { return renderer.prepareFillOperationImplementation(context, targetRenderer, style); }
     bool prepareStrokeOperation(RenderSVGResourcePattern& renderer, GraphicsContext& context, const RenderLayerModelObject& targetRenderer, const Style::ComputedStyle& style) final { return renderer.prepareStrokeOperationImplementation(context, targetRenderer, style); }
@@ -57,13 +59,14 @@ public:
 
     OptionSet<LegacyRenderSVGResource::ApplyResult> applyResource(LegacyRenderSVGResourceFilter& resource, RenderElement& renderer, const Style::ComputedStyle& a1, GraphicsContext*& context, OptionSet<RenderSVGResourceMode> resourceMode) final { return resource.applyResourceImplementation(renderer, a1, context, resourceMode); }
     void postApplyResource(LegacyRenderSVGResourceFilter& resource, RenderElement& renderer, GraphicsContext*& context, OptionSet<RenderSVGResourceMode> resourceMode, const Path* a3, const RenderElement* a4) final { resource.postApplyResourceImplementation(renderer, context, resourceMode, a3, a4); }
+    void clearEffectResult(SVGFilterRenderer& filter, FilterEffect& effect) final { protect(filter)->clearEffectResult(effect); }
 
     OptionSet<LegacyRenderSVGResource::ApplyResult> applyResource(LegacyRenderSVGResourceGradient& resource, RenderElement& renderer, const Style::ComputedStyle& style, GraphicsContext*& context, OptionSet<RenderSVGResourceMode> resourceMode) final { return resource.applyResourceImplementation(renderer, style, context, resourceMode); }
     void postApplyResource(LegacyRenderSVGResourceGradient& resource, RenderElement& renderer, GraphicsContext*& context, OptionSet<RenderSVGResourceMode> resourceMode, const Path* path, const RenderElement* shape) final { resource.postApplyResourceImplementation(renderer, context, resourceMode, path, shape); }
 
-    Ref<Gradient> buildGradient(const LegacyRenderSVGResourceLinearGradient& renderer, const Style::ComputedStyle& style) final { return renderer.buildGradientImplementation(style); }
+    StageOwnedPtr<Gradient> buildGradient(const LegacyRenderSVGResourceLinearGradient& renderer, const Style::ComputedStyle& style) final { return renderer.buildGradientImplementation(style); }
 
-    Ref<Gradient> buildGradient(const LegacyRenderSVGResourceRadialGradient& renderer, const Style::ComputedStyle& style) final { return renderer.buildGradientImplementation(style); }
+    StageOwnedPtr<Gradient> buildGradient(const LegacyRenderSVGResourceRadialGradient& renderer, const Style::ComputedStyle& style) final { return renderer.buildGradientImplementation(style); }
 
     OptionSet<LegacyRenderSVGResource::ApplyResult> applyResource(LegacyRenderSVGResourceMasker& resource, RenderElement& renderer, const Style::ComputedStyle& a1, GraphicsContext*& context, OptionSet<RenderSVGResourceMode> resourceMode) final { return resource.applyResourceImplementation(renderer, a1, context, resourceMode); }
 

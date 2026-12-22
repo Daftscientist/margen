@@ -49,7 +49,6 @@
 
 #include "BorderShape.h"
 #include "BoxLayoutShape.h"
-#include "CSSFilterRenderer.h"
 #include "CSSPropertyNames.h"
 #include "ContainerNodeInlines.h"
 #include "DebugOverlayRegions.h"
@@ -58,13 +57,10 @@
 #include "DocumentMarkerController.h"
 #include "Element.h"
 #include "ElementInlines.h"
-#include "FEColorMatrix.h"
-#include "FEMerge.h"
 #include "FloatConversion.h"
 #include "FloatPoint3D.h"
 #include "FloatRect.h"
 #include "FloatRoundedRect.h"
-#include "Gradient.h"
 #include "HTMLFormControlElement.h"
 #include "HTMLFrameOwnerElement.h"
 #include "HTMLNames.h"
@@ -91,9 +87,6 @@
 #include "RenderImage.h"
 #include "RenderInline.h"
 #include "RenderIterator.h"
-#include "RenderLayerBacking.h"
-#include "RenderLayerCompositor.h"
-#include "RenderLayerFilters.h"
 #include "RenderLayerInlines.h"
 #include "RenderLayerModelObjectInlines.h"
 #include "RenderLayerSVGAdditionsInlines.h"
@@ -115,14 +108,12 @@
 #include "RenderTableCell.h"
 #include "RenderTableRow.h"
 #include "RenderText.h"
-#include "RenderTheme.h"
 #include "RenderTreeAsText.h"
 #include "RenderTreeMutationDisallowedScope.h"
 #include "RenderView.h"
 #include "SVGClipPathElement.h"
 #include "SVGFilterElement.h"
 #include "SVGNames.h"
-#include "ScrollAnimator.h"
 #include "ScrollSnapOffsetsInfo.h"
 #include "Scrollbar.h"
 #include "ScrollbarTheme.h"
@@ -130,7 +121,6 @@
 #include "ScrollingNodeRegistry.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
-#include "SourceGraphic.h"
 #include "StyleAnimationCoordinator.h"
 #include "StyleAttributeMutationScope.h"
 #include "StyleComputedStyle+SettersInlines.h"
@@ -476,6 +466,9 @@ static RenderLayerCompositingClient& renderLayerCompositingClient(const RenderLa
 
 void RenderLayer::updateLayerPositionsAfterStyleChange(bool environmentChanged)
 {
+    // Layers have positions only once a layout service has placed them.
+    if (layoutServiceNeverInstalled(renderer()))
+        return;
     renderLayerLayoutClient(*this).updateLayerPositionsAfterStyleChange(*this, environmentChanged);
 }
 
@@ -529,58 +522,82 @@ RenderLayerBacking* RenderLayer::ensureBacking()
     return renderLayerCompositingClient(*this).ensureBacking(*this);
 }
 
+// Compositing belongs to the paint service: a layer of a tree that never had one has no backing, and there is no compositor to
+// tell about it.
 void RenderLayer::clearBacking(OptionSet<UpdateBackingSharingFlags> flags, bool layerBeingDestroyed)
 {
+    if (paintServiceNeverInstalled(renderer()))
+        return;
     renderLayerCompositingClient(*this).clearBacking(*this, flags, layerBeingDestroyed);
 }
 
 void RenderLayer::removeSelfFromCompositor()
 {
+    if (paintServiceNeverInstalled(renderer()))
+        return;
     renderLayerCompositingClient(*this).removeSelfFromCompositor(*this);
 }
 
 void RenderLayer::removeDescendantsFromCompositor()
 {
+    if (paintServiceNeverInstalled(renderer()))
+        return;
     renderLayerCompositingClient(*this).removeDescendantsFromCompositor(*this);
 }
 
 void RenderLayer::disconnectFromBackingProviderLayer(OptionSet<UpdateBackingSharingFlags> flags)
 {
+    if (paintServiceNeverInstalled(renderer()))
+        return;
     renderLayerCompositingClient(*this).disconnectFromBackingProviderLayer(*this, flags);
 }
 
 void RenderLayer::contentChanged(ContentChangeType changeType, const std::optional<FloatRect>& dirtyRect)
 {
+    if (paintServiceNeverInstalled(renderer()))
+        return;
     renderLayerCompositingClient(*this).contentChanged(*this, changeType, dirtyRect);
 }
 
 void RenderLayer::setBackingNeedsRepaint(GraphicsLayerShouldClipToLayer shouldClip)
 {
+    if (paintServiceNeverInstalled(renderer()))
+        return;
     renderLayerCompositingClient(*this).setBackingNeedsRepaint(*this, shouldClip);
 }
 
 void RenderLayer::setBackingNeedsRepaintInRect(const LayoutRect& rect, GraphicsLayerShouldClipToLayer shouldClip)
 {
+    if (paintServiceNeverInstalled(renderer()))
+        return;
     renderLayerCompositingClient(*this).setBackingNeedsRepaintInRect(*this, rect, shouldClip);
 }
 
 bool RenderLayer::canRender3DTransforms() const
 {
+    if (paintServiceNeverInstalled(renderer()))
+        return false;
     return renderLayerCompositingClient(*this).canRender3DTransforms(*this);
 }
 
 bool RenderLayer::willCompositeClipPath() const
 {
+    if (paintServiceNeverInstalled(renderer()))
+        return false;
     return renderLayerCompositingClient(*this).willCompositeClipPath(*this);
 }
 
 bool RenderLayer::hasCompositedMask() const
 {
+    if (paintServiceNeverInstalled(renderer()))
+        return false;
     return renderLayerCompositingClient(*this).hasCompositedMask(*this);
 }
 
 bool RenderLayer::isBitmapOnly() const
 {
+    if (paintServiceNeverInstalled(renderer()))
+        return false;
     return renderLayerCompositingClient(*this).isBitmapOnly(*this);
 }
 
@@ -634,7 +651,7 @@ void RenderLayer::addChild(RenderLayer& child, RenderLayer* beforeChild)
     if (child.isViewportConstrained() || child.m_hasViewportConstrainedDescendant)
         setAncestorChainHasViewportConstrainedDescendant();
 
-    if (compositor().hasContentCompositingLayers())
+    if (auto* compositor = layerTreeCompositor(); compositor && compositor->hasContentCompositingLayers())
         setDescendantsNeedCompositingRequirementsTraversal();
 
     if (child.hasDescendantNeedingCompositingRequirementsTraversal() || child.needsCompositingRequirementsTraversal())
@@ -647,15 +664,17 @@ void RenderLayer::addChild(RenderLayer& child, RenderLayer* beforeChild)
         updateAncestorChainHasBlendingDescendants(); // Why not just dirty?
 
 #if ENABLE(ASYNC_SCROLLING)
-    if (child.hasDescendantNeedingEventRegionUpdate() || (child.isComposited() && child.backing()->needsEventRegionUpdate()))
+    if (child.hasDescendantNeedingEventRegionUpdate() || (child.isComposited() && child.layerBacking()->needsEventRegionUpdate()))
         child.setAncestorsHaveDescendantNeedingEventRegionUpdate();
 #endif
 }
 
 void RenderLayer::removeChild(RenderLayer& oldChild)
 {
-    if (!renderer().renderTreeBeingDestroyed() && !isReflectionLayer(oldChild))
-        compositor().layerWillBeRemoved(*this, oldChild);
+    if (!renderer().renderTreeBeingDestroyed() && !isReflectionLayer(oldChild)) {
+        if (auto* compositor = layerTreeCompositor())
+            compositor->layerWillBeRemoved(*this, oldChild);
+    }
 
     // remove the child
     if (oldChild.previousSibling())
@@ -684,7 +703,7 @@ void RenderLayer::removeChild(RenderLayer& oldChild)
     if (oldChild.isViewportConstrained() || oldChild.m_hasViewportConstrainedDescendant)
         dirtyAncestorChainHasViewportConstrainedDescendantStatus();
 
-    if (compositor().hasContentCompositingLayers())
+    if (auto* compositor = layerTreeCompositor(); compositor && compositor->hasContentCompositingLayers())
         setDescendantsNeedCompositingRequirementsTraversal();
 
     if (oldChild.hasBlendMode() || (oldChild.hasNotIsolatedBlendingDescendants() && !oldChild.isolatesBlending()))
@@ -740,7 +759,8 @@ void RenderLayer::removeOnlyThisLayer()
     if (!m_parent)
         return;
 
-    compositor().layerWillBeRemoved(*m_parent, *this);
+    if (auto* compositor = layerTreeCompositor())
+        compositor->layerWillBeRemoved(*m_parent, *this);
 
     // Dirty the clip rects.
     clearClipRectsIncludingDescendants();
@@ -1063,7 +1083,7 @@ void RenderLayer::setWasOmittedFromZOrderTree()
     if (isStackingContext())
         removeDescendantsFromCompositor();
 
-    if (compositor().hasContentCompositingLayers() && parent())
+    if (auto* compositor = layerTreeCompositor(); compositor && compositor->hasContentCompositingLayers() && parent())
         parent()->setDescendantsNeedCompositingRequirementsTraversal();
 
     m_wasOmittedFromZOrderTree = true;
@@ -1183,7 +1203,7 @@ bool RenderLayer::shouldPaintWithFilters(const Style::Filter& filter, OptionSet<
     if (renderer().isRenderOrLegacyRenderSVGRoot() && filter.isReferenceFilter())
         return false;
 
-    if (CSSFilterRenderer::isIdentity(renderer(), filter))
+    if (isIdentityFilter(renderer(), filter))
         return false;
 
     if (paintBehavior & PaintBehavior::FlattenCompositingLayers)
@@ -1986,7 +2006,7 @@ bool RenderLayer::shouldRepaintAfterLayout() const
     // Composited layers that were moved during a positioned movement only
     // layout, don't need to be repainted. They just need to be recomposited.
     ASSERT(m_repaintStatus == RepaintStatus::NeedsFullRepaintForOutOfFlowMovementLayout);
-    return !isComposited() || backing()->paintsIntoCompositedAncestor();
+    return !isComposited() || layerBacking()->paintsIntoCompositedAncestor();
 }
 
 void RenderLayer::setBackingProviderLayer(RenderLayer* backingProvider, OptionSet<UpdateBackingSharingFlags> flags)
@@ -2006,7 +2026,7 @@ void RenderLayer::setBackingProviderLayer(RenderLayer* backingProvider, OptionSe
 
 bool compositedWithOwnBackingStore(const RenderLayer& layer)
 {
-    return layer.isComposited() && !layer.backing()->paintsIntoCompositedAncestor();
+    return layer.isComposited() && !layer.layerBacking()->paintsIntoCompositedAncestor();
 }
 
 RenderLayer* RenderLayer::enclosingCompositingLayer(IncludeSelfOrNot includeSelf) const
@@ -2092,7 +2112,7 @@ void RenderLayer::setFilterBackendNeedsRepaintingInRect(const LayoutRect& rect, 
     LayoutRect parentLayerRect = renderer().localToContainerQuad(repaintQuad, &parentLayer->renderer()).enclosingBoundingBox();
 
     if (parentLayer->isComposited()) {
-        if (!parentLayer->backing()->paintsIntoWindow()) {
+        if (!parentLayer->layerBacking()->paintsIntoWindow()) {
             parentLayer->setBackingNeedsRepaintInRect(parentLayerRect);
             return;
         }
@@ -2604,7 +2624,8 @@ String RenderLayer::debugDescription() const
     String compositedDescription;
     if (isComposited()) {
         TextStream stream;
-        stream << " " << *backing();
+        stream << " ";
+        layerBacking()->dump(stream);
         compositedDescription = stream.release();
     }
 
@@ -2976,7 +2997,8 @@ bool RenderLayer::establishesTopLayer() const
 
 void RenderLayer::establishesTopLayerWillChange()
 {
-    compositor().establishesTopLayerWillChangeForLayer(*this);
+    if (auto* compositor = layerTreeCompositor())
+        compositor->establishesTopLayerWillChangeForLayer(*this);
 
     if (auto* parentLayer = parent())
         parentLayer->removeChild(*this);
@@ -4191,7 +4213,7 @@ void RenderLayer::clearClipRects(ClipRectsType typeToClear)
 
 bool RenderLayer::paintsWithTransform(OptionSet<PaintBehavior> paintBehavior) const
 {
-    bool paintsToWindow = !isComposited() || backing()->paintsIntoWindow();
+    bool paintsToWindow = !isComposited() || layerBacking()->paintsIntoWindow();
     return transform() && ((paintBehavior & PaintBehavior::FlattenCompositingLayers) || paintsToWindow);
 }
 
@@ -4200,7 +4222,7 @@ bool RenderLayer::shouldPaintMask(OptionSet<PaintBehavior> paintBehavior, Option
     if (!renderer().hasMask())
         return false;
 
-    bool paintsToWindow = !isComposited() || backing()->paintsIntoWindow();
+    bool paintsToWindow = !isComposited() || layerBacking()->paintsIntoWindow();
     if (paintsToWindow || (paintBehavior & PaintBehavior::FlattenCompositingLayers))
         return true;
 
@@ -4212,7 +4234,7 @@ bool RenderLayer::shouldApplyClipPath(OptionSet<PaintBehavior> paintBehavior, Op
     if (!renderer().hasClipPath())
         return false;
 
-    bool paintsToWindow = !isComposited() || backing()->paintsIntoWindow();
+    bool paintsToWindow = !isComposited() || layerBacking()->paintsIntoWindow();
     if (paintsToWindow || (paintBehavior & PaintBehavior::FlattenCompositingLayers))
         return true;
 
@@ -4644,7 +4666,8 @@ void RenderLayer::styleChanged(Style::Difference diff, const Style::ComputedStyl
     updateFiltersAfterStyleChange(diff, oldStyle);
     clearClipRects();
 
-    compositor().layerStyleChanged(diff, *this, oldStyle);
+    if (auto* compositor = layerTreeCompositor())
+        compositor->layerStyleChanged(diff, *this, oldStyle);
 
     updateTransform();
     updateFilterPaintingStrategy();
@@ -4737,14 +4760,18 @@ Style::ComputedStyle RenderLayer::createReflectionStyle()
     return newStyle;
 }
 
-RenderLayerFilters& RenderLayer::ensureLayerFilters()
+LayerFilters* RenderLayer::ensureLayerFilters()
 {
     if (m_filters)
-        return *m_filters;
-    
+        return m_filters.get();
+
+    auto* painter = FilterPainter::installed();
+    if (!painter)
+        return nullptr;
+
     auto scale = viewHost().deviceScaleFactor();
-    m_filters = RenderLayerFilters::create(*this, { scale, scale });
-    return *m_filters;
+    m_filters = painter->createLayerFilters(*this, { scale, scale });
+    return m_filters.get();
 }
 
 void RenderLayer::clearLayerFilters()
@@ -4780,9 +4807,10 @@ void RenderLayer::clearLayerScrollableArea()
 
 void RenderLayer::updateFiltersAfterStyleChange(Style::Difference diff, const Style::ComputedStyle* oldStyle)
 {
-    if (renderer().style().filter().hasReferenceFilter())
-        ensureLayerFilters().updateReferenceFilterClients(renderer().style().filter());
-    else if (!shouldPaintWithFilters())
+    if (renderer().style().filter().hasReferenceFilter()) {
+        if (auto* filters = ensureLayerFilters())
+            filters->updateReferenceFilterClients(renderer().style().filter());
+    } else if (!shouldPaintWithFilters())
         clearLayerFilters();
     else if (m_filters)
         m_filters->removeReferenceFilterClients();
@@ -4857,7 +4885,7 @@ IntOutsets RenderLayer::filterOutsets() const
         return { };
 
     if (m_filters)
-        return m_filters->calculateOutsets(renderer(), localBoundingBox());
+        return m_filters->outsetsFor(renderer(), localBoundingBox());
 
     return renderer().computeFilterOutsets();
 }
@@ -4930,7 +4958,7 @@ bool RenderLayer::invalidateEventRegion(EventRegionInvalidationReason reason)
         if (reason == EventRegionInvalidationReason::NonCompositedFrame)
             return true;
 
-        return compositingLayer->backing()->maintainsEventRegion();
+        return compositingLayer->layerBacking()->maintainsEventRegion();
     };
 
     if (!shouldInvalidate())
@@ -4938,7 +4966,7 @@ bool RenderLayer::invalidateEventRegion(EventRegionInvalidationReason reason)
 
     LOG_WITH_STREAM(EventRegions, stream << this << " invalidateEventRegion for reason " << reason << " invalidating in compositing layer " << compositingLayer);
 
-    compositingLayer->backing()->setNeedsEventRegionUpdate();
+    compositingLayer->layerBacking()->setNeedsEventRegionUpdate();
     compositingLayer->setAncestorsHaveDescendantNeedingEventRegionUpdate();
 
     if (reason == EventRegionInvalidationReason::NonCompositedFrame) {
@@ -4948,7 +4976,8 @@ bool RenderLayer::invalidateEventRegion(EventRegionInvalidationReason reason)
         auto visibleDebugOverlayRegions = OptionSet<DebugOverlayRegions>::fromRaw(renderer().settings().visibleDebugOverlayRegions());
         if (visibleDebugOverlayRegions.containsAny({ DebugOverlayRegions::TouchActionRegion, DebugOverlayRegions::EditableElementRegion, DebugOverlayRegions::WheelEventHandlerRegion }))
             view.setNeedsRepaintHackAfterCompositingLayerUpdateForDebugOverlaysOnly();
-        view.compositor().scheduleCompositingLayerUpdate();
+        if (auto* compositor = view.layerTreeCompositor())
+            compositor->scheduleCompositingLayerUpdate();
     }
     return true;
 #else
@@ -5146,10 +5175,10 @@ static void outputPaintOrderTreeRecursive(TextStream& stream, const WebCore::Ren
         if (!layer.isComposited())
             return "-"_s;
 
-        if (layer.backing()->hasBackingSharingLayers())
+        if (layer.layerBacking()->hasBackingSharingLayers())
             return "P"_s;
         
-        if (layer.backing()->paintsIntoCompositedAncestor())
+        if (layer.layerBacking()->paintsIntoCompositedAncestor())
             return "a"_s;
 
         return "-"_s;
@@ -5203,8 +5232,8 @@ static void outputPaintOrderTreeRecursive(TextStream& stream, const WebCore::Ren
         stream << " [SA "_s << scrollableArea << "]"_s;
 
     if (layer.isComposited()) {
-        auto& backing = *layer.backing();
-        stream << " (layerID "_s << (backing.graphicsLayer()->primaryLayerID() ? backing.graphicsLayer()->primaryLayerID()->object().toUInt64() : 0) << ")"_s;
+        auto& backing = *layer.layerBacking();
+        stream << " (layerID "_s << backing.primaryLayerIDForDump() << ")"_s;
         
         if (layer.indirectCompositingReason() != WebCore::IndirectCompositingReason::None)
             stream << " "_s << layer.indirectCompositingReason();

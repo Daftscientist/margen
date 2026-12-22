@@ -96,6 +96,9 @@ public:
 
 class SvgGeometryPaintClient : public RenderStageClient, public RenderStageFamilyLifecycle {
 public:
+    // Sets the stroke of the element's style on a context: measuring a stroked path asks for it (Path::strokeBoundingRect).
+    virtual void applyStrokeStyle(const RenderElement& renderer, GraphicsContext& context) = 0;
+
     virtual void paint(RenderSVGContainer& renderer, PaintInfo& paintInfo, const LayoutPoint& paintOffset) = 0;
 
     virtual void fillShape(const RenderSVGEllipse& renderer, GraphicsContext& context) = 0;

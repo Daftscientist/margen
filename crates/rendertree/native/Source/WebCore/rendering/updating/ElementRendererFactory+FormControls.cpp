@@ -8,14 +8,14 @@
 #include "HTMLMeterElement.h"
 #include "HTMLProgressElement.h"
 #include "HTMLSelectElement.h"
-#include "PlatformRenderTheme.h"
+#include "FormControlTheme.h"
+#include "RenderTreeTheme.h"
 #include "RenderButton.h"
 #include "RenderElement.h"
 #include "RenderListBox.h"
 #include "RenderMenuList.h"
 #include "RenderMeter.h"
 #include "RenderProgress.h"
-#include "RenderTheme.h"
 #include "RenderTreePosition.h"
 #include "StyleComputedStyle+GettersInlines.h"
 
@@ -60,7 +60,7 @@ RenderPtr<RenderElement> createRendererForHTMLProgressElement(HTMLProgressElemen
 
 RenderPtr<RenderElement> createRendererForHTMLMeterElement(HTMLMeterElement& element, Style::ComputedStyle&& style, const RenderTreePosition&)
 {
-    if (!RenderTheme::singleton().supportsMeter(style.usedAppearance()))
+    if (!RenderTreeTheme::singleton().formControlTheme().supportsMeter(style.usedAppearance()))
         return RenderElement::createFor(element, WTF::move(style));
 
     return createRenderer<RenderMeter>(element, WTF::move(style));

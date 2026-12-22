@@ -7,10 +7,10 @@ license = "LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Cl
 repository.workspace = true
 
 # No build script and no dependencies yet. The painters' C++ (native/) is the paint half of the renderers. The
-# renderer classes are `rendertree`'s, but that crate's own build compiles only its stage contract so far, and the
-# painters include 44 headers no crate owns yet (unclaimed-headers.tsv). So `cargo build` compiles none of it: the
-# engine job (scripts/margen-engine) builds and tests it with the rest of the engine. When `rendertree` builds the
-# renderers on its own, this crate gets the build script the other C++ crates have and depends on `rendertree`,
+# renderer classes are `rendertree`'s, which builds them on its own since rendertree v2, but the painters still
+# include 31 headers no crate owns yet (unclaimed-headers.tsv). So `cargo build` compiles none of it: the
+# engine job (scripts/margen-engine) builds and tests it with the rest of the engine. When those
+# headers have owners, this crate gets the build script the other C++ crates have and depends on `rendertree`,
 # `boxlayout`, `cssstyle`, `paintlist`, `textshape`, `imgcodec` and the crates below them (README.md, "What works
 # today, and what is planned"). tests/boundary.rs keeps that step small: it fails when the painters start to include
 # anything but those crates' headers and the recorded headers no crate owns yet, and when they include a rasteriser

@@ -45,6 +45,7 @@ class LocalFrameViewLayoutContext;
 class Node;
 class RegionContext;
 class RenderBox;
+class LayerTreeCompositor;
 class RenderLayerCompositor;
 class RenderView;
 struct PaintInfo;
@@ -87,6 +88,7 @@ public:
     virtual void willRecalcStyle() = 0;
     virtual void setTracksRepaints(bool) = 0;
     virtual void resetTrackedRepaintRects() = 0;
+    virtual LayerTreeCompositor* layerTreeCompositor() = 0; // Null when nothing composites the view.
     virtual RenderLayerCompositor& compositor() = 0;
     virtual ImageQualityController& imageQualityController() = 0;
 };

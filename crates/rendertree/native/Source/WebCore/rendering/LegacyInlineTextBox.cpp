@@ -23,7 +23,6 @@
 #include "config.h"
 #include "LegacyInlineTextBox.h"
 
-#include "BreakablePositions.h"
 #include "CompositionHighlight.h"
 #include "DashArray.h"
 #include "Document.h"
@@ -31,14 +30,11 @@
 #include "ElementRuleCollector.h"
 #include "EventRegion.h"
 #include "FloatRoundedRect.h"
-#include "GlyphDisplayListCache.h"
-#include "GraphicsContext.h"
 #include "HitTestResult.h"
-#include "ImageBuffer.h"
 #include "InlineIteratorBoxInlines.h"
 #include "InlineIteratorTextBox.h"
 #include "InlineIteratorTextBoxInlines.h"
-#include "G4InlineTextBoxStyle.h"
+#include "MarkedText.h"
 #include "RenderBlock.h"
 #include "RenderCombineText.h"
 #include "RenderElementInlines.h"
@@ -46,14 +42,11 @@
 #include "RenderLineBreak.h"
 #include "RenderObjectStyle.h"
 #include "RenderSVGInlineText.h"
-#include "RenderTheme.h"
 #include "RenderView.h"
 #include "RenderedDocumentMarker.h"
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "StyledMarkedText.h"
 #include "Text.h"
-#include "TextBoxPainter.h"
 #include "TextBoxSelectableRange.h"
 #include <stdio.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -74,6 +67,19 @@ static_assert(sizeof(LegacyInlineTextBox) == sizeof(SameSizeAsLegacyInlineTextBo
 
 typedef HashMap<const LegacyInlineTextBox*, LayoutRect> LegacyInlineTextBoxOverflowMap;
 static LegacyInlineTextBoxOverflowMap* gTextBoxesWithOverflow;
+
+static LegacyTextBoxGlyphCacheRemovalFunction glyphCacheRemovalFunction { nullptr };
+
+void setGlyphDisplayListCacheRemovalFunction(LegacyTextBoxGlyphCacheRemovalFunction function)
+{
+    glyphCacheRemovalFunction = function;
+}
+
+void removeBoxFromGlyphDisplayListCache(const LegacyInlineTextBox& box)
+{
+    if (glyphCacheRemovalFunction)
+        glyphCacheRemovalFunction(box);
+}
 
 LegacyInlineTextBox::LegacyInlineTextBox(RenderSVGInlineText& renderer)
     : LegacyInlineBox(renderer)

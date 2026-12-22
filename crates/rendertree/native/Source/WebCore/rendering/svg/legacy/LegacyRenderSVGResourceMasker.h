@@ -20,22 +20,23 @@
 
 #pragma once
 
-#include "ImageBuffer.h"
+#include "ImagePaintingOptions.h"
 #include "LegacyRenderSVGResourceContainer.h"
-#include "GraphicsContext.h"
 #include "SVGUnitTypes.h"
+#include "StageOwnedPtr.h"
 
 #include <wtf/EnumeratedArray.h>
 #include <wtf/HashMap.h>
 
 namespace WebCore {
 
+class ImageBuffer;
 class GraphicsContext;
 class SVGMaskElement;
 
 struct MaskerData {
     WTF_DEPRECATED_MAKE_STRUCT_FAST_ALLOCATED(MaskerData);
-    RefPtr<ImageBuffer> maskImage;
+    StageOwnedPtr<ImageBuffer> maskImage;
 };
 
 class LegacyRenderSVGResourceMasker final : public LegacyRenderSVGResourceContainer {

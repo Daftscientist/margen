@@ -13,7 +13,7 @@ use std::thread::{self, ThreadId};
 
 use common::{ahem_width, private_fonts, sample_pixel};
 use domtree::Document;
-use rendertree::{RendererId, StageClient, StageKind, StageServices, Status};
+use rendertree::stage::{RendererId, StageClient, StageKind, StageServices, Status};
 use webnames::Namespace;
 
 #[test]
@@ -80,7 +80,7 @@ fn native_callbacks_run_on_the_engine_thread() {
 
     let ran_on = Arc::new(Mutex::new(Vec::new()));
     let services = StageServices::new();
-    let renderer = rendertree::Renderer::new();
+    let renderer = rendertree::stage::Renderer::new();
     assert_eq!(services.attach_renderer(&renderer), Status::Ok);
     assert_eq!(services.install_layout(RecordingLayout(ran_on.clone())), Status::Ok);
     {

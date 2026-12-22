@@ -41,6 +41,7 @@
 #include "ImageBuffer.h"
 #include "ImageQualityController.h"
 #include "LayoutRepainter.h"
+#include "PaintInfo.h"
 #include "PointerEventsHitRules.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderImageResource.h"
@@ -182,10 +183,10 @@ bool RenderSVGImage::bufferForeground(PaintInfo& paintInfo, const LayoutPoint& p
 
     auto absoluteTargetRect = enclosingIntRect(absoluteTransform.mapRect(repaintBoundingBox));
     if (m_bufferedForeground) {
-        if (absoluteTargetRect.size() != protect(m_bufferedForeground)->backendSize())
+        if (absoluteTargetRect.size() != protect(*m_bufferedForeground)->backendSize())
             m_bufferedForeground = nullptr;
         else {
-            const auto& absoluteTransformBuffer = protect(m_bufferedForeground)->context().getCTM(GraphicsContext::DefinitelyIncludeDeviceScale);
+            const auto& absoluteTransformBuffer = protect(*m_bufferedForeground)->context().getCTM(GraphicsContext::DefinitelyIncludeDeviceScale);
             if (absoluteTransformBuffer != absoluteTransform)
                 m_bufferedForeground = nullptr;
         }
@@ -198,7 +199,7 @@ bool RenderSVGImage::bufferForeground(PaintInfo& paintInfo, const LayoutPoint& p
             return false;
     }
 
-    auto& bufferedContext = protect(m_bufferedForeground)->context();
+    auto& bufferedContext = protect(*m_bufferedForeground)->context();
     bufferedContext.clearRect(absoluteTargetRect);
 
     PaintInfo bufferedInfo(paintInfo);
@@ -206,7 +207,7 @@ bool RenderSVGImage::bufferForeground(PaintInfo& paintInfo, const LayoutPoint& p
     paintForeground(bufferedInfo, paintOffset);
 
     destinationContext.concatCTM(absoluteTransform.inverse().value_or(AffineTransform()));
-    RefPtr bufferedForeground = m_bufferedForeground.copyRef();
+    RefPtr bufferedForeground = m_bufferedForeground.get();
     destinationContext.drawImageBuffer(*bufferedForeground, absoluteTargetRect);
     destinationContext.concatCTM(absoluteTransform);
 

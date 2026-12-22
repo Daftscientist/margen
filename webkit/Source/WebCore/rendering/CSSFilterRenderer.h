@@ -36,6 +36,7 @@ class RenderElement;
 
 namespace Style {
 struct Filter;
+struct FilterReference;
 struct FilterValue;
 }
 
@@ -58,7 +59,7 @@ public:
     RefPtr<FilterImage> apply(FilterImage* sourceImage, FilterResults&) final;
     FilterStyleVector createFilterStyles(GraphicsContext&, const FilterStyle& sourceStyle) const final;
 
-    static bool isIdentity(const RenderElement&, const Style::Filter&);
+    static bool isIdentity(const RenderElement&, const Style::FilterReference&); // An SVG <filter> that changes nothing; FilterPainter.h has the question for a whole `filter` value.
     static IntOutsets calculateOutsets(const RenderElement&, const Style::Filter&, const FloatRect& targetBoundingBox);
 
 private:

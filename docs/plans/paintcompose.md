@@ -8,7 +8,7 @@ The crate `crates/paintcompose` exists. It owns WebKit's painters: 101 files (86
 
 **The package's goal is not reached.** The package asked for painting "on the real engine, through the Window design", with `boxpaint` retired. What exists runs in the whole-engine build only. Three parts are open, each outside what this package could change, and each needs a package of its own:
 
-1. This crate's own build and Rust API. They need `rendertree`'s own build to compile the renderers (today it compiles the stage contract only) and the 44 headers below to have an owner.
+1. This crate's own build and Rust API. `rendertree` compiles the renderers on its own since rendertree v2 (2026-12-22); what is left is an owner for 31 of the 44 headers below.
 2. `record` on the `margen` crate's `Window`, in Rust, C, C++, Python and Bun. It needs 1 and the window's `Layout` engine.
 3. [`examples/html-to-png`](../../examples/html-to-png/README.md) painting through this crate, and `boxpaint` retired with its tests kept. It needs 1 and a render tree in the example.
 
@@ -22,7 +22,7 @@ The crate `crates/paintcompose` exists. It owns WebKit's painters: 101 files (86
 
 **What does not work yet**, with the reason ([STUBS.md](../STUBS.md), "paintcompose (2026-12-22)"):
 
-- `cargo build -p paintcompose` compiles none of the C++, and the crate has no Rust API. The painters are the paint half of the renderer classes. `rendertree` owns those classes since the same day (rendertree version 1), but its own build compiles only the stage contract, so there is nothing for the painters to link against outside the whole engine. The painters also include 44 headers that no crate owns (29 of them are on the render tree's own list of unclaimed headers: `PaintInfo.h`, `RenderTheme.h`, `RenderLayerBacking.h`, the scrolling and editing classes; the rest are layout helpers such as `AutoTableLayout.h` and `LayoutScope.h`).
+- `cargo build -p paintcompose` compiles none of the C++, and the crate has no Rust API. The painters are the paint half of the renderer classes, which `rendertree` builds on its own since rendertree v2. The painters still include 31 headers that no crate owns (`PaintInfo.h`, `RenderTheme.h`, `RenderLayerBacking.h`, the editing classes, layout helpers such as `AutoTableLayout.h` and `LayoutScope.h`; there were 44 before `rendertree` took its part).
 - Six painter files are not in the crate: `rendering/TextBoxPainter`, `StyledMarkedText`, `GlyphDisplayListCache`, `RenderLayerFilters`, `CSSFilterRenderer` and `rendering/svg/SVGTextBoxPainter` (a `.cpp` and a header each, about 4,200 lines). Seven files of `rendertree` include their headers, so taking them would make the render tree depend on the crate above it. They stay in `webkit/`, where the engine job builds them as before, until those includes are cut.
 - `record` is not on the `margen` crate's `Window`. The `Window` runs the `Style` engine only; `Layout`, `boxes`, `record` and `rasterize` come with the package that joins `boxlayout` to the window ([STUBS.md](../STUBS.md), "Bindings on the real engine"). The C function it will call is ready and takes the web API's handles as they are.
 - `boxpaint` is not retired. `examples/html-to-png` lays out with `boxlayout` and no render tree, so only `boxpaint` can paint its boxes, and a program built from the crates cannot link the painters yet.
@@ -30,7 +30,7 @@ The crate `crates/paintcompose` exists. It owns WebKit's painters: 101 files (86
 
 **Files left where they are, and why:**
 
-- The six painter files above: render tree files include their headers.
+- The six painter files above: render tree files included their headers until rendertree v2. They can move now.
 - `paint/g5/*/*StageRegistration.cpp` and `paint/g5/p0/`: they install layout, paint and style together, so they belong to the composition root. `paint/g5/*/*Style.cpp`: style adapters (`stylecompose`'s). `paint/g5/b2/RenderBoxModelPlumbing.cpp`: a test.
 - `rendering/RenderLayerBacking.*`, `RenderLayerCompositor.*`, `LayerAncestorClippingStack.*`, `RenderViewTransitionCapture.*`: the compositor, for the `compositing` feature of this plan. They include the page.
 - `rendering/RenderTheme*` and `rendering/adwaita/`: form control drawing is still one file with the theme's metrics, which layout reads; it must be split first.
@@ -38,8 +38,8 @@ The crate `crates/paintcompose` exists. It owns WebKit's painters: 101 files (86
 
 **Order from here:**
 
-1. `rendertree` cuts the includes of the six painter headers from its seven files (`LegacyInlineTextBox.cpp`, `RenderLayer.cpp`, `RenderLayerSVGAdditions.cpp`, `InlineIteratorSVGTextBox.cpp`, `RenderSVGInlineText.cpp`, `RenderSVGText.cpp`, `SVGTextQuery.cpp`). `RenderLayer` holds its filters as a `RenderLayerFilters` and asks `CSSFilterRenderer` whether a filter is the identity, so those two need a decision first: they move below the painters, or the layer reaches them through the stage contract. Then the six files move here.
-2. `rendertree`'s own build compiles the renderers ([plans/rendertree.md](rendertree.md); [STUBS.md](../STUBS.md), "rendertree v1"). The 44 unclaimed headers get an owner on the way; the boundary test prints the rows of `unclaimed-headers.tsv` that can go.
+1. **The first half is done (rendertree v2):** no file of `rendertree` includes the six painter headers. `RenderLayer` holds its filters as a `LayerFilters`, an interface of the tree that `RenderLayerFilters` implements, and asks about identity filters through `FilterPainter`. Left: the six files move here.
+2. **Done (rendertree v2):** `rendertree`'s own build compiles and links the renderers ([plans/rendertree.md](rendertree.md)). 31 of the 44 unclaimed headers still need an owner; the boundary test prints the rows of `unclaimed-headers.tsv` that can go.
 3. The 16 inbound includes above are cut in the files that have them.
 4. This crate's build: a `build.rs` over `native/sources.txt`; dependencies `rendertree`, `boxlayout`, `cssstyle`, `paintlist` and the crates below; `installPageRecorder()` called when the crate is set up; then the tests of "Tests to add" that need a linked crate (display-list dumps, PNG parity with `pixpaint` as a dev-dependency).
 5. `margen::Window` gets `record` with its `Layout` engine, in the five languages.

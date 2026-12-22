@@ -27,6 +27,7 @@
 
 #include "config.h"
 #include "RenderSVGForeignObject.h"
+#include "PaintInfo.h"
 #include "RenderObjectNode.h"
 
 #include "GraphicsContext.h"

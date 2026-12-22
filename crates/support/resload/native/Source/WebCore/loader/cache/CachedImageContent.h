@@ -46,10 +46,16 @@ public:
     virtual bool isBitmapImage() const = 0;
     virtual bool isSVGImage() const = 0;
     virtual bool drawsSVGImage() const = 0;
+    virtual bool isAnimated() const = 0;
+    // Whether the frame the image shows now has all its data.
+    virtual bool currentFrameIsComplete() const = 0;
 
     virtual bool usesContainerSize() const = 0;
     virtual void setContainerSize(const FloatSize&) = 0;
     virtual bool hasNaturalAspectRatio() const = 0;
+    virtual bool hasIntrinsicWidth() const = 0;
+    // An SVG image that gives neither a width, a height nor a ratio.
+    virtual bool isDimensionless() const = 0;
     virtual bool hasRelativeWidth() const = 0;
     virtual bool hasRelativeHeight() const = 0;
     virtual FloatSize size(ImageOrientation) const = 0;
@@ -67,7 +73,9 @@ public:
     virtual void subresourcesAreFinished(Document*, CompletionHandler<void()>&&) = 0;
 
     virtual void startAnimationAsynchronously() = 0;
+    virtual void scheduleStartAnimation() = 0;
     virtual void stopAnimation() = 0;
+    virtual void resumeAnimation() = 0;
     virtual void resetAnimation() = 0;
     // BitmapImage::stopDecodingWorkQueue; images that do not decode asynchronously have nothing to stop.
     virtual void stopDecodingWorkQueue() = 0;
@@ -94,6 +102,8 @@ public:
     // The broken-image icon at the resolution closest to the device scale factor, and that resolution. The images live
     // as long as the program.
     virtual std::pair<Image*, float> brokenImage(float deviceScaleFactor) = 0;
+    // The size of that icon in CSS pixels.
+    virtual FloatSize brokenImageSize(float deviceScaleFactor) = 0;
     // Image::systemAllowsAnimationControls().
     virtual bool systemAllowsAnimationControls() const = 0;
 

@@ -37,6 +37,7 @@
 
 #include "Gradient.h"
 #include "LegacyRenderSVGShapeInlines.h"
+#include "PaintInfo.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGPathElement.h"
 #include "SVGResources.h"

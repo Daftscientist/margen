@@ -28,11 +28,9 @@
 #include "RenderSVGImage.h"
 
 #include "AXNotificationSink.h"
-#include "BitmapImage.h"
 #include "GeometryUtilities.h"
 #include "HitTestRequestStyle.h"
 #include "HitTestResult.h"
-#include "ImageBuffer.h"
 #include "PointerEventsHitRules.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderImageResource.h"

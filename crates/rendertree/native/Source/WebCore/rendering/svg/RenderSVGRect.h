@@ -29,10 +29,10 @@
 #pragma once
 
 #include "RenderSVGShape.h"
-#include "GraphicsContext.h"
 
 namespace WebCore {
 
+class GraphicsContext;
 class SVGRectElement;
 
 class RenderSVGRect final : public RenderSVGShape {

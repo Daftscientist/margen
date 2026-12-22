@@ -30,6 +30,7 @@
 #include <WebCore/FloatPoint3D.h>
 #include <WebCore/GraphicsLayerClient.h>
 #include <WebCore/GraphicsLayerEnums.h>
+#include <WebCore/LayerTreeCompositor.h>
 #include <WebCore/RenderLayer.h>
 #include <WebCore/RenderLayerCompositor.h>
 #include <WebCore/ScrollingNodeRegistry.h>
@@ -71,7 +72,7 @@ enum class AsTextFlag : uint8_t;
 // 
 // There is one RenderLayerBacking for each RenderLayer that is composited.
 
-class RenderLayerBacking final : public GraphicsLayerClient {
+class RenderLayerBacking final : public GraphicsLayerClient, public LayerBacking {
     WTF_MAKE_TZONE_ALLOCATED(RenderLayerBacking);
     WTF_MAKE_NONCOPYABLE(RenderLayerBacking);
 public:
@@ -87,7 +88,7 @@ public:
     const InlineWeakKeyListHashSet<RenderLayer>& backingSharingLayers() const LIFETIME_BOUND { return m_backingSharingLayers; }
     void setBackingSharingLayers(InlineWeakKeyListHashSet<RenderLayer>&&);
 
-    bool hasBackingSharingLayers() const { return !m_backingSharingLayers.isEmptyIgnoringNullReferences(); }
+    bool hasBackingSharingLayers() const final { return !m_backingSharingLayers.isEmptyIgnoringNullReferences(); }
 
     void removeBackingSharingLayer(RenderLayer&, OptionSet<UpdateBackingSharingFlags>);
     void clearBackingSharingLayers(OptionSet<UpdateBackingSharingFlags>);
@@ -129,7 +130,7 @@ public:
     GraphicsLayer* backgroundLayer() const { return m_backgroundLayer.get(); }
     bool backgroundLayerPaintsFixedRootBackground() const { return m_backgroundLayerPaintsFixedRootBackground; }
 
-    bool hasSVGPaintOrderSegments() const { return !m_svgPaintOrderSegments.isEmpty(); }
+    bool hasSVGPaintOrderSegments() const final { return !m_svgPaintOrderSegments.isEmpty(); }
     GraphicsLayer* svgSegmentLayerAfterCompositedChild(const RenderLayer&) const;
     std::optional<WTF::Range<unsigned>> svgSegmentRangeForGraphicsLayer(const GraphicsLayer&) const;
 
@@ -137,7 +138,7 @@ public:
     GraphicsLayer* systemPreviewBadgeLayer() const { return m_systemPreviewBadgeLayer.get(); }
 #endif
 
-    bool needsRepaintOnCompositedScroll() const;
+    bool needsRepaintOnCompositedScroll() const final;
 
     bool requiresBackgroundLayer() const { return m_requiresBackgroundLayer; }
     void NODELETE setRequiresBackgroundLayer(bool);
@@ -148,7 +149,7 @@ public:
 
     void detachFromScrollingCoordinator(OptionSet<ScrollCoordinationRole>);
 
-    std::optional<ScrollingNodeID> scrollingNodeIDForRole(ScrollCoordinationRole role) const
+    std::optional<ScrollingNodeID> scrollingNodeIDForRole(ScrollCoordinationRole role) const final
     {
         switch (role) {
         case ScrollCoordinationRole::Scrolling:
@@ -183,11 +184,11 @@ public:
     // for descendants, but its contents usually render into the window (in which case this returns true).
     // This returns false for other layers, and when the document layer actually needs to paint into its backing store
     // for some reason.
-    bool paintsIntoWindow() const;
+    bool paintsIntoWindow() const final;
 
     // Returns true for a composited layer that has no backing store of its own, so
     // paints into some ancestor layer.
-    bool paintsIntoCompositedAncestor() const { return !m_requiresOwnBackingStore; }
+    bool paintsIntoCompositedAncestor() const final { return !m_requiresOwnBackingStore; }
 
     void setRequiresOwnBackingStore(bool);
 
@@ -220,11 +221,11 @@ public:
     void updateAllowsBackingStoreDetaching(bool allowDetachingForFixed);
 
 #if ENABLE(ASYNC_SCROLLING)
-    bool maintainsEventRegion() const;
+    bool maintainsEventRegion() const final;
     void updateEventRegion();
     
-    bool needsEventRegionUpdate() const { return m_needsEventRegionUpdate; }
-    void NODELETE setNeedsEventRegionUpdate(bool needsUpdate = true);
+    bool needsEventRegionUpdate() const final { return m_needsEventRegionUpdate; }
+    void NODELETE setNeedsEventRegionUpdate(bool needsUpdate = true) final;
 #endif
 
 #if ENABLE(INTERACTION_REGIONS_IN_EVENT_REGION)
@@ -285,7 +286,9 @@ public:
 
     OptionSet<ContentsFormat> screenContentsFormats() const override;
 
-    LayoutSize subpixelOffsetFromRenderer() const { return m_subpixelOffsetFromRenderer; }
+    uint64_t primaryLayerIDForDump() const final;
+    void dump(TextStream&) const final;
+    LayoutSize subpixelOffsetFromRenderer() const final { return m_subpixelOffsetFromRenderer; }
 
     TransformationMatrix transformMatrixForProperty(AnimatedProperty) const final;
 
@@ -304,15 +307,15 @@ public:
     // For informative purposes only.
     WEBCORE_EXPORT CompositingLayerType compositingLayerType() const;
     
-    GraphicsLayer* layerForHorizontalScrollbar() const { return m_layerForHorizontalScrollbar.get(); }
-    GraphicsLayer* layerForVerticalScrollbar() const { return m_layerForVerticalScrollbar.get(); }
-    GraphicsLayer* layerForScrollCorner() const { return m_layerForScrollCorner.get(); }
+    GraphicsLayer* layerForHorizontalScrollbar() const final { return m_layerForHorizontalScrollbar.get(); }
+    GraphicsLayer* layerForVerticalScrollbar() const final { return m_layerForVerticalScrollbar.get(); }
+    GraphicsLayer* layerForScrollCorner() const final { return m_layerForScrollCorner.get(); }
     GraphicsLayer* overflowControlsContainer() const { return m_overflowControlsContainer.get(); }
 
 
     void adjustOverflowControlsPositionRelativeToAncestor(const RenderLayer&);
 
-    bool canCompositeFilters() const { return m_canCompositeFilters; }
+    bool canCompositeFilters() const final { return m_canCompositeFilters; }
     bool canCompositeBackdropFilters() const { return m_canCompositeBackdropFilters; }
 
     // Return an estimate of the backing store area (in pixels) allocated by this object's GraphicsLayers.

@@ -33,12 +33,10 @@
 #include "EventRegion.h"
 #include "FloatPoint.h"
 #include "FloatQuad.h"
-#include "GraphicsContext.h"
 #include "HitTestRequest.h"
 #include "HitTestRequestStyle.h"
 #include "HitTestResult.h"
 #include "LegacyRenderSVGResourceMarker.h"
-#include "PaintInfo.h"
 #include "PointerEventsHitRules.h"
 #include "RenderObjectDocument.h"
 #include "RenderObjectNode.h"
@@ -91,12 +89,12 @@ bool RenderSVGShape::shapeDependentStrokeContains(const FloatPoint& point, Point
         AffineTransform nonScalingTransform = nonScalingStrokeTransform();
         Path* usePath = nonScalingStrokePath(m_path.get(), nonScalingTransform);
         return usePath->strokeContains(nonScalingTransform.mapPoint(point), [this] (GraphicsContext& context) {
-            SVGRenderSupport::applyStrokeStyleToContext(context, style(), *this);
+            svgGeometryPaintClient(*this).applyStrokeStyle(*this, context);
         });
     }
 
     return ensurePath().strokeContains(point, [this] (GraphicsContext& context) {
-        SVGRenderSupport::applyStrokeStyleToContext(context, style(), *this);
+        svgGeometryPaintClient(*this).applyStrokeStyle(*this, context);
     });
 }
 
@@ -173,7 +171,7 @@ bool RenderSVGShape::isPointInStroke(const FloatPoint& point)
         AffineTransform nonScalingTransform = nonScalingStrokeTransform();
         auto& usePath = *nonScalingStrokePath(m_path.get(), nonScalingTransform);
         return usePath.strokeContains(nonScalingTransform.mapPoint(point), [checkedThis = CheckedRef { *this }](GraphicsContext& context) {
-            SVGRenderSupport::applyStrokeStyleToContext(context, checkedThis->style(), checkedThis.get());
+            svgGeometryPaintClient(checkedThis.get()).applyStrokeStyle(checkedThis.get(), context);
         });
     }
 
@@ -259,14 +257,14 @@ FloatRect RenderSVGShape::calculateStrokeBoundingBox() const
             if (std::optional<AffineTransform> inverse = nonScalingTransform.inverse()) {
                 Path* usePath = nonScalingStrokePath(m_path.get(), nonScalingTransform);
                 FloatRect strokeBoundingRect = usePath->strokeBoundingRect(Function<void(GraphicsContext&)> { [this] (GraphicsContext& context) {
-                    SVGRenderSupport::applyStrokeStyleToContext(context, style(), *this);
+                    svgGeometryPaintClient(*this).applyStrokeStyle(*this, context);
                 } });
                 strokeBoundingRect = inverse.value().mapRect(strokeBoundingRect);
                 strokeBoundingBox.unite(strokeBoundingRect);
             }
         } else {
             strokeBoundingBox.unite(path().strokeBoundingRect(Function<void(GraphicsContext&)> { [this] (GraphicsContext& context) {
-                SVGRenderSupport::applyStrokeStyleToContext(context, style(), *this);
+                svgGeometryPaintClient(*this).applyStrokeStyle(*this, context);
             } }));
         }
     }

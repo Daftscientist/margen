@@ -56,7 +56,6 @@
 #include "Text.h"
 #include "TextResourceDecoder.h"
 #include "TextTransform.h"
-#include "VisiblePosition.h"
 #include <WebCore/InlineRendererStageClients.h>
 #include <WebCore/InlineRendererStageState.h>
 #include <wtf/NeverDestroyed.h>
@@ -829,7 +828,7 @@ static bool lineDirectionPointFitsInBox(int pointLineDirection, const InlineIter
 
 static PositionWithAffinity createPositionWithAffinityForBox(const InlineIterator::BoxIterator& run, unsigned offset, ShouldAffinityBeDownstream shouldAffinityBeDownstream)
 {
-    auto affinity = VisiblePosition::defaultAffinity;
+    auto affinity = Affinity::Downstream;
     switch (shouldAffinityBeDownstream) {
     case AlwaysDownstream:
         affinity = Affinity::Downstream;

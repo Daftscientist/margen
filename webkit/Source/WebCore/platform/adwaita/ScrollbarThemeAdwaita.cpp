@@ -215,7 +215,7 @@ ScrollerImpAdwaita* ScrollbarThemeAdwaita::scrollerImpForScrollbar(Scrollbar& sc
 }
 #endif
 
-ScrollbarTheme& ScrollbarTheme::nativeTheme()
+ScrollbarTheme& nativeScrollbarTheme()
 {
     static ScrollbarThemeAdwaita theme;
     return theme;

@@ -35,6 +35,7 @@
 #include "HTMLFrameOwnerElement.h"
 #include "HitTestResult.h"
 #include "LocalFrameViewBase.h"
+#include "PaintInfo.h"
 #include "RenderBox.h"
 #include "RenderBoxInlines.h"
 #include "RenderElementStyleInlines.h"

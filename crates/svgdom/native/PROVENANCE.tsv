@@ -12,9 +12,12 @@ native/Source/WebCore/layout/formattingContexts/inline/InlineLineTypes.h	webkit/
 native/Source/WebCore/layout/formattingContexts/inline/InlineRect.h	webkit/Source/WebCore/layout/formattingContexts/inline/InlineRect.h	identical	-	-
 native/Source/WebCore/layout/formattingContexts/inline/InlineTextItem.h	webkit/Source/WebCore/layout/formattingContexts/inline/InlineTextItem.h	identical	-	-
 native/Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayBox.h	webkit/Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayBox.h	identical	-	-
+native/Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayBoxInlines.h	webkit/Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayBoxInlines.h	identical	webkit/Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayBoxInlines.h	-
 native/Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayContent.h	webkit/Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayContent.h	identical	-	-
+native/Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayContentLines.cpp	-	added	-	-
 native/Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayLine.h	webkit/Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayLine.h	identical	-	-
 native/Source/WebCore/layout/formattingContexts/inline/text/TextUtil.h	webkit/Source/WebCore/layout/formattingContexts/inline/text/TextUtil.h	identical	-	-
+native/Source/WebCore/layout/formattingContexts/inline/text/TextUtilSimplifiedMeasuring.cpp	-	added	-	-
 native/Source/WebCore/layout/integration/inline/InlineIteratorBox.h	webkit/Source/WebCore/layout/integration/inline/InlineIteratorBox.h	identical	-	-
 native/Source/WebCore/layout/integration/inline/InlineIteratorBoxLegacyPath.h	webkit/Source/WebCore/layout/integration/inline/InlineIteratorBoxLegacyPath.h	identical	-	-
 native/Source/WebCore/layout/integration/inline/InlineIteratorBoxModernPath.h	webkit/Source/WebCore/layout/integration/inline/InlineIteratorBoxModernPath.h	identical	-	-
@@ -23,6 +26,7 @@ native/Source/WebCore/layout/integration/inline/InlineIteratorSVGTextBox.h	webki
 native/Source/WebCore/layout/integration/inline/InlineIteratorTextBox.h	webkit/Source/WebCore/layout/integration/inline/InlineIteratorTextBox.h	identical	-	-
 native/Source/WebCore/layout/integration/inline/LayoutIntegrationInlineContent.h	webkit/Source/WebCore/layout/integration/inline/LayoutIntegrationInlineContent.h	identical	-	-
 native/Source/WebCore/layout/layouttree/LayoutBox.h	webkit/Source/WebCore/layout/layouttree/LayoutBox.h	identical	-	-
+native/Source/WebCore/layout/layouttree/LayoutBoxQueries.cpp	-	added	-	-
 native/Source/WebCore/layout/layouttree/LayoutElementBox.h	webkit/Source/WebCore/layout/layouttree/LayoutElementBox.h	identical	-	-
 native/Source/WebCore/layout/layouttree/LayoutInlineTextBox.h	webkit/Source/WebCore/layout/layouttree/LayoutInlineTextBox.h	identical	-	-
 native/Source/WebCore/loader/cache/CachedSVGDocumentClient.h	webkit/Source/WebCore/loader/cache/CachedSVGDocumentClient.h	identical	-	-
@@ -32,8 +36,8 @@ native/Source/WebCore/platform/InsetType.h	webkit/Source/WebCore/platform/InsetT
 native/Source/WebCore/platform/KeyboardScroll.h	webkit/Source/WebCore/platform/KeyboardScroll.h	identical	-	-
 native/Source/WebCore/platform/ScrollView.h	webkit/Source/WebCore/platform/ScrollView.h	modified	webkit/Source/WebCore/platform/ScrollView.h	2a27e5e3 Wire G1 runtime services and relocate lower-layer view helpers
 native/Source/WebCore/platform/ScrollableArea.h	webkit/Source/WebCore/platform/ScrollableArea.h	modified	webkit/Source/WebCore/platform/ScrollableArea.h	041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform); bab56f13 Overlay scrollbars rest hidden from page creation; golden rebase; fontconfig rules in preflight; 78272618 G3 Z: include-gate leaves: markup tests SVG tags, image map answers the hit area, ScrollableArea forward-declares the snap offsets (Z34, Z43)
-native/Source/WebCore/platform/Scrollbar.h	webkit/Source/WebCore/platform/Scrollbar.h	identical	-	-
-native/Source/WebCore/platform/ScrollbarTheme.h	webkit/Source/WebCore/platform/ScrollbarTheme.h	identical	-	-
+native/Source/WebCore/platform/Scrollbar.h	webkit/Source/WebCore/platform/Scrollbar.h	modified	webkit/Source/WebCore/platform/Scrollbar.h	-
+native/Source/WebCore/platform/ScrollbarTheme.h	webkit/Source/WebCore/platform/ScrollbarTheme.h	modified	webkit/Source/WebCore/platform/ScrollbarTheme.h	-
 native/Source/WebCore/platform/animation/AnimationDataTypes.h	webkit/Source/WebCore/platform/animation/AnimationDataTypes.h	new	-	-
 native/Source/WebCore/platform/graphics/PaintBehavior.h	webkit/Source/WebCore/platform/graphics/PaintBehavior.h	new	-	-
 native/Source/WebCore/rendering/CompositingPolicy.h	webkit/Source/WebCore/rendering/CompositingPolicy.h	added	-	eee8bb36 Define lower-layer G1 service interfaces and null provider
@@ -42,7 +46,7 @@ native/Source/WebCore/rendering/EventRegion.h	webkit/Source/WebCore/rendering/Ev
 native/Source/WebCore/rendering/FrameView.h	webkit/Source/WebCore/rendering/FrameView.h	moved-modified	webkit/Source/WebCore/page/FrameView.h	2a27e5e3 Wire G1 runtime services and relocate lower-layer view helpers
 native/Source/WebCore/rendering/FrameViewHost.h	webkit/Source/WebCore/rendering/FrameViewHost.h	added	-	eee8bb36 Define lower-layer G1 service interfaces and null provider; a90bb957 P0b: expose view document, scale and nullable page settings; 4f6abc58 P0b: forward layout runtime callbacks through the view host; cbd37be2 P0b: expose remote frame layer inspection through the view host; +21 more commits
 native/Source/WebCore/rendering/GapRects.h	webkit/Source/WebCore/rendering/GapRects.h	identical	-	-
-native/Source/WebCore/rendering/GlyphDisplayListCacheRemoval.h	webkit/Source/WebCore/rendering/GlyphDisplayListCacheRemoval.h	identical	-	-
+native/Source/WebCore/rendering/GlyphDisplayListCacheRemoval.h	webkit/Source/WebCore/rendering/GlyphDisplayListCacheRemoval.h	modified	webkit/Source/WebCore/rendering/GlyphDisplayListCacheRemoval.h	-
 native/Source/WebCore/rendering/LayoutRepainter.h	webkit/Source/WebCore/rendering/LayoutRepainter.h	identical	-	-
 native/Source/WebCore/rendering/LegacyInlineBox.h	webkit/Source/WebCore/rendering/LegacyInlineBox.h	identical	-	-
 native/Source/WebCore/rendering/LegacyInlineFlowBox.h	webkit/Source/WebCore/rendering/LegacyInlineFlowBox.h	identical	-	-
@@ -95,6 +99,7 @@ native/Source/WebCore/rendering/shapes/LayoutShape.h	webkit/Source/WebCore/rende
 native/Source/WebCore/rendering/shapes/ShapeOutsideInfo.h	webkit/Source/WebCore/rendering/shapes/ShapeOutsideInfo.h	identical	-	-
 native/Source/WebCore/rendering/stage/LayoutAttachment.h	webkit/Source/WebCore/rendering/stage/LayoutAttachment.h	added	-	3f793270 G5 P0: typed per-tree stage contracts and upper registrar
 native/Source/WebCore/rendering/stage/RenderStageServices.h	webkit/Source/WebCore/rendering/stage/RenderStageServices.h	added	-	3f793270 G5 P0: typed per-tree stage contracts and upper registrar; 695294ab P0b: G5 integrated renderer bootstrap (review 1); 2a396997 G5: attach capabilities after binding with stable typed handles (review 2); 5c7d55b9 P0b: deliver typed family lifecycle callbacks on stage detach; +1 more commits
+native/Source/WebCore/rendering/stage/StageOwnedPtr.h	-	added	-	-
 native/Source/WebCore/rendering/stage/a1/RenderObjectStageState.h	webkit/Source/WebCore/rendering/stage/a1/RenderObjectStageState.h	added	-	94c2c5e8 G5 A1: introduce typed renderer stage families and owned outputs; 309ca587 G5 A1: separate renderer identity from layout and paint execution; 78d4a9b0 G5 A1: read layoutBox() inline from the renderer's stage state
 native/Source/WebCore/rendering/svg/RenderSVGBlock.h	webkit/Source/WebCore/rendering/svg/RenderSVGBlock.h	identical	-	-
 native/Source/WebCore/rendering/svg/RenderSVGContainer.h	webkit/Source/WebCore/rendering/svg/RenderSVGContainer.h	identical	-	-
@@ -114,7 +119,7 @@ native/Source/WebCore/rendering/svg/RenderSVGViewportContainer.h	webkit/Source/W
 native/Source/WebCore/rendering/svg/SVGBoundingBoxComputation.h	webkit/Source/WebCore/rendering/svg/SVGBoundingBoxComputation.h	identical	-	-
 native/Source/WebCore/rendering/svg/SVGInlineTextBox.h	webkit/Source/WebCore/rendering/svg/SVGInlineTextBox.h	identical	-	-
 native/Source/WebCore/rendering/svg/SVGMarkerData.h	webkit/Source/WebCore/rendering/svg/SVGMarkerData.h	identical	-	-
-native/Source/WebCore/rendering/svg/SVGRenderSupport.h	webkit/Source/WebCore/rendering/svg/SVGRenderSupport.h	identical	-	-
+native/Source/WebCore/rendering/svg/SVGRenderSupport.h	webkit/Source/WebCore/rendering/svg/SVGRenderSupport.h	modified	webkit/Source/WebCore/rendering/svg/SVGRenderSupport.h	-
 native/Source/WebCore/rendering/svg/SVGTextChunk.h	webkit/Source/WebCore/rendering/svg/SVGTextChunk.h	identical	-	-
 native/Source/WebCore/rendering/svg/SVGTextFragment.h	webkit/Source/WebCore/rendering/svg/SVGTextFragment.h	identical	-	-
 native/Source/WebCore/rendering/svg/SVGTextLayoutAttributes.h	webkit/Source/WebCore/rendering/svg/SVGTextLayoutAttributes.h	identical	-	-
@@ -133,7 +138,7 @@ native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceLinearGradient
 native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceRadialGradient.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceRadialGradient.h	modified	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceRadialGradient.h	994cac88 G5 S1B and S2B: split the SVG resource renderers into tree, layout and paint halves
 native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGRoot.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGRoot.h	identical	-	-
 native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGShape.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGShape.h	identical	-	-
-native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGTransformableContainer.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGTransformableContainer.h	identical	-	-
+native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGTransformableContainer.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGTransformableContainer.h	modified	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGTransformableContainer.h	-
 native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGViewportContainer.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGViewportContainer.h	identical	-	-
 native/Source/WebCore/rendering/svg/legacy/SVGResourcesCache.h	webkit/Source/WebCore/rendering/svg/legacy/SVGResourcesCache.h	identical	-	-
 native/Source/WebCore/style/ElementRuleCollector.h	webkit/Source/WebCore/style/ElementRuleCollector.h	modified	webkit/Source/WebCore/style/ElementRuleCollector.h	f8fa4eb4 D3 caller handoff (mechanical): ElementRuleCollector.h includes StyleRelations.h itself
@@ -377,7 +382,7 @@ native/Source/WebCore/svg/SVGFEFuncRElement.h	webkit/Source/WebCore/svg/SVGFEFun
 native/Source/WebCore/svg/SVGFEGaussianBlurElement.cpp	webkit/Source/WebCore/svg/SVGFEGaussianBlurElement.cpp	identical	-	-
 native/Source/WebCore/svg/SVGFEGaussianBlurElement.h	webkit/Source/WebCore/svg/SVGFEGaussianBlurElement.h	identical	-	-
 native/Source/WebCore/svg/SVGFEImageElement.cpp	webkit/Source/WebCore/svg/SVGFEImageElement.cpp	modified	webkit/Source/WebCore/svg/SVGFEImageElement.cpp	b8b0b0eb P7: invert SVG navigation, resources and animation page facts; 2e875de3 G3 N2: Node, ContainerNode, text, shadow trees, tree scopes and events through the layer interfaces; c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; ced0c83d G3 SV2: remove renderer includes left behind by extracted operations; +3 more commits
-native/Source/WebCore/svg/SVGFEImageElement.h	webkit/Source/WebCore/svg/SVGFEImageElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFEImageElement.h	webkit/Source/WebCore/svg/SVGFEImageElement.h	modified	webkit/Source/WebCore/svg/SVGFEImageElement.h	-
 native/Source/WebCore/svg/SVGFELightElement.cpp	webkit/Source/WebCore/svg/SVGFELightElement.cpp	modified	webkit/Source/WebCore/svg/SVGFELightElement.cpp	4c6c32e6 G3 Z: Node renderBox/renderBoxModelObject/setRenderer and ContainerNode::renderer leave dom (Z03); closing plumbing check (Z13)
 native/Source/WebCore/svg/SVGFELightElement.h	webkit/Source/WebCore/svg/SVGFELightElement.h	identical	-	-
 native/Source/WebCore/svg/SVGFEMergeElement.cpp	webkit/Source/WebCore/svg/SVGFEMergeElement.cpp	identical	-	-

@@ -25,7 +25,6 @@
 #include "Element.h"
 #include "ElementChildIteratorInlines.h"
 #include "FloatPoint.h"
-#include "Image.h"
 #include "IntRect.h"
 #include "LegacyRenderSVGResourceMaskerInlines.h"
 #include "SVGRenderingContext.h"

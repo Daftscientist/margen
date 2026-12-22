@@ -23,7 +23,6 @@
 #pragma once
 
 #include "LegacyRootInlineBox.h"
-#include "SVGTextLayoutEngine.h"
 
 namespace WebCore {
 

@@ -325,6 +325,13 @@ void registerIntegratedRenderStageInstaller(IntegratedRenderStageInstaller insta
     RELEASE_ASSERT(std::find(installers().begin(), installers().end(), installer) == installers().end());
     installers().push_back(installer);
 }
+static bool serviceNeverInstalled(const RenderObject& renderer, RenderStageKind kind, RenderStageStatus missing)
+{
+    auto* services = renderStageServices(renderer);
+    return !services || (services->require(kind) == missing && !services->wasDetached(kind));
+}
+bool layoutServiceNeverInstalled(const RenderObject& renderer) { return serviceNeverInstalled(renderer, RenderStageKind::Layout, RenderStageStatus::MissingLayout); }
+bool paintServiceNeverInstalled(const RenderObject& renderer) { return serviceNeverInstalled(renderer, RenderStageKind::Paint, RenderStageStatus::MissingPaint); }
 Ref<RenderStageServices> createIntegratedRenderStageServices(Document& document)
 {
     auto services = RenderStageServices::create();

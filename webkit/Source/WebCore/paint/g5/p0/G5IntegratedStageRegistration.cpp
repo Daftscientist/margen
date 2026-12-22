@@ -40,7 +40,7 @@ static void installIntegratedLegacyStages(RenderStageServices& services, Documen
 // anything paints, since layout does not call paint itself.
 [[maybe_unused]] static const bool registered = [] {
     registerIntegratedRenderStageInstaller(installIntegratedLegacyStages);
-    installGlyphDisplayListCacheRemovalForInlineDisplayBoxes();
+    installGlyphDisplayListCacheRemoval();
     return true;
 }();
 } // namespace WebCore

@@ -189,6 +189,13 @@ void detachIntegratedRenderStageServices(RenderObject&);
 RenderStageServices* renderStageServices(const Document&);
 RenderStageServices* renderStageServices(const RenderObject&);
 
+// True while the renderer's context has never had a layout (paint) service: a tree that is only built, read and edited. An
+// operation that only keeps the stage's state in step with the tree then has nothing to do. False once the service was
+// installed, also after it was detached: from then on the stage keeps state in the renderers, and an operation that needs it
+// without the service stops. Compositing is part of the paint service here.
+bool layoutServiceNeverInstalled(const RenderObject&);
+bool paintServiceNeverInstalled(const RenderObject&);
+
 // Only the upper registrar registers installers. Native callers create a bare
 // context and explicitly attach services. Each installer creates per-tree state.
 using IntegratedRenderStageInstaller = void (*)(RenderStageServices&, Document&);
