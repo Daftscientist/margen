@@ -1,0 +1,15 @@
+wpt-reftest	css/css-multicol/multicol-nested-017.html
+wpt-reftest	css/css-multicol/multicol-span-all-014.html
+wpt-reftest	css/css-multicol/multicol-span-all-015.html
+wpt-reftest	css/css-multicol/multicol-span-all-018.html
+wpt-reftest	css/css-multicol/multicol-span-all-019.html
+wpt-reftest	css/css-multicol/multicol-span-all-children-height-009.html
+wpt-reftest	css/css-multicol/multicol-span-all-children-height-010.html
+wpt-reftest	css/css-multicol/multicol-span-all-children-height-012.html
+wpt-reftest	css/css-multicol/multicol-span-all-margin-002.xht
+wpt-reftest	css/css-multicol/multicol-span-all-margin-nested-001.xht
+wpt-reftest	css/css-multicol/multicol-span-all-margin-nested-002.xht
+wpt-reftest	css/css-multicol/spanner-fragmentation-009.html
+wpt-reftest	css/css-multicol/spanner-fragmentation-011.html
+wpt-reftest	css/css-multicol/spanner-in-child-after-parallel-flow-004.html
+wpt-reftest	css/css-multicol/spanner-in-opacity.html

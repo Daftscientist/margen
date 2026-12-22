@@ -2076,3 +2076,22 @@ Fixes that also change normal grids. The first four and the last were each confi
 - Leaving out the tests of features that are off. Rejected: a list chosen by result hides what is missing.
 
 **Result.** The SVG area went from 845 to 906 of 1,064 (911 with the patch), all enrolled tests from 20,829 to 20,890 of 22,820, with no regression in any suite.
+
+## 2026-12-22: multi-column, flexbox, tables and positioning: rows of columns, and what stays WebKit's way
+
+**Problem.** The web-platform-tests of these four areas had about 370 failures. WebKit's multi-column code makes one row of columns between two spanners. Two things need more than one row: columns inside other columns, where the content goes on in the next enclosing column, and `column-height` with `column-wrap` (CSS Multicol 2).
+
+**Decision.**
+- `RenderMultiColumnSet` gets rows. It keeps WebKit's one long flow that is shown piece by piece; only the mapping from a position in the flow to a column and back knows about rows. A set that needs one row works as before.
+- The same rows serve both cases. The height that a row can have is the smaller of what is left of the enclosing column and what is left of the `column-height`.
+- A row that does not fit in the rest of an enclosing column goes to the next one, and the rows with a `column-height` count from there.
+- A table's columns take `min-width` and `max-width` from the column and the column group, in both table layouts. CSS 2 leaves this undefined; the tests and the other browsers agree on it.
+- Outlines are painted in tree order: the outline of a block comes before the outlines of its contents (CSS 2.2, appendix E). WebKit paints it after them.
+
+**Alternatives.**
+- Layout by fragments, as Blink and Gecko do it now: each box is laid out once per column and the pieces are real boxes. It would fix the largest group that is left (boxes that go past the end of a column) and most of the spanner tests. Rejected for now: it replaces the pagination of blocks, lines, tables, flex and grid, and every later merge of WebKit's code would conflict with it.
+- One set per row. Rejected: the render tree would change during layout, each time the balancing tries another height.
+
+**What stays WebKit's way.** A box that cannot be split is cut at the end of its column, each break is chosen where the content does not fit without going back to a better place, and a spanner does not split its parent. The tests that fail for these reasons are in groups 103 to 105 of the [conformance gap list](plans/conformance-gaps.md).
+
+**Where the code is.** The larger part is in files outside the package's paths, so it is in the package's patch (`gap-flex-table-columns.needs-outside.patch`): rows of columns, `visibility: collapse` in flexbox, column widths of tables, static positions through columns, and the outline order. The rows are in the patch although `RenderMultiColumnSet` is the package's own file, because without the half in `RenderBlockFlow` and in the painting three tests that pass would fail.

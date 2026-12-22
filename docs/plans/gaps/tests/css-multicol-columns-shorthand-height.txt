@@ -1,0 +1,2 @@
+wpt-reftest	css/css-multicol/column-height-021.html
+wpt-reftest	css/css-multicol/column-height-022.html
