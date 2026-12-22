@@ -64,7 +64,7 @@ impl Default for Options {
 pub enum Error {
     /// The markup could not be parsed into the document.
     Markup(domtree::DomError),
-    /// The page could not be laid out. `boxlayout` names what it does not lay out yet (tables, flex, images...).
+    /// The page could not be laid out. `boxlayout` names what it does not lay out yet (flex, grid, form controls...).
     Layout(boxlayout::LayoutError),
     /// The page was laid out but needs something this path does not paint correctly yet.
     NotSupported(String),

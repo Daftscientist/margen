@@ -93,10 +93,6 @@ void RenderFileUploadControl::paintControl(PaintInfo& paintInfo, const LayoutPoi
         const String& displayedFilename = fileTextValue();
         const FontCascade& font = style().fontCascade();
         TextRun textRun = constructTextRun(displayedFilename, style(), ExpansionBehavior::allowRightOnly(), RespectDirection | RespectDirectionOverride);
-#if PLATFORM(COCOA)
-        int iconLogicalHeight = nodeLogicalHeight(uploadButton());
-        int iconLogicalWidth = iconLogicalHeight;
-#endif
         // Determine where the filename should be placed
         LayoutUnit contentLogicalLeft = logicalPaintOffset.x() + logicalLeftOffsetForContent();
         if (writingMode().isLogicalLeftInlineStart())
@@ -191,16 +187,8 @@ void RenderFileUploadControl::paintControl(PaintInfo& paintInfo, const LayoutPoi
             if (!isHorizontalWritingMode)
                 iconRect = iconRect.transposedRect();
 
-#if PLATFORM(COCOA)
-            if (RenderButton* buttonRenderer = downcast<RenderButton>(button->renderer())) {
-                // Draw the file icon and decorations.
-                auto decorationsType = inputElement().files()->length() == 1 ? RenderTheme::FileUploadDecorations::SingleFile : RenderTheme::FileUploadDecorations::MultipleFiles;
-                theme().paintFileUploadIconDecorations(*this, *buttonRenderer, paintInfo, iconRect, protect(inputElement().icon()), decorationsType);
-            }
-#else
             // Draw the file icon
             inputElement().icon()->paint(paintInfo.context(), iconRect);
-#endif
         }
     }
 }

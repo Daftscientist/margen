@@ -363,7 +363,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT case: `css/css-fonts/parsing/palette-mix-valid.html \| e.style['font-palette'] = "palette-mix(palette-mix(in srgb, l...`
 - **Cause:** font-palette does not accept palette-mix(in &lt;color-space>, &lt;palette> &lt;percentage>?, &lt;palette> &lt;percentage>?), so every value with it is rejected, both when set and when asked for as a computed value.
 - **Crates:** `cssparse`, `cssstyle`, `textshape`
-- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Font.cpp`; `crates/support/textshape/native/Source/WebCore/platform/graphics/FontPalette.h`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Font.cpp`; `crates/internal/fontvalues/native/Source/WebCore/platform/graphics/FontPalette.h`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
 - **Stage:** style. **Effort:** 2 days; 39.0 tests per day. **Cause is:** checked. **Status:** written (2026-12-22), in the package's patch to files outside its paths (`gap-css-d.needs-outside.patch`); no engine job has measured it yet. The mixed colours are not painted. The choices are in [DECISIONS.md](../DECISIONS.md#2026-12-22-palette-mix-is-a-function-value-a-computed-match-parent-carries-its-used-value-gap-css-d).
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-palette-mix.md](gaps/css-palette-mix.md)

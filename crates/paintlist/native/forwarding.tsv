@@ -64,6 +64,7 @@ WebCore/NativeImageBackend.h	Source/WebCore/platform/graphics/NativeImageBackend
 WebCore/NullGraphicsContext.h	Source/WebCore/platform/graphics/NullGraphicsContext.h
 WebCore/NullImageBufferBackend.h	Source/WebCore/platform/graphics/NullImageBufferBackend.h
 WebCore/NullPaintBackend.h	Source/WebCore/platform/graphics/NullPaintBackend.h
+WebCore/PagePainter.h	Source/WebCore/platform/graphics/PagePainter.h
 WebCore/PaintBackend.h	Source/WebCore/platform/graphics/PaintBackend.h
 WebCore/PathUtilities.h	Source/WebCore/platform/graphics/PathUtilities.h
 WebCore/Pattern.h	Source/WebCore/platform/graphics/Pattern.h

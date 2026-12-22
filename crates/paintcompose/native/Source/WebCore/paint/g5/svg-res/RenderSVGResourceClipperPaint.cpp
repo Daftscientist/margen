@@ -68,12 +68,12 @@ static ClippingMode& NODELETE currentClippingMode()
 
 static Path& sharedClipAllPath()
 {
-    static LazyNeverDestroyed<Path> clipAllPath;
-    static std::once_flag onceFlag;
-    std::call_once(onceFlag, [] {
-        clipAllPath.construct();
-        clipAllPath.get().addRect(FloatRect());
-    });
+    // Built on first use. Painting runs on the engine thread only, so the path needs no once-guard of its own.
+    static NeverDestroyed<Path> clipAllPath = [] {
+        Path path;
+        path.addRect(FloatRect());
+        return path;
+    }();
     return clipAllPath.get();
 }
 
