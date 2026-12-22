@@ -2,7 +2,7 @@
 //!
 //! The format, which `docs/reference/README.md` explains for writers:
 //!
-//! ```text
+//! ~~~text
 //! ---
 //! interface: Element
 //! spec: https://dom.spec.whatwg.org/#interface-element
@@ -28,7 +28,7 @@
 //! ```example
 //! value = element.getAttribute("href")
 //! ```
-//! ```
+//! ~~~
 //!
 //! A member's `example` block is written once in the web's notation and shown in every language ([`crate::example`]).
 //! A block in a language (```` ```c ````, `rust`, `cpp`, `python`, `ts`) replaces the generated example for that language.

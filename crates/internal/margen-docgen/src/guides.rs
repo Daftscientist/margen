@@ -22,7 +22,8 @@
 //!   already has: named after its interface (`window`, `document`, `event`), or else an element.
 //! - `::: c cpp` ... `:::` keeps a passage for the languages named.
 //! - `{{Element.querySelector}}` becomes the member's name in the page's language, linked to its reference entry;
-//!   `{{Element}}` links the interface.
+//!   `{{Element}}` links the interface, and `{{reference}}` the reference index. Use these rather than relative links
+//!   to reference pages, which exist only on the site.
 
 use crate::api::Api;
 use crate::example::Example;
@@ -152,6 +153,11 @@ fn expand_refs(api: &Api, lang: Lang, line: &str) -> Result<String, String> {
         let end = rest[start..].find("}}").ok_or("`{{` without `}}`")? + start;
         out.push_str(&rest[..start]);
         let target = rest[start + 2..end].trim();
+        if target == "reference" {
+            out.push_str("[reference](../reference/index.md)");
+            rest = &rest[end + 2..];
+            continue;
+        }
         let (iname, member) = match target.split_once('.') {
             Some((i, m)) => (i, Some(m)),
             None => (target, None),

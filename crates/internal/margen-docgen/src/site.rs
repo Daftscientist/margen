@@ -132,7 +132,11 @@ pub fn html_page(docs: &Docs, theme: &Theme, page: &Page) -> String {
     let reference = page.path.contains("/reference/");
     let (nav_html, rest) = match page.lang {
         Some(l) => (nav(docs, l, &page.nav_key, &root), page.path.split_once('/').map(|x| x.1.to_string()).unwrap_or_default()),
-        None => (String::new(), String::new()),
+        // The home page and the 404 page belong to no language: their sidebar is the list of languages.
+        None => {
+            let items: String = Lang::ALL.iter().map(|l| format!("<li><a href=\"{root}{}/index.html\">{}</a></li>", l.slug(), l.title())).collect();
+            (format!("<p class=\"nav-title\">Languages</p><ul>{items}</ul>"), String::new())
+        }
     };
     let langs: Vec<&str> = languages_of(docs, &rest).iter().map(|l| l.slug()).collect();
     let file = page.path.rsplit('/').next().unwrap_or("index");

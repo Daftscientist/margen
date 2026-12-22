@@ -123,7 +123,7 @@ layout = new Layout()
 ```
 
 The window keeps its own reference to each engine, so in C you release yours as soon as the window is made; the
-[Window](../reference/Window.md) page shows it.
+{{Window}} page shows it.
 
 ## Which members need which engine
 

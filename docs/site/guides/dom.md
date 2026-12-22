@@ -198,7 +198,7 @@ handled = element.dispatchEvent(event)
 
 A `MutationObserver` is told about changes to a part of the tree: children added or removed, attributes changed,
 text edited. The records are delivered in a batch after the change, when the window runs its pending work, so many
-small edits cost one call. The [MutationObserver](../reference/MutationObserver.md) page has the details.
+small edits cost one call. The {{MutationObserver}} page has the details.
 
 ## What is not there
 

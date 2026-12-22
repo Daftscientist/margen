@@ -251,7 +251,7 @@ int main()
 
 ::: c
 The same in C, with each engine released once the window holds it, is the first example on the
-[Window](../reference/Window.md) page.
+{{Window}} page.
 :::
 
 ## Where to go next
@@ -262,4 +262,4 @@ The same in C, with each engine released once the window holds it, is the first 
   not run.
 - [Output](output.md): the box tree, display lists and pixels.
 - [Errors](errors.md), [Threads](threads.md) and [Speed](speed.md).
-- The [reference](../reference/index.md): every interface, with every member's signature in this language.
+- The {{reference}}: every interface, with every member's signature in this language.

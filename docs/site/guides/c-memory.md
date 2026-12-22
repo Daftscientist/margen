@@ -16,7 +16,7 @@ languages: c
 - **A leak or a double release is your bug.** Forget a release and the memory is never returned; release twice and
   the program may crash, now or much later, somewhere unrelated.
 
-If you can use C++, use it: [the C++ API](../../cpp/guides/getting-started.md) is a header-only layer over this one,
+If you can use C++, use it: [the C++ API](https://daftscientist.github.io/margen/cpp/guides/getting-started.html) is a header-only layer over this one,
 it costs nothing extra, and its handles release themselves, its strings are `std::string` and its errors are
 exceptions. If you need C, read this page, follow the checklist, and run your tests under AddressSanitizer or
 Valgrind as shown at the end.
