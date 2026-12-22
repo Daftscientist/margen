@@ -133,7 +133,7 @@ G5-native-rendertree.sources (it is boxlayout now). "Before" is main 186563b47 (
 The pairs grow because the scan now counts the halves, which keep the original include lists: each half carries the
 closure of the headers the original file listed (B pairs reach PaintInfo.h, GraphicsContext.h and RegionContext.h through
 RenderLayer.h and RenderView.h). The L pairs fall from 102 to 69 (60 before the rebase onto the merged resource and text
-package, whose header changes added 9 and 4 B pairs): the tree files no longer include the container layout
+package, whose header changes added 9 L and 4 B pairs): the tree files no longer include the container layout
 and the layout repainter headers. Pairs are counted per file with its whole header closure.
 
 ## Handoffs
