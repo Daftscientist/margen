@@ -172,10 +172,9 @@ void RenderMultiColumnSet::addForcedBreak(LayoutUnit offsetFromFirstPage)
         return;
     if (!m_contentRuns.isEmpty() && offsetFromFirstPage <= m_contentRuns.last().breakOffset())
         return;
-    // Append another item as long as we haven't exceeded used column count. What ends up in the
-    // overflow area shouldn't affect column balancing.
-    if (m_contentRuns.size() < m_computedColumnCount)
-        m_contentRuns.append(ContentRun(offsetFromFirstPage));
+    // Runs beyond the used column count end up in overflowing columns. These are as tall as the other
+    // columns, so their content counts for the column height as well.
+    m_contentRuns.append(ContentRun(offsetFromFirstPage));
 }
 
 bool RenderMultiColumnSet::recalculateColumnHeight(bool initial)
@@ -238,7 +237,25 @@ bool RenderMultiColumnSet::requiresBalancing() const
     RenderBlockFlow* container = multiColumnBlockFlow();
     if (container->style().columnFill() == ColumnFill::Balance)
         return true;
-    return !multiColumnFlow()->columnHeightAvailable();
+    return !columnHeightToFill();
+}
+
+std::optional<LayoutUnit> RenderMultiColumnSet::definiteMaxHeightOfContainer() const
+{
+    CheckedPtr container = multiColumnBlockFlow();
+    auto& maxHeight = container->style().logicalMaxHeight();
+    if (maxHeight.isNone())
+        return { };
+    return container->computeContentLogicalHeight(maxHeight, std::nullopt);
+}
+
+LayoutUnit RenderMultiColumnSet::columnHeightToFill() const
+{
+    if (auto availableHeight = multiColumnFlow()->columnHeightAvailable())
+        return availableHeight;
+    if (multiColumnBlockFlow()->style().columnFill() == ColumnFill::Balance)
+        return { };
+    return definiteMaxHeightOfContainer().value_or(0_lu);
 }
 
 void RenderMultiColumnSet::prepareForLayout(bool initial)
@@ -258,7 +275,7 @@ void RenderMultiColumnSet::prepareForLayout(bool initial)
             m_columnHeightComputed = false;
         }
     } else
-        setAndConstrainColumnHeight(heightAdjustedForSetOffset(multiColumnFlow()->columnHeightAvailable()));
+        setAndConstrainColumnHeight(heightAdjustedForSetOffset(columnHeightToFill()));
 
     // Set box width.
     updateLogicalWidth();
@@ -316,18 +333,19 @@ void RenderMultiColumnSet::layoutImplementation()
 
 RenderBox::LogicalExtentComputedValues RenderMultiColumnSet::computeLogicalHeightImplementation(LayoutUnit, LayoutUnit logicalTop) const
 {
-    return { m_availableColumnHeight, logicalTop, ComputedMarginValues() };
+    auto logicalHeight = m_availableColumnHeight;
+    // The max-height of the container limits the columns, but one column that is not full is only as tall as its content.
+    if (!requiresBalancing() && !multiColumnFlow()->columnHeightAvailable() && multiColumnFlow()->progressionIsInline() && hasBeenFlowed())
+        logicalHeight = std::min(logicalHeight, logicalHeightInFragmentedFlow());
+    return { logicalHeight, logicalTop, ComputedMarginValues() };
 }
 
 LayoutUnit RenderMultiColumnSet::calculateMaxColumnHeight() const
 {
-    RenderBlockFlow* multicolBlock = multiColumnBlockFlow();
-    const Style::ComputedStyle& multicolStyle = multicolBlock->style();
-    LayoutUnit availableHeight = multiColumnFlow()->columnHeightAvailable();
-    LayoutUnit maxColumnHeight = availableHeight ? availableHeight : RenderFragmentedFlow::maxLogicalHeight();
-    if (!multicolStyle.logicalMaxHeight().isNone())
-        maxColumnHeight = std::min(maxColumnHeight, multicolBlock->computeContentLogicalHeight(multicolStyle.logicalMaxHeight(), std::nullopt).value_or(maxColumnHeight));
-    return heightAdjustedForSetOffset(maxColumnHeight);
+    // The available height is already limited by the min-height and max-height of the container.
+    if (auto availableHeight = multiColumnFlow()->columnHeightAvailable())
+        return heightAdjustedForSetOffset(availableHeight);
+    return heightAdjustedForSetOffset(definiteMaxHeightOfContainer().value_or(RenderFragmentedFlow::maxLogicalHeight()));
 }
 
 void RenderMultiColumnSet::addOverflowFromInFlowChildrenImplementation(OptionSet<ComputeOverflowOptions> options)

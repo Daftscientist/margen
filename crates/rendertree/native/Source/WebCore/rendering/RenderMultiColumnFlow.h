@@ -53,6 +53,10 @@ public:
 
     void layout() override;
 
+    // The flow lays out the content in one tall column. Baselines come from where the column sets put that content.
+    std::optional<LayoutUnit> firstLineBaseline() const override { return { }; }
+    std::optional<LayoutUnit> lastLineBaseline() const override { return { }; }
+
     unsigned columnCount() const { return m_columnCount; }
     LayoutUnit columnWidth() const { return m_columnWidth; }
     LayoutUnit columnHeightAvailable() const { return m_columnHeightAvailable; }

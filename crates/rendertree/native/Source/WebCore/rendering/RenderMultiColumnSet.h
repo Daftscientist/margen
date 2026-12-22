@@ -125,6 +125,9 @@ public:
 
     bool requiresBalancing() const;
 
+    std::optional<LayoutUnit> firstLineBaseline() const override;
+    std::optional<LayoutUnit> lastLineBaseline() const override;
+
     LayoutPoint columnTranslationForOffset(const LayoutUnit&) const;
     
     void paintColumnRules(PaintInfo&, const LayoutPoint& paintOffset) override;
@@ -172,6 +175,11 @@ private:
     ASCIILiteral renderName() const override;
 
     LayoutUnit calculateMaxColumnHeight() const;
+    // The max-height of the multi-column container as a content height, when it is definite.
+    std::optional<LayoutUnit> definiteMaxHeightOfContainer() const;
+    // The height that `column-fill: auto` fills each column to: the height of the container, or its max-height
+    // when the height depends on the content. Zero when neither is definite; the columns are balanced then.
+    LayoutUnit columnHeightToFill() const;
 
     LayoutUnit columnLogicalLeft(unsigned) const;
     LayoutUnit columnLogicalTop(unsigned) const;
@@ -233,7 +241,13 @@ private:
 
         // Return the column height that this content run would require, considering the implicit
         // breaks assumed so far.
-        LayoutUnit columnLogicalHeight(LayoutUnit startOffset) const { return LayoutUnit(ceilf(float(m_breakOffset - startOffset) / float(m_assumedImplicitBreaks + 1))); }
+        LayoutUnit columnLogicalHeight(LayoutUnit startOffset) const
+        {
+            // Round up to the next layout unit, so that the columns together are never shorter than the run.
+            auto runHeight = (m_breakOffset - startOffset).rawValue();
+            int columnCount = m_assumedImplicitBreaks + 1;
+            return LayoutUnit::fromRawValue(runHeight / columnCount + (runHeight % columnCount > 0));
+        }
 
     private:
         LayoutUnit m_breakOffset; // Flow thread offset where this run ends.
