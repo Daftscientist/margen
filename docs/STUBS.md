@@ -494,7 +494,6 @@ The CSS object model on the crate's own engine ([DECISIONS.md](DECISIONS.md), "c
 | Examples on the reference pages | Compiled (Rust, C, C++) or parsed (Python, Bun) in CI, not run, because the bindings do not run on the engine yet. Removed when they run (package bindings-engine). |
 | Descriptions | 399 of 1,460 members have a written description; the others show their signature and an MDN link, and are listed on the site's coverage page. |
 
-
 ## stylecompose (2026-12-22)
 
 `stylecompose` owns the style composer's code, and the engine job builds and tests it with the whole engine ([DECISIONS.md](DECISIONS.md), "2026-12-22: stylecompose is a crate now"). Nothing was stubbed and no placeholder was added: the crate's own build compiles no C++ at all, instead of compiling a part against definitions that do not exist. These are the limits.

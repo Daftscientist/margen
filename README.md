@@ -29,9 +29,9 @@
   <img alt="Compiler: clang 20" src="https://img.shields.io/badge/clang-20-353C2D?logo=llvm&logoColor=white&labelColor=181B17">
   <br>
   <!-- readme-stats:begin -->
-  <img alt="31 crates" src="https://img.shields.io/badge/crates-31-536F0A?labelColor=181B17">
-  <img alt="626 test functions in the crates" src="https://img.shields.io/badge/tests-626-536F0A?labelColor=181B17">
-  <img alt="952,505 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-952%2C505-536F0A?labelColor=181B17">
+  <img alt="32 crates" src="https://img.shields.io/badge/crates-32-536F0A?labelColor=181B17">
+  <img alt="690 test functions in the crates" src="https://img.shields.io/badge/tests-690-536F0A?labelColor=181B17">
+  <img alt="1,021,339 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C021%2C339-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-22" src="https://img.shields.io/badge/counted-2026--12--22-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
   <br>
@@ -54,7 +54,7 @@
   <sub><a href="crates/htmlparse/README.md">htmlparse</a> · <a href="crates/markdom/README.md">markdom</a> · <a href="crates/domtree/README.md">domtree</a> · <a href="crates/svgdom/README.md">svgdom</a> · <a href="crates/cssparse/README.md">cssparse</a> · <a href="crates/cssstyle/README.md">cssstyle</a> · <a href="crates/animtimeline/README.md">animtimeline</a> · <a href="crates/stylecompose/README.md">stylecompose</a> · <a href="crates/rendertree/README.md">rendertree</a> · <a href="crates/boxlayout/README.md">boxlayout</a> · <a href="crates/boxpaint/README.md">boxpaint</a> · <a href="crates/paintlist/README.md">paintlist</a> · <a href="crates/pixpaint/README.md">pixpaint</a> · <a href="crates/docshot/README.md">docshot</a></sub>
 </p>
 
-> **Early development, not released.** 31 crates exist, 2 of them platform hosts. The DOM works on its own, the first parts of style, layout, animation and drawing work, and simple pages already go all the way from HTML to a PNG ([example](examples/html-to-png/README.md)). Painting every kind of page and live interaction are still planned. No language binding runs on the engine yet: the packages for Bun, Node, Python, Go, C# and Swift are tested in CI against a test double. Margen is meant to be used from Rust, C, C++, Python and Bun. See [Status](#status).
+> **Early development, not released.** 32 crates exist, 2 of them platform hosts. The DOM works on its own, the first parts of style, layout, animation and drawing work, and simple pages already go all the way from HTML to a PNG ([example](examples/html-to-png/README.md)). Painting every kind of page and live interaction are still planned. No language binding runs on the engine yet: the packages for Bun, Node, Python, Go, C# and Swift are tested in CI against a test double. Margen is meant to be used from Rust, C, C++, Python and Bun. See [Status](#status).
 
 ## Contents
 
@@ -135,7 +135,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 
 ## Status
 
-31 crates exist today (13 crates you use, and `stylecompose`, which owns its code but has no API until it builds on its own; the rest are support crates, internal plumbing and tools, and the 2 platform hosts in [`crates/hosts/`](crates/hosts/README.md)); 3 more crates are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
+32 crates exist today (13 crates you use, and `stylecompose`, which owns its code but has no API until it builds on its own; the rest are support crates, internal plumbing and tools, and the 2 platform hosts in [`crates/hosts/`](crates/hosts/README.md)); 3 more crates are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
 
 | Crates | State |
 |---|---|
