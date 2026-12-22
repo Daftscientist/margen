@@ -217,7 +217,8 @@ void RenderLayer::contentChangedImplementation(ContentChangeType changeType, con
 
 bool RenderLayer::canRender3DTransformsImplementation() const
 {
-    return compositor().canRender3DTransforms();
+    // With or without a compositor: the painters place, sort and project layers themselves (RenderLayerPaint.cpp).
+    return true;
 }
 
 void RenderLayer::disconnectFromBackingProviderLayerImplementation(OptionSet<UpdateBackingSharingFlags> flags)

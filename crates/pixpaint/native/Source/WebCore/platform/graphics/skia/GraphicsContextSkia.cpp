@@ -28,6 +28,7 @@
 
 #if USE(SKIA)
 #include "AffineTransform.h"
+#include "TransformationMatrix.h"
 #include "FloatRect.h"
 #include "FloatRoundedRect.h"
 #include "Font.h"
@@ -100,6 +101,8 @@ bool GraphicsContextSkia::hasPlatformContext() const
 AffineTransform GraphicsContextSkia::getCTM(IncludeDeviceScale includeScale) const
 {
     UNUSED_PARAM(includeScale);
+    if (m_projection)
+        return affineTransform(SkMatrix::Concat(m_projection->inverse, m_canvas.getTotalMatrix()));
     return affineTransform(m_canvas.getTotalMatrix());
 }
 
@@ -135,6 +138,7 @@ void GraphicsContextSkia::pushSkiaState()
 {
     SkiaState state;
     state.stroke = m_skiaState.stroke;
+    state.projection = m_projection;
     if (m_enableStateReplayTracking) [[unlikely]]
         state.matrix = m_canvas.getTotalMatrix();
     m_skiaStateStack.append(WTF::move(state));
@@ -144,7 +148,9 @@ void GraphicsContextSkia::popSkiaState()
 {
     if (m_skiaStateStack.isEmpty())
         return;
-    m_skiaState.stroke = m_skiaStateStack.takeLast().stroke;
+    auto state = m_skiaStateStack.takeLast();
+    m_skiaState.stroke = state.stroke;
+    m_projection = state.projection;
 }
 
 void GraphicsContextSkia::recordClipIfNeeded(ClipRecord&& record)
@@ -857,7 +863,26 @@ void GraphicsContextSkia::concatCTM(const AffineTransform& ctm)
 
 void GraphicsContextSkia::setCTM(const AffineTransform& ctm)
 {
-    m_canvas.setMatrix(skMatrix(ctm));
+    m_canvas.setMatrix(m_projection ? SkMatrix::Concat(m_projection->matrix, skMatrix(ctm)) : skMatrix(ctm));
+}
+
+void GraphicsContextSkia::concatProjection(const TransformationMatrix& transform)
+{
+    auto ctm = skMatrix(getCTM(PossiblyIncludeDeviceScale));
+
+    // The content lies in the plane z = 0 and is seen along the z axis, so the third row and column do not matter.
+    m_canvas.concat(SkMatrix::MakeAll(
+        transform.m11(), transform.m21(), transform.m41(),
+        transform.m12(), transform.m22(), transform.m42(),
+        transform.m14(), transform.m24(), transform.m44()));
+
+    // A matrix without an inverse draws nothing, so there is no projection to keep.
+    SkMatrix inverseCTM;
+    if (!ctm.invert(&inverseCTM))
+        return;
+    Projection projection { SkMatrix::Concat(m_canvas.getTotalMatrix(), inverseCTM), { } };
+    if (projection.matrix.invert(&projection.inverse))
+        m_projection = projection;
 }
 
 void GraphicsContextSkia::saveLayer(float opacity, CompositeMode compositeMode)

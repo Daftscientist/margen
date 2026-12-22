@@ -63,6 +63,7 @@
 #include "CSSPropertyNames.h"
 #include "ContainerNodeInlines.h"
 #include "DebugOverlayRegions.h"
+#include "DepthSortedPlanes.h"
 #include "Document.h"
 #include "DocumentInteraction.h"
 #include "DocumentMarkerController.h"
@@ -174,6 +175,34 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
+class IntegratedRenderLayerPaint final : public RenderLayerPaintClient, public RefCounted<IntegratedRenderLayerPaint> {
+public:
+    void ref() const final { RefCounted::ref(); }
+    void deref() const final { RefCounted::deref(); }
+
+    // The typed handles are shared by the layers of the context, so a renderer holds no state to release.
+    void willDetachRenderer(RenderObject&) final { }
+
+    void paint(RenderLayer& layer, GraphicsContext& context, const LayoutRect& damageRect, const LayoutSize& subpixelOffset, OptionSet<PaintBehavior> paintBehavior, RenderObject* subtreePaintRoot, OptionSet<RenderLayer::PaintLayerFlag> paintFlags, RenderLayer::SecurityOriginPaintPolicy paintPolicy, RegionContext* regionContext) final { layer.paintImplementation(context, damageRect, subpixelOffset, paintBehavior, subtreePaintRoot, paintFlags, paintPolicy, regionContext); }
+    void paintLayer(RenderLayer& layer, GraphicsContext& context, const RenderLayer::LayerPaintingInfo& paintingInfo, OptionSet<RenderLayer::PaintLayerFlag> paintFlags) final { layer.paintLayerImplementation(context, paintingInfo, paintFlags); }
+    void paintLayerWithEffects(RenderLayer& layer, GraphicsContext& context, const RenderLayer::LayerPaintingInfo& paintingInfo, OptionSet<RenderLayer::PaintLayerFlag> paintFlags) final { layer.paintLayerWithEffectsImplementation(context, paintingInfo, paintFlags); }
+    void paintLayerByApplyingTransform(RenderLayer& layer, GraphicsContext& context, const RenderLayer::LayerPaintingInfo& paintingInfo, OptionSet<RenderLayer::PaintLayerFlag> paintFlags, const LayoutSize& translationOffset) final { layer.paintLayerByApplyingTransformImplementation(context, paintingInfo, paintFlags, translationOffset); }
+    void paintLayerContents(RenderLayer& layer, GraphicsContext& context, const RenderLayer::LayerPaintingInfo& paintingInfo, OptionSet<RenderLayer::PaintLayerFlag> paintFlags, std::optional<WTF::Range<unsigned>> svgPaintOrderItemRange) final { layer.paintLayerContentsImplementation(context, paintingInfo, paintFlags, svgPaintOrderItemRange); }
+    void paintResourceLayerForSVG(RenderLayer& layer, GraphicsContext& context, const AffineTransform& layerContentTransform) final { layer.paintResourceLayerForSVGImplementation(context, layerContentTransform); }
+
+    // Painting in space (CSS Transforms 2): perspective, preserve-3d and hidden back faces. These are here and not
+    // members of RenderLayer because only the painters need them.
+    static bool paintsAs3DRenderingContext(RenderLayer&, const RenderLayer::LayerPaintingInfo&);
+    static void paint3DRenderingContext(RenderLayer& root, const TransformationMatrix&, GraphicsContext&, const RenderLayer::LayerPaintingInfo&, OptionSet<RenderLayer::PaintLayerFlag>);
+    static TransformationMatrix perspectiveFromParent(const RenderLayer&, const RenderLayer* rootLayer, const LayoutSize& translationOffset);
+    static bool sharesSpaceWithParent(const RenderLayer&);
+
+private:
+    struct PlaneContent;
+    struct PlaneCollection;
+    static void collectPlanes(RenderLayer&, const TransformationMatrix&, const RenderLayer::LayerPaintingInfo&, PlaneCollection&);
+};
+
 RenderLayer* RenderLayer::transparentPaintingAncestor(const LayerPaintingInfo& info)
 {
     if (this == info.rootLayer || isComposited() || paintsIntoProvidedBacking())
@@ -189,6 +218,15 @@ RenderLayer* RenderLayer::transparentPaintingAncestor(const LayerPaintingInfo& i
             return nullptr;
     }
     return nullptr;
+}
+
+static bool hasDescendantInSpace(const RenderLayer& layer)
+{
+    for (auto* child = layer.firstChild(); child; child = child->nextSibling()) {
+        if (child->has3DTransform() || hasDescendantInSpace(*child))
+            return true;
+    }
+    return false;
 }
 
 void RenderLayer::beginTransparencyLayers(GraphicsContext& context, const LayerPaintingInfo& paintingInfo, const LayoutRect& dirtyRect)
@@ -209,6 +247,12 @@ void RenderLayer::beginTransparencyLayers(GraphicsContext& context, const LayerP
         }
         context.save();
         LayoutRect adjustedClipRect = transparencyClipBox(*this, paintingInfo.rootLayer, PaintingTransparencyClipBox, RootOfTransparencyClipBox, paintingInfo.paintBehavior, &dirtyRect);
+        // The clip only bounds the transparency layer. It must not cut what the layer's box does not tell: content that
+        // is seen in perspective, and the antialiased edges of content that is not aligned with the pixels.
+        if (hasDescendantInSpace(*this))
+            adjustedClipRect = dirtyRect;
+        if (!context.getCTM().isIdentityOrTranslation())
+            adjustedClipRect.inflate(1);
         adjustedClipRect.move(paintingInfo.subpixelOffset);
         auto snappedClipRect = snapRectToDevicePixelsIfNeeded(adjustedClipRect, renderer());
         context.clip(snappedClipRect);
@@ -389,7 +433,7 @@ void RenderLayer::paintLayerWithEffectsImplementation(GraphicsContext& context, 
         paintFlags.add(PaintLayerFlag::HaveTransparency);
 
     // PaintLayerFlag::AppliedTransform is used in RenderReplica, to avoid applying the transform twice.
-    if (paintsWithTransform(paintingInfo.paintBehavior) && !(paintFlags & PaintLayerFlag::AppliedTransform)) {
+    if ((paintsWithTransform(paintingInfo.paintBehavior) || IntegratedRenderLayerPaint::paintsAs3DRenderingContext(*this, paintingInfo)) && !(paintFlags & PaintLayerFlag::AppliedTransform)) {
         TransformationMatrix layerTransform = renderableTransform(paintingInfo.paintBehavior);
         // If the transform can't be inverted, then don't paint anything.
         if (!layerTransform.isInvertible())
@@ -985,33 +1029,314 @@ void RenderLayer::paintLayerContentsImplementation(GraphicsContext& context, con
         context.setShouldSubpixelQuantizeFonts(didQuantizeFonts);
 }
 
-void RenderLayer::paintLayerByApplyingTransformImplementation(GraphicsContext& context, const LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag> paintFlags, const LayoutSize& translationOffset)
+// Where a layer paints: the matrix from its own coordinates to those of the layer it is painted in.
+struct LayerPlacement {
+    TransformationMatrix transform;
+    // What is left of the layer's offset after its origin is snapped to a device pixel. Its content is painted with it.
+    LayoutSize subpixelOffset;
+};
+
+static LayerPlacement placeTransformedLayer(const RenderLayer& layer, const TransformationMatrix& layerTransform, const LayoutSize& offsetForThisLayer)
 {
     // This involves subtracting out the position of the layer in our current coordinate space, but preserving
     // the accumulated error for sub-pixel layout.
     // Note: The pixel-snapping logic is disabled for the whole SVG render tree, except the outermost <svg>.
-    float deviceScaleFactor = renderer().document().deviceScaleFactor();
-    LayoutSize offsetFromParent = offsetFromAncestor(paintingInfo.rootLayer);
-    offsetFromParent += translationOffset;
-    TransformationMatrix transform(renderableTransform(paintingInfo.paintBehavior));
-    // Add the subpixel accumulation to the current layer's offset so that we can always snap the translateRight value to where the renderer() is supposed to be painting.
-    LayoutSize offsetForThisLayer = offsetFromParent + paintingInfo.subpixelOffset;
-    FloatSize alignedOffsetForThisLayer = rendererNeedsPixelSnapping(renderer()) ? toFloatSize(roundPointToDevicePixels(toLayoutPoint(offsetForThisLayer), deviceScaleFactor)) : offsetForThisLayer;
+    // offsetForThisLayer has the subpixel accumulation added, so that we can always snap the translateRight value to where the renderer() is supposed to be painting.
+    bool snapsToPixels = rendererNeedsPixelSnapping(layer.renderer());
+    FloatSize alignedOffsetForThisLayer = snapsToPixels ? toFloatSize(roundPointToDevicePixels(toLayoutPoint(offsetForThisLayer), layer.renderer().document().deviceScaleFactor())) : offsetForThisLayer;
     // We handle accumulated subpixels through nested layers here. Since the context gets translated to device pixels,
     // all we need to do is add the delta to the accumulated pixels coming from ancestor layers.
     // Translate the graphics context to the snapping position to avoid off-device-pixel positing.
-    transform.translateRight(alignedOffsetForThisLayer.width(), alignedOffsetForThisLayer.height());
+    LayerPlacement placement { layerTransform, { } };
+    placement.transform.translateRight(alignedOffsetForThisLayer.width(), alignedOffsetForThisLayer.height());
     // Only propagate the subpixel offsets to the descendant layers, if we're not the root
     // of a SVG subtree, where no pixel snapping is applied -- only the outermost <svg> layer
     // is pixel-snapped "as whole", if it's part of a compound document, e.g. inline SVG in HTML.
-    LayoutSize adjustedSubpixelOffset;
-    if (rendererNeedsPixelSnapping(renderer()) && !renderer().isRenderSVGRoot())
-        adjustedSubpixelOffset = offsetForThisLayer - LayoutSize(alignedOffsetForThisLayer);
+    if (snapsToPixels && !layer.renderer().isRenderSVGRoot())
+        placement.subpixelOffset = offsetForThisLayer - LayoutSize(alignedOffsetForThisLayer);
+    return placement;
+}
 
-    TransformPaintScope scope(context, paintingInfo, transform, deviceScaleFactor, adjustedSubpixelOffset, this);
+// The transform of a layer, with its third dimension. PaintBehavior::FlattenCompositingLayers paints what a compositor
+// would show, so unlike RenderLayer::renderableTransform() this does not flatten the transform for it.
+static TransformationMatrix transformForPainting(const RenderLayer& layer, OptionSet<PaintBehavior> paintBehavior)
+{
+    if (!layer.transform())
+        return { };
+    if (paintBehavior.contains(PaintBehavior::FlattenCompositingLayers) && paintBehavior.contains(PaintBehavior::Snapshotting))
+        return layer.currentTransform();
+    return *layer.transform();
+}
 
+// The transform of a plane as an affine one, if it is seen without perspective. The content lies in the plane z = 0 and
+// is seen along the z axis, so the third row and column do not matter.
+static std::optional<TransformationMatrix> asPlanarTransform(const TransformationMatrix& transform)
+{
+    if (transform.m14() || transform.m24() || transform.m44() <= 0)
+        return std::nullopt;
+    // Rotations by a multiple of 90 degrees leave rounding noise in a product of matrices, which would turn an
+    // axis-aligned plane into a slightly skewed one. Nothing smaller than float precision can be seen.
+    auto factor = [&](double value) {
+        value /= transform.m44();
+        return std::abs(value) < std::numeric_limits<float>::epsilon() ? 0 : value;
+    };
+    return TransformationMatrix { AffineTransform(factor(transform.m11()), factor(transform.m12()), factor(transform.m21()), factor(transform.m22()), transform.m41() / transform.m44(), transform.m42() / transform.m44()) };
+}
+
+// The part of a plane that can show in the dirty rect.
+static LayoutRect dirtyRectOnPlane(const LayoutRect& dirtyRect, const TransformationMatrix& transform)
+{
+    auto inverse = transform.inverse();
+    if (dirtyRect.isInfinite() || !inverse)
+        return dirtyRect;
+    return inverse->clampedBoundsOfProjectedQuad(FloatQuad { FloatRect { dirtyRect } });
+}
+
+TransformationMatrix IntegratedRenderLayerPaint::perspectiveFromParent(const RenderLayer& layer, const RenderLayer* rootLayer, const LayoutSize& translationOffset)
+{
+    // Perspective applies to the element's children, not to deeper descendants (CSS Transforms 2, 9).
+    CheckedPtr parent = layer.parent();
+    if (&layer == rootLayer || !parent || !layer.ancestorLayerIsDOMParent(parent.get()))
+        return { };
+    CheckedRef style = parent->renderer().style();
+    if (style->perspective().isNone())
+        return { };
+
+    // CSS Transforms 2, 9.1: a perspective closer than 1px is used as 1px.
+    auto distance = std::max(1.0f, Style::evaluate<float>(style->perspective(), style->usedZoomForLength()));
+    auto origin = parent->perspectiveOrigin();
+    origin.moveBy(FloatPoint { parent->renderer().transformReferenceBoxRect(style).location() });
+    auto parentOffset = parent->offsetFromAncestor(rootLayer) + translationOffset;
+    origin.move(FloatSize { roundPointToDevicePixels(toLayoutPoint(parentOffset), parent->renderer().document().deviceScaleFactor()) - FloatPoint { } });
+
+    TransformationMatrix perspective;
+    perspective.translate(origin.x(), origin.y());
+    perspective.applyPerspective(distance);
+    perspective.translate(-origin.x(), -origin.y());
+    return perspective;
+}
+
+// Whether a layer has a plane of its own in the 3D rendering context of its parent.
+bool IntegratedRenderLayerPaint::sharesSpaceWithParent(const RenderLayer& layer)
+{
+    if (layer.participatesInPreserve3D())
+        return true;
+    // `will-change: transform` behaves as a transform would (CSS Will Change 1, 3).
+    return layer.renderer().style().willChange().containsProperty(CSSPropertyTransform)
+        && layer.ancestorLayerIsDOMParent(layer.parent()) && layer.parent()->preserves3D();
+}
+
+bool IntegratedRenderLayerPaint::paintsAs3DRenderingContext(RenderLayer& layer, const RenderLayer::LayerPaintingInfo& paintingInfo)
+{
+    // Regions are collected in the plane of the page, a compositor sorts its own layers, and content that is
+    // fragmented into columns is painted once per column by the flat code.
+    if (!layer.preserves3D() || paintingInfo.regionContext || layer.isComposited() || layer.isSVGLayer())
+        return false;
+    if (layer.enclosingPaginationLayerInSubtree(paintingInfo.rootLayer, RenderLayer::ExcludeCompositedPaginatedLayers) && !layer.transform())
+        return false;
+    // With every plane in the same place, painting in CSS order gives the same picture.
+    return layer.update3DTransformedDescendantStatus() || sharesSpaceWithParent(layer);
+}
+
+// What one plane of a 3D rendering context shows.
+struct IntegratedRenderLayerPaint::PlaneContent {
+    enum class Part : uint8_t {
+        Self, // A preserve-3d layer's own content, without its children.
+        SelfBackground, // The same, when children with a negative z-index come between the two halves.
+        SelfForeground,
+        Child, // A flat child of the 3D rendering context, with everything in it.
+        FlatDescendant, // A layer in the plane of a preserve-3d layer that is not part of the 3D rendering context itself.
+    };
+
+    RenderLayer* layer { nullptr };
+    Part part { Part::Self };
+    TransformationMatrix transform;
+    RenderLayer::LayerPaintingInfo paintingInfo;
+};
+
+struct IntegratedRenderLayerPaint::PlaneCollection {
+    // Relative to the 3D rendering context.
+    LayoutRect dirtyRect;
+    Vector<PlaneContent> contents;
+    Vector<DepthSortedPlanes<size_t>::Plane> planes;
+
+    void append(PlaneContent&& content, LayoutRect bounds)
+    {
+        // Content with no size of its own still has a place in the order.
+        bounds.setWidth(std::max(bounds.width(), 1_lu));
+        bounds.setHeight(std::max(bounds.height(), 1_lu));
+        Polygon4D geometry(FloatRect { bounds }, content.transform);
+        // Fewer vertices: the plane is behind the camera.
+        if (geometry.numberOfVertices() < 3)
+            return;
+        content.paintingInfo.paintDirtyRect = dirtyRectOnPlane(dirtyRect, content.transform);
+        planes.append({ contents.size(), WTF::move(geometry) });
+        contents.append(WTF::move(content));
+    }
+};
+
+void IntegratedRenderLayerPaint::collectPlanes(RenderLayer& layer, const TransformationMatrix& transform, const RenderLayer::LayerPaintingInfo& paintingInfo, PlaneCollection& collection)
+{
+    using Part = PlaneContent::Part;
+
+    // Without the layer's own transform, which is part of the plane's.
+    static constexpr OptionSet<RenderLayer::CalculateLayerBoundsFlag> planeBoundsFlags { RenderLayer::IncludePaintedFilterOutsets, RenderLayer::UseFragmentBoxesExcludingCompositing };
+
+    layer.updateLayerListsIfNeeded();
+
+    auto offset = layer.offsetFromAncestor(paintingInfo.rootLayer) + paintingInfo.subpixelOffset;
+    bool showsBack = layer.renderer().style().backfaceVisibility() == BackfaceVisibility::Hidden && transform.isBackFaceVisible();
+
+    auto appendSelf = [&](Part part) {
+        if (showsBack)
+            return;
+        auto bounds = layer.localBoundingBox();
+        bounds.move(offset);
+        collection.append({ &layer, part, transform, paintingInfo }, bounds);
+    };
+
+    auto appendChildren = [&](RenderLayer::LayerList children) {
+        for (auto* child : children) {
+            if (!sharesSpaceWithParent(*child)) {
+                if (!showsBack) {
+                    auto bounds = child->calculateLayerBounds(paintingInfo.rootLayer, child->offsetFromAncestor(paintingInfo.rootLayer), planeBoundsFlags | RenderLayer::IncludeSelfTransform);
+                    collection.append({ child, Part::FlatDescendant, transform, paintingInfo }, bounds);
+                }
+                continue;
+            }
+
+            auto childTransform = transform * perspectiveFromParent(*child, paintingInfo.rootLayer, paintingInfo.subpixelOffset);
+            auto childPaintingInfo = paintingInfo;
+            LayoutSize childOffset = child->offsetFromAncestor(paintingInfo.rootLayer);
+            if (child->paintsWithTransform(paintingInfo.paintBehavior)) {
+                auto ownTransform = transformForPainting(*child, paintingInfo.paintBehavior);
+                if (!ownTransform.isInvertible())
+                    continue;
+                auto placement = placeTransformedLayer(*child, ownTransform, childOffset + paintingInfo.subpixelOffset);
+                childTransform *= placement.transform;
+                childPaintingInfo.rootLayer = child;
+                childPaintingInfo.subpixelOffset = placement.subpixelOffset;
+                childOffset = { };
+            }
+
+            if (paintsAs3DRenderingContext(*child, childPaintingInfo)) {
+                collectPlanes(*child, childTransform, childPaintingInfo, collection);
+                continue;
+            }
+            if (child->renderer().style().backfaceVisibility() == BackfaceVisibility::Hidden && childTransform.isBackFaceVisible())
+                continue;
+            collection.append({ child, Part::Child, childTransform, childPaintingInfo }, child->calculateLayerBounds(childPaintingInfo.rootLayer, childOffset, planeBoundsFlags));
+        }
+    };
+
+    // The order CSS paints a stacking context in (CSS2 appendix E): planes in the same place keep it.
+    if (layer.hasNegativeZOrderLayers()) {
+        appendSelf(Part::SelfBackground);
+        appendChildren(layer.negativeZOrderLayers());
+        appendSelf(Part::SelfForeground);
+    } else
+        appendSelf(Part::Self);
+    appendChildren(layer.normalFlowLayers());
+    appendChildren(layer.positiveZOrderLayers());
+}
+
+// Paints a layer with `transform-style: preserve-3d` and the layers that share its space, each in its own plane, from
+// back to front (CSS Transforms 2, 5). `transform` maps the layer's coordinates to those of the context.
+void IntegratedRenderLayerPaint::paint3DRenderingContext(RenderLayer& root, const TransformationMatrix& transform, GraphicsContext& context, const RenderLayer::LayerPaintingInfo& paintingInfo, OptionSet<RenderLayer::PaintLayerFlag> paintFlags)
+{
+    using Flag = RenderLayer::PaintLayerFlag;
+    using Part = PlaneContent::Part;
+
+    PlaneCollection collection;
+    collection.dirtyRect = paintingInfo.paintDirtyRect;
+    collectPlanes(root, transform, paintingInfo, collection);
+
+    paintFlags.remove({ Flag::AppliedTransform, Flag::HaveTransparency });
+    auto paintContent = [&](const PlaneContent& content, const RenderLayer::LayerPaintingInfo& paintingInfo) {
+        auto& layer = *content.layer;
+        switch (content.part) {
+        case Part::Self:
+            layer.paintLayerContentsAndReflection(context, paintingInfo, paintFlags);
+            return;
+        case Part::SelfBackground:
+            layer.paintLayerContents(context, paintingInfo, paintFlags | Flag::PaintingCompositingBackgroundPhase);
+            return;
+        case Part::SelfForeground:
+            layer.paintLayerContents(context, paintingInfo, paintFlags | Flag::PaintingCompositingForegroundPhase);
+            return;
+        case Part::Child:
+            // Its transform is part of the plane's.
+            layer.paintLayer(context, paintingInfo, paintFlags | Flag::AppliedTransform);
+            return;
+        case Part::FlatDescendant:
+            layer.paintLayer(context, paintingInfo, paintFlags);
+            return;
+        }
+    };
+
+    DepthSortedPlanes<size_t>::paint(WTF::move(collection.planes), [&](size_t index, const auto& outline) {
+        auto& content = collection.contents[index];
+        GraphicsContextStateSaver stateSaver(context);
+        if (outline) {
+            Path visiblePart;
+            for (auto& vertex : *outline)
+                visiblePart.isEmpty() ? visiblePart.moveTo(vertex) : visiblePart.addLineTo(vertex);
+            visiblePart.closeSubpath();
+            context.clipPath(visiblePart);
+        }
+        if (auto planarTransform = asPlanarTransform(content.transform))
+            context.concatCTM(planarTransform->toAffineTransform());
+        else
+            context.concatProjection(content.transform);
+        paintContent(content, content.paintingInfo);
+    });
+}
+
+void RenderLayer::paintLayerByApplyingTransformImplementation(GraphicsContext& context, const LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag> paintFlags, const LayoutSize& translationOffset)
+{
     paintFlags.remove(PaintLayerFlag::PaintingOverflowContents);
-    paintLayerContentsAndReflection(context, scope.transformedPaintingInfo(), paintFlags);
+
+    auto perspective = IntegratedRenderLayerPaint::perspectiveFromParent(*this, paintingInfo.rootLayer, translationOffset + paintingInfo.subpixelOffset);
+    if (!paintsWithTransform(paintingInfo.paintBehavior)) {
+        // Only the root of a 3D rendering context comes here without a transform.
+        IntegratedRenderLayerPaint::paint3DRenderingContext(*this, perspective, context, paintingInfo, paintFlags);
+        return;
+    }
+
+    LayoutSize offsetForThisLayer = offsetFromAncestor(paintingInfo.rootLayer) + translationOffset + paintingInfo.subpixelOffset;
+    auto placement = placeTransformedLayer(*this, transformForPainting(*this, paintingInfo.paintBehavior), offsetForThisLayer);
+    auto transform = perspective * placement.transform;
+
+    if (IntegratedRenderLayerPaint::paintsAs3DRenderingContext(*this, paintingInfo)) {
+        auto ownPaintingInfo = paintingInfo;
+        ownPaintingInfo.rootLayer = this;
+        ownPaintingInfo.subpixelOffset = placement.subpixelOffset;
+        IntegratedRenderLayerPaint::paint3DRenderingContext(*this, transform, context, ownPaintingInfo, paintFlags);
+        return;
+    }
+
+    if (renderer().style().backfaceVisibility() == BackfaceVisibility::Hidden && transform.isBackFaceVisible())
+        return;
+
+    if (auto planarTransform = asPlanarTransform(transform)) {
+        TransformPaintScope scope(context, paintingInfo, *planarTransform, renderer().document().deviceScaleFactor(), placement.subpixelOffset, this);
+        paintLayerContentsAndReflection(context, scope.transformedPaintingInfo(), paintFlags);
+        return;
+    }
+
+    // Seen in perspective. The regions a RegionContext collects have no projection: they take the affine part.
+    if (paintingInfo.regionContext) {
+        TransformPaintScope scope(context, paintingInfo, TransformationMatrix { transform.toAffineTransform() }, renderer().document().deviceScaleFactor(), placement.subpixelOffset, this);
+        paintLayerContentsAndReflection(context, scope.transformedPaintingInfo(), paintFlags);
+        return;
+    }
+    GraphicsContextStateSaver stateSaver(context);
+    context.concatProjection(transform);
+    auto projectedPaintingInfo = paintingInfo;
+    projectedPaintingInfo.rootLayer = this;
+    projectedPaintingInfo.subpixelOffset = placement.subpixelOffset;
+    projectedPaintingInfo.paintDirtyRect = dirtyRectOnPlane(paintingInfo.paintDirtyRect, transform);
+    paintLayerContentsAndReflection(context, projectedPaintingInfo, paintFlags);
 }
 
 void RenderLayer::paintList(LayerList layerIterator, GraphicsContext& context, const LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag> paintFlags)
@@ -1020,6 +1345,10 @@ void RenderLayer::paintList(LayerList layerIterator, GraphicsContext& context, c
         return;
 
     if (!hasSelfPaintingLayerDescendant())
+        return;
+
+    // The children were or will be painted as planes of the 3D rendering context (paint3DRenderingContext()).
+    if (IntegratedRenderLayerPaint::paintsAs3DRenderingContext(*this, paintingInfo))
         return;
 
 #if ASSERT_ENABLED
@@ -1295,22 +1624,6 @@ void RenderLayer::collectAccessibilityRegionsForFragments(const LayerFragments& 
         renderer().paint(paintInfo, paintOffsetForRenderer(fragment, localPaintingInfo));
     }
 }
-
-class IntegratedRenderLayerPaint final : public RenderLayerPaintClient, public RefCounted<IntegratedRenderLayerPaint> {
-public:
-    void ref() const final { RefCounted::ref(); }
-    void deref() const final { RefCounted::deref(); }
-
-    // The typed handles are shared by the layers of the context, so a renderer holds no state to release.
-    void willDetachRenderer(RenderObject&) final { }
-
-    void paint(RenderLayer& layer, GraphicsContext& context, const LayoutRect& damageRect, const LayoutSize& subpixelOffset, OptionSet<PaintBehavior> paintBehavior, RenderObject* subtreePaintRoot, OptionSet<RenderLayer::PaintLayerFlag> paintFlags, RenderLayer::SecurityOriginPaintPolicy paintPolicy, RegionContext* regionContext) final { layer.paintImplementation(context, damageRect, subpixelOffset, paintBehavior, subtreePaintRoot, paintFlags, paintPolicy, regionContext); }
-    void paintLayer(RenderLayer& layer, GraphicsContext& context, const RenderLayer::LayerPaintingInfo& paintingInfo, OptionSet<RenderLayer::PaintLayerFlag> paintFlags) final { layer.paintLayerImplementation(context, paintingInfo, paintFlags); }
-    void paintLayerWithEffects(RenderLayer& layer, GraphicsContext& context, const RenderLayer::LayerPaintingInfo& paintingInfo, OptionSet<RenderLayer::PaintLayerFlag> paintFlags) final { layer.paintLayerWithEffectsImplementation(context, paintingInfo, paintFlags); }
-    void paintLayerByApplyingTransform(RenderLayer& layer, GraphicsContext& context, const RenderLayer::LayerPaintingInfo& paintingInfo, OptionSet<RenderLayer::PaintLayerFlag> paintFlags, const LayoutSize& translationOffset) final { layer.paintLayerByApplyingTransformImplementation(context, paintingInfo, paintFlags, translationOffset); }
-    void paintLayerContents(RenderLayer& layer, GraphicsContext& context, const RenderLayer::LayerPaintingInfo& paintingInfo, OptionSet<RenderLayer::PaintLayerFlag> paintFlags, std::optional<WTF::Range<unsigned>> svgPaintOrderItemRange) final { layer.paintLayerContentsImplementation(context, paintingInfo, paintFlags, svgPaintOrderItemRange); }
-    void paintResourceLayerForSVG(RenderLayer& layer, GraphicsContext& context, const AffineTransform& layerContentTransform) final { layer.paintResourceLayerForSVGImplementation(context, layerContentTransform); }
-};
 
 void installRenderLayerPaintFamily(RenderStageServices& services)
 {
