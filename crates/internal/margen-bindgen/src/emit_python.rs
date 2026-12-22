@@ -16,7 +16,7 @@ use crate::idl::Value;
 use crate::model::Model;
 use crate::naming;
 use crate::plan::{FnKind, Function, Param, Plan};
-use crate::scope::Scope;
+use crate::scope::{needs_document_of_event, Scope};
 use crate::types::{Ty, Union};
 use std::collections::BTreeMap;
 use std::fmt::Write;
@@ -196,46 +196,6 @@ fn keyword_dictionary(f: &Function) -> Option<&Param> {
     f.params.last().filter(|p| matches!(p.ty.inner(), Ty::Dictionary(_)) && (p.optional || f.kind == FnKind::Constructor))
 }
 
-/// The members of a class that share a web name, as Python writes them: one property, or one method for all overloads.
-#[derive(Default)]
-struct Group<'a> {
-    getter: Option<&'a Function>,
-    setter: Option<&'a Function>,
-    operations: Vec<&'a Function>,
-}
-
-fn members<'a>(s: &Scope<'a>, class: &str) -> Vec<(String, Group<'a>)> {
-    let mut out: Vec<(String, Group<'a>)> = Vec::new();
-    for i in &s.functions {
-        let f = &s.plan.functions[*i];
-        if f.iface != class {
-            continue;
-        }
-        let at = match out.iter().position(|(n, _)| *n == f.idl_name) {
-            Some(at) => at,
-            None => {
-                out.push((f.idl_name.clone(), Group::default()));
-                out.len() - 1
-            }
-        };
-        match f.kind {
-            FnKind::Getter => out[at].1.getter = Some(f),
-            FnKind::Setter => out[at].1.setter = Some(f),
-            FnKind::Operation | FnKind::Constructor => out[at].1.operations.push(f),
-        }
-    }
-    // The overload with the fewest arguments first: the dispatch below asks for the later arguments one by one.
-    for (_, g) in &mut out {
-        g.operations.sort_by_key(|f| f.params.len());
-    }
-    out
-}
-
-/// An event has no document of its own, but reads its time from one: the runtime finds it, so `time_stamp` stays a property.
-fn needs_document_of_event(f: &Function) -> bool {
-    f.explicit_document && !f.is_static && f.kind == FnKind::Getter
-}
-
 /// The statements that call `f` and return its result, indented by `pad`.
 fn call(o: &mut String, f: &Function, pad: &str, constructor: bool) {
     let mut args: Vec<String> = Vec::new();
@@ -404,13 +364,6 @@ fn method_name(web: &str) -> String {
         "toString" => "__str__".into(),
         w => ident(w),
     }
-}
-
-/// Is the interface a list in Python: `length` and `item(index)`? Then `len(x)`, `x[0]` and `for y in x` work.
-fn list_item<'a>(s: &Scope<'a>, class: &str) -> Option<&'a Function> {
-    let of = |name: &str, kind: FnKind| s.functions.iter().map(|i| &s.plan.functions[*i]).find(|f| f.iface == class && f.idl_name == name && f.kind == kind);
-    of("length", FnKind::Getter)?;
-    of("item", FnKind::Operation).filter(|f| f.params.len() == 1)
 }
 
 /// The conversion of a dictionary's or a union's member as a function: the C value to store.
@@ -674,12 +627,8 @@ fn borrowed(t: &Ty, x: &str) -> String {
     }
 }
 
-fn constants(s: &Scope, class: &str) -> Vec<(String, String)> {
-    s.constants.iter().map(|i| &s.plan.constants[*i]).filter(|c| c.0 == class).map(|(_, idl, _, _, v, _)| (idl.clone(), v.to_string())).collect()
-}
-
 fn class(o: &mut String, s: &Scope, name: &str) {
-    let constants = constants(s, name);
+    let constants = s.constants_of(name);
     if s.callback_interfaces.iter().any(|c| c == name) {
         if constants.is_empty() {
             return; // only a type: see the aliases at the end of the module
@@ -711,7 +660,7 @@ fn class(o: &mut String, s: &Scope, name: &str) {
             let _ = writeln!(o, "    {n} = {v}");
         }
     }
-    for (web, g) in members(s, name) {
+    for (web, g) in s.members(name) {
         if let Some(f) = g.getter {
             let _ = writeln!(o, "\n    @property\n    def {}(self):\n        \"\"\"{}\"\"\"", ident(&web), doc(f));
             call(o, f, "        ", false);
@@ -727,7 +676,7 @@ fn class(o: &mut String, s: &Scope, name: &str) {
             method(o, s, &web, &g.operations);
         }
     }
-    if list_item(s, name).is_some() {
+    if s.list_item(name).is_some() {
         o.push_str("\n    def __len__(self):\n        return self.length\n\n    def __getitem__(self, position):\n        return list_item(self, position)\n\n    def __iter__(self):\n        return list_iter(self)\n");
         if s.m.ancestors(name).iter().any(|a| a == "Node" || a == "CSSRule") {
             o.push_str("\n    def __bool__(self):\n        return True   # an element or a rule with an empty list is still something\n");
@@ -735,21 +684,26 @@ fn class(o: &mut String, s: &Scope, name: &str) {
     }
 }
 
-fn stub_method(o: &mut String, s: &Scope, name: &str, fs: &[&Function]) {
-    for f in fs {
-        let overload = if fs.len() > 1 { "    @overload\n" } else { "" };
-        let mut params = parameters(s, f, true, usize::MAX);
-        let constructor = f.kind == FnKind::Constructor;
-        let decorator = if f.is_static && !constructor { "    @staticmethod\n" } else { "" };
-        if !f.is_static || constructor {
-            params.insert(0, "self".into());
-        }
-        let py = if constructor { "__init__".to_string() } else { method_name(name) };
-        let ret = if constructor { "None".to_string() } else { hint(&f.ret, true) };
-        let p = params.join(", ");
-        let _ = writeln!(o, "{overload}{decorator}    def {py}({p}) -> {ret}:\n        \"\"\"{}\"\"\"", doc(f));
-        if !f.is_static && !constructor && !py.starts_with("__") {
-            let _ = writeln!(o, "{overload}    async def {py}_async({p}) -> {ret}: ...");
+fn stub_method(o: &mut String, s: &Scope, interface: &str, name: &str, fs: &[&Function]) {
+    let overload = if fs.len() > 1 { "    @overload\n" } else { "" };
+    // The overloads of one method must stand together, so the calls come first and then their `_async` variants.
+    for asynchronous in [false, true] {
+        for f in fs {
+            let mut params = parameters(s, f, true, usize::MAX);
+            let constructor = f.kind == FnKind::Constructor;
+            let decorator = if f.is_static && !constructor { "    @staticmethod\n" } else { "" };
+            if !f.is_static || constructor {
+                params.insert(0, "self".into());
+            }
+            let py = if constructor { "__init__".to_string() } else { method_name(name) };
+            let ret = if constructor { "None".to_string() } else { hint(&f.ret, true) };
+            let p = params.join(", ");
+            let ignore = if s.widens_parent(interface, name, f) { "  # type: ignore[override]" } else { "" };
+            if !asynchronous {
+                let _ = writeln!(o, "{overload}{decorator}    def {py}({p}) -> {ret}:{ignore}\n        \"\"\"{}\"\"\"", doc(f));
+            } else if !f.is_static && !constructor && !py.starts_with("__") {
+                let _ = writeln!(o, "{overload}    async def {py}_async({p}) -> {ret}: ...{ignore}");
+            }
         }
     }
 }
@@ -779,7 +733,7 @@ fn stubs(s: &Scope) -> String {
         }
     }
     for name in s.classes() {
-        let constants = constants(s, &name);
+        let constants = s.constants_of(&name);
         let callback = s.callback_interfaces.contains(&name);
         if callback && constants.is_empty() {
             continue;
@@ -800,7 +754,7 @@ fn stubs(s: &Scope) -> String {
             let root = s.root(&name);
             let _ = writeln!(o, "    @classmethod\n    def downcast(cls, object: {root}) -> Self | None:\n        \"\"\"`object` as this interface, or None if it is not one.\"\"\"");
         }
-        for (web, g) in members(s, &name) {
+        for (web, g) in s.members(&name) {
             let n = ident(&web);
             if let Some(f) = g.getter {
                 let _ = writeln!(o, "    @property\n    def {n}(self) -> {}:\n        \"\"\"{}\"\"\"", hint(&f.ret, true), doc(f));
@@ -809,12 +763,14 @@ fn stubs(s: &Scope) -> String {
                 let _ = writeln!(o, "    @{n}.setter\n    def {n}(self, value: {}) -> None: ...", hint(&f.params[0].ty, false));
             }
             if !g.operations.is_empty() {
-                stub_method(&mut o, s, &web, &g.operations);
+                stub_method(&mut o, s, &name, &web, &g.operations);
             }
         }
-        if let Some(f) = list_item(s, &name) {
+        if let Some(f) = s.list_item(&name) {
             let t = hint(f.ret.inner(), true);
-            let _ = writeln!(o, "    def __len__(self) -> int: ...\n    @overload\n    def __getitem__(self, position: int) -> {t}: ...\n    @overload\n    def __getitem__(self, position: slice) -> builtins.list[{t}]: ...\n    def __iter__(self) -> Iterator[{t}]: ...");
+            // A list of options is not a list of any elements, says Python's type system: a list can be appended to.
+            let ignore = if s.parent(&name).is_some_and(|p| s.list_item(&p).is_some()) { "  # type: ignore[override]" } else { "" };
+            let _ = writeln!(o, "    def __len__(self) -> int: ...\n    @overload{ignore}\n    def __getitem__(self, position: int) -> {t}: ...\n    @overload\n    def __getitem__(self, position: slice) -> builtins.list[{t}]: ...\n    def __iter__(self) -> Iterator[{t}]: ...");
         }
         if name == "DOMStringMap" {
             o.push_str("    def __getitem__(self, name: str) -> str: ...\n    def __setitem__(self, name: str, value: str) -> None: ...\n    def __delitem__(self, name: str) -> None: ...\n");
@@ -825,11 +781,7 @@ fn stubs(s: &Scope) -> String {
 
 /// `margen.cssstyle`: the interfaces and dictionaries that the `cssom` headers declare, beside the engine that computes styles.
 fn styles_module(s: &Scope, decls: &Decls) -> String {
-    let d = &decls.groups[&crate::groups::by_name("cssom").expect("the cssom group exists")];
-    let mut names: Vec<String> = d.handles.iter().cloned().chain(d.dicts_in.iter().cloned()).collect();
-    names.extend(s.static_holders().into_iter().filter(|n| n == "CSS"));
-    names.sort();
-    names.dedup();
+    let names = s.style_names(decls);
     let mut o = String::new();
     let _ = writeln!(o, "\"\"\"Styles: the `Style` engine for `Window(engines=[Style()])`, and the interfaces of the CSS object model.\n\n{}\n\nThe names are the ones `margen` has too; this module groups them the way the documentation does.\n\"\"\"\n", emit_c::BANNER);
     let _ = writeln!(o, "from .web import (\n    {},\n)\nfrom .window import Style\n", names.join(",\n    "));

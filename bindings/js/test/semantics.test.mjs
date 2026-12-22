@@ -69,13 +69,16 @@ await check('a wrapper is weakly held: the collector may take it once nothing re
   assert.equal(weak.deref(), undefined);
 });
 
-await check('two wrappers of one object are different values that compare equal with equals()', async () => {
+await check('one object of the engine is one JavaScript object, as in a page', async () => {
   const document = new margen.Window().document;
   const element = document.createElement('div');
   const node = document.appendChild(element);
-  assert.notStrictEqual(node, element);
+  assert.strictEqual(node, element);
+  assert.strictEqual(document.firstChild, element);
   assert.ok(node.equals(element));
-  assert.ok(!node.equals(document.createElement('div')));
+  const other = document.createElement('div');
+  assert.notStrictEqual(node, other);
+  assert.ok(!node.equals(other));
 });
 
 await check('an object outlives the window that made it', async () => {

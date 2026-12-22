@@ -3,10 +3,33 @@
   "version": "0.0.0",
   "description": "Margen's web APIs (DOM, CSSOM, events, ...) for JavaScript on Bun, over the engine's C ABI, with the engine prebuilt",
   "main": "lib/index.js",
-  "exports": { ".": "./lib/index.js" },
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./cssstyle": {
+      "types": "./lib/cssstyle.d.ts",
+      "default": "./lib/cssstyle.js"
+    },
+    "./boxlayout": {
+      "types": "./lib/boxlayout.d.ts",
+      "default": "./lib/boxlayout.js"
+    }
+  },
   "license": "LGPL-2.1-or-later",
-  "engines": { "node": ">=18", "bun": ">=1.1" },
-  "files": ["lib", "addon", "binding.gyp", "build.sh", "scripts"],
+  "engines": {
+    "node": ">=18",
+    "bun": ">=1.1"
+  },
+  "files": [
+    "lib",
+    "addon",
+    "binding.gyp",
+    "build.sh",
+    "scripts"
+  ],
   "gypfile": true,
   "scripts": {
     "install": "node scripts/install.js",

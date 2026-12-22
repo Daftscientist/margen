@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * The Window: the one object you construct to get a document (docs/BINDINGS.md, "The public API").
+ * The Window for Node: the one object you construct to get a document (docs/BINDINGS.md, "The public API").
  *
  *     const { Window, Style } = require('margen');
  *     const window = new Window({
@@ -19,21 +19,7 @@
 
 const { Handle, TOKEN, kHandle, native } = require('./runtime');
 const { Document } = require('./dom');
-
-/** An engine a `Window` runs. Construct the ones you want and pass them in `engines`. */
-class Engine {
-  static _value = 0;
-}
-
-/** Computed styles (the cascade, media queries, viewport units), from the cssstyle crate. */
-class Style extends Engine {
-  static _value = 1;
-}
-
-/** Geometry, from the boxlayout crate; needs `Style`. Not part of the library yet: a window refuses it. */
-class Layout extends Engine {
-  static _value = 2;
-}
+const { engineValues } = require('../engines');
 
 class Window extends Handle {
   /**
@@ -44,11 +30,7 @@ class Window extends Handle {
    * library refuses throws the web's error for it (TypeError, RangeError, NotSupportedError).
    */
   constructor(init = {}) {
-    const engines = [...(init.engines || [])].map((engine) => {
-      if (!(engine instanceof Engine)) throw new TypeError('engines takes new margen.Style() and new margen.Layout()');
-      return engine.constructor._value;
-    });
-    super(TOKEN, native.windowNew({ ...init, engines }));
+    super(TOKEN, native.windowNew({ ...init, engines: engineValues(init.engines) }));
   }
 
   /** `window.document`. */
@@ -72,4 +54,4 @@ class Window extends Handle {
   }
 }
 
-module.exports = { Window, Engine, Style, Layout };
+module.exports = { Window };

@@ -34,7 +34,9 @@ OWN = re.compile(r"^margen_(js|go|py|arena|thread)(_|$)|.*_go_set_")
 RUNTIME_SOURCES = [
     "python/src/margen/_runtime.py",
     "js/addon/node_runtime.c",
-    "js/lib/backends/bun.js",
+    "js/lib/bun/library.js",
+    "js/lib/bun/runtime.js",
+    "js/lib/bun/window.js",
     "js/addon/addon.c",
     "go/margen/runtime.go",
     "go/margen/runtime_bridge.c",
@@ -46,7 +48,8 @@ RUNTIME_SOURCES = [
 
 def declared_names():
     names = set()
-    for header in HEADERS:
+    # Bun has the whole API: its runtime also calls what only the real window.h declares.
+    for header in [*HEADERS, BINDINGS.parent / "crates/margen/include/margen/window.h"]:
         names.update(NAME.findall(header.read_text()))
     return names
 

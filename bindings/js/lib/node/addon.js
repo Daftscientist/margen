@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * The Node backend: a Node-API addon, written in C (../../addon), that calls the library. Node-API gives one build for
+ * The Node-API addon, written in C (../../addon), that calls the library for Node. Node-API gives one build for
  * every Node version from 18. The addon is generated in part (`addon/dom_addon.c`, one function per C function) and
  * in part hand-written (`addon/node_runtime.c`: strings, handles, errors, callbacks and the thread check).
  */
@@ -24,4 +24,4 @@ function load(file) {
   return require(chosen);
 }
 
-module.exports = { name: 'node', load };
+module.exports = { load };

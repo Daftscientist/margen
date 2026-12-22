@@ -2,7 +2,7 @@
 """Fails when a binding's struct layout differs from the C header's.
 
 Python (ctypes) and Bun (bun:ffi) declare the C structs themselves: margen-bindgen writes those of the dictionaries, unions
-and callbacks (`python/src/margen/_web_abi.py`, `js/lib/web_abi.js`), and the strings, lists and `margen_window_init` are
+and callbacks (`python/src/margen/_web_abi.py`, `js/lib/bun/abi.js`), and the strings, lists and `margen_window_init` are
 written by hand. A struct that is smaller than the engine's makes the engine's `margen_*_default` write past the buffer
 (memory corruption that shows only under another allocator), so every one of them is compared with what a C compiler says:
 

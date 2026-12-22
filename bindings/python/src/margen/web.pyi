@@ -654,10 +654,10 @@ class Document(Node):
     def aria_notify(self, announcement: str) -> None:
         """`undefined ariaNotify(DOMString announcement)`"""
     @overload
-    async def aria_notify_async(self, announcement: str) -> None: ...
-    @overload
     def aria_notify(self, announcement: str, options: AriaNotifyOptions) -> None:
         """`undefined ariaNotify(DOMString announcement, AriaNotifyOptions options)`"""
+    @overload
+    async def aria_notify_async(self, announcement: str) -> None: ...
     @overload
     async def aria_notify_async(self, announcement: str, options: AriaNotifyOptions) -> None: ...
     @property
@@ -1002,10 +1002,10 @@ class Element(Node):
     def aria_notify(self, announcement: str) -> None:
         """`undefined ariaNotify(DOMString announcement)`"""
     @overload
-    async def aria_notify_async(self, announcement: str) -> None: ...
-    @overload
     def aria_notify(self, announcement: str, options: AriaNotifyOptions) -> None:
         """`undefined ariaNotify(DOMString announcement, AriaNotifyOptions options)`"""
+    @overload
+    async def aria_notify_async(self, announcement: str) -> None: ...
     @overload
     async def aria_notify_async(self, announcement: str, options: AriaNotifyOptions) -> None: ...
     @property
@@ -2419,9 +2419,9 @@ class HTMLFormControlsCollection(HTMLCollection):
     def item(self, index: int) -> HTMLElement | None:
         """`HTMLElement? item(unsigned long index)`"""
     async def item_async(self, index: int) -> HTMLElement | None: ...
-    def named_item(self, name: str) -> RadioNodeList | Element | None:
+    def named_item(self, name: str) -> RadioNodeList | Element | None:  # type: ignore[override]
         """`(RadioNodeList or Element)? namedItem(DOMString name)`"""
-    async def named_item_async(self, name: str) -> RadioNodeList | Element | None: ...
+    async def named_item_async(self, name: str) -> RadioNodeList | Element | None: ...  # type: ignore[override]
 
 class HTMLFormElement(HTMLElement):
     """`HTMLFormElement`"""
@@ -2927,10 +2927,10 @@ class HTMLInputElement(HTMLElement):
     def set_range_text(self, replacement: str) -> None:
         """`undefined setRangeText(DOMString replacement)`"""
     @overload
-    async def set_range_text_async(self, replacement: str) -> None: ...
-    @overload
     def set_range_text(self, replacement: str, start: int, end: int, selection_mode: str | None = None) -> None:
         """`undefined setRangeText(DOMString replacement, unsigned long start, unsigned long end, optional DOMString selectionMode)`"""
+    @overload
+    async def set_range_text_async(self, replacement: str) -> None: ...
     @overload
     async def set_range_text_async(self, replacement: str, start: int, end: int, selection_mode: str | None = None) -> None: ...
     def set_selection_range(self, start: int, end: int, direction: str | None = None) -> None:
@@ -3369,7 +3369,7 @@ class HTMLOptionsCollection(HTMLCollection):
         """`HTMLOptionElement? namedItem(DOMString name)`"""
     async def named_item_async(self, name: str) -> HTMLOptionElement | None: ...
     def __len__(self) -> int: ...
-    @overload
+    @overload  # type: ignore[override]
     def __getitem__(self, position: int) -> HTMLOptionElement: ...
     @overload
     def __getitem__(self, position: slice) -> builtins.list[HTMLOptionElement]: ...
@@ -3605,10 +3605,10 @@ class HTMLSelectElement(HTMLElement):
     def remove(self) -> None:
         """`undefined remove()`"""
     @overload
-    async def remove_async(self) -> None: ...
-    @overload
     def remove(self, index: int) -> None:
         """`undefined remove(long index)`"""
+    @overload
+    async def remove_async(self) -> None: ...
     @overload
     async def remove_async(self, index: int) -> None: ...
     def set_item(self, index: int, option: HTMLOptionElement | None) -> None:
@@ -4230,10 +4230,10 @@ class HTMLTextAreaElement(HTMLElement):
     def set_range_text(self, replacement: str) -> None:
         """`undefined setRangeText(DOMString replacement)`"""
     @overload
-    async def set_range_text_async(self, replacement: str) -> None: ...
-    @overload
     def set_range_text(self, replacement: str, start: int, end: int, selection_mode: str | None = None) -> None:
         """`undefined setRangeText(DOMString replacement, unsigned long start, unsigned long end, optional DOMString selectionMode)`"""
+    @overload
+    async def set_range_text_async(self, replacement: str) -> None: ...
     @overload
     async def set_range_text_async(self, replacement: str, start: int, end: int, selection_mode: str | None = None) -> None: ...
     def set_selection_range(self, start: int, end: int, direction: str | None = None) -> None:

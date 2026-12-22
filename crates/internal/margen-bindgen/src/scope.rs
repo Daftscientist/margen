@@ -4,7 +4,7 @@
 use crate::decls::Decls;
 use crate::groups;
 use crate::model::Model;
-use crate::plan::Plan;
+use crate::plan::{FnKind, Function, Plan};
 use crate::types::{self, Ty, Union};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -118,4 +118,79 @@ impl<'a> Scope<'a> {
         out.extend(self.static_holders());
         out
     }
+
+    /// Whether an operation may return what the operation of the same name of a parent interface cannot: `namedItem` of a
+    /// form's controls may find a RadioNodeList. The IDL allows that; the type checkers of Python and TypeScript do not.
+    pub fn widens_parent(&self, interface: &str, name: &str, f: &Function) -> bool {
+        matches!(f.ret.inner(), Ty::Union(..))
+            && std::iter::successors(self.parent(interface), |p| self.parent(p))
+                .any(|p| self.members(&p).iter().any(|(n, m)| n == name && m.operations.iter().any(|above| above.ret != f.ret)))
+    }
+
+    /// The interfaces and dictionaries of the CSS object model, which the packages also offer beside the `Style` engine:
+    /// what the `cssom` headers declare, and the `CSS` namespace.
+    pub fn style_names(&self, decls: &Decls) -> Vec<String> {
+        let d = &decls.groups[&crate::groups::by_name("cssom").expect("the cssom group exists")];
+        let mut names: Vec<String> = d.handles.iter().cloned().chain(d.dicts_in.iter().cloned()).collect();
+        names.extend(self.static_holders().into_iter().filter(|n| n == "CSS"));
+        names.sort();
+        names.dedup();
+        names
+    }
+
+    /// The members of a class by web name, in the order of the IDL.
+    pub fn members(&self, class: &str) -> Vec<(String, Member<'a>)> {
+        let mut out: Vec<(String, Member<'a>)> = Vec::new();
+        for i in &self.functions {
+            let f = &self.plan.functions[*i];
+            if f.iface != class {
+                continue;
+            }
+            let at = match out.iter().position(|(n, _)| *n == f.idl_name) {
+                Some(at) => at,
+                None => {
+                    out.push((f.idl_name.clone(), Member::default()));
+                    out.len() - 1
+                }
+            };
+            match f.kind {
+                FnKind::Getter => out[at].1.getter = Some(f),
+                FnKind::Setter => out[at].1.setter = Some(f),
+                FnKind::Operation | FnKind::Constructor => out[at].1.operations.push(f),
+            }
+        }
+        for (_, m) in &mut out {
+            m.operations.sort_by_key(|f| f.params.len());
+        }
+        out
+    }
+
+    /// Is the interface a list: `length` and `item(index)`? Then the languages index it and loop over it (`list[0]`).
+    pub fn list_item(&self, class: &str) -> Option<&'a Function> {
+        let of = |name: &str, kind: FnKind| {
+            self.functions.iter().map(|i| &self.plan.functions[*i]).find(|f| f.iface == class && f.idl_name == name && f.kind == kind)
+        };
+        of("length", FnKind::Getter)?;
+        of("item", FnKind::Operation).filter(|f| f.params.len() == 1)
+    }
+
+    /// The constants of an interface: web names and values.
+    pub fn constants_of(&self, class: &str) -> Vec<(String, String)> {
+        let all = self.constants.iter().map(|i| &self.plan.constants[*i]);
+        all.filter(|c| c.0 == class).map(|(_, idl, _, _, v, _)| (idl.clone(), v.to_string())).collect()
+    }
+}
+
+/// The functions of a class that share a web name, as a language with properties writes them: one property, or one method
+/// for all the overloads, of which the one with the fewest parameters is first.
+#[derive(Default)]
+pub struct Member<'a> {
+    pub getter: Option<&'a Function>,
+    pub setter: Option<&'a Function>,
+    pub operations: Vec<&'a Function>,
+}
+
+/// An event has no document of its own, but reads its time from one: the runtime finds it, so `timeStamp` stays a property.
+pub fn needs_document_of_event(f: &Function) -> bool {
+    f.explicit_document && !f.is_static && f.kind == FnKind::Getter
 }

@@ -39,9 +39,8 @@ import subset  # noqa: E402
 
 # One entry per output file: (language, output key, path of the generated file relative to bindings/).
 OUTPUTS = [
-    ("node", "module", "js/lib/dom.js"),
+    ("node", "module", "js/lib/node/dom.js"),
     ("node", "addon", "js/addon/dom_addon.c"),
-    ("bun", "ffi", "js/lib/backends/dom_ffi.js"),
     ("go", "module", "go/margen/dom.go"),
     ("go", "bridge", "go/margen/dom_bridge.c"),
     ("go", "bridgeh", "go/margen/dom_bridge.h"),

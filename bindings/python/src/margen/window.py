@@ -21,7 +21,7 @@ from typing import Any, Callable, Iterable, Optional
 
 from . import _runtime
 from ._runtime import Library, Str, check, handle_arg, integer, number, optional_str_arg, run_async, run_on_document_thread, wrap
-from .web import CSSStyleDeclaration, Document, Element
+from .web import CSSStyleDeclaration, CSSStyleProperties, Document, Element
 
 __all__ = ["Window", "Engine", "Style", "Layout"]
 
@@ -166,7 +166,7 @@ class Window:
         """Whether the window runs an engine: `window.has_engine(margen.Style)`."""
         return _c.margen_window_has_engine(self._live(), engine._value)
 
-    def get_computed_style(self, element: Element, pseudo_element: Optional[str] = None) -> CSSStyleDeclaration:
+    def get_computed_style(self, element: Element, pseudo_element: Optional[str] = None) -> CSSStyleProperties:
         """`window.getComputedStyle(element, pseudoElement)`: the live computed style of an element of this window, read as
         `style.width` or `style.get_property_value("--name")`. Needs the `Style` engine.
 

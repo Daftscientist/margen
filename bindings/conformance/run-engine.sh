@@ -30,6 +30,8 @@ run() {
 
 # The struct layouts of Python and Bun against the real headers, before any call can write through them.
 run layout python3 "$here/layout/check.py" --require-bun
+# The TypeScript types and the Python type stubs, where their checkers are installed.
+run types sh "$here/types/check.sh"
 run c sh -c "sh '$here/c/test/run.sh' '$library' && cp '$here/c/build/conformance.txt' '$reports/c.txt'"
 run cpp sh -c "sh '$here/cpp/test/run.sh' '$library' && cp '$here/cpp/build/conformance.txt' '$reports/cpp.txt'"
 # The suite, then the threads and semantics tests (they use only what the library and the test double share), then the
@@ -44,7 +46,8 @@ run python sh -c "cd '$here/python' && env $pytest_env MARGEN_CONFORMANCE_REPORT
     python3 -X faulthandler -m unittest discover -s tests -p 'test_web.py'"
 run bun sh -c "MARGEN_LIBRARY='$library' MARGEN_CONFORMANCE_REPORT='$reports/bun.txt' bun '$here/js/test/conformance.mjs' \
     && MARGEN_LIBRARY='$library' bun '$here/js/test/bun.test.mjs' \
-    && MARGEN_LIBRARY='$library' bun '$here/js/test/semantics.test.mjs'"
+    && MARGEN_LIBRARY='$library' bun '$here/js/test/semantics.test.mjs' \
+    && MARGEN_LIBRARY='$library' bun '$here/js/test/web.test.mjs'"
 
 # The languages that are not supported yet (docs/STUBS.md).
 run_if() {

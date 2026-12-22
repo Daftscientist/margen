@@ -1,4 +1,4 @@
-// Checks of what is particular to the Bun backend, under Bun: bun test/bun.test.mjs (with MARGEN_LIBRARY set).
+// Checks of what is particular to Bun: bun test/bun.test.mjs (with MARGEN_LIBRARY set).
 // The behaviour every language shares is in conformance.mjs; this file is about how the package loads.
 
 import assert from 'node:assert/strict';
@@ -26,7 +26,7 @@ function check(name, body) {
   console.log(`ok ${name}`);
 }
 
-check('Bun picks the bun:ffi backend by itself', () => {
+check('Bun calls the library through bun:ffi by itself', () => {
   const margen = require('../lib');
   assert.equal(margen.backend(), 'bun');
   const document = new margen.Window().document;
@@ -36,8 +36,7 @@ check('Bun picks the bun:ffi backend by itself', () => {
   assert.equal(div.tagName, 'DIV');
 });
 
-check('the generated classes are the ones Node uses', () => {
-  // dom.js is one file for both backends; only the table under backends/ differs.
+check('a document is a node is an event target', () => {
   const margen = require('../lib');
   const document = new margen.Window().document;
   assert.ok(document instanceof margen.Node);

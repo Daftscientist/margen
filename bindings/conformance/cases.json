@@ -372,6 +372,7 @@
       "area": "optional",
       "summary": "A value that is none of the union's types is refused with a TypeError before the library is called.",
       "notApplicable": {
+        "bun": "JavaScript converts the value, as WebIDL says and browsers do: any other value is a boolean for this union (test/web.test.mjs)",
         "go": "the argument has the Go interface type of the union; another type does not compile",
         "csharp": "the argument has the C# type of the union; another type does not compile",
         "swift": "the argument has the Swift enum of the union; another type does not compile",

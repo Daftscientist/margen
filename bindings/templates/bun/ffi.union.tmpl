@@ -1,7 +1,0 @@
-
-  // {{idl}}
-  const {{c}} = rt.union('{{name.idl}}', [{{#value_layout}}'{{kind}}'{{^@last}}, {{/@last}}{{/value_layout}}], [
-{{#members}}
-    { tag: {{tag_value}}, kind: '{{type.kind}}'{{#type.kind==dict}}, dictionary: {{type.c}}, interface: '{{type.interface}}'{{/type.kind==dict}} },
-{{/members}}
-  ]);
