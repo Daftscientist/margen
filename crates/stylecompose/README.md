@@ -30,7 +30,7 @@ The next read of geometry, such as `getBoundingClientRect()`, then lays out what
 
 ## What works today, and what is planned
 
-**Works today, in the whole engine.** The engine job builds this crate's files with the rest of the engine and runs these checks, except the two marked ¹, which it runs once their program has a build target:
+**Works today, in the whole engine.** The engine job builds this crate's files with the rest of the engine and runs these checks:
 
 | What | Checked by |
 |---|---|
@@ -41,9 +41,10 @@ The next read of geometry, such as `getBoundingClientRect()`, then lays out what
 | Style and layout are interleaved for size containers and anchored boxes; root changes (writing mode) reach the view | `margen_g4_p11_plumbing` |
 | `getComputedStyle()` returns used values for boxes: percentages, grid tracks, transforms, logical shorthands | `margen_g4_p5_plumbing` |
 | A style change starts CSS transitions and CSS animations, on elements and on pseudo-elements | `margen_g4_p9_plumbing` |
+| The boxes of generated content (`::before`, `::after`, counters, quotes), of the other pseudo-elements and of list markers, and the values of `display`, render as their references do | The web-platform-tests area "Generated content and the box tree" (394 of 598 pass) and WebKit's own `fast/css-generated-content` and `fast/lists` (23 of 34 pass); a test that passes and stops passing fails the run |
 | Pages render the same as before | The feature tests, the web-platform-tests subset and the LayoutTests reference tests, all of which build their render trees through this code |
 
-¹ This crate's own engine test, [native/Source/Margen/stylecompose_plumbing.cpp](native/Source/Margen/stylecompose_plumbing.cpp). It passed in the engine job on 2026-12-22 with its build target added by hand; the target's entry in the engine's build list is a change outside this crate that is still to land ([docs/STUBS.md](../../docs/STUBS.md)). The other programs run in the engine job today.
+¹ This crate's own engine test, [native/Source/Margen/stylecompose_plumbing.cpp](native/Source/Margen/stylecompose_plumbing.cpp).
 
 **Works today, in this crate alone.** Only its boundary is tested ([tests/boundary.rs](tests/boundary.rs)): every file is recorded once, no crate below the composer includes it or names it, and the composer includes nothing but its own headers, headers of the crates it will depend on, and the 38 renderer and view headers that no crate owns yet ([unclaimed-headers.tsv](unclaimed-headers.tsv)).
 
@@ -52,7 +53,7 @@ The next read of geometry, such as `getBoundingClientRect()`, then lays out what
 - **Building and linking on its own.** It waits for `rendertree` to hold the renderer classes ([docs/plans/rendertree.md](../../docs/plans/rendertree.md)). Then this crate gets a build script like the other C++ crates, depends on `rendertree`, `animtimeline` and `cssstyle`, and installs itself as the document update driver in place of `cssstyle`'s renderer-free one.
 - **A Rust API and tests of its own**: update a document, read the shape of its render tree, and count what a change restyled.
 - **Splitting the update driver.** `DocumentUpdateDriver.cpp` still holds view work next to the composing (hit testing, the caret from a point, event regions, scroll animations, page boxes). That half belongs to the planned `pagerun`.
-- **Tests of this area in the engine job's lists.** The reference tests for generated content, list markers, pseudo-elements and `display` (598 web-platform-tests, of which 394 passed in a trial run on 2026-12-22) are not in the subset yet, nor are WebKit's own for generated content and lists (34, of which 23 passed). Tests of restyling after a change are written in JavaScript, which Margen does not run; until a script engine can be plugged in, `margen_stylecompose_plumbing` covers that ground.
+- **Script tests of restyling.** The web-platform-tests and WebKit's own tests of restyling after a change are written in JavaScript, which Margen does not run; until a script engine can be plugged in, `margen_stylecompose_plumbing` covers that ground.
 
 The precise limits are in [docs/STUBS.md](../../docs/STUBS.md) ("stylecompose"); the plan is in [docs/plans/stylecompose.md](../../docs/plans/stylecompose.md).
 

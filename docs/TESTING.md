@@ -32,17 +32,15 @@ The job is fast enough for every pull request. On the 64-core builder, compiling
 
 ## Results
 
-Measured on 2026-12-21 on the branch that added the engine job (rebased on `main` at `3bc00943`), with the fonts of the CI image. The web-platform-tests figures are from the branch that added the animation area (below), on the same image.
+Measured on 2026-12-22 on the branch that added the `stylecompose` crate (rebased on `main` at `a8876ee3`), with the fonts of the CI image.
 
 | Step | Result |
 |---|---|
-| Build | The whole engine and its 21 programs build and link |
-| Plumbing | 15 of 15 programs pass |
+| Build | The whole engine and its 22 programs build and link |
+| Plumbing | 16 of 16 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests subset | Conformance 89.6%: 13,594 of 15,175 enrolled tests pass. Coverage 7.9%: 3,239 of 41,030 applicable test files are enrolled |
-
-| Web-platform-tests subset | 13,951 of 15,548 tests pass (89.7%) |
-| LayoutTests reftests | 903 of 1,074 tests pass (84.1%); 880 of the passes are not blank versus blank |
+| Web-platform-tests subset | Conformance 88.8%: 14,345 of 16,146 enrolled tests pass. Coverage 10.3%: 4,210 of 41,030 applicable test files are enrolled |
+| LayoutTests reftests | 926 of 1,108 tests pass (83.6%); 903 of the passes are not blank versus blank |
 
 ### Web-platform-tests subset, by area
 
@@ -58,11 +56,14 @@ This table groups the subset by what its tests check, as the run measured it on 
 | Conditional rules and media queries | 179 | 192 | 93.2% |
 | Block and inline layout | 2,291 | 2,403 | 95.3% |
 | Animations and transitions | 2,452 | 2,710 | 90.5% |
-| **All** | **13,951** | **15,548** | **89.7%** |
+| Generated content and the box tree | 394 | 598 | 65.9% |
+| **All** | **14,345** | **16,146** | **88.8%** |
 
 The animations area covers `css/css-animations/`, `css/css-transitions/` and `web-animations/`: the parsing and computed-value tests and the reftests of the two CSS modules, and the web-animations tests that are plain `test()` calls (the interpolation, addition and accumulation of every property, the timing and effect interfaces, the timing model). Of its 2,710 tests, 1,923 are the animation-types tests, 194 other web-animations tests and 593 the two CSS modules. The animation-types failures are properties or values the engine does not support yet (for example `block-step-*`, `column-height`, `flow-start`), and the timing failures are checks that WebKit makes in its script bindings, which the harness does not go through (an infinite or NaN delay is a `TypeError` there, and an invalid easing string is rejected there). The tests that need promises, events, frames or a script engine's objects (`promise_test`, `animation.finished`, `getAnimations()`) are left out and counted in `left_out_not_literal`.
 
 The conditional rules and media queries area is the reftests of `css/css-conditional/` and `css/mediaqueries/` (the `css-conditional` and `mediaqueries` parsing tests are read like the other modules', and none of them is a literal helper call yet). `css/cssom/` is part of the CSSOM area and has no reftest in the selection. `css/css-variables/` is part of the cascade area.
+
+The generated content area (added 2026-12-22 with the `stylecompose` crate, and measured on its branch) holds the reftests of `css/css-content/`, `css/css-pseudo/`, `css/css-lists/`, `css/css-display/`, `css/CSS2/generate/` and `css/CSS2/lists/`: the boxes of `::before` and `::after`, counters and quotes, list markers, the other pseudo-elements and the values of `display`, which the style composer builds into the box tree. The web-platform-tests of restyling after a change are script tests and are not in it; the plumbing program `margen_stylecompose_plumbing` checks that ground.
 
 The README's table is the current one, updated after every merge. The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than the tests at the pinned WPT revision. Most of the HTML parsing failures (84 of 103) are processing instructions: the tests at this revision expect them to stay processing instructions in the tree, and WebKit 2.54 turns them into comments, the older rule. Most others are NULL characters in foreign content.
 
@@ -72,11 +73,13 @@ The README's table is the current one, updated after every merge. The failures a
 |---|---:|---:|
 | `fast/block` | 109 | 121 |
 | `fast/css` | 296 | 335 |
+| `fast/css-generated-content` | 9 | 17 |
 | `fast/inline` | 184 | 198 |
+| `fast/lists` | 14 | 17 |
 | `fast/selectors` | 14 | 15 |
 | `fast/text` | 300 | 405 |
 
-Most `fast/text` failures depend on fonts: WebKit's own test runner installs fonts that the CI image does not have.
+Most `fast/text` failures depend on fonts: WebKit's own test runner installs fonts that the CI image does not have. `fast/dynamic` is scanned too, and every reftest in it is left out because it changes the page from a script.
 
 ## Web-platform-tests: conformance and coverage
 

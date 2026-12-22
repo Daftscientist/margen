@@ -27,6 +27,7 @@
 #include "RenderElement.h"
 #include <cstdio>
 #include <cstdlib>
+#include <string>
 #include <wtf/Vector.h>
 #include <wtf/text/MakeString.h>
 

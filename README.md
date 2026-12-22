@@ -36,8 +36,8 @@
   <!-- readme-stats:end -->
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="WPT conformance 89.7%: 13,951 of 15,548 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-89.7%25-536F0A?labelColor=181B17"></a>
-  <a href="#web-platform-tests-results"><img alt="WPT coverage 8.8%: 3,612 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-8.8%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT conformance 88.8%: 14,345 of 16,146 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-88.8%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT coverage 10.3%: 4,210 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-10.3%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
 
@@ -163,7 +163,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 
 Every crate runs its engine code on one engine thread, started on first use, so crates share one program. How Stage 1 was reached is in [docs/plans/stage1-link.md](docs/plans/stage1-link.md) and in each crate's README.
 
-**The whole engine, tested.** The crates' code, put back together as one CMake build of the whole engine, is built, linked and tested by the [engine workflow](.github/workflows/engine.yml): the plumbing programs that check how the crates' parts are wired, the feature tests, the web-platform-tests subset below and 1,074 of WebKit's own reference tests, of which 903 pass ([docs/TESTING.md](docs/TESTING.md)). A test that passed and stops passing fails the run. The workflow is set up to run on every pull request; see the note on Depot above, since no run has finished on GitHub yet, and the figures here are from a measurement on 2026-12-22. Before the crates became the source (2026-12-16) the same build passed the reference tests in `tests/golden/` (last fully verified 2026-11-25, commit `a4f3408a`); those results remain the target the crates must match.
+**The whole engine, tested.** The crates' code, put back together as one CMake build of the whole engine, is built, linked and tested by the [engine workflow](.github/workflows/engine.yml): the plumbing programs that check how the crates' parts are wired, the feature tests, the web-platform-tests subset below and 1,108 of WebKit's own reference tests, of which 926 pass ([docs/TESTING.md](docs/TESTING.md)). A test that passed and stops passing fails the run. The workflow is set up to run on every pull request; see the note on Depot above, since no run has finished on GitHub yet, and the figures here are from a measurement on 2026-12-22. Before the crates became the source (2026-12-16) the same build passed the reference tests in `tests/golden/` (last fully verified 2026-11-25, commit `a4f3408a`); those results remain the target the crates must match.
 
 ### Web-platform-tests results
 
@@ -177,9 +177,9 @@ A curated subset of [web-platform-tests](https://web-platform-tests.org/), run a
 | HTML parsing and serialization | 1,838 | 1,941 | 94.7% | 1 | 554 | 0.2% |
 | DOM | 963 | 963 | 100.0% | 1 | 1,257 | 0.1% |
 | HTML elements and rendering | 0 | 0 | n/a | 0 | 2,666 | 0.0% |
-| CSS selectors | 324 | 382 | 84.8% | 138 | 1,127 | 12.2% |
+| CSS selectors | 390 | 492 | 79.3% | 248 | 1,127 | 22.0% |
 | CSS cascade, values and syntax | 401 | 417 | 96.2% | 409 | 1,860 | 22.0% |
-| CSS block and inline layout | 4,299 | 4,942 | 87.0% | 2,626 | 11,569 | 22.7% |
+| CSS block and inline layout | 4,627 | 5,430 | 85.2% | 3,114 | 11,569 | 26.9% |
 | CSS flexbox, grid, tables and columns | 1,114 | 1,237 | 90.1% | 67 | 7,149 | 0.9% |
 | CSS text and fonts | 1,271 | 1,585 | 80.2% | 178 | 4,525 | 3.9% |
 | CSS painting and effects | 1,289 | 1,371 | 94.0% | 96 | 5,818 | 1.7% |
@@ -188,7 +188,7 @@ A curated subset of [web-platform-tests](https://web-platform-tests.org/), run a
 | SVG | 0 | 0 | n/a | 0 | 883 | 0.0% |
 | Events, selection and observers | 0 | 0 | n/a | 0 | 835 | 0.0% |
 | Images | 0 | 0 | n/a | 0 | 68 | 0.0% |
-| **All** | **13,951** | **15,548** | **89.7%** | **3,612** | **41,030** | **8.8%** |
+| **All** | **14,345** | **16,146** | **88.8%** | **4,210** | **41,030** | **10.3%** |
 
 Measured on 2026-12-22 at commit [`ca509a15`](https://github.com/Daftscientist/margen/commit/ca509a152231f9663ec2f8eebdc9cc0f65c6c3fe), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
