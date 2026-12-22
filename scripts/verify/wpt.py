@@ -3,7 +3,7 @@
 # Copyright (c) 2026 Margen contributors
 """Run the curated web-platform-tests subset against the integrated engine and compare it with the baseline.
 
-The subset (tests/wpt/README.md) has six areas. Three of its parts need no JavaScript and run as written: the
+The subset (tests/wpt/README.md) has seven areas. Three of its parts need no JavaScript and run as written: the
 reference tests of the areas' directories, through margen_reftest (scripts/run-reftests.py). The rest are testharness.js
 tests, which cannot run without a JavaScript engine; their data is read instead (scripts/verify/wpt_cases.py) and
 margen_wpt performs each case with the engine's DOM and CSSOM.
@@ -47,6 +47,7 @@ AREAS = [
     ("Block and inline layout", ["css/CSS2/%s/" % d for d in (
         "normal-flow", "linebox", "floats", "floats-clear", "margin-padding-clear", "visudet", "visuren", "box-display",
         "text")]),
+    (wpt_cases.ANIMATIONS_AREA, ["css/css-animations/", "css/css-transitions/", "web-animations/"]),
 ]
 
 

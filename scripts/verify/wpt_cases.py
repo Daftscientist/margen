@@ -17,11 +17,16 @@ QSA_TEST = "dom/nodes/ParentNode-querySelector-All.html"
 QSA_CONTENT = "dom/nodes/ParentNode-querySelector-All-content.html"
 SELECTORS_PARSING_DIR = "css/selectors/parsing"
 
+# The README's name for the animation area: the parsing tests of the two animation modules, the tests of
+# web-animations and the reftests of all three directories are counted under it, not under CSSOM and computed style.
+ANIMATIONS_AREA = "Animations and transitions"
+ANIMATION_MODULES = ["css-animations", "css-transitions"]
+
 # The CSS modules whose parsing/ tests are read for the CSSOM (specified values) and computed-style areas.
 CSS_PARSING_MODULES = [
-    "CSS2", "css-align", "css-backgrounds", "css-box", "css-cascade", "css-color", "css-display", "css-flexbox",
-    "css-fonts", "css-grid", "css-lists", "css-logical", "css-overflow", "css-position", "css-sizing", "css-text",
-    "css-ui", "css-writing-modes",
+    "CSS2", "css-align", "css-animations", "css-backgrounds", "css-box", "css-cascade", "css-color", "css-display",
+    "css-flexbox", "css-fonts", "css-grid", "css-lists", "css-logical", "css-overflow", "css-position", "css-sizing",
+    "css-text", "css-transitions", "css-ui", "css-writing-modes",
 ]
 
 
@@ -234,12 +239,14 @@ def css_helper_cases(wpt):
         return sorted(os.path.join(directory, f) for f in os.listdir(full) if f.endswith((".html", ".htm")))
 
     property_area = lambda kind: "Cascade and computed style" if kind == "computed" else "CSSOM"
+    animation_area = lambda kind: ANIMATIONS_AREA
     for module in CSS_PARSING_MODULES:
+        area_for = animation_area if module in ANIMATION_MODULES else property_area
         for path in files("css/%s/parsing" % module):
             text = open(os.path.join(wpt, path), encoding="utf-8", errors="replace").read()
             if "/css/support/parsing-testcommon.js" not in text and "/css/support/computed-testcommon.js" not in text:
                 continue
-            found, left = _helper_cases(path, text, property_area)
+            found, left = _helper_cases(path, text, area_for)
             cases += [c for c in found if c["kind"] in ("valid", "invalid", "computed")]
             skipped += left
     for path in files(SELECTORS_PARSING_DIR):
