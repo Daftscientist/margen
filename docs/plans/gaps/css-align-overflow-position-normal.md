@@ -43,6 +43,6 @@ Done, with a correction to the brief: the parser was not the only cause. The com
 - the four value types and their `resolve()`: `crates/cssparse/native/Source/WebCore/style/values/align/StyleAlignItems.{h,cpp}` and `StyleJustifyItems.{h,cpp}`, `crates/svgdom/native/Source/WebCore/style/values/align/StyleAlignSelf.h` and `StyleJustifySelf.h`, `crates/cssstyle/native/Source/WebCore/style/values/align/StyleAlignSelf.cpp` and `StyleJustifySelf.cpp`;
 - the conversions, `crates/cssstyle/native/Source/WebCore/style/conversion/StyleAlignItems+Conversion.cpp` and `StyleJustifyItems+Conversion.cpp`.
 
-The files outside the package's paths came to the hub as a patch (`gap-css-a.needs-outside.patch`). Layout reads `normal` as before; the overflow keyword now reaches `StyleSelfAlignmentData`, where `safe` and `unsafe` apply as they do for a position keyword.
+The files outside the package's paths came to the hub as a patch (`gap-css-a.needs-outside.patch`). Layout reads `normal` as before (`StyleSelfAlignmentData::isNormal()` looks at the position only); the overflow keyword now reaches `StyleSelfAlignmentData` with it, and the layout code that reads `overflow()` treats it as it does after a position keyword. No reftest of the subset checks that case.
 
 Measured gain: 34 of 34 tests pass, no regression.
