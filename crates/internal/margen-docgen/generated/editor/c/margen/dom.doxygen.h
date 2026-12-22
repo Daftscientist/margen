@@ -3401,7 +3401,7 @@ margen_status margen_element_set_class_name(margen_element* self, margen_str val
  *
  * @note Never fails.
  *
- * @return the element's class list (always the same object).
+ * @return a live view of the element's classes: it changes when the element does.
  *
  * @par Example
  * ```c
@@ -3409,10 +3409,10 @@ margen_status margen_element_set_class_name(margen_element* self, margen_str val
  * {
  *     margen_status status = MARGEN_OK;
  *     margen_dom_token_list* classes = NULL;
- *     bool toggle_result = false;
  *
  *     classes = margen_element_class_list(element);
- *     status = margen_dom_token_list_toggle(classes, margen_str_from_cstr("active"), (margen_optional_bool){ .has_value = false }, &toggle_result);
+ *     margen_str tokens_items[] = { margen_str_from_cstr("active") };
+ *     status = margen_dom_token_list_add(classes, (margen_str_slice){ tokens_items, 1 });
  *     if (status != MARGEN_OK)
  *         goto done;
  *
@@ -3635,7 +3635,7 @@ margen_status margen_element_get_attribute_names(margen_element* self, margen_st
  * The value of an attribute, by name. In an HTML document, the name is matched in lower case for HTML elements, so
  * `"HREF"` finds `href`.
  *
- * @note an attribute's value and the matching property can differ: `getAttribute("href")` gives what was written (`"/about"`), while `link.href` gives the resolved URL.
+ * @note this gives what was written. For the `href` attribute of a link that may be `"/about"`, where the link's own address is the whole URL.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *

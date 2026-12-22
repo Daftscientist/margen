@@ -3,7 +3,7 @@ title: Install
 group: Start
 order: 1
 summary: Get Margen running with C.
-short: Build the engine once from source, collect it into one folder, and give that folder to your compiler.
+short: Margen is not published yet, so build it once from source. Then collect it into one folder and give that folder to your compiler.
 ---
 
 You need Linux on a 64-bit Intel or AMD computer, a C11 compiler and [Rust](https://rustup.rs) for the build.
@@ -15,7 +15,7 @@ sudo apt install clang-20 lld-20 pkg-config libglib2.0-dev \
   libicu-dev libharfbuzz-dev libxml2-dev
 ```
 
-## 2. Build the engine
+## 2. Build Margen
 
 ```sh
 git clone https://github.com/Daftscientist/margen ~/margen

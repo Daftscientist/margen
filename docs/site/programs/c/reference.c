@@ -7817,10 +7817,10 @@ static margen_status element_class_list(margen_element* element)
 {
     margen_status status = MARGEN_OK;
     margen_dom_token_list* classes = NULL;
-    bool toggle_result = false;
 
     classes = margen_element_class_list(element);
-    status = margen_dom_token_list_toggle(classes, margen_str_from_cstr("active"), (margen_optional_bool){ .has_value = false }, &toggle_result);
+    margen_str tokens_items[] = { margen_str_from_cstr("active") };
+    status = margen_dom_token_list_add(classes, (margen_str_slice){ tokens_items, 1 });
     if (status != MARGEN_OK)
         goto done;
     show_finished();

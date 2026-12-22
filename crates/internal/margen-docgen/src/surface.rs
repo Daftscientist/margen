@@ -274,7 +274,7 @@ impl Surface {
                             let raw = rest.split(' ').next().unwrap_or_default();
                             match (raw.strip_prefix('['), ty.strip_prefix("...")) {
                                 (Some(optional), _) => format!("{}?: {ty}", optional.trim_end_matches(']').split('=').next().unwrap_or_default()),
-                                (None, Some(item)) => format!("...{raw}: {item}[]"),
+                                (None, Some(item)) => format!("...{raw}: {}[]", item.trim_end_matches("[]")),
                                 _ => format!("{raw}: {ty}"),
                             }
                         })

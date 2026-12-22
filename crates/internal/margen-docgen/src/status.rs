@@ -59,6 +59,7 @@ pub fn badge(docs: &Docs, tile: &str) -> Result<String, String> {
 const JOBS: &[(&str, Proof, &str)] = &[
     ("Open HTML and XML", Proof::Member("Window", "constructor"), "read find"),
     ("Read names and attributes", Proof::Member("Element", "getAttribute"), "read find"),
+    ("Read and write text", Proof::Member("Node", "textContent"), "find"),
     ("Change the page", Proof::Member("Node", "appendChild"), "change"),
     ("Listen to events", Proof::Member("EventTarget", "addEventListener"), "events"),
     ("Work from several threads", Proof::Program("threads worker"), "threads async"),
@@ -204,8 +205,8 @@ fn jobs(docs: &Docs) -> Piece {
         html.push_str("</tr>");
         md.push('\n');
     }
-    html.push_str("<tr><th scope=\"row\">Calls you can make</th>");
-    md.push_str("| Calls you can make |");
+    html.push_str("<tr><th scope=\"row\">Calls in the reference</th>");
+    md.push_str("| Calls in the reference |");
     for lang in Lang::SHOWN {
         let calls = calls(docs, lang);
         write!(html, "<td><a class=\"count\" href=\"{}/reference/index.html\">{calls}</a></td>", lang.slug()).unwrap();

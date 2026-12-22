@@ -18,7 +18,9 @@ fn main() -> Result<(), DomException> {
     println!("{}", first.text_content().unwrap());
 
     let fruit = document.query_selector_all("#basket .fruit")?;
-    println!("{} fruit", fruit.length());
+    for i in 0..fruit.length() {
+        println!("{i}: {}", fruit.item(i)?.unwrap().text_content().unwrap());
+    }
 
     println!("{}", first.closest("ul")?.unwrap().id());
     println!("{}", document.query_selector("table")?.is_none());

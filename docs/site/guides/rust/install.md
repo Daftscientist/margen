@@ -3,7 +3,7 @@ title: Install
 group: Start
 order: 1
 summary: Add Margen to a Rust project.
-short: Get the tools, clone Margen, and add it to your project by path.
+short: Margen is not on crates.io yet, so clone it and add it to your project by path.
 ---
 
 You need Linux on a 64-bit Intel or AMD computer and [Rust](https://rustup.rs).
@@ -30,6 +30,6 @@ export CC=clang-20 CXX=clang++-20
 cargo build
 ```
 
-The first build compiles the engine and takes a while. Later ones are quick.
+The first build compiles all of Margen and takes a while. Later ones are quick.
 
 Next, [write your first program](quickstart.md).

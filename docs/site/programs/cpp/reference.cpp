@@ -3954,7 +3954,7 @@ static void element_class_list([[maybe_unused]] margen::Window& window)
     auto element = make_element(window);
     // [example Element.classList]
     auto classes = element.class_list();
-    classes.toggle("active");
+    classes.add({ "active" });
     show_finished();
     // [example end]
 }

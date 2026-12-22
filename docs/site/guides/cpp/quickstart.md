@@ -15,6 +15,7 @@ Save this as `quickstart.cpp` next to your `CMakeLists.txt`. [Install](install.m
 - `margen::Window` read your HTML, as a browser does.
 - `query_selector` found the heading.
 - `class_list` gave it a class, and the CSS rule for that class began to apply.
+- `Engine::Style` turned on styles. [Leave it out](../windows.md) when you only read or change a page.
 - `get_computed_style` told you the colour that won.
 
 The page lives in memory. Nothing opens on your screen, and nothing needs freeing.

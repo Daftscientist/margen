@@ -3,7 +3,7 @@ title: Change a page
 group: Tasks
 order: 2
 summary: Make elements, set attributes and put things in the page.
-short: Make an element from the document, set it up, and append it where it belongs.
+short: Make an element from the document, give it attributes, and append it to another one.
 ---
 
 {{program build}}
@@ -13,6 +13,12 @@ short: Make an element from the document, set it up, and append it where it belo
 {{Document.createElement}} makes an element that is in no page yet. {{Node.appendChild}} puts it inside another one, at the end.
 
 An element has one place. Append it again and it moves.
+
+## Add to a list
+
+{{program add-item}}
+
+This list is opened [as XML](read.md), because you cannot reach into an HTML page yet. You cannot set text yet either.
 
 ## Attributes
 

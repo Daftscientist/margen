@@ -1,5 +1,8 @@
 # What each argument is, in a few words: the argument's name in snake_case, or Interface.member.name where one member
 # means something else by it, then the words. A name in "options" or "init" is a set of settings.
+Document.constructor.document	any document you have; the new one does not join its page
+Document.createElement.local_name	the name of the tag, such as `"li"`
+Document.createElement.options	only for custom elements
 Document.createProcessingInstruction.target	the name after `<?`
 Document.getElementsByTagName.qualified_name	the name of the element, or `"*"` for all
 Element.getElementsByTagName.qualified_name	the name of the element, or `"*"` for all

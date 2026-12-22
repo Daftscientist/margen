@@ -17,6 +17,11 @@ int main(void)
 
     margen_node* added = NULL;
     check(margen_node_append_child(margen_element_as_node(list), margen_element_as_node(plum), &added));
+
+    margen_string price = { NULL, 0 };
+    check(margen_element_get_attribute(plum, S("data-price"), &price));
+    print(price);
+
     check(margen_element_remove(lemon));
     print(margen_element_outer_html(list));
 

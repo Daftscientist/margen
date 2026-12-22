@@ -3882,7 +3882,7 @@ fn element_class_list(window: &Window) -> Result<(), DomException> {
     let element = make_element(window)?;
     // [example Element.classList]
     let classes = element.class_list();
-    classes.toggle("active", None)?;
+    classes.add(&["active"])?;
     show_finished();
     // [example end]
     Ok(())

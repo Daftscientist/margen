@@ -3,7 +3,7 @@ title: Install
 group: Start
 order: 1
 summary: Get Margen running with Bun.
-short: Build the engine once from source. Then link the package into your project.
+short: Margen is not published yet, so build it once from source. Then link the package into your project.
 ---
 
 You need Linux on a 64-bit Intel or AMD computer, Bun 1.1 or newer, and [Rust](https://rustup.rs).
@@ -15,7 +15,7 @@ sudo apt install clang-20 lld-20 pkg-config libglib2.0-dev \
   libicu-dev libharfbuzz-dev libxml2-dev
 ```
 
-## 2. Build the engine
+## 2. Build Margen
 
 ```sh
 git clone https://github.com/Daftscientist/margen ~/margen

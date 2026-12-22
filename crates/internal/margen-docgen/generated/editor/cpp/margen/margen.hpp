@@ -10249,12 +10249,12 @@ public:
     /**
      * The element's classes as a list. A change to the list changes the `class` attribute, and the other way round.
      *
-     * @return the element's class list (always the same object).
+     * @return a live view of the element's classes: it changes when the element does.
      *
      * @par Example
      * ```cpp
      * auto classes = element.class_list();
-     * classes.toggle("active");
+     * classes.add({ "active" });
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#classList
@@ -10363,7 +10363,7 @@ public:
      * The value of an attribute, by name. In an HTML document, the name is matched in lower case for HTML elements, so
      * `"HREF"` finds `href`.
      *
-     * @note an attribute's value and the matching property can differ: `getAttribute("href")` gives what was written (`"/about"`), while `link.href` gives the resolved URL.
+     * @note this gives what was written. For the `href` attribute of a link that may be `"/about"`, where the link's own address is the whole URL.
      *
      * @return the value as written, or null if the element has no such attribute.
      *

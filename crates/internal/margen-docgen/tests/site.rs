@@ -112,6 +112,15 @@ fn a_word_of_html_stays_as_it_is() {
 }
 
 #[test]
+fn an_error_no_program_can_make_is_not_listed() {
+    // Python and Bun find an argument of the wrong kind when the call runs, the other compilers before that.
+    let element = |lang: &str| text(&format!("{lang}/reference/Element.md"));
+    assert!(element("python").contains("- **Errors:** `TypeError` for an argument of the wrong kind."));
+    assert!(!element("rust").contains("of the wrong kind") && !element("cpp").contains("of the wrong kind"));
+    assert!(!element("c").contains("The status says"));
+}
+
+#[test]
 fn a_member_that_fails_has_a_badge_and_no_example() {
     let page = text("python/reference/Element.md");
     let id = page.split("### `id`").nth(1).unwrap().split("###").next().unwrap();

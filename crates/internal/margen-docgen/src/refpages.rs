@@ -117,7 +117,8 @@ fn member_doc(docs: &Docs, lang: Lang, interface: &str, web: &str, declarations:
     let fails = member.is_some_and(|m| m.functions.iter().any(|f| f.status));
     let errors = match description.and_then(|d| d.errors.as_ref()) {
         Some(e) => Some(pages::errors_text(lang, &say(e).0)),
-        None if lang == Lang::C && fails => Some("The status says what went wrong.".into()),
+        // The compiler already refuses an argument of the wrong kind.
+        None if matches!(lang, Lang::Rust | Lang::Cpp | Lang::C) => None,
         None if fails && member.is_some_and(|m| m.setter().is_some()) => Some(format!("{} when you set it to a value of the wrong kind.", pages::error_in(lang, "TypeError").unwrap_or_default())),
         None if fails && member.is_some_and(|m| !m.functions.iter().all(|f| f.params.is_empty())) => Some(format!("{} for an argument of the wrong kind.", pages::error_in(lang, "TypeError").unwrap_or_default())),
         None => None,
@@ -135,7 +136,11 @@ fn member_doc(docs: &Docs, lang: Lang, interface: &str, web: &str, declarations:
         sentence,
         more,
         params,
-        returns: description.and_then(|d| d.returns.as_ref()).map(|r| say(r).0),
+        returns: description.and_then(|d| d.returns.as_ref()).map(|r| say(r).0).map(|r| {
+            // A `margen_string` is a struct, so it is its text that can be missing.
+            let string = lang == Lang::C && declarations.iter().any(|d| d.signature.starts_with("margen_string ") || d.signature.contains("margen_string* result"));
+            if string { r.replace("`NULL`", "a string whose `data` is `NULL`") } else { r }
+        }),
         errors,
         badge: match (engine, docs.examples.failure(lang, interface, web)) {
             (Engine::Layout, _) => Some(NEEDS_LAYOUT),
@@ -546,7 +551,8 @@ pub fn index_page(docs: &Docs, lang: Lang) -> Page {
         write!(html, "<li><a href=\"{name}.html\"><code>{}</code><span>{}</span></a></li>", breakable(&shown), markdown::inline(sentence)).unwrap();
         writeln!(md, "- [`{shown}`]({name}.md): {sentence}").unwrap();
     }
-    html.push_str("</ul>");
+    html.push_str("</ul><p>What does not work yet is on the <a href=\"../../status.html\">status page</a>.</p>");
+    md.push_str("\nWhat does not work yet is on the [status page](../../status.md).\n");
     let short = format!("Everything you can call from {}: {count} calls on {} kinds of object.", lang.title(), list.len());
     Page {
         path: format!("{}/reference/index", lang.slug()),

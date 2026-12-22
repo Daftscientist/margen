@@ -3,7 +3,7 @@ title: Change a page
 group: Tasks
 order: 2
 summary: Make, move and remove elements, and write HTML back.
-short: Make an element, set its text, and append it. Ask for the HTML when you are done.
+short: Make an element, give it text and attributes, and append it. Read back what you like.
 ---
 
 {{program change}}
@@ -18,7 +18,7 @@ short: Make an element, set its text, and append it. Ask for the HTML when you a
 
 {{program classes}}
 
-A few functions take a list of strings. Give them an array and its length.
+A few functions take a list of strings, a `margen_str_slice`. It is an array and its length.
 
 ## An element has one place
 

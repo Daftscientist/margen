@@ -14,6 +14,7 @@ fn main() -> Result<(), DomException> {
     plum.set_text_content(Some("Plum"))?;
     plum.set_attribute("data-price", "0.30")?;
     list.append_child(&plum)?;
+    println!("{}", plum.get_attribute("data-price")?.unwrap());
 
     document.query_selector("li")?.unwrap().remove()?;
     println!("{}", list.outer_html());

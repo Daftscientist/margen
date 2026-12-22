@@ -17,6 +17,8 @@ short: Ask the document for what matches a CSS selector. The result comes back t
 - {{Element.closest}} goes up to the nearest match.
 - {{Element.firstElementChild}} and {{Element.nextElementSibling}} walk the elements.
 - {{Node.textContent}} is all the text inside.
+- {{Element.getAttribute}} reads an attribute. The string's `data` is `NULL` when the attribute is not there.
+- {{Element.className}} is all the classes in one string.
 
 ## Views of one object
 

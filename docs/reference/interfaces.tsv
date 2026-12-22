@@ -1,7 +1,7 @@
 # The interfaces of the reference, in the order the pages list them: section, interface, what it is in one sentence.
 # "Most used" comes first; the rest of a section follows its first line.
 Page	Window	A page: the document, its size and its settings.
-Page	Document	The parsed page. Find and make elements here.
+Page	Document	The parsed page. Everything you do starts here.
 Page	Element	One element, such as `<p>` or `<a>`. Most of what you do is here.
 Page	Node	What every part of the page is: elements, text and comments.
 Page	HTMLElement	What every HTML element adds, such as `title` and `style`.

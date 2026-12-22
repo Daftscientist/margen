@@ -18,7 +18,9 @@ Both also work on an element, and then look only inside it.
 
 - {{Element.closest}} goes up to the nearest match.
 - {{Element.firstElementChild}} and {{Element.nextElementSibling}} walk the elements.
-- {{Node.textContent}} is all the text inside.
+- {{Node.textContent}} is all the text inside. It is empty only for a node that cannot hold text, such as a document.
+- {{Element.getAttribute}} reads an attribute. It is empty when the attribute is not there.
+- {{Element.className}} is all the classes, and {{DOMTokenList.contains}} looks for one.
 
 ## Kinds of element
 

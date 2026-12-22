@@ -13,10 +13,12 @@ Save this as `quickstart.js` and run it with `bun quickstart.js`.
 ## What happened
 
 - `new Window` read your HTML, as a browser does.
-- `firstChild` gave the `<html>` element. `Element.downcast` lets you use it as an element.
+- `firstChild` gave the `<html>` element. It could have been text, so `Element.downcast` checks that it is an element.
 - `classList` and `setAttribute` changed the page.
 
 The page lives in memory. Nothing opens on your screen.
+
+You cannot reach what is inside `<body>` yet. [Read a page](read.md) says what works instead.
 
 ## Next
 
