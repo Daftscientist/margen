@@ -155,9 +155,10 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 116 | [Tables: white space, collapsed tracks and overflow](gaps/css-tables-other.md) (opened 2026-12-22) | 7 |  | 7 |  | 4 | 1.8 | layout | rendertree | checked |
 | 117 | [Flexbox: aspect ratios, form controls and intrinsic sizes of items](gaps/css-flexbox-form-controls-and-intrinsic-sizes.md) (opened 2026-12-22) | 14 |  | 14 |  | 6 | 2.3 | layout | boxlayout, rendertree | checked |
 | 118 | [Flexbox: safe alignment, paint order, vertical -webkit-box and text at fractions of a pixel](gaps/css-flexbox-other.md) (opened 2026-12-22) | 9 |  | 9 |  | 4 | 2.2 | layout | boxlayout, boxpaint | checked |
+| 119 | [Two tests that a render tree dump of WebKit contradicts](gaps/wpt-against-render-tree-dumps.md) (opened 2026-12-22) | 2 |  | 2 |  | 0.5 | 4.0 | layout | - | checked |
 | | **All 89 groups** | **1752** | **1461** | **120** | **171** | **170.5** | | | | |
 
-The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either. Group 97 holds four LayoutTests that passed before group 16 was done; they are not in the totals either. Group 100 holds two reftests that failed in the baseline but were in no group, and group 101 five tests of group 49; neither is added to the totals. Groups 102 to 118 hold the 166 reftests of `css/css-multicol`, `css/css-flexbox`, `css/css-tables` and `css/css-position` that still fail after the package `gap-flex-table-columns`, with its patch to files outside its paths applied; these areas were enrolled after the first triage, so they are not in the totals. Two more failures of `css/css-flexbox` are group 100.
+The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either. Group 97 holds four LayoutTests that passed before group 16 was done; they are not in the totals either. Group 100 holds two reftests that failed in the baseline but were in no group, and group 101 five tests of group 49; neither is added to the totals. Groups 102 to 119 hold the 168 reftests of `css/css-multicol`, `css/css-flexbox`, `css/css-tables` and `css/css-position` that still fail after the package `gap-flex-table-columns`, with its patch to files outside its paths applied; these areas were enrolled after the first triage, so they are not in the totals. Two more failures of `css/css-flexbox` are group 100.
 
 ## Progress
 
@@ -226,7 +227,7 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 39. Computed values that keep a keyword or an angle | `gap-css-d` (2026-12-22) | Done. 2 of 6 pass. The 4 background-position cases contradict their own test file and stay failing ([brief](gaps/css-computed-value-keywords.md)). |
 | 94. Grid lanes: how many times an intrinsic auto repeat repeats | `gap-grid-lanes` (2026-12-22) | Done. 12 of 14 pass; the other two contradict the rest of their files and moved to group 114. |
 | 57. min-width and max-width on table-column-group | `gap-flex-table-columns` (2026-12-22) | Done. 6 of 6 pass with the package's patch to files outside its paths (`gap-flex-table-columns.needs-outside.patch`); without it none changes. |
-| Multi-column, flexbox, tables and positioning (enrolled after the first triage) | `gap-flex-table-columns` (2026-12-22) | Of 338 failing reftests, 31 pass with the package alone and 139 more with its patch. Tests of other areas pass too: one of `css/css-grid` with the package alone, and with the patch group 57, 12 of `css/css-lists` (files that start with a byte order mark) and another one of `css/css-grid`. The rest is in group 100 (2) and groups 102 to 118 (166), each with a checked cause. The layout of `column-height` and `column-wrap` (group 28 made them parse) is in the patch. |
+| Multi-column, flexbox, tables and positioning (enrolled after the first triage) | `gap-flex-table-columns` (2026-12-22) | Of 338 failing reftests, 31 pass with the package alone and 137 more with its patch. Tests of other areas pass too: one of `css/css-grid` with the package alone, and with the patch group 57, 12 of `css/css-lists` (files that start with a byte order mark), one of `css/css-backgrounds` and another one of `css/css-grid`. The rest is in group 100 (2) and groups 102 to 119 (168), each with a checked cause. The layout of `column-height` and `column-wrap` (group 28 made them parse) is in the patch. |
 
 Together `gap-css-a` made 313 more tests pass, with no regression in either baseline.
 
@@ -1979,3 +1980,15 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `webkit/Source/WebCore/rendering/PositionedLayoutConstraints.cpp`; `crates/rendertree/native/Source/WebCore/rendering/RenderLayer.cpp`
 - **Stage:** layout. **Effort:** 4 days; 2.2 tests per day. **Cause is:** checked.
 - **Brief:** [gaps/css-flexbox-other.md](gaps/css-flexbox-other.md)
+
+### 119. Two tests that a render tree dump of WebKit contradicts
+
+- **Tests:** 2 (2 WPT reftests). List: [gaps/tests/wpt-against-render-tree-dumps.txt](gaps/tests/wpt-against-render-tree-dumps.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Examples:**
+  - WPT reftest: `css/css-multicol/column-break-ink-overflow-after-spanner-001.html`
+  - WPT reftest: `css/css-tables/fixed-table-layout-collapsed-border-rtl-001.html`
+- **Cause:** For each test the change was built and run. It makes the web-platform-test pass, and a dump test of `tests/layouttests/dumps/pass.txt` that passes today would fail; the brief names it for each test.
+- **Crates:** none (the test runner or the test lists)
+- **Files:** `webkit/Source/WebCore/rendering/FixedTableLayout.*`; `tests/layouttests/dumps/`
+- **Stage:** layout. **Effort:** 0.5 days; 4.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/wpt-against-render-tree-dumps.md](gaps/wpt-against-render-tree-dumps.md)

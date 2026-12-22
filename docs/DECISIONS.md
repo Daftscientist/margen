@@ -2094,4 +2094,8 @@ Fixes that also change normal grids. The first four and the last were each confi
 
 **What stays WebKit's way.** A box that cannot be split is cut at the end of its column, each break is chosen where the content does not fit without going back to a better place, and a spanner does not split its parent. The tests that fail for these reasons are in groups 103 to 105 of the [conformance gap list](plans/conformance-gaps.md).
 
+**Where WebKit's own tests want the opposite.** WebKit's behaviour stays, and the two web-platform-tests are in [group 119](plans/gaps/wpt-against-render-tree-dumps.md):
+- A text shadow still moves its line to the next column. The specification does not count what is only painted, but a dump test of WebKit has a line that moves for its shadow. A glyph that is taller than its line no longer moves it; that was 14 tests.
+- The padding of a cell is not added to its percentage width in a table with `table-layout: fixed`. WebKit does it since a later version, so this changes when the pinned LayoutTests move.
+
 **Where the code is.** The larger part is in files outside the package's paths, so it is in the package's patch (`gap-flex-table-columns.needs-outside.patch`): rows of columns, `visibility: collapse` in flexbox, column widths of tables, static positions through columns, and the outline order. The rows are in the patch although `RenderMultiColumnSet` is the package's own file, because without the half in `RenderBlockFlow` and in the painting three tests that pass would fail.
