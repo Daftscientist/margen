@@ -78,6 +78,7 @@ WebCore/DOMPasteAccess.h	Source/WebCore/dom/DOMPasteAccess.h
 WebCore/DOMRectInit.h	Source/WebCore/dom/DOMRectInit.h
 WebCore/DOMRectReadOnly.h	Source/WebCore/dom/DOMRectReadOnly.h
 WebCore/DOMRenderLayer.h	Source/WebCore/dom/DOMRenderLayer.h
+WebCore/DOMStringMap.h	Source/WebCore/dom/DOMStringMap.h
 WebCore/DOMStyleLayer.h	Source/WebCore/dom/DOMStyleLayer.h
 WebCore/DOMTokenList.h	Source/WebCore/html/DOMTokenList.h
 WebCore/DragActions.h	Source/WebCore/platform/DragActions.h
@@ -278,6 +279,7 @@ WebCore/UserStyleSheet.h	Source/WebCore/dom/UserStyleSheet.h
 WebCore/UserStyleSheetTypes.h	Source/WebCore/dom/UserStyleSheetTypes.h
 WebCore/ValidatedFormListedElement.h	Source/WebCore/html/ValidatedFormListedElement.h
 WebCore/ValidationMessage.h	Source/WebCore/html/ValidationMessage.h
+WebCore/ValidityState.h	Source/WebCore/html/ValidityState.h
 WebCore/ViewportArguments.h	Source/WebCore/dom/ViewportArguments.h
 WebCore/Widget.h	Source/WebCore/platform/Widget.h
 WebCore/WindowServices.h	Source/WebCore/dom/WindowServices.h
