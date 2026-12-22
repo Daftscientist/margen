@@ -29,3 +29,11 @@ Failure lines: `property not set` (specified value) and `CSS.supports is false f
 ### May edit
 
 - the two files named in the brief, and `webkit/Source/WebCore/css/CSSProperties.json`
+
+### Result (`gap-css-c`, 2026-12-22)
+
+The cause was right. 8 of 8 tests pass in the engine job.
+
+- The tests follow the current draft, whose grammar is `<visual-box> || <length>` without a lower limit. The parser and `Style::OverflowClipMargin::Length` accept negative lengths.
+- No renderer reads the property yet ([STUBS.md](../../STUBS.md#css-feature-flags-2026-12-22)).
+- The value types, their storage and their conversions are outside the package's paths; they came as the package's needs-outside patch.

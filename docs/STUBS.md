@@ -641,9 +641,9 @@ The engine turns on a CSS property that WebKit ships behind an off-by-default fl
 
 | What | Status |
 |---|---|
-| `line-clamp`, `max-lines`, `block-ellipsis`, `continue` | Off (`CSSLineClampEnabled`). WebKit's longhands follow an older draft (`block-ellipsis: auto`, `continue: auto`, `max-lines: none`), which the current grammar rejects; turned on, three passing WPT cases would fail. The prefixed `-webkit-line-clamp` works as before. Removed by [gap group css-line-clamp-current-draft](plans/gaps/css-line-clamp-current-draft.md). |
+| `line-clamp`, `max-lines`, `block-ellipsis`, `continue` | On, with the grammar of the current draft (2026-12-22, `gap-css-c`). Layout clamps after the number of lines in `max-lines`. `auto` (clamping where the content overflows the height of the box) does not clamp, and `continue: collapse` and `-webkit-legacy` are laid out like `discard`. Removed when `LineClampUpdater` handles them. |
 | `block-step-size`, `block-step-insert`, `block-step-align`, `block-step-round` | Parsed, computed and animated. Block layout applies `block-step-size` only with the initial insert, align and round values (`BlockStepSizing::childHasSupportedStyle`); other combinations are laid out as if `block-step-size` were `none`, as in WebKit. Removed when block layout handles the other values. |
-| `overflow-clip-margin` | Parsed and computed; no renderer reads it, so `overflow: clip` clips at the padding box whatever the margin. Negative lengths are rejected ([gap group css-overflow-clip-margin-negative](plans/gaps/css-overflow-clip-margin-negative.md)). Removed when the clip rectangle uses it. |
+| `overflow-clip-margin` | Parsed and computed, negative lengths included; no renderer reads it, so `overflow: clip` clips at the padding box whatever the margin. Removed when the clip rectangle uses it. |
 | `text-spacing-trim` | `space-all`, `trim-all` and `auto` parse and reach text shaping; `normal`, `space-first`, `trim-start` and `trim-both` are rejected, as WebKit marks them unimplemented ([gap group css-text-spacing-trim-values](plans/gaps/css-text-spacing-trim-values.md)). |
 | `text-group-align` | Parsed and computed; no layout reads it. Removed when inline layout aligns line groups. |
 | `text-justify` | Parsed and computed; justification does not read it and always behaves as `auto`. Removed when inline layout reads it. |
@@ -759,3 +759,21 @@ The default font and `serif` are Noto Serif with the vertical metrics of Times (
 | The fonts of the whole-engine build | Still the machine's, through fontconfig: the web-platform-tests and LayoutTests runners include `/etc/fonts/fonts.conf`. The vertical metrics of the default serif are in the code, but its glyphs and widths come from the machine's Noto Serif, and a machine without that font uses fontconfig's `serif` with that font's own metrics. The CI image installs it (`fonts-noto-core`). Removed when the runners use the bundled fonts ([tests/fonts/README.md](../tests/fonts/README.md#whole-engine-reference-tests)). |
 | Text widths of the default font | Those of Noto Serif, which is wider than Times, so lines can break in other places than in a browser that uses Times. |
 | Four LayoutTests | `fast/multicol/multicol-intrusive-float-orphan`, `fast/text/combining-character-sequence-vertical`, `fast/text/complex-small-caps-non-bmp-capitalize` and `fast/text/system-font-fallback` passed with Noto Serif's own metrics and fail now. The causes are in [group 97](plans/gaps/lt-default-font-metrics.md). |
+
+## CSS values of part C, kept for the computed value (2026-12-22)
+
+These values parse, compute and serialize as the specifications say, and the web-platform-tests of them pass; the rest of the engine does not act on them yet, or only in part ([conformance gaps](plans/conformance-gaps.md), groups 17 to 19, 21, 25, 27, 28, 30, 33 and 49). A style sheet that asks `@supports` for one of them is told that it is supported.
+
+| What | Status |
+|---|---|
+| `fit-content(<length-percentage>)` in the sizing properties and `flex-basis`, `stretch(<length-percentage>)` in `flex-basis` | Laid out as the keywords `fit-content` and `stretch`: the argument is kept for the computed value only. Removed by [gap group 100](plans/gaps/fit-content-function-layout.md). |
+| `hyphenate-limit-chars` | Hyphenation reads `-webkit-hyphenate-limit-before` and `-webkit-hyphenate-limit-after`, not this. The engine has no hyphenation dictionary, so `hyphens: auto` hyphenates nothing either way ([gap group](plans/gaps/lt-hyphenation.md)). Removed with it. |
+| `font-synthesis-position` | Superscript and subscript glyphs are not synthesized for a font that lacks them, whatever the value. Removed when `textshape` synthesizes them. |
+| `scroll-marker-group`, `scroll-target-group`, `scroll-axis-lock` | No scroll markers, no `::scroll-marker` or `::scroll-marker-group` boxes, no target groups, and scrolling does not lock to an axis. Removed when the features are built. |
+| `text-fit` | Text keeps its font size; no line is grown or shrunk to its container. Removed when inline layout fits lines. |
+| `column-height`, `column-wrap` | Multicolumn layout takes the column height from `height` and `max-height` and makes one row of columns. Removed when it lays out rows of columns (CSS Multicol 2). |
+| `word-space-transform` | Spaces are neither inserted, removed nor replaced. Removed when text layout transforms them. |
+| `word-break: auto-phrase` and `manual` | `auto-phrase` breaks lines between words, as ICU finds no phrase boundaries. `manual` is laid out as `normal`, so Thai, Lao and Khmer text is still broken with the dictionary. Removed when line breaking handles them. |
+| `text-align: justify-all` | Computes to `justify` and aligns as `justify`: the last line is not justified, because `text-align` does not set `text-align-last`. Removed when it does. |
+| `outline-color: auto` | Always computes to `currentcolor`; the specification keeps `auto` where `outline-style` is `auto` too. Removed when the value is kept. |
+| `user-select: contain` | Selects like `text`: a selection that starts in the element can leave it. The property is inherited, as in WebKit, where the specification derives the used value of `auto` from the parent. Removed when selection respects the element. |
