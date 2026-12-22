@@ -99,6 +99,7 @@ public:
 
 private:
     void paintRootBoxFillLayers() const;
+    bool paintMaskElement(const Style::MaskLayer&, const Style::Image&, const LayoutRect& borderBox, CompositeOperator) const;
 
     template<typename LayerList> void paintFillLayersImpl(const Color&, const LayerList&, Style::ZoomFactor, const LayoutRect&, BleedAvoidance, CompositeOperator, RenderElement* backgroundObject = nullptr) const;
     template<typename Layer> void paintFillLayerImpl(const Color&, const FillLayerToPaint<Layer>&, const LayoutRect&, BleedAvoidance, const InlineIterator::InlineBoxIterator&, const LayoutRect& backgroundImageStrip = { }, CompositeOperator = CompositeOperator::SourceOver, RenderElement* backgroundObject = nullptr, BaseBackgroundColorUsage = BaseBackgroundColorUse) const;

@@ -230,6 +230,14 @@ static bool hasDescendantInSpace(const RenderLayer& layer)
     return false;
 }
 
+// With `mask-clip: no-clip` a mask does not hide what lies outside the element's box.
+static bool hasUnclippedMask(const RenderElement& renderer)
+{
+    return renderer.hasMask() && std::ranges::any_of(renderer.style().maskLayers().usedValues(), [](auto& layer) {
+        return layer.hasImage() && layer.clip() == FillBox::NoClip;
+    });
+}
+
 void RenderLayer::beginTransparencyLayers(GraphicsContext& context, const LayerPaintingInfo& paintingInfo, const LayoutRect& dirtyRect)
 {
     if (context.paintingDisabled() || (paintsWithTransparency(paintingInfo.paintBehavior) && m_usedTransparency))
@@ -250,7 +258,7 @@ void RenderLayer::beginTransparencyLayers(GraphicsContext& context, const LayerP
         LayoutRect adjustedClipRect = transparencyClipBox(*this, paintingInfo.rootLayer, PaintingTransparencyClipBox, RootOfTransparencyClipBox, paintingInfo.paintBehavior, &dirtyRect);
         // The clip only bounds the transparency layer. It must not cut what the layer's box does not tell: content that
         // is seen in perspective, and the antialiased edges of content that is not aligned with the pixels.
-        if (hasDescendantInSpace(*this))
+        if (hasDescendantInSpace(*this) || hasUnclippedMask(renderer()))
             adjustedClipRect = dirtyRect;
         if (!context.getCTM().isIdentityOrTranslation())
             adjustedClipRect.inflate(1);
