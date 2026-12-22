@@ -26,12 +26,12 @@ Updated 2026-12-22 by the package `gap-font-strut`: `css/CSS2/text/white-space-m
 
 ### Result
 
-Done on 2026-12-22 (package `gap-inline-floats`): 1 of 3 passes, 1 more with the patch. The first guess (collapsing in mixed blocks) is wrong: the white space is laid out right. The list keeps the 2 tests that do not pass in this tree.
+Done on 2026-12-22 (package `gap-inline-floats`): 2 of 3 pass. The first guess (collapsing in mixed blocks) is wrong: the white space is laid out right. The list keeps the 1 test that does not pass in this tree.
 
 | Test | Cause | State |
 |---|---|---|
 | `white-space-mixed-002` | The vertical metrics of the default font. | Passes since group 16. |
-| `white-space-mixed-001` | A page that overflows paints the corner between two scrollbars although it is empty, which leaves one pixel at the top left. | Passes with `gap-inline-floats.needs-outside.patch`. |
+| `white-space-mixed-001` | A page that overflows paints the corner between two scrollbars although it is empty, which leaves one pixel at the top left. | Passes since the merge of `gap-inline-floats`. |
 | `white-space-processing-048` | The test wants no break between a float and the text after it. WebKit's `fast/inline/float-prevents-adjacent-content-on-zero-width-line.html` needs that break. | Fails. Kept as WebKit has it ([DECISIONS.md](../../DECISIONS.md#2026-12-22-inline-layout-and-floats-where-a-test-disagrees-with-webkits-own-tests)). |
 
 ### Done when

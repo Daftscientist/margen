@@ -1458,7 +1458,7 @@ css/CSS2/normal-flow/block-in-inline-empty-003.xht	PASS
 css/CSS2/normal-flow/block-in-inline-empty-004.xht	PASS
 css/CSS2/normal-flow/block-in-inline-first-line-001.html	PASS
 css/CSS2/normal-flow/block-in-inline-first-line-002.html	PASS
-css/CSS2/normal-flow/block-in-inline-float-between-001.xht	FAIL
+css/CSS2/normal-flow/block-in-inline-float-between-001.xht	PASS
 css/CSS2/normal-flow/block-in-inline-float-in-layer-001.html	FAIL
 css/CSS2/normal-flow/block-in-inline-margins-001a.xht	PASS
 css/CSS2/normal-flow/block-in-inline-margins-001b.xht	PASS
@@ -1502,7 +1502,7 @@ css/CSS2/normal-flow/blocks-022.xht	PASS
 css/CSS2/normal-flow/blocks-025.xht	PASS
 css/CSS2/normal-flow/blocks-026.xht	PASS
 css/CSS2/normal-flow/child-bottom-margin-in-unresolvable-percentage-height.html	PASS
-css/CSS2/normal-flow/clearance-covers-the-margin-of-a-collapsed-through-block-in-inline.html	FAIL
+css/CSS2/normal-flow/clearance-covers-the-margin-of-a-collapsed-through-block-in-inline.html	PASS
 css/CSS2/normal-flow/float-percentage-resolution-quirks-mode.html	PASS
 css/CSS2/normal-flow/height-001.xht	PASS
 css/CSS2/normal-flow/height-002.xht	PASS
@@ -2348,7 +2348,7 @@ css/CSS2/text/white-space-collapsing-bidi-002.xht	PASS
 css/CSS2/text/white-space-collapsing-bidi-003.xht	PASS
 css/CSS2/text/white-space-collapsing-breaks-001.xht	PASS
 css/CSS2/text/white-space-generated-content-before-001.xht	PASS
-css/CSS2/text/white-space-mixed-001.xht	FAIL
+css/CSS2/text/white-space-mixed-001.xht	PASS
 css/CSS2/text/white-space-mixed-002.xht	PASS
 css/CSS2/text/white-space-mixed-003.xht	PASS
 css/CSS2/text/white-space-normal-001.xht	PASS
@@ -2542,7 +2542,7 @@ css/CSS2/visuren/emptyspan-2.html	PASS
 css/CSS2/visuren/emptyspan-3.html	PASS
 css/CSS2/visuren/emptyspan-4.html	PASS
 css/CSS2/visuren/fixed-pos-stacking-001.xht	PASS
-css/CSS2/visuren/float-inside-inline-between-blocks-1.html	FAIL
+css/CSS2/visuren/float-inside-inline-between-blocks-1.html	PASS
 css/CSS2/visuren/inherit-static-offset-001.xht	PASS
 css/CSS2/visuren/inherit-static-offset-002.xht	PASS
 css/CSS2/visuren/inherit-static-offset-003.xht	PASS

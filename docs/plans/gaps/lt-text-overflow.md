@@ -22,11 +22,11 @@ Start by running the tests of this group in the engine job (`scripts/margen-engi
 
 ### Result
 
-Done on 2026-12-22 (package `gap-inline-floats`): 0 of 4 pass, 2 with the patch. The first guess (the place of the ellipsis) is wrong: the ellipsis is right in all four. The list keeps the 4 tests that do not pass in this tree.
+Done on 2026-12-22 (package `gap-inline-floats`): 2 of 4 pass. The first guess (the place of the ellipsis) is wrong: the ellipsis is right in all four. The list keeps the 2 tests that do not pass in this tree.
 
 | Test | Cause | State |
 |---|---|---|
-| `text-overflow-input-focus-placeholder`, `-value` | WebKit focuses the element with `autofocus` in its rendering update, which Margen does not run, so `:focus` does not match. | Pass with `gap-inline-floats.needs-outside.patch`, which does it after the page is laid out. |
+| `text-overflow-input-focus-placeholder`, `-value` | WebKit focuses the element with `autofocus` in its rendering update, which Margen does not run, so `:focus` does not match. | Pass since the merge of `gap-inline-floats`, which does it after the page is laid out. |
 | `text-overflow-ellipsis-behind-floats`, `-full-truncate-rtl` | 0 pixels differ. The tests declare a minimum difference ([306384](https://webkit.org/b/306384)), and the runner follows the declaration. | Fail in the runner; the rendering is right. |
 
 ### Done when

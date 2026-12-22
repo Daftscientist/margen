@@ -22,11 +22,11 @@ Start by running the tests of this group in the engine job (`scripts/margen-engi
 
 ### Result
 
-Done on 2026-12-22 (package `gap-inline-floats`): 0 of 4 pass, 1 with the patch. The cause was right for three tests, the files were not: see the functions named in [group 69](wpt-ref-bfc-beside-float.md#result). The list keeps the 4 tests that do not pass in this tree.
+Done on 2026-12-22 (package `gap-inline-floats`): 1 of 4 passes. The cause was right for three tests, the files were not: see the functions named in [group 69](wpt-ref-bfc-beside-float.md#result). The list keeps the 3 tests that do not pass in this tree.
 
 | Test | Cause | State |
 |---|---|---|
-| `clearance-covers-the-margin-of-a-collapsed-through-block-in-inline` | A margin that clearance already covers was counted again after a block inside an inline box. WebKit fixed this upstream (`fe53385f31`); the half in the layout core is in, the half in `RenderBlockFlow` is in the patch. | Passes with `gap-inline-floats.needs-outside.patch`. |
+| `clearance-covers-the-margin-of-a-collapsed-through-block-in-inline` | A margin that clearance already covers was counted again after a block inside an inline box. WebKit fixed this upstream (`fe53385f31`); the half in the layout core is in, the half in `RenderBlockFlow` is in the patch. | Passes since the merge of `gap-inline-floats`. |
 | `no-clearance-adjoining-opposite-float`, `no-clearance-due-to-large-margin-after-left-right` | The margin of the cleared block already puts it below the float, so it needs no clearance, but `RenderBlockFlow` adds it. The margin then no longer collapses with the parent, which gets a height and shows red. Seen in the render; not traced to the line. | Fail, also in WebKit trunk. |
 | `margin-collapse-134` | No clearance is involved: the second row of a table with `border-spacing` is 4px from where the reference, inline tables in a line, has it. | Fails, also in WebKit trunk. |
 

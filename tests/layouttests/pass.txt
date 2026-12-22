@@ -21,6 +21,10 @@ fast/block/float/float-with-fractional-height.html
 fast/block/float/float-with-margin-bottom-incorrect-2.html
 fast/block/float/float-with-margin-bottom-incorrect.html
 fast/block/float/float-with-negative-margin-formatting-context-root.html
+fast/block/float/floats-offset-image-quirk-lineheight.html
+fast/block/float/floats-offset-image-quirk.html
+fast/block/float/floats-offset-image-strict-lineheight.html
+fast/block/float/floats-offset-image-strict.html
 fast/block/float/floats-offset-inline-block-quirk-lineheight.html
 fast/block/float/floats-offset-inline-block-strict-lineheight.html
 fast/block/float/floats-offset-linebox-contain-block.html
@@ -324,6 +328,7 @@ fast/css/placeholder-shown-basics.html
 fast/css/progress-before-after.html
 fast/css/pseudo-default-basics.html
 fast/css/pseudo-element-specificity.html
+fast/css/pseudo-focus-within-style-sharing-1.html
 fast/css/pseudo-in-range-basics.html
 fast/css/pseudo-in-range-on-disabled-input-basics.html
 fast/css/pseudo-in-range-on-readonly-input-basics.html
@@ -395,6 +400,8 @@ fast/css/text-indent-first-line-005.html
 fast/css/text-indent-first-line-006.html
 fast/css/text-overflow-ellipsis-anonymous-blocks.html
 fast/css/text-overflow-ellipsis-color.html
+fast/css/text-overflow-input-focus-placeholder.html
+fast/css/text-overflow-input-focus-value.html
 fast/css/text-transform-full-size-kana.html
 fast/css/type-attribute-style-sharing-1.html
 fast/css/type-attribute-style-sharing-2.html
@@ -525,6 +532,7 @@ fast/inline/blocks-in-inline-with-text-box-trim-start.html
 fast/inline/box-decoration-clone-with-padding-end-line-wrap.html
 fast/inline/bpm-inline-ancestors.html
 fast/inline/break-between-nobr.html
+fast/inline/decorating-box-vertical-rl.html
 fast/inline/do-not-break-content-when-nowrap-is-present.html
 fast/inline/empty-inline-box-position-with-block-and-margin-inside-inline.html
 fast/inline/empty-inline-box-stretches-container.html
@@ -616,6 +624,7 @@ fast/inline/out-of-flow-inline-with-previous-next-margin.html
 fast/inline/out-of-flow-inline-with-text-align-on-last-line.html
 fast/inline/out-of-flow-inline-with-text-indent-on-last-line.html
 fast/inline/out-of-flow-quotation-text-with-multicolumn.html
+fast/inline/out-of-flow-with-static-position-in-ifc.html
 fast/inline/overflow-truncate-with-self-painting-layer.html
 fast/inline/overflow-truncate-with-self-painting-layer2.html
 fast/inline/overflow-with-text-ellipsis.html
@@ -654,7 +663,9 @@ fast/inline/white-space-nowrap-and-normal-inline-box.html
 fast/inline/word-spacing-content-wrap.html
 fast/inline/wordbreak-at-inline-box-boundary.html
 fast/lists/bidi-text-as-list-marker.html
+fast/lists/list-marker-before-float-nested-rtl.html
 fast/lists/list-marker-before-float-nested.html
+fast/lists/list-marker-before-float-rtl.html
 fast/lists/list-marker-before-float.html
 fast/lists/list-marker-margin-multiline-zoomed.html
 fast/lists/list-marker-outside-flex-collapse-anonymous-block.html
