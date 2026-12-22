@@ -10,6 +10,9 @@ use margen_platform::{FontData, FontFace, Fonts};
 mod ffi;
 
 /// The OFL faces in fallback order.
+///
+/// Noto Serif is the default font and the generic `serif`. In that role textshape
+/// gives it the ascent and descent of Times; the file keeps its own metrics.
 pub const BUNDLED: &[&[u8]] = &[
     include_bytes!("../fonts/NotoSans.ttf"),
     include_bytes!("../fonts/NotoSerif.ttf"),

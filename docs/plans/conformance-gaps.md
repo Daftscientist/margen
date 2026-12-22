@@ -43,7 +43,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 13 | [Element.animate() and updateTiming(): the argument checks that JavaScript bindings do](gaps/wa-input-validation.md) | 40 | 40 |  |  | 1.5 | 26.7 | style | animtimeline | checked |
 | 14 | [font-language-override](gaps/css-font-language-override.md) **(done: 21 pass)** | 21 | 21 |  |  | 1 | 21.0 | style | cssparse, cssstyle, textshape | checked |
 | 15 | [CSS Sizing 4: size, min-size and max-size](gaps/css-size-shorthands.md) **(done: 28 pass, 10 moved to group 95)** | 38 | 38 |  |  | 2 | 19.0 | style | cssparse, cssstyle | checked |
-| 16 | [Inline content sits one pixel low with the default serif font](gaps/wpt-ref-default-font-strut.md) | 38 |  | 38 |  | 2 | 19.0 | layout | boxlayout, textshape | probable |
+| 16 | [Inline content sits one pixel low with the default serif font](gaps/wpt-ref-default-font-strut.md) **(done: 38 pass)** | 38 |  | 38 |  | 2 | 19.0 | layout | boxlayout, textshape | checked |
 | 17 | [fit-content(&lt;length-percentage>) and stretch() as sizes](gaps/css-fit-content-function.md) | 46 | 46 |  |  | 3 | 15.3 | style | cssparse, cssstyle, boxlayout | checked |
 | 18 | [CSS Text 4: hyphenate-limit-chars and hyphenate-limit-lines](gaps/css-hyphenate-limits.md) | 30 | 30 |  |  | 2 | 15.0 | style | cssparse, cssstyle | checked |
 | 19 | [font-synthesis: position and oblique-only](gaps/css-font-synthesis-position.md) | 29 | 29 |  |  | 2 | 14.5 | style | cssparse, cssstyle, textshape | checked |
@@ -124,9 +124,10 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 94 | [Grid lanes: how many times an intrinsic auto repeat repeats](gaps/grid-lanes-intrinsic-auto-repeat-count.md) (opened 2026-12-22) | 14 | 14 |  |  | 3 | 4.7 | layout | boxlayout | checked |
 | 95 | [size as a shorthand of width and height: the name is the @page descriptor](gaps/css-size-shorthand-name.md) (opened 2026-12-22) | 10 | 10 |  |  | 2 | 5.0 | style | cssparse, cssstyle | checked |
 | 96 | [Reversed counters count down: counter-reset: reversed(name) without an integer](gaps/css-counter-reversed-count-down.md) **(done: 56 of 62 pass)** (opened 2026-12-22) | 62 |  | 62 |  | 3 | 20.7 | layout | rendertree | checked |
+| 97 | [Pages that need the default font to match another font](gaps/lt-default-font-metrics.md) (opened 2026-12-22) | 4 |  |  | 4 | 1 | 4.0 | layout | textshape | checked |
 | | **All 89 groups** | **1752** | **1461** | **120** | **171** | **170.5** | | | | |
 
-The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either.
+The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either. Group 97 holds four LayoutTests that passed before group 16 was done; they are not in the totals either.
 
 ## Progress
 
@@ -147,6 +148,7 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 12. display: run-in | `gap-css-b` (2026-12-22) | Done. 54 of 54 pass with the same patch. |
 | 14. font-language-override | `gap-css-b` (2026-12-22) | Done. 21 of 21 pass with the same patch. |
 | 15. CSS Sizing 4: size, min-size and max-size | `gap-css-b` (2026-12-22) | Done. 28 of 38 pass; the 10 of `size` moved to group 95. |
+| 16. Inline content sits one pixel low with the default serif font | `gap-font-strut` (2026-12-22) | Done. 38 of 38 pass, with 8 more WPT tests and 31 LayoutTests. No WPT test regressed. Four LayoutTests that depend on the old metrics no longer pass (group 97). |
 
 | 88. :host inside :is()/:not(), and :visited inside :is()/:where() | `gap-selectors` (2026-12-22) | 1 of 2 pass. `featureless-004` passes; `is-where-visited` does not: it needs the rule collector in `cssstyle` to match one rule as an unvisited and as a visited style, and the matcher in `domtree` to be told which one ([brief](gaps/wpt-ref-shadow-and-visited-selectors.md)). |
 | 96. Reversed counters count down | `gap-counter-reversed` (2026-12-22) | Done for 56 of 62 reftests (WPT 17,567 of 19,302 cases pass, no regression). The 6 that remain are named in the [brief](gaps/css-counter-reversed-count-down.md). `fast/css/counters/counter-list-item.html` of the LayoutTests, which expects two different numbers for one counter, no longer passes and was removed from `tests/layouttests/pass.txt` ([DECISIONS.md](../DECISIONS.md#2026-12-22-the-list-item-number-comes-from-the-counter-tree)). |
@@ -434,7 +436,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** In the 35 tests the blocks use the browser default font; on the CI machine its ascent is 17px where the tests were made with 16px or less, so every inline-block and image in the line lands one pixel lower than its reference (a 1px shift of a 32px square: 64 or 128 pixels differ). Three more tests, moved here from group 77 on 2026-12-22, show it from the other side: the CI machine's `serif` is Noto Serif, so the line box under an inline image is one or two pixel rows taller than the tests assume, and the green box ends that much too low.
 - **Crates:** `boxlayout`, `textshape`
 - **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`; `webkit/Source/WebCore/rendering/RenderBlockFlow.cpp`; `tests/wpt/README.md`
-- **Stage:** layout. **Effort:** 2 days; 19.0 tests per day. **Cause is:** probable.
+- **Stage:** layout. **Effort:** 2 days; 19.0 tests per day. **Cause is:** checked. **Status:** done (`gap-font-strut`, 2026-12-22). All 38 tests pass in the engine job: the default font and `serif` stay Noto Serif and are laid out with the ascent and descent of Times (the change is in `textshape`; `boxlayout` and `RenderBlockFlow.cpp` are unchanged). Web-platform-tests 17,567 to 17,613 of 19,302 with no regression; LayoutTests (non-blank passes) 1,135 to 1,162 of 1,385, 31 gained and 4 lost ([group 97](gaps/lt-default-font-metrics.md)). The choice and the measured alternatives are in [DECISIONS.md](../DECISIONS.md#2026-12-22-the-default-serif-has-the-vertical-metrics-of-times).
 - **Also fails in WebKit:** 0 of 38 reftests.
 - **Brief:** [gaps/wpt-ref-default-font-strut.md](gaps/wpt-ref-default-font-strut.md)
 
@@ -1542,3 +1544,15 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `crates/rendertree/native/Source/WebCore/rendering/RenderCounter.cpp`; `crates/rendertree/native/Source/WebCore/rendering/CounterNode.cpp`; `crates/rendertree/native/Source/WebCore/rendering/RenderListItem.cpp`
 - **Stage:** layout. **Effort:** 3 days; 20.7 tests per day. **Cause is:** checked. **Status:** done for 56 of 62 (2026-12-22): web-platform-tests 17,567 of 19,302 cases pass after the change (56 more than the baseline for this change; the rest of the difference to the baseline comes from other merged changes), no regression against `tests/wpt/baseline.tsv`. 6 reftests still fail (`foo-counter-reversed-007a`, `007b`, `009a`, `009b`, `li-value-reversed-009a`, `009b`, all with an `<ol>` directly inside an `<ol>`); the brief says why each fails. LayoutTests: 925 of 1,108, `fast/css/counters/counter-list-item.html` no longer passes (it expects two numbers for one counter) and was removed from the baseline by hand. See [DECISIONS.md](../DECISIONS.md#2026-12-22-the-list-item-number-comes-from-the-counter-tree) and [STUBS.md](../STUBS.md#reversed-counters-count-down-2026-12-22).
 - **Brief:** [gaps/css-counter-reversed-count-down.md](gaps/css-counter-reversed-count-down.md)
+
+### 97. Pages that need the default font to match another font
+
+- **Tests:** 4 (4 LayoutTests). List: [gaps/tests/lt-default-font-metrics.txt](gaps/tests/lt-default-font-metrics.txt). Opened 2026-12-22 from group 16.
+- **Examples:**
+  - LayoutTest: `fast/text/system-font-fallback.html`
+  - LayoutTest: `fast/multicol/multicol-intrusive-float-orphan.html`
+- **Cause:** Three tests name macOS fonts and fall back to the default font; they pass only when its vertical metrics equal those of the sans-serif or Arabic font on the same page. The fourth has a line break written into its reference that needs the text widths of Times.
+- **Crates:** `textshape`
+- **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/skia/`
+- **Stage:** layout. **Effort:** 1 day; 4.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/lt-default-font-metrics.md](gaps/lt-default-font-metrics.md)

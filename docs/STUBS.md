@@ -749,3 +749,13 @@ These values parse, compute and serialize as the specifications say, and the web
 | `font-language-override` | Parsed (`normal` or a tag of one to four printable ASCII characters), inherited, computed and animated discretely; text shaping does not pass the tag to HarfBuzz, so it changes no glyph. Removed when `textshape` reads it from the font description. |
 | `repeat(auto-fill \| auto-fit, ...)` with intrinsic track sizes | Accepted when grid lanes are on. In a grid lanes container the repeat is laid out once instead of being counted from the items' sizes ([group 94](plans/gaps/grid-lanes-intrinsic-auto-repeat-count.md)); on any other element the track list computes to `none`, as the tests expect. |
 | `size` as a shorthand of `width` and `height` (CSS Sizing 4) | Not added: the name is the `@page` descriptor's property ID, which the page cascade applies ([group 95](plans/gaps/css-size-shorthand-name.md)). `min-size` and `max-size` are there. |
+
+## The default serif (2026-12-22)
+
+The default font and `serif` are Noto Serif with the vertical metrics of Times ([DECISIONS.md](DECISIONS.md#2026-12-22-the-default-serif-has-the-vertical-metrics-of-times)). What this leaves:
+
+| What | Status |
+|---|---|
+| The fonts of the whole-engine build | Still the machine's, through fontconfig: the web-platform-tests and LayoutTests runners include `/etc/fonts/fonts.conf`. The vertical metrics of the default serif are in the code, but its glyphs and widths come from the machine's Noto Serif, and a machine without that font uses fontconfig's `serif` with that font's own metrics. The CI image installs it (`fonts-noto-core`). Removed when the runners use the bundled fonts ([tests/fonts/README.md](../tests/fonts/README.md#whole-engine-reference-tests)). |
+| Text widths of the default font | Those of Noto Serif, which is wider than Times, so lines can break in other places than in a browser that uses Times. |
+| Four LayoutTests | `fast/multicol/multicol-intrusive-float-orphan`, `fast/text/combining-character-sequence-vertical`, `fast/text/complex-small-caps-non-bmp-capitalize` and `fast/text/system-font-fallback` passed with Noto Serif's own metrics and fail now. The causes are in [group 97](plans/gaps/lt-default-font-metrics.md). |

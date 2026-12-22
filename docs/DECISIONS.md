@@ -1677,3 +1677,33 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 - Keeping WebKit's old numbers for `<ol style="counter-reset: list-item 100">` (`counter(list-item)` 100, marker 101, the first item). Rejected: it is two numbers for one counter; CSS Lists, `li-value-reversed-024` and `025`, and the other browsers give 101 for both. The LayoutTest `fast/css/counters/counter-list-item.html` encodes the old pair, so it no longer passes; its line is removed from `tests/layouttests/pass.txt` by hand in the same commit, as `tests/layouttests/README.md` allows for a change that is expected.
 
 **What is not done.** Six reftests of `css/css-lists` still fail, all with a list directly inside a list (the brief of [group 96](plans/gaps/css-counter-reversed-count-down.md) says why each). Counters already on screen are not invalidated eagerly when their scope changes.
+
+## 2026-12-22: the default serif has the vertical metrics of Times
+
+**Problem.** The default font and `serif` are Noto Serif, whose ascent at 16px is 17px in a line of 22px. The CSS tests are made with Times, which has an ascent of 14px in a line of 18px. Images and inline blocks in a default-font line landed a pixel or two low, and 38 web-platform-tests of [gap group 16](plans/gaps/wpt-ref-default-font-strut.md) failed.
+
+**Decision.**
+- Noto Serif stays the default serif, with its own glyphs, widths and kerning. For the default font and `serif`, `textshape` replaces its ascent and descent with those of Times (1825 and 443 units in an em of 2048).
+- The line gap of Times (87 units) is counted in the descent. At 16px that is 14 + 4 = 18px, the line of Times, and the content area of the text is as tall as the line.
+- A page that names `Noto Serif` gets the metrics of the font file. So does a host's own font that answers `serif` because its list has no Noto Serif. The two uses of the face are different fonts to the caches.
+- The whole-engine build asks fontconfig for Noto Serif by name before it asks for `serif`.
+
+**Why.** The strut code was right; only the metrics were not those the tests assume. Changing just the metrics fixes the 38 tests and moves nothing else that depends on glyphs. All variants were measured in the engine job against the baselines of main (`e8c0bf26`), with the LayoutTests counted as non-blank passes:
+
+| Default serif | The 38 | WPT passes | WPT gained, lost | LayoutTests passes | LayoutTests gained, lost |
+|---|---|---|---|---|---|
+| **Noto Serif, Times metrics, line gap in the descent (chosen)** | 38 | 17,613 | 46, 0 | 1,162 | 31, 4 |
+| Noto Serif, Times metrics, separate line gap | 38 | 17,600 | 46, 13 | 1,155 | 31, 11 |
+| Noto Serif, Times metrics, no line gap | 35 | 17,608 | 43, 2 | 1,147 | 33, 21 |
+| Liberation Serif | 38 | 17,604 | 67, 30 | 1,174 | 56, 17 |
+| Liberation Serif, line gap in the descent | 38 | 17,618 | 67, 16 | 1,183 | 57, 9 |
+
+**Cost.**
+- Four LayoutTests that passed no longer do ([group 97](plans/gaps/lt-default-font-metrics.md)). Three of them need the default font to be as tall as Noto Sans, which contradicts the 38 tests.
+- Text in the default font is as wide as Noto Serif, not as Times, so lines can break in other places than in a browser that uses Times.
+- Because the line gap is rounded together with the descent, some sizes give a line one pixel shorter than Times (46px instead of 47px at 40px).
+
+**Alternatives.**
+- Liberation Serif, a free face with the widths and metrics of Times. It passes more tests in total and breaks lines where Times does. Rejected for now: 47 tests that pass today would fail, 14 of the web-platform-tests among them through kerning between generated content and the text next to it, and the baselines must not regress. With the line gap in the descent it still loses 25.
+- Changing how the strut rounds. Rejected: the rounding is the same as upstream's, and a change would move every other font.
+- Editing the metrics in the bundled font file. Rejected: a page that names the family would get them too, and the whole-engine build, which does the reference tests, does not use the bundled file.
