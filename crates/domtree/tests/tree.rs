@@ -88,6 +88,51 @@ fn selectors() {
     assert_eq!(root.query_selector("p[").unwrap_err().0, 12);
 }
 
+/// `.foo-*` matches an element with a class name that starts with `foo-`, among several class names too; a class name
+/// that only contains `foo-` or is `foo` itself does not match.
+#[test]
+fn class_prefix_selector_matches_the_start_of_a_class_name() {
+    let (doc, root) = page();
+    for class in ["foo-bar", "baz foo-", "foo", "xfoo-y", "FOO-upper", "foo--"] {
+        let e = doc.create_element("p").unwrap();
+        e.set_attribute("class", class).unwrap();
+        root.append_child(&e).unwrap();
+    }
+    // foo-bar, "baz foo-" and foo--; the class names are case-sensitive in a document in standards mode
+    assert_eq!(root.query_selector_all_count(".foo-*").unwrap(), 3);
+    assert_eq!(root.query_selector_all_count(".foo--*").unwrap(), 1);
+    assert_eq!(root.query_selector_all_count("p:not(.foo-*)").unwrap(), 3);
+    assert_eq!(root.query_selector_all_count(":is(.baz-*, .xfoo-*)").unwrap(), 1);
+    assert!(root.matches("#root:has(> .foo--*)").unwrap());
+    assert!(!root.matches("#root:has(> .zzz-*)").unwrap());
+    let first = root.first_child().unwrap();
+    assert!(first.matches(".foo-*").unwrap());
+    assert!(!first.matches(".fo-*").unwrap());
+    // not a class prefix: a descendant combinator followed by *, and a class followed by a bare *
+    assert_eq!(root.query_selector_all_count(".foo- *").unwrap(), 0);
+    assert_eq!(root.query_selector(".foo*").unwrap_err().0, 12);
+}
+
+/// The element that is the root has no parent element: `:nth-last-child(An+B of S)` still has to check the element
+/// against S, and with S it does not match an element that S does not select (it used to match the root element).
+#[test]
+fn nth_last_child_of_applies_to_an_element_without_a_parent_element() {
+    let (doc, root) = page();
+    assert!(!root.matches(":nth-last-child(1 of .x)").unwrap());
+    assert!(!root.matches(":nth-child(1 of .x)").unwrap());
+    assert!(root.matches(":nth-last-child(1 of #root)").unwrap());
+    assert!(root.matches(":nth-last-child(1 of#root)").unwrap());
+    for class in ["x", "y", "x"] {
+        let e = doc.create_element("p").unwrap();
+        e.set_attribute("class", class).unwrap();
+        root.append_child(&e).unwrap();
+    }
+    // counted from the end among the elements that match .x: the last .x is 1, the first .x is 2
+    assert_eq!(root.query_selector_all_count(":nth-last-child(1 of .x)").unwrap(), 1);
+    assert_eq!(root.query_selector_all_count(":nth-last-child(2 of .x)").unwrap(), 1);
+    assert_eq!(root.query_selector_all_count(":nth-last-child(odd of .y)").unwrap(), 1);
+}
+
 /// The text-control path: setInnerTextValue builds the shadow subtree on demand and writes the text, under LayoutDisallowedScope. With
 /// assertions enabled (a debug build) its ASSERTs and the scope's state checks run; no object of rendering/ is linked.
 #[test]

@@ -1478,7 +1478,8 @@ inline bool PropertyParserCustom::consumeGridTemplateShorthand(CSSParserTokenRan
         // Handle leading <line-names>?.
         auto previousLineNames = std::exchange(lineNames, consumeUnresolvedGridLineNames(range, state));
         if (lineNames && !lineNames->isEmpty()) {
-            if (!previousLineNames)
+            // An empty `[]` before them added no track to merge into (it must not replace the preceding track size).
+            if (!previousLineNames || previousLineNames->isEmpty())
                 templateRowsTrackList.value.value.append(CSS::GridTrackList::Track { WTF::move(*lineNames) });
             else {
                 CSS::GridLineNames combinedLineNames;

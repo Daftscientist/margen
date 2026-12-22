@@ -190,12 +190,14 @@ SelectorSpecificity simpleSelectorSpecificity(const CSSSelector& simpleSelector,
         case CSSSelector::PseudoClass::NthChild:
         case CSSSelector::PseudoClass::NthLastChild:
         case CSSSelector::PseudoClass::Host:
+        case CSSSelector::PseudoClass::HasSlotted:
             return SelectorSpecificityIncrement::ClassB + maxSpecificity(simpleSelector.selectorList());
         default:
             return SelectorSpecificityIncrement::ClassB;
         }
     case CSSSelector::Match::Exact:
     case CSSSelector::Match::Class:
+    case CSSSelector::Match::ClassPrefix:
     case CSSSelector::Match::Set:
     case CSSSelector::Match::List:
     case CSSSelector::Match::Hyphen:
@@ -505,6 +507,11 @@ String CSSSelector::selectorText(StringView separator, StringView rightSide) con
         } else if (selector->match() == Match::Class) {
             builder.append('.');
             serializeIdentifier(builder, selector->serializingValue());
+        } else if (selector->match() == Match::ClassPrefix) {
+            // The stored name ends with '-': ".foo-*".
+            builder.append('.');
+            serializeIdentifier(builder, selector->serializingValue());
+            builder.append('*');
         } else if (selector->match() == Match::ForgivingUnknown || selector->match() == Match::ForgivingUnknownNestContaining) {
             builder.append(selector->value());
         } else if (selector->match() == Match::HasScope) {
@@ -516,6 +523,7 @@ String CSSSelector::selectorText(StringView separator, StringView rightSide) con
             // Handle serialization of functional variants.
             switch (selector->pseudoClass()) {
             case PseudoClass::Host:
+            case PseudoClass::HasSlotted:
                 if (auto* selectorList = selector->selectorList()) {
                     builder.append('(');
                     selectorList->buildSelectorsText(builder);

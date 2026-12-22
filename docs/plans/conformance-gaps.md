@@ -51,7 +51,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 17 | [fit-content(&lt;length-percentage>) and stretch() as sizes](gaps/css-fit-content-function.md) | 46 | 46 |  |  | 3 | 15.3 | style | cssparse, cssstyle, boxlayout | checked |
 | 18 | [CSS Text 4: hyphenate-limit-chars and hyphenate-limit-lines](gaps/css-hyphenate-limits.md) | 30 | 30 |  |  | 2 | 15.0 | style | cssparse, cssstyle | checked |
 | 19 | [font-synthesis: position and oblique-only](gaps/css-font-synthesis-position.md) | 29 | 29 |  |  | 2 | 14.5 | style | cssparse, cssstyle, textshape | checked |
-| 20 | [Serialization details of five properties](gaps/css-serialization-details.md) | 29 | 29 |  |  | 2 | 14.5 | style | cssparse, cssstyle | checked |
+| 20 | [Serialization details of five properties](gaps/css-serialization-details.md) **(partly done: 9 pass with the package patch, 20 remain)** | 29 | 29 |  |  | 2 | 14.5 | style | cssparse, cssstyle | checked |
 | 21 | [CSS Overflow 5: scroll-marker-group, scroll-target-group and scroll-axis-lock](gaps/css-scroll-markers.md) | 42 | 42 |  |  | 3 | 14.0 | style | cssparse, cssstyle | checked |
 | 22 | [Unprefixed box-decoration-break](gaps/css-box-decoration-break-unprefixed.md) | 7 | 7 |  |  | 0.5 | 14.0 | style | cssparse, cssstyle | checked |
 | 23 | [ime-mode](gaps/css-ime-mode.md) | 7 | 7 |  |  | 0.5 | 14.0 | style | cssparse, cssstyle | checked |
@@ -62,13 +62,13 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 28 | [CSS Multicol 2: column-height and column-wrap](gaps/css-multicol-height-wrap.md) | 20 | 20 |  |  | 2 | 10.0 | style | cssparse, cssstyle | checked |
 | 29 | [symbols() as list-style-type](gaps/css-symbols-function.md) | 18 | 18 |  |  | 2 | 9.0 | style | cssparse, cssstyle, boxlayout | checked |
 | 30 | [user-select (unprefixed) and interactivity](gaps/css-ui-user-select-interactivity.md) | 18 | 18 |  |  | 2 | 9.0 | style | cssparse, cssstyle, domtree | checked |
-| 31 | [Selectors: class-name prefix selectors (.foo-*)](gaps/sel-class-prefix.md) | 24 | 24 |  |  | 3 | 8.0 | document | cssparse, domtree | checked |
+| 31 | [Selectors: class-name prefix selectors (.foo-*)](gaps/sel-class-prefix.md) **(done: 24 pass)** | 24 | 24 |  |  | 3 | 8.0 | document | cssparse, domtree | checked |
 | 32 | [Align: baseline for content alignment, and anchor-center only for self-alignment](gaps/css-align-baseline-and-anchor-center.md) | 8 | 8 |  |  | 1 | 8.0 | style | cssparse | checked |
 | 33 | [CSS Text 4: text-align-all and text-align: justify-all](gaps/css-text-align-all.md) | 8 | 8 |  |  | 1 | 8.0 | style | cssparse, cssstyle | checked |
 | 34 | [Reftest runner: a chain of references that loops back counts as FAIL](gaps/wpt-ref-cyclic-references.md) | 4 |  | 4 |  | 0.5 | 8.0 | harness issue | - | checked |
 | 35 | [Legacy values that are no longer valid: margin-trim keyword pairs and line-break: after-white-space](gaps/css-legacy-value-grammar.md) | 7 | 7 |  |  | 1 | 7.0 | style | cssparse | checked |
 | 36 | [HTML parser: U+0000 and U+FFFD handling and the frameset-ok flag](gaps/html-nul-and-frameset-ok.md) | 13 | 13 |  |  | 2 | 6.5 | document | htmlparse, markdom | probable |
-| 37 | [Selectors: :has-slotted](gaps/sel-has-slotted.md) | 19 | 19 |  |  | 3 | 6.3 | document | cssparse, domtree | checked |
+| 37 | [Selectors: :has-slotted](gaps/sel-has-slotted.md) **(done: 19 pass; needs the pseudo-class entry, see the brief)** | 19 | 19 |  |  | 3 | 6.3 | document | cssparse, domtree | checked |
 | 38 | [Web animations: image values animate discretely, not as cross-fades](gaps/wa-discrete-image.md) | 12 | 12 |  |  | 2 | 6.0 | style | animtimeline, cssstyle | probable |
 | 39 | [Computed values that keep a keyword or an angle](gaps/css-computed-value-keywords.md) | 9 | 9 |  |  | 1.5 | 6.0 | style | cssstyle, cssparse | checked |
 | 40 | [System font keywords (caption, icon, menu, message-box, small-caption, status-bar) and -webkit-*-control](gaps/lt-system-font-keywords.md) | 9 |  |  | 9 | 1.5 | 6.0 | style | textshape, cssstyle | unconfirmed |
@@ -76,7 +76,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 42 | [SVG pathLength as a CSS property](gaps/svg-path-length.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssparse, cssstyle, svgdom | checked |
 | 43 | [getComputedTiming().startTime and endTime](gaps/wa-computed-timing-start-time.md) | 6 | 6 |  |  | 1 | 6.0 | style | animtimeline | probable |
 | 44 | [Text after an inline-block or float is offset by a fraction of a pixel](gaps/wpt-ref-subpixel-text-offset.md) | 14 |  | 14 |  | 2.5 | 5.6 | layout | boxlayout, textshape | probable |
-| 45 | [Selectors: forgiving lists, :is()/:where() edge cases and ::part() followed by pseudo-classes](gaps/sel-grammar-edge-cases.md) | 8 | 8 |  |  | 1.5 | 5.3 | document | cssparse | checked |
+| 45 | [Selectors: forgiving lists, :is()/:where() edge cases and ::part() followed by pseudo-classes](gaps/sel-grammar-edge-cases.md) **(done: 8 pass)** | 8 | 8 |  |  | 1.5 | 5.3 | document | cssparse | checked |
 | 46 | [stroke-linejoin animates discretely, with miter-clip and arcs](gaps/svg-stroke-linejoin-animation.md) | 5 | 5 |  |  | 1 | 5.0 | style | animtimeline, cssstyle | probable |
 | 47 | [background-clip: border-area](gaps/css-background-clip-border-area.md) | 7 | 7 |  |  | 1.5 | 4.7 | style | cssparse, cssstyle, paintlist | checked |
 | 48 | [caret-color with two colours](gaps/css-caret-color-pair.md) | 7 | 7 |  |  | 1.5 | 4.7 | style | cssparse, cssstyle | checked |
@@ -92,7 +92,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 58 | [Emoji presentation and colour emoji fonts](gaps/lt-emoji.md) | 8 |  |  | 8 | 3 | 2.7 | paint | textshape, boxpaint | unconfirmed |
 | 59 | [Kerning, feature properties, synthetic bold, font collections, SVG-in-OpenType](gaps/lt-font-features-and-synthesis.md) | 8 |  |  | 8 | 3 | 2.7 | paint | textshape | unconfirmed |
 | 60 | [inline-block with vertical-align: bottom and a bottom margin](gaps/wpt-ref-inline-block-valign-margin.md) | 4 |  | 4 |  | 1.5 | 2.7 | layout | boxlayout | unconfirmed |
-| 61 | [:nth-last-child(An+B of S) matches nothing](gaps/wpt-ref-nth-child-of.md) | 4 |  | 4 |  | 1.5 | 2.7 | document | cssparse, domtree | probable |
+| 61 | [:nth-last-child(An+B of S) matches nothing](gaps/wpt-ref-nth-child-of.md) **(done: 4 pass)** | 4 |  | 4 |  | 1.5 | 2.7 | document | cssparse, domtree | probable |
 | 62 | [Text layout singletons](gaps/lt-text-layout-edge-cases.md) | 10 |  |  | 10 | 4 | 2.5 | layout | boxlayout, textshape | unconfirmed |
 | 63 | [counter-reset: reversed() counters](gaps/css-counter-reversed.md) | 5 | 5 |  |  | 2 | 2.5 | style | cssparse, cssstyle, boxlayout | checked |
 | 64 | [accent-color on form controls](gaps/lt-accent-color.md) | 5 |  |  | 5 | 2 | 2.5 | paint | cssstyle, boxpaint | probable |
@@ -119,7 +119,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 85 | [Auto margins on a block box, and max-height separating margins](gaps/wpt-ref-block-width-margin-edge.md) | 2 |  | 2 |  | 1.5 | 1.3 | layout | boxlayout | unconfirmed |
 | 86 | [Root element: display none on html, and margin collapsing through the root](gaps/wpt-ref-root-element.md) | 2 |  | 2 |  | 1.5 | 1.3 | layout | boxlayout, cssstyle | probable |
 | 87 | [Bidirectional text in lines with inline boxes](gaps/wpt-ref-bidi-lines.md) | 2 |  | 2 |  | 2 | 1.0 | layout | boxlayout | unconfirmed |
-| 88 | [:host inside :is()/:not() in declarative shadow DOM, and :visited inside :is()/:where()](gaps/wpt-ref-shadow-and-visited-selectors.md) | 2 |  | 2 |  | 2 | 1.0 | document | domtree, cssparse | unconfirmed |
+| 88 | [:host inside :is()/:not() in declarative shadow DOM, and :visited inside :is()/:where()](gaps/wpt-ref-shadow-and-visited-selectors.md) **(1 of 2 done: featureless-004 passes; is-where-visited needs a cssstyle change)** | 2 |  | 2 |  | 2 | 1.0 | document | domtree, cssparse | unconfirmed |
 | 89 | [@keyframes in a tree scope with var() and anchor positioning](gaps/wpt-ref-anchor-positioning.md) | 1 |  | 1 |  | 3 | 0.3 | style | animtimeline, cssstyle | unconfirmed |
 | 90 | [line-clamp, max-lines, block-ellipsis and continue: the current draft](gaps/css-line-clamp-current-draft.md) (opened 2026-12-22) | 38 | 37 |  | 1 | 2 | 19.0 | style | cssparse, cssstyle, svgdom | checked |
 | 91 | [overflow-clip-margin: negative lengths](gaps/css-overflow-clip-margin-negative.md) (opened 2026-12-22) | 8 | 8 |  |  | 0.5 | 16.0 | style | cssparse, svgdom | checked |
@@ -136,8 +136,16 @@ The totals above are those of the first triage. Groups 90 to 92 hold tests of gr
 | 5. CSS Align 3: flow-start and flow-end | `gap-css-a` (2026-12-22) | Done. 103 of 103 pass. |
 | 7. CSS Text 4: text-autospace values, text-spacing and text-autospace-size | `gap-css-a` (2026-12-22) | Not built: the cause is confirmed, but the change needs `textshape`, `svgdom` and `cssstyle` files outside the group's paths ([brief](gaps/css-text-autospace-spacing.md)). 79 tests still fail. |
 | 9. Align: overflow-position keywords before normal | `gap-css-a` (2026-12-22) | Done. 34 of 34 pass. |
+| 20. Serialization details of five properties | `gap-selectors` (2026-12-22) | Partly done. 9 of 29 pass with the package's patch to files outside its paths (`gap-selectors.needs-outside.patch`); without it none changes. The 20 that remain have causes in the computed-value path and the interpolation code ([brief](gaps/css-serialization-details.md)). |
+| 31. Selectors: class-name prefix selectors | `gap-selectors` (2026-12-22) | Done. 24 of 24 pass. |
+| 37. Selectors: :has-slotted | `gap-selectors` (2026-12-22) | Done. 19 of 19 pass. The pseudo-class entry is in `webkit/Source/WebCore/css/CSSPseudoSelectors.json`, outside the package's paths, so the package's patch has to be applied with it. |
+| 45. Selectors: forgiving lists, :is()/:where() edge cases and ::part() | `gap-selectors` (2026-12-22) | Done. 8 of 8 pass. |
+| 61. :nth-last-child(An+B of S) | `gap-selectors` (2026-12-22) | Done. 4 of 4 pass. |
+| 88. :host inside :is()/:not(), and :visited inside :is()/:where() | `gap-selectors` (2026-12-22) | 1 of 2 pass. `featureless-004` passes; `is-where-visited` does not: it needs the rule collector in `cssstyle` to match one rule as an unvisited and as a visited style ([brief](gaps/wpt-ref-shadow-and-visited-selectors.md)). |
 
-Together the package made 313 more tests pass, with no regression in either baseline.
+Together `gap-css-a` made 313 more tests pass, with no regression in either baseline.
+
+Together `gap-selectors` made 56 more WPT tests pass in the committed state (24 + 19 + 8 + 4 + 1), and 9 more with the patch, with no regression in either baseline.
 
 ## By stage
 
@@ -470,6 +478,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Stage:** style. **Effort:** 2 days; 14.5 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-serialization-details.md](gaps/css-serialization-details.md)
+- **Status:** partly done (`gap-selectors`, 2026-12-22): the causes of nine tests were fixed in files outside the package's paths, which came as a patch; the 20 others have the causes in the brief. The list stays whole until the patch is merged.
 
 ### 21. CSS Overflow 5: scroll-marker-group, scroll-target-group and scroll-axis-lock
 
@@ -613,7 +622,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 
 ### 31. Selectors: class-name prefix selectors (.foo-*)
 
-- **Tests:** 24 (24 WPT cases). List: [gaps/tests/sel-class-prefix.txt](gaps/tests/sel-class-prefix.txt).
+- **Tests:** 24 (24 WPT cases). The list is empty now: all of them pass.
 - **Examples:**
   - WPT case: `css/selectors/parsing/parse-class-prefix.tentative.html \| "*.foo-*" should be a valid selector`
   - WPT case: `css/selectors/parsing/parse-has-class-prefix.tentative.html \| ".foo-*:has(.a)" should be a valid selector`
@@ -624,6 +633,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Stage:** document. **Effort:** 3 days; 8.0 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/sel-class-prefix.md](gaps/sel-class-prefix.md)
+- **Status:** done (`gap-selectors`, 2026-12-22): `.foo-*` is a selector kind of its own; 24 tests pass, and the list is empty. A class change does not restyle `.foo-*` rules yet (a `cssstyle` change, in `docs/STUBS.md`).
 
 ### 32. Align: baseline for content alignment, and anchor-center only for self-alignment
 
@@ -697,7 +707,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 
 ### 37. Selectors: :has-slotted
 
-- **Tests:** 19 (19 WPT cases). List: [gaps/tests/sel-has-slotted.txt](gaps/tests/sel-has-slotted.txt).
+- **Tests:** 19 (19 WPT cases). The list is empty now: all of them pass.
 - **Examples:**
   - WPT case: `css/selectors/parsing/parse-has-slotted.tentative.html \| ":has-slotted" should be a valid selector`
   - WPT case: `css/selectors/parsing/parse-has-slotted.tentative.html \| ":has-slotted(bar)" should be a valid selector`
@@ -708,6 +718,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Stage:** document. **Effort:** 3 days; 6.3 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/sel-has-slotted.md](gaps/sel-has-slotted.md)
+- **Status:** done (`gap-selectors`, 2026-12-22): 19 tests pass, and the list is empty. The `has-slotted` entry of `CSSPseudoSelectors.json` is outside the package's paths and comes as a patch; without it the engine does not build.
 
 ### 38. Web animations: image values animate discretely, not as cross-fades
 
@@ -809,7 +820,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 
 ### 45. Selectors: forgiving lists, :is()/:where() edge cases and ::part() followed by pseudo-classes
 
-- **Tests:** 8 (8 WPT cases). List: [gaps/tests/sel-grammar-edge-cases.txt](gaps/tests/sel-grammar-edge-cases.txt).
+- **Tests:** 8 (8 WPT cases). The list is empty now: all of them pass.
 - **Examples:**
   - WPT case: `css/selectors/parsing/parse-has-forgiving-selector.html \| ":has(:is(.a, 123))" should be a valid selector`
   - WPT case: `css/selectors/parsing/parse-not.html \| ":host(:not(.a .b))" should be an invalid selector`
@@ -820,6 +831,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Stage:** document. **Effort:** 1.5 days; 5.3 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/sel-grammar-edge-cases.md](gaps/sel-grammar-edge-cases.md)
+- **Status:** done (`gap-selectors`, 2026-12-22): 8 tests pass, and the list is empty. The cause is five parser rules, not the eight the first triage guessed; the brief has them.
 
 ### 46. stroke-linejoin animates discretely, with miter-clip and arcs
 
@@ -1032,7 +1044,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 
 ### 61. :nth-last-child(An+B of S) matches nothing
 
-- **Tests:** 4 (4 WPT reftests). List: [gaps/tests/wpt-ref-nth-child-of.txt](gaps/tests/wpt-ref-nth-child-of.txt).
+- **Tests:** 4 (4 WPT reftests). The list is empty now: all of them pass.
 - **Examples:**
   - WPT reftest: `css/selectors/nth-last-child-of-no-space-after-of.html`
   - WPT reftest: `css/selectors/nth-last-child-of-style-sharing-2.html`
@@ -1043,6 +1055,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Stage:** document. **Effort:** 1.5 days; 2.7 tests per day. **Cause is:** probable.
 - **Also fails in WebKit:** 0 of 4 reftests.
 - **Brief:** [gaps/wpt-ref-nth-child-of.md](gaps/wpt-ref-nth-child-of.md)
+- **Status:** done (`gap-selectors`, 2026-12-22): 4 tests pass, and the list is empty. The cause was the matcher, not the parser: the root element skipped the `of S` check.
 
 ### 62. Text layout singletons
 
@@ -1409,12 +1422,13 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Examples:**
   - WPT reftest: `css/selectors/featureless-004.html`
   - WPT reftest: `css/selectors/is-where-visited.html`
-- **Cause:** Two selectors: featureless-004 expects :host to match from inside :is() and :not() when the shadow root comes from declarative shadow DOM, and is-where-visited expects :visited inside :is()/:where() to be treated as never matching.
+- **Cause:** Two selectors. featureless-004: `:not(:not(:host))` could not match a shadow host, because the matcher dropped every `:not()` before looking inside it (fixed). is-where-visited: the reference expects `:visited` inside `:is()` to apply to visited links, so the first triage's "never matching" was wrong; one rule with a visited branch and an unvisited branch cannot be split by the style system's single link-match mask (open).
 - **Crates:** `domtree`, `cssparse`
 - **Files:** `crates/domtree/native/Source/WebCore/dom/selectors/SelectorChecker.cpp`
 - **Stage:** document. **Effort:** 2 days; 1.0 tests per day. **Cause is:** unconfirmed.
 - **Also fails in WebKit:** 2 of 2 reftests.
 - **Brief:** [gaps/wpt-ref-shadow-and-visited-selectors.md](gaps/wpt-ref-shadow-and-visited-selectors.md)
+- **Status:** 1 of 2 done (`gap-selectors`, 2026-12-22): `featureless-004` passes and left the list. `is-where-visited` still fails; the cause is in the brief and in `docs/DECISIONS.md`, and the fix is in `cssstyle`.
 
 ### 89. @keyframes in a tree scope with var() and anchor positioning
 
