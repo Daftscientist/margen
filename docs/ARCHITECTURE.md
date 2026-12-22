@@ -91,7 +91,7 @@ The table lists the layers from lowest to highest. Dependencies point toward low
 | | `animtimeline` | CSS animations, transitions and the Web Animations timeline (optional). Runs on the time the host gives, with no clock or timer; asks the render tree through an interface whose defaults answer as for an element without a box, so without a render tree it animates style alone (first part) | yes |
 | Render | `rendertree` | The tree of boxes built from DOM and style; scroll positions. So far only the contract between the render stages (v0) | yes |
 | | `boxlayout` | Layout: block, inline, flex, grid, tables, text lines. So far the layout formatting contexts (block and inline layout, floats, line breaking), laying out documents that have no render tree from the DOM and computed style (first part) | yes |
-| | `boxpaint` | Paints boxes that were laid out without a render tree: from boxes with their geometry and the style painting reads to drawing commands in CSS painting order (backgrounds, borders, text runs, floats, `z-index`, clips). New code in safe Rust on `core` and `alloc`, with no dependencies: its input and output are plain data, so it uses no other crate and the program joins it to `boxlayout` below and `paintlist` above ([`examples/html-to-png`](../examples/html-to-png/README.md)). First part | yes |
+| `boxpaint` | Paints boxes that were laid out without a render tree: from boxes with their geometry and the style painting reads to drawing commands in CSS painting order (backgrounds, borders, text runs, floats, `z-index`, clips). New code in safe Rust on `core` and `alloc`, with no dependencies: its input and output are plain data, so it uses no other crate and the program joins it to `boxlayout` below and `paintlist` above ([`examples/html-to-png`](../examples/html-to-png/README.md)). First part | yes |
 | | `stylecompose` | Keeps style and the box tree in step as the document changes: WebKit's tree resolver, render tree updater and the document's update driver. So far the crate owns this code and tests its boundary; the code is built and tested with the whole engine, and builds on its own once `rendertree` holds the renderers | yes |
 | | `paintcompose` | Paints a laid-out document into a display list, including scrollbars | |
 | Extras | `axtree` | The accessibility tree. Platform bridges (AT-SPI, UI Automation, NSAccessibility) are host adapters | |
@@ -138,8 +138,9 @@ The DOM keeps what the paint layer draws as handles it only passes on. A loaded 
 | `margen-host-std` | `margen-platform` | — | — |
 | `margen-host-test` | `margen-platform` | — | — |
 | `margen-wtf` | `margen-platform`, `margen-host-std` | — | — |
-| `margen-abi` | `margen-wtf` | — | — |
+| `margen-abi` | `margen-wtf`, `margen-platform` | — | — |
 | `margen-bindgen` | — | — | — |
+| `margen-docgen` | `margen-bindgen` | — | — |
 | `margen-skia` | `fontconfig` | — | — |
 | `gfxtypes` | `margen-wtf` | — | — |
 | `webdata` | `margen-wtf` | — | — |
@@ -160,6 +161,7 @@ The DOM keeps what the paint layer draws as handles it only passes on. A loaded 
 | `animtimeline` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `rendertree` | `margen-wtf`, `cssparse`, `svgdom` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `boxlayout` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `stylecompose` | — | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `boxpaint` | — | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `docshot` | — | — | — |
 | `engine-tests` | — | — | — |
