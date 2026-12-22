@@ -21,7 +21,11 @@
 #include "ScrollTimeline.h"
 #include "ShadowRoot.h"
 #include "StyleAdjuster.h"
+#include "PropertyCascade.h"
+#include "ResolvedStyle.h"
 #include "StyleAnimationCoordinator.h"
+#include "StyleBuilder.h"
+#include "StyleBuilderState.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyleBase+SettersInlines.h"
 #include "StyleOriginatedAnimation.h"
@@ -424,12 +428,91 @@ bool DocumentAnimationLayer::isAnimatingRendererFreeStyle()
     return rendererFreeStyleAnimationDepth;
 }
 
+// What the cascade decided for an element or pseudo-element, which the style the host asked for does not carry: the
+// animation steps below re-resolve it to get the declarations that were matched (the matched declarations cache makes that
+// cheap), as the style tree resolver has them with the style it resolved.
+static std::optional<Style::ResolvedStyle> resolveAgainForCascade(Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier, const Style::ResolutionContext& resolutionContext)
+{
+    Ref resolver = element.styleResolver();
+    if (pseudoElementIdentifier)
+        return resolver->styleForPseudoElement(element, { *pseudoElementIdentifier }, resolutionContext);
+    return resolver->styleForElement(element, resolutionContext);
+}
+
+// The style an element would have if its @starting-style rules applied (TreeResolver::resolveStartingStyle): the whole
+// cascade again, with the starting style declarations included, on top of the parent's after-change style.
+static std::unique_ptr<Style::ComputedStyle> resolveStartingStyle(Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier, const Style::ComputedStyle& resolvedStyle, const Style::ResolutionContext& resolutionContext)
+{
+    if (!element.styleResolver().usesStartingStyleRules())
+        return nullptr;
+
+    auto resolved = resolveAgainForCascade(element, pseudoElementIdentifier, resolutionContext);
+    if (!resolved || !resolved->matchResult || !resolved->matchResult->hasStartingStyle)
+        return nullptr;
+
+    // "Starting style inherits from the parent's after-change style just like after-change style does." The parent of a
+    // pseudo-element is its element.
+    const Style::ComputedStyle* parentStyle = resolutionContext.parentStyle;
+    RefPtr<Element> parentElement = pseudoElementIdentifier ? RefPtr<Element> { &element } : RefPtr<Element> { element.parentElementInComposedTree() };
+    if (parentElement) {
+        if (auto* afterChangeStyle = parentElement->lastStyleChangeEventStyle({ }))
+            parentStyle = afterChangeStyle;
+    }
+    if (!parentStyle)
+        return nullptr;
+
+    Ref document = element.document();
+    auto startingStyle = Style::ComputedStyle::createPtr();
+    startingStyle->inheritFrom(*parentStyle);
+    startingStyle->setPseudoElementIdentifier(resolvedStyle.pseudoElementIdentifier());
+    startingStyle->copyPseudoElementBitsFrom(resolvedStyle);
+
+    Style::BuilderContext builderContext { document.get(), parentStyle, resolutionContext.documentElementStyle, &element, resolutionContext.session };
+    Style::Builder builder { *startingStyle, WTF::move(builderContext), *resolved->matchResult, { Style::PropertyCascade::startingStylePropertyTypes() } };
+    builder.applyAllProperties();
+
+    if (startingStyle->display() == Style::DisplayType::None)
+        return nullptr;
+
+    Style::Adjuster adjuster(document, *parentStyle, resolutionContext.parentBoxStyle, !pseudoElementIdentifier ? &element : nullptr, resolutionContext.session);
+    adjuster.adjust(*startingStyle);
+    return startingStyle;
+}
+
+// Which animations animate each property, for the cascade that follows them (the style tree resolver's
+// animatedPropertySources).
+static HashMap<AnimatableCSSProperty, EnumSet<Style::PropertyCascade::AnimationSource>> animatedPropertySources(const Styleable& styleable, const HashSet<AnimatableCSSProperty>& animatedProperties)
+{
+    HashMap<AnimatableCSSProperty, EnumSet<Style::PropertyCascade::AnimationSource>> result;
+    for (auto& property : animatedProperties)
+        result.add(property, Style::PropertyCascade::AnimationSource::CSSAnimation);
+    if (auto* runningTransitionsByProperty = styleable.runningTransitionsByProperty()) {
+        for (auto& property : runningTransitionsByProperty->keys()) {
+            auto& sources = result.add(property, EnumSet<Style::PropertyCascade::AnimationSource> { }).iterator->value;
+            sources.add(Style::PropertyCascade::AnimationSource::CSSTransition);
+        }
+    }
+    return result;
+}
+
+// The cascade applied again on top of the animated values (TreeResolver::applyCascadeAfterAnimation): the declarations that
+// win over animations (!important ones) take their values back, and the properties that depend on animated values (em
+// units on an animated font-size, calc() with currentcolor) are computed from them. Returns the animated properties that
+// the cascade took back.
+static HashSet<AnimatableCSSProperty> applyCascadeAfterAnimation(Style::ComputedStyle& animatedStyle, const HashMap<AnimatableCSSProperty, EnumSet<Style::PropertyCascade::AnimationSource>>& animatedProperties, const Style::MatchResult& matchResult, Element& element, const Style::ResolutionContext& resolutionContext)
+{
+    Style::BuilderContext builderContext { protect(element.document()), resolutionContext.parentStyle, resolutionContext.documentElementStyle, &element, resolutionContext.session };
+    Style::Builder builder { animatedStyle, WTF::move(builderContext), matchResult, { Style::PropertyCascade::PropertyType::AfterAnimation }, &animatedProperties };
+    builder.applyAllProperties();
+    return builder.overriddenAnimatedProperties();
+}
+
 // The animation steps of TreeResolver::createAnimatedElementUpdate (the style composer) for a style resolved without a
 // render tree, in the same order: CSS transitions and timelines, then CSS animations, then every animation applied to
-// a copy of the style. The before-change style is the style this function returned last time for the same element (a
-// renderer's style otherwise). Not done here (docs/STUBS.md): starting styles (@starting-style), the cascade applied
-// again after the animations (properties the cascade overrides, such as !important ones, stay animated), and the
-// anchor positioning deferral (there is no layout).
+// a copy of the style, then the cascade that follows animations. The before-change style is the style this function
+// returned last time for the same element (a renderer's style otherwise), and the starting style (@starting-style) for an
+// element that had none. Not done here (docs/STUBS.md): the anchor positioning deferral (there is no layout), and the
+// after-change style of descendants of an element with starting styles.
 ComputedStyleHandle DocumentAnimationLayer::animateRendererFreeStyle(Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier, ComputedStyleHandle&& resolvedStyleHandle, const Style::ResolutionContext& resolutionContext)
 {
     std::unique_ptr<Style::ComputedStyle> resolvedStyle { resolvedStyleHandle.release() };
@@ -446,7 +529,7 @@ ComputedStyleHandle DocumentAnimationLayer::animateRendererFreeStyle(Element& el
 
     // An element in a display: none subtree (a pseudo-element's element counts) keeps no CSS animations.
     auto isInDisplayNoneTree = [&] {
-        for (RefPtr ancestor = pseudoElementIdentifier ? &element : element.parentElementInComposedTree(); ancestor; ancestor = ancestor->parentElementInComposedTree()) {
+        for (RefPtr<Element> ancestor = pseudoElementIdentifier ? RefPtr<Element> { &element } : RefPtr<Element> { element.parentElementInComposedTree() }; ancestor; ancestor = ancestor->parentElementInComposedTree()) {
             CheckedPtr ancestorStyle = ancestor->existingComputedStyle();
             if (ancestorStyle && ancestorStyle->display() == Style::DisplayType::None)
                 return Style::IsInDisplayNoneTree::Yes;
@@ -458,10 +541,17 @@ ComputedStyleHandle DocumentAnimationLayer::animateRendererFreeStyle(Element& el
     WeakStyleOriginatedAnimations newStyleOriginatedAnimations;
     bool updatesAnimations = document->backForwardCacheState() == Document::NotInBackForwardCache;
 
+    // "If an element does not have a before-change style for a given style change event, the starting style is used instead."
+    // https://drafts.csswg.org/css-transitions-2/#at-ruledef-starting-style
+    std::unique_ptr<Style::ComputedStyle> startingStyle;
+    if (!oldStyle && !resolvedStyle->transitions().isInitial())
+        startingStyle = resolveStartingStyle(element, pseudoElementIdentifier, *resolvedStyle, resolutionContext);
+    const Style::ComputedStyle* beforeChangeStyle = oldStyle ? oldStyle.get() : startingStyle.get();
+
     // First, CSS transitions and timelines (not when printing).
     if (updatesAnimations && !document->printing()) {
-        if (oldStyle && (!oldStyle->transitions().isInitial() || !resolvedStyle->transitions().isInitial()))
-            StyleAnimationCoordinator::updateCSSTransitions(styleable, *oldStyle, *resolvedStyle, newStyleOriginatedAnimations);
+        if (beforeChangeStyle && (!beforeChangeStyle->transitions().isInitial() || !resolvedStyle->transitions().isInitial()))
+            StyleAnimationCoordinator::updateCSSTransitions(styleable, *beforeChangeStyle, *resolvedStyle, newStyleOriginatedAnimations);
 
         if ((oldStyle && !oldStyle->scrollTimelines().isInitial()) || !resolvedStyle->scrollTimelines().isInitial())
             StyleAnimationCoordinator::updateCSSScrollTimelines(styleable, oldStyle.get(), *resolvedStyle);
@@ -470,13 +560,13 @@ ComputedStyleHandle DocumentAnimationLayer::animateRendererFreeStyle(Element& el
             StyleAnimationCoordinator::updateCSSViewTimelines(styleable, oldStyle.get(), *resolvedStyle);
 
         if ((oldStyle && oldStyle->timelineScope().type != Style::NameScope::Type::None) || resolvedStyle->timelineScope().type != Style::NameScope::Type::None)
-            DocumentAnimationExtension::ensureStyleOriginatedTimelinesController(document.get()).updateNamedTimelineMapForTimelineScope(resolvedStyle->timelineScope(), styleable);
+            DocumentAnimationExtension::ensureStyleOriginatedTimelinesController(document).updateNamedTimelineMapForTimelineScope(resolvedStyle->timelineScope(), styleable);
     }
 
     // Then CSS animations, which CSS transitions read as they were at the previous style change event.
     if (updatesAnimations) {
-        if ((oldStyle && !oldStyle->animations().isInitial()) || !resolvedStyle->animations().isInitial())
-            StyleAnimationCoordinator::updateCSSAnimations(styleable, oldStyle.get(), *resolvedStyle, resolutionContext, newStyleOriginatedAnimations, isInDisplayNoneTree);
+        if ((beforeChangeStyle && !beforeChangeStyle->animations().isInitial()) || !resolvedStyle->animations().isInitial())
+            StyleAnimationCoordinator::updateCSSAnimations(styleable, beforeChangeStyle, *resolvedStyle, resolutionContext, newStyleOriginatedAnimations, isInDisplayNoneTree);
     }
 
     // Now every animation of the element, CSS animations and transitions included, applies to the style.
@@ -497,6 +587,15 @@ ComputedStyleHandle DocumentAnimationLayer::animateRendererFreeStyle(Element& el
 
         if (*resolvedStyle == *animatedStyle && animationImpact.isEmpty() && previousLastStyleChangeEventStyle)
             return WTF::move(resolvedStyle);
+
+        // The cascade may override animated properties (!important declarations win over animations) and have
+        // dependencies to the animated values.
+        if (auto resolved = resolveAgainForCascade(element, pseudoElementIdentifier, resolutionContext); resolved && resolved->matchResult) {
+            auto overriddenAnimatedProperties = applyCascadeAfterAnimation(*animatedStyle, animatedPropertySources(styleable, animatedProperties), *resolved->matchResult, element, resolutionContext);
+            ASSERT(styleable.keyframeEffectStack());
+            styleable.keyframeEffectStack()->cascadeDidOverrideProperties(overriddenAnimatedProperties, document);
+            styleable.setHasPropertiesOverridenAfterAnimation(!overriddenAnimatedProperties.isEmpty());
+        }
 
         auto& parentStyle = resolutionContext.parentStyle ? *resolutionContext.parentStyle : Style::ComputedStyle::defaultStyleSingleton();
         Style::Adjuster adjuster(document, parentStyle, resolutionContext.parentBoxStyle, !pseudoElementIdentifier ? &element : nullptr, resolutionContext.session);

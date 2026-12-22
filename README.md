@@ -138,7 +138,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 | **1. Document**<br>`htmlparse`, `markdom`, `domtree`, `svgdom` | **Done** (2026-12-17). Parse, query, change and serialize HTML with no style or layout code linked. SVG elements and their attributes, no SVG drawing yet |
 | **2. Style**<br>`cssparse` | **Done.** Style sheets, rules, selectors and values |
 | `cssstyle` | **First part.** Selector matching, the cascade and computed style, measured against the screen you give (viewport, zoom, pixel ratio, dark or print) and kept up to date with CSSOM edits |
-| `animtimeline` | **First part.** CSS animations and transitions, stepped by the time your program gives |
+| `animtimeline` | **First part.** CSS animations and transitions, and animations your program makes (`animate()`), stepped by the time your program gives |
 | `stylecompose` | Planned |
 | **3. Layout**<br>`boxlayout` | **First part.** Block and inline layout, floats and line breaking, without a render tree. Tables, flex and grid are not built yet |
 | `rendertree` | **First part.** The contract between the render stages; the box tree itself is not in it yet |
@@ -154,7 +154,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 | **Support and internal**<br>[`support/`](crates/support/README.md), [`internal/`](crates/internal/README.md) | **Done.** Fonts and text, image decoding, resource loading, WebKit's base library, Skia and the build and binding tools build and pass their tests; `engine-tests` checks twelve crates together. `webleaf`, Rust libraries measured against WebKit's, is not used by the engine yet |
 | **Release size**<br>[Measurements and budgets](docs/SIZE.md) | The Size workflow measures library archives and the stripped HTML-to-PNG and integrated engine programs on Depot. The engine uses system ICU |
 
-**Checks that run on Depot.** The engine job, the fuzzers and sanitizers, and the size report build C++ on [Depot](https://depot.dev). Their GitHub workflows need the repository's `DEPOT_TOKEN` secret and `DEPOT_PROJECT` and `DEPOT_ORG` variables, which are not set yet: the engine and size workflows fail for lack of them, and the fuzz and sanitizer jobs skip themselves. Until then these checks run by hand with the scripts in [`scripts/`](scripts/README.md) (`margen-build`, `margen-engine`, `margen-fuzz`, `margen-sanitize`).
+**Checks that run on Depot.** The engine job, the fuzzers and sanitizers, and the size report build C++ on [Depot](https://depot.dev). Their GitHub workflows need the repository's `DEPOT_TOKEN` secret (the `DEPOT_PROJECT` and `DEPOT_ORG` variables are set), which is not set yet: the engine and size workflows fail for lack of it, and the fuzz and sanitizer jobs skip themselves. Until then these checks run by hand with the scripts in [`scripts/`](scripts/README.md) (`margen-build`, `margen-engine`, `margen-fuzz`, `margen-sanitize`).
 
 Every crate runs its engine code on one engine thread, started on first use, so crates share one program. How Stage 1 was reached is in [docs/plans/stage1-link.md](docs/plans/stage1-link.md) and in each crate's README.
 
