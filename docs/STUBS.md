@@ -614,3 +614,18 @@ The generated web API is compiled into `domtree`, `markdom` and `cssstyle`; the 
 | Two Rust runtimes for the C ABI | The generated Rust modules carry their own small `runtime` (status checks, strings, `DomException`) over `margen/abi.h`, next to `margen-abi`'s Rust layer, which does the same job. Both are correct; the duplication stays until the generator's tests can build against `margen-abi` | margen-bindgen |
 | Editor comments in the bindings | `margen-docgen editor` writes the descriptions as rustdoc, docstrings, JSDoc and Doxygen comments, but the generated Rust, C, C++, Python and Bun code does not carry them yet. Removed when `margen-bindgen` and the templates read `docs.json` | margen-bindgen, with the api-docs package |
 | Node, Go, C# and Swift | Keep building and run the suite against the test double only. The Node addon still includes the test double's header names (`margen/runtime.h`); the real library's are `margen/abi.h` and `margen/margen.h` | the language's next package |
+
+## CSS feature flags (2026-12-22)
+
+The engine turns on a CSS property that WebKit ships behind an off-by-default flag when its parser and computed value are complete for what it accepts (docs/DECISIONS.md, 2026-12-22 "CSS feature flags"; `enableCompleteCSSFeatures` in `webkit/Source/Margen/Engine.cpp`). What each one still lacks:
+
+| What | Status |
+|---|---|
+| `line-clamp`, `max-lines`, `block-ellipsis`, `continue` | Off (`CSSLineClampEnabled`). WebKit's longhands follow an older draft (`block-ellipsis: auto`, `continue: auto`, `max-lines: none`), which the current grammar rejects; turned on, three passing WPT cases would fail. The prefixed `-webkit-line-clamp` works as before. Removed by [gap group css-line-clamp-current-draft](plans/gaps/css-line-clamp-current-draft.md). |
+| `block-step-size`, `block-step-insert`, `block-step-align`, `block-step-round` | Parsed, computed and animated. Block layout applies `block-step-size` only with the initial insert, align and round values (`BlockStepSizing::childHasSupportedStyle`); other combinations are laid out as if `block-step-size` were `none`, as in WebKit. Removed when block layout handles the other values. |
+| `overflow-clip-margin` | Parsed and computed; no renderer reads it, so `overflow: clip` clips at the padding box whatever the margin. Negative lengths are rejected ([gap group css-overflow-clip-margin-negative](plans/gaps/css-overflow-clip-margin-negative.md)). Removed when the clip rectangle uses it. |
+| `text-spacing-trim` | `space-all`, `trim-all` and `auto` parse and reach text shaping; `normal`, `space-first`, `trim-start` and `trim-both` are rejected, as WebKit marks them unimplemented ([gap group css-text-spacing-trim-values](plans/gaps/css-text-spacing-trim-values.md)). |
+| `text-group-align` | Parsed and computed; no layout reads it. Removed when inline layout aligns line groups. |
+| `text-justify` | Parsed and computed; justification does not read it and always behaves as `auto`. Removed when inline layout reads it. |
+| `scrollbar-color` | Parsed, computed and animated; WebKit's Adwaita scrollbar painter reads it, and no test here checks the painted colours. |
+| `display: ruby`, `ruby-base`, `ruby-text` and the two-keyword forms in author style sheets | On, with WebKit's ruby layout. No stub. |

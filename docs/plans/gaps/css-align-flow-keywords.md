@@ -42,3 +42,18 @@ Start by running the tests of this group in the engine job (`scripts/margen-engi
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight packages `cssom-live`, `boxlayout-2 and g5-modern` own part of the same paths; start after they merge or coordinate the paths
+
+### Result (package `gap-css-a`, 2026-12-22)
+
+Done. The cause was confirmed in the tests (`css/css-align/parsing/*`, `web-animations/.../property-list.js` at the pinned WPT revision): `flow-start` and `flow-end` are in `<self-position>` and `<content-position>`; a specified `flex-start` keeps its spelling, and its computed value is `flow-start`. So the two pairs are the same computed value, and the engine stores both as the existing `FlexStart` and `FlexEnd` kinds and serializes them as `flow-start` and `flow-end`. Layout is unchanged: `flex-start` already behaves as `start` outside a flex container, which is what `flow-start` means.
+
+The change is in:
+
+- `webkit/Source/WebCore/css/CSSValueKeywords.in` (the two keywords) and `webkit/Source/WebCore/css/CSSProperties.json` (the values lists);
+- the parser, `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Align.cpp`, for the six properties (and so the three `place-*` shorthands);
+- the six value types, which serialize `flow-start` and `flow-end` and take them as constructors: `crates/cssparse/native/Source/WebCore/style/values/align/StyleAlignContent.h`, `StyleJustifyContent.h`, `StyleAlignItems.h`, `StyleJustifyItems.h`, `crates/svgdom/native/Source/WebCore/style/values/align/StyleAlignSelf.h` and `StyleJustifySelf.h`;
+- the conversions in `crates/cssstyle/native/Source/WebCore/style/conversion/` (align-content, justify-content, align-items, justify-items) and in `StyleAlignSelf.cpp` and `StyleJustifySelf.cpp`, and the position-try flip of `align-self` and `justify-self` in `crates/cssstyle/native/Source/WebCore/style/AnchorPositionEvaluator.cpp`.
+
+`StyleExtractorCustom.h`, named by the brief, needed no change: the computed value is serialized from the value types. The files outside the package's paths came to the hub as a patch (`gap-css-a.needs-outside.patch`).
+
+Measured gain: 103 of 103 tests pass, no regression.

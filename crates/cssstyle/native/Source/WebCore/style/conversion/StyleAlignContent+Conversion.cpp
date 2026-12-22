@@ -65,6 +65,10 @@ auto CSSValueConversion<AlignContent>::operator()(BuilderState& state, const CSS
             return CSS::Keyword::FlexStart { };
         case CSSValueFlexEnd:
             return CSS::Keyword::FlexEnd { };
+        case CSSValueFlowStart:
+            return CSS::Keyword::FlowStart { };
+        case CSSValueFlowEnd:
+            return CSS::Keyword::FlowEnd { };
         default:
             state.setCurrentPropertyInvalidAtComputedValueTime();
             return CSS::Keyword::Normal { };
@@ -97,6 +101,10 @@ auto CSSValueConversion<AlignContent>::operator()(BuilderState& state, const CSS
             return { CSS::Keyword::FlexStart { }, overflowPosition };
         case CSSValueFlexEnd:
             return { CSS::Keyword::FlexEnd { }, overflowPosition };
+        case CSSValueFlowStart:
+            return { CSS::Keyword::FlowStart { }, overflowPosition };
+        case CSSValueFlowEnd:
+            return { CSS::Keyword::FlowEnd { }, overflowPosition };
         default:
             state.setCurrentPropertyInvalidAtComputedValueTime();
             return CSS::Keyword::Normal { };

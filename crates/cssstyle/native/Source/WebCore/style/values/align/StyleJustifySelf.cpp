@@ -58,7 +58,7 @@ StyleSelfAlignmentData JustifySelf::resolve(const Style::ComputedStyle* containe
         ASSERT_NOT_REACHED();
         return { ItemPosition::Auto };
     case PrimaryKind::Normal:
-        return { ItemPosition::Normal };
+        return resolveOverflowPosition(ItemPosition::Normal);
     case PrimaryKind::Stretch:
         return { ItemPosition::Stretch };
     case PrimaryKind::Baseline:
@@ -129,6 +129,10 @@ auto CSSValueConversion<JustifySelf>::operator()(BuilderState& state, const CSSV
             return CSS::Keyword::FlexStart { };
         case CSSValueFlexEnd:
             return CSS::Keyword::FlexEnd { };
+        case CSSValueFlowStart:
+            return CSS::Keyword::FlowStart { };
+        case CSSValueFlowEnd:
+            return CSS::Keyword::FlowEnd { };
         case CSSValueLeft:
             return CSS::Keyword::Left { };
         case CSSValueRight:
@@ -157,6 +161,8 @@ auto CSSValueConversion<JustifySelf>::operator()(BuilderState& state, const CSSV
 
     auto consumeAfterOverflowPosition = [&](auto overflowPosition, auto secondValueID) -> JustifySelf {
         switch (applyPositionTryFallbackTactics(state, secondValueID)) {
+        case CSSValueNormal:
+            return { CSS::Keyword::Normal { }, overflowPosition };
         case CSSValueStart:
             return { CSS::Keyword::Start { }, overflowPosition };
         case CSSValueEnd:
@@ -171,6 +177,10 @@ auto CSSValueConversion<JustifySelf>::operator()(BuilderState& state, const CSSV
             return { CSS::Keyword::FlexStart { }, overflowPosition };
         case CSSValueFlexEnd:
             return { CSS::Keyword::FlexEnd { }, overflowPosition };
+        case CSSValueFlowStart:
+            return { CSS::Keyword::FlowStart { }, overflowPosition };
+        case CSSValueFlowEnd:
+            return { CSS::Keyword::FlowEnd { }, overflowPosition };
         case CSSValueLeft:
             return { CSS::Keyword::Left { }, overflowPosition };
         case CSSValueRight:
