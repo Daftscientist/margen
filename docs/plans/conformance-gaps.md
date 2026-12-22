@@ -38,7 +38,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 8 | [font-palette: palette-mix()](gaps/css-palette-mix.md) | 77 | 77 |  |  | 2 | 38.5 | style | cssparse, cssstyle, textshape | checked |
 | 9 | [Align: overflow-position keywords before normal](gaps/css-align-overflow-position-normal.md) | 34 | 34 |  |  | 1 | 34.0 | style | cssparse, cssstyle | checked |
 | 10 | [display: multi-keyword forms of list-item](gaps/display-list-item-keywords.md) | 64 | 64 |  |  | 2 | 32.0 | style | cssparse, cssstyle, boxlayout | checked |
-| 11 | [HTML parser: &lt;?...> makes a processing instruction, not a comment](gaps/html-processing-instructions.md) | 88 | 88 |  |  | 3 | 29.3 | document | htmlparse, markdom, domtree | probable |
+| 11 | [HTML parser: &lt;?...> makes a processing instruction, not a comment](gaps/html-processing-instructions.md) | 88 | 88 |  |  | 3 | 29.3 | document | htmlparse, markdom, domtree | checked |
 | 12 | [display: run-in](gaps/display-run-in.md) | 54 | 54 |  |  | 2 | 27.0 | style | cssparse, cssstyle | checked |
 | 13 | [Element.animate() and updateTiming(): the argument checks that JavaScript bindings do](gaps/wa-input-validation.md) | 40 | 40 |  |  | 1.5 | 26.7 | style | animtimeline | probable |
 | 14 | [font-language-override](gaps/css-font-language-override.md) | 21 | 21 |  |  | 1 | 21.0 | style | cssparse, cssstyle, textshape | checked |
@@ -316,8 +316,8 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT case: `html/syntax/parsing/resources/tests1.dat \| <?`
 - **Cause:** The expected trees contain a processing-instruction node for markup such as "&lt;?something>" or "&lt;body>&lt;?a-b-c data>"; the engine turns it into a comment (a bogus comment), as the older HTML parsing algorithm does.
 - **Crates:** `htmlparse`, `markdom`, `domtree`
-- **Files:** `crates/htmlparse/native/Source/WebCore/html/parser/HTMLTokenizer.cpp`; `crates/htmlparse/native/Source/WebCore/html/parser/HTMLToken.h`; `crates/markdom/native/Source/WebCore/html/parser/HTMLTreeBuilder.cpp`; `crates/markdom/native/Source/WebCore/html/parser/HTMLConstructionSite.cpp`; `crates/domtree/native/Source/WebCore/dom/ProcessingInstruction.cpp`; `webkit/Source/Margen/wpt.cpp`
-- **Stage:** document. **Effort:** 3 days; 29.3 tests per day. **Cause is:** probable.
+- **Files:** `crates/htmlparse/native/Source/WebCore/html/parser/HTMLTokenizer.cpp`; `crates/htmlparse/native/Source/WebCore/html/parser/HTMLToken.h`; `crates/markdom/native/Source/WebCore/html/parser/HTMLTreeBuilder.cpp`; `crates/markdom/native/Source/WebCore/html/parser/HTMLConstructionSite.cpp`; `crates/domtree/native/Source/WebCore/dom/ProcessingInstruction.cpp`; `webkit/Source/Margen/wpt.cpp`; also needed, and outside the first attempt's paths: `crates/markdom/native/Source/WebCore/html/parser/AtomHTMLToken.h`, `crates/markdom/native/Source/WebCore/html/parser/HTMLConstructionSite.h`, `crates/htmlparse/shim/htmlparse_ffi.cpp`, `crates/htmlparse/src/lib.rs`
+- **Stage:** document. **Effort:** 3 days; 29.3 tests per day. **Cause is:** checked. **Status:** not done; the rule the tests expect is written out in the brief.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/html-processing-instructions.md](gaps/html-processing-instructions.md)
 
