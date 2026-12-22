@@ -2814,7 +2814,6 @@ path = [
     "**/HitTestingTransformState.h",
     "**/HostWindow.h",
     "**/HostingContext.h",
-    "**/Hyphenation.cpp",
     "**/Hyphenation.h",
     "**/HyphenationLibHyphen.cpp",
     "**/HysteresisActivity.h",

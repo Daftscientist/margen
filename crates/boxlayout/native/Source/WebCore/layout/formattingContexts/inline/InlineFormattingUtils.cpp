@@ -451,6 +451,25 @@ bool InlineFormattingUtils::isAtSoftWrapOpportunity(const InlineItem& previous, 
     return true;
 }
 
+static bool isAtPreservedNonWrappingWhitespace(size_t startIndex, const InlineItemRange& layoutRange, std::span<const InlineItem> inlineItemList)
+{
+    // https://www.unicode.org/reports/tr14/#LB7
+    // Lines only break after the last space of a sequence of spaces. When there's a preserved space in the sequence that does not allow wrapping, there's no
+    // soft wrap opportunity in front of it, not even at the collapsible spaces before it.
+    // e.g. <span style="white-space: normal"> </span><span style="white-space: pre"> </span>text
+    for (auto index = startIndex; index < layoutRange.endIndex(); ++index) {
+        auto& inlineItem = inlineItemList[index];
+        if (inlineItem.isInlineBoxStartOrEnd() || inlineItem.isOutOfFlow())
+            continue;
+        auto* inlineTextItem = dynamicDowncast<InlineTextItem>(inlineItem);
+        if (!inlineTextItem || !inlineTextItem->isWhitespace())
+            return false;
+        if (TextUtil::shouldPreserveSpacesAndTabs(inlineTextItem->layoutBox()))
+            return !TextUtil::isWrappingAllowed(inlineTextItem->style());
+    }
+    return false;
+}
+
 size_t InlineFormattingUtils::nextWrapOpportunity(size_t startIndex, const InlineItemRange& layoutRange, std::span<const InlineItem> inlineItemList) const
 {
     // 1. Find the start candidate by skipping leading non-content items e.g "<span><span>start". Opportunity is after "<span><span>".
@@ -501,7 +520,7 @@ size_t InlineFormattingUtils::nextWrapOpportunity(size_t startIndex, const Inlin
         }
         // At this point previous and current items are not necessarily adjacent items e.g "previous<span>current</span>"
         auto& previousItem = inlineItemList[*previousInlineItemIndex];
-        if (isAtSoftWrapOpportunity(previousItem, currentItem)) {
+        if (isAtSoftWrapOpportunity(previousItem, currentItem) && !isAtPreservedNonWrappingWhitespace(index, layoutRange, inlineItemList)) {
             if (*previousInlineItemIndex + 1 == index && (!previousItem.isText() || !currentItem.isText())) {
                 // We only know the exact soft wrap opportunity index when the previous and current items are next to each other.
                 return index;

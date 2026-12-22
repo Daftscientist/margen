@@ -274,6 +274,12 @@ void Page::Impl::settleAndLayout()
             }
         }
     }
+    // The rendering update also focuses the first element with the autofocus attribute, once per page.
+    if (document && document->isTopDocument()) {
+        document->flushAutofocusCandidates();
+        document->updateLayoutIgnorePendingStylesheets();
+        view->updateLayoutAndStyleIfNeededRecursive();
+    }
     // WebCore applies selection changes to the render tree (the highlight) as part of its rendering update,
     // which Margen does not run; do it here so a paint after a selection change shows the highlight (KI-6).
     if (localFrame->document() && renderViewOf(*(localFrame->document())))

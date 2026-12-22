@@ -63,7 +63,7 @@ private:
     };
     enum MayOverConstrainLine : uint8_t { No, Yes, OnlyWhenFirstFloatOnLine };
     bool tryPlacingFloatBox(const Box&, MayOverConstrainLine);
-    Result handleInlineContent(const InlineItemRange& needsLayoutRange, LineCandidate&);
+    Result handleInlineContent(const InlineItemRange& needsLayoutRange, LineCandidate&, size_t candidateStartIndex);
     void handleBlockContent(const InlineItem& blockItem);
     Result processLineBreakingResult(LineCandidate&, const InlineItemRange& layoutRange, const InlineContentBreaker::Result&);
     struct RectAndFloatConstraints {
@@ -91,6 +91,9 @@ private:
 
     bool isFloatLayoutSuspended() const { return !m_suspendedFloats.isEmpty(); }
     bool shouldTryToPlaceFloatBox(const Box& floatBox, LayoutUnit floatBoxMarginBoxWidth, MayOverConstrainLine) const;
+    std::optional<size_t> unbreakableContentIndexAfterFloat(size_t floatIndex, const InlineItemRange& layoutRange) const;
+    bool unbreakableContentAfterFloatOverflows(size_t floatIndex, const InlineItemRange& layoutRange) const;
+    InlineContentBreaker::Result adjustedLineBreakingResultAfterFloat(size_t candidateStartIndex, const InlineItemRange& layoutRange, const InlineContentBreaker::Result&) const;
 
     bool isLineConstrainedByFloat() const { return !m_lineIsConstrainedByFloat.isEmpty(); }
     const FloatingContext& floatingContext() const LIFETIME_BOUND { return m_floatingContext; }

@@ -39,8 +39,8 @@ Measured on 2026-12-22 by the engine job: the web-platform-tests figures are the
 | Build | The whole engine and its 23 programs build and link |
 | Plumbing | 16 of 16 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests subset | Conformance 92.9%: 17,925 of 19,302 enrolled tests pass. Coverage 18.0%: 7,398 of 41,030 applicable test files are enrolled |
-| LayoutTests reftests | 1,187 of 1,385 tests pass (85.7%) |
+| Web-platform-tests subset | Conformance 92.9%: 17,936 of 19,302 enrolled tests pass. Coverage 18.0%: 7,398 of 41,030 applicable test files are enrolled |
+| LayoutTests reftests | 1,201 of 1,385 tests pass (86.7%) |
 | LayoutTests render tree dumps | 1,029 of 1,060 tests are exact (97.1%). 28 more have the same tree with a different position, size or line of text, which is not a pass, and 3 fail |
 
 ### Web-platform-tests subset, by area
@@ -61,13 +61,13 @@ The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than
 
 | Directory | Passed | Total |
 |---|---:|---:|
-| `fast/block` | 111 | 121 |
-| `fast/css` | 296 | 335 |
+| `fast/block` | 115 | 121 |
+| `fast/css` | 299 | 335 |
 | `fast/css-generated-content` | 9 | 17 |
 | `fast/css-grid-layout` | 40 | 41 |
 | `fast/flexbox` | 20 | 21 |
-| `fast/inline` | 185 | 198 |
-| `fast/lists` | 14 | 17 |
+| `fast/inline` | 190 | 198 |
+| `fast/lists` | 16 | 17 |
 | `fast/multicol` | 122 | 137 |
 | `fast/replaced` | 1 | 3 |
 | `fast/selectors` | 14 | 15 |

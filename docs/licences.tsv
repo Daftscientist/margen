@@ -283,7 +283,7 @@ crates/boxlayout/native/Source/WebCore/layout/layouttree/LayoutInlineTextBox.cpp
 crates/boxlayout/native/Source/WebCore/layout/layouttree/LayoutIterator.h	BSD-2-Clause	permissive	header	webkit	boxlayout
 crates/boxlayout/native/Source/WebCore/layout/rendererfree/RendererFreeDocumentLayout.cpp	LGPL-2.1-or-later	copyleft	tag	webkit	boxlayout
 crates/boxlayout/native/Source/WebCore/layout/rendererfree/RendererFreeDocumentLayout.h	LGPL-2.1-or-later	copyleft	tag	webkit	boxlayout
-crates/boxlayout/native/Source/WebCore/platform/text/Hyphenation.cpp	BSD-2-Clause	permissive	header	webkit	boxlayout
+crates/boxlayout/native/Source/WebCore/platform/text/Hyphenation.cpp	BSD-2-Clause AND FSFAP	permissive	tag	webkit	boxlayout
 crates/boxlayout/native/Source/WebCore/platform/text/Hyphenation.h	BSD-2-Clause	permissive	header	webkit	boxlayout
 crates/boxlayout/native/Source/WebCore/platform/text/UnicodeHelpers.cpp	BSD-2-Clause	permissive	header	webkit	boxlayout
 crates/boxlayout/native/Source/WebCore/rendering/BreakablePositions.cpp	BSD-2-Clause	permissive	header	webkit	boxlayout
