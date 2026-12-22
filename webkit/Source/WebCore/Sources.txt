@@ -1577,6 +1577,13 @@ platform/graphics/TransparencyLayerContextSwitcher.cpp
 platform/graphics/VelocityData.cpp
 platform/graphics/WOFFFileFormat.cpp
 platform/graphics/WidthIterator.cpp
+platform/graphics/backend/ComplexTextControllerOnBackend.cpp
+platform/graphics/backend/FontBackend.cpp
+platform/graphics/backend/FontCacheOnBackend.cpp
+platform/graphics/backend/FontCustomPlatformDataOnBackend.cpp
+platform/graphics/backend/FontOnBackend.cpp
+platform/graphics/backend/FontPlatformDataOnBackend.cpp
+platform/graphics/backend/GlyphPageOnBackend.cpp
 platform/graphics/controls/ApplePayButtonPart.cpp
 platform/graphics/controls/ControlFactory.cpp
 platform/graphics/controls/ControlPart.cpp
