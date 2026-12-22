@@ -161,7 +161,7 @@ Together `gap-selectors` made 56 more WPT tests pass in the committed state (24 
 
 Together `gap-css-b` made 277 more WPT tests pass with its patch: 259 of its groups, three reftests that use inline list items, and 15 grid lanes reftests of intrinsic auto repeats that were enrolled after the triage (#175). Web-platform-tests 17,229 to 17,511 of 19,302 in the engine job, LayoutTests unchanged at 1,159 of 1,385, no regression. The run also passes 5 cases of group 20 that the baseline still listed as failing; they pass on main since the selectors package's patch was merged (#168), and the baseline now holds them. Without the patch the package does not build: its `CSSProperties.json` names the new value type and parser function.
 
-Together `gap-parser-anim` made 26 more WPT tests pass in the committed state (13 + 2 + 6 + 5), and 12 more with the patch, with no regression in either baseline: web-platform-tests 17,567 to 17,593 of 19,302, LayoutTests unchanged at 1,159 of 1,385.
+Together `gap-parser-anim` made 26 more WPT tests pass in the committed state (13 + 2 + 6 + 5), and 12 more with the patch, with no regression in either baseline: web-platform-tests 17,567 to 17,593 of 19,302, LayoutTests unchanged at 1,158 of 1,385.
 
 ## By stage
 
