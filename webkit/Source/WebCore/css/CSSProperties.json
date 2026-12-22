@@ -547,9 +547,8 @@
                 },
                 {
                     "value": "run-in",
-                    "status": "removed",
                     "url": "https://www.w3.org/TR/css-display-3/#valdef-display-run-in",
-                    "comment": "Removed in https://commits.webkit.org/r163560"
+                    "comment": "Removed from layout in https://commits.webkit.org/r163560. Margen parses it and keeps it as a computed value, and lays it out as block (docs/STUBS.md)."
                 }
             ],
             "codegen-properties": {
@@ -9455,6 +9454,36 @@
                 "url": "https://drafts.csswg.org/css-sizing-4/#intrinsic-size-override"
             }
         },
+        "min-size": {
+            "codegen-properties": {
+                "longhands": [
+                    "min-width",
+                    "min-height"
+                ],
+                "shorthand-pattern": "CoalescingPair",
+                "parser-grammar-unused": "<'min-width'>{1,2}",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-sizing",
+                "url": "https://drafts.csswg.org/css-sizing-4/"
+            }
+        },
+        "max-size": {
+            "codegen-properties": {
+                "longhands": [
+                    "max-width",
+                    "max-height"
+                ],
+                "shorthand-pattern": "CoalescingPair",
+                "parser-grammar-unused": "<'max-width'>{1,2}",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-sizing",
+                "url": "https://drafts.csswg.org/css-sizing-4/"
+            }
+        },
         "contain-intrinsic-height": {
             "animation-type": "by computed value",
             "initial": "none",
@@ -10991,6 +11020,7 @@
             "animation-type": "see prose",
             "initial": "none",
             "codegen-properties": {
+                "style-builder-custom": "Inherit|Value",
                 "style-extractor-custom": true,
                 "computed-style-storage-path": ["m_nonInheritedData", "rareData", "grid"],
                 "computed-style-storage-kind": "reference",
@@ -11008,6 +11038,7 @@
             "animation-type": "see prose",
             "initial": "none",
             "codegen-properties": {
+                "style-builder-custom": "Inherit|Value",
                 "style-extractor-custom": true,
                 "computed-style-storage-path": ["m_nonInheritedData", "rareData", "grid"],
                 "computed-style-storage-kind": "reference",
@@ -11120,6 +11151,27 @@
             "specification": {
                 "category": "css-grid",
                 "url": "https://www.w3.org/TR/css-grid-1/#propdef-grid-auto-flow"
+            }
+        },
+        "font-language-override": {
+            "animation-type": "discrete",
+            "inherited": true,
+            "initial": "normal",
+            "values": [
+                "normal"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-path": ["m_inheritedRareData"],
+                "computed-style-storage-kind": "reference",
+                "computed-style-type": "Style::FontLanguageOverride",
+                "parser-function": "consumeFontLanguageOverride",
+                "parser-grammar-unused": "normal | <string>",
+                "parser-grammar-unused-reason": "The string must be an OpenType tag of one to four printable ASCII characters, and its trailing spaces are dropped; the grammar cannot say either.",
+                "comment": "Kept for the computed style and animation; text shaping does not read it yet (docs/STUBS.md)."
+            },
+            "specification": {
+                "category": "css-fonts",
+                "url": "https://drafts.csswg.org/css-fonts-4/#font-language-override-prop"
             }
         },
         "hyphenate-character": {

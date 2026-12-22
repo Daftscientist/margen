@@ -121,6 +121,10 @@ WebKitFontFamilyNames::FamilyNamesIndex NODELETE genericFontFamilyIndex(CSSValue
 // https://drafts.csswg.org/css-fonts-4/#font-size-adjust-prop
 RefPtr<CSSValue> consumeFontSizeAdjust(CSSParserTokenRange&, CSS::PropertyParserState&);
 
+// MARK: 'font-language-override'
+// https://drafts.csswg.org/css-fonts-4/#font-language-override-prop
+RefPtr<CSSValue> consumeFontLanguageOverride(CSSParserTokenRange&, CSS::PropertyParserState&);
+
 // MARK: - @font-face descriptor consumers
 
 // MARK: @font-face 'src'

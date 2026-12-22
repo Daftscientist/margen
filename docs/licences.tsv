@@ -9110,6 +9110,7 @@ crates/svgdom/native/Source/WebCore/style/values/flexbox/StyleFlexShrink.h	BSD-2
 crates/svgdom/native/Source/WebCore/style/values/flexbox/StyleWebKitBoxFlex.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/flexbox/StyleWebKitBoxFlexGroup.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/flexbox/StyleWebKitBoxOrdinalGroup.h	BSD-2-Clause	permissive	header	webkit	svgdom
+crates/svgdom/native/Source/WebCore/style/values/fonts/StyleFontLanguageOverride.h	LGPL-2.1-or-later	copyleft	tag	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/fonts/StyleFontPalette.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/fonts/StyleFontVariantEastAsian.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/fonts/StyleFontVariantLigatures.h	BSD-2-Clause	permissive	header	webkit	svgdom

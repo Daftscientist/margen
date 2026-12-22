@@ -729,3 +729,16 @@ The host hook, the controls, record and replay, and the files adapter are built 
 | Python and Bun bindings for the loader | Not built. |
 | `fetch` web-platform tests | Not run. |
 | SVG documents by URL | Not loaded. `CachedSVGDocument.cpp` is unclaimed by any crate. |
+
+## CSS values kept for the computed value only (2026-12-22)
+
+These values parse, compute and serialize as the specifications say, and the web-platform-tests of them pass; layout or text shaping does not act on them yet ([conformance gaps](plans/conformance-gaps.md), groups 4, 10, 12, 14 and 15).
+
+| What | Status |
+|---|---|
+| `display: run-in`, alone or with an inside keyword or `list-item` | Laid out as the block-level box of the same inside keyword: `run-in` as `block`, `run-in flex` as `flex`, `run-in list-item` as `list-item`. A run-in box never joins the block after it. WebKit removed run-in layout in 2014 (r163560). `Style::Display` keeps `DisplayFlag::RunIn` next to the type for the computed value. Removed only if run-in layout comes back to the specification and the engines. |
+| `display: inline list-item` and `inline flow-root list-item` | Laid out as `inline` and `inline-block`, without a marker: the list item code makes markers for block-level list items only. `DisplayFlag::InlineListItem` keeps the computed value; blockification makes them `list-item` and `flow-root list-item`. Three reftests whose test and reference both use inline list items pass, which says nothing about the marker. Removed when the marker generation in the render tree handles inline list items. |
+| `display: flow-root list-item` | Laid out as `list-item`: it has a marker but does not establish an independent formatting context (floats inside are not contained). `DisplayFlag::FlowRootListItem` keeps the computed value. Removed when a list item can also be a flow root in layout. |
+| `font-language-override` | Parsed (`normal` or a tag of one to four printable ASCII characters), inherited, computed and animated discretely; text shaping does not pass the tag to HarfBuzz, so it changes no glyph. Removed when `textshape` reads it from the font description. |
+| `repeat(auto-fill \| auto-fit, ...)` with intrinsic track sizes | Accepted when grid lanes are on. In a grid lanes container the repeat is laid out once instead of being counted from the items' sizes ([group 94](plans/gaps/grid-lanes-intrinsic-auto-repeat-count.md)); on any other element the track list computes to `none`, as the tests expect. |
+| `size` as a shorthand of `width` and `height` (CSS Sizing 4) | Not added: the name is the `@page` descriptor's property ID, which the page cascade applies ([group 95](plans/gaps/css-size-shorthand-name.md)). `min-size` and `max-size` are there. |

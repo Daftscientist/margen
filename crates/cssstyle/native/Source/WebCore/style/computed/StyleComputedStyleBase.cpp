@@ -429,8 +429,8 @@ void ComputedStyleBase::NonInheritedFlags::dumpDifferences(TextStream& ts, const
     if (*this == other)
         return;
 
-    LOG_IF_DIFFERENT_WITH_CAST(Style::DisplayType, display);
-    LOG_IF_DIFFERENT_WITH_CAST(Style::DisplayType, originalDisplay);
+    LOG_IF_DIFFERENT_WITH_FROM_RAW(Style::Display, display);
+    LOG_IF_DIFFERENT_WITH_FROM_RAW(Style::Display, originalDisplay);
     LOG_IF_DIFFERENT_WITH_CAST(Overflow, overflowX);
     LOG_IF_DIFFERENT_WITH_CAST(Overflow, overflowY);
     LOG_IF_DIFFERENT_WITH_CAST(Clear, clear);

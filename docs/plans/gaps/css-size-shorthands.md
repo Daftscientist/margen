@@ -38,3 +38,10 @@ Note: The @page descriptor "size" is a different grammar and is not meant by the
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight package `cssom-live` owns part of the same paths; start after it merges or coordinate the paths
+
+### Result (`gap-css-b`, 2026-12-22)
+
+28 of the 38 tests pass in the engine job: all of `min-size` and `max-size`. The 10 cases of `size` fail and moved to [css-size-shorthand-name](css-size-shorthand-name.md).
+
+- `min-size` and `max-size` are shorthands of `min-width` and `min-height`, and of `max-width` and `max-height`, written in `CSSProperties.json` with the `CoalescingPair` pattern: one or two values, and "10px 10px" serializes as "10px". The serializer's case for them is in `ShorthandSerializer.cpp`, outside the package's paths, and came with the needs-outside patch.
+- `size` is not added. The name is already the `@page` descriptor `size`, which has its own grammar (`<length>{1,2} | auto | <page-size> || [ portrait | landscape ]`) and which the page cascade applies as a longhand: `Style::Builder` calls `applyPageSizeDescriptor` for `CSSPropertySize`. One name has one property ID, and a shorthand cannot be in the cascade, so making `size` a shorthand of `width` and `height` would stop `@page { size: ... }` from working. The failure line of the 10 cases is `property not set`.

@@ -1606,3 +1606,21 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 - Falling back to the source build when a checksum fails. Rejected: a file that does not match is a broken mirror or an attack, and quietly compiling instead would hide it.
 
 **What is not done.** No release has been published, and the registry accounts do not exist (DISTRIBUTION.md, "What a release needs"). Only Linux on x86-64 has packages. The Python and Bun packages have the sample of the API the bindings have, and their release step fails until the bindings' dictionary layout is fixed (STUBS.md, "Distribution"). Node, Go, C# and Swift have no packages: they are not supported languages.
+
+## 2026-12-22: display keeps the keywords layout does not implement as flags; intrinsic auto repeats compute to none outside grid lanes; size stays the @page descriptor (gap-css-b)
+
+**Context.** Five groups of the conformance gap list need values that parse and compute but that layout does not implement: the multi-keyword forms of `display: list-item` (`inline list-item`, `flow-root list-item`), `display: run-in`, `repeat(auto-fill, auto)` and the other intrinsic auto repeats of CSS Grid 3, `font-language-override`, and the CSS Sizing 4 shorthands `size`, `min-size` and `max-size`. The web-platform-tests check the specified and the computed values.
+
+**Decision.**
+- **`Style::Display` is a display type plus flags.** The type is what layout lays the box out as; the flags (`RunIn`, `InlineListItem`, `FlowRootListItem`) are the keywords layout does not implement, kept so that the computed value serializes as written, in its shortest form. `run-in` is laid out as the block-level box of its inside keyword, `inline list-item` as `inline` (no marker), `inline flow-root list-item` as `inline-block`, `flow-root list-item` as `list-item`. Blockification and inlinification handle the flags (a run-in box blockifies to block; an inline list item blockifies to a list item). The raw value keeps the type in the low 5 bits and the flags above, so the two display bit fields of the computed style grow from 5 to 8 bits. Layout code reads `display.value` or compares with a `DisplayType` and is unchanged.
+- **An intrinsic auto repeat is a grid lanes feature.** The parser accepts it only when grid lanes are on, and only for a track size without a flexible part; tracks outside the repeat must still be fixed. On an element that is not a grid lanes container the track list computes to `none`, which is what the tests expect, and regular grid layout, which counts repetitions from fixed sizes, never meets one.
+- **`font-language-override` drops trailing spaces when it parses.** An OpenType tag is four characters padded with spaces, so `"ENG "` and `"ENG"` are the same tag; the computed and specified values are the shorter one.
+- **`size` is not a shorthand.** The name is the `@page` descriptor's property ID, which the page cascade applies as a longhand. `min-size` and `max-size` are shorthands; `size` waits for the descriptor to get an ID of its own ([group 95](plans/gaps/css-size-shorthand-name.md)).
+
+**Alternatives.**
+- New `DisplayType` values for every combination (`RunInFlex`, `InlineListItem` and the rest). Rejected: every layout switch over the type would have to place them, while layout treats each exactly as an existing type.
+- Keep the multi-keyword value as a separate computed-style field. Rejected: `display` and `originalDisplay` are copied and compared together everywhere, and a second field would have to follow both; the flags ride along in the same bits.
+- Keep an intrinsic auto repeat on a regular grid container and repeat it once. Rejected: the tests expect `none`, and regular grid layout counts repetitions from fixed sizes only.
+- Make `size` a shorthand and special-case the page cascade. Rejected: the cascade holds longhands only, and one ID cannot be both.
+
+**Result.** 277 more web-platform-tests pass in the engine job with the package's patch (92 + 64 + 54 + 21 + 28 of the five groups, three reftests with inline list items, and 15 grid lanes reftests of intrinsic auto repeats), with no regression in either baseline. What layout does not do is in [STUBS.md](STUBS.md#css-values-kept-for-the-computed-value-only-2026-12-22).
