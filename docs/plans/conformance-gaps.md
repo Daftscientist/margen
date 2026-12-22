@@ -211,7 +211,7 @@ Together `gap-inline-floats` made 10 more tests of its groups pass, 7 web-platfo
 |---|---|---|---|
 | style | 48 | 1354 | 79.5 |
 | document | 8 | 160 | 16.5 |
-| layout | 23 | 227 | 56.5 |
+| layout | 24 | 229 | 59.5 |
 | paint | 12 | 64 | 28.5 |
 | harness issue | 8 | 107 | 6.5 |
 
@@ -221,7 +221,7 @@ The first crate named by each group is its main one. A change in the main crate 
 
 | Main crate | Groups | Tests | Effort (days) | Package in flight on it |
 |---|---|---|---|---|
-| `cssparse` | 43 | 1320 | 74 | cssom-live |
+| `cssparse` | 44 | 1322 | 77 | cssom-live |
 | `boxlayout` | 20 | 158 | 51 | boxlayout-2 and g5-modern |
 | `(runner and test lists)` | 9 | 112 | 7.5 |  |
 | `htmlparse` | 2 | 101 | 5 |  |
