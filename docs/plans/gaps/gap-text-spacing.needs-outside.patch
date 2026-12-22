@@ -637,22 +637,6 @@ index 35e582cb9..66078791b 100644
      constexpr TextSpacingTrim(CSS::Keyword::TrimAll) : value { WebCore::TextSpacingTrim::TrimType::TrimAll } { }
      constexpr TextSpacingTrim(CSS::Keyword::Auto) : value { WebCore::TextSpacingTrim::TrimType::Auto } { }
  
-diff --git a/crates/svgdom/native/generated/WebCore/DerivedSources/StyleComputedStyleProperties.h b/crates/svgdom/native/generated/WebCore/DerivedSources/StyleComputedStyleProperties.h
-index 1eb581f0d..bfdf38cd8 100644
---- a/crates/svgdom/native/generated/WebCore/DerivedSources/StyleComputedStyleProperties.h
-+++ b/crates/svgdom/native/generated/WebCore/DerivedSources/StyleComputedStyleProperties.h
-@@ -193,6 +193,11 @@ public:
-     inline void setTextAutospace(Style::TextAutospace);
-     static constexpr Style::TextAutospace initialTextAutospace();
- 
-+    // 'text-autospace-size'
-+    inline Style::TextAutospaceSize textAutospaceSize() const;
-+    inline void setTextAutospaceSize(Style::TextAutospaceSize);
-+    static constexpr Style::TextAutospaceSize initialTextAutospaceSize();
-+
-     // 'text-spacing-trim'
-     inline Style::TextSpacingTrim textSpacingTrim() const;
-     inline void setTextSpacingTrim(Style::TextSpacingTrim);
 diff --git a/docs/ROADMAP.md b/docs/ROADMAP.md
 index e1726e559..69c519606 100644
 --- a/docs/ROADMAP.md
