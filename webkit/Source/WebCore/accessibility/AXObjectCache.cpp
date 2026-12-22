@@ -69,7 +69,6 @@
 #include "CustomElementDefaultARIA.h"
 #include "DeprecatedGlobalSettings.h"
 #include "Document.h"
-#include "DocumentView.h"
 #include "EditingInlines.h"
 #include "EditingLayout.h"
 #include "ElementAncestorIteratorInlines.h"
@@ -99,13 +98,11 @@
 #include "HitTestSource.h"
 #include "InlineIteratorLogicalOrderTraversal.h"
 #include "InlineRunAndOffset.h"
-#include "LocalFrame.h"
-#include "LocalFrameInlines.h"
+#include "LocalFrameViewBase.h"
+#include "LocalFrameViewLayoutContext.h"
 #include "Logging.h"
 #include "PositionLayout.h"
 #include "Range.h"
-#include "RemoteFrame.h"
-#include "RemoteFrameView.h"
 #include "RenderBox.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderImage.h"
@@ -134,6 +131,7 @@
 #include "TextControlInnerElements.h"
 #include "TextIterator.h"
 #include "TypedElementDescendantIteratorInlines.h"
+#include "VisibleSelectionLayout.h"
 #include <utility>
 #include <wtf/Borrow.h>
 #include <wtf/DataLog.h>
@@ -145,8 +143,16 @@
 
 #if PLATFORM(COCOA)
 #include "AXLiveRegionManager.h"
-#include "VisibleSelectionLayout.h"
 #include <wtf/spi/darwin/OSVariantSPI.h>
+#endif
+
+#if ENABLE(ACCESSIBILITY_ISOLATED_TREE) || ENABLE(ACCESSIBILITY_LOCAL_FRAME)
+// Only the isolated tree and the local-frame proxies (both off in this port) still reach frames directly.
+#include "DocumentView.h"
+#include "LocalFrame.h"
+#include "LocalFrameInlines.h"
+#include "RemoteFrame.h"
+#include "RemoteFrameView.h"
 #endif
 
 namespace WebCore {
@@ -172,7 +178,7 @@ static bool NODELETE rendererNeedsDeferredUpdate(const RenderObject& renderer)
 {
     AX_ASSERT(!renderer.beingDestroyed());
     auto& document = renderer.document();
-    return renderer.needsLayout() || document.needsStyleRecalc() || document.inRenderTreeUpdate() || (document.view() && document.view()->layoutContext().isInRenderTreeLayout());
+    return renderer.needsLayout() || document.needsStyleRecalc() || document.inRenderTreeUpdate() || (document.frameView() && document.frameView()->layoutContext().isInRenderTreeLayout());
 }
 
 static bool NODELETE nodeRendererIsValid(Node& node)
@@ -405,9 +411,9 @@ bool AXObjectCache::shouldServeInitialCachedFrame()
 static constexpr Seconds updateTreeSnapshotTimerInterval { 100_ms };
 #endif
 
-AXObjectCache::AXObjectCache(LocalFrame& localFrame, Document* document)
+AXObjectCache::AXObjectCache(Document& document, FrameIdentifier frameID)
     : m_document(document)
-    , m_frameID(localFrame.frameID())
+    , m_frameID(frameID)
     , m_notificationPostTimer(*this, &AXObjectCache::notificationPostTimerFired)
 #if PLATFORM(COCOA)
     , m_passwordNotificationTimer(*this, &AXObjectCache::passwordNotificationTimerFired)
@@ -455,7 +461,7 @@ AXObjectCache::AXObjectCache(LocalFrame& localFrame, Document* document)
 
 #if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
     // This is the first time this frame has its cache initialized, so it has no geometry. Kick off a request to initialize it asynchronously.
-    if (RefPtr page = localFrame.page())
+    if (RefPtr page = document.page())
         page->chrome().client().requestFrameScreenPosition(m_frameID);
 #endif
 
@@ -1250,7 +1256,7 @@ void AXObjectCache::setIsolatedTree(Ref<AXIsolatedTree> tree)
 }
 #endif
 
-AXCoreObject* AXObjectCache::rootObjectForFrame(LocalFrame& frame)
+AXCoreObject* AXObjectCache::rootObjectForDocument(Document& document)
 {
     if (!accessibilityEnabled())
         return nullptr;
@@ -1258,7 +1264,7 @@ AXCoreObject* AXObjectCache::rootObjectForFrame(LocalFrame& frame)
 #if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
     if (isIsolatedTreeEnabled()) {
         // FIXME: getOrCreateIsolatedTree() asserts isMainThread(), and it seems
-        // expected this function (rootObjectForFrame) can be called on and off
+        // expected this function (rootObjectForDocument) can be called on and off
         // the main-thread based on the !isMainThread() branch below. We should
         // reconcile this.
         RefPtr tree = getOrCreateIsolatedTree();
@@ -1272,13 +1278,29 @@ AXCoreObject* AXObjectCache::rootObjectForFrame(LocalFrame& frame)
     }
 #endif
 
-    return getOrCreate(protect(frame.view()));
+    return liveTreeRootObject(document);
+}
+
+AccessibilityObject* AXObjectCache::liveTreeRootObject(Document& document)
+{
+    // The frame view through the host, as `frame.view()` was: a document's view is its frame's.
+    CheckedPtr host = runtimeHost();
+    if (!host)
+        return nullptr;
+    if (RefPtr view = host->frameViewOfDocument(document))
+        return getOrCreate(view.get());
+    // A document in a frame that has no view has no root, as before. One without a frame (AXF) has no scroll view
+    // above it, so its own object, the web area, is the root.
+    if (host->hasFrame(document))
+        return nullptr;
+    return getOrCreate(document);
 }
 
 #if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
 RefPtr<AccessibilityScrollView> AXObjectCache::scrollViewForFrame(LocalFrame& frame)
 {
-    return dynamicDowncast<AccessibilityScrollView>(rootObjectForFrame(frame));
+    RefPtr document = frame.document();
+    return document ? dynamicDowncast<AccessibilityScrollView>(rootObjectForDocument(*document)) : nullptr;
 }
 
 void AXObjectCache::setFrameInheritedState(LocalFrame& frame, const InheritedFrameState& state)
@@ -2669,25 +2691,30 @@ void AXObjectCache::onRemoteFrameGainedFocus(RemoteFrame& remoteFrame)
     RefPtr focusedDocument = host->focusedOrMainFrameDocument(*document);
     RefPtr oldFocusedElement = focusedDocument ? focusedDocument->focusedElement() : nullptr;
 
-    m_deferredRemoteFrameFocus = DeferredRemoteFrameFocus { remoteFrame, oldFocusedElement };
+    // The remote frame is known to the cache only through its view, which the host gives.
+    RefPtr remoteFrameView = host->remoteFrameView(remoteFrame);
+    if (!remoteFrameView)
+        return;
+
+    m_deferredRemoteFrameFocus = DeferredRemoteFrameFocus { *remoteFrameView, oldFocusedElement };
 
     if (!m_performCacheUpdateTimer.isActive())
         m_performCacheUpdateTimer.startOneShot(0_s);
 }
 
-void AXObjectCache::handleRemoteFrameGainedFocus(RemoteFrame& remoteFrame, Element* oldFocusedElement)
+void AXObjectCache::handleRemoteFrameGainedFocus(Widget& remoteFrameView, Element* oldFocusedElement)
 {
     RefPtr document = this->document();
     CheckedPtr host = runtimeHost();
     if (!document || !host || !host->hasPage(*document))
         return;
 
-    if (!host->isFocusInRemoteFrame(*document) || host->focusedRemoteFrameView(*document).get() != RefPtr<Widget> { remoteFrame.view() }.get()) {
+    if (!host->isFocusInRemoteFrame(*document) || host->focusedRemoteFrameView(*document).get() != &remoteFrameView) {
         // Focus moved away from the remote frame, so do nothing.
         return;
     }
 
-    RefPtr scrollView = dynamicDowncast<AccessibilityScrollView>(getOrCreate(RefPtr { remoteFrame.view() }.get()));
+    RefPtr scrollView = dynamicDowncast<AccessibilityScrollView>(getOrCreate(&remoteFrameView));
     RefPtr axRemoteFrame = scrollView ? scrollView->remoteFrame() : nullptr;
     if (!axRemoteFrame)
         return;
@@ -3272,10 +3299,13 @@ void AXObjectCache::onSelectedTextChanged(const VisiblePositionRange& selection,
 void AXObjectCache::frameLoadingEventNotification(LocalFrame* frame, AXLoadingEvent loadingEvent)
 {
     if (frame) {
-        // We pass the RenderView* (via contentRenderer()) rather than calling getOrCreate and passing
-        // that because some platforms don't handle all loading event types, and we don't want to call
-        // getOrCreate unnecessarily (because doing so is not always safe, and can do a fair amount of work).
-        frameLoadingEventPlatformNotification(frame->contentRenderer(), loadingEvent);
+        // We pass the RenderView* (the frame's content renderer: the render view of the document it shows) rather than
+        // calling getOrCreate and passing that because some platforms don't handle all loading event types, and we
+        // don't want to call getOrCreate unnecessarily (because doing so is not always safe, and can do a fair amount
+        // of work). The host gives the frame's document: the cache does not know frames.
+        CheckedPtr host = runtimeHost();
+        RefPtr document = host ? host->documentOfFrame(*frame) : nullptr;
+        frameLoadingEventPlatformNotification(document ? renderViewOf(*document) : nullptr, loadingEvent);
     }
 }
 
@@ -5373,7 +5403,7 @@ void AXObjectCache::performDeferredCacheUpdate(ForceLayout forceLayout)
     // It's unexpected for this function to run in the middle of a render tree or style update.
     AX_ASSERT(!Accessibility::inRenderTreeOrStyleUpdate(*document));
 
-    if (!document->view())
+    if (!document->frameView())
         return;
 
     if (needsLayoutOrStyleRecalc(*document)) {
@@ -5536,8 +5566,8 @@ void AXObjectCache::performDeferredCacheUpdate(ForceLayout forceLayout)
             "Processing deferred remote frame focus. Old element "_s,
             m_deferredRemoteFrameFocus->oldFocusedElement ? m_deferredRemoteFrameFocus->oldFocusedElement->debugDescription() : "nullptr"_s
         ));
-        if (RefPtr remoteFrame = m_deferredRemoteFrameFocus->remoteFrame.get())
-            handleRemoteFrameGainedFocus(*remoteFrame, protect(m_deferredRemoteFrameFocus->oldFocusedElement.get()));
+        if (RefPtr remoteFrameView = m_deferredRemoteFrameFocus->remoteFrameView.get())
+            handleRemoteFrameGainedFocus(*remoteFrameView, protect(m_deferredRemoteFrameFocus->oldFocusedElement.get()));
         shouldRecomputeModal = true;
         m_deferredRemoteFrameFocus = std::nullopt;
     }
@@ -6175,10 +6205,16 @@ bool isRenderHidden(const Style::ComputedStyle* style)
 
 AccessibilityObject* AXObjectCache::rootWebArea()
 {
-    if (!m_document)
+    RefPtr document = m_document.get();
+    if (!document)
         return nullptr;
-    RefPtr root = getOrCreate(protect(m_document->view()));
-    if (!root || !root->isScrollArea())
+    RefPtr root = liveTreeRootObject(*document);
+    if (!root)
+        return nullptr;
+    // Without a frame the root is the web area itself (liveTreeRootObject).
+    if (root->isWebArea())
+        return root.unsafeGet();
+    if (!root->isScrollArea())
         return nullptr;
     return root->webAreaObject();
 }
@@ -6210,7 +6246,7 @@ AXTreeData AXObjectCache::treeData(std::optional<OptionSet<AXStreamOptions>> add
             stream << "Current modal element: <" << modalElement->tagName() << "> (no AX object)\n";
     }
 
-    if (RefPtr root = document ? get(protect(document->view())) : nullptr) {
+    if (RefPtr root = document ? get(protect(document->frameView())) : nullptr) {
         OptionSet<AXStreamOptions> options = { AXStreamOptions::ObjectID, AXStreamOptions::ParentID, AXStreamOptions::Role };
         if (additionalOptions)
             options |= additionalOptions.value();
@@ -7001,9 +7037,12 @@ void AXObjectCache::setRuntimeHost(AccessibilityRuntimeHost& host)
 
 std::unique_ptr<AXObjectCache> AXObjectCache::create(Document& document, AccessibilityRuntimeHost& host)
 {
-    if (!AXObjectCache::accessibilityEnabled() || !document.frame())
+    if (!AXObjectCache::accessibilityEnabled())
         return nullptr;
-    auto cache = makeUnique<AXObjectCache>(*document.frame(), &document);
+    // The frame's identifier when the host knows a frame for the document; otherwise one of the cache's own, so that a
+    // tree's identity never depends on a frame (AXF: a document without a page has a tree too).
+    auto frameID = host.frameIdentifier(document);
+    auto cache = makeUnique<AXObjectCache>(document, frameID ? *frameID : generateFrameIdentifier());
     cache->setRuntimeHost(host);
     return cache;
 }
