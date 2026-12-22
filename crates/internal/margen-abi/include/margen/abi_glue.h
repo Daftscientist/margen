@@ -271,8 +271,9 @@ template<typename To, typename From> To* upcast(From* handle)
 
 // ---- Callbacks ----------------------------------------------------------------------------------------------
 
-// A C caller's user data and the function that frees it. The function runs exactly once, when this is
-// destroyed, on the document thread. Move-only.
+// A C caller's user data and the function that frees it. The function runs exactly once, when this is destroyed.
+// This is destroyed on the document thread, but the function runs where a callback would (freeUserData): on the
+// thread waiting for the call that dropped the data, or on the document thread when none waits. Move-only.
 class UserData {
     WTF_MAKE_NONCOPYABLE(UserData);
 public:

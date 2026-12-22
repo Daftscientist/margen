@@ -247,7 +247,7 @@ impl Window {
     /// Runs `f` on the document thread, with the window's document, and returns its result; waits for it when called from
     /// another thread. Inside `f` every call is direct, and the callbacks it causes run on the document thread, so many
     /// calls in a row cost one hand-over instead of one each. Fails with `InvalidStateError` only when the engine cannot
-    /// run it (`margen_wtf::engine::adopt` was used). A panic in `f` is resumed on the calling thread.
+    /// run it (a thread of the program's own took the document thread). A panic in `f` is resumed on the calling thread.
     pub fn batch<R: Send>(&self, f: impl FnOnce(&dom::Document) -> R + Send) -> Result<R, DomException> {
         // The document is fetched inside the job: a direct call there, and not attempted when the job cannot run.
         margen_abi::run_on_document_thread(move || f(&self.document())).ok_or_else(engine_unavailable)
