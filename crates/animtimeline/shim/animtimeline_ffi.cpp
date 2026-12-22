@@ -515,7 +515,10 @@ static Vector<KeyframeEffect::HostKeyframe> hostKeyframes(const margen_keyframe*
         KeyframeEffect::HostKeyframe host;
         if (keyframe.has_offset)
             host.offset = keyframe.offset;
-        host.easing = fromUTF8(keyframe.easing, keyframe.easing_len);
+        // The ABI has no "not given" for the easing: an empty one is no easing (linear), where the engine reads an empty string
+        // as one that was given and does not parse.
+        if (keyframe.easing_len)
+            host.easing = fromUTF8(keyframe.easing, keyframe.easing_len);
         host.composite = compositeOperationOrAuto(keyframe.composite);
         for (size_t j = 0; j < keyframe.property_count; ++j) {
             auto& property = keyframe.properties[j];
@@ -550,19 +553,21 @@ static OptionalEffectTiming optionalEffectTiming(const margen_timing& timing)
     return result;
 }
 
-// The checks that the generated JavaScript bindings of the web do before the engine sees an argument, and that a host
-// calling this ABI must not skip: the Web IDL conversion of a `double` member of EffectTiming (delay, endDelay and
-// iterationStart; `iterations` and `duration` are unrestricted doubles, which may be infinite, and the engine rejects their
-// NaN and negative values itself) refuses NaN and the infinities, and a value of an enumeration (fill, direction, composite)
-// that is not one of its members is a TypeError. The easing syntax, the keyframe offsets and the ranges of the timing members
-// are checked by the engine's own steps for updating the timing and processing keyframes, which both entry points run next.
-static bool timingConvertsToBindingTypes(const margen_timing& timing)
+// What the C ABI's timing has to be, to become the engine's OptionalEffectTiming at all. The web's bindings convert a timing
+// dictionary before the steps of "update the timing properties" run, and refuse what does not convert; the engine does the
+// refusing that its types can express (`bindingsUpdateTiming` throws for an infinite delay, endDelay or iterationStart), and
+// this function does the two things they cannot:
+//  - NaN. OptionalEffectTiming keeps delay, endDelay and iterationStart in a Markable<double>, whose empty value is NaN: a
+//    NaN given there reads as "not given" and the engine could not tell. (When those members hold a std::optional, as
+//    `iterations` does for this reason, this case moves into the engine too.)
+//  - an enumeration value that is not a member (fill, direction): the ABI's integers have no such value in the engine's enums.
+static bool timingConvertsToEngineTypes(const margen_timing& timing)
 {
-    if ((timing.present & 1) && !std::isfinite(timing.delay))
+    if ((timing.present & 1) && std::isnan(timing.delay))
         return false;
-    if ((timing.present & 2) && !std::isfinite(timing.end_delay))
+    if ((timing.present & 2) && std::isnan(timing.end_delay))
         return false;
-    if ((timing.present & 8) && !std::isfinite(timing.iteration_start))
+    if ((timing.present & 8) && std::isnan(timing.iteration_start))
         return false;
     if ((timing.present & 4) && (timing.fill < 0 || timing.fill > 4))
         return false;
@@ -592,7 +597,7 @@ int margen_animation_animate(Node* elementNode, const margen_animate_request* re
         return static_cast<int>(ExceptionCode::TypeError) + 1;
     Ref document = element->document();
 
-    if (!timingConvertsToBindingTypes(request->timing) || !keyframesConvertToBindingTypes(request->keyframes, request->keyframe_count)
+    if (!timingConvertsToEngineTypes(request->timing) || !keyframesConvertToBindingTypes(request->keyframes, request->keyframe_count)
         || request->composite < 0 || request->composite > 2)
         return static_cast<int>(ExceptionCode::TypeError) + 1;
 
@@ -706,7 +711,7 @@ int margen_animation_update_timing(WebAnimation* handle, const margen_timing* ti
     RefPtr document = effect ? effect->document() : nullptr;
     if (!document)
         return static_cast<int>(ExceptionCode::InvalidStateError) + 1;
-    if (!timingConvertsToBindingTypes(*timing))
+    if (!timingConvertsToEngineTypes(*timing))
         return static_cast<int>(ExceptionCode::TypeError) + 1;
     return exceptionCode(effect->bindingsUpdateTiming(*document, optionalEffectTiming(*timing)));
 }

@@ -2713,7 +2713,9 @@ ExceptionOr<void> KeyframeEffect::setKeyframesFromHost(Document& document, Vecto
             parsedKeyframe.offset = *hostKeyframe.offset;
         parsedKeyframe.composite = hostKeyframe.composite;
 
-        if (hostKeyframe.easing.isEmpty()) {
+        // No easing (a null string) is linear. An empty one was given and is not an <easing-function>: a TypeError, as for
+        // {easing: ""} on the web.
+        if (hostKeyframe.easing.isNull()) {
             parsedKeyframe.easing = "linear"_s;
             parsedKeyframe.timingFunction = LinearTimingFunction::create();
         } else {
