@@ -66,7 +66,9 @@ The path is as wide as its narrowest crate. A page that needs one of these gets 
 
 | Missing | What happens | Where it has to be added |
 |---|---|---|
-| Tables, flex, grid, images, form controls, fixed and sticky positioning | `render` returns `Error::Layout` naming the element | `boxlayout` |
+| Flex, grid, columns, form controls, sticky positioning, images without a width and a height, table captions and inline tables | `render` returns `Error::Layout` naming the element | `boxlayout` |
+| What an `<img>`, a `<canvas>` or an `<iframe>` shows | The element's box is painted (background, border); what it shows is not drawn, and is listed in `Picture::not_painted` | `boxpaint` and this example, which loads nothing |
+| Tables | Laid out since the second part of `boxlayout` (2026-12-22) and painted as the boxes they are made of: the background, border and text of the table and of each cell. No reference page checks a table yet, and collapsed borders are not tested in either crate | `boxlayout`, `boxpaint`, and a reference page here |
 | `opacity` below 1 | `render` returns `Error::NotSupported` | `paintlist` (transparency layers in its Rust interface) |
 | Background images and gradients, `border-radius`, `box-shadow`, `outline`, `text-shadow`, transforms, filters, list markers | Painted without them; each is listed in `Picture::not_painted` | `boxpaint`, until this example paints with WebKit's own painters ([`paintcompose`](../../crates/paintcompose/README.md)), which paint all of them but cannot be linked into a program yet |
 | Style sheets, fonts and images in other files | Not loaded: the page must carry its style | A program that fetches them; the crates do no I/O |
