@@ -35,11 +35,11 @@ MARGEN_LIBRARY=/path/to/libmargen.so bun app.js
 bun build --compile app.js --outfile app     # one executable; give it MARGEN_LIBRARY when it runs
 ```
 
-Tell the package where the library is with `MARGEN_LIBRARY`, or call `load('/path/to/libmargen.so')` once before anything else. Nothing else is needed: no addon, no build step.
+A release publishes `margen` with the engine for each platform in a second package (`@margen/margen-linux-x64`), which npm installs for you (`bun add margen`, [docs/INSTALL.md](../../docs/INSTALL.md#bun)), and the package finds it itself. For a library you built, tell the package where it is with `MARGEN_LIBRARY`, or call `load('/path/to/libmargen.so')` once before anything else. Nothing else is needed: no addon, no build step.
 
 ## Using it with Node
 
-The same code works. Build the addon once, then tell the package where it is (`MARGEN_NODE_ADDON`, or `load('/path/to/margen.node')`):
+The same code works, but Node is not a supported language and the published package has no addon. Build the addon once from a checkout, then tell the package where it is (`MARGEN_NODE_ADDON`, or `load('/path/to/margen.node')`):
 
 ```sh
 # against the real library
@@ -59,7 +59,7 @@ Run against the C test double (`../testdouble`) on every push, in the workflow `
 - the **shared conformance suite** (`../conformance`, all 34 cases) on **Node 20 with the addon** and on **Bun (latest) with `bun:ffi`**: the same file, `test/conformance.mjs`, runs on both;
 - the package's own tests: `test/dom.test.js` on Node, and `test/bun.test.mjs` on Bun (backend selection, the error classes, and a `bun build --compile` program that runs).
 
-Not yet run against the real library, which is still being built.
+On Bun, the same conformance file also runs against the engine's library, `libmargen` (`../conformance/run-engine.sh`), and against the installed npm packages in a clean machine when a release is rehearsed ([docs/DISTRIBUTION.md](../../docs/DISTRIBUTION.md)). Node runs against the test double only.
 
 ## How it works
 
