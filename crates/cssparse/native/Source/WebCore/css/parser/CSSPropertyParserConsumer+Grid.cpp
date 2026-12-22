@@ -1090,5 +1090,27 @@ RefPtr<CSSValue> consumeGridAutoFlow(CSSParserTokenRange& range, CSS::PropertyPa
     return nullptr;
 }
 
+RefPtr<CSSValue> consumeGridLanesDirection(CSSParserTokenRange& range, CSS::PropertyParserState&)
+{
+    // <'grid-lanes-direction'> = normal | [ row | column ] [ fill-reverse || track-reverse ]?
+    // https://drafts.csswg.org/css-grid-3/#grid-lanes-direction
+
+    auto axis = consumeIdentRaw<CSSValueNormal, CSSValueRow, CSSValueColumn>(range);
+    if (!axis)
+        return nullptr;
+    if (*axis == CSSValueNormal)
+        return CSSKeywordValue::create(CSSValueNormal);
+
+    // The specified value keeps the order of the two reversals; the computed value puts fill-reverse first.
+    auto firstReversal = consumeIdentRaw<CSSValueFillReverse, CSSValueTrackReverse>(range);
+    if (!firstReversal)
+        return CSSKeywordValue::create(*axis);
+
+    auto secondReversal = *firstReversal == CSSValueFillReverse ? consumeIdentRaw<CSSValueTrackReverse>(range) : consumeIdentRaw<CSSValueFillReverse>(range);
+    if (!secondReversal)
+        return CSSValueList::createSpaceSeparated(CSSKeywordValue::create(*axis), CSSKeywordValue::create(*firstReversal));
+    return CSSValueList::createSpaceSeparated(CSSKeywordValue::create(*axis), CSSKeywordValue::create(*firstReversal), CSSKeywordValue::create(*secondReversal));
+}
+
 } // namespace CSSPropertyParserHelpers
 } // namespace WebCore

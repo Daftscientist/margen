@@ -399,12 +399,20 @@ bool RenderGrid::isMasonry(Style::GridTrackSizingDirection direction) const
 {
     if (style().display() != Style::DisplayType::BlockGridLanes && style().display() != Style::DisplayType::InlineGridLanes)
         return false;
+    // `grid-lanes-direction: row` makes rows the lanes, so the items stack along the columns.
+    if (auto lanesDirection = style().gridLanesDirection(); !lanesDirection.isNormal())
+        return (direction == Style::GridTrackSizingDirection::Columns) == lanesDirection.isRow();
     return (direction == Style::GridTrackSizingDirection::Columns) == style().gridAutoFlow().isColumn();
 }
 
 GridLanesFlow RenderGrid::gridLanesFlow() const
 {
-    return { .isDense = style().gridAutoFlow().isDense() };
+    auto direction = style().gridLanesDirection();
+    return {
+        .isDense = style().gridLanesPack() == GridLanesPack::Dense || style().gridAutoFlow().isDense(),
+        .isFillReversed = direction.isFillReversed(),
+        .isTrackReversed = direction.isTrackReversed()
+    };
 }
 
 bool RenderGrid::isPlacedWithinExtrinsicallySizedExplicitTracks(const RenderBox& gridItem) const

@@ -233,6 +233,7 @@ native/Source/WebCore/style/values/fonts/StyleFontWeight.h	webkit/Source/WebCore
 native/Source/WebCore/style/values/fonts/StyleFontWidth.h	webkit/Source/WebCore/style/values/fonts/StyleFontWidth.h	identical	-	-
 native/Source/WebCore/style/values/grid/StyleFlowTolerance.h	webkit/Source/WebCore/style/values/grid/StyleFlowTolerance.h	identical	-	-
 native/Source/WebCore/style/values/grid/StyleGridAutoFlow.h	webkit/Source/WebCore/style/values/grid/StyleGridAutoFlow.h	identical	-	-
+native/Source/WebCore/style/values/grid/StyleGridLanesDirection.h	-	added	-	-
 native/Source/WebCore/style/values/grid/StyleGridNamedAreaMap.h	webkit/Source/WebCore/style/values/grid/StyleGridNamedAreaMap.h	identical	-	-
 native/Source/WebCore/style/values/grid/StyleGridTemplateAreas.h	webkit/Source/WebCore/style/values/grid/StyleGridTemplateAreas.h	identical	-	-
 native/Source/WebCore/style/values/images/StyleObjectPosition.h	webkit/Source/WebCore/style/values/images/StyleObjectPosition.h	identical	-	-

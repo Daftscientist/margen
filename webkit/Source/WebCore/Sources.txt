@@ -2357,6 +2357,7 @@ style/conversion/StyleFontVariationSettings+Conversion.cpp
 style/conversion/StyleFontWeight+Conversion.cpp @header:RenderStyleGetters @cost:5
 style/conversion/StyleFontWidth+Conversion.cpp
 style/values/grid/StyleGridAutoFlow.cpp
+style/values/grid/StyleGridLanesDirection.cpp
 style/values/grid/StyleGridLineNames.cpp
 style/values/grid/StyleGridNamedLinesMap.cpp
 style/values/grid/StyleGridPosition.cpp

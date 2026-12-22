@@ -35,6 +35,8 @@
 
 namespace WebCore {
 
+class RenderGrid;
+
 class PositionedLayoutConstraints {
 public:
     PositionedLayoutConstraints(const RenderBox&, LogicalBoxAxis selfAxis);
@@ -107,7 +109,11 @@ private:
     std::pair<bool, bool> containerAllowsInfiniteOverflow() const;
 
     bool NODELETE needsGridAreaAdjustmentBeforeStaticPositioning() const;
-    std::optional<LayoutUnit> remainingSpaceForStaticAlignment(LayoutUnit itemSize) const;
+    // The alignment shift of a box whose static position rectangle is the content box of its parent grid.
+    std::optional<LayoutUnit> alignmentShiftInParentGrid(LayoutUnit remainingSpace, LayoutUnit outerSize) const;
+    // align-self or justify-self of a child of the grid at its static position, where 'normal' means flow-start.
+    StyleSelfAlignmentData staticAlignmentInGrid(const RenderGrid&, LogicalBoxAxis gridAxis) const;
+    bool staticPositionIsAdjustedWithBoxExtent() const;
     bool shouldAlignStaticPositionInInlineAxis() const;
     void computeStaticPosition();
     LayoutUnit computedBlockStaticDistance() const;
@@ -136,9 +142,7 @@ private:
     Style::InsetEdge m_insetBefore;
     Style::InsetEdge m_insetAfter;
     bool m_useStaticPosition { false };
-#if ASSERT_ENABLED
-    mutable bool m_isEligibleForStaticRangeAlignment { false };
-#endif
+    bool m_isAlignedInStaticPositionRectangle { false }; // Child of the grid container that is also its containing block.
 };
 
 inline bool PositionedLayoutConstraints::isOpposing() const

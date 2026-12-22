@@ -2278,6 +2278,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     style/values/grid/StyleFlowTolerance.h
     style/values/grid/StyleGridAutoFlow.h
+    style/values/grid/StyleGridLanesDirection.h
     style/values/grid/StyleGridLineNames.h
     style/values/grid/StyleGridNamedAreaMap.h
     style/values/grid/StyleGridNamedLinesMap.h

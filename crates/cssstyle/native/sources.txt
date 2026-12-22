@@ -257,6 +257,7 @@ native/Source/WebCore/style/values/fonts/StyleFontVariantEastAsian.cpp
 native/Source/WebCore/style/values/fonts/StyleFontVariantLigatures.cpp
 native/Source/WebCore/style/values/fonts/StyleFontVariantNumeric.cpp
 native/Source/WebCore/style/values/grid/StyleGridAutoFlow.cpp
+native/Source/WebCore/style/values/grid/StyleGridLanesDirection.cpp
 native/Source/WebCore/style/values/grid/StyleGridPositionsResolver.cpp
 native/Source/WebCore/style/values/grid/StyleGridTemplateAreas.cpp
 native/Source/WebCore/style/values/images/StyleImageOrNone.cpp

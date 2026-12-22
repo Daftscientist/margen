@@ -134,6 +134,7 @@ WebCore/StyleFontWeight.h	Source/WebCore/style/values/fonts/StyleFontWeight.h
 WebCore/StyleFontWidth.h	Source/WebCore/style/values/fonts/StyleFontWidth.h
 WebCore/StyleGapGutter.h	Source/WebCore/style/values/align/StyleGapGutter.h
 WebCore/StyleGridAutoFlow.h	Source/WebCore/style/values/grid/StyleGridAutoFlow.h
+WebCore/StyleGridLanesDirection.h	Source/WebCore/style/values/grid/StyleGridLanesDirection.h
 WebCore/StyleGridData.h	Source/WebCore/style/computed/data/StyleGridData.h
 WebCore/StyleGridItemData.h	Source/WebCore/style/computed/data/StyleGridItemData.h
 WebCore/StyleGridNamedAreaMap.h	Source/WebCore/style/values/grid/StyleGridNamedAreaMap.h

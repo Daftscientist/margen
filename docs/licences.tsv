@@ -1793,6 +1793,7 @@ crates/cssstyle/native/Source/WebCore/style/values/fonts/StyleFontVariantEastAsi
 crates/cssstyle/native/Source/WebCore/style/values/fonts/StyleFontVariantLigatures.cpp	BSD-2-Clause	permissive	header	webkit	cssstyle
 crates/cssstyle/native/Source/WebCore/style/values/fonts/StyleFontVariantNumeric.cpp	BSD-2-Clause	permissive	header	webkit	cssstyle
 crates/cssstyle/native/Source/WebCore/style/values/grid/StyleGridAutoFlow.cpp	BSD-2-Clause	permissive	header	webkit	cssstyle
+crates/cssstyle/native/Source/WebCore/style/values/grid/StyleGridLanesDirection.cpp	LGPL-2.1-or-later	copyleft	tag	webkit	cssstyle
 crates/cssstyle/native/Source/WebCore/style/values/grid/StyleGridPositionsResolver.cpp	BSD-3-Clause	permissive	header	webkit	cssstyle
 crates/cssstyle/native/Source/WebCore/style/values/grid/StyleGridPositionsResolver.h	BSD-3-Clause	permissive	header	webkit	cssstyle
 crates/cssstyle/native/Source/WebCore/style/values/grid/StyleGridTemplateAreas.cpp	BSD-2-Clause	permissive	header	webkit	cssstyle
@@ -9121,6 +9122,7 @@ crates/svgdom/native/Source/WebCore/style/values/fonts/StyleFontWeight.h	BSD-2-C
 crates/svgdom/native/Source/WebCore/style/values/fonts/StyleFontWidth.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/grid/StyleFlowTolerance.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/grid/StyleGridAutoFlow.h	BSD-2-Clause	permissive	header	webkit	svgdom
+crates/svgdom/native/Source/WebCore/style/values/grid/StyleGridLanesDirection.h	LGPL-2.1-or-later	copyleft	tag	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/grid/StyleGridNamedAreaMap.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/grid/StyleGridTemplateAreas.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/images/StyleObjectPosition.h	BSD-2-Clause	permissive	header	webkit	svgdom
