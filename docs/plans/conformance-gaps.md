@@ -1,0 +1,1405 @@
+# Conformance gaps: every failing test, grouped by cause
+
+This page lists every test that fails in the engine job today, grouped by the thing that has to change for it to pass, ordered by how many tests each change fixes per day of work. Each group has a brief in [gaps/](gaps/) that can be handed to an agent as a package.
+
+## Totals
+
+Source: `scripts/margen-engine --steps build,wpt,layouttests` on main (186563b47). The per-test results of that run are the input; the group assignment is in [gaps/tests/](gaps/tests/), one file per group, one line per failing test.
+
+| Suite | Run | Passing | Failing | In groups below |
+|---|---|---|---|---|
+| WPT, testharness cases | 12,604 | 11,143 | 1,461 | 1461 |
+| WPT, reftests | 2,571 | 2,451 | 120 | 120 |
+| WPT total | 15,175 | 13,594 | 1,581 | 1581 |
+| LayoutTests | 1,074 | 903 | 171 | 171 |
+| All | 16,249 | 14,497 | 1,752 | 1752 |
+
+Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from webkitgtk-2.54.3 (eb74cd57254e5b9738fbaa5ad13df320a68a7119). Every failing test is in exactly one group; the counts above are checked by the script that wrote this page (the sums of the groups equal the engine totals, and no test appears twice).
+
+## How to read it
+
+- **Stage.** The first goal of the group: *document*, *style* or *layout* (the first things that must be right: the tree, the computed style and the box geometry), then *paint* (the pixels of a correct layout), or *harness issue* (the test runner or the list of tests is wrong, not the engine).
+- **Effort** is an estimate in working days by one agent, including tests and docs: 0.5 for a keyword or a runner fix, 1.5 to 2 for a property with a grammar and a computed value, 3 to 4 for a layout algorithm. Tests per day is the count divided by the effort; the order of the page is by that number, so the first group is the cheapest way to raise the pass rate.
+- **How sure the cause is.** *checked*: the test, the failure line and the engine code were read. *probable*: the test and failure line were read, and the engine code was not traced to the line. *unconfirmed*: a first guess from the failing output or the size and place of the pixel difference; the brief starts with a step that confirms it. When a group is unconfirmed, the count is right but the grouping may split when the cause is found.
+- **Also fails in WebKit.** For each group the page says how many of its test files have a Failure, Timeout or Skip entry in WebKit's own TestExpectations (the shared file, the GTK file and the glib file at the pinned WebKit revision). These are tests that the WebKit project itself does not pass on Linux, so they are the cheapest to give up or to skip. WebKit imports an older copy of WPT, so many WPT files are not in its list at all, which says nothing about them.
+- **Who owns the paths.** Some of the crates are being changed by packages that are in flight. The brief of a group names them under *Read only*; start the group after that package merges, or coordinate the paths.
+
+## Summary, in the order to do them
+
+| # | Group | Tests | WPT cases | WPT reftests | LayoutTests | Effort (days) | Tests per day | Stage | Crates | Cause is |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | [Turn on the CSS properties WebKit ships switched off](gaps/settings-flags-off.md) | 235 | 234 |  | 1 | 2 | 117.5 | style | cssparse, cssstyle, animtimeline | checked |
+| 2 | [Apple system fonts (-apple-system, system-ui design variants, system-font-width)](gaps/lt-apple-system-fonts.md) | 35 |  |  | 35 | 0.5 | 70.0 | harness issue (scope: removed, not fixed) | - | checked |
+| 3 | [WPT case reader counts test calls that are commented out](gaps/harness-commented-calls.md) | 32 | 32 |  |  | 0.5 | 64.0 | harness issue | - | checked |
+| 4 | [grid-template-columns and -rows: repeat(auto-fill or auto-fit) with intrinsic track sizes](gaps/css-grid-repeat-intrinsic.md) | 106 | 106 |  |  | 2 | 53.0 | style | cssparse, cssstyle, boxlayout | probable |
+| 5 | [CSS Align 3: flow-start and flow-end replace flex-start and flex-end in the spec text](gaps/css-align-flow-keywords.md) | 103 | 103 |  |  | 2.5 | 41.2 | style | cssparse, cssstyle, boxlayout | probable |
+| 6 | [Apple Pay buttons and -webkit-named-image](gaps/lt-apple-pay.md) | 20 |  |  | 20 | 0.5 | 40.0 | harness issue (scope: removed, not fixed) | - | checked |
+| 7 | [CSS Text 4: text-autospace values, text-spacing and text-autospace-size](gaps/css-text-autospace-spacing.md) | 79 | 79 |  |  | 2 | 39.5 | style | cssparse, cssstyle | checked |
+| 8 | [font-palette: palette-mix()](gaps/css-palette-mix.md) | 77 | 77 |  |  | 2 | 38.5 | style | cssparse, cssstyle, textshape | checked |
+| 9 | [Align: overflow-position keywords before normal](gaps/css-align-overflow-position-normal.md) | 34 | 34 |  |  | 1 | 34.0 | style | cssparse, cssstyle | checked |
+| 10 | [display: multi-keyword forms of list-item](gaps/display-list-item-keywords.md) | 64 | 64 |  |  | 2 | 32.0 | style | cssparse, cssstyle, boxlayout | checked |
+| 11 | [HTML parser: &lt;?...> makes a processing instruction, not a comment](gaps/html-processing-instructions.md) | 88 | 88 |  |  | 3 | 29.3 | document | htmlparse, markdom, domtree | probable |
+| 12 | [display: run-in](gaps/display-run-in.md) | 54 | 54 |  |  | 2 | 27.0 | style | cssparse, cssstyle | checked |
+| 13 | [Element.animate() and updateTiming(): the argument checks that JavaScript bindings do](gaps/wa-input-validation.md) | 40 | 40 |  |  | 1.5 | 26.7 | style | animtimeline | probable |
+| 14 | [font-language-override](gaps/css-font-language-override.md) | 21 | 21 |  |  | 1 | 21.0 | style | cssparse, cssstyle, textshape | checked |
+| 15 | [CSS Sizing 4: size, min-size and max-size](gaps/css-size-shorthands.md) | 38 | 38 |  |  | 2 | 19.0 | style | cssparse, cssstyle | checked |
+| 16 | [Inline content sits one pixel low with the default serif font](gaps/wpt-ref-default-font-strut.md) | 35 |  | 35 |  | 2 | 17.5 | layout | boxlayout, textshape | probable |
+| 17 | [fit-content(&lt;length-percentage>) and stretch() as sizes](gaps/css-fit-content-function.md) | 46 | 46 |  |  | 3 | 15.3 | style | cssparse, cssstyle, boxlayout | checked |
+| 18 | [CSS Text 4: hyphenate-limit-chars and hyphenate-limit-lines](gaps/css-hyphenate-limits.md) | 30 | 30 |  |  | 2 | 15.0 | style | cssparse, cssstyle | checked |
+| 19 | [font-synthesis: position and oblique-only](gaps/css-font-synthesis-position.md) | 29 | 29 |  |  | 2 | 14.5 | style | cssparse, cssstyle, textshape | checked |
+| 20 | [Serialization details of five properties](gaps/css-serialization-details.md) | 29 | 29 |  |  | 2 | 14.5 | style | cssparse, cssstyle | checked |
+| 21 | [CSS Overflow 5: scroll-marker-group, scroll-target-group and scroll-axis-lock](gaps/css-scroll-markers.md) | 42 | 42 |  |  | 3 | 14.0 | style | cssparse, cssstyle | checked |
+| 22 | [Unprefixed box-decoration-break](gaps/css-box-decoration-break-unprefixed.md) | 7 | 7 |  |  | 0.5 | 14.0 | style | cssparse, cssstyle | checked |
+| 23 | [ime-mode](gaps/css-ime-mode.md) | 7 | 7 |  |  | 0.5 | 14.0 | style | cssparse, cssstyle | checked |
+| 24 | [Unprefixed initial-letter](gaps/css-initial-letter-unprefixed.md) | 7 | 7 |  |  | 0.5 | 14.0 | style | cssparse, cssstyle | checked |
+| 25 | [CSS Fonts 5: text-fit](gaps/css-text-fit.md) | 20 | 20 |  |  | 1.5 | 13.3 | style | cssparse, cssstyle | checked |
+| 26 | [Relative colour syntax: the alpha() function](gaps/css-color-alpha-function.md) | 25 | 25 |  |  | 2 | 12.5 | style | cssparse, cssstyle | probable |
+| 27 | [CSS Text 4: word-space-transform](gaps/css-word-space-transform.md) | 12 | 12 |  |  | 1 | 12.0 | style | cssparse, cssstyle | checked |
+| 28 | [CSS Multicol 2: column-height and column-wrap](gaps/css-multicol-height-wrap.md) | 20 | 20 |  |  | 2 | 10.0 | style | cssparse, cssstyle | checked |
+| 29 | [symbols() as list-style-type](gaps/css-symbols-function.md) | 18 | 18 |  |  | 2 | 9.0 | style | cssparse, cssstyle, boxlayout | checked |
+| 30 | [user-select (unprefixed) and interactivity](gaps/css-ui-user-select-interactivity.md) | 18 | 18 |  |  | 2 | 9.0 | style | cssparse, cssstyle, domtree | checked |
+| 31 | [Selectors: class-name prefix selectors (.foo-*)](gaps/sel-class-prefix.md) | 24 | 24 |  |  | 3 | 8.0 | document | cssparse, domtree | checked |
+| 32 | [Align: baseline for content alignment, and anchor-center only for self-alignment](gaps/css-align-baseline-and-anchor-center.md) | 8 | 8 |  |  | 1 | 8.0 | style | cssparse | checked |
+| 33 | [CSS Text 4: text-align-all and text-align: justify-all](gaps/css-text-align-all.md) | 8 | 8 |  |  | 1 | 8.0 | style | cssparse, cssstyle | checked |
+| 34 | [Reftest runner: a chain of references that loops back counts as FAIL](gaps/wpt-ref-cyclic-references.md) | 4 |  | 4 |  | 0.5 | 8.0 | harness issue | - | checked |
+| 35 | [Legacy values that are no longer valid: margin-trim keyword pairs and line-break: after-white-space](gaps/css-legacy-value-grammar.md) | 7 | 7 |  |  | 1 | 7.0 | style | cssparse | checked |
+| 36 | [HTML parser: U+0000 and U+FFFD handling and the frameset-ok flag](gaps/html-nul-and-frameset-ok.md) | 13 | 13 |  |  | 2 | 6.5 | document | htmlparse, markdom | probable |
+| 37 | [Selectors: :has-slotted](gaps/sel-has-slotted.md) | 19 | 19 |  |  | 3 | 6.3 | document | cssparse, domtree | checked |
+| 38 | [Web animations: image values animate discretely, not as cross-fades](gaps/wa-discrete-image.md) | 12 | 12 |  |  | 2 | 6.0 | style | animtimeline, cssstyle | probable |
+| 39 | [Computed values that keep a keyword or an angle](gaps/css-computed-value-keywords.md) | 9 | 9 |  |  | 1.5 | 6.0 | style | cssstyle, cssparse | checked |
+| 40 | [System font keywords (caption, icon, menu, message-box, small-caption, status-bar) and -webkit-*-control](gaps/lt-system-font-keywords.md) | 9 |  |  | 9 | 1.5 | 6.0 | style | textshape, cssstyle | unconfirmed |
+| 41 | [overflow: clip with a scrolling axis stays clip](gaps/css-overflow-clip-keyword.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssstyle | checked |
+| 42 | [SVG pathLength as a CSS property](gaps/svg-path-length.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssparse, cssstyle, svgdom | checked |
+| 43 | [getComputedTiming().startTime and endTime](gaps/wa-computed-timing-start-time.md) | 6 | 6 |  |  | 1 | 6.0 | style | animtimeline | probable |
+| 44 | [Text after an inline-block or float is offset by a fraction of a pixel](gaps/wpt-ref-subpixel-text-offset.md) | 14 |  | 14 |  | 2.5 | 5.6 | layout | boxlayout, textshape | probable |
+| 45 | [Selectors: forgiving lists, :is()/:where() edge cases and ::part() followed by pseudo-classes](gaps/sel-grammar-edge-cases.md) | 8 | 8 |  |  | 1.5 | 5.3 | document | cssparse | checked |
+| 46 | [stroke-linejoin animates discretely, with miter-clip and arcs](gaps/svg-stroke-linejoin-animation.md) | 5 | 5 |  |  | 1 | 5.0 | style | animtimeline, cssstyle | probable |
+| 47 | [background-clip: border-area](gaps/css-background-clip-border-area.md) | 7 | 7 |  |  | 1.5 | 4.7 | style | cssparse, cssstyle, paintlist | checked |
+| 48 | [caret-color with two colours](gaps/css-caret-color-pair.md) | 7 | 7 |  |  | 1.5 | 4.7 | style | cssparse, cssstyle | checked |
+| 49 | [Four small value additions: opacity: auto, outline-color: auto, word-break: auto-phrase and manual, cursor with gradients](gaps/css-value-additions-misc.md) | 9 | 9 |  |  | 2 | 4.5 | style | cssparse, cssstyle | checked |
+| 50 | [Language-dependent font choice and shaping](gaps/lt-locale-fonts.md) | 12 |  |  | 12 | 3 | 4.0 | paint | textshape | unconfirmed |
+| 51 | [cross-fade() images](gaps/css-cross-fade.md) | 8 | 8 |  |  | 2 | 4.0 | style | cssparse, cssstyle, pixpaint | checked |
+| 52 | [Container query units in math functions with sign()](gaps/css-math-container-units.md) | 6 | 6 |  |  | 1.5 | 4.0 | style | cssparse, cssstyle | probable |
+| 53 | [HTML parser: form element pointer inside template contents](gaps/html-template-form-pointer.md) | 2 | 2 |  |  | 0.5 | 4.0 | document | markdom | checked |
+| 54 | [Floats: negative margins and image floats](gaps/lt-floats-legacy.md) | 7 |  |  | 7 | 2 | 3.5 | layout | boxlayout | unconfirmed |
+| 55 | [Floats that do not fit beside the line are placed too high or overlap](gaps/wpt-ref-float-does-not-fit.md) | 12 |  | 12 |  | 4 | 3.0 | layout | boxlayout | probable |
+| 56 | [text-overflow with a string value](gaps/css-text-overflow-string.md) | 6 | 6 |  |  | 2 | 3.0 | style | cssparse, cssstyle, boxlayout | checked |
+| 57 | [min-width and max-width on table-column-group](gaps/wpt-ref-table-column-width.md) | 6 |  | 6 |  | 2 | 3.0 | layout | boxlayout | probable |
+| 58 | [Emoji presentation and colour emoji fonts](gaps/lt-emoji.md) | 8 |  |  | 8 | 3 | 2.7 | paint | textshape, boxpaint | unconfirmed |
+| 59 | [Kerning, feature properties, synthetic bold, font collections, SVG-in-OpenType](gaps/lt-font-features-and-synthesis.md) | 8 |  |  | 8 | 3 | 2.7 | paint | textshape | unconfirmed |
+| 60 | [inline-block with vertical-align: bottom and a bottom margin](gaps/wpt-ref-inline-block-valign-margin.md) | 4 |  | 4 |  | 1.5 | 2.7 | layout | boxlayout | unconfirmed |
+| 61 | [:nth-last-child(An+B of S) matches nothing](gaps/wpt-ref-nth-child-of.md) | 4 |  | 4 |  | 1.5 | 2.7 | document | cssparse, domtree | probable |
+| 62 | [Text layout singletons](gaps/lt-text-layout-edge-cases.md) | 10 |  |  | 10 | 4 | 2.5 | layout | boxlayout, textshape | unconfirmed |
+| 63 | [counter-reset: reversed() counters](gaps/css-counter-reversed.md) | 5 | 5 |  |  | 2 | 2.5 | style | cssparse, cssstyle, boxlayout | checked |
+| 64 | [accent-color on form controls](gaps/lt-accent-color.md) | 5 |  |  | 5 | 2 | 2.5 | paint | cssstyle, boxpaint | probable |
+| 65 | [Outlines and focus rings on inlines, with radius and offset](gaps/lt-outline-painting.md) | 7 |  |  | 7 | 3 | 2.3 | paint | boxpaint | probable |
+| 66 | [Hyphenation (hyphens: auto and soft hyphen rendering)](gaps/lt-hyphenation.md) | 9 |  |  | 9 | 4 | 2.2 | layout | boxlayout, textshape | checked |
+| 67 | [Variable fonts, optical sizing and the trak table](gaps/lt-font-variations.md) | 6 |  |  | 6 | 3 | 2.0 | paint | textshape | unconfirmed |
+| 68 | [Vertical writing mode text](gaps/lt-vertical-text.md) | 6 |  |  | 6 | 3 | 2.0 | layout | boxlayout, textshape | unconfirmed |
+| 69 | [A box that makes its own formatting context next to a float: margins and size](gaps/wpt-ref-bfc-beside-float.md) | 6 |  | 6 |  | 3 | 2.0 | layout | boxlayout | probable |
+| 70 | [Line box and intrinsic size details](gaps/wpt-ref-line-box-sizing.md) | 6 |  | 6 |  | 3 | 2.0 | layout | boxlayout, textshape | unconfirmed |
+| 71 | [Style singletons](gaps/lt-style-edge-cases.md) | 4 |  |  | 4 | 2 | 2.0 | style | cssstyle, domtree | unconfirmed |
+| 72 | [text-overflow: ellipsis placement](gaps/lt-text-overflow.md) | 4 |  |  | 4 | 2 | 2.0 | layout | boxlayout | unconfirmed |
+| 73 | [Clearance: when a cleared block gets no clearance](gaps/wpt-ref-clearance.md) | 4 |  | 4 |  | 2 | 2.0 | layout | boxlayout | probable |
+| 74 | [Paint order of floats against overflow scrollers and positioned boxes](gaps/wpt-ref-float-paint-order.md) | 4 |  | 4 |  | 2 | 2.0 | paint | boxpaint | unconfirmed |
+| 75 | [width: -webkit-fill-available and height: fill-available](gaps/lt-fill-available.md) | 3 |  |  | 3 | 1.5 | 2.0 | layout | cssparse, boxlayout | unconfirmed |
+| 76 | [Kana voiced sound marks and Vietnamese NFD](gaps/lt-text-normalization.md) | 3 |  |  | 3 | 1.5 | 2.0 | paint | textshape | unconfirmed |
+| 77 | [em and percentage lengths inherited as computed values](gaps/wpt-ref-inherited-em-lengths.md) | 3 |  | 3 |  | 1.5 | 2.0 | style | cssstyle | unconfirmed |
+| 78 | [Reftests that need script to reach their final state](gaps/wpt-ref-needs-script.md) | 2 |  | 2 |  | 1 | 2.0 | harness issue | - | checked |
+| 79 | [Block and inline layout singletons](gaps/lt-block-inline-layout-edge-cases.md) | 5 |  |  | 5 | 3 | 1.7 | layout | boxlayout | unconfirmed |
+| 80 | [text-box-edge and text-box-trim](gaps/lt-text-box-trim.md) | 4 |  |  | 4 | 2.5 | 1.6 | layout | boxlayout | probable |
+| 81 | [Inline box decorations: box-decoration-break: clone, background-clip: text](gaps/lt-inline-decoration-painting.md) | 3 |  |  | 3 | 2 | 1.5 | paint | boxpaint | unconfirmed |
+| 82 | [white-space: mixed collapse and preserve in one block](gaps/wpt-ref-white-space-mixed.md) | 3 |  | 3 |  | 2 | 1.5 | layout | boxlayout | unconfirmed |
+| 83 | [A block inside an inline together with floats or a relative position](gaps/wpt-ref-block-in-inline.md) | 4 |  | 4 |  | 3 | 1.3 | layout | boxlayout | unconfirmed |
+| 84 | [Paint singletons](gaps/lt-paint-edge-cases.md) | 2 |  |  | 2 | 1.5 | 1.3 | paint | boxpaint | unconfirmed |
+| 85 | [Auto margins on a block box, and max-height separating margins](gaps/wpt-ref-block-width-margin-edge.md) | 2 |  | 2 |  | 1.5 | 1.3 | layout | boxlayout | unconfirmed |
+| 86 | [Root element: display none on html, and margin collapsing through the root](gaps/wpt-ref-root-element.md) | 2 |  | 2 |  | 1.5 | 1.3 | layout | boxlayout, cssstyle | probable |
+| 87 | [Bidirectional text in lines with inline boxes](gaps/wpt-ref-bidi-lines.md) | 2 |  | 2 |  | 2 | 1.0 | layout | boxlayout | unconfirmed |
+| 88 | [:host inside :is()/:not() in declarative shadow DOM, and :visited inside :is()/:where()](gaps/wpt-ref-shadow-and-visited-selectors.md) | 2 |  | 2 |  | 2 | 1.0 | document | domtree, cssparse | unconfirmed |
+| 89 | [@keyframes in a tree scope with var() and anchor positioning](gaps/wpt-ref-anchor-positioning.md) | 1 |  | 1 |  | 3 | 0.3 | style | animtimeline, cssstyle | unconfirmed |
+| | **All 89 groups** | **1752** | **1461** | **120** | **171** | **170.5** | | | | |
+
+## By stage
+
+| Stage | Groups | Tests | Effort (days) |
+|---|---|---|---|
+| style | 45 | 1293 | 75 |
+| document | 8 | 160 | 16.5 |
+| layout | 21 | 148 | 52 |
+| paint | 12 | 113 | 25 |
+| harness issue | 3 | 38 | 2 |
+
+## By main crate
+
+The first crate named by each group is its main one. A change in the main crate may need a smaller one in the others.
+
+| Main crate | Groups | Tests | Effort (days) | Package in flight on it |
+|---|---|---|---|---|
+| `cssparse` | 40 | 1256 | 69.5 | cssom-live |
+| `boxlayout` | 20 | 145 | 50.5 | boxlayout-2 and g5-modern |
+| `htmlparse` | 2 | 101 | 5 |  |
+| `(runner and test lists)` | 5 | 93 | 3 |  |
+| `animtimeline` | 5 | 64 | 8.5 | anim-live |
+| `textshape` | 6 | 46 | 15 | fonts-determinism |
+| `cssstyle` | 5 | 27 | 8 | cssom-live |
+| `boxpaint` | 4 | 16 | 8.5 | g5-modern |
+| `domtree` | 1 | 2 | 2 | cssom-live |
+| `markdom` | 1 | 2 | 0.5 |  |
+
+## What is already in flight
+
+- `cssom-live` (owns `crates/cssstyle/**` and `crates/cssparse/**`): most style groups touch these crates, so they start after it merges. It may also fix some of them (for example computed values), which the next engine run shows.
+- `anim-live` and `anim-wpt`: `anim-live` owns `crates/animtimeline/**` (the two web-animations groups and the animation-type cases of several property groups); `anim-wpt` owns `scripts/verify/wpt_cases.py`, where the comment-stripping fix of the group *WPT case reader counts test calls that are commented out* belongs.
+- `fonts-determinism`: the bundled fonts. The 35 reftests that fail by one pixel with the default serif font, and most font groups of the LayoutTests, must be re-run after it merges before anyone works on them.
+- `g5-modern` and `boxlayout-2`: the layout and paint families; the layout groups below change the same files.
+- `wpt-bun-harness` and `wpt-metrics`: they change how the WPT tests are run and counted, which can change the totals of this page, not the groups.
+
+## Decisions made here
+
+Decided for the groups below; the package that builds the group records each one in `docs/DECISIONS.md` and, where a feature is left out, in `docs/STUBS.md`:
+
+1. **CSS flags that WebKit ships off.** The engine turns on a flag when the parser and the computed value are complete, and every flag whose layout or paint is not built goes in `docs/STUBS.md` (group *Turn on the CSS properties WebKit ships switched off*).
+2. **Apple-only LayoutTests.** The 55 tests of Apple Pay buttons, `-webkit-named-image` and the `-apple-system` fonts are skipped with a reason, as WebKit's GTK expectations do; they are reported as skipped, never as passing.
+3. **Reftests that need script.** The two reftests that change the page from an onload handler are listed as script-only and left out of the totals, since the engine runs no script.
+4. **Specification drafts.** The target is the pinned WPT revision: where its tests expect a newer draft than WebKit 2.54.3 (the `flow-start` and `flow-end` keywords of Align, 103 tests; the processing-instruction nodes of the HTML parser, 88 tests), the engine follows the tests.
+
+Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in [gaps/tests/](gaps/tests/) hold each failing test of the latest engine result exactly once. After a group is built, run the engine job, then the script; move the tests that still fail to the group of their new cause, or open a new group.
+
+## The groups
+
+### 1. Turn on the CSS properties WebKit ships switched off
+
+- **Tests:** 235 (234 WPT cases, 1 LayoutTest). List: [gaps/tests/settings-flags-off.txt](gaps/tests/settings-flags-off.txt).
+- **Examples:**
+  - WPT case: `css/css-display/parsing/display-computed.html \| Property display value 'block ruby'`
+  - WPT case: `css/css-text/parsing/text-justify-computed.html \| Property text-justify value 'auto'`
+  - LayoutTest: `fast/block/css-line-clamp-simple.html`
+- **Cause:** These properties are in the tree but each is behind a Settings flag that defaults to false (the property parses as unknown), and Margen takes WebKit's defaults unchanged.
+- **Crates:** `cssparse`, `cssstyle`, `animtimeline`
+- **Files:** `webkit/Source/Margen/Engine.cpp`; `webkit/Source/Margen/WebKitDefaults.cpp`; `webkit/Source/WebCore/css/CSSProperties.json`
+- **Stage:** style. **Effort:** 2 days; 117.5 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** 0 of 1 LayoutTests.
+- **Brief:** [gaps/settings-flags-off.md](gaps/settings-flags-off.md)
+
+### 2. Apple system fonts (-apple-system, system-ui design variants, system-font-width)
+
+- **Tests:** 35 (35 LayoutTests). List: [gaps/tests/lt-apple-system-fonts.txt](gaps/tests/lt-apple-system-fonts.txt).
+- **Examples:**
+  - LayoutTest: `fast/text/design-system-ui-11.html`
+  - LayoutTest: `fast/text/variable-system-font.html`
+  - LayoutTest: `fast/text/text-styles/-apple-system/-apple-system-title4.html`
+- **Cause:** -apple-system-*, font-design and width variants and the variable system font are macOS and iOS system fonts; WebKit's GTK expectations skip them.
+- **Crates:** none (the test runner or the test lists)
+- **Files:** `docs/STUBS.md`; `tests/layouttests/`
+- **Stage:** paint. **Effort:** 0.5 days; 70.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** 33 of 35 LayoutTests.
+- **Brief:** [gaps/lt-apple-system-fonts.md](gaps/lt-apple-system-fonts.md)
+
+### 3. WPT case reader counts test calls that are commented out
+
+- **Tests:** 32 (32 WPT cases). List: [gaps/tests/harness-commented-calls.txt](gaps/tests/harness-commented-calls.txt).
+- **Examples:**
+  - WPT case: `css/css-backgrounds/parsing/background-computed.html \| Property background value 'rgb(1, 2, 3) none 4px 5px ...`
+  - WPT case: `css/css-flexbox/parsing/flex-valid.html \| e.style['flex'] = "content" should set the property value`
+  - WPT case: `css/css-logical/parsing/min-inline-size-valid.html \| e.style['min-inline-size'] = "fit-content(100px)" shoul...`
+- **Cause:** The reader that turns testharness calls into cases does not remove JavaScript comments, so lines such as // test_valid_value("float", "start") become cases that no browser runs and nothing can pass.
+- **Crates:** none (the test runner or the test lists)
+- **Files:** `scripts/verify/wpt_cases.py`
+- **Stage:** harness issue. **Effort:** 0.5 days; 64.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/harness-commented-calls.md](gaps/harness-commented-calls.md)
+
+### 4. grid-template-columns and -rows: repeat(auto-fill or auto-fit) with intrinsic track sizes
+
+- **Tests:** 106 (106 WPT cases). List: [gaps/tests/css-grid-repeat-intrinsic.txt](gaps/tests/css-grid-repeat-intrinsic.txt).
+- **Examples:**
+  - WPT case: `css/css-grid/parsing/grid-template-columns-intrinsic-auto-repeat-computed-nogrid.tentative.html \| Property g...`
+  - WPT case: `css/css-grid/parsing/grid-template-rows-intrinsic-auto-repeat-computed-nogrid.tentative.html \| Property grid...`
+  - WPT case: `css/css-grid/parsing/grid-template-rows-repeat-intrinsic-valid.tentative.html \| e.style['grid-template-rows'...`
+- **Cause:** An auto-fill or auto-fit repeat whose track list contains min-content, max-content, auto or fit-content() sizes (for example repeat(auto-fill, minmax(min-content, max-content))) is rejected by the track-list parser, which only allows fixed sizes there.
+- **Crates:** `cssparse`, `cssstyle`, `boxlayout`
+- **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Grid.cpp`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`; `webkit/Source/WebCore/css/CSSProperties.json`
+- **Stage:** style. **Effort:** 2 days; 53.0 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-grid-repeat-intrinsic.md](gaps/css-grid-repeat-intrinsic.md)
+
+### 5. CSS Align 3: flow-start and flow-end replace flex-start and flex-end in the spec text
+
+- **Tests:** 103 (103 WPT cases). List: [gaps/tests/css-align-flow-keywords.txt](gaps/tests/css-align-flow-keywords.txt).
+- **Examples:**
+  - WPT case: `css/css-align/parsing/align-content-computed.html \| Property align-content value 'flex-end'`
+  - WPT case: `css/css-align/parsing/justify-self-computed.html \| Property justify-self value 'flex-end'`
+  - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-001.html \| align-content uses disc...`
+- **Cause:** The tests use the keywords flow-start and flow-end (unknown here) and expect flex-start/flex-end to serialize as flow-start/flow-end; the engine keeps flex-start and flex-end.
+- **Crates:** `cssparse`, `cssstyle`, `boxlayout`
+- **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Align.cpp`; `webkit/Source/WebCore/css/CSSValueKeywords.in`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`; `webkit/Source/WebCore/css/CSSProperties.json`
+- **Stage:** style. **Effort:** 2.5 days; 41.2 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-align-flow-keywords.md](gaps/css-align-flow-keywords.md)
+
+### 6. Apple Pay buttons and -webkit-named-image
+
+- **Tests:** 20 (20 LayoutTests). List: [gaps/tests/lt-apple-pay.txt](gaps/tests/lt-apple-pay.txt).
+- **Examples:**
+  - LayoutTest: `fast/css/appearance-apple-pay-button-border-radius-longhands.html`
+  - LayoutTest: `fast/css/webkit-named-image/apple-pay-logo-black/container-larger-width.html`
+  - LayoutTest: `fast/css/webkit-named-image/apple-pay-logo-white/offset.html`
+- **Cause:** appearance: -apple-pay-button and the -webkit-named-image() values that draw the Apple Pay and Apple-only symbols exist only in Apple's port; the GTK port renders nothing, and WebKit's own GTK expectations skip these tests.
+- **Crates:** none (the test runner or the test lists)
+- **Files:** `docs/STUBS.md`; `tests/layouttests/`
+- **Stage:** paint. **Effort:** 0.5 days; 40.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** 20 of 20 LayoutTests.
+- **Brief:** [gaps/lt-apple-pay.md](gaps/lt-apple-pay.md)
+
+### 7. CSS Text 4: text-autospace values, text-spacing and text-autospace-size
+
+- **Tests:** 79 (79 WPT cases). List: [gaps/tests/css-text-autospace-spacing.txt](gaps/tests/css-text-autospace-spacing.txt).
+- **Examples:**
+  - WPT case: `css/css-text/parsing/text-autospace-computed.html \| Property text-autospace value 'ideograph-alpha ideograph...`
+  - WPT case: `css/css-text/parsing/text-autospace-valid.html \| e.style['text-autospace'] = "ideograph-alpha ideograph-nume...`
+  - WPT case: `css/css-text/parsing/text-spacing-valid.html \| e.style['text-spacing'] = "auto" should set the property value`
+- **Cause:** text-autospace has the older grammar (its comment in CSSProperties.json says the spec grammar is wider), so punctuation, insert and replace are rejected and the initial value serializes as no-autospace; the shorthand text-spacing and the property text-autospace-size do not exist.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `webkit/Source/WebCore/css/CSSValueKeywords.in`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
+- **Stage:** style. **Effort:** 2 days; 39.5 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-text-autospace-spacing.md](gaps/css-text-autospace-spacing.md)
+
+### 8. font-palette: palette-mix()
+
+- **Tests:** 77 (77 WPT cases). List: [gaps/tests/css-palette-mix.txt](gaps/tests/css-palette-mix.txt).
+- **Examples:**
+  - WPT case: `css/css-fonts/parsing/palette-mix-computed.html \| Property font-palette value 'palette-mix(          light 3...`
+  - WPT case: `css/css-fonts/parsing/palette-mix-computed.html \| Property font-palette value 'palette-mix(palette-mix(in sr...`
+  - WPT case: `css/css-fonts/parsing/palette-mix-valid.html \| e.style['font-palette'] = "palette-mix(palette-mix(in srgb, l...`
+- **Cause:** font-palette does not accept palette-mix(in &lt;color-space>, &lt;palette> &lt;percentage>?, &lt;palette> &lt;percentage>?), so every value with it is rejected, both when set and when asked for as a computed value.
+- **Crates:** `cssparse`, `cssstyle`, `textshape`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Font.cpp`; `crates/support/textshape/native/Source/WebCore/platform/graphics/FontPalette.h`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
+- **Stage:** style. **Effort:** 2 days; 38.5 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-palette-mix.md](gaps/css-palette-mix.md)
+
+### 9. Align: overflow-position keywords before normal
+
+- **Tests:** 34 (34 WPT cases). List: [gaps/tests/css-align-overflow-position-normal.txt](gaps/tests/css-align-overflow-position-normal.txt).
+- **Examples:**
+  - WPT case: `css/css-align/parsing/align-items-computed.html \| Property align-items value 'safe normal'`
+  - WPT case: `css/css-align/parsing/justify-self-computed.html \| Property justify-self value 'safe normal'`
+  - WPT case: `css/css-align/parsing/place-self-valid.html \| e.style['place-self'] = "auto safe normal" should set the prop...`
+- **Cause:** "safe normal", "unsafe normal" and the pair forms ("auto safe normal", "safe normal unsafe normal") are rejected: the grammar allows an overflow position only before a position keyword.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Align.cpp`
+- **Stage:** style. **Effort:** 1 days; 34.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-align-overflow-position-normal.md](gaps/css-align-overflow-position-normal.md)
+
+### 10. display: multi-keyword forms of list-item
+
+- **Tests:** 64 (64 WPT cases). List: [gaps/tests/display-list-item-keywords.txt](gaps/tests/display-list-item-keywords.txt).
+- **Examples:**
+  - WPT case: `css/css-display/parsing/display-computed.html \| Property display value 'block flow list-item'`
+  - WPT case: `css/css-display/parsing/display-computed.html \| Property display value 'list-item inline'`
+  - WPT case: `css/css-display/parsing/display-valid.html \| e.style['display'] = "list-item inline" should set the property...`
+- **Cause:** display accepts only the single keyword list-item; the CSS Display 3 forms that combine it with an outside and an inside keyword ("block list-item", "flow-root list-item inline", in any order) are rejected, so neither parsing nor computed-value serialization exists.
+- **Crates:** `cssparse`, `cssstyle`, `boxlayout`
+- **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Display.cpp`; `crates/cssstyle/native/Source/WebCore/style/StyleBuilderCustom.h`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`; `webkit/Source/WebCore/css/CSSProperties.json`
+- **Stage:** style. **Effort:** 2 days; 32.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/display-list-item-keywords.md](gaps/display-list-item-keywords.md)
+
+### 11. HTML parser: &lt;?...> makes a processing instruction, not a comment
+
+- **Tests:** 88 (88 WPT cases). List: [gaps/tests/html-processing-instructions.txt](gaps/tests/html-processing-instructions.txt).
+- **Examples:**
+  - WPT case: `html/syntax/parsing/resources/html5test-com.dat \| <?import namespace="foo" implementation="#bar">`
+  - WPT case: `html/syntax/parsing/resources/processing-instructions.dat \| <?something>`
+  - WPT case: `html/syntax/parsing/resources/tests1.dat \| <?`
+- **Cause:** The expected trees contain a processing-instruction node for markup such as "&lt;?something>" or "&lt;body>&lt;?a-b-c data>"; the engine turns it into a comment (a bogus comment), as the older HTML parsing algorithm does.
+- **Crates:** `htmlparse`, `markdom`, `domtree`
+- **Files:** `crates/htmlparse/native/Source/WebCore/html/parser/HTMLTokenizer.cpp`; `crates/htmlparse/native/Source/WebCore/html/parser/HTMLToken.h`; `crates/markdom/native/Source/WebCore/html/parser/HTMLTreeBuilder.cpp`; `crates/markdom/native/Source/WebCore/html/parser/HTMLConstructionSite.cpp`; `crates/domtree/native/Source/WebCore/dom/ProcessingInstruction.cpp`; `webkit/Source/Margen/wpt.cpp`
+- **Stage:** document. **Effort:** 3 days; 29.3 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/html-processing-instructions.md](gaps/html-processing-instructions.md)
+
+### 12. display: run-in
+
+- **Tests:** 54 (54 WPT cases). List: [gaps/tests/display-run-in.txt](gaps/tests/display-run-in.txt).
+- **Examples:**
+  - WPT case: `css/css-display/parsing/display-computed.html \| Property display value 'flex run-in'`
+  - WPT case: `css/css-display/parsing/display-computed.html \| Property display value 'table run-in'`
+  - WPT case: `css/css-display/parsing/display-valid.html \| e.style['display'] = "table run-in" should set the property val...`
+- **Cause:** WebKit removed run-in, so the keyword is unknown; the tests only need it to parse and to serialize as a computed value, alone and combined with flow, flow-root, list-item, flex, grid, table and ruby.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Display.cpp`; `webkit/Source/WebCore/css/CSSValueKeywords.in`; `crates/cssstyle/native/Source/WebCore/style/StyleBuilderCustom.h`
+- **Stage:** style. **Effort:** 2 days; 27.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/display-run-in.md](gaps/display-run-in.md)
+
+### 13. Element.animate() and updateTiming(): the argument checks that JavaScript bindings do
+
+- **Tests:** 40 (40 WPT cases). List: [gaps/tests/wa-input-validation.txt](gaps/tests/wa-input-validation.txt).
+- **Examples:**
+  - WPT case: `web-animations/interfaces/Animatable/animate.html \| Element.animate() does not accept empty property-indexed...`
+  - WPT case: `web-animations/interfaces/Animatable/animate.html \| Element.animate() does not accept invalid easing: 'steps...`
+  - WPT case: `web-animations/interfaces/AnimationEffect/updateTiming.html \| Throws when setting the endDelay to negative i...`
+- **Cause:** WebKit does these checks in its generated JavaScript bindings (finite numbers, easing syntax, composite names, keyframe offset order) and Margen has no bindings, so the Rust and C API accept the values (infinite or NaN delay, endDelay and iterationStart, easings such as "inherit", "var(--x)", "steps(0.1, start)" or cubic-bezier with x outside 0 to 1, an invalid composite, property-indexed keyframes not loosely sorted) and nothing throws a TypeError.
+- **Crates:** `animtimeline`
+- **Files:** `crates/animtimeline/src/web_animations.rs`; `crates/animtimeline/shim/animtimeline_ffi.cpp`; `crates/animtimeline/include/margen/animtimeline.h`
+- **Stage:** style. **Effort:** 1.5 days; 26.7 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/wa-input-validation.md](gaps/wa-input-validation.md)
+
+### 14. font-language-override
+
+- **Tests:** 21 (21 WPT cases). List: [gaps/tests/css-font-language-override.txt](gaps/tests/css-font-language-override.txt).
+- **Examples:**
+  - WPT case: `css/css-fonts/parsing/font-language-override-computed.html \| Property font-language-override value '" en "'`
+  - WPT case: `web-animations/animation-model/animation-types/accumulation-per-property-001.html \| font-language-override: ...`
+  - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-001.html \| font-language-override ...`
+- **Cause:** The property is not in the list.
+- **Crates:** `cssparse`, `cssstyle`, `textshape`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`
+- **Stage:** style. **Effort:** 1 days; 21.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-font-language-override.md](gaps/css-font-language-override.md)
+
+### 15. CSS Sizing 4: size, min-size and max-size
+
+- **Tests:** 38 (38 WPT cases). List: [gaps/tests/css-size-shorthands.txt](gaps/tests/css-size-shorthands.txt).
+- **Examples:**
+  - WPT case: `css/css-sizing/parsing/max-size-valid.html \| e.style['max-size'] = "0" should set the property value`
+  - WPT case: `css/css-sizing/parsing/min-size-valid.html \| e.style['min-size'] = "0" should set the property value`
+  - WPT case: `css/css-sizing/parsing/size-valid.html \| e.style['size'] = "100px 100px" should set the property value`
+- **Cause:** The shorthands size (width and height), min-size and max-size are not in the property list.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Box.cpp`
+- **Stage:** style. **Effort:** 2 days; 19.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-size-shorthands.md](gaps/css-size-shorthands.md)
+
+### 16. Inline content sits one pixel low with the default serif font
+
+- **Tests:** 35 (35 WPT reftests). List: [gaps/tests/wpt-ref-default-font-strut.txt](gaps/tests/wpt-ref-default-font-strut.txt).
+- **Examples:**
+  - WPT reftest: `css/CSS2/floats-clear/float-replaced-height-002.xht`
+  - WPT reftest: `css/CSS2/text/white-space-processing-001.xht`
+  - WPT reftest: `css/CSS2/text/white-space-processing-055.xht`
+- **Cause:** In the 35 tests the blocks use the browser default font; on the CI machine its ascent is 17px where the tests were made with 16px or less, so every inline-block and image in the line lands one pixel lower than its reference (a 1px shift of a 32px square: 64 or 128 pixels differ).
+- **Crates:** `boxlayout`, `textshape`
+- **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`; `webkit/Source/WebCore/rendering/RenderBlockFlow.cpp`; `tests/wpt/README.md`
+- **Stage:** layout. **Effort:** 2 days; 17.5 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** 0 of 35 reftests.
+- **Brief:** [gaps/wpt-ref-default-font-strut.md](gaps/wpt-ref-default-font-strut.md)
+
+### 17. fit-content(&lt;length-percentage>) and stretch() as sizes
+
+- **Tests:** 46 (46 WPT cases). List: [gaps/tests/css-fit-content-function.txt](gaps/tests/css-fit-content-function.txt).
+- **Examples:**
+  - WPT case: `css/css-flexbox/parsing/flex-basis-fit-content-function.html \| Property flex-basis value 'fit-content(10px)'`
+  - WPT case: `css/css-sizing/parsing/max-width-valid.html \| e.style['max-width'] = "fit-content(0.5em)" should set the pro...`
+  - WPT case: `css/css-sizing/parsing/width-valid.html \| e.style['width'] = "fit-content(0.5em)" should set the property va...`
+- **Cause:** The size grammar has the keyword fit-content but not the function fit-content(&lt;length-percentage>), and flex-basis has neither it nor stretch(&lt;length-percentage>), so these values are rejected for width, height, min-/max-, the logical forms and flex-basis.
+- **Crates:** `cssparse`, `cssstyle`, `boxlayout`
+- **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Box.cpp`; `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Primitives.cpp`; `webkit/Source/WebCore/css/CSSProperties.json`; `webkit/Source/WebCore/css/CSSValueKeywords.in`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
+- **Stage:** style. **Effort:** 3 days; 15.3 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-fit-content-function.md](gaps/css-fit-content-function.md)
+
+### 18. CSS Text 4: hyphenate-limit-chars and hyphenate-limit-lines
+
+- **Tests:** 30 (30 WPT cases). List: [gaps/tests/css-hyphenate-limits.txt](gaps/tests/css-hyphenate-limits.txt).
+- **Examples:**
+  - WPT case: `css/css-text/parsing/hyphenate-limit-chars-computed.html \| Property hyphenate-limit-chars value '5 2 3'`
+  - WPT case: `css/css-text/parsing/hyphenate-limit-lines-computed.html \| Property hyphenate-limit-lines value '0'`
+  - WPT case: `css/css-text/parsing/hyphenate-limit-lines-valid.html \| e.style['hyphenate-limit-lines'] = "0" should set th...`
+- **Cause:** The standard properties are not in the list; only the -webkit- prefixed forms exist.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `webkit/Source/WebCore/css/CSSValueKeywords.in`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
+- **Stage:** style. **Effort:** 2 days; 15.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-hyphenate-limits.md](gaps/css-hyphenate-limits.md)
+
+### 19. font-synthesis: position and oblique-only
+
+- **Tests:** 29 (29 WPT cases). List: [gaps/tests/css-font-synthesis-position.txt](gaps/tests/css-font-synthesis-position.txt).
+- **Examples:**
+  - WPT case: `css/css-fonts/parsing/font-synthesis-computed.html \| Property font-synthesis value 'oblique-only position'`
+  - WPT case: `css/css-fonts/parsing/font-synthesis-style-valid.html \| e.style['font-synthesis-style'] = "oblique-only" sho...`
+  - WPT case: `css/css-fonts/parsing/font-synthesis-valid.html \| e.style['font-synthesis'] = "oblique-only small-caps weigh...`
+- **Cause:** The font-synthesis shorthand knows weight, style and small-caps but not position, font-synthesis-position does not exist, and font-synthesis-style does not take oblique-only.
+- **Crates:** `cssparse`, `cssstyle`, `textshape`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Font.cpp`
+- **Stage:** style. **Effort:** 2 days; 14.5 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-font-synthesis-position.md](gaps/css-font-synthesis-position.md)
+
+### 20. Serialization details of five properties
+
+- **Tests:** 29 (29 WPT cases). List: [gaps/tests/css-serialization-details.txt](gaps/tests/css-serialization-details.txt).
+- **Examples:**
+  - WPT case: `css/css-animations/parsing/animation-range-shorthand.html \| Property animation-range value 'entry normal'`
+  - WPT case: `css/css-lists/parsing/list-style-valid.html \| e.style['list-style'] = "outside outside" should set the prope...`
+  - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-002.html \| mask uses discrete anim...`
+- **Cause:** Each of these differs in one way: list-style does not keep a repeated keyword ("outside outside") and writes "none" for the omitted parts of the computed value; grid-auto-flow prints "row dense" for "dense row"; grid-template drops the empty "[]" line names when it joins rows; font-feature-settings does not escape U+0022 and U+007D in a string as "\22" and "\7d"; filter: hue-rotate prints an angle converted from radians with six fractional digits where five significant digits are expected.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `crates/cssparse/native/Source/WebCore/css/StylePropertyShorthand.cpp`; `crates/cssparse/native/Source/WebCore/css/CSSStringValue.cpp`
+- **Stage:** style. **Effort:** 2 days; 14.5 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-serialization-details.md](gaps/css-serialization-details.md)
+
+### 21. CSS Overflow 5: scroll-marker-group, scroll-target-group and scroll-axis-lock
+
+- **Tests:** 42 (42 WPT cases). List: [gaps/tests/css-scroll-markers.txt](gaps/tests/css-scroll-markers.txt).
+- **Examples:**
+  - WPT case: `css/css-overflow/parsing/scroll-axis-lock-computed.html \| Property scroll-axis-lock value 'auto'`
+  - WPT case: `css/css-overflow/parsing/scroll-markers-computed.tentative.html \| Property scroll-marker-group value 'after ...`
+  - WPT case: `css/css-overflow/parsing/scroll-target-group-valid.html \| e.style['scroll-target-group'] = "auto" should set...`
+- **Cause:** The three properties are not in WebKit 2.54.3's property list, so each is unknown to the parser and to getComputedStyle.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `webkit/Source/WebCore/css/CSSValueKeywords.in`; `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Overflow.cpp`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
+- **Stage:** style. **Effort:** 3 days; 14.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-scroll-markers.md](gaps/css-scroll-markers.md)
+
+### 22. Unprefixed box-decoration-break
+
+- **Tests:** 7 (7 WPT cases). List: [gaps/tests/css-box-decoration-break-unprefixed.txt](gaps/tests/css-box-decoration-break-unprefixed.txt).
+- **Examples:**
+  - WPT case: `web-animations/animation-model/animation-types/accumulation-per-property-001.html \| box-decoration-break: "c...`
+  - WPT case: `web-animations/animation-model/animation-types/addition-per-property-001.html \| box-decoration-break: "clone...`
+  - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-001.html \| box-decoration-break us...`
+- **Cause:** The standard name is missing; WebKit knows only the prefixed property.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`
+- **Stage:** style. **Effort:** 0.5 days; 14.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-box-decoration-break-unprefixed.md](gaps/css-box-decoration-break-unprefixed.md)
+
+### 23. ime-mode
+
+- **Tests:** 7 (7 WPT cases). List: [gaps/tests/css-ime-mode.txt](gaps/tests/css-ime-mode.txt).
+- **Examples:**
+  - WPT case: `web-animations/animation-model/animation-types/accumulation-per-property-001.html \| ime-mode: "auto" onto "d...`
+  - WPT case: `web-animations/animation-model/animation-types/addition-per-property-001.html \| ime-mode: "auto" onto "disab...`
+  - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-001.html \| ime-mode uses discrete ...`
+- **Cause:** The legacy property ime-mode is not in the list, and the animation tests list it.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`
+- **Stage:** style. **Effort:** 0.5 days; 14.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-ime-mode.md](gaps/css-ime-mode.md)
+
+### 24. Unprefixed initial-letter
+
+- **Tests:** 7 (7 WPT cases). List: [gaps/tests/css-initial-letter-unprefixed.txt](gaps/tests/css-initial-letter-unprefixed.txt).
+- **Examples:**
+  - WPT case: `web-animations/animation-model/animation-types/accumulation-per-property-001.html \| initial-letter: "1 2" on...`
+  - WPT case: `web-animations/animation-model/animation-types/addition-per-property-001.html \| initial-letter: "1 2" onto "...`
+  - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-001.html \| initial-letter uses dis...`
+- **Cause:** The standard name is missing.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`
+- **Stage:** style. **Effort:** 0.5 days; 14.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-initial-letter-unprefixed.md](gaps/css-initial-letter-unprefixed.md)
+
+### 25. CSS Fonts 5: text-fit
+
+- **Tests:** 20 (20 WPT cases). List: [gaps/tests/css-text-fit.txt](gaps/tests/css-text-fit.txt).
+- **Examples:**
+  - WPT case: `css/css-text/parsing/text-fit-computed.html \| Property text-fit value 'grow consistent 300%'`
+  - WPT case: `css/css-text/parsing/text-fit-computed.html \| Property text-fit value 'shrink'`
+  - WPT case: `css/css-text/parsing/text-fit-valid.html \| e.style['text-fit'] = "shrink" should set the property value`
+- **Cause:** text-fit is not in the list.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `webkit/Source/WebCore/css/CSSValueKeywords.in`
+- **Stage:** style. **Effort:** 1.5 days; 13.3 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-text-fit.md](gaps/css-text-fit.md)
+
+### 26. Relative colour syntax: the alpha() function
+
+- **Tests:** 25 (25 WPT cases). List: [gaps/tests/css-color-alpha-function.txt](gaps/tests/css-color-alpha-function.txt).
+- **Examples:**
+  - WPT case: `css/css-color/parsing/alpha-color-computed.html \| Property color value 'alpha(from alpha(from rebeccapurple ...`
+  - WPT case: `css/css-color/parsing/alpha-color-computed.html \| Property color value 'alpha(from rgb(0 255 0 / none) / alp...`
+  - WPT case: `css/css-color/parsing/alpha-color-parsing-invalid.html \| e.style['color'] = "alpha(from rgba(255, 0, 0, 0.3)...`
+- **Cause:** alpha(from &lt;color> / &lt;alpha-value>) is accepted for the colour property but evaluated as if it were rgba(): the computed values come out in rgb()/rgba() form instead of the color(srgb ...) serialization the tests expect, "none" and out-of-range alpha are not carried through, and the forms without "/ &lt;alpha>" (alpha(from red)) are wrongly accepted.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Color.cpp`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
+- **Stage:** style. **Effort:** 2 days; 12.5 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-color-alpha-function.md](gaps/css-color-alpha-function.md)
+
+### 27. CSS Text 4: word-space-transform
+
+- **Tests:** 12 (12 WPT cases). List: [gaps/tests/css-word-space-transform.txt](gaps/tests/css-word-space-transform.txt).
+- **Examples:**
+  - WPT case: `css/css-text/parsing/word-space-transform-computed.html \| Property word-space-transform value 'ideographic-s...`
+  - WPT case: `css/css-text/parsing/word-space-transform-valid.html \| e.style['word-space-transform'] = "auto-phrase space"...`
+  - WPT case: `css/css-text/parsing/word-space-transform-valid.html \| e.style['word-space-transform'] = "space" should set ...`
+- **Cause:** The property is not in the list.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `webkit/Source/WebCore/css/CSSValueKeywords.in`
+- **Stage:** style. **Effort:** 1 days; 12.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-word-space-transform.md](gaps/css-word-space-transform.md)
+
+### 28. CSS Multicol 2: column-height and column-wrap
+
+- **Tests:** 20 (20 WPT cases). List: [gaps/tests/css-multicol-height-wrap.txt](gaps/tests/css-multicol-height-wrap.txt).
+- **Examples:**
+  - WPT case: `web-animations/animation-model/animation-types/accumulation-per-property-001.html \| column-height: "1px" ont...`
+  - WPT case: `web-animations/animation-model/animation-types/addition-per-property-001.html \| column-height: "1px" onto "a...`
+  - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-001.html \| column-height supports ...`
+- **Cause:** Neither property is in the WebKit 2.54.3 property list, so the animation tests find an empty computed value.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `webkit/Source/WebCore/css/CSSValueKeywords.in`
+- **Stage:** style. **Effort:** 2 days; 10.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-multicol-height-wrap.md](gaps/css-multicol-height-wrap.md)
+
+### 29. symbols() as list-style-type
+
+- **Tests:** 18 (18 WPT cases). List: [gaps/tests/css-symbols-function.txt](gaps/tests/css-symbols-function.txt).
+- **Examples:**
+  - WPT case: `css/css-lists/parsing/list-style-type-computed.html \| Property list-style-type value 'symbols("string")'`
+  - WPT case: `css/css-lists/parsing/list-style-type-valid.html \| e.style['list-style-type'] = "symbols(alphabetic \"first\...`
+  - WPT case: `css/css-lists/parsing/list-style-valid.html \| e.style['list-style'] = "inside symbols(\"a\")" should set the...`
+- **Cause:** list-style-type and the list-style shorthand reject symbols(&lt;symbols-type>? &lt;string>+), the anonymous counter style.
+- **Crates:** `cssparse`, `cssstyle`, `boxlayout`
+- **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Lists.cpp`; `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+CounterStyles.cpp`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
+- **Stage:** style. **Effort:** 2 days; 9.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-symbols-function.md](gaps/css-symbols-function.md)
+
+### 30. user-select (unprefixed) and interactivity
+
+- **Tests:** 18 (18 WPT cases). List: [gaps/tests/css-ui-user-select-interactivity.txt](gaps/tests/css-ui-user-select-interactivity.txt).
+- **Examples:**
+  - WPT case: `css/css-ui/parsing/interactivity-computed.html \| Property interactivity value 'auto'`
+  - WPT case: `css/css-ui/parsing/user-select-computed.html \| Property user-select value 'all'`
+  - WPT case: `css/css-ui/parsing/user-select-valid.html \| e.style['user-select'] = "all" should set the property value`
+- **Cause:** user-select is known only with the -webkit- prefix and interactivity does not exist.
+- **Crates:** `cssparse`, `cssstyle`, `domtree`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `webkit/Source/WebCore/css/CSSValueKeywords.in`
+- **Stage:** style. **Effort:** 2 days; 9.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-ui-user-select-interactivity.md](gaps/css-ui-user-select-interactivity.md)
+
+### 31. Selectors: class-name prefix selectors (.foo-*)
+
+- **Tests:** 24 (24 WPT cases). List: [gaps/tests/sel-class-prefix.txt](gaps/tests/sel-class-prefix.txt).
+- **Examples:**
+  - WPT case: `css/selectors/parsing/parse-class-prefix.tentative.html \| "*.foo-*" should be a valid selector`
+  - WPT case: `css/selectors/parsing/parse-has-class-prefix.tentative.html \| ".foo-*:has(.a)" should be a valid selector`
+  - WPT case: `css/selectors/parsing/parse-has-class-prefix.tentative.html \| ":not(:has(.foo-*))" should be a valid selector`
+- **Cause:** The selector syntax ".foo-*" (a class whose name starts with foo-) is new in the Selectors specification drafts and WebKit does not parse it: querySelector throws and CSS.supports(selector(...)) is false.
+- **Crates:** `cssparse`, `domtree`
+- **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSSelectorParser.cpp`; `crates/cssparse/native/Source/WebCore/css/CSSSelector.cpp`; `crates/domtree/native/Source/WebCore/dom/selectors/SelectorChecker.cpp`
+- **Stage:** document. **Effort:** 3 days; 8.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/sel-class-prefix.md](gaps/sel-class-prefix.md)
+
+### 32. Align: baseline for content alignment, and anchor-center only for self-alignment
+
+- **Tests:** 8 (8 WPT cases). List: [gaps/tests/css-align-baseline-and-anchor-center.txt](gaps/tests/css-align-baseline-and-anchor-center.txt).
+- **Examples:**
+  - WPT case: `css/css-align/parsing/align-items-invalid.html \| e.style['align-items'] = "anchor-center" should not set the...`
+  - WPT case: `css/css-align/parsing/place-content-computed.html \| Property place-content value 'baseline'`
+  - WPT case: `css/css-align/parsing/place-content-valid.html \| e.style['place-content'] = "baseline" should set the proper...`
+- **Cause:** justify-content, place-content and align-content must accept baseline, first baseline and last baseline (a content alignment baseline), and align-items and justify-items must reject anchor-center (it is valid only for align-self and justify-self).
+- **Crates:** `cssparse`
+- **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Align.cpp`
+- **Stage:** style. **Effort:** 1 days; 8.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-align-baseline-and-anchor-center.md](gaps/css-align-baseline-and-anchor-center.md)
+
+### 33. CSS Text 4: text-align-all and text-align: justify-all
+
+- **Tests:** 8 (8 WPT cases). List: [gaps/tests/css-text-align-all.txt](gaps/tests/css-text-align-all.txt).
+- **Examples:**
+  - WPT case: `css/css-text/parsing/text-align-all-valid.html \| e.style['text-align-all'] = "center" should set the propert...`
+  - WPT case: `css/css-text/parsing/text-align-all-valid.html \| e.style['text-align-all'] = "left" should set the property ...`
+  - WPT case: `css/css-text/parsing/text-align-all-valid.html \| e.style['text-align-all'] = "start" should set the property...`
+- **Cause:** text-align-all is not in the list and text-align does not accept justify-all.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `webkit/Source/WebCore/css/CSSValueKeywords.in`
+- **Stage:** style. **Effort:** 1 days; 8.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-text-align-all.md](gaps/css-text-align-all.md)
+
+### 34. Reftest runner: a chain of references that loops back counts as FAIL
+
+- **Tests:** 4 (4 WPT reftests). List: [gaps/tests/wpt-ref-cyclic-references.txt](gaps/tests/wpt-ref-cyclic-references.txt).
+- **Examples:**
+  - WPT reftest: `css/CSS2/floats/floats-placement-vertical-004.xht`
+  - WPT reftest: `css/CSS2/text/text-indent-115-ref-inline-margin.xht`
+  - WPT reftest: `css/CSS2/text/text-indent-115.xht`
+- **Cause:** The four tests render pixel-identical to their references, but each reference lists the test itself or a sibling as its own match reference, and the runner treats any cycle as a failure.
+- **Crates:** none (the test runner or the test lists)
+- **Files:** `scripts/run-reftests.py`
+- **Stage:** harness issue. **Effort:** 0.5 days; 8.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** 0 of 4 reftests.
+- **Brief:** [gaps/wpt-ref-cyclic-references.md](gaps/wpt-ref-cyclic-references.md)
+
+### 35. Legacy values that are no longer valid: margin-trim keyword pairs and line-break: after-white-space
+
+- **Tests:** 7 (7 WPT cases). List: [gaps/tests/css-legacy-value-grammar.txt](gaps/tests/css-legacy-value-grammar.txt).
+- **Examples:**
+  - WPT case: `css/css-box/parsing/margin-trim.html \| e.style['margin-trim'] = "block inline" should not set the property v...`
+  - WPT case: `css/css-box/parsing/margin-trim.html \| e.style['margin-trim'] = "inline" should not set the property value`
+  - WPT case: `css/css-box/parsing/margin-trim.html \| e.style['margin-trim'] = "inline-start" should not set the property v...`
+- **Cause:** margin-trim accepts "block inline", "inline", "block-start inline-start" and the inline keywords, which the current grammar (block | inline | per-edge keywords, no mix of the two forms) does not, and line-break still accepts after-white-space.
+- **Crates:** `cssparse`
+- **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Box.cpp`; `webkit/Source/WebCore/css/CSSProperties.json`
+- **Stage:** style. **Effort:** 1 days; 7.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-legacy-value-grammar.md](gaps/css-legacy-value-grammar.md)
+
+### 36. HTML parser: U+0000 and U+FFFD handling and the frameset-ok flag
+
+- **Tests:** 13 (13 WPT cases). List: [gaps/tests/html-nul-and-frameset-ok.txt](gaps/tests/html-nul-and-frameset-ok.txt).
+- **Examples:**
+  - WPT case: `html/syntax/parsing/resources/plain-text-unsafe.dat \| <!DOCTYPE html><body>a<\x00b: U+0000 NULL after a less...`
+  - WPT case: `html/syntax/parsing/resources/plain-text-unsafe.dat \| \x00filler\x00text (innerHTML in textarea)`
+  - WPT case: `html/syntax/parsing/resources/tests19.dat \| <!doctype html>�<frameset><frame>: U+FFFD character sets framese...`
+- **Cause:** The tokenizer replaces a NUL it meets in the data state with U+FFFD where the standard emits NUL and lets the tree builder drop it ("a&lt;\0b" must give "a&lt;b"), drops NUL where the tests expect U+FFFD to be kept (innerHTML in style, title, textarea, xmp, svg path, MathML), and a character reference to U+0000 or a replacement character does not clear frameset-ok, so a following &lt;frameset> is accepted.
+- **Crates:** `htmlparse`, `markdom`
+- **Files:** `crates/htmlparse/native/Source/WebCore/html/parser/HTMLTokenizer.cpp`; `crates/markdom/native/Source/WebCore/html/parser/HTMLTreeBuilder.cpp`
+- **Stage:** document. **Effort:** 2 days; 6.5 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/html-nul-and-frameset-ok.md](gaps/html-nul-and-frameset-ok.md)
+
+### 37. Selectors: :has-slotted
+
+- **Tests:** 19 (19 WPT cases). List: [gaps/tests/sel-has-slotted.txt](gaps/tests/sel-has-slotted.txt).
+- **Examples:**
+  - WPT case: `css/selectors/parsing/parse-has-slotted.tentative.html \| ":has-slotted" should be a valid selector`
+  - WPT case: `css/selectors/parsing/parse-has-slotted.tentative.html \| ":has-slotted(bar)" should be a valid selector`
+  - WPT case: `css/selectors/parsing/parse-has-slotted.tentative.html \| ":not(:has-slotted(foo))" should be a valid selector`
+- **Cause:** :has-slotted (with and without an argument) is not a known pseudo-class, so every selector containing it is rejected.
+- **Crates:** `cssparse`, `domtree`
+- **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSSelectorParser.cpp`; `crates/cssparse/native/Source/WebCore/css/CSSSelector.cpp`; `crates/domtree/native/Source/WebCore/dom/selectors/SelectorChecker.cpp`
+- **Stage:** document. **Effort:** 3 days; 6.3 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/sel-has-slotted.md](gaps/sel-has-slotted.md)
+
+### 38. Web animations: image values animate discretely, not as cross-fades
+
+- **Tests:** 12 (12 WPT cases). List: [gaps/tests/wa-discrete-image.txt](gaps/tests/wa-discrete-image.txt).
+- **Examples:**
+  - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-001.html \| background-image uses d...`
+  - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-001.html \| border-image-source use...`
+  - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-002.html \| list-style-image uses d...`
+- **Cause:** background-image, border-image-source, list-style-image and list-style with url() values flip at the wrong time or not at all: the tests sample "test-1" and then "test-2" and get "test-2" first, as WebKit blends an image pair as a cross-fade and the computed value of a cross-fade is not either url.
+- **Crates:** `animtimeline`, `cssstyle`
+- **Files:** `crates/animtimeline/native/Source/WebCore/animation/CSSPropertyAnimation.cpp`
+- **Stage:** style. **Effort:** 2 days; 6.0 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/wa-discrete-image.md](gaps/wa-discrete-image.md)
+
+### 39. Computed values that keep a keyword or an angle
+
+- **Tests:** 9 (9 WPT cases). List: [gaps/tests/css-computed-value-keywords.txt](gaps/tests/css-computed-value-keywords.txt).
+- **Examples:**
+  - WPT case: `css/css-backgrounds/parsing/background-position-x-computed.html \| Property background-position-x value 'x-en...`
+  - WPT case: `css/css-fonts/parsing/font-size-adjust-computed.html \| Property font-size-adjust value 'cap-height from-font'`
+  - WPT case: `css/css-text/parsing/text-align-last-computed.html \| Property text-align-last value 'match-parent'`
+- **Cause:** Four properties resolve to the wrong form: font-size-adjust: from-font should stay "from-font" (and "ex-height from-font" / "cap-height from-font" keep their keyword) but gives a number, font-style: oblique 14deg gives "oblique", background-position-x/y keep x-start, x-end, y-start and y-end but the engine resolves them to a percentage, text-align-last: match-parent gives "auto".
+- **Crates:** `cssstyle`, `cssparse`
+- **Files:** `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`; `crates/cssstyle/native/Source/WebCore/style/StyleBuilderCustom.h`
+- **Stage:** style. **Effort:** 1.5 days; 6.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-computed-value-keywords.md](gaps/css-computed-value-keywords.md)
+
+### 40. System font keywords (caption, icon, menu, message-box, small-caption, status-bar) and -webkit-*-control
+
+- **Tests:** 9 (9 LayoutTests). List: [gaps/tests/lt-system-font-keywords.txt](gaps/tests/lt-system-font-keywords.txt).
+- **Examples:**
+  - LayoutTest: `fast/text/text-styles/-webkit-control.html`
+  - LayoutTest: `fast/text/text-styles/icon.html`
+  - LayoutTest: `fast/text/text-styles/status-bar.html`
+- **Cause:** The engine has no system font database: font: caption and the other keywords resolve to the default serif instead of one sans-serif size, so the glyphs and the width differ from the reference.
+- **Crates:** `textshape`, `cssstyle`
+- **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`; `webkit/Source/WebCore/platform/graphics/`
+- **Stage:** style. **Effort:** 1.5 days; 6.0 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 0 of 9 LayoutTests.
+- **Brief:** [gaps/lt-system-font-keywords.md](gaps/lt-system-font-keywords.md)
+
+### 41. overflow: clip with a scrolling axis stays clip
+
+- **Tests:** 6 (6 WPT cases). List: [gaps/tests/css-overflow-clip-keyword.txt](gaps/tests/css-overflow-clip-keyword.txt).
+- **Examples:**
+  - WPT case: `css/css-overflow/parsing/overflow-computed.html \| Property overflow value 'auto clip'`
+  - WPT case: `css/css-overflow/parsing/overflow-computed.html \| Property overflow value 'clip scroll'`
+  - WPT case: `css/css-overflow/parsing/overflow-computed.html \| Property overflow value 'scroll clip'`
+- **Cause:** The style adjuster turns clip into hidden when the other axis is scrollable; the test expects "auto clip", "clip scroll" and the like to keep both values (CSS Overflow 4 changed this).
+- **Crates:** `cssstyle`
+- **Files:** `crates/cssstyle/native/Source/WebCore/style/StyleBuilderCustom.h`; `crates/cssstyle/native/Source/WebCore/style/StyleAdjuster.cpp`
+- **Stage:** style. **Effort:** 1 days; 6.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-overflow-clip-keyword.md](gaps/css-overflow-clip-keyword.md)
+
+### 42. SVG pathLength as a CSS property
+
+- **Tests:** 6 (6 WPT cases). List: [gaps/tests/svg-path-length.txt](gaps/tests/svg-path-length.txt).
+- **Examples:**
+  - WPT case: `web-animations/animation-model/animation-types/accumulation-per-property-002.html \| path-length: length`
+  - WPT case: `web-animations/animation-model/animation-types/addition-per-property-002.html \| path-length: length`
+  - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-002.html \| path-length supports an...`
+- **Cause:** path-length is not a CSS property in this tree (only the pathLength attribute exists), so a keyframe on it is dropped.
+- **Crates:** `cssparse`, `cssstyle`, `svgdom`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`
+- **Stage:** style. **Effort:** 1 days; 6.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/svg-path-length.md](gaps/svg-path-length.md)
+
+### 43. getComputedTiming().startTime and endTime
+
+- **Tests:** 6 (6 WPT cases). List: [gaps/tests/wa-computed-timing-start-time.txt](gaps/tests/wa-computed-timing-start-time.txt).
+- **Examples:**
+  - WPT case: `web-animations/interfaces/AnimationEffect/getComputedTiming.html \| getComputedTiming().startTime for a negat...`
+  - WPT case: `web-animations/interfaces/AnimationEffect/getComputedTiming.html \| getComputedTiming().startTime for an empt...`
+  - WPT case: `web-animations/interfaces/AnimationEffect/getComputedTiming.html \| values of getComputedTiming() when a Keyf...`
+- **Cause:** The tests read startTime from getComputedTiming(); the computed timing the C API returns has no such member (the harness reports it as undefined).
+- **Crates:** `animtimeline`
+- **Files:** `crates/animtimeline/include/margen/animtimeline.h`; `crates/animtimeline/shim/animtimeline_ffi.cpp`; `webkit/Source/Margen/wpt.cpp`
+- **Stage:** style. **Effort:** 1 days; 6.0 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/wa-computed-timing-start-time.md](gaps/wa-computed-timing-start-time.md)
+
+### 44. Text after an inline-block or float is offset by a fraction of a pixel
+
+- **Tests:** 14 (14 WPT reftests). List: [gaps/tests/wpt-ref-subpixel-text-offset.txt](gaps/tests/wpt-ref-subpixel-text-offset.txt).
+- **Examples:**
+  - WPT reftest: `css/CSS2/box-display/display-008.xht`
+  - WPT reftest: `css/CSS2/linebox/vertical-align-super-001.xht`
+  - WPT reftest: `css/CSS2/visudet/inline-block-baseline-006.xht`
+- **Cause:** In these 14 tests the text beside an inline-block, a float or a table cell is drawn 1/64 px away from where the reference draws it (a few hundred pixels of antialiasing differ, no shape moves), so the layout is the same up to a rounding of LayoutUnit.
+- **Crates:** `boxlayout`, `textshape`
+- **Files:** `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`; `webkit/Source/WebCore/rendering/RenderBlockFlow.cpp`
+- **Stage:** layout. **Effort:** 2.5 days; 5.6 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** 10 of 14 reftests.
+- **Brief:** [gaps/wpt-ref-subpixel-text-offset.md](gaps/wpt-ref-subpixel-text-offset.md)
+
+### 45. Selectors: forgiving lists, :is()/:where() edge cases and ::part() followed by pseudo-classes
+
+- **Tests:** 8 (8 WPT cases). List: [gaps/tests/sel-grammar-edge-cases.txt](gaps/tests/sel-grammar-edge-cases.txt).
+- **Examples:**
+  - WPT case: `css/selectors/parsing/parse-has-forgiving-selector.html \| ":has(:is(.a, 123))" should be a valid selector`
+  - WPT case: `css/selectors/parsing/parse-not.html \| ":host(:not(.a .b))" should be an invalid selector`
+  - WPT case: `css/selectors/parsing/parse-part.html \| "::part(foo):has(li)" should be an invalid selector`
+- **Cause:** Eight unrelated parser rules: a forgiving :has() argument with an invalid item (":has(:is(.a, 123))") must be invalid in CSS.supports, ::part(x):is(...) and ::part(x):where(...) must be valid and ::part(x):has(...) invalid, one garbage :is() argument must be rejected by querySelector, and :host(:not(.a .b)) must be rejected.
+- **Crates:** `cssparse`
+- **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSSelectorParser.cpp`
+- **Stage:** document. **Effort:** 1.5 days; 5.3 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/sel-grammar-edge-cases.md](gaps/sel-grammar-edge-cases.md)
+
+### 46. stroke-linejoin animates discretely, with miter-clip and arcs
+
+- **Tests:** 5 (5 WPT cases). List: [gaps/tests/svg-stroke-linejoin-animation.txt](gaps/tests/svg-stroke-linejoin-animation.txt).
+- **Examples:**
+  - WPT case: `web-animations/animation-model/animation-types/accumulation-per-property-002.html \| stroke-linejoin: "round"...`
+  - WPT case: `web-animations/animation-model/animation-types/addition-per-property-002.html \| stroke-linejoin: "round" ont...`
+  - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-002.html \| stroke-linejoin uses di...`
+- **Cause:** stroke-linejoin stays at miter while the tests expect the other keyword to be reached at 50%: the animation type of the property is not discrete.
+- **Crates:** `animtimeline`, `cssstyle`
+- **Files:** `crates/animtimeline/native/Source/WebCore/animation/CSSPropertyAnimation.cpp`
+- **Stage:** style. **Effort:** 1 days; 5.0 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/svg-stroke-linejoin-animation.md](gaps/svg-stroke-linejoin-animation.md)
+
+### 47. background-clip: border-area
+
+- **Tests:** 7 (7 WPT cases). List: [gaps/tests/css-background-clip-border-area.txt](gaps/tests/css-background-clip-border-area.txt).
+- **Examples:**
+  - WPT case: `css/css-backgrounds/parsing/background-clip-computed.html \| Property background-clip value 'border-area text'`
+  - WPT case: `css/css-backgrounds/parsing/background-clip-valid.html \| e.style['background-clip'] = "border-area text" sho...`
+  - WPT case: `css/css-backgrounds/parsing/background-computed.html \| Property background-clip value 'border-area text'`
+- **Cause:** The keyword border-area (a clip to the border ring) is missing, alone and combined with text.
+- **Crates:** `cssparse`, `cssstyle`, `paintlist`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `webkit/Source/WebCore/css/CSSValueKeywords.in`
+- **Stage:** style. **Effort:** 1.5 days; 4.7 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-background-clip-border-area.md](gaps/css-background-clip-border-area.md)
+
+### 48. caret-color with two colours
+
+- **Tests:** 7 (7 WPT cases). List: [gaps/tests/css-caret-color-pair.txt](gaps/tests/css-caret-color-pair.txt).
+- **Examples:**
+  - WPT case: `css/css-ui/parsing/caret-color-computed.html \| Property caret-color value 'red rgb(0, 255, 0)'`
+  - WPT case: `css/css-ui/parsing/caret-color-computed.html \| Property caret-color value 'rgb(0, 255, 0) auto'`
+  - WPT case: `css/css-ui/parsing/caret-color-valid.html \| e.style['caret-color'] = "transparent transparent" should set th...`
+- **Cause:** caret-color takes one colour; the current spec allows two (the second for the text under an inserted caret) and the tests set pairs such as "red transparent" and "currentcolor auto".
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
+- **Stage:** style. **Effort:** 1.5 days; 4.7 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-caret-color-pair.md](gaps/css-caret-color-pair.md)
+
+### 49. Four small value additions: opacity: auto, outline-color: auto, word-break: auto-phrase and manual, cursor with gradients
+
+- **Tests:** 9 (9 WPT cases). List: [gaps/tests/css-value-additions-misc.txt](gaps/tests/css-value-additions-misc.txt).
+- **Examples:**
+  - WPT case: `css/css-color/parsing/opacity-auto-computed.tentative.html \| Property opacity value 'auto'`
+  - WPT case: `css/css-text/parsing/word-break-valid.html \| e.style['word-break'] = "auto-phrase" should set the property v...`
+  - WPT case: `css/css-ui/parsing/outline-color-valid.html \| e.style['outline-color'] = "auto" should set the property value`
+- **Cause:** Each of the four properties lacks one newer value the tests set: opacity: auto (tentative), outline-color: auto, word-break: auto-phrase and manual, and cursor with a gradient image.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Primitives.cpp`; `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+UI.cpp`; `webkit/Source/WebCore/css/CSSProperties.json`; `webkit/Source/WebCore/css/CSSValueKeywords.in`
+- **Stage:** style. **Effort:** 2 days; 4.5 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-value-additions-misc.md](gaps/css-value-additions-misc.md)
+
+### 50. Language-dependent font choice and shaping
+
+- **Tests:** 12 (12 LayoutTests). List: [gaps/tests/lt-locale-fonts.txt](gaps/tests/lt-locale-fonts.txt).
+- **Examples:**
+  - LayoutTest: `fast/text/bulgarian-system-language-shaping.html`
+  - LayoutTest: `fast/text/line-break-with-locale.html`
+  - LayoutTest: `fast/text/international/system-language/jp-circled.html`
+- **Cause:** lang and the system language do not select a locale-specific face (Bulgarian forms, Han unification by language, cursive CJK, Japanese sans-serif), because the font fallback has no language-aware list.
+- **Crates:** `textshape`
+- **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`
+- **Stage:** paint. **Effort:** 3 days; 4.0 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 9 of 12 LayoutTests.
+- **Brief:** [gaps/lt-locale-fonts.md](gaps/lt-locale-fonts.md)
+
+### 51. cross-fade() images
+
+- **Tests:** 8 (8 WPT cases). List: [gaps/tests/css-cross-fade.txt](gaps/tests/css-cross-fade.txt).
+- **Examples:**
+  - WPT case: `css/css-backgrounds/parsing/background-image-invalid.html \| e.style['background-image'] = "image-set(light-d...`
+  - WPT case: `css/css-backgrounds/parsing/background-image-valid.html \| e.style['background-image'] = "cross-fade(50% url(...`
+  - WPT case: `css/css-backgrounds/parsing/background-image-valid.html \| e.style['background-image'] = "cross-fade(red 33%,...`
+- **Cause:** background-image does not accept cross-fade(&lt;mix>? &lt;image> , &lt;mix>? &lt;image> ...) in the current syntax (percentages first, more than two images, nested), and image-set(light-dark(...)) is accepted where it must be rejected.
+- **Crates:** `cssparse`, `cssstyle`, `pixpaint`
+- **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Image.cpp`; `crates/cssparse/native/Source/WebCore/css/CSSCrossfadeValue.cpp`
+- **Stage:** style. **Effort:** 2 days; 4.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-cross-fade.md](gaps/css-cross-fade.md)
+
+### 52. Container query units in math functions with sign()
+
+- **Tests:** 6 (6 WPT cases). List: [gaps/tests/css-math-container-units.txt](gaps/tests/css-math-container-units.txt).
+- **Examples:**
+  - WPT case: `css/css-color/parsing/color-computed-color-function.html \| Property color value 'color(srgb calc(0.5 + (sign...`
+  - WPT case: `css/css-color/parsing/color-computed-hwb.html \| Property color value 'hwb(calc(110deg + (sign(2cqw - 10px) *...`
+  - WPT case: `css/css-color/parsing/color-computed-lab.html \| Property color value 'lab(calc(50 + (sign(2cqw - 10px) * 10)...`
+- **Cause:** calc(0.5 + sign(2cqw - 10px) * 0.1) in colour functions must evaluate cqw against the small viewport when there is no container; the engine returns the value without the sign term (0.6 for the colour channel where 0.4 or 0.6 is expected depends on the unit), so the computed colour differs.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Color.cpp`; `crates/cssparse/native/Source/WebCore/css/calc/CSSCalcSymbolTable.cpp`
+- **Stage:** style. **Effort:** 1.5 days; 4.0 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-math-container-units.md](gaps/css-math-container-units.md)
+
+### 53. HTML parser: form element pointer inside template contents
+
+- **Tests:** 2 (2 WPT cases). List: [gaps/tests/html-template-form-pointer.txt](gaps/tests/html-template-form-pointer.txt).
+- **Examples:**
+  - WPT case: `html/syntax/parsing/resources/template.dat \| <br>BC<form>D<div>E</form>F</div>G (innerHTML in template)`
+  - WPT case: `html/syntax/parsing/resources/template.dat \| <form><form> (innerHTML in template)`
+- **Cause:** Inside a template (innerHTML with a template context) a &lt;form> inside a &lt;form> must be kept as a child, and an end tag &lt;/form> must close only the form it opened; the engine uses the form element pointer, which the standard leaves unset while a template is in the stack of open elements, so the nested form is dropped and the end tag closes the wrong element (got "&lt;form>" where "&lt;form>&lt;form>" is expected, and "EF" in one text node where "E" and "FG" are expected).
+- **Crates:** `markdom`
+- **Files:** `crates/markdom/native/Source/WebCore/html/parser/HTMLTreeBuilder.cpp`; `crates/markdom/native/Source/WebCore/html/parser/HTMLConstructionSite.cpp`
+- **Stage:** document. **Effort:** 0.5 days; 4.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/html-template-form-pointer.md](gaps/html-template-form-pointer.md)
+
+### 54. Floats: negative margins and image floats
+
+- **Tests:** 7 (7 LayoutTests). List: [gaps/tests/lt-floats-legacy.txt](gaps/tests/lt-floats-legacy.txt).
+- **Examples:**
+  - LayoutTest: `fast/block/float/float-avoider-with-negative-margin.html`
+  - LayoutTest: `fast/block/float/floats-offset-image-quirk.html`
+  - LayoutTest: `fast/block/float/floats-wrap-inside-inline-007.html`
+- **Cause:** Float avoidance with negative margins and floats inside inlines; the position is off by the margin.
+- **Crates:** `boxlayout`
+- **Files:** `crates/boxlayout/native/Source/WebCore/layout/floats/`
+- **Stage:** layout. **Effort:** 2 days; 3.5 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 5 of 7 LayoutTests.
+- **Brief:** [gaps/lt-floats-legacy.md](gaps/lt-floats-legacy.md)
+
+### 55. Floats that do not fit beside the line are placed too high or overlap
+
+- **Tests:** 12 (12 WPT reftests). List: [gaps/tests/wpt-ref-float-does-not-fit.txt](gaps/tests/wpt-ref-float-does-not-fit.txt).
+- **Examples:**
+  - WPT reftest: `css/CSS2/floats/float-nowrap-4.html`
+  - WPT reftest: `css/CSS2/floats/floats-rule3-outside-left-002.xht`
+  - WPT reftest: `css/CSS2/floats/zero-width-floats-positioning.tentative.html`
+- **Cause:** A float wider than the space left on the line must move down until it fits (CSS 2 rules 3 and 7, and the nowrap cases); the engine leaves it beside the line, so it overlaps the content or sits at the top.
+- **Crates:** `boxlayout`
+- **Files:** `crates/boxlayout/native/Source/WebCore/layout/floats/`; `webkit/Source/WebCore/rendering/RenderBlockFlow.cpp`
+- **Stage:** layout. **Effort:** 4 days; 3.0 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** 11 of 12 reftests.
+- **Brief:** [gaps/wpt-ref-float-does-not-fit.md](gaps/wpt-ref-float-does-not-fit.md)
+
+### 56. text-overflow with a string value
+
+- **Tests:** 6 (6 WPT cases). List: [gaps/tests/css-text-overflow-string.txt](gaps/tests/css-text-overflow-string.txt).
+- **Examples:**
+  - WPT case: `css/css-overflow/parsing/text-overflow-computed.html \| Property text-overflow value '""'`
+  - WPT case: `css/css-overflow/parsing/text-overflow-computed.html \| Property text-overflow value '"marker string"'`
+  - WPT case: `css/css-overflow/parsing/text-overflow-valid.html \| e.style['text-overflow'] = "\"marker string\"" should se...`
+- **Cause:** text-overflow takes only clip and ellipsis; the string form ("-", "") and the two-value form are rejected.
+- **Crates:** `cssparse`, `cssstyle`, `boxlayout`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Overflow.cpp`
+- **Stage:** style. **Effort:** 2 days; 3.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-text-overflow-string.md](gaps/css-text-overflow-string.md)
+
+### 57. min-width and max-width on table-column-group
+
+- **Tests:** 6 (6 WPT reftests). List: [gaps/tests/wpt-ref-table-column-width.txt](gaps/tests/wpt-ref-table-column-width.txt).
+- **Examples:**
+  - WPT reftest: `css/CSS2/normal-flow/max-width-applies-to-005.xht`
+  - WPT reftest: `css/CSS2/normal-flow/max-width-applies-to-014.xht`
+  - WPT reftest: `css/CSS2/normal-flow/min-width-applies-to-006.xht`
+- **Cause:** min-width and max-width apply to table-column and table-column-group in the tests (they act as a constraint on the column width), and the table layout ignores them.
+- **Crates:** `boxlayout`
+- **Files:** `webkit/Source/WebCore/rendering/RenderTable.cpp`; `webkit/Source/WebCore/rendering/AutoTableLayout.cpp`
+- **Stage:** layout. **Effort:** 2 days; 3.0 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** 6 of 6 reftests.
+- **Brief:** [gaps/wpt-ref-table-column-width.md](gaps/wpt-ref-table-column-width.md)
+
+### 58. Emoji presentation and colour emoji fonts
+
+- **Tests:** 8 (8 LayoutTests). List: [gaps/tests/lt-emoji.txt](gaps/tests/lt-emoji.txt).
+- **Examples:**
+  - LayoutTest: `fast/text/emoji-gender-3.html`
+  - LayoutTest: `fast/text/emoji-overlap.html`
+  - LayoutTest: `fast/text/emoji-synthesis.html`
+- **Cause:** The emoji font is not present on the CI machine or is not selected for variation selectors, ZWJ sequences and skin tones, so the references (which use the same sequences) differ in fallback.
+- **Crates:** `textshape`, `boxpaint`
+- **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`; `crates/support/textshape/native/Source/WebCore/platform/text/`
+- **Stage:** paint. **Effort:** 3 days; 2.7 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 4 of 8 LayoutTests.
+- **Brief:** [gaps/lt-emoji.md](gaps/lt-emoji.md)
+
+### 59. Kerning, feature properties, synthetic bold, font collections, SVG-in-OpenType
+
+- **Tests:** 8 (8 LayoutTests). List: [gaps/tests/lt-font-features-and-synthesis.txt](gaps/tests/lt-font-features-and-synthesis.txt).
+- **Examples:**
+  - LayoutTest: `fast/text/ch-unit-synthetic-bold.html`
+  - LayoutTest: `fast/text/multiple-feature-properties.html`
+  - LayoutTest: `fast/text/synthetic-bold-transformed.html`
+- **Cause:** Eight separate font features; several depend on a font the machine lacks.
+- **Crates:** `textshape`
+- **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`
+- **Stage:** paint. **Effort:** 3 days; 2.7 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 4 of 8 LayoutTests.
+- **Brief:** [gaps/lt-font-features-and-synthesis.md](gaps/lt-font-features-and-synthesis.md)
+
+### 60. inline-block with vertical-align: bottom and a bottom margin
+
+- **Tests:** 4 (4 WPT reftests). List: [gaps/tests/wpt-ref-inline-block-valign-margin.txt](gaps/tests/wpt-ref-inline-block-valign-margin.txt).
+- **Examples:**
+  - WPT reftest: `css/CSS2/margin-padding-clear/margin-bottom-applies-to-012.xht`
+  - WPT reftest: `css/CSS2/margin-padding-clear/margin-bottom-applies-to-014.xht`
+  - WPT reftest: `css/CSS2/margin-padding-clear/margin-bottom-applies-to-015.xht`
+- **Cause:** With vertical-align: bottom the margin box of the inline-block must align to the line box bottom; the engine adds the margin below that and drops the block about 200px.
+- **Crates:** `boxlayout`
+- **Files:** `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
+- **Stage:** layout. **Effort:** 1.5 days; 2.7 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 0 of 4 reftests.
+- **Brief:** [gaps/wpt-ref-inline-block-valign-margin.md](gaps/wpt-ref-inline-block-valign-margin.md)
+
+### 61. :nth-last-child(An+B of S) matches nothing
+
+- **Tests:** 4 (4 WPT reftests). List: [gaps/tests/wpt-ref-nth-child-of.txt](gaps/tests/wpt-ref-nth-child-of.txt).
+- **Examples:**
+  - WPT reftest: `css/selectors/nth-last-child-of-no-space-after-of.html`
+  - WPT reftest: `css/selectors/nth-last-child-of-style-sharing-2.html`
+  - WPT reftest: `css/selectors/nth-last-child-of-tagname.html`
+- **Cause:** In these four pages the rule with the "of S" form is dropped or never matches, so the element is unstyled in the render (the match is against the wrong sibling list for :nth-last-child, or the selector list after "of" is lost when "of" has no space after it).
+- **Crates:** `cssparse`, `domtree`
+- **Files:** `crates/domtree/native/Source/WebCore/dom/selectors/SelectorChecker.cpp`; `crates/cssparse/native/Source/WebCore/css/parser/CSSSelectorParser.cpp`
+- **Stage:** document. **Effort:** 1.5 days; 2.7 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** 0 of 4 reftests.
+- **Brief:** [gaps/wpt-ref-nth-child-of.md](gaps/wpt-ref-nth-child-of.md)
+
+### 62. Text layout singletons
+
+- **Tests:** 10 (10 LayoutTests). List: [gaps/tests/lt-text-layout-edge-cases.txt](gaps/tests/lt-text-layout-edge-cases.txt).
+- **Examples:**
+  - LayoutTest: `fast/text/all-small-caps-whitespace.html`
+  - LayoutTest: `fast/text/image-alt-text-bidi.html`
+  - LayoutTest: `fast/text/word-break-keep-all.html`
+- **Cause:** Ten unrelated differences: all-small-caps with whitespace, combining marks, empty shadow, trailing content trimming, bidi image alt text (2), the baseline of nested inline boxes, a line break between text nodes, space width and keep-all.
+- **Crates:** `boxlayout`, `textshape`
+- **Files:** `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
+- **Stage:** layout. **Effort:** 4 days; 2.5 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 4 of 10 LayoutTests.
+- **Brief:** [gaps/lt-text-layout-edge-cases.md](gaps/lt-text-layout-edge-cases.md)
+
+### 63. counter-reset: reversed() counters
+
+- **Tests:** 5 (5 WPT cases). List: [gaps/tests/css-counter-reversed.txt](gaps/tests/css-counter-reversed.txt).
+- **Examples:**
+  - WPT case: `css/css-lists/parsing/counter-reset-valid.html \| e.style['counter-reset'] = "chapter reversed(chapter)" shou...`
+  - WPT case: `css/css-lists/parsing/counter-reset-valid.html \| e.style['counter-reset'] = "reversed(chapter)" should set t...`
+  - WPT case: `css/css-lists/parsing/counter-reset-valid.html \| e.style['counter-reset'] = "reversed(section) -1" should se...`
+- **Cause:** counter-reset does not accept reversed(&lt;name>) with an optional integer.
+- **Crates:** `cssparse`, `cssstyle`, `boxlayout`
+- **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Lists.cpp`; `crates/cssstyle/native/Source/WebCore/style/`
+- **Stage:** style. **Effort:** 2 days; 2.5 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
+- **Brief:** [gaps/css-counter-reversed.md](gaps/css-counter-reversed.md)
+
+### 64. accent-color on form controls
+
+- **Tests:** 5 (5 LayoutTests). List: [gaps/tests/lt-accent-color.txt](gaps/tests/lt-accent-color.txt).
+- **Examples:**
+  - LayoutTest: `fast/css/accent-color/button.html`
+  - LayoutTest: `fast/css/accent-color/date.html`
+  - LayoutTest: `fast/css/accent-color/submit.html`
+- **Cause:** accentColorEnabled defaults to true only on the Cocoa and Adwaita ports; in Margen the property is unknown, and the form controls would not use it for painting anyway.
+- **Crates:** `cssstyle`, `boxpaint`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `webkit/Source/Margen/Engine.cpp`; `webkit/Source/WebCore/rendering/RenderTheme.cpp`
+- **Stage:** paint. **Effort:** 2 days; 2.5 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** 5 of 5 LayoutTests.
+- **Brief:** [gaps/lt-accent-color.md](gaps/lt-accent-color.md)
+
+### 65. Outlines and focus rings on inlines, with radius and offset
+
+- **Tests:** 7 (7 LayoutTests). List: [gaps/tests/lt-outline-painting.txt](gaps/tests/lt-outline-painting.txt).
+- **Examples:**
+  - LayoutTest: `fast/block/inside-inlines/hidpi-missing-hugging-outline.html`
+  - LayoutTest: `fast/inline/inline-with-outline-offset.html`
+  - LayoutTest: `fast/css/ignore-empty-focus-ring-rects.html`
+- **Cause:** The outline of an inline with several line boxes, or with a border radius or an offset, is drawn as one rectangle or with different corners from the reference.
+- **Crates:** `boxpaint`
+- **Files:** `crates/boxpaint/native/Source/WebCore/rendering/`; `webkit/Source/WebCore/rendering/RenderInline.cpp`
+- **Stage:** paint. **Effort:** 3 days; 2.3 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** 4 of 7 LayoutTests.
+- **Brief:** [gaps/lt-outline-painting.md](gaps/lt-outline-painting.md)
+
+### 66. Hyphenation (hyphens: auto and soft hyphen rendering)
+
+- **Tests:** 9 (9 LayoutTests). List: [gaps/tests/lt-hyphenation.txt](gaps/tests/lt-hyphenation.txt).
+- **Examples:**
+  - LayoutTest: `fast/inline/hyphenation-when-overflow-wrap-is-break-word.html`
+  - LayoutTest: `fast/text/simple-line-hyphens-with-word-letter-spacing.html`
+  - LayoutTest: `fast/text/simple-line-layout-hyphenation-constrains.html`
+- **Cause:** The port has no hyphenation library (it uses WebKit's no-hyphenation code, DECISIONS.md), so hyphens: auto breaks nothing.
+- **Crates:** `boxlayout`, `textshape`
+- **Files:** `crates/boxlayout/native/Source/WebCore/platform/text/Hyphenation.cpp`; `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
+- **Stage:** layout. **Effort:** 4 days; 2.2 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** 4 of 9 LayoutTests.
+- **Brief:** [gaps/lt-hyphenation.md](gaps/lt-hyphenation.md)
+
+### 67. Variable fonts, optical sizing and the trak table
+
+- **Tests:** 6 (6 LayoutTests). List: [gaps/tests/lt-font-variations.txt](gaps/tests/lt-font-variations.txt).
+- **Examples:**
+  - LayoutTest: `fast/text/trak-optimizeLegibility.html`
+  - LayoutTest: `fast/text/variations/optical-sizing-trak-2.html`
+  - LayoutTest: `fast/text/variations/skia-postscript-name.html`
+- **Cause:** Variation axes (wght, opsz, wdth) are not applied to the face in the shaper or the font used lacks them.
+- **Crates:** `textshape`
+- **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`
+- **Stage:** paint. **Effort:** 3 days; 2.0 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 6 of 6 LayoutTests.
+- **Brief:** [gaps/lt-font-variations.md](gaps/lt-font-variations.md)
+
+### 68. Vertical writing mode text
+
+- **Tests:** 6 (6 LayoutTests). List: [gaps/tests/lt-vertical-text.txt](gaps/tests/lt-vertical-text.txt).
+- **Examples:**
+  - LayoutTest: `fast/inline/decorating-box-vertical-rl.html`
+  - LayoutTest: `fast/text/multiple-codeunit-vertical-upright.html`
+  - LayoutTest: `fast/text/international/synthesized-italic-vertical.html`
+- **Cause:** Upright glyph orientation, multi-codeunit clusters, synthesized italic and decoration lines in vertical-rl text.
+- **Crates:** `boxlayout`, `textshape`
+- **Files:** `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
+- **Stage:** layout. **Effort:** 3 days; 2.0 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 4 of 6 LayoutTests.
+- **Brief:** [gaps/lt-vertical-text.md](gaps/lt-vertical-text.md)
+
+### 69. A box that makes its own formatting context next to a float: margins and size
+
+- **Tests:** 6 (6 WPT reftests). List: [gaps/tests/wpt-ref-bfc-beside-float.txt](gaps/tests/wpt-ref-bfc-beside-float.txt).
+- **Examples:**
+  - WPT reftest: `css/CSS2/floats/floats-wrap-bfc-006.xht`
+  - WPT reftest: `css/CSS2/floats/floats-wrap-bfc-with-margin-008.tentative.html`
+  - WPT reftest: `css/CSS2/floats/new-fc-beside-float-with-margin-rtl.html`
+- **Cause:** A block with overflow or display: flow-root beside a float must shrink to the space beside it, or move down if it cannot, counting its own margins; the engine ignores the margin in the available width (and mirrors it wrongly in right-to-left).
+- **Crates:** `boxlayout`
+- **Files:** `crates/boxlayout/native/Source/WebCore/layout/floats/`; `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/block/`
+- **Stage:** layout. **Effort:** 3 days; 2.0 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** 6 of 6 reftests.
+- **Brief:** [gaps/wpt-ref-bfc-beside-float.md](gaps/wpt-ref-bfc-beside-float.md)
+
+### 70. Line box and intrinsic size details
+
+- **Tests:** 6 (6 WPT reftests). List: [gaps/tests/wpt-ref-line-box-sizing.txt](gaps/tests/wpt-ref-line-box-sizing.txt).
+- **Examples:**
+  - WPT reftest: `css/CSS2/linebox/inline-formatting-context-013.xht`
+  - WPT reftest: `css/CSS2/text/text-indent-intrinsic-003.xht`
+  - WPT reftest: `css/CSS2/visudet/line-height-205.html`
+- **Cause:** Six unrelated differences: inline-formatting-context-013, inlines-017 (line box height with mixed font sizes), text-indent-intrinsic-003/004 (intrinsic width with a text-indent), letter-spacing-080 and line-height-205 (a font fallback for a unicode-range face).
+- **Crates:** `boxlayout`, `textshape`
+- **Files:** `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
+- **Stage:** layout. **Effort:** 3 days; 2.0 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 0 of 6 reftests.
+- **Brief:** [gaps/wpt-ref-line-box-sizing.md](gaps/wpt-ref-line-box-sizing.md)
+
+### 71. Style singletons
+
+- **Tests:** 4 (4 LayoutTests). List: [gaps/tests/lt-style-edge-cases.txt](gaps/tests/lt-style-edge-cases.txt).
+- **Examples:**
+  - LayoutTest: `fast/css/first-line-style-for-before-after-content.html`
+  - LayoutTest: `fast/css/cascade/box-shadow-and-webkit-box-shadow-cascade-order.html`
+  - LayoutTest: `fast/selectors/popover-open-disabled.html`
+- **Cause:** First-line style for ::before and ::after content, style sharing with :focus-within, the cascade order of box-shadow against -webkit-box-shadow, and the open popover disabled state.
+- **Crates:** `cssstyle`, `domtree`
+- **Files:** `crates/cssstyle/native/Source/WebCore/style/`
+- **Stage:** style. **Effort:** 2 days; 2.0 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 0 of 4 LayoutTests.
+- **Brief:** [gaps/lt-style-edge-cases.md](gaps/lt-style-edge-cases.md)
+
+### 72. text-overflow: ellipsis placement
+
+- **Tests:** 4 (4 LayoutTests). List: [gaps/tests/lt-text-overflow.txt](gaps/tests/lt-text-overflow.txt).
+- **Examples:**
+  - LayoutTest: `fast/css/text-overflow-ellipsis-behind-floats.html`
+  - LayoutTest: `fast/css/text-overflow-input-focus-placeholder.html`
+  - LayoutTest: `fast/css/text-overflow-input-focus-value.html`
+- **Cause:** The ellipsis is put in a different place when the line has an atomic inline or when the text is bidi.
+- **Crates:** `boxlayout`
+- **Files:** `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
+- **Stage:** layout. **Effort:** 2 days; 2.0 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 2 of 4 LayoutTests.
+- **Brief:** [gaps/lt-text-overflow.md](gaps/lt-text-overflow.md)
+
+### 73. Clearance: when a cleared block gets no clearance
+
+- **Tests:** 4 (4 WPT reftests). List: [gaps/tests/wpt-ref-clearance.txt](gaps/tests/wpt-ref-clearance.txt).
+- **Examples:**
+  - WPT reftest: `css/CSS2/floats-clear/margin-collapse-134.xht`
+  - WPT reftest: `css/CSS2/floats-clear/no-clearance-due-to-large-margin-after-left-right.html`
+  - WPT reftest: `css/CSS2/normal-flow/clearance-covers-the-margin-of-a-collapsed-through-block-in-inline.html`
+- **Cause:** Clearance is added when the block would otherwise sit beside a float; the tests where the margin collapses through, is large enough, or the float is on the opposite side must not add it, and one test needs it to cover the margin of a block inside an inline.
+- **Crates:** `boxlayout`
+- **Files:** `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/block/`; `crates/boxlayout/native/Source/WebCore/layout/floats/`
+- **Stage:** layout. **Effort:** 2 days; 2.0 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** 0 of 4 reftests.
+- **Brief:** [gaps/wpt-ref-clearance.md](gaps/wpt-ref-clearance.md)
+
+### 74. Paint order of floats against overflow scrollers and positioned boxes
+
+- **Tests:** 4 (4 WPT reftests). List: [gaps/tests/wpt-ref-float-paint-order.txt](gaps/tests/wpt-ref-float-paint-order.txt).
+- **Examples:**
+  - WPT reftest: `css/CSS2/floats-clear/floats-154.xht`
+  - WPT reftest: `css/CSS2/floats/overhanging-float-paint-order.html`
+  - WPT reftest: `css/CSS2/normal-flow/overflow-scroll-paint-order.html`
+- **Cause:** The tests check which of a float, a scroller and a relative box paints on top; the engine paints a float before the content of an overflow scroller (or the other way round) where the stacking-context rules say otherwise.
+- **Crates:** `boxpaint`
+- **Files:** `webkit/Source/WebCore/rendering/RenderLayer.cpp`; `crates/boxpaint/native/Source/WebCore/rendering/`
+- **Stage:** paint. **Effort:** 2 days; 2.0 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 3 of 4 reftests.
+- **Brief:** [gaps/wpt-ref-float-paint-order.md](gaps/wpt-ref-float-paint-order.md)
+
+### 75. width: -webkit-fill-available and height: fill-available
+
+- **Tests:** 3 (3 LayoutTests). List: [gaps/tests/lt-fill-available.txt](gaps/tests/lt-fill-available.txt).
+- **Examples:**
+  - LayoutTest: `fast/block/fill-available-with-absolute-position.html`
+  - LayoutTest: `fast/block/fill-available-with-no-specified-containing-block-height.html`
+  - LayoutTest: `fast/css/fill-available-with-percent-height-no-quirk.html`
+- **Cause:** The tests rely on the old -webkit-fill-available keyword, or on fill-available with a percentage height in quirks mode; the keyword is now stretch and the engine treats it as auto.
+- **Crates:** `cssparse`, `boxlayout`
+- **Files:** `webkit/Source/WebCore/css/CSSValueKeywords.in`; `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/block/`
+- **Stage:** layout. **Effort:** 1.5 days; 2.0 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 3 of 3 LayoutTests.
+- **Brief:** [gaps/lt-fill-available.md](gaps/lt-fill-available.md)
+
+### 76. Kana voiced sound marks and Vietnamese NFD
+
+- **Tests:** 3 (3 LayoutTests). List: [gaps/tests/lt-text-normalization.txt](gaps/tests/lt-text-normalization.txt).
+- **Examples:**
+  - LayoutTest: `fast/text/international/kana-voiced-sound-marks-1.html`
+  - LayoutTest: `fast/text/international/kana-voiced-sound-marks-2.html`
+  - LayoutTest: `fast/text/international/vietnamese-nfd.html`
+- **Cause:** Decomposed text (a base character plus a combining mark) is shaped as two glyphs because the font in the CI machine lacks the composed form or the shaper does not compose it.
+- **Crates:** `textshape`
+- **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`
+- **Stage:** paint. **Effort:** 1.5 days; 2.0 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 0 of 3 LayoutTests.
+- **Brief:** [gaps/lt-text-normalization.md](gaps/lt-text-normalization.md)
+
+### 77. em and percentage lengths inherited as computed values
+
+- **Tests:** 3 (3 WPT reftests). List: [gaps/tests/wpt-ref-inherited-em-lengths.txt](gaps/tests/wpt-ref-inherited-em-lengths.txt).
+- **Examples:**
+  - WPT reftest: `css/CSS2/margin-padding-clear/margin-em-inherit-001.xht`
+  - WPT reftest: `css/CSS2/margin-padding-clear/margin-percentage-inherit-001.xht`
+  - WPT reftest: `css/CSS2/margin-padding-clear/padding-em-inherit-001.xht`
+- **Cause:** margin and padding in em, or in percent, set on a parent and inherited with the keyword inherit are resolved against the wrong font size or width in the child.
+- **Crates:** `cssstyle`
+- **Files:** `crates/cssstyle/native/Source/WebCore/style/StyleBuilderCustom.h`
+- **Stage:** style. **Effort:** 1.5 days; 2.0 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 0 of 3 reftests.
+- **Brief:** [gaps/wpt-ref-inherited-em-lengths.md](gaps/wpt-ref-inherited-em-lengths.md)
+
+### 78. Reftests that need script to reach their final state
+
+- **Tests:** 2 (2 WPT reftests). List: [gaps/tests/wpt-ref-needs-script.txt](gaps/tests/wpt-ref-needs-script.txt).
+- **Examples:**
+  - WPT reftest: `css/CSS2/text/letter-spacing-102.xht`
+  - WPT reftest: `css/selectors/invalidation/any-link-attribute-removal.html`
+- **Cause:** any-link-attribute-removal.html and letter-spacing-102.xht change the page from an onload handler; the engine has no JavaScript, so the page is rendered in its start state.
+- **Crates:** none (the test runner or the test lists)
+- **Files:** `scripts/run-reftests.py`; `webkit/Source/Margen/reftest.cpp`
+- **Stage:** harness issue. **Effort:** 1 days; 2.0 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** 0 of 2 reftests.
+- **Brief:** [gaps/wpt-ref-needs-script.md](gaps/wpt-ref-needs-script.md)
+
+### 79. Block and inline layout singletons
+
+- **Tests:** 5 (5 LayoutTests). List: [gaps/tests/lt-block-inline-layout-edge-cases.txt](gaps/tests/lt-block-inline-layout-edge-cases.txt).
+- **Examples:**
+  - LayoutTest: `fast/block/positioning/border-change-relayout-test.html`
+  - LayoutTest: `fast/inline/out-of-flow-with-static-position-in-ifc.html`
+  - LayoutTest: `fast/css/vertical-align-baseline-rowspan-010.html`
+- **Cause:** Five unrelated cases: relayout after a border change, a marker inside a container with a margin, a static position of an out-of-flow box in an inline formatting context, a collapse with an absolutely positioned child with a negative margin, and baseline alignment in a rowspan.
+- **Crates:** `boxlayout`
+- **Files:** `crates/boxlayout/native/Source/WebCore/layout/`
+- **Stage:** layout. **Effort:** 3 days; 1.7 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 2 of 5 LayoutTests.
+- **Brief:** [gaps/lt-block-inline-layout-edge-cases.md](gaps/lt-block-inline-layout-edge-cases.md)
+
+### 80. text-box-edge and text-box-trim
+
+- **Tests:** 4 (4 LayoutTests). List: [gaps/tests/lt-text-box-trim.txt](gaps/tests/lt-text-box-trim.txt).
+- **Examples:**
+  - LayoutTest: `fast/inline/text-box-trim-with-underline3.html`
+  - LayoutTest: `fast/text/text-box-edge-no-half-leading-with-line-height-simple.html`
+  - LayoutTest: `fast/text/text-box-edge-with-margin-padding-border-simple.html`
+- **Cause:** The trim of the first and last line is computed from the font metrics of the text edge; the result is a few pixels off or not applied with an underline.
+- **Crates:** `boxlayout`
+- **Files:** `webkit/Source/WebCore/rendering/TextBoxTrimmer.h`; `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
+- **Stage:** layout. **Effort:** 2.5 days; 1.6 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** 4 of 4 LayoutTests.
+- **Brief:** [gaps/lt-text-box-trim.md](gaps/lt-text-box-trim.md)
+
+### 81. Inline box decorations: box-decoration-break: clone, background-clip: text
+
+- **Tests:** 3 (3 LayoutTests). List: [gaps/tests/lt-inline-decoration-painting.txt](gaps/tests/lt-inline-decoration-painting.txt).
+- **Examples:**
+  - LayoutTest: `fast/inline/box-decoration-clone-with-padding-end.html`
+  - LayoutTest: `fast/inline/decorating-box-style-with-anon-block-container.html`
+  - LayoutTest: `fast/inline/inline-background-clip-text-multiline.html`
+- **Cause:** Painting of the box decoration of a split inline differs by padding at the end of the fragment or the clip text across lines.
+- **Crates:** `boxpaint`
+- **Files:** `crates/boxpaint/native/Source/WebCore/rendering/`
+- **Stage:** paint. **Effort:** 2 days; 1.5 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 1 of 3 LayoutTests.
+- **Brief:** [gaps/lt-inline-decoration-painting.md](gaps/lt-inline-decoration-painting.md)
+
+### 82. white-space: mixed collapse and preserve in one block
+
+- **Tests:** 3 (3 WPT reftests). List: [gaps/tests/wpt-ref-white-space-mixed.txt](gaps/tests/wpt-ref-white-space-mixed.txt).
+- **Examples:**
+  - WPT reftest: `css/CSS2/text/white-space-mixed-001.xht`
+  - WPT reftest: `css/CSS2/text/white-space-mixed-002.xht`
+  - WPT reftest: `css/CSS2/text/white-space-processing-048.xht`
+- **Cause:** Not yet found. The tests combine white-space values with bidi text or inline boxes; the render differs from the reference by whole characters or a line break.
+- **Crates:** `boxlayout`
+- **Files:** `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`; `webkit/Source/WebCore/rendering/`
+- **Stage:** layout. **Effort:** 2 days; 1.5 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 0 of 3 reftests.
+- **Brief:** [gaps/wpt-ref-white-space-mixed.md](gaps/wpt-ref-white-space-mixed.md)
+
+### 83. A block inside an inline together with floats or a relative position
+
+- **Tests:** 4 (4 WPT reftests). List: [gaps/tests/wpt-ref-block-in-inline.txt](gaps/tests/wpt-ref-block-in-inline.txt).
+- **Examples:**
+  - WPT reftest: `css/CSS2/box-display/block-in-inline-relpos-002.xht`
+  - WPT reftest: `css/CSS2/normal-flow/block-in-inline-float-in-layer-001.html`
+  - WPT reftest: `css/CSS2/visuren/float-inside-inline-between-blocks-1.html`
+- **Cause:** A block-level child of an inline splits the line; in these tests a float or a position: relative span in the split inline lands in the wrong place (differences start at the top left corner).
+- **Crates:** `boxlayout`
+- **Files:** `webkit/Source/WebCore/rendering/RenderBlockFlow.cpp`; `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
+- **Stage:** layout. **Effort:** 3 days; 1.3 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 3 of 4 reftests.
+- **Brief:** [gaps/wpt-ref-block-in-inline.md](gaps/wpt-ref-block-in-inline.md)
+
+### 84. Paint singletons
+
+- **Tests:** 2 (2 LayoutTests). List: [gaps/tests/lt-paint-edge-cases.txt](gaps/tests/lt-paint-edge-cases.txt).
+- **Examples:**
+  - LayoutTest: `fast/css/paint-order-shadow.html`
+  - LayoutTest: `fast/css/object-fit/object-fit-img-svg2.html`
+- **Cause:** paint-order with a text shadow and object-fit on an SVG image with a viewBox.
+- **Crates:** `boxpaint`
+- **Files:** `crates/boxpaint/native/Source/WebCore/rendering/`
+- **Stage:** paint. **Effort:** 1.5 days; 1.3 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 1 of 2 LayoutTests.
+- **Brief:** [gaps/lt-paint-edge-cases.md](gaps/lt-paint-edge-cases.md)
+
+### 85. Auto margins on a block box, and max-height separating margins
+
+- **Tests:** 2 (2 WPT reftests). List: [gaps/tests/wpt-ref-block-width-margin-edge.txt](gaps/tests/wpt-ref-block-width-margin-edge.txt).
+- **Examples:**
+  - WPT reftest: `css/CSS2/margin-padding-clear/margin-auto-on-block-box.html`
+  - WPT reftest: `css/CSS2/normal-flow/max-height-separates-margin.html`
+- **Cause:** Not yet found; margin-auto-on-block-box (centered block with auto margins) and max-height-separates-margin (a max-height that clips the box so its margin no longer collapses with the child) both differ by block margin.
+- **Crates:** `boxlayout`
+- **Files:** `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/block/`
+- **Stage:** layout. **Effort:** 1.5 days; 1.3 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 1 of 2 reftests.
+- **Brief:** [gaps/wpt-ref-block-width-margin-edge.md](gaps/wpt-ref-block-width-margin-edge.md)
+
+### 86. Root element: display none on html, and margin collapsing through the root
+
+- **Tests:** 2 (2 WPT reftests). List: [gaps/tests/wpt-ref-root-element.txt](gaps/tests/wpt-ref-root-element.txt).
+- **Examples:**
+  - WPT reftest: `css/CSS2/box-display/root-box-003.xht`
+  - WPT reftest: `css/CSS2/margin-padding-clear/margin-collapse-020.xht`
+- **Cause:** With html { display: none } the body background must still propagate to the canvas (root-box-003), and margin-collapse-020 expects the root's margin not to collapse with its first child.
+- **Crates:** `boxlayout`, `cssstyle`
+- **Files:** `webkit/Source/WebCore/page/FrameView.cpp`; `crates/cssstyle/native/Source/WebCore/style/`
+- **Stage:** layout. **Effort:** 1.5 days; 1.3 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** 1 of 2 reftests.
+- **Brief:** [gaps/wpt-ref-root-element.md](gaps/wpt-ref-root-element.md)
+
+### 87. Bidirectional text in lines with inline boxes
+
+- **Tests:** 2 (2 WPT reftests). List: [gaps/tests/wpt-ref-bidi-lines.txt](gaps/tests/wpt-ref-bidi-lines.txt).
+- **Examples:**
+  - WPT reftest: `css/CSS2/linebox/inline-formatting-context-023.xht`
+  - WPT reftest: `css/CSS2/text/white-space-collapsing-bidi-001.xht`
+- **Cause:** Not yet found; both tests have right-to-left text next to inline boxes, and the line is reordered differently from the reference.
+- **Crates:** `boxlayout`
+- **Files:** `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
+- **Stage:** layout. **Effort:** 2 days; 1.0 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 1 of 2 reftests.
+- **Brief:** [gaps/wpt-ref-bidi-lines.md](gaps/wpt-ref-bidi-lines.md)
+
+### 88. :host inside :is()/:not() in declarative shadow DOM, and :visited inside :is()/:where()
+
+- **Tests:** 2 (2 WPT reftests). List: [gaps/tests/wpt-ref-shadow-and-visited-selectors.txt](gaps/tests/wpt-ref-shadow-and-visited-selectors.txt).
+- **Examples:**
+  - WPT reftest: `css/selectors/featureless-004.html`
+  - WPT reftest: `css/selectors/is-where-visited.html`
+- **Cause:** Two selectors: featureless-004 expects :host to match from inside :is() and :not() when the shadow root comes from declarative shadow DOM, and is-where-visited expects :visited inside :is()/:where() to be treated as never matching.
+- **Crates:** `domtree`, `cssparse`
+- **Files:** `crates/domtree/native/Source/WebCore/dom/selectors/SelectorChecker.cpp`
+- **Stage:** document. **Effort:** 2 days; 1.0 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 2 of 2 reftests.
+- **Brief:** [gaps/wpt-ref-shadow-and-visited-selectors.md](gaps/wpt-ref-shadow-and-visited-selectors.md)
+
+### 89. @keyframes in a tree scope with var() and anchor positioning
+
+- **Tests:** 1 (1 WPT reftest). List: [gaps/tests/wpt-ref-anchor-positioning.txt](gaps/tests/wpt-ref-anchor-positioning.txt).
+- **Examples:**
+  - WPT reftest: `css/css-animations/keyframes-tree-scoped-property-with-var.html`
+- **Cause:** The test animates a custom property that feeds a position-try fallback; the page needs anchor positioning (not built) in addition to keyframe scoping.
+- **Crates:** `animtimeline`, `cssstyle`
+- **Files:** `crates/animtimeline/native/Source/WebCore/animation/`
+- **Stage:** style. **Effort:** 3 days; 0.3 tests per day. **Cause is:** unconfirmed.
+- **Also fails in WebKit:** 0 of 1 reftests.
+- **Brief:** [gaps/wpt-ref-anchor-positioning.md](gaps/wpt-ref-anchor-positioning.md)

@@ -1,0 +1,235 @@
+wpt-case	css/css-display/parsing/display-computed.html | Property display value 'block ruby'
+wpt-case	css/css-display/parsing/display-computed.html | Property display value 'inline ruby'
+wpt-case	css/css-display/parsing/display-computed.html | Property display value 'ruby block'
+wpt-case	css/css-display/parsing/display-computed.html | Property display value 'ruby inline'
+wpt-case	css/css-display/parsing/display-computed.html | Property display value 'ruby'
+wpt-case	css/css-display/parsing/display-computed.html | Property display value 'ruby-base'
+wpt-case	css/css-display/parsing/display-computed.html | Property display value 'ruby-text'
+wpt-case	css/css-display/parsing/display-valid.html | e.style['display'] = "block ruby" should set the property value
+wpt-case	css/css-display/parsing/display-valid.html | e.style['display'] = "inline ruby" should set the property value
+wpt-case	css/css-display/parsing/display-valid.html | e.style['display'] = "ruby block" should set the property value
+wpt-case	css/css-display/parsing/display-valid.html | e.style['display'] = "ruby inline" should set the property value
+wpt-case	css/css-display/parsing/display-valid.html | e.style['display'] = "ruby" should set the property value
+wpt-case	css/css-display/parsing/display-valid.html | e.style['display'] = "ruby-base" should set the property value
+wpt-case	css/css-display/parsing/display-valid.html | e.style['display'] = "ruby-text" should set the property value
+wpt-case	css/css-overflow/parsing/block-ellipsis-valid.html | e.style['block-ellipsis'] = "\" etc., etc. \"" should set the property value
+wpt-case	css/css-overflow/parsing/block-ellipsis-valid.html | e.style['block-ellipsis'] = "ellipsis" should set the property value
+wpt-case	css/css-overflow/parsing/block-ellipsis-valid.html | e.style['block-ellipsis'] = "no-ellipsis" should set the property value
+wpt-case	css/css-overflow/parsing/continue-valid.html | e.style['continue'] = "-webkit-legacy" should set the property value
+wpt-case	css/css-overflow/parsing/continue-valid.html | e.style['continue'] = "collapse" should set the property value
+wpt-case	css/css-overflow/parsing/continue-valid.html | e.style['continue'] = "discard" should set the property value
+wpt-case	css/css-overflow/parsing/continue-valid.html | e.style['continue'] = "normal" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "1 -webkit-legacy" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "1" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "3 auto -webkit-legacy" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "3 auto ellipsis" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "3 ellipsis auto -webkit-legacy" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "3 ellipsis auto" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "6" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "7 no-ellipsis" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "8 auto" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "8 ellipsis" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "9 \" etc., etc. \"" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "\" etc., etc. \" 12" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "\" etc., etc. \"" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "auto -webkit-legacy" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "auto 11" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "auto 3 ellipsis" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "auto ellipsis 3" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "auto" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "ellipsis 11" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "ellipsis 3 auto" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "ellipsis auto 3" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "ellipsis" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "no-ellipsis -webkit-legacy" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "no-ellipsis 10" should set the property value
+wpt-case	css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "none" should set the property value
+wpt-case	css/css-overflow/parsing/max-lines-valid.html | e.style['max-lines'] = "1" should set the property value
+wpt-case	css/css-overflow/parsing/max-lines-valid.html | e.style['max-lines'] = "6" should set the property value
+wpt-case	css/css-overflow/parsing/max-lines-valid.html | e.style['max-lines'] = "7 auto" should set the property value
+wpt-case	css/css-overflow/parsing/max-lines-valid.html | e.style['max-lines'] = "auto 8" should set the property value
+wpt-case	css/css-overflow/parsing/max-lines-valid.html | e.style['max-lines'] = "auto" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '-10px border-box'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '-10px content-box'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '-10px padding-box'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '-10px'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '0px'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '10px border-box'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '10px content-box'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '10px padding-box'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '10px'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'border-box 0px'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'border-box 10px'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'border-box calc(0.5em + 100px)'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'border-box'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'calc(0.5em + 100px)'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'calc(100px - 100px)'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'calc(100px - 150px)'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'calc(100px - 50px)'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'content-box 0px'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'content-box 10px'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'content-box'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'padding-box 0px'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'padding-box 10px'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'padding-box calc(0.5em + 100px)'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'padding-box calc(100px - 100px)'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'padding-box'
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "-10px border-box" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "-10px content-box" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "-10px" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "0px content-box" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "10px border-box" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "10px content-box" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "10px padding-box" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "10px" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "border-box 0px" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "border-box 10px" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "border-box calc(0.5em - 100px)" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "border-box" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "calc(0.5em - 100px)" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "calc(100px - 100px)" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "calc(100px - 150px)" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "calc(100px - 50px)" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "content-box 10px" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "content-box" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "padding-box 0px" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "padding-box 10px" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "padding-box calc(0.5em - 100px)" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "padding-box calc(100px - 100px)" should set the property value
+wpt-case	css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "padding-box" should set the property value
+wpt-case	css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "center" should set the property value
+wpt-case	css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "end" should set the property value
+wpt-case	css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "inherit" should set the property value
+wpt-case	css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "initial" should set the property value
+wpt-case	css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "left" should set the property value
+wpt-case	css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "none" should set the property value
+wpt-case	css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "revert" should set the property value
+wpt-case	css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "revert-layer" should set the property value
+wpt-case	css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "right" should set the property value
+wpt-case	css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "start" should set the property value
+wpt-case	css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "unset" should set the property value
+wpt-case	css/css-text/parsing/text-justify-computed-legacy.html | Property text-justify value 'distribute'
+wpt-case	css/css-text/parsing/text-justify-computed.html | Property text-justify value 'auto'
+wpt-case	css/css-text/parsing/text-justify-computed.html | Property text-justify value 'inter-character'
+wpt-case	css/css-text/parsing/text-justify-computed.html | Property text-justify value 'inter-word'
+wpt-case	css/css-text/parsing/text-justify-computed.html | Property text-justify value 'none'
+wpt-case	css/css-text/parsing/text-justify-valid.html | e.style['text-justify'] = "auto" should set the property value
+wpt-case	css/css-text/parsing/text-justify-valid.html | e.style['text-justify'] = "inter-character" should set the property value
+wpt-case	css/css-text/parsing/text-justify-valid.html | e.style['text-justify'] = "inter-word" should set the property value
+wpt-case	css/css-text/parsing/text-justify-valid.html | e.style['text-justify'] = "none" should set the property value
+wpt-case	css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'auto'
+wpt-case	css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'normal'
+wpt-case	css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'space-all'
+wpt-case	css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'space-first'
+wpt-case	css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'trim-all'
+wpt-case	css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'trim-both'
+wpt-case	css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'trim-start'
+wpt-case	css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "auto" should set the property value
+wpt-case	css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "normal" should set the property value
+wpt-case	css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "space-all" should set the property value
+wpt-case	css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "space-first" should set the property value
+wpt-case	css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "trim-all" should set the property value
+wpt-case	css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "trim-both" should set the property value
+wpt-case	css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "trim-start" should set the property value
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-align: "auto" onto "center"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-align: "center" onto "auto"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-align: "center" onto "start"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-align: "end" onto "start"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-align: "start" onto "center"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-align: "start" onto "end"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-insert: "content-box" onto "margin-box"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-insert: "content-box" onto "padding-box"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-insert: "margin-box" onto "content-box"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-insert: "margin-box" onto "padding-box"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-insert: "padding-box" onto "content-box"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-insert: "padding-box" onto "margin-box"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-round: "down" onto "nearest"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-round: "down" onto "up"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-round: "nearest" onto "down"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-round: "nearest" onto "up"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-round: "up" onto "down"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-round: "up" onto "nearest"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-size: length
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-size: length of rem
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-color supports animating as color pair of #RGB
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-color supports animating as color pair of #RGBa
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-color supports animating as color pair of hsl()
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-color supports animating as color pair of hsla()
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-color supports animating as color pair of rgb() with overflowed  from and to values
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-color supports animating as color pair of rgba()
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-group-align: "center" onto "none"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-group-align: "none" onto "center"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-spacing-trim: "normal" onto "space-all"
+wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-spacing-trim: "space-all" onto "normal"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-align: "auto" onto "center"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-align: "center" onto "auto"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-align: "center" onto "start"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-align: "end" onto "start"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-align: "start" onto "center"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-align: "start" onto "end"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-insert: "content-box" onto "margin-box"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-insert: "content-box" onto "padding-box"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-insert: "margin-box" onto "content-box"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-insert: "margin-box" onto "padding-box"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-insert: "padding-box" onto "content-box"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-insert: "padding-box" onto "margin-box"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-round: "down" onto "nearest"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-round: "down" onto "up"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-round: "nearest" onto "down"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-round: "nearest" onto "up"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-round: "up" onto "down"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-round: "up" onto "nearest"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-size: length
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-size: length of rem
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-color supports animating as color pair of #RGB
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-color supports animating as color pair of #RGBa
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-color supports animating as color pair of hsl()
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-color supports animating as color pair of hsla()
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-color supports animating as color pair of rgb() with overflowed  from and to values
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-color supports animating as color pair of rgba()
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-002.html | text-group-align: "center" onto "none"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-002.html | text-group-align: "none" onto "center"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-002.html | text-spacing-trim: "normal" onto "space-all"
+wpt-case	web-animations/animation-model/animation-types/addition-per-property-002.html | text-spacing-trim: "space-all" onto "normal"
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "auto" and "center" with effect easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "auto" and "center" with keyframe easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "auto" and "center" with linear easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "end" and "start" with effect easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "end" and "start" with keyframe easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "end" and "start" with linear easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "start" and "center" with effect easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "start" and "center" with keyframe easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "start" and "center" with linear easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "margin-box" and "content-box" with effect easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "margin-box" and "content-box" with keyframe easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "margin-box" and "content-box" with linear easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "margin-box" and "padding-box" with effect easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "margin-box" and "padding-box" with keyframe easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "margin-box" and "padding-box" with linear easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "padding-box" and "content-box" with effect easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "padding-box" and "content-box" with keyframe easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "padding-box" and "content-box" with linear easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "down" and "nearest" with effect easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "down" and "nearest" with keyframe easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "down" and "nearest" with linear easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "nearest" and "up" with effect easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "nearest" and "up" with keyframe easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "nearest" and "up" with linear easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "up" and "down" with effect easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "up" and "down" with keyframe easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "up" and "down" with linear easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-size supports animating as a length
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-size supports animating as a length of rem
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-color supports animating as color pair of #RGB
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-color supports animating as color pair of #RGBa
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-color supports animating as color pair of hsl()
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-color supports animating as color pair of hsla()
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-color supports animating as color pair of rgb()
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-color supports animating as color pair of rgba()
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-group-align uses discrete animation when animating between "none" and "center" with effect easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-group-align uses discrete animation when animating between "none" and "center" with keyframe easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-group-align uses discrete animation when animating between "none" and "center" with linear easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-spacing-trim uses discrete animation when animating between "normal" and "space-all" with effect easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-spacing-trim uses discrete animation when animating between "normal" and "space-all" with keyframe easing
+wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-spacing-trim uses discrete animation when animating between "normal" and "space-all" with linear easing
+layouttest	fast/block/css-line-clamp-simple.html

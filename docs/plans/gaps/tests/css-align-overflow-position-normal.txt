@@ -1,0 +1,34 @@
+wpt-case	css/css-align/parsing/align-items-computed.html | Property align-items value 'safe normal'
+wpt-case	css/css-align/parsing/align-items-computed.html | Property align-items value 'unsafe normal'
+wpt-case	css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "safe normal" should set the property value
+wpt-case	css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "unsafe normal" should set the property value
+wpt-case	css/css-align/parsing/align-self-computed.html | Property align-self value 'safe normal'
+wpt-case	css/css-align/parsing/align-self-computed.html | Property align-self value 'unsafe normal'
+wpt-case	css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "safe normal" should set the property value
+wpt-case	css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "unsafe normal" should set the property value
+wpt-case	css/css-align/parsing/justify-items-computed.html | Property justify-items value 'safe normal'
+wpt-case	css/css-align/parsing/justify-items-computed.html | Property justify-items value 'unsafe normal'
+wpt-case	css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "safe normal" should set the property value
+wpt-case	css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "unsafe normal" should set the property value
+wpt-case	css/css-align/parsing/justify-self-computed.html | Property justify-self value 'safe normal'
+wpt-case	css/css-align/parsing/justify-self-computed.html | Property justify-self value 'unsafe normal'
+wpt-case	css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "safe normal" should set the property value
+wpt-case	css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "unsafe normal" should set the property value
+wpt-case	css/css-align/parsing/place-items-computed.html | Property place-items value 'normal safe normal'
+wpt-case	css/css-align/parsing/place-items-computed.html | Property place-items value 'safe normal safe normal'
+wpt-case	css/css-align/parsing/place-items-computed.html | Property place-items value 'safe normal unsafe normal'
+wpt-case	css/css-align/parsing/place-items-computed.html | Property place-items value 'unsafe normal unsafe normal'
+wpt-case	css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "normal safe normal" should set the property value
+wpt-case	css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "safe normal safe normal" should set the property value
+wpt-case	css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "safe normal unsafe normal" should set the property value
+wpt-case	css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "unsafe normal unsafe normal" should set the property value
+wpt-case	css/css-align/parsing/place-self-computed.html | Property place-self value 'auto safe normal'
+wpt-case	css/css-align/parsing/place-self-computed.html | Property place-self value 'normal safe normal'
+wpt-case	css/css-align/parsing/place-self-computed.html | Property place-self value 'safe normal safe normal'
+wpt-case	css/css-align/parsing/place-self-computed.html | Property place-self value 'safe normal unsafe normal'
+wpt-case	css/css-align/parsing/place-self-computed.html | Property place-self value 'unsafe normal unsafe normal'
+wpt-case	css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "auto safe normal" should set the property value
+wpt-case	css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "normal safe normal" should set the property value
+wpt-case	css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "safe normal safe normal" should set the property value
+wpt-case	css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "safe normal unsafe normal" should set the property value
+wpt-case	css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "unsafe normal unsafe normal" should set the property value

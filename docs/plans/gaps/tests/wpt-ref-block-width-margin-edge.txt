@@ -1,0 +1,2 @@
+wpt-reftest	css/CSS2/margin-padding-clear/margin-auto-on-block-box.html
+wpt-reftest	css/CSS2/normal-flow/max-height-separates-margin.html

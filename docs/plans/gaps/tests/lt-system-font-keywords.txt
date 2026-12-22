@@ -1,0 +1,9 @@
+layouttest	fast/text/text-styles/-webkit-control.html
+layouttest	fast/text/text-styles/-webkit-mini-control.html
+layouttest	fast/text/text-styles/-webkit-small-control.html
+layouttest	fast/text/text-styles/caption.html
+layouttest	fast/text/text-styles/icon.html
+layouttest	fast/text/text-styles/menu.html
+layouttest	fast/text/text-styles/message-box.html
+layouttest	fast/text/text-styles/small-caption.html
+layouttest	fast/text/text-styles/status-bar.html

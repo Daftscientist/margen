@@ -1,0 +1,4 @@
+wpt-reftest	css/selectors/nth-last-child-of-no-space-after-of.html
+wpt-reftest	css/selectors/nth-last-child-of-style-sharing-1.html
+wpt-reftest	css/selectors/nth-last-child-of-style-sharing-2.html
+wpt-reftest	css/selectors/nth-last-child-of-tagname.html
