@@ -2076,3 +2076,29 @@ Fixes that also change normal grids. The first four and the last were each confi
 - Leaving out the tests of features that are off. Rejected: a list chosen by result hides what is missing.
 
 **Result.** The SVG area went from 845 to 906 of 1,064 (911 with the patch), all enrolled tests from 20,829 to 20,890 of 22,820, with no regression in any suite.
+
+## 2026-12-22: stylecompose builds on its own, and drives the documents it is given
+
+Package stylecompose-2; decided by the worker.
+
+**Context.** `rendertree` builds the renderers on its own since rendertree v2. The composer still included 5 headers no crate owned, and it could only register as the update driver of every document of the program, with a page behind each.
+
+**Decision.**
+- **One header moved in, four are not included any more.** `StyleQueryFactsAdapter` answers container and anchor questions for the composer only, so it belongs to this crate. Three of the others were not used by the file that included them. `RenderLayerCompositor.h` is replaced by the interface `rendertree` already has for a compositor (`LayerTreeCompositor`), which got four more functions.
+- **The composer drives the documents it is attached to.** `Composer::attach` takes one document. Every other document of the program keeps `cssstyle`'s renderer-free driver, so a program can have both. The whole engine still registers the composer for every document.
+- **No style is carried over.** Attaching and dropping a composer clear the styles kept on elements, because the two drivers keep them up to date in different ways.
+- **Two questions about layout go through the stage interface**: whether a box sizes to its content, and the height its percentages are of. The answers need layout code, so they stay there and the render tree asks for them.
+- **The used-value services are not registered on their own.** They read sizes, and there are none without layout. `getComputedStyle()` keeps giving computed values.
+- **The tests compare with a new document, and list what differs.** A series of random edits that ends in another tree is named by its seed, and the test fails when the list changes in either direction.
+
+**What the tests found.** The first three are fixed; the engine had them before the crate built on its own.
+- A list item lost its marker when the box holding it was removed or hidden. Markers and first letters of the blocks around a change are updated now, after an update and after a removal.
+- A ruby lost its `::before` and `::after` when it was rebuilt.
+- A space put first in an element with `::before` got no renderer.
+- The first-letter, marker position, counter and white space cases in [STUBS.md](STUBS.md) ("stylecompose part 2") are not fixed.
+
+**Alternatives.**
+- Moving the two layout functions into `rendertree`. Rejected: they call layout code.
+- Comparing trees loosely, so that no series differs. Rejected: the first version did, and it hid the lost space after `::before`.
+- Registering the composer for every document of a program built from the crates. Rejected: a document would then need a viewport and a render tree before its styles could be read.
+

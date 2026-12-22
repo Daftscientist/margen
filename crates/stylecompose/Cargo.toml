@@ -1,17 +1,40 @@
 [package]
 name = "stylecompose"
-description = "WebKit's style composer: it resolves style over the tree and applies each change to the render tree, so a change to the DOM or to a style sheet restyles only what it touched. Built and tested with the whole engine; its own build waits for five headers that no crate owns yet"
+description = "WebKit's style composer: it resolves style over the tree and applies each change to the render tree, so a change to the DOM or to a style sheet restyles and rebuilds only what it touched. Runs on a document without a page or a layout engine"
 version.workspace = true
 edition.workspace = true
 license = "LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)"
 repository.workspace = true
+links = "margen_stylecompose"
+build = "build.rs"
 
-# No build script and no dependencies yet. The composer's C++ (native/) builds and updates renderers. `rendertree`
-# compiles and links the renderer classes on its own since rendertree v2, so there is something to link against now, but 5
-# headers the composer includes are still in no crate (unclaimed-headers.tsv). `cargo build` therefore compiles none
-# of it: the engine job (scripts/margen-engine) builds and tests it with the rest of the engine. When those headers have
-# owners, this crate gets the build script the other C++ crates have and depends on `rendertree`, `animtimeline`,
-# `cssstyle` and the crates below them (README.md, "What works today, and what is planned"). tests/boundary.rs keeps
-# that step small: it fails when the composer's code starts to include anything but those crates' headers and the
-# recorded headers no crate owns yet.
+[features]
+default = ["std-host"]
+# Links margen-host-std, the ready-made platform host on Rust's std (Linux, macOS, Windows), through margen-wtf.
+# Turn default features off to build with no operating-system host and install one of your own
+# (margen_platform::install); every Margen crate passes the feature on to the crates it uses.
+std-host = ["margen-wtf/std-host", "cssparse/std-host", "domtree/std-host", "markdom/std-host", "svgdom/std-host", "cssstyle/std-host", "animtimeline/std-host", "rendertree/std-host", "fontcore/std-host", "resload/std-host"]
+
 [dependencies]
+margen-wtf = { path = "../internal/margen-wtf", default-features = false }
+# The CSS model and the style value types that computed styles hold.
+cssparse = { path = "../cssparse", default-features = false }
+# The DOM: the tree whose changes the composer follows.
+domtree = { path = "../domtree", default-features = false }
+# The HTML elements that style and renderer updates treat specially (form controls, details, frames).
+markdom = { path = "../markdom", default-features = false }
+# SVG elements, and the headers of the render objects that DOM and SVG code names.
+svgdom = { path = "../svgdom", default-features = false }
+# Style invalidation, the style resolver and the style scopes the composer drives.
+cssstyle = { path = "../cssstyle", default-features = false }
+# CSS animations and transitions, which start and change while style is resolved.
+animtimeline = { path = "../animtimeline", default-features = false }
+# The renderers and the tree builder: what the composer builds and updates.
+rendertree = { path = "../rendertree", default-features = false }
+# Font cascades of computed styles, and the fonts and images that styles wait for.
+fontcore = { path = "../support/fontcore", default-features = false }
+resload = { path = "../support/resload", default-features = false }
+
+[build-dependencies]
+margen-build = { path = "../internal/margen-build" }
+cc = { version = "1", features = ["parallel"] }

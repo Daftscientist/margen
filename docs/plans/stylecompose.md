@@ -2,7 +2,17 @@
 
 > Written on 2026-12-16 from the state of the tree at that time; line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. In particular: there is no `margen` facade, `hostbridge`, `pageview` or `margen-tools` crate (where this plan gives them files or work, that goes to the crate that uses it, and each crate defines its own small host interface); `platsupport` content goes into `margen-wtf`; and the branch `rust-workspace` is now `main`. Effort estimates are rough working hours.
 
-## Status 2026-12-22 (package stylecompose-2): part 2 waits for `rendertree`'s own build
+## Status 2026-12-22 (package stylecompose-2, second attempt): the crate builds and runs on its own
+
+Steps 2 and 3 of "Order from here" in the next section are done. `cargo build -p stylecompose` compiles every file in `native/sources.txt`, [unclaimed-headers.tsv](../../crates/stylecompose/unclaimed-headers.tsv) is empty, and `stylecompose::Composer` runs the composer on one document from Rust. The crate's tests count what an update does and compare the updated tree with a new document's. The decisions are in [DECISIONS.md](../DECISIONS.md), "stylecompose builds on its own", and the limits in [STUBS.md](../STUBS.md), "stylecompose part 2".
+
+**Next:**
+
+1. `Layout` on the `Window` (package window-layout). Then the `margen` crate attaches a composer to the document of a window that runs it.
+2. The view half of `DocumentUpdateDriver.cpp` moves to `pagerun` (step 2 of the older order below).
+3. The first-letter, marker, counter and white space cases in STUBS.md, in `rendertree`'s tree builder.
+
+## Status 2026-12-22 (package stylecompose-2, first attempt): part 2 waits for `rendertree`'s own build
 
 Part 2 was to be steps 3 and 4 of "Order from here" below: the crate's build script and dependencies, its registration as the document update driver, and a Rust API reached through the `Window`, with the update behaviour tested in Rust. It assumed that rendertree version 1 would build the renderers on its own. It does not: rendertree v1 moved the renderer classes into `crates/rendertree`, but that crate's own build compiles only the stage contract, because the renderer files still include 46 headers that no crate owns and 23 headers of `boxlayout` and `paintlist` ([STUBS.md](../STUBS.md), "rendertree v1"). The composer cannot link without the renderers' code, so part 2 is blocked, and none of it was built in a partial or placeholder form ([STUBS.md](../STUBS.md), "stylecompose part 2").
 

@@ -7,6 +7,10 @@
 // these; it receives its theme/provider/client explicitly through a session. Compose
 // code (P1-P11 adapters) obtains the integrated implementations here.
 
+namespace WebCore {
+class Document;
+}
+
 namespace WebCore::Style {
 class StyleTheme;
 }
@@ -29,5 +33,15 @@ WEBCORE_EXPORT bool g4StyleServicesInitialized();
 //    Until it is registered, they answer as for an element without computed style.
 WEBCORE_EXPORT void registerUpdateDriver();
 WEBCORE_EXPORT void registerComputedStyleServices();
+
+// For a program that composes some documents and not others, each without a page (this crate's Rust API). The update driver
+// is registered once with registerUpdateDriverForComposedDocuments(): a document gets this composer's driver from
+// startComposingDocument() to stopComposingDocument(), and the style layer's renderer-free driver otherwise. In a program
+// that called registerUpdateDriver(), every document has this composer's driver already and that stays so.
+//  - startComposingDocument(): builds the document's render tree. The document must have a frame view and no render tree.
+//  - stopComposingDocument(): destroys the tree. The frame view must still be there.
+WEBCORE_EXPORT void registerUpdateDriverForComposedDocuments();
+WEBCORE_EXPORT void startComposingDocument(Document&);
+WEBCORE_EXPORT void stopComposingDocument(Document&);
 
 } // namespace WebCore::StyleCompose

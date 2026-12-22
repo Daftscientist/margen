@@ -20,7 +20,7 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 | [`cssparse`](../crates/cssparse/README.md) | CSS text | A parsed stylesheet; serialization back to CSS |
 | [`cssstyle`](../crates/cssstyle/README.md) | A document, its CSS, and the screen: viewport, zoom, pixel ratio, colour scheme, media type | The computed style of every element |
 | [`animtimeline`](../crates/animtimeline/README.md) | Computed styles and a time | Animated values |
-| [`stylecompose`](../crates/stylecompose/README.md) | A document in which something changed | Style and the box tree brought up to date together, for what changed only. Runs in the whole engine today; on its own once five headers it includes have a crate |
+| [`stylecompose`](../crates/stylecompose/README.md) | A document in which something changed | Style and the box tree brought up to date together, for what changed only. Works on its own, from Rust; with layout in the whole engine |
 
 ## 3. Styles into boxes
 
