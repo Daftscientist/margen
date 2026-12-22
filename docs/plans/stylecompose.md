@@ -2,6 +2,23 @@
 
 > Written on 2026-12-16 from the state of the tree at that time; line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. In particular: there is no `margen` facade, `hostbridge`, `pageview` or `margen-tools` crate (where this plan gives them files or work, that goes to the crate that uses it, and each crate defines its own small host interface); `platsupport` content goes into `margen-wtf`; and the branch `rust-workspace` is now `main`. Effort estimates are rough working hours.
 
+## Status 2026-12-22 (package stylecompose-2): part 2 waits for `rendertree`'s own build
+
+Part 2 was to be steps 3 and 4 of "Order from here" below: the crate's build script and dependencies, its registration as the document update driver, and a Rust API reached through the `Window`, with the update behaviour tested in Rust. It assumed that rendertree version 1 would build the renderers on its own. It does not: rendertree v1 moved the renderer classes into `crates/rendertree`, but that crate's own build compiles only the stage contract, because the renderer files still include 46 headers that no crate owns and 23 headers of `boxlayout` and `paintlist` ([STUBS.md](../STUBS.md), "rendertree v1"). The composer cannot link without the renderers' code, so part 2 is blocked, and none of it was built in a partial or placeholder form ([STUBS.md](../STUBS.md), "stylecompose part 2").
+
+**Done:** the 25 rows of [unclaimed-headers.tsv](../../crates/stylecompose/unclaimed-headers.tsv) whose headers `rendertree` took are deleted (38 headers became 13); the crate's documents say what the build waits for now.
+
+**Decided, for when it can be built:** the composer is not an engine of its own in a window's `engines` list. A window that runs `Layout` needs a render tree kept in step with its document, so the `margen` crate (above every layer) depends on `stylecompose` and registers the composer as that document's update driver; a window with `Style` only keeps `cssstyle`'s renderer-free driver. The crate's own Rust API is that registration and what tests need to count the work of an update; programs reach the composer through the `Window` and the web's API only.
+
+**Not done, deliberately:** a build script that compiles a few composer files without linking them. It would test nothing the boundary test does not already check, and it would add the build time of `domtree`, `cssstyle` and `rendertree` to every build of this crate for no use.
+
+**Order from here** (replaces steps 1 to 4 below):
+
+1. `rendertree` builds its renderers on its own: its two header lists empty, as recorded in its STUBS rows.
+2. Owners for the 13 headers this crate still waits for, or the includes cut. The render tree's own adapters (`StyleableRenderAdapter.h`, `G4AnchorGeometry.h`, `StyleQueryFactsAdapter.h`, `StyleRenderValueOverloads.h`) and the view-transition renderers belong below the composer. The update driver's view half (`ScrollAnimator.h`, `AppHighlightStorage.h`, `TextIterator.h`, `ContentfulPaintChecker.h`, `RenderLayerCompositor.h`) leaves the composer with the cut "DocumentUpdateDriver is a fat interface" (step 2 of the older order below). `PositionedLayoutConstraints.h` and `RenderLayoutState.h` are layout's: if they go to `boxlayout`, the composer's includes of them must be cut, because the composer does not depend on the layout engine.
+3. This crate's build, dependencies and registration, as step 3 below.
+4. `Layout` on the `Window` (`boxlayout` part 2, [plans/boxlayout.md](boxlayout.md)), then the `margen` crate registers the composer for windows that run it, and this crate's tests check through the `Window` in Rust what `margen_stylecompose_plumbing` checks on the whole engine.
+
 ## Status 2026-12-22 (package stylecompose): the crate exists and owns the composer; it links on its own after rendertree version 1
 
 The crate `crates/stylecompose` exists. It owns the composer's 31 files (15 translation units, about 9,100 lines), moved with `git mv` from `webkit/Source/WebCore/stylecompose` to the same paths under `crates/stylecompose/native`, with their records. The decision is in [DECISIONS.md](../DECISIONS.md), "2026-12-22: stylecompose is a crate now"; it replaces the first point of the decision of 2026-12-18 below (no crate before the renderers) and keeps the rest.
