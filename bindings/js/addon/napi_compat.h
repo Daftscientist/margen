@@ -104,6 +104,8 @@ NAPI_EXTERN napi_status napi_throw_type_error(napi_env env, const char* code, co
 NAPI_EXTERN napi_status napi_throw_error(napi_env env, const char* code, const char* msg);
 NAPI_EXTERN napi_status napi_create_reference(napi_env env, napi_value value, uint32_t initial_refcount, napi_ref* result);
 NAPI_EXTERN napi_status napi_delete_reference(napi_env env, napi_ref ref);
+NAPI_EXTERN napi_status napi_set_instance_data(napi_env env, void* data, napi_finalize finalize_cb, void* finalize_hint);
+NAPI_EXTERN napi_status napi_get_instance_data(napi_env env, void** data);
 NAPI_EXTERN napi_status napi_get_reference_value(napi_env env, napi_ref ref, napi_value* result);
 NAPI_EXTERN napi_status napi_call_function(napi_env env, napi_value recv, napi_value func, size_t argc,
                                            const napi_value* argv, napi_value* result);

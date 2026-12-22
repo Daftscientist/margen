@@ -243,6 +243,7 @@ WebKit's engine belongs to one thread, its main thread. Atom strings, and with t
 - What a crate needs once before its native code runs is an *initializer* that the crate declares and runs its calls through: `webnames` builds the name tables, `domtree` needs them, `markdom` and `svgdom` register their DOM layers. Each runs once, on the engine thread, and ensures the ones below it first, so the order follows the layer table.
 - The engine thread has no event loop. It runs jobs only; WebKit's timers and the work dispatched to its main thread run when the host runs the loop there (`margen_wtf::engine::run_pending`, the host-driven loop above). No crate owns a thread that waits on the operating system.
 - Calls that touch no thread-bound state (tokenizers, the graphics value types) run on the caller's thread.
+- The C API and the language bindings use the same thread, which they call the document thread: any thread may call any function, the call is handed over and waited for, and a callback runs on the thread whose call caused it. All windows of a process share the thread, so windows on different threads do not run in parallel ([BINDINGS.md](BINDINGS.md#18-threading)).
 
 The [engine-tests](../crates/internal/engine-tests/README.md) crate checks this with several crates in one program. The design and what was left out are in [DECISIONS.md](DECISIONS.md) ("One engine thread") and [STUBS.md](STUBS.md).
 

@@ -25,10 +25,10 @@ Note: designed in docs/DECISIONS.md ("no browser layer; the engine's loader asks
 
 ## constructor
 
-Makes the loading engine with your hook, to put in a window's `engines`. The hook is called on the window's thread,
-once per request, with the URL, the kind of resource (`style`, `font`, `image`, ...) and the request headers. It
-returns the response: a status, a content type, headers and the body; or a response with `error` set to fail the
-request as a network error would.
+Makes the loading engine with your hook, to put in a window's `engines`. The hook is called once per request, on the
+thread whose call caused the request, with the URL, the kind of resource (`style`, `font`, `image`, ...) and the
+request headers. It returns the response: a status, a content type, headers and the body; or a response with `error`
+set to fail the request as a network error would.
 
 The options turn the browser's checks off: `cors: false` accepts cross-origin fonts and other resources that a browser
 would refuse without an `Access-Control-Allow-Origin` header, and `csp: false` ignores the page's

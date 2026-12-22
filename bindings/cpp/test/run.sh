@@ -17,3 +17,18 @@ ${CXX:-c++} -std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic \
     -o "$build/conformance" "$here/test/conformance.cpp" "$library" -lpthread -Wl,-rpath,"$(dirname "$library")"
 MARGEN_CONFORMANCE_REPORT=$build/conformance.txt "$build/conformance" "$here/../conformance/cases.json"
 python3 "$here/../conformance/check.py" cpp "$build/conformance.txt"
+
+# The C++ semantics suite (test/semantics.cpp: copies, moves, exceptions, lambdas, threads), under AddressSanitizer and
+# UndefinedBehaviorSanitizer when the compiler has them. SANITIZE=none builds it without.
+sanitize=${SANITIZE:-address,undefined}
+if [ "$sanitize" != none ] && ! echo 'int main(){return 0;}' | ${CXX:-c++} -x c++ -fsanitize="$sanitize" -o "$build/sanitizer-probe" - 2>/dev/null; then
+    echo "c++: $sanitize sanitizers are not available with this compiler; the semantics suite runs without them" >&2
+    sanitize=none
+fi
+flags=
+[ "$sanitize" = none ] || flags="-fsanitize=$sanitize -fno-omit-frame-pointer -fno-sanitize-recover=all"
+${CXX:-c++} -std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic $flags \
+    -I"$root/crates/margen/include" -I"$root/crates/margen/webapi" -I"$root/crates/domtree/webapi" \
+    -I"$root/crates/markdom/webapi" -I"$root/crates/cssstyle/webapi" -I"$root/crates/internal/margen-abi/include" \
+    -o "$build/semantics" "$here/test/semantics.cpp" "$library" -lpthread -Wl,-rpath,"$(dirname "$library")"
+"$build/semantics"

@@ -309,6 +309,11 @@ pub mod ffi {
 #[repr(transparent)]
 pub struct ClipboardEvent(core::ptr::NonNull<ffi::margen_clipboard_event>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for ClipboardEvent {}
+unsafe impl Sync for ClipboardEvent {}
+
 unsafe impl Handle for ClipboardEvent {
     type Raw = ffi::margen_clipboard_event;
     unsafe fn from_owned(raw: *mut ffi::margen_clipboard_event) -> Option<Self> {
@@ -345,8 +350,11 @@ impl Drop for ClipboardEvent {
 }
 
 impl Clone for ClipboardEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_clipboard_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_clipboard_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "ClipboardEvent cloned on a thread the engine cannot be reached from");
         ClipboardEvent(self.0)
     }
 }
@@ -370,6 +378,11 @@ impl core::ops::Deref for ClipboardEvent {
 /// interface `CompositionEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CompositionEvent(core::ptr::NonNull<ffi::margen_composition_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CompositionEvent {}
+unsafe impl Sync for CompositionEvent {}
 
 unsafe impl Handle for CompositionEvent {
     type Raw = ffi::margen_composition_event;
@@ -407,8 +420,11 @@ impl Drop for CompositionEvent {
 }
 
 impl Clone for CompositionEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_composition_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_composition_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CompositionEvent cloned on a thread the engine cannot be reached from");
         CompositionEvent(self.0)
     }
 }
@@ -432,6 +448,11 @@ impl core::ops::Deref for CompositionEvent {
 /// interface `FocusEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct FocusEvent(core::ptr::NonNull<ffi::margen_focus_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for FocusEvent {}
+unsafe impl Sync for FocusEvent {}
 
 unsafe impl Handle for FocusEvent {
     type Raw = ffi::margen_focus_event;
@@ -469,8 +490,11 @@ impl Drop for FocusEvent {
 }
 
 impl Clone for FocusEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_focus_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_focus_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "FocusEvent cloned on a thread the engine cannot be reached from");
         FocusEvent(self.0)
     }
 }
@@ -494,6 +518,11 @@ impl core::ops::Deref for FocusEvent {
 /// interface `InputEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct InputEvent(core::ptr::NonNull<ffi::margen_input_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for InputEvent {}
+unsafe impl Sync for InputEvent {}
 
 unsafe impl Handle for InputEvent {
     type Raw = ffi::margen_input_event;
@@ -531,8 +560,11 @@ impl Drop for InputEvent {
 }
 
 impl Clone for InputEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_input_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_input_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "InputEvent cloned on a thread the engine cannot be reached from");
         InputEvent(self.0)
     }
 }
@@ -556,6 +588,11 @@ impl core::ops::Deref for InputEvent {
 /// interface `KeyboardEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct KeyboardEvent(core::ptr::NonNull<ffi::margen_keyboard_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for KeyboardEvent {}
+unsafe impl Sync for KeyboardEvent {}
 
 unsafe impl Handle for KeyboardEvent {
     type Raw = ffi::margen_keyboard_event;
@@ -601,8 +638,11 @@ impl Drop for KeyboardEvent {
 }
 
 impl Clone for KeyboardEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_keyboard_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_keyboard_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "KeyboardEvent cloned on a thread the engine cannot be reached from");
         KeyboardEvent(self.0)
     }
 }
@@ -626,6 +666,11 @@ impl core::ops::Deref for KeyboardEvent {
 /// interface `MouseEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct MouseEvent(core::ptr::NonNull<ffi::margen_mouse_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for MouseEvent {}
+unsafe impl Sync for MouseEvent {}
 
 unsafe impl Handle for MouseEvent {
     type Raw = ffi::margen_mouse_event;
@@ -667,8 +712,11 @@ impl Drop for MouseEvent {
 }
 
 impl Clone for MouseEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_mouse_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_mouse_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "MouseEvent cloned on a thread the engine cannot be reached from");
         MouseEvent(self.0)
     }
 }
@@ -692,6 +740,11 @@ impl core::ops::Deref for MouseEvent {
 /// interface `TextEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct TextEvent(core::ptr::NonNull<ffi::margen_text_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for TextEvent {}
+unsafe impl Sync for TextEvent {}
 
 unsafe impl Handle for TextEvent {
     type Raw = ffi::margen_text_event;
@@ -729,8 +782,11 @@ impl Drop for TextEvent {
 }
 
 impl Clone for TextEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_text_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_text_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "TextEvent cloned on a thread the engine cannot be reached from");
         TextEvent(self.0)
     }
 }
@@ -754,6 +810,11 @@ impl core::ops::Deref for TextEvent {
 /// interface `UIEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct UiEvent(core::ptr::NonNull<ffi::margen_ui_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for UiEvent {}
+unsafe impl Sync for UiEvent {}
 
 unsafe impl Handle for UiEvent {
     type Raw = ffi::margen_ui_event;
@@ -791,8 +852,11 @@ impl Drop for UiEvent {
 }
 
 impl Clone for UiEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_ui_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_ui_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "UiEvent cloned on a thread the engine cannot be reached from");
         UiEvent(self.0)
     }
 }
@@ -816,6 +880,11 @@ impl core::ops::Deref for UiEvent {
 /// interface `WheelEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct WheelEvent(core::ptr::NonNull<ffi::margen_wheel_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for WheelEvent {}
+unsafe impl Sync for WheelEvent {}
 
 unsafe impl Handle for WheelEvent {
     type Raw = ffi::margen_wheel_event;
@@ -859,8 +928,11 @@ impl Drop for WheelEvent {
 }
 
 impl Clone for WheelEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_wheel_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_wheel_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "WheelEvent cloned on a thread the engine cannot be reached from");
         WheelEvent(self.0)
     }
 }

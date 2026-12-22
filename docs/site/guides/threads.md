@@ -1,100 +1,123 @@
 ---
 title: Threads
 order: 7
-summary: Which thread runs the page, using a window from other threads, and windows on many threads.
+summary: Using a window from any thread, where callbacks run, and making many calls in one hop.
 ---
 
-The DOM is single-threaded, in Margen as in a browser. Each window belongs to the thread that created it, the
-**window's thread**: the engine runs every call there, and every callback (event listeners, mutation observers,
-animation frames, the `Load` hook) runs there, synchronously, from inside the call that caused it.
+The DOM is single-threaded, in Margen as in a browser. Margen runs the engine on a thread of its own, the **window's
+thread** (the C headers and the design call it the *document thread*), which starts when the library is first used. All
+windows share it.
 
-What that means for your code depends on the language.
+**Any thread may use any window and any object from it.** A call from one of your threads is handed to the window's
+thread, runs there, and returns its result to the caller, who waits. You never see a half-changed document, and nothing
+needs a lock.
+
+Calls from different threads run one at a time, in the order they arrive. A *sequence* of calls is not atomic: another
+thread's call may come between two of yours.
 
 ::: python bun rust
 ## Calling from another thread
+:::
 
-Any thread may use any window and any object from it. A call made on the window's thread goes straight into the
-engine. A call made on another thread is handed to the window's thread, runs there, and returns its result to the
-caller, who waits. You never see a half-changed document, and nothing needs a lock.
-
-A hand-over costs far more than the call itself, so a loop of small calls from another thread is slow. Put the loop in
-a function and pass it to `window.batch`: the whole function runs on the window's thread in one hop.
-
-```python
-import threading
-
-def fill():
-    body = window.document.body
-    for n in range(1000):
-        item = window.document.create_element("p")
-        item.text_content = f"Row {n}"
-        body.append_child(item)
-
-worker = threading.Thread(target=lambda: window.batch(fill))
-worker.start()
-worker.join()
-```
-
-```ts
-// Bun runs your program on one thread, the window's, so batch simply calls the function.
-window.batch(() => {
-  for (let n = 0; n < 1000; n++) {
-    const item = window.document.createElement("p");
-    item.textContent = `Row ${n}`;
-    window.document.body?.appendChild(item);
-  }
-});
-```
+::: rust
+Every handle is `Send` and `Sync`, so move it, share it or borrow it from another thread as you would any other value.
+Dropping a handle is a call like any other, safe on every thread.
 
 ```rust
 use margen::{DomException, Window};
 
-fn fill_from_worker(window: Window) -> std::thread::JoinHandle<Result<(), DomException>> {
-    // Handles are Send + Sync: move one to another thread and call it there.
+fn use_from_worker(window: Window) -> std::thread::JoinHandle<Result<(), DomException>> {
+    // Move the window to another thread and call it there.
     std::thread::spawn(move || {
-        window.batch(|| {
-            // Many calls, one hop to the window's thread.
-        })
+        let document = window.document();
+        let _title = document.query_selector("h1")?;
+        Ok(())
     })
 }
 ```
 :::
 
 ::: python
-Margen releases the GIL only for heavy calls (loading, layout, rendering), never for small ones such as getters, so
-other Python threads keep running while a page lays out. The free-threaded build of Python 3.13 is supported.
+Threads and `concurrent.futures` workers use the same objects directly. The interpreter lock is released while a call
+waits, so other Python threads keep running while the engine works. The free-threaded build of Python 3.13 is supported.
+
+```python
+import threading
+
+def add_row():
+    row = window.document.create_element("p")
+    window.document.body.append_child(row)
+
+worker = threading.Thread(target=add_row)
+worker.start()
+worker.join()
+```
+
+For asyncio, every operation also has an `_async` form (`await element.append_child_async(child)`), and
+`await margen.run_async(f)` runs a function of several calls. They run on one worker thread, in the order you started
+them, so the event loop keeps running while the engine works.
 :::
 
-::: rust
-Every handle is `Send + Sync`. Dropping a handle on another thread is safe too: the release is queued for the window's
-thread.
+::: bun
+Every JavaScript thread may use the library, the main one and each `Worker`. JavaScript objects stay in the thread that
+made them, so a worker makes its own window.
+
+Every operation also has an `Async` form that returns a promise, and `runAsync(fn)` runs a function of several calls.
+The call runs in a later turn of the event loop, in the order you started them, and still blocks the thread while the
+engine works: it gives the event loop turns, not parallelism.
 :::
 
 ::: c cpp
-## The window's thread
+## Releasing from any thread
 
-In C and C++ there is no hand-over: **call every function on the window's thread**, the thread that created the
-window. Debug builds of the engine check it and stop with a message if you get it wrong; release builds do not check,
-and a call from the wrong thread can corrupt the document.
-
-The one exception is releasing. `margen_<interface>_release_later(handle)` may be called from any thread: it queues the
-release, and the window's thread performs it the next time it runs its pending work. Use it when a handle's last owner
-is on another thread.
-
-To use the DOM from many threads, give each window one thread and send work to it, with a queue or your own task
-system: the engine does not lock, so the queue is where threads meet.
-
-`batch(fn)` exists in C and C++ for the same code shape as the other languages, and simply calls the function.
+A release is a call like any other: a handle may be released, or a C++ object destroyed, on any thread, and the call
+waits for the engine. Where a release must not wait, such as in a finaliser,
+`margen_<interface>_release_later(handle)` queues it without waiting, and `margen_drain_release_queue()` runs the queue.
 :::
 
 ::: c
 ```c
 #include <margen/dom.h>
 
-/* Called on any thread, for example by a worker that finished with a node. */
+/* A finaliser must not block, so it queues the release. */
 static void done_with(margen_node* node)
 {
     margen_node_release_later(node);
+}
+```
+:::
+
+::: python rust c cpp
+## Many calls in one hop
+
+A hand-over costs a few microseconds, far more than most calls do by themselves, so a loop of many small calls is slow.
+Run the loop on the window's thread instead: the whole loop then costs one hand-over, and every call in it is direct.
+The function runs on the window's thread, not on yours, so your thread's thread-local values are not visible inside it.
+:::
+
+::: python
+```python
+def fill(document):
+    for n in range(1000):
+        item = document.create_element("p")
+        item.text_content = f"Row {n}"
+        document.body.append_child(item)
+
+window.batch(fill)
+```
+
+From an `async` function, use `await window.batch_async(fill)`.
+:::
+
+::: rust
+```rust
+use margen::{DomException, Window};
+
+fn fill(window: &Window) -> Result<(), DomException> {
+    window.batch(|document| {
+        // Many calls, one hop to the window's thread.
+        let _body = document.body();
+    })
 }
 ```
 :::
@@ -103,28 +126,59 @@ static void done_with(margen_node* node)
 ```cpp
 #include <margen/margen.hpp>
 
-// Every call runs on the thread that made the window; other threads send it work.
-void render_on_this_thread()
+void fill(margen::Window& window)
 {
-    margen::WindowInit init;
-    init.html = "<p>Hi</p>";
-    margen::Window window(init);
-    auto title = window.document().title();
+    window.batch([&] {
+        // Many calls, one hop to the window's thread.
+        auto document = window.document();
+    });
 }
 ```
 :::
 
-## Many windows
+::: c
+`window.batch` of the other languages is `margen_run_on_document_thread` in C:
 
-Windows do not share documents, so separate windows on separate threads run in parallel. A server that renders many
-pages at once runs a pool of threads, each with its own windows.
+```c
+#include <margen/dom.h>
+
+/* Runs on the window's thread: every call in it is direct. */
+static void set_hidden(void* context)
+{
+    margen_element* element = context;
+    margen_element_set_attribute(element, margen_str_from_cstr("hidden"), margen_str_from_cstr(""));
+}
+
+static bool hide(margen_element* element)
+{
+    return margen_run_on_document_thread(set_hidden, element);
+}
+```
+:::
+
+::: c cpp
+## A program with one thread
+
+A program that uses Margen from one thread only can make that thread the window's thread, by calling
+`margen_init_document_thread()` before anything else. Its calls are then direct, with no hand-over. Calls from other
+threads fail with `InvalidStateError`, because there is no thread to hand them to, and a release on another thread does
+nothing, so queue it with `_release_later`.
+:::
 
 ## Callbacks
 
-A callback runs on the window's thread, during the call that caused it: `dispatchEvent` runs listeners before it
-returns, `advance` runs animation frames, `loaded` and the window's pending work deliver mutation records and `Load`
-responses. A callback may call back into the engine (that is what a page script does), including calls that run
-further callbacks.
+A callback (an event listener, a mutation observer, the `Load` hook) runs on the thread whose call caused it, while
+that call waits: `dispatchEvent` runs listeners on the thread that called it, before it returns. So a listener added on
+one thread runs on whichever thread dispatches the event, and what it shares with the rest of your program must be safe
+to use from there. A callback may call back into the library, including calls that run further callbacks.
 
-Do not block a callback waiting for another thread that is itself waiting on the window: the window's thread is busy
-running your callback, so neither can go on.
+Do not make a callback wait for another thread that is using the library, or for a lock such a thread holds: the
+engine is busy with the call that started the callback, so neither can go on. That includes waiting inside a callback
+for the result of an asynchronous call.
+
+## Many windows
+
+Windows do not share documents, but they do share the one thread, so calls on different windows take turns too: using
+more threads does not render more pages at once. To use several cores, run several processes. A process that `fork`s
+after using the library must `exec` in the child before the child uses it (in Python, start workers with
+`multiprocessing`'s `spawn`).

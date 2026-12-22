@@ -288,15 +288,15 @@ typedef void (*margen_release_fn)(void* handle);
  * A WebIDL callback function becomes a struct of three fields, passed by value:
  *
  *     typedef struct margen_<name> {
- *         void (*invoke)(void* user_data, <arguments>);   called on the document thread
+ *         void (*invoke)(void* user_data, <arguments>);   see "Threads" for the thread
  *         void* user_data;                                passed back to invoke and free_user_data
  *         margen_free_fn free_user_data;                  may be NULL
  *     } margen_<name>;
  *
  * The engine keeps the struct for as long as it may call it, then calls free_user_data(user_data) exactly
- * once, on the document thread, so a language can release the closure stored in user_data. Rules for every
- * callback:
- *   - it runs on the document thread, synchronously, from inside an engine call;
+ * once, so a language can release the closure stored in user_data. Both run on the thread whose call caused them
+ * (see "Threads"). Rules for every callback:
+ *   - it runs synchronously, from inside an engine call;
  *   - its handle arguments are borrowed for the duration of the call (retain one to keep it);
  *   - it may call back into the engine (re-entrancy is allowed);
  *   - it cannot fail, and no exception or panic may unwind out of it.
@@ -308,32 +308,76 @@ typedef void (*margen_free_fn)(void* user_data);
 /* ==== Threads ============================================================================================== */
 
 /*
- * The DOM is single-threaded. The DOCUMENT THREAD is the thread that called margen_init_document_thread()
- * first; every engine function, including every retain and release, must be called on it, and every callback
- * runs on it.
+ * The engine belongs to one thread, the DOCUMENT THREAD (WebKit's main thread: the engine thread the library
+ * starts on the first call, or the thread that called margen_init_document_thread() first). Any thread may call any
+ * function:
+ *
+ *   - A call on the document thread runs directly.
+ *   - A call on any other thread is handed to the document thread, which runs it while the caller waits; the
+ *     result, the status and the last error come back to the caller as if it had run the call itself. Calls from
+ *     different threads run one at a time, in the order they arrive.
+ *   - A callback (an event listener, an observer, a node filter) and the freeing of its user data run on the thread
+ *     whose call caused them, while that call waits; so a listener you register on one thread runs on whichever
+ *     thread dispatches the event. A callback may call any function again. It does not run on the document thread
+ *     unless the call came from there. Callbacks of work that margen_run_on_document_thread or
+ *     margen_post_to_document_thread runs, which itself runs on the document thread, run on the document thread.
+ *   - Retaining and releasing are calls like the others. margen_<name>_release_later never waits: use it where
+ *     blocking is wrong, such as a garbage collector's finaliser.
+ *
+ * The one thing to avoid is waiting, inside a callback or a job run by margen_run_on_document_thread, for another
+ * thread that is calling a function, or for a lock that such a thread holds: the document thread is busy with your
+ * call until the callback or job returns, so the two would wait for each other.
+ *
+ * If the document thread cannot run the call (a thread of the program's own took the engine with
+ * margen_init_document_thread(), or the engine thread could not start), a function that returns a
+ * status returns MARGEN_INVALID_STATE_ERR with a message that says so, and any other function returns zero or NULL.
  */
 
 /*
- * Make the calling thread the document thread, unless one has been chosen already. Call it once, on the
- * thread that will use the engine, before any other engine function. Returns true if the calling thread is
- * the document thread (also on later calls from that thread), false if another thread was chosen earlier.
+ * Make the calling thread the document thread, unless one has been chosen already. This is only for a program that
+ * runs the engine on a thread of its own and wants calls on that thread to cost nothing more than the call itself;
+ * the library starts its own engine thread otherwise. A thread that does this owns the engine: calls from other
+ * threads cannot be handed to it and fail (see above), so use it only in a program that makes every call on that
+ * one thread; a release on another thread does nothing then, so queue it with margen_release_later. Returns true if the calling thread is the document thread (also on later calls from that thread),
+ * false if another thread was chosen earlier.
  */
 MARGEN_API bool margen_init_document_thread(void);
 
 /* True if the calling thread is the document thread. Safe to call from any thread. */
 MARGEN_API bool margen_is_document_thread(void);
 
+typedef void (*margen_job_fn)(void* context);
+
 /*
- * Queue release(handle) to run on the document thread. Safe to call from any thread. This is for languages
- * whose garbage collector finalises objects on another thread (C#, Java, Go, Python with threads): the
- * finaliser queues the release, and the document thread performs it the next time
- * margen_drain_release_queue() runs. Each handle type also has a typed margen_<name>_release_later.
+ * Run job(context) on the document thread and wait for it. On the document thread it runs at once. Everything the
+ * job does is a direct call, so many calls cost one hand-over (this is what window.batch does), and the job's
+ * callbacks run on the document thread. Returns false, without running the job, if the document thread cannot run
+ * it (see above).
+ */
+MARGEN_API bool margen_run_on_document_thread(margen_job_fn job, void* context);
+
+/*
+ * Queue job(context) for the document thread and return at once. The job runs after the jobs and calls queued
+ * before it, also when the caller is the document thread; there is no result. Returns false, without queuing the job,
+ * if the document thread cannot run it. For programs that must not block (an event loop that completes a promise or a
+ * future from the job).
+ *
+ * Two exceptions. A call made before the library has started its thread waits for it to start. On a document thread the
+ * program chose itself (margen_init_document_thread) nothing reads a queue, so the job runs at once, in place.
+ */
+MARGEN_API bool margen_post_to_document_thread(margen_job_fn job, void* context);
+
+/*
+ * Queue release(handle) to run on the document thread. Safe to call from any thread and never waits. This is for
+ * languages whose garbage collector finalises objects on another thread (C#, Java, Go, Python with threads): the
+ * finaliser queues the release, and the document thread performs it the next time margen_drain_release_queue()
+ * runs. Each handle type also has a typed margen_<name>_release_later.
  */
 MARGEN_API void margen_release_later(void* handle, margen_release_fn release);
 
 /*
- * Run every queued release, including releases queued while draining, and return how many ran. Call it on the
- * document thread, from the host's loop; Margen's page runtime calls it as part of running pending work.
+ * Run every queued release, including releases queued while draining, and return how many ran. It is a call like
+ * the others, so any thread may make it; Margen's page runtime calls it as part of running pending work.
  */
 MARGEN_API size_t margen_drain_release_queue(void);
 
@@ -363,9 +407,16 @@ MARGEN_API int32_t margen_testing_live_strings(void);
 /* Releases queued with margen_release_later that margen_drain_release_queue has not run yet. */
 MARGEN_API int32_t margen_testing_pending_releases(void);
 
-/* Calls, since counting began, to functions that take or return a handle, made on a thread other than the
- * document thread. */
+/* Calls, since counting began, that reached the engine on a thread other than the document thread. Calls from other
+ * threads are handed over, so this stays 0 unless a binding bypasses the hand-over. */
 MARGEN_API int32_t margen_testing_wrong_thread_calls(void);
+
+/* Calls, since counting began, that were handed to the document thread from another one. */
+MARGEN_API int32_t margen_testing_handed_over_calls(void);
+
+/* Callbacks, since counting began, that ran on a thread other than the document thread (the thread of the call that
+ * caused them). */
+MARGEN_API int32_t margen_testing_callbacks_on_caller(void);
 
 #ifdef __cplusplus
 } /* extern "C" */

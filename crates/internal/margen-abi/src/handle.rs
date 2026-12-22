@@ -14,20 +14,21 @@ use core::ptr::NonNull;
 /// unsafe impl margen_abi::Interface for NodeInterface {
 ///     type Raw = margen_node;
 ///     const NAME: &'static str = "Node";
-///     unsafe fn retain(raw: *mut margen_node) { margen_node_retain(raw); }
+///     unsafe fn retain(raw: *mut margen_node) -> *mut margen_node { margen_node_retain(raw) }
 ///     unsafe fn release(raw: *mut margen_node) { margen_node_release(raw); }
 /// }
 /// ```
 ///
 /// # Safety
-/// `retain` must add one reference and `release` drop one, for any live handle of type `Raw`.
+/// For any live handle of type `Raw`, `retain` must add one reference and return the handle, or add none and return
+/// null; `release` must drop one.
 pub unsafe trait Interface: 'static {
     /// The opaque C type (`margen_node`).
     type Raw;
     /// The WebIDL name, for `Debug`.
     const NAME: &'static str;
-    /// `margen_<interface>_retain`.
-    unsafe fn retain(raw: *mut Self::Raw);
+    /// `margen_<interface>_retain`: null when no reference was taken.
+    unsafe fn retain(raw: *mut Self::Raw) -> *mut Self::Raw;
     /// `margen_<interface>_release`.
     unsafe fn release(raw: *mut Self::Raw);
 }
@@ -35,12 +36,20 @@ pub unsafe trait Interface: 'static {
 /// One reference to an engine object of interface `I`.
 ///
 /// `Drop` releases it, `Clone` retains (a second reference to the same object), and `==` compares identity, as
-/// `===` does in JavaScript. A handle is neither `Send` nor `Sync`: the engine may only be used on the document
-/// thread, and the type system enforces it.
+/// `===` does in JavaScript. A handle is `Send` and `Sync`: any thread can use it, because a call made on a thread
+/// other than the document thread is handed to the document thread, which runs it while the caller waits (`Threads`
+/// in `margen/abi.h`). Callbacks the call causes run on the calling thread, so a closure given to the engine must be
+/// `Send` when handles are shared between threads.
 pub struct Handle<I: Interface> {
     raw: NonNull<I::Raw>,
-    _not_send: PhantomData<*mut ()>,
+    _marker: PhantomData<I>,
 }
+
+// SAFETY: every function that takes a handle hands the call to the document thread when it is made elsewhere, so
+// using a handle from any thread, or from several at once, is the same as from one: the engine runs the calls one at a
+// time. Reference counting is part of that (`retain` and `release` are calls like the others).
+unsafe impl<I: Interface> Send for Handle<I> {}
+unsafe impl<I: Interface> Sync for Handle<I> {}
 
 impl<I: Interface> Handle<I> {
     /// Take ownership of a reference the engine returned (every handle a function returns is a new reference).
@@ -49,17 +58,17 @@ impl<I: Interface> Handle<I> {
     /// # Safety
     /// `raw` must be null or a handle of interface `I` whose reference the caller owns and gives up here.
     pub unsafe fn from_owned(raw: *mut I::Raw) -> Option<Self> {
-        NonNull::new(raw).map(|raw| Handle { raw, _not_send: PhantomData })
+        NonNull::new(raw).map(|raw| Handle { raw, _marker: PhantomData })
     }
 
-    /// Add a reference to a borrowed handle (a callback argument, say) and own that. `None` for null.
+    /// Add a reference to a borrowed handle (a callback argument, say) and own that. `None` for null, and on a thread
+    /// the engine cannot be reached from.
     ///
     /// # Safety
     /// `raw` must be null or a live handle of interface `I`.
     pub unsafe fn from_borrowed(raw: *mut I::Raw) -> Option<Self> {
-        let raw = NonNull::new(raw)?;
-        I::retain(raw.as_ptr());
-        Some(Handle { raw, _not_send: PhantomData })
+        let raw = NonNull::new(I::retain(NonNull::new(raw)?.as_ptr()))?;
+        Some(Handle { raw, _marker: PhantomData })
     }
 
     /// The raw handle, borrowed: pass it to C functions while `self` is alive.
@@ -80,7 +89,7 @@ impl<I: Interface> Handle<I> {
     /// The object must implement `J` (an ancestor interface always does; for a descendant, the engine's checked
     /// downcast must have said so). Handles of one inheritance tree share their address, so this is a pointer cast.
     pub unsafe fn cast<J: Interface>(self) -> Handle<J> {
-        Handle { raw: self.into_raw_nonnull().cast(), _not_send: PhantomData }
+        Handle { raw: self.into_raw_nonnull().cast(), _marker: PhantomData }
     }
 
     fn into_raw_nonnull(self) -> NonNull<I::Raw> {
@@ -98,10 +107,13 @@ impl<I: Interface> Drop for Handle<I> {
 }
 
 impl<I: Interface> Clone for Handle<I> {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread): a
+    /// copy that took no reference would release one too many.
     fn clone(&self) -> Self {
         // SAFETY: the handle is live while `self` exists.
-        unsafe { I::retain(self.raw.as_ptr()) };
-        Handle { raw: self.raw, _not_send: PhantomData }
+        let second = unsafe { I::retain(self.raw.as_ptr()) };
+        assert!(!second.is_null(), "{} cloned on a thread the engine cannot be reached from", I::NAME);
+        Handle { raw: self.raw, _marker: PhantomData }
     }
 }
 

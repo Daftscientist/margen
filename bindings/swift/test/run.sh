@@ -1,10 +1,12 @@
 #!/bin/sh
-# Builds the C test double and runs the Swift tests against it: test/run.sh
+# Runs the Swift tests against the C test double, which this builds, or against the real library (MARGEN_LIBRARY names
+# libmargen.so, built from the margen crate): test/run.sh
 # Needs a Swift toolchain (5.7 or newer) and a C compiler.
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 td=$here/../testdouble
-lib=$("$td/build.sh")
+lib=${MARGEN_LIBRARY:-$("$td/build.sh")}
+lib=$(cd "$(dirname "$lib")" && pwd)/$(basename "$lib")
 # The linker looks for -lmargen; the test double stands in for it.
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

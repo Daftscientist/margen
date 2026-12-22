@@ -29,7 +29,8 @@ assert_eq!(style.get_property_value("color").unwrap(), "rgb(102, 51, 153)");
 
 What works today, what does not, and how the engine is installed for other languages: the
 [repository](https://github.com/Daftscientist/margen) and its [installation guide](https://github.com/Daftscientist/margen/blob/main/docs/INSTALL.md).
-Nothing is fetched by the engine and no script runs. The program's handles belong to one thread, the document thread.
+Nothing is fetched by the engine and no script runs. Any thread may use any handle (handles are `Send` and `Sync`): the engine
+runs on a thread of its own, and `window.batch` runs many calls on it in one hop.
 
 Licences: see `LICENSE.md`, `NOTICE.md` and `THIRD_PARTY_NOTICES.md` in the package. The shared library contains WebKit-derived code under
 the LGPL; it is a separate file you can replace.

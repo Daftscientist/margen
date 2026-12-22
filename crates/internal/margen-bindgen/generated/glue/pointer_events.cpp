@@ -14,11 +14,13 @@ extern "C" {
 
 MARGEN_API void margen_pointer_event_release(margen_pointer_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_pointer_event_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_pointer_event* margen_pointer_event_retain(margen_pointer_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_pointer_event_retain, self);
     return retainHandle(self);
 }
 
@@ -29,6 +31,7 @@ MARGEN_API void margen_pointer_event_release_later(margen_pointer_event* self)
 
 MARGEN_API margen_pointer_event* margen_pointer_event_downcast(margen_event* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_pointer_event_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_event>(object);
@@ -43,6 +46,7 @@ MARGEN_API margen_pointer_event* margen_pointer_event_downcast(margen_event* obj
 
 MARGEN_API void margen_pointer_event_array_free(margen_pointer_event_array array)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_pointer_event_array_free, array);
     for (size_t i = 0; i < array.len; ++i)
         margen_pointer_event_release(array.items[i]);
     std::free(array.items);
@@ -85,6 +89,7 @@ MARGEN_API void margen_pointer_event_init_default(margen_pointer_event_init* out
 
 MARGEN_API margen_status margen_element_set_pointer_capture(margen_element* self, int32_t pointer_id)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_set_pointer_capture, self, pointer_id);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
     auto v_1 = pointer_id;
@@ -93,6 +98,7 @@ MARGEN_API margen_status margen_element_set_pointer_capture(margen_element* self
 
 MARGEN_API margen_status margen_element_release_pointer_capture(margen_element* self, int32_t pointer_id)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_release_pointer_capture, self, pointer_id);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
     auto v_1 = pointer_id;
@@ -101,6 +107,7 @@ MARGEN_API margen_status margen_element_release_pointer_capture(margen_element* 
 
 MARGEN_API margen_status margen_element_has_pointer_capture(margen_element* self, int32_t pointer_id, bool* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_has_pointer_capture, self, pointer_id, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
     auto v_1 = pointer_id;
@@ -111,6 +118,7 @@ MARGEN_API margen_status margen_element_has_pointer_capture(margen_element* self
 
 MARGEN_API margen_status margen_pointer_event_new(margen_str type, const margen_pointer_event_init* event_init_dict, margen_pointer_event** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_pointer_event_new, type, event_init_dict, result);
     auto v_1 = WTF::AtomString { fromC(type) };
     WebCore::PointerEvent::Init v_2;
     if (auto s = dictFromC(event_init_dict, v_2)) return s;
@@ -121,66 +129,77 @@ MARGEN_API margen_status margen_pointer_event_new(margen_str type, const margen_
 
 MARGEN_API int32_t margen_pointer_event_pointer_id(margen_pointer_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_pointer_event_pointer_id, self);
     auto& impl = fromHandle<margen_pointer_event>(self);
     return callDirect<int32_t>([&]() -> decltype(auto) { return impl.pointerId(); });
 }
 
 MARGEN_API double margen_pointer_event_width(margen_pointer_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_pointer_event_width, self);
     auto& impl = fromHandle<margen_pointer_event>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.width(); });
 }
 
 MARGEN_API double margen_pointer_event_height(margen_pointer_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_pointer_event_height, self);
     auto& impl = fromHandle<margen_pointer_event>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.height(); });
 }
 
 MARGEN_API float margen_pointer_event_pressure(margen_pointer_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_pointer_event_pressure, self);
     auto& impl = fromHandle<margen_pointer_event>(self);
     return callDirect<float>([&]() -> decltype(auto) { return impl.pressure(); });
 }
 
 MARGEN_API float margen_pointer_event_tangential_pressure(margen_pointer_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_pointer_event_tangential_pressure, self);
     auto& impl = fromHandle<margen_pointer_event>(self);
     return callDirect<float>([&]() -> decltype(auto) { return impl.tangentialPressure(); });
 }
 
 MARGEN_API int32_t margen_pointer_event_tilt_x(margen_pointer_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_pointer_event_tilt_x, self);
     auto& impl = fromHandle<margen_pointer_event>(self);
     return callDirect<int32_t>([&]() -> decltype(auto) { return impl.tiltX(); });
 }
 
 MARGEN_API int32_t margen_pointer_event_tilt_y(margen_pointer_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_pointer_event_tilt_y, self);
     auto& impl = fromHandle<margen_pointer_event>(self);
     return callDirect<int32_t>([&]() -> decltype(auto) { return impl.tiltY(); });
 }
 
 MARGEN_API int32_t margen_pointer_event_twist(margen_pointer_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_pointer_event_twist, self);
     auto& impl = fromHandle<margen_pointer_event>(self);
     return callDirect<int32_t>([&]() -> decltype(auto) { return impl.twist(); });
 }
 
 MARGEN_API margen_string margen_pointer_event_pointer_type(margen_pointer_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_pointer_event_pointer_type, self);
     auto& impl = fromHandle<margen_pointer_event>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.pointerType(); }));
 }
 
 MARGEN_API bool margen_pointer_event_is_primary(margen_pointer_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_pointer_event_is_primary, self);
     auto& impl = fromHandle<margen_pointer_event>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.isPrimary(); });
 }
 
 MARGEN_API margen_status margen_pointer_event_get_coalesced_events(margen_pointer_event* self, margen_pointer_event_array* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_pointer_event_get_coalesced_events, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_pointer_event>(self);
     if (!result)
@@ -190,6 +209,7 @@ MARGEN_API margen_status margen_pointer_event_get_coalesced_events(margen_pointe
 
 MARGEN_API margen_status margen_pointer_event_get_predicted_events(margen_pointer_event* self, margen_pointer_event_array* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_pointer_event_get_predicted_events, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_pointer_event>(self);
     if (!result)

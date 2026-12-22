@@ -61,7 +61,7 @@ fn the_designed_window() {
     assert!(py.contains("engines: Sequence[Engine] = ()"), "{py}");
     // The Load engine's hook is a plain function in every language.
     assert_eq!(sigs("Load", "constructor", Lang::Python), ["def __init__(self, hook: Callable[[LoadRequest], LoadResponse], *, cors: bool = True, csp: bool = True) -> None: ..."]);
-    assert_eq!(sigs("Load", "constructor", Lang::Rust), ["pub fn new(hook: impl Fn(&LoadRequest) -> LoadResponse + 'static, options: Option<&LoadOptions>) -> Result<Load, DomException>"]);
+    assert_eq!(sigs("Load", "constructor", Lang::Rust), ["pub fn new(hook: impl Fn(&LoadRequest) -> LoadResponse + Send + 'static, options: Option<&LoadOptions>) -> Result<Load, DomException>"]);
     assert_eq!(sigs("Load", "constructor", Lang::C), ["margen_status margen_load_new(margen_load_hook hook, const margen_load_options* options /* optional */, margen_load** result);"]);
 }
 

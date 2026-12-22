@@ -9,24 +9,30 @@
 #include <stdlib.h>
 #include <string.h>
 
-#ifdef _WIN32
-#  include <windows.h>
-typedef DWORD margen_thread_id;
-static margen_thread_id current_thread(void) { return GetCurrentThreadId(); }
-static bool same_thread(margen_thread_id a, margen_thread_id b) { return a == b; }
-#else
-#  include <pthread.h>
-typedef pthread_t margen_thread_id;
-static margen_thread_id current_thread(void) { return pthread_self(); }
-static bool same_thread(margen_thread_id a, margen_thread_id b) { return pthread_equal(a, b) != 0; }
-#endif
+/* What one JavaScript thread's copy of the addon keeps. Each thread that loads the addon (the main thread, and every
+ * worker thread) has its own environment and its own instance; the library underneath is shared by all of them and takes
+ * calls from any thread (docs/BINDINGS.md, section 18). */
+typedef struct margen_js_instance {
+    /* The JavaScript function that turns (status, name, message) into the error to throw; see lib/runtime.js. */
+    napi_ref error_factory;
+} margen_js_instance;
 
-/* The thread that loaded the addon is the document thread (docs/BINDINGS.md, section 18). */
-static margen_thread_id g_document_thread;
-static bool g_document_thread_set;
+static margen_js_instance* instance_of(napi_env env)
+{
+    void* data = NULL;
+    if (napi_get_instance_data(env, &data) != napi_ok)
+        return NULL;
+    return data;
+}
 
-/* The JavaScript function that turns (status, name, message) into the error to throw; see lib/runtime.js. */
-static napi_ref g_error_factory;
+static void finalize_instance(napi_env env, void* data, void* hint)
+{
+    (void)hint;
+    margen_js_instance* instance = data;
+    if (instance->error_factory)
+        napi_delete_reference(env, instance->error_factory);
+    free(instance);
+}
 
 /* ---------------------------------------------------------------------------------------------------------------------
  * Small helpers
@@ -229,10 +235,8 @@ napi_value margen_js_take_string(napi_env env, margen_string value, bool nullabl
 
 void margen_js_release_handle(void* handle, void (*release)(void*))
 {
-    if (g_document_thread_set && same_thread(g_document_thread, current_thread()))
-        release(handle);
-    else
-        margen_release_later(handle, release);
+    /* A release is a call like any other: the library hands it to the engine's thread when this is not it. */
+    release(handle);
 }
 
 static void finalize_handle(napi_env env, void* handle, void* hint)
@@ -270,7 +274,9 @@ bool margen_js_check(napi_env env, margen_status status)
 
     napi_value error = NULL;
     napi_value factory = NULL;
-    if (g_error_factory && napi_get_reference_value(env, g_error_factory, &factory) == napi_ok && factory) {
+    margen_js_instance* instance = instance_of(env);
+    if (instance && instance->error_factory && napi_get_reference_value(env, instance->error_factory, &factory) == napi_ok
+        && factory) {
         napi_value receiver = margen_js_undefined(env);
         if (napi_call_function(env, receiver, factory, 3, args, &error) == napi_ok && error) {
             napi_throw(env, error);
@@ -373,15 +379,18 @@ static napi_value js_set_error_factory(napi_env env, napi_callback_info info)
         margen_js_throw_type_error(env, "expected a function");
         return NULL;
     }
-    if (g_error_factory)
-        napi_delete_reference(env, g_error_factory);
-    if (napi_create_reference(env, args[0], 1, &g_error_factory) != napi_ok)
+    margen_js_instance* instance = instance_of(env);
+    if (!instance)
+        return NULL;
+    if (instance->error_factory)
+        napi_delete_reference(env, instance->error_factory);
+    if (napi_create_reference(env, args[0], 1, &instance->error_factory) != napi_ok)
         return NULL;
     result = margen_js_undefined(env);
     return result;
 }
 
-/* drainReleaseQueue(): runs the releases that finalizers on other threads queued. */
+/* drainReleaseQueue(): runs the releases that were queued with margen_release_later. This addon never queues one. */
 static napi_value js_drain_release_queue(napi_env env, napi_callback_info info)
 {
     (void)info;
@@ -413,15 +422,18 @@ done:
     return result;
 }
 
-bool margen_js_claim_document_thread(napi_env env)
+bool margen_js_begin_thread(napi_env env)
 {
-    margen_thread_id here = current_thread();
-    if (g_document_thread_set && !same_thread(g_document_thread, here)) {
-        napi_throw_error(env, NULL, "Margen can be used from one thread only (docs/BINDINGS.md, section 18)");
+    margen_js_instance* instance = calloc(1, sizeof *instance);
+    if (!instance) {
+        throw_out_of_memory(env);
         return false;
     }
-    g_document_thread = here;
-    g_document_thread_set = true;
+    if (napi_set_instance_data(env, instance, finalize_instance, NULL) != napi_ok) {
+        free(instance);
+        napi_throw_error(env, NULL, "Margen's Node addon could not be set up for this thread");
+        return false;
+    }
     return true;
 }
 
