@@ -83,8 +83,11 @@ static ImageWrapper crossfadeBlend(Ref<CachedImage>&& fromImage, Ref<CachedImage
         return ImageWrapper { WTF::move(fromImage) };
     if (context.progress == 1)
         return ImageWrapper { WTF::move(toImage) };
+    // An image that has no resource behind it (it was never requested, as when nothing loads images) cannot be drawn into a
+    // cross-fade. The pair is then animated discretely, as for any other value that cannot be interpolated: the first image
+    // until the halfway point of the eased progress, the second from there on.
     if (!fromImage->cachedImage() || !toImage->cachedImage())
-        return ImageWrapper { WTF::move(toImage) };
+        return context.progress < 0.5 ? ImageWrapper { WTF::move(fromImage) } : ImageWrapper { WTF::move(toImage) };
     return ImageWrapper { CrossfadeImage::create(WTF::move(fromImage), WTF::move(toImage), context.progress, false) };
 }
 

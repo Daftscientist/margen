@@ -3,7 +3,8 @@
 //! HarfBuzz and loads web fonts. A host installs it once with [`install`]; until then fontcore's fonts are empty faces.
 //!
 //! Fonts are deterministic. The default font set is the bundled fonts of [`margen_fonts`] (Noto, Poppins and the Ahem
-//! reference face): no installed font changes how a page measures or shapes, and fontconfig is not used at all. A
+//! reference face): no installed font changes how a page measures or shapes, and fontconfig is not used at all. The
+//! default font and `serif` are Noto Serif with the ascent and descent of Times, as web pages expect. A
 //! program that wants other fonts assembles a [`FontList`] (bytes, files of the host's catalogue, or the host's
 //! installed fonts with `add_system`), opens it as a [`FontSet`] and runs its text jobs with [`FontSet::run`].
 //!

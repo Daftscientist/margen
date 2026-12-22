@@ -20,6 +20,8 @@ Six unrelated differences: inline-formatting-context-013, inlines-017 (line box 
 
 Start by running the tests of this group in the engine job (`scripts/margen-engine --steps build,wpt,layouttests`) and reading the first failure line of three of them, to confirm the cause above before you change code.
 
+Updated 2026-12-22 by the package `gap-font-strut`: `css/CSS2/linebox/inline-formatting-context-013.xht`, `css/CSS2/normal-flow/inlines-017.xht`, `css/CSS2/visudet/line-height-205.html` pass in the engine job since the default serif has the vertical metrics of Times ([group 16](wpt-ref-default-font-strut.md#result)), and left the list. Tests that remain: 3. The change was in the font, so the cause above still stands for them.
+
 ### Done when
 
 - every test of [tests/wpt-ref-line-box-sizing.txt](tests/wpt-ref-line-box-sizing.txt) passes in the engine job, or the ones that still fail are named in this file with the failure line and moved to the group that owns their new cause

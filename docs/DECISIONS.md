@@ -1678,6 +1678,36 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 
 **What is not done.** Six reftests of `css/css-lists` still fail, all with a list directly inside a list (the brief of [group 96](plans/gaps/css-counter-reversed-count-down.md) says why each). Counters already on screen are not invalidated eagerly when their scope changes.
 
+## 2026-12-22: the default serif has the vertical metrics of Times
+
+**Problem.** The default font and `serif` are Noto Serif, whose ascent at 16px is 17px in a line of 22px. The CSS tests are made with Times, which has an ascent of 14px in a line of 18px. Images and inline blocks in a default-font line landed a pixel or two low, and 38 web-platform-tests of [gap group 16](plans/gaps/wpt-ref-default-font-strut.md) failed.
+
+**Decision.**
+- Noto Serif stays the default serif, with its own glyphs, widths and kerning. For the default font and `serif`, `textshape` replaces its ascent and descent with those of Times (1825 and 443 units in an em of 2048).
+- The line gap of Times (87 units) is counted in the descent. At 16px that is 14 + 4 = 18px, the line of Times, and the content area of the text is as tall as the line.
+- A page that names `Noto Serif` gets the metrics of the font file. So does a host's own font that answers `serif` because its list has no Noto Serif. The two uses of the face are different fonts to the caches.
+- The whole-engine build asks fontconfig for Noto Serif by name before it asks for `serif`.
+
+**Why.** The strut code was right; only the metrics were not those the tests assume. Changing just the metrics fixes the 38 tests and moves nothing else that depends on glyphs. All variants were measured in the engine job against the baselines of main (`e8c0bf26`), with the LayoutTests counted as non-blank passes:
+
+| Default serif | The 38 | WPT passes | WPT gained, lost | LayoutTests passes | LayoutTests gained, lost |
+|---|---|---|---|---|---|
+| **Noto Serif, Times metrics, line gap in the descent (chosen)** | 38 | 17,613 | 46, 0 | 1,162 | 31, 4 |
+| Noto Serif, Times metrics, separate line gap | 38 | 17,600 | 46, 13 | 1,155 | 31, 11 |
+| Noto Serif, Times metrics, no line gap | 35 | 17,608 | 43, 2 | 1,147 | 33, 21 |
+| Liberation Serif | 38 | 17,604 | 67, 30 | 1,174 | 56, 17 |
+| Liberation Serif, line gap in the descent | 38 | 17,618 | 67, 16 | 1,183 | 57, 9 |
+
+**Cost.**
+- Four LayoutTests that passed no longer do ([group 97](plans/gaps/lt-default-font-metrics.md)). Three of them need the default font to be as tall as Noto Sans, which contradicts the 38 tests.
+- Text in the default font is as wide as Noto Serif, not as Times, so lines can break in other places than in a browser that uses Times.
+- Because the line gap is rounded together with the descent, some sizes give a line one pixel shorter than Times (46px instead of 47px at 40px).
+
+**Alternatives.**
+- Liberation Serif, a free face with the widths and metrics of Times. It passes more tests in total and breaks lines where Times does. Rejected for now: 47 tests that pass today would fail, 14 of the web-platform-tests among them through kerning between generated content and the text next to it, and the baselines must not regress. With the line gap in the descent it still loses 25.
+- Changing how the strut rounds. Rejected: the rounding is the same as upstream's, and a change would move every other font.
+- Editing the metrics in the bundled font file. Rejected: a page that names the family would get them too, and the whole-engine build, which does the reference tests, does not use the bundled file.
+
 ## 2026-12-22: U+0000 reaches the tree builder, U+FFFD clears frameset-ok, and the animation gaps' real causes (gap-parser-anim)
 
 **Decision.** Four changes to the HTML parser and one to the animation timing, and a correction of two guesses in the briefs.
@@ -1688,7 +1718,7 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 - **A form start tag in template contents leaves the form element pointer as it was.** The tree builder inserts such a form with `insertHTMLElement`, and `insertHTMLFormElement`, now only for forms outside template contents, always sets the pointer, so the rule is in one place. `isParsingTemplateContents()` is also true for a fragment parsed with a template context, where no template is on the stack of open elements; `<form><form>` keeps both forms.
 - **`getComputedTiming().startTime` is a member of `ComputedEffectTiming` in the C++ type, the C API and the WPT runner, and always zero** (the zero of the effect's time kind). It is not enabled in the IDL: that regenerates every binding (docs/STUBS.md).
 - **The WPT runner's `element` step makes HTML elements for `rect` and `path`**, as `document.createElement()` does. The brief of group 46 said `stroke-linejoin` was not discrete; it is (`"animation-type": "discrete"` in `CSSProperties.json`). The five tests failed because the runner made SVG-namespace elements outside an `<svg>` root, which do not animate here.
-- **Group 38's cause is in `cssstyle`, not in a `CSSPropertyAnimation.cpp`** (the file does not exist in this tree). With no image loaded, `crossfadeBlend` returned the second image whatever the progress; the fix is a patch outside the package (`gap-parser-anim.needs-outside.patch`).
+- **Group 38's cause is in `cssstyle`, not in a `CSSPropertyAnimation.cpp`** (the file does not exist in this tree). With no image loaded, `crossfadeBlend` returned the second image whatever the progress; the fix there flips such a pair at the halfway point.
 
 **Why.** The standard's tokenizer emits U+0000 and leaves it to the tree builder; WebKit moved part of that into the preprocessor, so the smallest change that keeps its code is to pass NUL on where the tree builder needs it. The other changes follow the failing outputs read in the engine job.
 

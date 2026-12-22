@@ -28,7 +28,7 @@ Done 2026-12-22 (`gap-parser-anim`). All 6 tests pass in the engine job, with no
 
 `ComputedEffectTiming` has `startTime` (always the zero of the effect's time kind, as web-animations-2 defines it: the delay is not an offset of it), set in `AnimationEffect::getComputedTiming`, carried through `margen_effect_timing.start_time` of the C API, and read by the WPT runner (`timingMember`).
 
-Left out on purpose (docs/STUBS.md): the `startTime` member of `ComputedEffectTiming.idl` stays commented out, because enabling it regenerates the bindings of every crate that includes the dictionary; and the Rust `ComputedTiming::start_time` and its assertion are in `gap-parser-anim.needs-outside.patch` (`src/` and the test file are not in the package's paths).
+Left out on purpose (docs/STUBS.md): the `startTime` member of `ComputedEffectTiming.idl` stays commented out, because enabling it regenerates the bindings of every crate that includes the dictionary. The Rust `ComputedTiming::start_time` is there, with its assertion in the crate's tests.
 
 ### Done when
 

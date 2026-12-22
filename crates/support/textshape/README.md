@@ -18,7 +18,7 @@ The Margen platform strategies install it for the engine, next to the Skia paint
 
 ## Choosing fonts
 
-By default every cascade uses the [bundled fonts](../../../docs/FONTS.md), even on a machine with no installed fonts, so the same page measures and shapes the same everywhere. Fontconfig is not used, and `FONTCONFIG_FILE` has no effect. The CSS family list says what the page asks for. A `FontList` says which faces the page can use, in fallback order.
+By default every cascade uses the [bundled fonts](../../../docs/FONTS.md), even on a machine with no installed fonts, so the same page measures and shapes the same everywhere. The default font and `serif` are Noto Serif with [the vertical metrics of Times](../margen-fonts/README.md#the-default-font). Fontconfig is not used, and `FONTCONFIG_FILE` has no effect. The CSS family list says what the page asks for. A `FontList` says which faces the page can use, in fallback order.
 
 ```rust
 use textshape::{Family, FontCascade, FontDescription, FontList, FontSet};

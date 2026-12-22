@@ -5,7 +5,6 @@ layouttest	fast/text/fallback-language-han.html
 layouttest	fast/text/font-cursive-italic-cjk.html
 layouttest	fast/text/international/system-language/han-quotes.html
 layouttest	fast/text/international/system-language/jp-circled.html
-layouttest	fast/text/ja-sans-serif.html
 layouttest	fast/text/line-break-with-locale.html
 layouttest	fast/text/locale-shaping-3.html
 layouttest	fast/text/locale-shaping-complex.html

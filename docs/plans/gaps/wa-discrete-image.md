@@ -4,7 +4,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 
 | | |
 |---|---|
-| Tests in this group | 12 (12 WPT cases); the list is [tests/wa-discrete-image.txt](tests/wa-discrete-image.txt) |
+| Tests in this group | 12 (12 WPT cases); all pass |
 | First goal (stage) | style |
 | Crates | `cssstyle` |
 | Effort estimate | 2 days |
@@ -24,7 +24,7 @@ Start by running the tests of this group in the engine job (`scripts/margen-engi
 
 ### Result
 
-Not done in the committed state; written as a patch. All 12 tests pass in the engine job with `gap-parser-anim.needs-outside.patch`, and none without it.
+Done. All 12 tests pass.
 
 The first triage looked for the cause in `CSSPropertyAnimation.cpp`, which does not exist in this tree. The images of `background-image`, `border-image-source` and `list-style-image` go through `Blending<ImageWrapper>` in `crates/cssstyle/native/Source/WebCore/style/values/images/StyleImageWrapper.cpp`, whose `crossfadeBlend` returned the second image whenever either image had no cached resource: the url() values of these tests never load, so every sample read "test-2". With the patch the pair flips at the halfway point of the eased progress (first image before, second from there), as a discrete animation does, and the tests of `cssstyle` stay green. A real cross-fade of loaded images is not touched.
 
@@ -32,7 +32,7 @@ The file is in `cssstyle`, which the package may only read, so the change is in 
 
 ### Done when
 
-- every test of [tests/wa-discrete-image.txt](tests/wa-discrete-image.txt) passes in the engine job, or the ones that still fail are named in this file with the failure line and moved to the group that owns their new cause
+- every test of the group passes in the engine job, or the ones that still fail are named in this file with the failure line and moved to the group that owns their new cause
 - no regression against `tests/wpt/baseline.tsv` and the LayoutTests baseline; the baselines are updated the way the area's README says
 - `margen-build` of the touched crates is green
 - the crate's plan and README, `docs/STUBS.md` and `docs/DECISIONS.md` say exactly what works and what does not after this change; `scripts/check-doc-links.py` passes

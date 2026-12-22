@@ -169,7 +169,7 @@ css/CSS2/floats-clear/float-non-replaced-width-010.xht	PASS
 css/CSS2/floats-clear/float-non-replaced-width-011.xht	PASS
 css/CSS2/floats-clear/float-non-replaced-width-012.xht	PASS
 css/CSS2/floats-clear/float-replaced-height-001.xht	PASS
-css/CSS2/floats-clear/float-replaced-height-002.xht	FAIL
+css/CSS2/floats-clear/float-replaced-height-002.xht	PASS
 css/CSS2/floats-clear/float-replaced-height-003.xht	PASS
 css/CSS2/floats-clear/float-replaced-height-006.xht	PASS
 css/CSS2/floats-clear/float-replaced-width-001.xht	PASS
@@ -244,7 +244,7 @@ css/CSS2/floats-clear/floats-149.xht	PASS
 css/CSS2/floats-clear/floats-150.xht	PASS
 css/CSS2/floats-clear/floats-152.xht	PASS
 css/CSS2/floats-clear/floats-153.xht	PASS
-css/CSS2/floats-clear/floats-154.xht	FAIL
+css/CSS2/floats-clear/floats-154.xht	PASS
 css/CSS2/floats-clear/floats-bfc-001.xht	PASS
 css/CSS2/floats-clear/floats-bfc-002.xht	PASS
 css/CSS2/floats-clear/floats-bfc-003.html	PASS
@@ -428,7 +428,7 @@ css/CSS2/linebox/inline-formatting-context-008.xht	PASS
 css/CSS2/linebox/inline-formatting-context-009.xht	PASS
 css/CSS2/linebox/inline-formatting-context-011.xht	PASS
 css/CSS2/linebox/inline-formatting-context-012.xht	PASS
-css/CSS2/linebox/inline-formatting-context-013.xht	FAIL
+css/CSS2/linebox/inline-formatting-context-013.xht	PASS
 css/CSS2/linebox/inline-formatting-context-015.xht	PASS
 css/CSS2/linebox/inline-formatting-context-022.xht	PASS
 css/CSS2/linebox/inline-formatting-context-023.xht	FAIL
@@ -892,7 +892,7 @@ css/CSS2/margin-padding-clear/margin-collapse-clear-011.xht	PASS
 css/CSS2/margin-padding-clear/margin-collapse-min-height-001.xht	PASS
 css/CSS2/margin-padding-clear/margin-collapse-min-height-002.xht	PASS
 css/CSS2/margin-padding-clear/margin-collapse-quirks-mode-001.html	PASS
-css/CSS2/margin-padding-clear/margin-em-inherit-001.xht	FAIL
+css/CSS2/margin-padding-clear/margin-em-inherit-001.xht	PASS
 css/CSS2/margin-padding-clear/margin-inline-001.xht	PASS
 css/CSS2/margin-padding-clear/margin-inline-002.xht	PASS
 css/CSS2/margin-padding-clear/margin-left-004.xht	PASS
@@ -958,7 +958,7 @@ css/CSS2/margin-padding-clear/margin-left-applies-to-012.xht	PASS
 css/CSS2/margin-padding-clear/margin-left-applies-to-013.xht	PASS
 css/CSS2/margin-padding-clear/margin-left-applies-to-014.xht	PASS
 css/CSS2/margin-padding-clear/margin-left-applies-to-015.xht	PASS
-css/CSS2/margin-padding-clear/margin-percentage-inherit-001.xht	FAIL
+css/CSS2/margin-padding-clear/margin-percentage-inherit-001.xht	PASS
 css/CSS2/margin-padding-clear/margin-right-004.xht	PASS
 css/CSS2/margin-padding-clear/margin-right-005.xht	PASS
 css/CSS2/margin-padding-clear/margin-right-006.xht	PASS
@@ -1190,7 +1190,7 @@ css/CSS2/margin-padding-clear/padding-bottom-applies-to-012.xht	PASS
 css/CSS2/margin-padding-clear/padding-bottom-applies-to-013.xht	PASS
 css/CSS2/margin-padding-clear/padding-bottom-applies-to-014.xht	PASS
 css/CSS2/margin-padding-clear/padding-bottom-applies-to-015.xht	PASS
-css/CSS2/margin-padding-clear/padding-em-inherit-001.xht	FAIL
+css/CSS2/margin-padding-clear/padding-em-inherit-001.xht	PASS
 css/CSS2/margin-padding-clear/padding-left-001.xht	PASS
 css/CSS2/margin-padding-clear/padding-left-002.xht	PASS
 css/CSS2/margin-padding-clear/padding-left-003.xht	PASS
@@ -1483,7 +1483,7 @@ css/CSS2/normal-flow/block-non-replaced-width-005.xht	PASS
 css/CSS2/normal-flow/block-non-replaced-width-006.xht	PASS
 css/CSS2/normal-flow/block-non-replaced-width-007.xht	PASS
 css/CSS2/normal-flow/block-replaced-height-001.xht	PASS
-css/CSS2/normal-flow/block-replaced-height-002.xht	FAIL
+css/CSS2/normal-flow/block-replaced-height-002.xht	PASS
 css/CSS2/normal-flow/block-replaced-height-006.xht	PASS
 css/CSS2/normal-flow/block-replaced-width-002.xht	PASS
 css/CSS2/normal-flow/block-replaced-width-006.xht	PASS
@@ -1600,7 +1600,7 @@ css/CSS2/normal-flow/inline-block-non-replaced-width-002.xht	PASS
 css/CSS2/normal-flow/inline-block-non-replaced-width-003.xht	PASS
 css/CSS2/normal-flow/inline-block-non-replaced-width-004.xht	PASS
 css/CSS2/normal-flow/inline-block-replaced-height-001.xht	PASS
-css/CSS2/normal-flow/inline-block-replaced-height-002.xht	FAIL
+css/CSS2/normal-flow/inline-block-replaced-height-002.xht	PASS
 css/CSS2/normal-flow/inline-block-replaced-height-003.xht	PASS
 css/CSS2/normal-flow/inline-block-replaced-height-006.xht	PASS
 css/CSS2/normal-flow/inline-block-replaced-height-009.xht	PASS
@@ -1628,7 +1628,7 @@ css/CSS2/normal-flow/inline-non-replaced-height-003.xht	PASS
 css/CSS2/normal-flow/inline-non-replaced-width-001.xht	PASS
 css/CSS2/normal-flow/inline-non-replaced-width-002.xht	PASS
 css/CSS2/normal-flow/inline-replaced-height-001.xht	PASS
-css/CSS2/normal-flow/inline-replaced-height-002.xht	FAIL
+css/CSS2/normal-flow/inline-replaced-height-002.xht	PASS
 css/CSS2/normal-flow/inline-replaced-height-003.xht	PASS
 css/CSS2/normal-flow/inline-replaced-height-006.xht	PASS
 css/CSS2/normal-flow/inline-replaced-height-009.xht	PASS
@@ -1665,7 +1665,7 @@ css/CSS2/normal-flow/inline-table-zorder-005.xht	PASS
 css/CSS2/normal-flow/inlines-002.xht	PASS
 css/CSS2/normal-flow/inlines-013.xht	PASS
 css/CSS2/normal-flow/inlines-016.xht	PASS
-css/CSS2/normal-flow/inlines-017.xht	FAIL
+css/CSS2/normal-flow/inlines-017.xht	PASS
 css/CSS2/normal-flow/inlines-020.xht	PASS
 css/CSS2/normal-flow/intrinsic-size-with-negative-margins.html	PASS
 css/CSS2/normal-flow/margin-collapse-after-float-001.html	PASS
@@ -2323,20 +2323,20 @@ css/CSS2/text/white-space-005.xht	PASS
 css/CSS2/text/white-space-006.xht	PASS
 css/CSS2/text/white-space-007.xht	PASS
 css/CSS2/text/white-space-008.xht	PASS
-css/CSS2/text/white-space-applies-to-001.xht	FAIL
-css/CSS2/text/white-space-applies-to-002.xht	FAIL
+css/CSS2/text/white-space-applies-to-001.xht	PASS
+css/CSS2/text/white-space-applies-to-002.xht	PASS
 css/CSS2/text/white-space-applies-to-003.xht	PASS
-css/CSS2/text/white-space-applies-to-005.xht	FAIL
-css/CSS2/text/white-space-applies-to-006.xht	FAIL
-css/CSS2/text/white-space-applies-to-007.xht	FAIL
-css/CSS2/text/white-space-applies-to-008.xht	FAIL
-css/CSS2/text/white-space-applies-to-009.xht	FAIL
-css/CSS2/text/white-space-applies-to-010.xht	FAIL
-css/CSS2/text/white-space-applies-to-011.xht	FAIL
-css/CSS2/text/white-space-applies-to-012.xht	FAIL
-css/CSS2/text/white-space-applies-to-013.xht	FAIL
-css/CSS2/text/white-space-applies-to-014.xht	FAIL
-css/CSS2/text/white-space-applies-to-015.xht	FAIL
+css/CSS2/text/white-space-applies-to-005.xht	PASS
+css/CSS2/text/white-space-applies-to-006.xht	PASS
+css/CSS2/text/white-space-applies-to-007.xht	PASS
+css/CSS2/text/white-space-applies-to-008.xht	PASS
+css/CSS2/text/white-space-applies-to-009.xht	PASS
+css/CSS2/text/white-space-applies-to-010.xht	PASS
+css/CSS2/text/white-space-applies-to-011.xht	PASS
+css/CSS2/text/white-space-applies-to-012.xht	PASS
+css/CSS2/text/white-space-applies-to-013.xht	PASS
+css/CSS2/text/white-space-applies-to-014.xht	PASS
+css/CSS2/text/white-space-applies-to-015.xht	PASS
 css/CSS2/text/white-space-bidirectionality-001.xht	PASS
 css/CSS2/text/white-space-collapsing-001.xht	PASS
 css/CSS2/text/white-space-collapsing-002.xht	PASS
@@ -2349,7 +2349,7 @@ css/CSS2/text/white-space-collapsing-bidi-003.xht	PASS
 css/CSS2/text/white-space-collapsing-breaks-001.xht	PASS
 css/CSS2/text/white-space-generated-content-before-001.xht	PASS
 css/CSS2/text/white-space-mixed-001.xht	FAIL
-css/CSS2/text/white-space-mixed-002.xht	FAIL
+css/CSS2/text/white-space-mixed-002.xht	PASS
 css/CSS2/text/white-space-mixed-003.xht	PASS
 css/CSS2/text/white-space-normal-001.xht	PASS
 css/CSS2/text/white-space-normal-002.xht	PASS
@@ -2370,7 +2370,7 @@ css/CSS2/text/white-space-pre-002.xht	PASS
 css/CSS2/text/white-space-pre-005.xht	PASS
 css/CSS2/text/white-space-pre-006.xht	PASS
 css/CSS2/text/white-space-pre-element-001.xht	PASS
-css/CSS2/text/white-space-processing-001.xht	FAIL
+css/CSS2/text/white-space-processing-001.xht	PASS
 css/CSS2/text/white-space-processing-002.xht	PASS
 css/CSS2/text/white-space-processing-003.xht	PASS
 css/CSS2/text/white-space-processing-004.xht	PASS
@@ -2380,18 +2380,18 @@ css/CSS2/text/white-space-processing-007.xht	PASS
 css/CSS2/text/white-space-processing-008.xht	PASS
 css/CSS2/text/white-space-processing-009.xht	PASS
 css/CSS2/text/white-space-processing-010.xht	PASS
-css/CSS2/text/white-space-processing-011.xht	FAIL
-css/CSS2/text/white-space-processing-012.xht	FAIL
+css/CSS2/text/white-space-processing-011.xht	PASS
+css/CSS2/text/white-space-processing-012.xht	PASS
 css/CSS2/text/white-space-processing-013.xht	PASS
 css/CSS2/text/white-space-processing-014.xht	PASS
 css/CSS2/text/white-space-processing-015.xht	PASS
 css/CSS2/text/white-space-processing-016.xht	PASS
 css/CSS2/text/white-space-processing-017.xht	PASS
 css/CSS2/text/white-space-processing-018.xht	PASS
-css/CSS2/text/white-space-processing-019.xht	FAIL
-css/CSS2/text/white-space-processing-020.xht	FAIL
-css/CSS2/text/white-space-processing-021.xht	FAIL
-css/CSS2/text/white-space-processing-022.xht	FAIL
+css/CSS2/text/white-space-processing-019.xht	PASS
+css/CSS2/text/white-space-processing-020.xht	PASS
+css/CSS2/text/white-space-processing-021.xht	PASS
+css/CSS2/text/white-space-processing-022.xht	PASS
 css/CSS2/text/white-space-processing-023.xht	PASS
 css/CSS2/text/white-space-processing-024.xht	PASS
 css/CSS2/text/white-space-processing-025.xht	PASS
@@ -2400,18 +2400,18 @@ css/CSS2/text/white-space-processing-027.xht	PASS
 css/CSS2/text/white-space-processing-028.xht	PASS
 css/CSS2/text/white-space-processing-029.xht	PASS
 css/CSS2/text/white-space-processing-030.xht	PASS
-css/CSS2/text/white-space-processing-031.xht	FAIL
-css/CSS2/text/white-space-processing-032.xht	FAIL
-css/CSS2/text/white-space-processing-033.xht	FAIL
-css/CSS2/text/white-space-processing-034.xht	FAIL
-css/CSS2/text/white-space-processing-035.xht	FAIL
-css/CSS2/text/white-space-processing-036.xht	FAIL
+css/CSS2/text/white-space-processing-031.xht	PASS
+css/CSS2/text/white-space-processing-032.xht	PASS
+css/CSS2/text/white-space-processing-033.xht	PASS
+css/CSS2/text/white-space-processing-034.xht	PASS
+css/CSS2/text/white-space-processing-035.xht	PASS
+css/CSS2/text/white-space-processing-036.xht	PASS
 css/CSS2/text/white-space-processing-037.xht	PASS
 css/CSS2/text/white-space-processing-038.xht	PASS
 css/CSS2/text/white-space-processing-039.xht	PASS
 css/CSS2/text/white-space-processing-040.xht	PASS
 css/CSS2/text/white-space-processing-041.xht	PASS
-css/CSS2/text/white-space-processing-042.xht	FAIL
+css/CSS2/text/white-space-processing-042.xht	PASS
 css/CSS2/text/white-space-processing-043.xht	PASS
 css/CSS2/text/white-space-processing-044.xht	PASS
 css/CSS2/text/white-space-processing-045.xht	PASS
@@ -2419,12 +2419,12 @@ css/CSS2/text/white-space-processing-046.xht	PASS
 css/CSS2/text/white-space-processing-047.xht	PASS
 css/CSS2/text/white-space-processing-048.xht	FAIL
 css/CSS2/text/white-space-processing-049.xht	PASS
-css/CSS2/text/white-space-processing-050.xht	FAIL
-css/CSS2/text/white-space-processing-051.xht	FAIL
+css/CSS2/text/white-space-processing-050.xht	PASS
+css/CSS2/text/white-space-processing-051.xht	PASS
 css/CSS2/text/white-space-processing-052.xht	PASS
 css/CSS2/text/white-space-processing-053.xht	PASS
-css/CSS2/text/white-space-processing-054.xht	FAIL
-css/CSS2/text/white-space-processing-055.xht	FAIL
+css/CSS2/text/white-space-processing-054.xht	PASS
+css/CSS2/text/white-space-processing-055.xht	PASS
 css/CSS2/text/white-space-processing-056.xht	PASS
 css/CSS2/text/word-spacing-004.xht	PASS
 css/CSS2/text/word-spacing-005.xht	PASS
@@ -2521,7 +2521,7 @@ css/CSS2/visudet/inline-block-baseline-016.html	PASS
 css/CSS2/visudet/line-height-201.html	PASS
 css/CSS2/visudet/line-height-202.html	PASS
 css/CSS2/visudet/line-height-203.html	PASS
-css/CSS2/visudet/line-height-205.html	FAIL
+css/CSS2/visudet/line-height-205.html	PASS
 css/CSS2/visudet/line-height-206.html	PASS
 css/CSS2/visudet/replaced-elements-all-auto.html	PASS
 css/CSS2/visudet/replaced-elements-height-20.html	PASS
@@ -8385,7 +8385,7 @@ css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-006.ht
 css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-007.html	PASS
 css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-quirks-fill-viewport.html	PASS
 css/css-grid/grid-lanes/intrinsic-sizing/row-defined-height.html	PASS
-css/css-grid/grid-lanes/intrinsic-sizing/row-intrinsic-inline-container-size.html	FAIL
+css/css-grid/grid-lanes/intrinsic-sizing/row-intrinsic-inline-container-size.html	PASS
 css/css-grid/grid-lanes/item-placement/column-auto-placement-001.html	PASS
 css/css-grid/grid-lanes/item-placement/column-negative-margin-001.html	FAIL
 css/css-grid/grid-lanes/item-placement/column-negative-margin-002.html	FAIL
@@ -10319,7 +10319,7 @@ css/css-lists/list-marker-paint-order.html	PASS
 css/css-lists/list-marker-rtl-string-width.html	FAIL
 css/css-lists/list-marker-symbol-bidi.html	FAIL
 css/css-lists/list-marker-with-lineheight-and-overflow-hidden-001.html	FAIL
-css/css-lists/list-style-image-gradients.html	FAIL
+css/css-lists/list-style-image-gradients.html	PASS
 css/css-lists/list-style-position-001.html	PASS
 css/css-lists/list-style-type-decimal-line-height.html	FAIL
 css/css-lists/list-style-type-decimal-vertical-lr.html	FAIL
@@ -11131,7 +11131,7 @@ css/css-multicol/fixedpos-static-pos-with-viewport-cb-001.html	FAIL
 css/css-multicol/fixedpos-static-pos-with-viewport-cb-002.html	FAIL
 css/css-multicol/fixedpos-static-pos-with-viewport-cb-003.html	FAIL
 css/css-multicol/float-and-block.html	PASS
-css/css-multicol/float-with-line-after-spanner.html	FAIL
+css/css-multicol/float-with-line-after-spanner.html	PASS
 css/css-multicol/inline-block-and-column-span-all.html	PASS
 css/css-multicol/intrinsic-size-001.html	PASS
 css/css-multicol/intrinsic-size-002.html	FAIL
@@ -18374,9 +18374,9 @@ web-animations/animation-model/animation-types/interpolation-per-property-001.ht
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-color supports animating as color of hsla()	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-color supports animating as color of rgb()	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-color supports animating as color of rgba()	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with linear easing	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-origin uses discrete animation when animating between "padding-box" and "content-box" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-origin uses discrete animation when animating between "padding-box" and "content-box" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-origin uses discrete animation when animating between "padding-box" and "content-box" with linear easing	PASS
@@ -18429,9 +18429,9 @@ web-animations/animation-model/animation-types/interpolation-per-property-001.ht
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-image-repeat uses discrete animation when animating between "stretch repeat" and "round space" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-image-repeat uses discrete animation when animating between "stretch repeat" and "round space" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-image-repeat uses discrete animation when animating between "stretch repeat" and "round space" with linear easing	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-image-source uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-image-source uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-image-source uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with linear easing	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-image-source uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-image-source uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-image-source uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-left-color supports animating as color of #RGB	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-left-color supports animating as color of #RGBa	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-left-color supports animating as color of hsl()	PASS
@@ -18762,12 +18762,12 @@ web-animations/animation-model/animation-types/interpolation-per-property-002.ht
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | line-height uses discrete animation when animating between "normal" and "10px" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | line-height uses discrete animation when animating between "normal" and "10px" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | line-height uses discrete animation when animating between "normal" and "10px" with linear easing	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style uses discrete animation when animating between "inside url("http://localhost/test-1") circle" and "outside url("http://localhost/test-2") square" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style uses discrete animation when animating between "inside url("http://localhost/test-1") circle" and "outside url("http://localhost/test-2") square" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style uses discrete animation when animating between "inside url("http://localhost/test-1") circle" and "outside url("http://localhost/test-2") square" with linear easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with linear easing	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style uses discrete animation when animating between "inside url("http://localhost/test-1") circle" and "outside url("http://localhost/test-2") square" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style uses discrete animation when animating between "inside url("http://localhost/test-1") circle" and "outside url("http://localhost/test-2") square" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style uses discrete animation when animating between "inside url("http://localhost/test-1") circle" and "outside url("http://localhost/test-2") square" with linear easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style-position uses discrete animation when animating between "inside" and "outside" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style-position uses discrete animation when animating between "inside" and "outside" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | list-style-position uses discrete animation when animating between "inside" and "outside" with linear easing	PASS
