@@ -1863,7 +1863,7 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 
 ## 2026-12-22: palette-mix() is a function value; a computed match-parent carries its used value (gap-css-d)
 
-**Context.** Three groups of the conformance gap list need values that say more than the engine stored: `font-palette: palette-mix()`, `font-style: oblique 14deg` (which computed to `oblique`) and `text-align-last: match-parent` (which computed to the parent's alignment). Most of the change is in files outside the package's paths and is in `gap-css-d.needs-outside.patch`.
+**Context.** Three groups of the conformance gap list need values that say more than the engine stored: `font-palette: palette-mix()`, `font-style: oblique 14deg` (which computed to `oblique`) and `text-align-last: match-parent` (which computed to the parent's alignment).
 
 **Decision.**
 - **`palette-mix()` is a `CSSFunctionValue`**, as `symbols()` is. Each argument is a list: the interpolation method, then each palette with its percentage. The percentages are normalized when the value is read, with the rules of `color-mix()`; a value with `calc()` stays as written, because its number is not known yet.
@@ -1878,4 +1878,4 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 - One `MatchParent` value that line layout resolves by walking up the boxes. Rejected: three readers would need the walk, and the main one is handed only the style of the root box.
 - Mixing the colours now. Not done: it needs the palette of the font file when the style is resolved, which `CSSFontSelector` does not have. A font with a mixed palette is painted with its default palette.
 
-**Not measured yet.** When this was written no engine job had finished with these changes, so the baselines are unchanged.
+**Result.** `margen-build cssparse cssstyle svgdom boxlayout animtimeline fontvalues` is green (47, 77, 5, 68, 29 and 28 tests). The engine job is green with no regression: 17 of 17 plumbing programs, 29 of 29 feature tests, 20,072 of 21,756 web-platform-tests (88 more than before: 78 of 78 in the `palette-mix()` group, 8 of 8 in the alignment group, 2 of 6 in the computed-keyword group), 1,440 of 1,682 LayoutTests, and the 1,060 render tree dumps as before. The four that still fail are the `background-position-x` and `-y` cases that contradict their own test file.

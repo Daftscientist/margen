@@ -8,7 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | style |
 | Crates | `cssparse` |
 | Effort estimate | 1 days |
-| Status | written (2026-12-22, `gap-css-d`): 2 cases on the branch, 6 in the package's patch (`gap-css-d.needs-outside.patch`); not run in the engine job yet |
+| Status | done (2026-12-22, `gap-css-d`): 8 of 8 pass in the engine job |
 | How sure the cause is | checked (test, failure line and engine code read; the first reading of the place-content cases was wrong, see Cause) |
 
 ### Cause
@@ -20,8 +20,8 @@ The first reading said that `justify-content` must accept the baseline values. T
 
 ### Brief
 
-1. Remove `anchor-center` from `consumeAlignItems` and `consumeJustifyItems` (`CSSPropertyParserConsumer+Align.cpp`). Done on the branch.
-2. Fill in `start` in `PropertyParserCustom::consumeAlignShorthand` (`CSSPropertyParserCustom.h`) when `place-content` has one value and it is a baseline. Done in the patch. It cannot be done in `consumeJustifyContent`, which sees the same text for `baseline` and for the second half of `baseline baseline`.
+1. Remove `anchor-center` from `consumeAlignItems` and `consumeJustifyItems` (`CSSPropertyParserConsumer+Align.cpp`). Done.
+2. Fill in `start` in `PropertyParserCustom::consumeAlignShorthand` (`CSSPropertyParserCustom.h`) when `place-content` has one value and it is a baseline. Done. It cannot be done in `consumeJustifyContent`, which sees the same text for `baseline` and for the second half of `baseline baseline`.
 
 ### Done when
 

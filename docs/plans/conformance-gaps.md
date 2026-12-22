@@ -35,7 +35,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 5 | [CSS Align 3: flow-start and flow-end replace flex-start and flex-end in the spec text](gaps/css-align-flow-keywords.md) **(done: 103 pass)** | 103 | 103 |  |  | 2.5 | 41.2 | style | cssparse, cssstyle, boxlayout | probable |
 | 6 | [Apple Pay buttons and -webkit-named-image](gaps/lt-apple-pay.md) | 20 |  |  | 20 | 0.5 | 40.0 | harness issue (scope: removed, not fixed) | - | checked |
 | 7 | [CSS Text 4: text-autospace values, text-spacing and text-autospace-size](gaps/css-text-autospace-spacing.md) **(not built: needs paths in textshape, svgdom and cssstyle; see the brief)** | 79 | 79 |  |  | 2 | 39.5 | style | cssparse, cssstyle | checked |
-| 8 | [font-palette: palette-mix()](gaps/css-palette-mix.md) **(written, in the package patch; not run in the engine job yet)** | 78 | 78 |  |  | 2 | 39.0 | style | cssparse, cssstyle, textshape | checked |
+| 8 | [font-palette: palette-mix()](gaps/css-palette-mix.md) **(done: 78 pass)** | 78 | 78 |  |  | 2 | 39.0 | style | cssparse, cssstyle, textshape | checked |
 | 9 | [Align: overflow-position keywords before normal](gaps/css-align-overflow-position-normal.md) **(done: 34 pass)** | 34 | 34 |  |  | 1 | 34.0 | style | cssparse, cssstyle | checked |
 | 10 | [display: multi-keyword forms of list-item](gaps/display-list-item-keywords.md) **(done: 64 pass)** | 64 | 64 |  |  | 2 | 32.0 | style | cssparse, cssstyle, boxlayout | checked |
 | 11 | [HTML parser: &lt;?...> makes a processing instruction, not a comment](gaps/html-processing-instructions.md) | 88 | 88 |  |  | 3 | 29.3 | document | htmlparse, markdom, domtree | checked |
@@ -59,14 +59,14 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 29 | [symbols() as list-style-type](gaps/css-symbols-function.md) **(done: 18 pass)** | 18 | 18 |  |  | 2 | 9.0 | style | cssparse, cssstyle, boxlayout | checked |
 | 30 | [user-select (unprefixed) and interactivity](gaps/css-ui-user-select-interactivity.md) **(done: 18 pass)** | 18 | 18 |  |  | 2 | 9.0 | style | cssparse, cssstyle, domtree | checked |
 | 31 | [Selectors: class-name prefix selectors (.foo-*)](gaps/sel-class-prefix.md) **(done: 24 pass)** | 24 | 24 |  |  | 3 | 8.0 | document | cssparse, domtree | checked |
-| 32 | [Align: baseline for content alignment, and anchor-center only for self-alignment](gaps/css-align-baseline-and-anchor-center.md) **(written: 2 on the branch, 6 in the package patch; not run in the engine job yet)** | 8 | 8 |  |  | 1 | 8.0 | style | cssparse | checked |
+| 32 | [Align: baseline for content alignment, and anchor-center only for self-alignment](gaps/css-align-baseline-and-anchor-center.md) **(done: 8 pass)** | 8 | 8 |  |  | 1 | 8.0 | style | cssparse | checked |
 | 33 | [CSS Text 4: text-align-all and text-align: justify-all](gaps/css-text-align-all.md) **(done: 8 pass)** | 8 | 8 |  |  | 1 | 8.0 | style | cssparse, cssstyle | checked |
 | 34 | [Reftest runner: a chain of references that loops back counts as FAIL](gaps/wpt-ref-cyclic-references.md) | 4 |  | 4 |  | 0.5 | 8.0 | harness issue | - | checked |
 | 35 | [Legacy values that are no longer valid: margin-trim keyword pairs and line-break: after-white-space](gaps/css-legacy-value-grammar.md) | 7 | 7 |  |  | 1 | 7.0 | style | cssparse | checked |
 | 36 | [HTML parser: U+0000 and U+FFFD handling and the frameset-ok flag](gaps/html-nul-and-frameset-ok.md) **(done: 13 pass)** | 13 | 13 |  |  | 2 | 6.5 | document | htmlparse, markdom | checked |
 | 37 | [Selectors: :has-slotted](gaps/sel-has-slotted.md) **(done: 19 pass; needs the pseudo-class entry, see the brief)** | 19 | 19 |  |  | 3 | 6.3 | document | cssparse, domtree | checked |
 | 38 | [Web animations: image values animate discretely, not as cross-fades](gaps/wa-discrete-image.md) **(done)** | 12 | 12 |  |  | 2 | 6.0 | style | cssstyle | checked |
-| 39 | [Computed values that keep a keyword or an angle](gaps/css-computed-value-keywords.md) **(2 written, in the package patch, not run in the engine job yet; 4 contradict their own test file and stay failing)** | 6 | 6 |  |  | 1.5 | 4.0 | style | cssstyle, cssparse, fontcore, boxlayout | checked |
+| 39 | [Computed values that keep a keyword or an angle](gaps/css-computed-value-keywords.md) **(done: 2 pass; 4 contradict their own test file and stay failing)** | 6 | 6 |  |  | 1.5 | 4.0 | style | cssstyle, cssparse, fontvalues, boxlayout | checked |
 | 40 | [System font keywords (caption, icon, menu, message-box, small-caption, status-bar) and -webkit-*-control](gaps/lt-system-font-keywords.md) | 9 |  |  | 9 | 1.5 | 6.0 | style | textshape, cssstyle | unconfirmed |
 | 41 | [overflow: clip with a scrolling axis stays clip](gaps/css-overflow-clip-keyword.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssstyle | checked |
 | 42 | [SVG pathLength as a CSS property](gaps/svg-path-length.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssparse, cssstyle, svgdom | checked |
@@ -188,9 +188,9 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 26. Relative colour syntax: the alpha() function | `gap-css-values` (2026-12-22) | Done. 25 of 25 pass. |
 | 29. symbols() as list-style-type | `gap-css-lists` (2026-12-22) | Done. 18 of 18 pass. |
 | 51. cross-fade() images | `gap-css-values` (2026-12-22) | Done. 8 of 8 pass. |
-| 8. font-palette: palette-mix() | `gap-css-d` (2026-12-22) | Written, all of it in the package's patch to files outside its paths (`gap-css-d.needs-outside.patch`). Not measured: the 78 tests count as failing until an engine job has run with the patch. |
-| 32. Align: baseline for content alignment, and anchor-center only for self-alignment | `gap-css-d` (2026-12-22) | Written: 2 cases on the branch, 6 in the same patch. Not measured yet. |
-| 39. Computed values that keep a keyword or an angle | `gap-css-d` (2026-12-22) | 2 of 6 written, in the same patch, not measured yet. The 4 background-position cases contradict their own test file and stay failing ([brief](gaps/css-computed-value-keywords.md)). |
+| 8. font-palette: palette-mix() | `gap-css-d` (2026-12-22) | Done. 78 of 78 pass (parsing and computed values). The mixed colours are not painted. |
+| 32. Align: baseline for content alignment, and anchor-center only for self-alignment | `gap-css-d` (2026-12-22) | Done. 8 of 8 pass. |
+| 39. Computed values that keep a keyword or an angle | `gap-css-d` (2026-12-22) | Done. 2 of 6 pass. The 4 background-position cases contradict their own test file and stay failing ([brief](gaps/css-computed-value-keywords.md)). |
 
 Together `gap-css-a` made 313 more tests pass, with no regression in either baseline.
 
@@ -364,7 +364,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** font-palette does not accept palette-mix(in &lt;color-space>, &lt;palette> &lt;percentage>?, &lt;palette> &lt;percentage>?), so every value with it is rejected, both when set and when asked for as a computed value.
 - **Crates:** `cssparse`, `cssstyle`, `textshape`
 - **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Font.cpp`; `crates/internal/fontvalues/native/Source/WebCore/platform/graphics/FontPalette.h`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
-- **Stage:** style. **Effort:** 2 days; 39.0 tests per day. **Cause is:** checked. **Status:** written (2026-12-22), in the package's patch to files outside its paths (`gap-css-d.needs-outside.patch`); no engine job has measured it yet. The mixed colours are not painted. The choices are in [DECISIONS.md](../DECISIONS.md#2026-12-22-palette-mix-is-a-function-value-a-computed-match-parent-carries-its-used-value-gap-css-d).
+- **Stage:** style. **Effort:** 2 days; 39.0 tests per day. **Cause is:** checked. **Status:** done (2026-12-22): 78 of 78 pass in the engine job. The mixed colours are not painted. The choices are in [DECISIONS.md](../DECISIONS.md#2026-12-22-palette-mix-is-a-function-value-a-computed-match-parent-carries-its-used-value-gap-css-d).
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-palette-mix.md](gaps/css-palette-mix.md)
 
@@ -715,7 +715,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** place-content rejects a single baseline value, because it copies the value to justify-content, which has no baseline values; it must fill in `start`. align-items and justify-items accept anchor-center, which only align-self and justify-self have.
 - **Crates:** `cssparse`
 - **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Align.cpp`
-- **Stage:** style. **Effort:** 1 days; 8.0 tests per day. **Cause is:** checked. **Status:** written (2026-12-22); no engine job has measured it yet. The two anchor-center cases need only the branch; the six place-content cases need the package's patch (`gap-css-d.needs-outside.patch`), because the shorthand is read in `CSSPropertyParserCustom.h`.
+- **Stage:** style. **Effort:** 1 days; 8.0 tests per day. **Cause is:** checked. **Status:** done (2026-12-22): 8 of 8 pass in the engine job, the two anchor-center cases and the six place-content cases.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-align-baseline-and-anchor-center.md](gaps/css-align-baseline-and-anchor-center.md)
 
@@ -815,9 +815,9 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT case: `css/css-fonts/parsing/font-style-computed.html \| Property font-style value 'oblique 14deg'`
   - WPT case: `css/css-text/parsing/text-align-last-computed.html \| Property text-align-last value 'match-parent'`
 - **Cause:** The first reading (the extractor resolves four properties to the wrong form) was wrong for every case. The three `font-size-adjust: from-font` cases read the fallback font because the runner loads no web font (moved to group 93). The four `background-position-x` and `-y` cases with a lone logical keyword contradict the same file, which expects the same keyword in a list to resolve; the engine resolves it, so they stay failing. `font-style: oblique 14deg` computes to "oblique" because the value type does not remember that an angle was written, and `text-align-last: match-parent` is resolved against the parent when the style is built, where the test expects the keyword.
-- **Crates:** `cssstyle`, `cssparse`, `fontcore`, `boxlayout`
+- **Crates:** `cssstyle`, `cssparse`, `fontvalues`, `boxlayout`
 - **Files:** `crates/cssparse/native/Source/WebCore/style/values/fonts/StyleFontStyle.h`; `crates/cssstyle/native/Source/WebCore/style/conversion/StyleFontStyle+Conversion.cpp`; `crates/cssparse/native/Source/WebCore/style/values/text/StyleTextAlignLast.h`; `crates/cssstyle/native/Source/WebCore/style/values/text/StyleTextAlignLast.cpp`; `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
-- **Stage:** style. **Effort:** 1.5 days; 4.0 tests per day. **Cause is:** checked. **Status:** `font-style: oblique 14deg` and `text-align-last: match-parent` are written (`gap-css-d`, 2026-12-22), in that package's patch (`gap-css-d.needs-outside.patch`); no engine job has measured them yet. The package that read the group first (`gap-style-builder`) did not change the engine. Nothing passes that did not; the list lost the three `from-font` cases (group 93) and keeps the six that still fail. The choice for background-position is in [DECISIONS.md](../DECISIONS.md#2026-12-22-overflow-clip-stays-clip-next-to-a-scrolling-axis-and-what-three-computed-value-groups-turned-out-to-be-gap-style-builder).
+- **Stage:** style. **Effort:** 1.5 days; 4.0 tests per day. **Cause is:** checked. **Status:** `font-style: oblique 14deg` and `text-align-last: match-parent` are done (`gap-css-d`, 2026-12-22): 2 of 6 pass in the engine job. The package that read the group first (`gap-style-builder`) did not change the engine. It moved the three `from-font` cases to group 93. The four background-position cases still fail. The choice for background-position is in [DECISIONS.md](../DECISIONS.md#2026-12-22-overflow-clip-stays-clip-next-to-a-scrolling-axis-and-what-three-computed-value-groups-turned-out-to-be-gap-style-builder).
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-computed-value-keywords.md](gaps/css-computed-value-keywords.md)
 
