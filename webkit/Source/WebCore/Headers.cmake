@@ -2014,6 +2014,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/stage/m/RenderFragmentStageState.h
     rendering/stage/q/RenderLayerScrollableAreaStageClients.h
     rendering/stage/q/RenderLayerScrollableAreaStageState.h
+    rendering/stage/svg-res/SVGTextStageClients.h
+    rendering/stage/svg-res/SVGTextStageState.h
     rendering/stage/t/RenderTableStageClients.h
     rendering/stage/t/RenderTableStageState.h
     rendering/stage/ud/TreeBuilderStageClients.h
