@@ -29,10 +29,97 @@
 #include "AnimationUtilities.h"
 #include "CSSKeywordValue.h"
 #include "CSSPropertyParserConsumer+Display.h"
+#include "CSSValueList.h"
+#include "CSSValuePool.h"
+#include "StyleKeyword+CSSValueCreation.h"
+#include "StyleKeyword+Logging.h"
+#include "StyleKeyword+Serialization.h"
 #include <wtf/EnumeratedArray.h>
+#include <wtf/text/TextStream.h>
 
 namespace WebCore {
 namespace Style {
+
+// MARK: - Serialization
+
+// The keywords of a display value that has flags, in their shortest form; empty when it has none.
+static Vector<CSSValueID, 3> keywordsForFlags(Display display)
+{
+    Vector<CSSValueID, 3> keywords;
+    if (display.flags.isEmpty())
+        return keywords;
+
+    if (display.isRunIn())
+        keywords.append(CSSValueRunIn);
+    else if (display.flags.contains(DisplayFlag::InlineListItem))
+        keywords.append(CSSValueInline);
+
+    switch (display.value) {
+    case DisplayType::BlockFlowRoot:
+    case DisplayType::InlineFlowRoot:
+        keywords.append(CSSValueFlowRoot);
+        break;
+    case DisplayType::BlockTable:
+        keywords.append(CSSValueTable);
+        break;
+    case DisplayType::BlockFlex:
+        keywords.append(CSSValueFlex);
+        break;
+    case DisplayType::BlockGrid:
+        keywords.append(CSSValueGrid);
+        break;
+    case DisplayType::BlockGridLanes:
+        keywords.append(CSSValueGridLanes);
+        break;
+    case DisplayType::BlockRuby:
+        keywords.append(CSSValueRuby);
+        break;
+    case DisplayType::BlockFlowListItem:
+        if (display.flags.contains(DisplayFlag::FlowRootListItem))
+            keywords.append(CSSValueFlowRoot);
+        break;
+    default:
+        break;
+    }
+
+    if (display.value == DisplayType::BlockFlowListItem || display.flags.contains(DisplayFlag::InlineListItem))
+        keywords.append(CSSValueListItem);
+    return keywords;
+}
+
+Ref<CSSValue> CSSValueCreation<Display>::operator()(CSSValuePool& pool, const ComputedStyle& style, const Display& value)
+{
+    auto keywords = keywordsForFlags(value);
+    if (keywords.isEmpty())
+        return createCSSValue(pool, style, value.value);
+    if (keywords.size() == 1)
+        return CSSKeywordValue::create(keywords[0]);
+
+    CSSValueListBuilder list;
+    for (auto keyword : keywords)
+        list.append(CSSKeywordValue::create(keyword));
+    return CSSValueList::createSpaceSeparated(WTF::move(list));
+}
+
+void Serialize<Display>::operator()(StringBuilder& builder, const CSS::SerializationContext& context, const ComputedStyle& style, const Display& value)
+{
+    auto keywords = keywordsForFlags(value);
+    if (keywords.isEmpty()) {
+        serializationForCSS(builder, context, style, value.value);
+        return;
+    }
+    builder.append(interleave(keywords, [](auto& builder, CSSValueID keyword) { builder.append(nameLiteralForSerialization(keyword)); }, ' '));
+}
+
+WTF::TextStream& operator<<(WTF::TextStream& ts, const Display& value)
+{
+    auto keywords = keywordsForFlags(value);
+    if (keywords.isEmpty())
+        return ts << value.value;
+    for (size_t i = 0; i < keywords.size(); ++i)
+        ts << (i ? " " : "") << nameLiteral(keywords[i]);
+    return ts;
+}
 
 // MARK: - Blending
 

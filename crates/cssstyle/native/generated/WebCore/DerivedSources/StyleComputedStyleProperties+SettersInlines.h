@@ -651,6 +651,13 @@ inline void ComputedStyleProperties::setFlowTolerance(Style::FlowTolerance&& val
     }
 }
 
+inline void ComputedStyleProperties::setFontLanguageOverride(Style::FontLanguageOverride&& value)
+{
+    if (value != m_inheritedRareData->fontLanguageOverride) {
+        m_inheritedRareData.access().fontLanguageOverride = WTF::move(value);
+    }
+}
+
 inline void ComputedStyleProperties::setGlyphOrientationVertical(Style::SVGGlyphOrientationVertical value)
 {
     if (value != static_cast<Style::SVGGlyphOrientationVertical>(m_svgData->inheritedFlags.glyphOrientationVertical)) {

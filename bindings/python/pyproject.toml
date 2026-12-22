@@ -3,7 +3,10 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "margen"
+# The project is `margen-engine` on PyPI (the name `margen` there belongs to another project); the package it installs is `margen`.
+# A release takes its version from the workspace (Cargo.toml), and distribution/package.py writes the wheel; this file is for
+# working on the bindings from a checkout.
+name = "margen-engine"
 version = "0.0.0"
 description = "Python bindings for Margen's web APIs (DOM, CSSOM, events, ...) over its C ABI"
 readme = "README.md"

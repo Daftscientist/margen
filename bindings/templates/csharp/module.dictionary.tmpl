@@ -2,13 +2,9 @@
 [StructLayout(LayoutKind.Sequential)]
 internal unsafe struct {{name.idl}}Struct
 {
-    public nuint StructSize;
-{{#fields}}
-{{#has_flag}}
-    public byte {{name.pascal}}Set;
-{{/has_flag}}
-    public byte {{name.pascal}};
-{{/fields}}
+{{#layout}}
+    public {{cs}} {{name.pascal}};
+{{/layout}}
 }
 
 internal static unsafe class {{name.idl}}Native
@@ -45,7 +41,7 @@ public sealed unsafe class {{name.idl}}
 {{#has_flag}}
         if (value.{{name.pascal}} is bool {{name.local}})
         {
-            native->{{name.pascal}}Set = 1;
+            native->{{has_flag_name.pascal}} = 1;
             native->{{name.pascal}} = (byte)({{name.local}} ? 1 : 0);
         }
 {{/has_flag}}

@@ -29,7 +29,9 @@
  * document thread, so a collected wrapper releases its reference directly (no `margen_release_later`).
  */
 
+const { prebuilt } = require('./prebuilt');
 const { define } = require('./dom_ffi');
+const { structLayout, unionLayout, WINDOW_INIT } = require('./layout');
 
 const IS_WINDOWS = process.platform === 'win32';
 /** How many integer arguments the calling convention passes in registers. */
@@ -58,15 +60,14 @@ const WINDOW_FUNCTIONS = [
   ['margen_window_device_pixel_ratio', [ADDRESS], 'f64'],
   ['margen_document_release', [ADDRESS], 'void'],
 ];
-/** sizeof(margen_window_init) on 64-bit platforms. */
-const WINDOW_INIT_SIZE = 120;
 
 /** An address for the empty string: `NULL` means null, so an empty string needs a real address. */
 const EMPTY = new Uint8Array(8);
 
 /**
  * Loads the library and returns the backend's functions. `file` names the shared library; without it `MARGEN_LIBRARY`
- * is used, then `libmargen` through the system's usual search.
+ * is used, then the library of the platform package npm installed with `margen` (prebuilt.js), then `libmargen` through the
+ * system's usual search.
  */
 function load(file) {
   const ffi = require('bun:ffi');
@@ -161,20 +162,18 @@ function load(file) {
   // -------------------------------------------------------------------------------------------------------------------
 
   /**
-   * A dictionary is a C struct that starts with its own size (a `size_t`), then holds `bool` members in the order of the
-   * header, a `has_` flag before each member that has no default. Members the caller leaves out keep the IDL default,
-   * which the library writes with its `_default` function.
+   * A dictionary is a C struct that starts with its own size (a `size_t`), then holds the members of the header in its
+   * order, a `has_` flag before each member that has no default. `layout` lists every member of the C struct (the
+   * generated `dom_ffi.js` writes it from the header), so the struct is as large as the engine's, whether or not the
+   * binding can set a member. `members` are the booleans a caller may set. Members the caller leaves out keep the IDL
+   * default, which the library writes with its `_default` function.
    */
-  function dictionary(fill, members) {
+  function dictionary(fill, layout, members) {
     want(fill, [ADDRESS], 'void');
-    const layout = [];
-    for (const member of members) {
-      if (member.flag) layout.push(member.flag);
-      layout.push(member.member);
-    }
-    const size = Math.ceil((8 + layout.length) / 8) * 8;
+    const { size, offsets } = structLayout(layout);
     return {
       kind: 'dict',
+      layout: { size, offsets },
       /** Fills a struct from a plain object; null for `undefined` or `null`, which the C ABI spells NULL. */
       encode(value, keep) {
         if (value === null || value === undefined) return 0;
@@ -184,31 +183,37 @@ function load(file) {
         for (const member of members) {
           const given = value[member.name];
           if (given === undefined) continue;
-          if (member.flag) struct[8 + layout.indexOf(member.flag)] = 1;
-          struct[8 + layout.indexOf(member.member)] = given ? 1 : 0;
+          if (member.flag) struct[offsets[member.flag]] = 1;
+          struct[offsets[member.member]] = given ? 1 : 0;
         }
         return pointerOf(struct);
       },
     };
   }
 
-  /** A union is `{ tag, value }`: a 4-byte tag, then (at offset 8) a bool or the address of a dictionary. */
-  function union(name, members) {
+  /**
+   * A union is `{ tag, value }`: a C enum tag, then a C union at the offset its alignment gives (8 when it holds a
+   * pointer): a bool or the address of a dictionary. `valueKinds` lists every member of that C union, so the struct is
+   * as large as the header's.
+   */
+  function union(name, valueKinds, members) {
     const expected = members.map((member) => (member.kind === 'bool' ? 'boolean' : member.interface)).join(', ');
+    const { size, offsets } = unionLayout(valueKinds);
     return {
       kind: 'union',
+      layout: { size, offsets },
       encode(value, keep) {
         if (value === null || value === undefined) return 0;
-        const struct = new DataView(new ArrayBuffer(16));
+        const struct = new DataView(new ArrayBuffer(size));
         keep.push(struct.buffer);
         const wanted = typeof value === 'boolean' ? 'bool' : typeof value === 'object' ? 'dict' : null;
         const member = members.find((candidate) => candidate.kind === wanted);
         if (!member) throw new TypeError(`expected one of ${expected} for ${name}`);
-        struct.setInt32(0, member.tag, true);
+        struct.setInt32(offsets.tag, member.tag, true);
         if (member.kind === 'bool') {
-          struct.setUint8(8, value ? 1 : 0);
+          struct.setUint8(offsets.value, value ? 1 : 0);
         } else {
-          struct.setBigUint64(8, BigInt(member.dictionary.encode(value, keep)), true);
+          struct.setBigUint64(offsets.value, BigInt(member.dictionary.encode(value, keep)), true);
         }
         return pointerOf(struct.buffer);
       },
@@ -462,7 +467,8 @@ function load(file) {
   const copyAndFreeArgs = physicalParameters('margen_string_copy_and_free', ['rawstr', 'handle']);
   want('margen_string_copy_and_free', copyAndFreeArgs.types, 'void');
 
-  const library = file || process.env.MARGEN_LIBRARY || `libmargen.${ffi.suffix}`;
+  const filename = `libmargen.${ffi.suffix}`;
+  const library = file || process.env.MARGEN_LIBRARY || prebuilt(IS_WINDOWS ? 'margen.dll' : filename) || filename;
   const spec = {};
   for (const [name, { args, returns }] of wanted) spec[name] = { args, returns };
   let opened;
@@ -495,11 +501,12 @@ function load(file) {
 
   /**
    * `margen_window_new`: fills a `margen_window_init` (margen/window.h) from the plain object the Window class passes.
-   * The library writes the defaults and the struct's size first; the offsets are those of the 64-bit platforms.
+   * The library writes the defaults and the struct's size first; the offsets are `WINDOW_INIT`'s (layout.js).
    */
   function windowNew(init) {
-    const struct = new DataView(new ArrayBuffer(WINDOW_INIT_SIZE));
+    const struct = new DataView(new ArrayBuffer(WINDOW_INIT.size));
     const keep = [struct.buffer];
+    const o = WINDOW_INIT.offsets;
     state.symbols.margen_window_init_default(pointerOf(struct.buffer));
     const putString = (offset, value) => {
       if (value === null || value === undefined) return;
@@ -508,19 +515,19 @@ function load(file) {
       struct.setBigUint64(offset, BigInt(pointerOf(bytes)), true);
       struct.setBigUint64(offset + 8, BigInt(length), true);
     };
-    putString(8, init.html);
-    putString(24, init.contentType);
-    putString(40, init.baseURL);
-    if (init.width !== undefined) struct.setUint32(56, init.width >>> 0, true);
-    if (init.height !== undefined) struct.setUint32(60, init.height >>> 0, true);
-    if (init.devicePixelRatio !== undefined) struct.setFloat64(64, Number(init.devicePixelRatio), true);
-    putString(72, init.mediaType);
-    putString(88, init.colorScheme);
+    putString(o.html, init.html);
+    putString(o.content_type, init.contentType);
+    putString(o.base_url, init.baseURL);
+    if (init.width !== undefined) struct.setUint32(o.width, init.width >>> 0, true);
+    if (init.height !== undefined) struct.setUint32(o.height, init.height >>> 0, true);
+    if (init.devicePixelRatio !== undefined) struct.setFloat64(o.device_pixel_ratio, Number(init.devicePixelRatio), true);
+    putString(o.media_type, init.mediaType);
+    putString(o.color_scheme, init.colorScheme);
     const engines = new Int32Array(Math.max(1, init.engines.length));
     engines.set(init.engines);
     keep.push(engines);
-    struct.setBigUint64(104, BigInt(pointerOf(engines)), true);
-    struct.setBigUint64(112, BigInt(init.engines.length), true);
+    struct.setBigUint64(o.engines, BigInt(pointerOf(engines)), true);
+    struct.setBigUint64(o.engine_count, BigInt(init.engines.length), true);
     const out = scratch();
     const status = state.symbols.margen_window_new(pointerOf(struct.buffer), pointerOf(out.buffer));
     keep.length = 0;   // the buffers must stay alive until the call has returned

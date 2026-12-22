@@ -30,6 +30,8 @@ run_node() {
 
 run_bun() {
     export MARGEN_LIBRARY=$lib
+    # The struct layouts bun:ffi uses match the C headers (a struct that is too small corrupts memory in the engine).
+    python3 "$here/../layout/check.py" --languages js --require-bun
     bun "$here/test/bun.test.mjs"
     MARGEN_CONFORMANCE_REPORT=$report_dir/bun.txt bun "$here/test/conformance.mjs"
     python3 "$conformance/check.py" bun "$report_dir/bun.txt"

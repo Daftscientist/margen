@@ -41,3 +41,13 @@ Note: Run before display-run-in: many run-in values also contain list-item.
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight packages `cssom-live`, `boxlayout-2 and g5-modern` own part of the same paths; start after they merge or coordinate the paths
+
+### Result (`gap-css-b`, 2026-12-22)
+
+The cause was right. All 64 tests pass in the engine job.
+
+- **Parser.** `consumeDisplay` reads `[ <display-outside> || <display-inside> ]` and `<display-outside>? && [ flow | flow-root ]? && list-item` with the keywords in any order, and writes the shortest form: "block flow list-item" is `list-item`, "list-item inline" is `inline list-item`, "flow-root list-item block" is `flow-root list-item`.
+- **Computed value.** `Style::Display` keeps the keywords layout does not implement as flags next to the display type the box is laid out as (`DisplayFlag::InlineListItem`, `DisplayFlag::FlowRootListItem`), so the computed value serializes as written in its shortest form. The flags live in the same bit fields as the type, which grow from 5 to 8 bits. These files are outside the package's paths; they came as the package's needs-outside patch, which has to be merged with it.
+- **Layout.** `inline list-item` is laid out as `inline`, and `inline flow-root list-item` as `inline-block`, both without a marker; `flow-root list-item` is laid out as `list-item` (a marker, no new formatting context). See [STUBS.md](../../STUBS.md#css-values-kept-for-the-computed-value-only-2026-12-22).
+
+Three reftests outside the list pass as well: `css/css-lists/inline-list-with-table-child.html`, `css/css-pseudo/first-letter-exclude-inline-marker.html` and `first-letter-exclude-inline-child-marker.html`. Their tests and references both use inline list items, so they match while neither side draws a marker; they say nothing yet about the marker.

@@ -71,6 +71,8 @@ StylePropertyShorthand markerShorthand();
 StylePropertyShorthand maskShorthand();
 StylePropertyShorthand maskBorderShorthand();
 StylePropertyShorthand maskPositionShorthand();
+StylePropertyShorthand maxSizeShorthand();
+StylePropertyShorthand minSizeShorthand();
 StylePropertyShorthand offsetShorthand();
 StylePropertyShorthand outlineShorthand();
 StylePropertyShorthand overflowShorthand();

@@ -1584,6 +1584,63 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 
 **What is not done.** Flex, grid and columns without a render tree; table captions and inline tables; images whose size comes from the file; sticky positioning; scrolling. Each is a row in STUBS.md, "boxlayout, part 2".
 
+## 2026-12-22: distribution: one prebuilt library, packed for each supported language
+
+**Problem.** The engine is WebKit's C++: compiling it takes a long time and a large toolchain. A user of Margen from Rust, C, C++, Python or Bun has to be able to install it without that, with the library checked, with its licences, and with a way to build it themselves when no prebuilt one exists for their machine.
+
+**Decision.**
+- **One library, `libmargen`, packed once for each language.** `cargo build --release -p margen` makes the shared library every supported language loads, and `distribution/package.py` packs it: the SDK archive for C and C++ (headers, CMake and pkg-config files, licences), the Python wheel, the npm package `@margen/margen-linux-x64` that holds the library for Bun, and the npm package `margen`. The same file that passed the conformance suite is what each package carries. A release is built once, on one commit, and each package is installed in a clean image and run through the suite before anything is published.
+- **The Rust crates carry no C++.** `margen-abi` and `margen` are published from sources staged from the workspace's with a few exact text replacements, each checked to occur once. The build script of `margen-abi` gets the library from `MARGEN_SDK_DIR`, else downloads the SDK of the crate's own release and compares its SHA-256 with the digest written into the crate, else builds the engine from source at the release's commit. A digest that does not match stops the build and is never tried against the source build. The crates are 82 KB and 166 KB, against crates.io's 10 MB.
+- **One package per language, not per crate.** The crates divide the source. The library, the wheel and the npm package are one thing, because `libmargen` is one file holding the web API of `domtree`, `markdom` and `cssstyle`. This settles the "one package per crate" row of STUBS.md's bindings section.
+- **The Python project is `margen-engine`, the module is `margen`.** `margen` on PyPI is another project's (a generated client library). The import name stays what the documentation, the conformance suite and the other languages call it. The npm package is `margen`, with its platform packages under the scope `@margen`; the crates are `margen` and `margen-abi`.
+- **The wheel and the npm package bundle the system libraries** (glib, ICU, libxml2, pcre2, zlib, liblzma), each renamed with a hash of its contents so a copy loaded by another package is not mistaken for it, with its notice. `auditwheel repair` alone would leave out glib, which its policy treats as always present; a machine without it would not load the wheel. The SDK does not bundle them and names them.
+- **Licences travel.** Every package carries the project's licence files, the text of every licence named, and `THIRD_PARTY_NOTICES.md`, which `distribution/notices.py` writes from `cargo metadata` and `docs/licences.tsv` and a check keeps current.
+- **Releases are tags.** `vX.Y.Z` (the workspace's version, which the planner checks) builds, tries and publishes, in an environment that can require approval. `test-vX.Y.Z`, or a manual run, does everything but publish; `distribution/dry-run` is the same on a developer's machine.
+- **Linux on x86-64 only**, because the engine builds only there. The targets are a table in `distribution/release.json`.
+
+**Alternatives.**
+- A static library per target for the Rust crates (the brief for this package asked for one). Rejected: the engine's C++ runtime, ICU and the other libraries would have to be linked into every Rust program, with their flags passed through the build script, and the artifact would not be the one the other four languages are tested with. The shared library is already built, exports only the C API and is covered by the conformance suite in every language.
+- Letting `auditwheel` bundle the libraries alone. Rejected, as above.
+- Several libraries, one per crate, so that a package per crate means something. Rejected: the crates compile into each other's glue and share one engine thread and one set of name tables; separate libraries would each carry their own copy.
+- Publishing the workspace's own crates. Rejected: they compile WebKit's C++ and cannot be built by a user from crates.io in any reasonable time, which is the problem this solves.
+- Falling back to the source build when a checksum fails. Rejected: a file that does not match is a broken mirror or an attack, and quietly compiling instead would hide it.
+
+**What is not done.** No release has been published, and the registry accounts do not exist (DISTRIBUTION.md, "What a release needs"). Only Linux on x86-64 has packages. The Python and Bun packages have the sample of the API the bindings have, and their release step fails until the bindings' dictionary layout is fixed (STUBS.md, "Distribution"). Node, Go, C# and Swift have no packages: they are not supported languages.
+
+## 2026-12-22: display keeps the keywords layout does not implement as flags; intrinsic auto repeats compute to none outside grid lanes; size stays the @page descriptor (gap-css-b)
+
+**Context.** Five groups of the conformance gap list need values that parse and compute but that layout does not implement: the multi-keyword forms of `display: list-item` (`inline list-item`, `flow-root list-item`), `display: run-in`, `repeat(auto-fill, auto)` and the other intrinsic auto repeats of CSS Grid 3, `font-language-override`, and the CSS Sizing 4 shorthands `size`, `min-size` and `max-size`. The web-platform-tests check the specified and the computed values.
+
+**Decision.**
+- **`Style::Display` is a display type plus flags.** The type is what layout lays the box out as; the flags (`RunIn`, `InlineListItem`, `FlowRootListItem`) are the keywords layout does not implement, kept so that the computed value serializes as written, in its shortest form. `run-in` is laid out as the block-level box of its inside keyword, `inline list-item` as `inline` (no marker), `inline flow-root list-item` as `inline-block`, `flow-root list-item` as `list-item`. Blockification and inlinification handle the flags (a run-in box blockifies to block; an inline list item blockifies to a list item). The raw value keeps the type in the low 5 bits and the flags above, so the two display bit fields of the computed style grow from 5 to 8 bits. Layout code reads `display.value` or compares with a `DisplayType` and is unchanged.
+- **An intrinsic auto repeat is a grid lanes feature.** The parser accepts it only when grid lanes are on, and only for a track size without a flexible part; tracks outside the repeat must still be fixed. On an element that is not a grid lanes container the track list computes to `none`, which is what the tests expect, and regular grid layout, which counts repetitions from fixed sizes, never meets one.
+- **`font-language-override` drops trailing spaces when it parses.** An OpenType tag is four characters padded with spaces, so `"ENG "` and `"ENG"` are the same tag; the computed and specified values are the shorter one.
+- **`size` is not a shorthand.** The name is the `@page` descriptor's property ID, which the page cascade applies as a longhand. `min-size` and `max-size` are shorthands; `size` waits for the descriptor to get an ID of its own ([group 95](plans/gaps/css-size-shorthand-name.md)).
+
+**Alternatives.**
+- New `DisplayType` values for every combination (`RunInFlex`, `InlineListItem` and the rest). Rejected: every layout switch over the type would have to place them, while layout treats each exactly as an existing type.
+- Keep the multi-keyword value as a separate computed-style field. Rejected: `display` and `originalDisplay` are copied and compared together everywhere, and a second field would have to follow both; the flags ride along in the same bits.
+- Keep an intrinsic auto repeat on a regular grid container and repeat it once. Rejected: the tests expect `none`, and regular grid layout counts repetitions from fixed sizes only.
+- Make `size` a shorthand and special-case the page cascade. Rejected: the cascade holds longhands only, and one ID cannot be both.
+
+**Result.** 277 more web-platform-tests pass in the engine job with the package's patch (92 + 64 + 54 + 21 + 28 of the five groups, three reftests with inline list items, and 15 grid lanes reftests of intrinsic auto repeats), with no regression in either baseline. What layout does not do is in [STUBS.md](STUBS.md#css-values-kept-for-the-computed-value-only-2026-12-22).
+
+## 2026-12-22: dictionary and union layouts in the bindings come from the C headers
+
+**Problem.** The Python and Bun bindings declared the C structs of dictionaries themselves, from a member list written by hand in `bindings/templates/sample_spec.py`. The list had drifted from `margen/dom.h`: `AddEventListenerOptions` lacked `signal` and `webkit_trusted_only` (16 bytes where the engine's struct is 32, so `margen_add_event_listener_options_default` wrote 16 bytes past the buffer), `EventInit` lacked `trusted`, and the `(DOMString or ElementCreationOptions)` union was 16 bytes where the header's is 24. Under the default allocator the overrun lands in padding; under `PYTHONMALLOC=malloc` it aborted with "double free or corruption". The test double's header was a second hand copy with the same omissions, so no test saw it.
+
+**Decision.**
+- `sample_spec.py` reads the members, their order and their kinds from the header (`bindings/templates/cheader.py`) and writes them into the spec as `layout` (dictionaries) and `value_layout` (unions). The Python, Bun and C# templates declare the whole struct from it; the members a caller can set (`fields`) are the booleans of the layout, minus a short list of members the bindings leave at their default (`UNBOUND`: `EventInit.trusted`, `AddEventListenerOptions.webkit_trusted_only`). A member of a type the reader does not know stops the generator instead of being guessed.
+- The Bun backend works out offsets and sizes from the layout (`lib/backends/layout.js`) instead of assuming one byte per member, and `margen_window_init`'s offsets come from the same code.
+- `bindings/layout/check.py` compares `sizeof` and `offsetof` from the C compiler, on the real headers and on the test double's, with the Python classes and with Bun's layout code. It runs in the generated-files job, in the Python and Bun test runs and in the engine run; the engine run also puts Python under `PYTHONMALLOC=malloc` and the fault handler.
+- The test double's `dom.h` structs now have the engine's members.
+
+**Why.** A struct declared by a binding has to be the engine's struct in full, so the one place that says what it is has to be the header, and a test has to fail when a copy differs. Bytes written by the engine past a too-small buffer are corruption that only some allocators show.
+
+**Alternatives.** Having `margen-bindgen` write the layout into the spec from WebIDL: the right end state, which is what the spec's reader will be when the generator fills the templates; the header is what it writes the C side from, so this step reads the header it will produce. Only the check (no change to how layouts are made): rejected, it would leave a list that has to be kept equal by hand.
+
+**What is not done.** Go, Swift and the Node addon use the C headers directly and need no layout; Python and Bun still bind only the three dictionaries of the sample.
+
 ## 2026-12-22: style follow-ups: a `.foo-*` rule is invalidated by the class prefix, `hasPotentiallyScrollableOverflow` tests both axes, and `:visited` inside `:is()` waits for the matcher (gap-style-followups)
 
 **Context.** Three follow-ups that the packages before it could not reach: the style invalidation of `.foo-*` (gap-selectors), the one reader of `overflow` written for the old `clip` pairing (gap-style-builder), and `:visited` inside `:is()` and `:where()` (gap-selectors).

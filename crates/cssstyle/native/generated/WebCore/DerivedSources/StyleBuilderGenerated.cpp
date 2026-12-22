@@ -1676,6 +1676,18 @@ public:
     {
         builderState.style().setFlowTolerance(toStyleFromCSSValue<Style::FlowTolerance>(builderState, value));
     }
+    static void applyInitialFontLanguageOverride(BuilderState& builderState)
+    {
+        builderState.style().setFontLanguageOverride(Style::ComputedStyle::initialFontLanguageOverride());
+    }
+    static void applyInheritFontLanguageOverride(BuilderState& builderState)
+    {
+        builderState.style().setFontLanguageOverride(forwardInheritedValue(builderState.parentStyle().fontLanguageOverride()));
+    }
+    static void applyValueFontLanguageOverride(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setFontLanguageOverride(toStyleFromCSSValue<Style::FontLanguageOverride>(builderState, value));
+    }
     static void applyInitialGlyphOrientationVertical(BuilderState& builderState)
     {
         builderState.style().setGlyphOrientationVertical(Style::ComputedStyle::initialGlyphOrientationVertical());
@@ -1788,25 +1800,9 @@ public:
     {
         builderState.style().setGridTemplateColumns(Style::ComputedStyle::initialGridTemplateColumns());
     }
-    static void applyInheritGridTemplateColumns(BuilderState& builderState)
-    {
-        builderState.style().setGridTemplateColumns(forwardInheritedValue(builderState.parentStyle().gridTemplateColumns()));
-    }
-    static void applyValueGridTemplateColumns(BuilderState& builderState, CSSValue& value)
-    {
-        builderState.style().setGridTemplateColumns(toStyleFromCSSValue<Style::GridTemplateList>(builderState, value));
-    }
     static void applyInitialGridTemplateRows(BuilderState& builderState)
     {
         builderState.style().setGridTemplateRows(Style::ComputedStyle::initialGridTemplateRows());
-    }
-    static void applyInheritGridTemplateRows(BuilderState& builderState)
-    {
-        builderState.style().setGridTemplateRows(forwardInheritedValue(builderState.parentStyle().gridTemplateRows()));
-    }
-    static void applyValueGridTemplateRows(BuilderState& builderState, CSSValue& value)
-    {
-        builderState.style().setGridTemplateRows(toStyleFromCSSValue<Style::GridTemplateList>(builderState, value));
     }
     static void applyInitialHangingPunctuation(BuilderState& builderState)
     {
@@ -6876,6 +6872,19 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
         break;
     case CSSPropertyID::CSSPropertyFontDisplay:
         break;
+    case CSSPropertyID::CSSPropertyFontLanguageOverride:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialFontLanguageOverride(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritFontLanguageOverride(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueFontLanguageOverride(builderState, value);
+            break;
+        }
+        break;
     case CSSPropertyID::CSSPropertyGlyphOrientationVertical:
         switch (valueType) {
         case ApplyValueType::Initial:
@@ -6999,10 +7008,10 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             BuilderFunctions::applyInitialGridTemplateColumns(builderState);
             break;
         case ApplyValueType::Inherit:
-            BuilderFunctions::applyInheritGridTemplateColumns(builderState);
+            BuilderCustom::applyInheritGridTemplateColumns(builderState);
             break;
         case ApplyValueType::Value:
-            BuilderFunctions::applyValueGridTemplateColumns(builderState, value);
+            BuilderCustom::applyValueGridTemplateColumns(builderState, value);
             break;
         }
         break;
@@ -7012,10 +7021,10 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             BuilderFunctions::applyInitialGridTemplateRows(builderState);
             break;
         case ApplyValueType::Inherit:
-            BuilderFunctions::applyInheritGridTemplateRows(builderState);
+            BuilderCustom::applyInheritGridTemplateRows(builderState);
             break;
         case ApplyValueType::Value:
-            BuilderFunctions::applyValueGridTemplateRows(builderState, value);
+            BuilderCustom::applyValueGridTemplateRows(builderState, value);
             break;
         }
         break;
@@ -10848,6 +10857,14 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
         ASSERT_NOT_REACHED();
         break;
     case CSSPropertyID::CSSPropertyMaskPosition:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyMaxSize:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyMinSize:
         ASSERT(isShorthand(id));
         ASSERT_NOT_REACHED();
         break;

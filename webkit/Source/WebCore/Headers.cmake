@@ -2448,6 +2448,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     style/values/text/StyleHangingPunctuation.h
     style/values/text/StyleHyphenateCharacter.h
+    style/values/fonts/StyleFontLanguageOverride.h
     style/values/text/StyleHyphenateLimitEdge.h
     style/values/text/StyleHyphenateLimitLines.h
     style/values/text/StyleLetterSpacing.h

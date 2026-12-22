@@ -23,6 +23,7 @@ internal unsafe struct EventInitStruct
     public byte Bubbles;
     public byte Cancelable;
     public byte Composed;
+    public byte Trusted;
 }
 
 internal static unsafe class EventInitNative
@@ -63,9 +64,11 @@ internal unsafe struct AddEventListenerOptionsStruct
 {
     public nuint StructSize;
     public byte Capture;
-    public byte PassiveSet;
+    public byte HasPassive;
     public byte Passive;
     public byte Once;
+    public void* Signal;
+    public byte WebkitTrustedOnly;
 }
 
 internal static unsafe class AddEventListenerOptionsNative
@@ -97,7 +100,7 @@ public sealed unsafe class AddEventListenerOptions
         native->Capture = (byte)(value.Capture ? 1 : 0);
         if (value.Passive is bool passive)
         {
-            native->PassiveSet = 1;
+            native->HasPassive = 1;
             native->Passive = (byte)(passive ? 1 : 0);
         }
         native->Once = (byte)(value.Once ? 1 : 0);
@@ -139,7 +142,7 @@ public sealed unsafe class ElementCreationOptions
 internal unsafe struct AddEventListenerOptionsOrBoolValueStruct
 {
     [FieldOffset(0)] public void* MemberAddEventListenerOptions;
-    [FieldOffset(0)] public byte MemberBool;
+    [FieldOffset(0)] public byte MemberBoolValue;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -187,7 +190,7 @@ public readonly unsafe struct AddEventListenerOptionsOrBool
                 native->Value.MemberAddEventListenerOptions = AddEventListenerOptions.ToNative(value._addEventListenerOptions, arena);
                 break;
             case 1:
-                native->Value.MemberBool = (byte)(value._bool_ ? 1 : 0);
+                native->Value.MemberBoolValue = (byte)(value._bool_ ? 1 : 0);
                 break;
         }
         return native;
@@ -197,6 +200,7 @@ public readonly unsafe struct AddEventListenerOptionsOrBool
 [StructLayout(LayoutKind.Explicit)]
 internal unsafe struct StringOrElementCreationOptionsValueStruct
 {
+    [FieldOffset(0)] public MargenStr MemberString;
     [FieldOffset(0)] public void* MemberElementCreationOptions;
 }
 

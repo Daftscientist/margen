@@ -41,3 +41,13 @@ Start by running the tests of this group in the engine job (`scripts/margen-engi
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight packages `cssom-live`, `boxlayout-2 and g5-modern` own part of the same paths; start after they merge or coordinate the paths
+
+### Result (`gap-css-b`, 2026-12-22)
+
+The cause was right. 92 of the 106 tests pass in the engine job; the 14 that fail moved to [grid-lanes-intrinsic-auto-repeat-count](grid-lanes-intrinsic-auto-repeat-count.md). 15 grid lanes reftests under `css/css-grid/grid-lanes/track-sizing/auto-repeat/intrinsic-auto-repeat/`, enrolled after the triage, pass as well, now that their track lists parse.
+
+- **Parser.** `consumeGridTrackOrFixedOrAutoRepeat` takes the CSS Grid 3 form of `<auto-repeat>` when grid lanes are on (`gridLanesEnabled`, on in Margen): its tracks may be `auto`, `min-content`, `max-content`, `fit-content()` and `minmax()` of those, never with a flexible part (`1fr` and `minmax(auto, 1fr)` stay invalid). The tracks outside the repeat must still be fixed sizes, as in `<auto-track-list>`.
+- **Computed value.** Grid 3 says how many times such a repeat repeats only in a grid lanes container. On any other element the track list computes to `none`, which is what the `-nogrid` tests expect and keeps intrinsic repeats out of regular grid layout, which counts repetitions from fixed sizes. This is a custom builder for `grid-template-columns` and `grid-template-rows` in `StyleBuilderCustom.h` that reads the display already applied (display is a high-priority property).
+- **Layout.** In a grid lanes container an intrinsic repeat is laid out once (one repetition): the repetition count (`RenderGrid::computeAutoRepeatTracksCount`) is worked out from fixed track sizes and does not size intrinsic tracks from the items. That is right for an empty container (the 24 `-computed` cases pass) and wrong when items give the tracks a size, which is the new group.
+
+Still failing, all in `grid-template-columns-intrinsic-auto-repeat-computed-withcontent.tentative.html` and its `-rows` twin (7 cases each): for example `repeat(auto-fill, auto)` computes to "300px" where "30px" ten times is expected.

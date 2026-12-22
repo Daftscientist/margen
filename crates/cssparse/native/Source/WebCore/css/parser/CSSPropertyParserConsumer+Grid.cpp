@@ -525,6 +525,7 @@ static std::optional<GridInflexibleOrFixedBreadth> consumeUnresolvedGridInflexib
 struct GridTrackOrFixedBreadth {
     CSS::GridTrackBreadth value;
     bool hasConsumedNonFixed { false };
+    bool hasConsumedFlex { false };
 };
 static std::optional<GridTrackOrFixedBreadth> consumeUnresolvedGridTrackOrFixedBreadth(CSSParserTokenRange& range, CSS::PropertyParserState& state)
 {
@@ -569,6 +570,7 @@ static std::optional<GridTrackOrFixedBreadth> consumeUnresolvedGridTrackOrFixedB
         return GridTrackOrFixedBreadth {
             .value = CSS::GridTrackBreadth { WTF::move(*flex) },
             .hasConsumedNonFixed = true,
+            .hasConsumedFlex = true,
         };
     }
     if (auto lengthPercentage = MetaConsumer<CSS::LengthPercentage<CSS::Nonnegative>>::consume(range, state)) {
@@ -661,6 +663,7 @@ std::optional<CSS::GridTrackSize> consumeUnresolvedGridTrackSize(CSSParserTokenR
 struct GridTrackOrFixedSize {
     CSS::GridTrackSize value;
     bool hasConsumedNonFixed { false };
+    bool hasConsumedFlex { false };
 };
 static std::optional<GridTrackOrFixedSize> consumeUnresolvedGridTrackOrFixedSize(CSSParserTokenRange& range, CSS::PropertyParserState& state)
 {
@@ -674,6 +677,7 @@ static std::optional<GridTrackOrFixedSize> consumeUnresolvedGridTrackOrFixedSize
         return GridTrackOrFixedSize {
             .value = CSS::GridTrackSize { WTF::move(trackBreadth->value) },
             .hasConsumedNonFixed = trackBreadth->hasConsumedNonFixed,
+            .hasConsumedFlex = trackBreadth->hasConsumedFlex,
         };
     }
 
@@ -721,6 +725,7 @@ static std::optional<GridTrackOrFixedSize> consumeUnresolvedGridTrackOrFixedSize
                 }
             },
             .hasConsumedNonFixed = min->hasConsumedNonFixed && max->hasConsumedNonFixed,
+            .hasConsumedFlex = max->hasConsumedFlex,
         };
     }
     default:
@@ -735,11 +740,27 @@ struct GridTrackOrFixedOrAutoRepeatResult {
     bool hasConsumedNonFixed { false };
     bool hasConsumedAutoRepeat { false };
 };
+
+// A track size that is allowed in <auto-repeat>: a <fixed-size>, or, where intrinsic auto repetition is enabled, any
+// <track-size> that has no flexible part that would make it a non-fixed size (`1fr` and `minmax(auto, 1fr)` stay invalid,
+// `minmax(30px, 1fr)` is a <fixed-size>).
+static bool isAllowedInAutoRepeat(const GridTrackOrFixedSize& trackSize, const CSS::PropertyParserState& state)
+{
+    if (!trackSize.hasConsumedNonFixed)
+        return true;
+    return state.context.gridLanesEnabled && !trackSize.hasConsumedFlex;
+}
 static std::optional<GridTrackOrFixedOrAutoRepeatResult> consumeGridTrackOrFixedOrAutoRepeat(CSSParserTokenRange& range, CSS::PropertyParserState& state)
 {
     // <track-repeat>        = repeat( [ <integer [1,∞]> ] , [ <line-names>? <track-size> ]+ <line-names>? )
     // <auto-repeat>         = repeat( [ auto-fill | auto-fit ] , [ <line-names>? <fixed-size> ]+ <line-names>? )
     // <fixed-repeat>        = repeat( [ <integer [1,∞]> ] , [ <line-names>? <fixed-size> ]+ <line-names>? )
+    //
+    // CSS Grid 3 relaxes <auto-repeat> to take intrinsic sizes ("intrinsic auto repetition", for grid lanes containers):
+    // <auto-repeat>         = repeat( [ auto-fill | auto-fit ] , [ <line-names>? <intrinsic-or-fixed-size> ]+ <line-names>? )
+    // https://drafts.csswg.org/css-grid-3/#repeat-notation
+    // The tracks of an intrinsic <auto-repeat> are reported by `hasConsumedNonFixed` like those of a <track-repeat>; the
+    // caller tells them apart with `hasConsumedAutoRepeat`.
 
     ASSERT(range.peek().functionId() == CSSValueRepeat);
 
@@ -788,6 +809,8 @@ static std::optional<GridTrackOrFixedOrAutoRepeatResult> consumeGridTrackOrFixed
     while (!args.atEnd()) {
         auto trackSize = consumeUnresolvedGridTrackOrFixedSize(args, state);
         if (!trackSize)
+            return std::nullopt;
+        if (hasConsumedAutoRepeat && !isAllowedInAutoRepeat(*trackSize, state))
             return std::nullopt;
 
         numberOfTracks++;
@@ -853,7 +876,9 @@ std::optional<CSS::GridTemplateList> consumeUnresolvedGridTemplateList(CSSParser
         break;
     }
 
-    bool hasConsumedNonFixed = false;
+    // With an <auto-repeat>, every track outside it must be a <fixed-size> (<auto-track-list>); the tracks inside it were
+    // checked by consumeGridTrackOrFixedOrAutoRepeat.
+    bool hasConsumedNonFixedOutsideAutoRepeat = false;
     bool hasConsumedAutoRepeat = false;
 
     using Track = CSS::GridTrackList::Track;
@@ -873,12 +898,12 @@ std::optional<CSS::GridTemplateList> consumeUnresolvedGridTemplateList(CSSParser
                 if (hasConsumedAutoRepeat)
                     return std::nullopt;
                 hasConsumedAutoRepeat = true;
-            }
+            } else
+                hasConsumedNonFixedOutsideAutoRepeat |= repeat->hasConsumedNonFixed;
 
-            hasConsumedNonFixed |= repeat->hasConsumedNonFixed;
             trackList.value.append(Track { WTF::move(repeat->value) });
         } else if (auto track = consumeUnresolvedGridTrackOrFixedSize(range, state)) {
-            hasConsumedNonFixed |= track->hasConsumedNonFixed;
+            hasConsumedNonFixedOutsideAutoRepeat |= track->hasConsumedNonFixed;
             trackList.value.append(Track { WTF::move(track->value) });
         } else
             return std::nullopt;
@@ -887,7 +912,7 @@ std::optional<CSS::GridTemplateList> consumeUnresolvedGridTemplateList(CSSParser
             trackList.value.append(Track { WTF::move(*lineNames) });
     } while (!range.atEnd() && range.peek().type() != DelimiterToken);
 
-    if (hasConsumedAutoRepeat && hasConsumedNonFixed)
+    if (hasConsumedAutoRepeat && hasConsumedNonFixedOutsideAutoRepeat)
         return std::nullopt;
 
     guard.commit();

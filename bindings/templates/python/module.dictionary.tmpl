@@ -3,13 +3,9 @@ class _{{name.idl}}C(ctypes.Structure):
     """`{{c}}`, laid out as the C header declares it."""
 
     _fields_ = [
-        ("struct_size", c_size_t),
-{{#fields}}
-{{#has_flag}}
-        ("{{has_flag}}", c_bool),
-{{/has_flag}}
-        ("{{c_field}}", c_bool),
-{{/fields}}
+{{#layout}}
+        ("{{c_field}}", {{py}}),
+{{/layout}}
     ]
 
 

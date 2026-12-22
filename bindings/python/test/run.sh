@@ -8,3 +8,5 @@ cd "$here"
 rm -f "$report"
 MARGEN_CONFORMANCE_REPORT=$report python3 -m unittest discover -s tests
 python3 "$here/../conformance/check.py" python "$report"
+# The ctypes structs match the C headers (a struct that is too small corrupts memory in the engine).
+python3 "$here/../layout/check.py" --languages python

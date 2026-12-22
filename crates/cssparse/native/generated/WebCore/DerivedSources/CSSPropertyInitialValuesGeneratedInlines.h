@@ -122,6 +122,7 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyContent:
     case CSSPropertyID::CSSPropertyFlowTolerance:
     case CSSPropertyID::CSSPropertyFontFeatureSettings:
+    case CSSPropertyID::CSSPropertyFontLanguageOverride:
     case CSSPropertyID::CSSPropertyFontPalette:
     case CSSPropertyID::CSSPropertyFontStyle:
     case CSSPropertyID::CSSPropertyFontVariantAlternates:

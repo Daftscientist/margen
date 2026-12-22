@@ -5,9 +5,9 @@
 
 class _{{name.idl}}Value(ctypes.Union):
     _fields_ = [
-{{#members}}
-        ("{{c_field}}", {{#type.kind==dict}}c_void_p{{/type.kind==dict}}{{#type.kind==bool}}c_bool{{/type.kind==bool}}),
-{{/members}}
+{{#value_layout}}
+        ("{{c_field}}", {{py}}),
+{{/value_layout}}
     ]
 
 

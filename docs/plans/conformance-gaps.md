@@ -31,22 +31,18 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 1 | [Turn on the CSS properties WebKit ships switched off](gaps/settings-flags-off.md) **(done: 176 pass, 59 moved to groups 90 to 92)** | 235 | 234 |  | 1 | 2 | 117.5 | style | cssparse, cssstyle, animtimeline | checked |
 | 2 | [Apple system fonts (-apple-system, system-ui design variants, system-font-width)](gaps/lt-apple-system-fonts.md) | 35 |  |  | 35 | 0.5 | 70.0 | harness issue (scope: removed, not fixed) | - | checked |
 | 3 | [WPT case reader counts test calls that are commented out](gaps/harness-commented-calls.md) | 32 | 32 |  |  | 0.5 | 64.0 | harness issue | - | checked |
-| 4 | [grid-template-columns and -rows: repeat(auto-fill or auto-fit) with intrinsic track sizes](gaps/css-grid-repeat-intrinsic.md) | 106 | 106 |  |  | 2 | 53.0 | style | cssparse, cssstyle, boxlayout | probable |
+| 4 | [grid-template-columns and -rows: repeat(auto-fill or auto-fit) with intrinsic track sizes](gaps/css-grid-repeat-intrinsic.md) **(done: 92 pass, 14 moved to group 94)** | 106 | 106 |  |  | 2 | 53.0 | style | cssparse, cssstyle, boxlayout | probable |
 | 5 | [CSS Align 3: flow-start and flow-end replace flex-start and flex-end in the spec text](gaps/css-align-flow-keywords.md) **(done: 103 pass)** | 103 | 103 |  |  | 2.5 | 41.2 | style | cssparse, cssstyle, boxlayout | probable |
 | 6 | [Apple Pay buttons and -webkit-named-image](gaps/lt-apple-pay.md) | 20 |  |  | 20 | 0.5 | 40.0 | harness issue (scope: removed, not fixed) | - | checked |
 | 7 | [CSS Text 4: text-autospace values, text-spacing and text-autospace-size](gaps/css-text-autospace-spacing.md) **(not built: needs paths in textshape, svgdom and cssstyle; see the brief)** | 79 | 79 |  |  | 2 | 39.5 | style | cssparse, cssstyle | checked |
-| 8 | [font-palette: palette-mix()](gaps/css-palette-mix.md) | 77 | 77 |  |  | 2 | 38.5 | style | cssparse, cssstyle, textshape | checked |
-| 9 | [Align: overflow-position keywords before normal](gaps/css-align-overflow-position-normal.md) **(done: 34 pass)** | 34 | 34 |  |  | 1 | 34.0 | style | cssparse, cssstyle | checked |
-
-| 7 | [CSS Text 4: text-autospace values, text-spacing and text-autospace-size](gaps/css-text-autospace-spacing.md) | 79 | 79 |  |  | 2 | 39.5 | style | cssparse, cssstyle | checked |
 | 8 | [font-palette: palette-mix()](gaps/css-palette-mix.md) | 78 | 78 |  |  | 2 | 39.0 | style | cssparse, cssstyle, textshape | checked |
-| 9 | [Align: overflow-position keywords before normal](gaps/css-align-overflow-position-normal.md) | 34 | 34 |  |  | 1 | 34.0 | style | cssparse, cssstyle | checked |
-| 10 | [display: multi-keyword forms of list-item](gaps/display-list-item-keywords.md) | 64 | 64 |  |  | 2 | 32.0 | style | cssparse, cssstyle, boxlayout | checked |
+| 9 | [Align: overflow-position keywords before normal](gaps/css-align-overflow-position-normal.md) **(done: 34 pass)** | 34 | 34 |  |  | 1 | 34.0 | style | cssparse, cssstyle | checked |
+| 10 | [display: multi-keyword forms of list-item](gaps/display-list-item-keywords.md) **(done: 64 pass)** | 64 | 64 |  |  | 2 | 32.0 | style | cssparse, cssstyle, boxlayout | checked |
 | 11 | [HTML parser: &lt;?...> makes a processing instruction, not a comment](gaps/html-processing-instructions.md) | 88 | 88 |  |  | 3 | 29.3 | document | htmlparse, markdom, domtree | checked |
-| 12 | [display: run-in](gaps/display-run-in.md) | 54 | 54 |  |  | 2 | 27.0 | style | cssparse, cssstyle | checked |
+| 12 | [display: run-in](gaps/display-run-in.md) **(done: 54 pass)** | 54 | 54 |  |  | 2 | 27.0 | style | cssparse, cssstyle | checked |
 | 13 | [Element.animate() and updateTiming(): the argument checks that JavaScript bindings do](gaps/wa-input-validation.md) | 40 | 40 |  |  | 1.5 | 26.7 | style | animtimeline | checked |
-| 14 | [font-language-override](gaps/css-font-language-override.md) | 21 | 21 |  |  | 1 | 21.0 | style | cssparse, cssstyle, textshape | checked |
-| 15 | [CSS Sizing 4: size, min-size and max-size](gaps/css-size-shorthands.md) | 38 | 38 |  |  | 2 | 19.0 | style | cssparse, cssstyle | checked |
+| 14 | [font-language-override](gaps/css-font-language-override.md) **(done: 21 pass)** | 21 | 21 |  |  | 1 | 21.0 | style | cssparse, cssstyle, textshape | checked |
+| 15 | [CSS Sizing 4: size, min-size and max-size](gaps/css-size-shorthands.md) **(done: 28 pass, 10 moved to group 95)** | 38 | 38 |  |  | 2 | 19.0 | style | cssparse, cssstyle | checked |
 | 16 | [Inline content sits one pixel low with the default serif font](gaps/wpt-ref-default-font-strut.md) | 38 |  | 38 |  | 2 | 19.0 | layout | boxlayout, textshape | probable |
 | 17 | [fit-content(&lt;length-percentage>) and stretch() as sizes](gaps/css-fit-content-function.md) | 46 | 46 |  |  | 3 | 15.3 | style | cssparse, cssstyle, boxlayout | checked |
 | 18 | [CSS Text 4: hyphenate-limit-chars and hyphenate-limit-lines](gaps/css-hyphenate-limits.md) | 30 | 30 |  |  | 2 | 15.0 | style | cssparse, cssstyle | checked |
@@ -125,9 +121,11 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 91 | [overflow-clip-margin: negative lengths](gaps/css-overflow-clip-margin-negative.md) (opened 2026-12-22) | 8 | 8 |  |  | 0.5 | 16.0 | style | cssparse, svgdom | checked |
 | 92 | [text-spacing-trim: normal, space-first, trim-start and trim-both](gaps/css-text-spacing-trim-values.md) (opened 2026-12-22) | 13 | 13 |  |  | 1.5 | 8.7 | style | cssparse, cssstyle, textshape | checked |
 | 93 | [font-size-adjust: from-font reads the fallback font in the WPT runner](gaps/wpt-web-font-in-runner.md) (opened 2026-12-22) | 3 | 3 |  |  | 1.5 | 2.0 | harness issue | - | probable |
+| 94 | [Grid lanes: how many times an intrinsic auto repeat repeats](gaps/grid-lanes-intrinsic-auto-repeat-count.md) (opened 2026-12-22) | 14 | 14 |  |  | 3 | 4.7 | layout | boxlayout | checked |
+| 95 | [size as a shorthand of width and height: the name is the @page descriptor](gaps/css-size-shorthand-name.md) (opened 2026-12-22) | 10 | 10 |  |  | 2 | 5.0 | style | cssparse, cssstyle | checked |
 | | **All 89 groups** | **1752** | **1461** | **120** | **171** | **170.5** | | | | |
 
-The totals above are those of the first triage. Groups 90 to 92 hold tests of group 1 that still fail for a new cause; they are not new failures, so they are not added to the totals.
+The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals.
 
 ## Progress
 
@@ -142,11 +140,20 @@ The totals above are those of the first triage. Groups 90 to 92 hold tests of gr
 | 37. Selectors: :has-slotted | `gap-selectors` (2026-12-22) | Done. 19 of 19 pass. The pseudo-class entry is in `webkit/Source/WebCore/css/CSSPseudoSelectors.json`, outside the package's paths, so the package's patch has to be applied with it. |
 | 45. Selectors: forgiving lists, :is()/:where() edge cases and ::part() | `gap-selectors` (2026-12-22) | Done. 8 of 8 pass. |
 | 61. :nth-last-child(An+B of S) | `gap-selectors` (2026-12-22) | Done. 4 of 4 pass. |
+| 88. :host inside :is()/:not(), and :visited inside :is()/:where() | `gap-selectors` (2026-12-22) | 1 of 2 pass. `featureless-004` passes; `is-where-visited` does not: it needs the rule collector in `cssstyle` to match one rule as an unvisited and as a visited style ([brief](gaps/wpt-ref-shadow-and-visited-selectors.md)). |
+| 4. grid-template-columns and -rows: repeat(auto-fill or auto-fit) with intrinsic track sizes | `gap-css-b` (2026-12-22) | Done. 92 of 106 pass; 14 need the repetitions counted from the items in a grid lanes container and moved to group 94. |
+| 10. display: multi-keyword forms of list-item | `gap-css-b` (2026-12-22) | Done. 64 of 64 pass with the package's patch to files outside its paths (`gap-css-b.needs-outside.patch`). |
+| 12. display: run-in | `gap-css-b` (2026-12-22) | Done. 54 of 54 pass with the same patch. |
+| 14. font-language-override | `gap-css-b` (2026-12-22) | Done. 21 of 21 pass with the same patch. |
+| 15. CSS Sizing 4: size, min-size and max-size | `gap-css-b` (2026-12-22) | Done. 28 of 38 pass; the 10 of `size` moved to group 95. |
+
 | 88. :host inside :is()/:not(), and :visited inside :is()/:where() | `gap-selectors` (2026-12-22) | 1 of 2 pass. `featureless-004` passes; `is-where-visited` does not: it needs the rule collector in `cssstyle` to match one rule as an unvisited and as a visited style, and the matcher in `domtree` to be told which one ([brief](gaps/wpt-ref-shadow-and-visited-selectors.md)). |
 
 Together `gap-css-a` made 313 more tests pass, with no regression in either baseline.
 
 Together `gap-selectors` made 56 more WPT tests pass in the committed state (24 + 19 + 8 + 4 + 1), and 9 more with the patch, with no regression in either baseline.
+
+Together `gap-css-b` made 277 more WPT tests pass with its patch: 259 of its groups, three reftests that use inline list items, and 15 grid lanes reftests of intrinsic auto repeats that were enrolled after the triage (#175). Web-platform-tests 17,229 to 17,511 of 19,302 in the engine job, LayoutTests unchanged at 1,159 of 1,385, no regression. The run also passes 5 cases of group 20 that the baseline still listed as failing; they pass on main since the selectors package's patch was merged (#168), and the baseline now holds them. Without the patch the package does not build: its `CSSProperties.json` names the new value type and parser function.
 
 ## By stage
 
@@ -250,6 +257,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Crates:** `cssparse`, `cssstyle`, `boxlayout`
 - **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Grid.cpp`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`; `webkit/Source/WebCore/css/CSSProperties.json`
 - **Stage:** style. **Effort:** 2 days; 53.0 tests per day. **Cause is:** probable.
+- **Status:** done (`gap-css-b`, 2026-12-22): 92 of 106 pass. The parser takes intrinsic sizes in an auto repeat when grid lanes are on, and outside a grid lanes container such a track list computes to `none`. The 14 cases that need the repetitions counted from the items' sizes moved to group 94, and the list is empty.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-grid-repeat-intrinsic.md](gaps/css-grid-repeat-intrinsic.md)
 
@@ -337,6 +345,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Crates:** `cssparse`, `cssstyle`, `boxlayout`
 - **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Display.cpp`; `crates/cssstyle/native/Source/WebCore/style/StyleBuilderCustom.h`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`; `webkit/Source/WebCore/css/CSSProperties.json`
 - **Stage:** style. **Effort:** 2 days; 32.0 tests per day. **Cause is:** checked.
+- **Status:** done (`gap-css-b`, 2026-12-22): 64 of 64 pass, with the package's patch to files outside its paths (`Style::Display` keeps the keywords layout does not implement as flags). Three reftests outside the list pass too (see the brief).
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/display-list-item-keywords.md](gaps/display-list-item-keywords.md)
 
@@ -365,6 +374,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Crates:** `cssparse`, `cssstyle`
 - **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Display.cpp`; `webkit/Source/WebCore/css/CSSValueKeywords.in`; `crates/cssstyle/native/Source/WebCore/style/StyleBuilderCustom.h`
 - **Stage:** style. **Effort:** 2 days; 27.0 tests per day. **Cause is:** checked.
+- **Status:** done (`gap-css-b`, 2026-12-22): 54 of 54 pass, with the same patch. `run-in` is kept for the computed value and laid out as block.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/display-run-in.md](gaps/display-run-in.md)
 
@@ -393,6 +403,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Crates:** `cssparse`, `cssstyle`, `textshape`
 - **Files:** `webkit/Source/WebCore/css/CSSProperties.json`
 - **Stage:** style. **Effort:** 1 days; 21.0 tests per day. **Cause is:** checked.
+- **Status:** done (`gap-css-b`, 2026-12-22): 21 of 21 pass, with the package's patch (the parser function and the value type). Shaping does not read the value yet.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-font-language-override.md](gaps/css-font-language-override.md)
 
@@ -407,6 +418,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Crates:** `cssparse`, `cssstyle`
 - **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Box.cpp`
 - **Stage:** style. **Effort:** 2 days; 19.0 tests per day. **Cause is:** checked.
+- **Status:** done (`gap-css-b`, 2026-12-22): 28 of 38 pass (`min-size` and `max-size`). The 10 cases of `size` moved to group 95: the name is the `@page` descriptor's.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-size-shorthands.md](gaps/css-size-shorthands.md)
 
@@ -1491,3 +1503,27 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `webkit/Source/Margen/wpt.cpp`; `scripts/verify/wpt_cases.py`
 - **Stage:** harness issue. **Effort:** 1.5 days; 2.0 tests per day. **Cause is:** probable.
 - **Brief:** [gaps/wpt-web-font-in-runner.md](gaps/wpt-web-font-in-runner.md)
+
+### 94. Grid lanes: how many times an intrinsic auto repeat repeats
+
+- **Tests:** 14 (14 WPT cases). List: [gaps/tests/grid-lanes-intrinsic-auto-repeat-count.txt](gaps/tests/grid-lanes-intrinsic-auto-repeat-count.txt). Opened 2026-12-22 from group 4.
+- **Examples:**
+  - WPT case: `css/css-grid/parsing/grid-template-columns-intrinsic-auto-repeat-computed-withcontent.tentative.html \| Property grid-template-columns value 'repeat(auto-fill, auto)'`
+  - WPT case: `css/css-grid/parsing/grid-template-rows-intrinsic-auto-repeat-computed-withcontent.tentative.html \| Property grid-template-rows value 'repeat(auto-fit, [one] auto)'`
+- **Cause:** In a grid lanes container an intrinsic auto repeat is laid out once: the repetition count is worked out from fixed track sizes, and CSS Grid 3 sizes the intrinsic tracks from the items to find it.
+- **Crates:** `boxlayout`
+- **Files:** `webkit/Source/WebCore/layout/algorithms/g5/g/RenderGridLayout.cpp`
+- **Stage:** layout. **Effort:** 3 days; 4.7 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/grid-lanes-intrinsic-auto-repeat-count.md](gaps/grid-lanes-intrinsic-auto-repeat-count.md)
+
+### 95. size as a shorthand of width and height: the name is the @page descriptor
+
+- **Tests:** 10 (10 WPT cases). List: [gaps/tests/css-size-shorthand-name.txt](gaps/tests/css-size-shorthand-name.txt). Opened 2026-12-22 from group 15.
+- **Examples:**
+  - WPT case: `css/css-sizing/parsing/size-valid.html \| e.style['size'] = "100px 100px" should set the property value`
+  - WPT case: `css/css-sizing/parsing/size-valid.html \| e.style['size'] = "auto" should set the property value`
+- **Cause:** `size` is the `@page` descriptor's property ID, which the page cascade applies as a longhand; a shorthand of the same name cannot be in the cascade, so the descriptor needs an ID of its own first.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `webkit/Source/WebCore/css/scripts/process-css-properties.py`; `crates/cssstyle/native/Source/WebCore/style/StyleBuilder.cpp`
+- **Stage:** style. **Effort:** 2 days; 5.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-size-shorthand-name.md](gaps/css-size-shorthand-name.md)

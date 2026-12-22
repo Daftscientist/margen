@@ -25,6 +25,7 @@
 #pragma once
 
 #include <WebCore/StyleValueTypes.h>
+#include <wtf/OptionSet.h>
 
 namespace WebCore {
 namespace Style {
@@ -72,16 +73,43 @@ enum class DisplayType : uint8_t {
     None
 };
 
+// Every DisplayType fits in the low bits of the raw value; the flags of Display sit above them.
+constexpr unsigned displayTypeBits = 5;
+static_assert(static_cast<unsigned>(DisplayType::None) < (1u << displayTypeBits));
+
+// Keywords of a multi-keyword display value that layout does not implement. They are kept for the computed value
+// only; `value` holds the display type the box is laid out as (docs/STUBS.md).
+enum class DisplayFlag : uint8_t {
+    // <display-outside> is `run-in` (`run-in`, `run-in flex`, `run-in list-item`, ...). The box is laid out as the
+    // block-level box of the same <display-inside>: `value` is a Block* type.
+    RunIn = 1 << 0,
+    // `inline list-item` and `inline flow-root list-item`: an inline-level list item. The box is laid out as `inline` or
+    // `inline-block`, without a marker: `value` is InlineFlow or InlineFlowRoot.
+    InlineListItem = 1 << 1,
+    // `flow-root list-item` (and `run-in flow-root list-item`): `value` is BlockFlowListItem.
+    FlowRootListItem = 1 << 2,
+};
+constexpr unsigned displayFlagBits = 3;
+
 struct Display {
     DisplayType value;
+    OptionSet<DisplayFlag> flags { };
 
     constexpr Display(DisplayType value) : value { value } { }
+    constexpr Display(DisplayType value, OptionSet<DisplayFlag> flags) : value { value }, flags { flags } { }
 
     // Special constructor for initial value.
     constexpr Display(CSS::Keyword::Inline) : value { DisplayType::InlineFlow } { }
 
-    static constexpr Display fromRaw(unsigned rawValue) { return static_cast<DisplayType>(rawValue); }
-    constexpr unsigned toRaw() const { return static_cast<unsigned>(value); }
+    // The raw value holds the type in its low `displayTypeBits` bits and the flags above them.
+    static constexpr unsigned rawBits = displayTypeBits + displayFlagBits;
+    static constexpr Display fromRaw(unsigned rawValue)
+    {
+        return { static_cast<DisplayType>(rawValue & ((1u << displayTypeBits) - 1)), OptionSet<DisplayFlag>::fromRaw(static_cast<uint8_t>(rawValue >> displayTypeBits)) };
+    }
+    constexpr unsigned toRaw() const { return static_cast<unsigned>(value) | (flags.toRaw() << displayTypeBits); }
+
+    constexpr bool isRunIn() const { return flags.contains(DisplayFlag::RunIn); }
 
     constexpr Display blockified() const;
     constexpr Display inlinified() const;
@@ -111,6 +139,13 @@ DEFINE_TYPE_WRAPPER_GET(Display, value);
 // https://drafts.csswg.org/css-display/#blockify
 constexpr Display Display::blockified() const
 {
+    // A run-in box blockifies to a block box: `value` already is its block-level type.
+    if (isRunIn())
+        return { value, flags - DisplayFlag::RunIn };
+    // An inline-level list item blockifies to a block-level one.
+    if (flags.contains(DisplayFlag::InlineListItem))
+        return value == DisplayType::InlineFlowRoot ? Display { DisplayType::BlockFlowListItem, DisplayFlag::FlowRootListItem } : Display { DisplayType::BlockFlowListItem };
+
     switch (value) {
     case DisplayType::BlockFlow:
     case DisplayType::BlockFlowRoot:
@@ -121,7 +156,7 @@ constexpr Display Display::blockified() const
     case DisplayType::BlockRuby:
     case DisplayType::BlockDeprecatedFlex:
     case DisplayType::BlockFlowListItem:
-        return value;
+        return *this;
 
     case DisplayType::InlineTable:
         return DisplayType::BlockTable;
@@ -164,6 +199,11 @@ constexpr Display Display::blockified() const
 // https://drafts.csswg.org/css-display/#inlinify
 constexpr Display Display::inlinified() const
 {
+    // A run-in box inlinifies as the block box it is laid out as. Like `list-item`, a block-level list item loses
+    // its list item part.
+    if (isRunIn() || flags.contains(DisplayFlag::FlowRootListItem))
+        return Display { value }.inlinified();
+
     switch (value) {
     case DisplayType::BlockFlow:
         return DisplayType::InlineFlowRoot;
@@ -190,7 +230,7 @@ constexpr Display Display::inlinified() const
     case DisplayType::InlineDeprecatedFlex:
     case DisplayType::RubyBase:
     case DisplayType::RubyText:
-        return value;
+        return *this;
 
     case DisplayType::BlockFlowRoot:
     case DisplayType::BlockFlowListItem:
@@ -425,6 +465,12 @@ template<> struct ValueRepresentation<DisplayType> {
         RELEASE_ASSERT_NOT_REACHED_UNDER_CONSTEXPR_CONTEXT();
     }
 };
+
+// The keywords of a display value with flags; a display value without flags is its DisplayType's representation.
+template<> struct CSSValueCreation<Display> { Ref<CSSValue> operator()(CSSValuePool&, const Style::ComputedStyle&, const Display&); };
+template<> struct Serialize<Display> { void operator()(StringBuilder&, const CSS::SerializationContext&, const Style::ComputedStyle&, const Display&); };
+
+WTF::TextStream& operator<<(WTF::TextStream&, const Display&);
 
 // MARK: - Blending
 

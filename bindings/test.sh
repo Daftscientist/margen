@@ -20,6 +20,9 @@ run() {
 echo "== templates"
 python3 -m unittest discover -s "$here/templates" -p 'test_*.py' || failed=1
 
+echo "== struct layouts"
+python3 "$here/layout/check.py" || failed=1
+
 run python python3 sh "$here/python/test/run.sh"
 run node node sh "$here/js/test/run.sh" node
 run bun bun sh "$here/js/test/run.sh" bun

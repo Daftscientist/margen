@@ -1,0 +1,52 @@
+{
+  "repository": "https://github.com/Daftscientist/margen",
+  "download_base": "https://github.com/Daftscientist/margen/releases/download",
+  "crates_io_size_limit": 10000000,
+  "targets": {
+    "x86_64-unknown-linux-gnu": {
+      "library": "libmargen.so",
+      "runner": "ubuntu-24.04",
+      "npm_os": "linux",
+      "npm_cpu": "x64",
+      "npm_libc": "glibc",
+      "wheel_platform": "manylinux_2_38_x86_64"
+    }
+  },
+  "packages": {
+    "margen": {
+      "title": "The Window and the web API (DOM, HTML elements, CSS object model)",
+      "crate": "margen",
+      "python": "margen-engine",
+      "python_module": "margen",
+      "npm": "margen",
+      "npm_native_scope": "@margen",
+      "npm_native_name": "margen"
+    }
+  },
+  "bundled_libraries": {
+    "libxml2": {
+      "licence": "MIT",
+      "match": "libxml2"
+    },
+    "glib": {
+      "licence": "LGPL-2.1-or-later",
+      "match": "libglib-2.0"
+    },
+    "icu": {
+      "licence": "Unicode-3.0",
+      "match": "libicu"
+    },
+    "pcre2": {
+      "licence": "BSD-3-Clause",
+      "match": "libpcre2"
+    },
+    "xz": {
+      "licence": "0BSD",
+      "match": "liblzma"
+    },
+    "zlib": {
+      "licence": "Zlib",
+      "match": "libz"
+    }
+  }
+}
