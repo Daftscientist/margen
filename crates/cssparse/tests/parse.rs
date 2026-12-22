@@ -271,7 +271,9 @@ fn light_dark_inside_image_set_takes_images_and_not_strings() {
     assert!(parse_value("background-image", "image-set(light-dark(linear-gradient(red, blue), image(red)) 1x)").is_some());
     assert_eq!(parse_value("background-image", "image-set(light-dark(\"light.png\", \"dark.png\") 1x)"), None);
     assert_eq!(parse_value("background-image", "light-dark(\"light.png\", \"dark.png\")"), None);
+}
 
+#[test]
 fn symbols_function_is_a_list_style_type() {
     let list_style_type = |value: &str| parse_value("list-style-type", value);
     // The type is kept except for symbolic, the default.
