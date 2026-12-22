@@ -411,6 +411,12 @@ DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
 #undef TYPE
 #undef FOR_EACH
 
+#define TYPE GridLanesPack
+#define FOR_EACH(CASE) CASE(Normal) CASE(Dense)
+DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
+#undef TYPE
+#undef FOR_EACH
+
 #define TYPE BaselineSource
 #define FOR_EACH(CASE) CASE(Auto) CASE(First) CASE(Last)
 DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
@@ -1082,7 +1088,40 @@ template<> struct Style::ValueRepresentation<Style::TextAlign> {
 
 #define TYPE Style::TextAlignLast
 #define FOR_EACH(CASE) CASE(Start) CASE(End) CASE(Left) CASE(Right) CASE(Center) CASE(Justify) CASE(Auto)
-DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
+// `match-parent` is left out: it converts to one of the MatchParent values, which needs the parent (see StyleTextAlignLast.cpp).
+DEFINE_FROM_CSS_VALUE_ID_FUNCTION
+
+constexpr CSSValueID toCSSValueID(TYPE value)
+{
+    switch (value) {
+    FOR_EACH(EMIT_TO_CSS_SWITCH_CASE)
+    case TYPE::MatchParentAuto:
+    case TYPE::MatchParentLeft:
+    case TYPE::MatchParentRight:
+    case TYPE::MatchParentCenter:
+    case TYPE::MatchParentJustify:
+        return CSSValueMatchParent;
+    }
+    ASSERT_NOT_REACHED_UNDER_CONSTEXPR_CONTEXT();
+    return CSSValueInvalid;
+}
+
+template<> struct Style::ValueRepresentation<WebCore::TYPE> {
+    template<typename... F> constexpr decltype(auto) operator()(WebCore::TYPE value, F&&... f)
+    {
+        auto visitor = WTF::makeVisitor(std::forward<F>(f)...);
+        switch (value) {
+        FOR_EACH(EMIT_VALUE_REPRESENTATION_CSS_SWITCH_CASE)
+        case WebCore::TYPE::MatchParentAuto:
+        case WebCore::TYPE::MatchParentLeft:
+        case WebCore::TYPE::MatchParentRight:
+        case WebCore::TYPE::MatchParentCenter:
+        case WebCore::TYPE::MatchParentJustify:
+            return visitor(CSS::Keyword::MatchParent { });
+        }
+        RELEASE_ASSERT_NOT_REACHED_UNDER_CONSTEXPR_CONTEXT();
+    }
+};
 #undef TYPE
 #undef FOR_EACH
 

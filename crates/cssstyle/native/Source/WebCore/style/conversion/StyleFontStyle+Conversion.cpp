@@ -71,11 +71,10 @@ auto CSSValueCreation<FontStyle>::operator()(CSSValuePool& pool, const Style::Co
     if (value.isNormal())
         return createCSSValue(pool, style, CSS::Keyword::Normal { });
 
-    if (*value.platformSlope() == italicValue()) {
-        if (value.platformAxis() == FontStyleAxis::ital)
-            return createCSSValue(pool, style, CSS::Keyword::Italic { });
+    if (value.isItalic())
+        return createCSSValue(pool, style, CSS::Keyword::Italic { });
+    if (value.isObliqueKeyword())
         return createCSSValue(pool, style, CSS::Keyword::Oblique { });
-    }
 
     return CSSFontStyleWithAngleValue::create(toCSS(FontStyle::Angle { static_cast<float>(*value.platformSlope()) }, style));
 }

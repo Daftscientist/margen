@@ -471,6 +471,11 @@ inline const Style::Filter& ComputedStyleProperties::filter() const
     return m_nonInheritedData->miscData->filter->filter;
 }
 
+inline const Style::FlowTolerance& ComputedStyleProperties::flowTolerance() const
+{
+    return m_nonInheritedData->rareData->grid->flowTolerance;
+}
+
 inline const Style::FlexBasis& ComputedStyleProperties::flexBasis() const
 {
     return m_nonInheritedData->miscData->flexibleBox->flexBasis;
@@ -516,11 +521,6 @@ inline Style::Opacity ComputedStyleProperties::floodOpacity() const
     return m_svgData->miscData->floodOpacity;
 }
 
-inline const Style::FlowTolerance& ComputedStyleProperties::flowTolerance() const
-{
-    return m_nonInheritedData->rareData->grid->flowTolerance;
-}
-
 inline const Style::FontLanguageOverride& ComputedStyleProperties::fontLanguageOverride() const
 {
     return m_inheritedRareData->fontLanguageOverride;
@@ -559,6 +559,16 @@ inline const Style::GridPosition& ComputedStyleProperties::gridItemColumnEnd() c
 inline const Style::GridPosition& ComputedStyleProperties::gridItemColumnStart() const
 {
     return m_nonInheritedData->rareData->gridItem->gridItemColumnStart;
+}
+
+inline Style::GridLanesDirection ComputedStyleProperties::gridLanesDirection() const
+{
+    return m_nonInheritedData->rareData->grid->gridLanesDirection;
+}
+
+inline GridLanesPack ComputedStyleProperties::gridLanesPack() const
+{
+    return static_cast<GridLanesPack>(m_nonInheritedData->rareData->grid->gridLanesPack);
 }
 
 inline const Style::GridPosition& ComputedStyleProperties::gridItemRowEnd() const

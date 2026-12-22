@@ -35,7 +35,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 5 | [CSS Align 3: flow-start and flow-end replace flex-start and flex-end in the spec text](gaps/css-align-flow-keywords.md) **(done: 103 pass)** | 103 | 103 |  |  | 2.5 | 41.2 | style | cssparse, cssstyle, boxlayout | probable |
 | 6 | [Apple Pay buttons and -webkit-named-image](gaps/lt-apple-pay.md) | 20 |  |  | 20 | 0.5 | 40.0 | harness issue (scope: removed, not fixed) | - | checked |
 | 7 | [CSS Text 4: text-autospace values, text-spacing and text-autospace-size](gaps/css-text-autospace-spacing.md) **(done: 77 pass, 2 moved to group 102)** | 79 | 79 |  |  | 2 | 39.5 | style | cssparse, cssstyle | checked |
-| 8 | [font-palette: palette-mix()](gaps/css-palette-mix.md) | 78 | 78 |  |  | 2 | 39.0 | style | cssparse, cssstyle, textshape | checked |
+| 8 | [font-palette: palette-mix()](gaps/css-palette-mix.md) **(done: 78 pass)** | 78 | 78 |  |  | 2 | 39.0 | style | cssparse, cssstyle, textshape | checked |
 | 9 | [Align: overflow-position keywords before normal](gaps/css-align-overflow-position-normal.md) **(done: 34 pass)** | 34 | 34 |  |  | 1 | 34.0 | style | cssparse, cssstyle | checked |
 | 10 | [display: multi-keyword forms of list-item](gaps/display-list-item-keywords.md) **(done: 64 pass)** | 64 | 64 |  |  | 2 | 32.0 | style | cssparse, cssstyle, boxlayout | checked |
 | 11 | [HTML parser: &lt;?...> makes a processing instruction, not a comment](gaps/html-processing-instructions.md) | 88 | 88 |  |  | 3 | 29.3 | document | htmlparse, markdom, domtree | checked |
@@ -53,20 +53,20 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 23 | [ime-mode](gaps/css-ime-mode.md) | 7 | 7 |  |  | 0.5 | 14.0 | style | cssparse, cssstyle | checked |
 | 24 | [Unprefixed initial-letter](gaps/css-initial-letter-unprefixed.md) | 7 | 7 |  |  | 0.5 | 14.0 | style | cssparse, cssstyle | checked |
 | 25 | [CSS Fonts 5: text-fit](gaps/css-text-fit.md) **(done: 20 pass)** | 20 | 20 |  |  | 1.5 | 13.3 | style | cssparse, cssstyle | checked |
-| 26 | [Relative colour syntax: the alpha() function](gaps/css-color-alpha-function.md) | 25 | 25 |  |  | 2 | 12.5 | style | cssparse, cssstyle | checked |
+| 26 | [Relative colour syntax: the alpha() function](gaps/css-color-alpha-function.md) **(done: 25 pass)** | 25 | 25 |  |  | 2 | 12.5 | style | cssparse, cssstyle | checked |
 | 27 | [CSS Text 4: word-space-transform](gaps/css-word-space-transform.md) **(done: 12 pass)** | 12 | 12 |  |  | 1 | 12.0 | style | cssparse, cssstyle | checked |
 | 28 | [CSS Multicol 2: column-height and column-wrap](gaps/css-multicol-height-wrap.md) **(done: 20 pass)** | 20 | 20 |  |  | 2 | 10.0 | style | cssparse, cssstyle | checked |
-| 29 | [symbols() as list-style-type](gaps/css-symbols-function.md) | 18 | 18 |  |  | 2 | 9.0 | style | cssparse, cssstyle, boxlayout | checked |
+| 29 | [symbols() as list-style-type](gaps/css-symbols-function.md) **(done: 18 pass)** | 18 | 18 |  |  | 2 | 9.0 | style | cssparse, cssstyle, boxlayout | checked |
 | 30 | [user-select (unprefixed) and interactivity](gaps/css-ui-user-select-interactivity.md) **(done: 18 pass)** | 18 | 18 |  |  | 2 | 9.0 | style | cssparse, cssstyle, domtree | checked |
 | 31 | [Selectors: class-name prefix selectors (.foo-*)](gaps/sel-class-prefix.md) **(done: 24 pass)** | 24 | 24 |  |  | 3 | 8.0 | document | cssparse, domtree | checked |
-| 32 | [Align: baseline for content alignment, and anchor-center only for self-alignment](gaps/css-align-baseline-and-anchor-center.md) | 8 | 8 |  |  | 1 | 8.0 | style | cssparse | checked |
+| 32 | [Align: baseline for content alignment, and anchor-center only for self-alignment](gaps/css-align-baseline-and-anchor-center.md) **(done: 8 pass)** | 8 | 8 |  |  | 1 | 8.0 | style | cssparse | checked |
 | 33 | [CSS Text 4: text-align-all and text-align: justify-all](gaps/css-text-align-all.md) **(done: 8 pass)** | 8 | 8 |  |  | 1 | 8.0 | style | cssparse, cssstyle | checked |
 | 34 | [Reftest runner: a chain of references that loops back counts as FAIL](gaps/wpt-ref-cyclic-references.md) | 4 |  | 4 |  | 0.5 | 8.0 | harness issue | - | checked |
 | 35 | [Legacy values that are no longer valid: margin-trim keyword pairs and line-break: after-white-space](gaps/css-legacy-value-grammar.md) | 7 | 7 |  |  | 1 | 7.0 | style | cssparse | checked |
 | 36 | [HTML parser: U+0000 and U+FFFD handling and the frameset-ok flag](gaps/html-nul-and-frameset-ok.md) **(done: 13 pass)** | 13 | 13 |  |  | 2 | 6.5 | document | htmlparse, markdom | checked |
 | 37 | [Selectors: :has-slotted](gaps/sel-has-slotted.md) **(done: 19 pass; needs the pseudo-class entry, see the brief)** | 19 | 19 |  |  | 3 | 6.3 | document | cssparse, domtree | checked |
 | 38 | [Web animations: image values animate discretely, not as cross-fades](gaps/wa-discrete-image.md) **(done)** | 12 | 12 |  |  | 2 | 6.0 | style | cssstyle | checked |
-| 39 | [Computed values that keep a keyword or an angle](gaps/css-computed-value-keywords.md) | 6 | 6 |  |  | 1.5 | 4.0 | style | cssstyle, cssparse, fontcore, boxlayout | checked |
+| 39 | [Computed values that keep a keyword or an angle](gaps/css-computed-value-keywords.md) **(done: 2 pass; 4 contradict their own test file and stay failing)** | 6 | 6 |  |  | 1.5 | 4.0 | style | cssstyle, cssparse, fontvalues, boxlayout | checked |
 | 40 | [System font keywords (caption, icon, menu, message-box, small-caption, status-bar) and -webkit-*-control](gaps/lt-system-font-keywords.md) | 9 |  |  | 9 | 1.5 | 6.0 | style | textshape, cssstyle | unconfirmed |
 | 41 | [overflow: clip with a scrolling axis stays clip](gaps/css-overflow-clip-keyword.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssstyle | checked |
 | 42 | [SVG pathLength as a CSS property](gaps/svg-path-length.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssparse, cssstyle, svgdom | checked |
@@ -78,11 +78,11 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 48 | [caret-color with two colours](gaps/css-caret-color-pair.md) | 7 | 7 |  |  | 1.5 | 4.7 | style | cssparse, cssstyle | checked |
 | 49 | [Four small value additions: opacity: auto, outline-color: auto, word-break: auto-phrase and manual, cursor with gradients](gaps/css-value-additions-misc.md) **(done: 4 pass, 5 moved to group 101)** | 9 | 9 |  |  | 2 | 4.5 | style | cssparse, cssstyle | checked |
 | 50 | [Language-dependent font choice and shaping](gaps/lt-locale-fonts.md) | 12 |  |  | 12 | 3 | 4.0 | paint | textshape | unconfirmed |
-| 51 | [cross-fade() images](gaps/css-cross-fade.md) | 8 | 8 |  |  | 2 | 4.0 | style | cssparse, cssstyle, pixpaint | checked |
+| 51 | [cross-fade() images](gaps/css-cross-fade.md) **(done: 8 pass)** | 8 | 8 |  |  | 2 | 4.0 | style | cssparse, cssstyle, pixpaint | checked |
 | 52 | [Container query units in math functions with sign()](gaps/css-math-container-units.md) | 6 | 6 |  |  | 1.5 | 4.0 | harness issue | - | checked |
 | 53 | [HTML parser: form element pointer inside template contents](gaps/html-template-form-pointer.md) **(done: 2 pass)** | 2 | 2 |  |  | 0.5 | 4.0 | document | markdom | checked |
-| 54 | [Floats: negative margins and image floats](gaps/lt-floats-legacy.md) **(5 of 7 pass)** | 7 |  |  | 7 | 2 | 3.5 | layout | boxlayout | checked |
-| 55 | [Floats that do not fit beside the line are placed too high or overlap](gaps/wpt-ref-float-does-not-fit.md) **(6 of 12 pass)** | 12 |  | 12 |  | 4 | 3.0 | layout | boxlayout | checked |
+| 54 | [Floats: negative margins and image floats](gaps/lt-floats-legacy.md) **(6 of 7 pass)** | 7 |  |  | 7 | 2 | 3.5 | layout | boxlayout | checked |
+| 55 | [Floats that do not fit beside the line are placed too high or overlap](gaps/wpt-ref-float-does-not-fit.md) **(7 of 12 pass)** | 12 |  | 12 |  | 4 | 3.0 | layout | boxlayout | checked |
 | 56 | [text-overflow with a string value](gaps/css-text-overflow-string.md) | 6 | 6 |  |  | 2 | 3.0 | style | cssparse, cssstyle, boxlayout | checked |
 | 57 | [min-width and max-width on table-column-group](gaps/wpt-ref-table-column-width.md) | 6 |  | 6 |  | 2 | 3.0 | layout | boxlayout | probable |
 | 58 | [Emoji presentation and colour emoji fonts](gaps/lt-emoji.md) | 8 |  |  | 8 | 3 | 2.7 | paint | textshape, boxpaint | unconfirmed |
@@ -96,24 +96,24 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 66 | [Hyphenation (hyphens: auto and soft hyphen rendering)](gaps/lt-hyphenation.md) **(3 of 9 pass)** | 9 |  |  | 9 | 4 | 2.2 | layout | boxlayout, textshape | checked |
 | 67 | [Variable fonts, optical sizing and the trak table](gaps/lt-font-variations.md) | 6 |  |  | 6 | 3 | 2.0 | paint | textshape | unconfirmed |
 | 68 | [Vertical writing mode text](gaps/lt-vertical-text.md) **(1 of 6 passes)** | 6 |  |  | 6 | 3 | 2.0 | layout | boxlayout, textshape | checked |
-| 69 | [A box that makes its own formatting context next to a float: margins and size](gaps/wpt-ref-bfc-beside-float.md) **(0 of 6 pass)** | 6 |  | 6 |  | 3 | 2.0 | layout | boxlayout | checked |
+| 69 | [A box that makes its own formatting context next to a float: margins and size](gaps/wpt-ref-bfc-beside-float.md) **(3 of 6 pass)** | 6 |  | 6 |  | 3 | 2.0 | layout | boxlayout | checked |
 | 70 | [Line box and intrinsic size details](gaps/wpt-ref-line-box-sizing.md) **(3 of 6 pass)** | 6 |  | 6 |  | 3 | 2.0 | layout | boxlayout, textshape | checked |
 | 71 | [Style singletons](gaps/lt-style-edge-cases.md) | 4 |  |  | 4 | 2 | 2.0 | style | cssstyle, domtree | unconfirmed |
 | 72 | [text-overflow: ellipsis placement](gaps/lt-text-overflow.md) **(2 of 4 pass)** | 4 |  |  | 4 | 2 | 2.0 | layout | boxlayout | checked |
-| 73 | [Clearance: when a cleared block gets no clearance](gaps/wpt-ref-clearance.md) **(1 of 4 passes)** | 4 |  | 4 |  | 2 | 2.0 | layout | boxlayout | checked |
+| 73 | [Clearance: when a cleared block gets no clearance](gaps/wpt-ref-clearance.md) **(3 of 4 pass)** | 4 |  | 4 |  | 2 | 2.0 | layout | boxlayout | checked |
 | 74 | [Paint order of floats against overflow scrollers and positioned boxes](gaps/wpt-ref-float-paint-order.md) | 4 |  | 4 |  | 2 | 2.0 | paint | boxpaint | unconfirmed |
 | 75 | [width: -webkit-fill-available and height: fill-available](gaps/lt-fill-available.md) | 3 |  |  | 3 | 1.5 | 2.0 | layout | cssparse, boxlayout | unconfirmed |
 | 76 | [Kana voiced sound marks and Vietnamese NFD](gaps/lt-text-normalization.md) | 3 |  |  | 3 | 1.5 | 2.0 | paint | textshape | unconfirmed |
 | 77 | [em and percentage lengths inherited as computed values](gaps/wpt-ref-inherited-em-lengths.md) | 3 |  | 3 |  | 1.5 | 2.0 | style | cssstyle | checked |
 | 78 | [Reftests that need script to reach their final state](gaps/wpt-ref-needs-script.md) | 2 |  | 2 |  | 1 | 2.0 | harness issue | - | checked |
-| 79 | [Block and inline layout singletons](gaps/lt-block-inline-layout-edge-cases.md) | 5 |  |  | 5 | 3 | 1.7 | layout | boxlayout | unconfirmed |
-| 80 | [text-box-edge and text-box-trim](gaps/lt-text-box-trim.md) | 4 |  |  | 4 | 2.5 | 1.6 | layout | boxlayout | probable |
+| 79 | [Block and inline layout singletons](gaps/lt-block-inline-layout-edge-cases.md) **(3 of 5 pass)** | 5 |  |  | 5 | 3 | 1.7 | layout | boxlayout | checked |
+| 80 | [text-box-edge and text-box-trim](gaps/lt-text-box-trim.md) **(0 of 4 pass)** | 4 |  |  | 4 | 2.5 | 1.6 | layout | boxlayout | checked |
 | 81 | [Inline box decorations: box-decoration-break: clone, background-clip: text](gaps/lt-inline-decoration-painting.md) | 3 |  |  | 3 | 2 | 1.5 | paint | boxpaint | unconfirmed |
 | 82 | [white-space: mixed collapse and preserve in one block](gaps/wpt-ref-white-space-mixed.md) **(2 of 3 pass)** | 3 |  | 3 |  | 2 | 1.5 | layout | boxlayout | checked |
-| 83 | [A block inside an inline together with floats or a relative position](gaps/wpt-ref-block-in-inline.md) | 4 |  | 4 |  | 3 | 1.3 | layout | boxlayout | unconfirmed |
+| 83 | [A block inside an inline together with floats or a relative position](gaps/wpt-ref-block-in-inline.md) **(2 of 4 pass)** | 4 |  | 4 |  | 3 | 1.3 | paint | paintcompose | checked |
 | 84 | [Paint singletons](gaps/lt-paint-edge-cases.md) | 2 |  |  | 2 | 1.5 | 1.3 | paint | boxpaint | unconfirmed |
-| 85 | [Auto margins on a block box, and max-height separating margins](gaps/wpt-ref-block-width-margin-edge.md) | 2 |  | 2 |  | 1.5 | 1.3 | layout | boxlayout | unconfirmed |
-| 86 | [Root element: display none on html, and margin collapsing through the root](gaps/wpt-ref-root-element.md) | 2 |  | 2 |  | 1.5 | 1.3 | layout | boxlayout, cssstyle | probable |
+| 85 | [Auto margins on a block box, and max-height separating margins](gaps/wpt-ref-block-width-margin-edge.md) **(1 of 2 passes)** | 2 |  | 2 |  | 1.5 | 1.3 | layout | boxlayout | checked |
+| 86 | [Root element: display none on html, and margin collapsing through the root](gaps/wpt-ref-root-element.md) **(1 of 2 passes)** | 2 |  | 2 |  | 1.5 | 1.3 | paint | paintcompose | checked |
 | 87 | [Bidirectional text in lines with inline boxes](gaps/wpt-ref-bidi-lines.md) **(1 of 2 passes)** | 2 |  | 2 |  | 2 | 1.0 | layout | boxlayout | checked |
 | 88 | [:host inside :is()/:not() in declarative shadow DOM, and :visited inside :is()/:where()](gaps/wpt-ref-shadow-and-visited-selectors.md) **(done: 2 of 2 pass)** | 2 |  | 2 |  | 2 | 1.0 | document | domtree, cssparse | checked |
 | 89 | [@keyframes in a tree scope with var() and anchor positioning](gaps/wpt-ref-anchor-positioning.md) | 1 |  | 1 |  | 3 | 0.3 | style | animtimeline, cssstyle | checked |
@@ -122,16 +122,21 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 
 | 92 | [text-spacing-trim: normal, space-first, trim-start and trim-both](gaps/css-text-spacing-trim-values.md) **(done: 13 pass)** (opened 2026-12-22) | 13 | 13 |  |  | 1.5 | 8.7 | style | cssparse, cssstyle, textshape | checked |
 | 93 | [font-size-adjust: from-font reads the fallback font in the WPT runner](gaps/wpt-web-font-in-runner.md) (opened 2026-12-22) | 3 | 3 |  |  | 1.5 | 2.0 | harness issue | - | probable |
-| 94 | [Grid lanes: how many times an intrinsic auto repeat repeats](gaps/grid-lanes-intrinsic-auto-repeat-count.md) (opened 2026-12-22) | 14 | 14 |  |  | 3 | 4.7 | layout | boxlayout | checked |
+| 94 | [Grid lanes: how many times an intrinsic auto repeat repeats](gaps/grid-lanes-intrinsic-auto-repeat-count.md) **(done: 12 pass, 2 moved to group 114)** (opened 2026-12-22) | 14 | 14 |  |  | 3 | 4.7 | layout | boxlayout | checked |
 | 95 | [size as a shorthand of width and height: the name is the @page descriptor](gaps/css-size-shorthand-name.md) (opened 2026-12-22) | 10 | 10 |  |  | 2 | 5.0 | style | cssparse, cssstyle | checked |
 | 96 | [Reversed counters count down: counter-reset: reversed(name) without an integer](gaps/css-counter-reversed-count-down.md) **(done: 56 of 62 pass)** (opened 2026-12-22) | 62 |  | 62 |  | 3 | 20.7 | layout | rendertree | checked |
 | 97 | [Pages that need the default font to match another font](gaps/lt-default-font-metrics.md) (opened 2026-12-22) | 4 |  |  | 4 | 1 | 4.0 | layout | textshape | checked |
 | 100 | [fit-content() and stretch(): the argument in layout](gaps/fit-content-function-layout.md) (opened 2026-12-22) | 2 |  | 2 |  | 2 | 1.0 | layout | boxlayout, svgdom | checked |
 | 101 | [Values one WPT test requires and another forbids: cursor with gradients, opacity: auto](gaps/wpt-contradicting-value-tests.md) (opened 2026-12-22) | 5 | 5 |  |  | 0.5 | 10.0 | harness issue | - | checked |
 | 102 | [text-autospace and text-spacing-trim: the initial value normal](gaps/css-text-spacing-initial-values.md) (opened 2026-12-22) | 2 | 2 |  |  | 3 | 0.7 | layout | cssparse, fontvalues, fontcore, boxlayout | checked |
+| 110 | [Baseline content alignment in grid items: align-content: baseline](gaps/grid-baseline-content-alignment.md) (opened 2026-12-22) | 12 |  | 12 |  | 4 | 3.0 | layout | rendertree, boxlayout | checked |
+| 111 | [The baselines and heights of multi-column containers](gaps/multicol-container-baselines.md) (opened 2026-12-22) | 9 |  | 9 |  | 2 | 4.5 | layout | boxlayout | checked |
+| 112 | [Form controls as grid items: fixed theme sizes, button text colour, overflow of text fields](gaps/grid-form-control-items.md) (opened 2026-12-22) | 6 |  | 6 |  | 2 | 3.0 | style | cssstyle | checked |
+| 113 | [Grid: sizes that depend on each other across the two axes](gaps/grid-track-sizing-cycles.md) (opened 2026-12-22) | 9 |  | 9 |  | 5 | 1.8 | layout | rendertree, boxlayout | checked |
+| 114 | [Grid tests whose reference does not follow the specification or needs another font](gaps/grid-tests-against-reference.md) (opened 2026-12-22) | 25 | 2 | 23 |  | 1 | 25.0 | harness issue | - | checked |
 | | **All 89 groups** | **1752** | **1461** | **120** | **171** | **170.5** | | | | |
 
-The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either. Group 97 holds four LayoutTests that passed before group 16 was done; they are not in the totals either. Group 100 holds two reftests that failed in the baseline but were in no group, group 101 five tests of group 49, and group 102 two tests of group 7; none is added to the totals.
+The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either. Group 97 holds four LayoutTests that passed before group 16 was done; they are not in the totals either. Group 100 holds two reftests that failed in the baseline but were in no group, group 101 five tests of group 49, and group 102 two tests of group 7; none is added to the totals. Groups 110 to 114 hold the 61 tests of `css/css-grid` that fail after `gap-grid-lanes`: 59 reftests that were in no group, because grid tests were enrolled after the triage (#175), and two cases of group 94. They are not added to the totals.
 
 ## Progress
 
@@ -162,16 +167,21 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 38. Web animations: image values animate discretely | `gap-parser-anim` (2026-12-22) | Done. 12 of 12 pass. The change is one function in `cssstyle` (`crossfadeBlend`). |
 | 89. @keyframes in a tree scope with var() and anchor positioning | `gap-parser-anim` (2026-12-22) | Still fails, cause confirmed: the page needs anchor positioning, which the engine does not do ([brief](gaps/wpt-ref-anchor-positioning.md)). |
 | 44. Text after an inline-block or float is offset by a fraction of a pixel | `gap-inline-floats` (2026-12-22) | 0 of 14 pass. Ten tests have the right layout and differ in the anti-aliasing of glyphs, four want another baseline than WebKit gives. ([brief](gaps/wpt-ref-subpixel-text-offset.md#result)) |
-| 54. Floats: negative margins and image floats | `gap-inline-floats` (2026-12-22) | 5 of 7 pass. Four tests show the outline of an image without a source, one a block beside a float that `RenderBlockFlow` places, one the width of a word. ([brief](gaps/lt-floats-legacy.md#result)) |
-| 55. Floats that do not fit beside the line are placed too high or overlap | `gap-inline-floats` (2026-12-22) | 6 of 12 pass. Lines treated a float as a place to break unbreakable content, and ignored floats without height; the outside-left and outside-right tests are placed in `RenderBlockFlow`. ([brief](gaps/wpt-ref-float-does-not-fit.md#result)) |
+| 54. Floats: negative margins and image floats | `gap-inline-floats`, `gap-block-floats` (2026-12-22) | 6 of 7 pass. Four tests showed the outline of an image without a source, one a block with a negative margin beside a float. The one that fails depends on the width of a word. ([brief](gaps/lt-floats-legacy.md#result)) |
+| 55. Floats that do not fit beside the line are placed too high or overlap | `gap-inline-floats`, `gap-block-floats` (2026-12-22) | 7 of 12 pass. Lines treated a float as a place to break unbreakable content, and ignored floats without height. No current browser passes four of the 5 that fail, and one contradicts tests of WebKit. ([brief](gaps/wpt-ref-float-does-not-fit.md#result)) |
 | 60. inline-block with vertical-align: bottom and a bottom margin | `gap-inline-floats` (2026-12-22) | 0 of 4 pass. The tests and their reference are different pages. ([brief](gaps/wpt-ref-inline-block-valign-margin.md#result)) |
 | 62. Text layout singletons | `gap-inline-floats` (2026-12-22) | 3 of 10 pass. Glyphs and widths of fonts the machine does not have or that differ from the ones the tests were made with, and one difference of paint. None is in the inline layout code. ([brief](gaps/lt-text-layout-edge-cases.md#result)) |
 | 66. Hyphenation (hyphens: auto and soft hyphen rendering) | `gap-inline-floats` (2026-12-22) | 3 of 9 pass. There was no hyphenation. English text is hyphenated now; the tests that remain have the line breaks of another dictionary or font written into the reference. ([brief](gaps/lt-hyphenation.md#result)) |
 | 68. Vertical writing mode text | `gap-inline-floats` (2026-12-22) | 1 of 6 passes. A decoration line is snapped to device pixels along the text in vertical modes; the others need fonts or widths the machine does not have. ([brief](gaps/lt-vertical-text.md#result)) |
-| 69. A box that makes its own formatting context next to a float: margins and size | `gap-inline-floats` (2026-12-22) | 0 of 6 pass. `RenderBlockFlow` places a block that makes its own formatting context, not the layout core. One of the six tests is about the width of a table with a wide caption. ([brief](gaps/wpt-ref-bfc-beside-float.md#result)) |
+| 69. A box that makes its own formatting context next to a float: margins and size | `gap-inline-floats`, `gap-block-floats` (2026-12-22) | 3 of 6 pass. Margins beside a float are counted once per side now. Two that fail overlap a float outside of the container in every browser, one is about a table with a wide caption. ([brief](gaps/wpt-ref-bfc-beside-float.md#result)) |
 | 70. Line box and intrinsic size details | `gap-inline-floats` (2026-12-22) | 3 of 6 pass. Three tests needed the metrics of group 16; the others disagree with their reference or with a test of WebKit. ([brief](gaps/wpt-ref-line-box-sizing.md#result)) |
 | 72. text-overflow: ellipsis placement | `gap-inline-floats` (2026-12-22) | 2 of 4 pass. The page does not focus the element with `autofocus`; the two float tests are rendered without a difference and fail because they ask for one. ([brief](gaps/lt-text-overflow.md#result)) |
-| 73. Clearance: when a cleared block gets no clearance | `gap-inline-floats` (2026-12-22) | 1 of 4 passes. Clearance is computed in `RenderBlockFlow`, not in the layout core. ([brief](gaps/wpt-ref-clearance.md#result)) |
+| 73. Clearance: when a cleared block gets no clearance | `gap-inline-floats`, `gap-block-floats` (2026-12-22) | 3 of 4 pass. Clearance is decided from every margin that collapses. The one that fails is about the baseline of a table with empty cells. ([brief](gaps/wpt-ref-clearance.md#result)) |
+| 79. Block and inline layout singletons | `gap-block-floats` (2026-12-22) | 3 of 5 pass, two of them before. The list marker beside a flex container is fixed; one test needs a script, one is table layout. ([brief](gaps/lt-block-inline-layout-edge-cases.md#result)) |
+| 80. text-box-edge and text-box-trim | `gap-block-floats` (2026-12-22) | 0 of 4 pass. One reference has the metrics of another font, two follow an older draft, one needs `line-fit-edge`, which is off as in WebKit. ([brief](gaps/lt-text-box-trim.md#result)) |
+| 83. A block inside an inline together with floats or a relative position | `gap-block-floats` (2026-12-22) | 2 of 4 pass, both before. The layout is right; floats in an inline box with an offset or a layer are painted without them. ([brief](gaps/wpt-ref-block-in-inline.md#result)) |
+| 85. Auto margins on a block box, and max-height separating margins | `gap-block-floats` (2026-12-22) | 1 of 2 passes. The other contradicts a test that passes. ([brief](gaps/wpt-ref-block-width-margin-edge.md#result)) |
+| 86. Root element: display none on html, and margin collapsing through the root | `gap-block-floats` (2026-12-22) | 1 of 2 passes. The background image of the root element starts at its box now. The other contradicts CSS Backgrounds 3. ([brief](gaps/wpt-ref-root-element.md#result)) |
 | 82. white-space: mixed collapse and preserve in one block | `gap-inline-floats` (2026-12-22) | 2 of 3 pass. One stray pixel of paint, the metrics of group 16, and one conflict with a test of WebKit. ([brief](gaps/wpt-ref-white-space-mixed.md#result)) |
 | 87. Bidirectional text in lines with inline boxes | `gap-inline-floats` (2026-12-22) | 1 of 2 passes. White space did not collapse across bidi control characters; the other test has the right layout. ([brief](gaps/wpt-ref-bidi-lines.md#result)) |
 
@@ -187,6 +197,13 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 49. Four small value additions: opacity: auto, outline-color: auto, word-break: auto-phrase and manual, cursor with gradients | `gap-css-c` (2026-12-22) | Done. 4 of 9 pass; the 5 that other WPT tests contradict moved to group 101. |
 | 90. line-clamp, max-lines, block-ellipsis and continue: the current draft | `gap-css-c` (2026-12-22) | Done. 38 of 38 pass, the LayoutTest included. |
 | 91. overflow-clip-margin: negative lengths | `gap-css-c` (2026-12-22) | Done. 8 of 8 pass. |
+| 26. Relative colour syntax: the alpha() function | `gap-css-values` (2026-12-22) | Done. 25 of 25 pass. |
+| 29. symbols() as list-style-type | `gap-css-lists` (2026-12-22) | Done. 18 of 18 pass. |
+| 51. cross-fade() images | `gap-css-values` (2026-12-22) | Done. 8 of 8 pass. |
+| 8. font-palette: palette-mix() | `gap-css-d` (2026-12-22) | Done. 78 of 78 pass (parsing and computed values). The mixed colours are not painted. |
+| 32. Align: baseline for content alignment, and anchor-center only for self-alignment | `gap-css-d` (2026-12-22) | Done. 8 of 8 pass. |
+| 39. Computed values that keep a keyword or an angle | `gap-css-d` (2026-12-22) | Done. 2 of 6 pass. The 4 background-position cases contradict their own test file and stay failing ([brief](gaps/css-computed-value-keywords.md)). |
+| 94. Grid lanes: how many times an intrinsic auto repeat repeats | `gap-grid-lanes` (2026-12-22) | Done. 12 of 14 pass; the other two contradict the rest of their files and moved to group 114. |
 
 Together `gap-css-a` made 313 more tests pass, with no regression in either baseline.
 
@@ -200,15 +217,17 @@ Together `gap-css-c` made 275 more tests pass together with its changes outside 
 
 Together `gap-inline-floats` made 10 more tests of its groups pass, 7 web-platform-tests and 3 LayoutTests, with no regression in either baseline. Its changes outside its paths added 15 more: 4 web-platform-tests and 11 LayoutTests, 9 of the 15 in these groups. The counts of the groups above are those of the first triage.
 
+`gap-grid-lanes`, with its changes outside its paths, made 494 more web-platform-tests pass (292 without them), 17,937 to 18,443 of 19,302 in the engine job; the other 12 of the difference are list tests that merges after the last baseline update had fixed. LayoutTests are unchanged at 1,201 of 1,385 and 1,031 of 1,060 render tree dumps, with no regression in either baseline. 471 of them are in `css/css-grid`, where 2,540 of 2,601 pass now: grid lanes (CSS Grid 3) placement, stacking-axis alignment, track sizing, baselines, subgrids and `grid-lanes-direction`, the static position of absolutely positioned boxes in a grid, and intrinsic auto repeats. The other 23 are in `css/css-flexbox`: 21 files start with a byte order mark, which was read as text. With `main` at #197 merged, the engine job passes 20,669 of 21,756 web-platform-tests and 1,440 of 1,682 LayoutTests.
+
 ## By stage
 
 | Stage | Groups | Tests | Effort (days) |
 |---|---|---|---|
-| style | 44 | 1287 | 73.5 |
+| style | 48 | 1354 | 79.5 |
 | document | 8 | 160 | 16.5 |
-| layout | 21 | 148 | 52 |
-| paint | 12 | 113 | 25 |
-| harness issue | 4 | 44 | 3.5 |
+| layout | 24 | 229 | 59.5 |
+| paint | 12 | 64 | 28.5 |
+| harness issue | 8 | 107 | 6.5 |
 
 ## By main crate
 
@@ -216,16 +235,18 @@ The first crate named by each group is its main one. A change in the main crate 
 
 | Main crate | Groups | Tests | Effort (days) | Package in flight on it |
 |---|---|---|---|---|
-| `cssparse` | 39 | 1250 | 68 | cssom-live |
-| `boxlayout` | 20 | 145 | 50.5 | boxlayout-2 and g5-modern |
+| `cssparse` | 44 | 1322 | 77 | cssom-live |
+| `boxlayout` | 20 | 158 | 51 | boxlayout-2 and g5-modern |
+| `(runner and test lists)` | 9 | 112 | 7.5 |  |
 | `htmlparse` | 2 | 101 | 5 |  |
-| `(runner and test lists)` | 6 | 99 | 4.5 |  |
-| `animtimeline` | 5 | 64 | 8.5 | anim-live |
-| `textshape` | 6 | 46 | 15 | fonts-determinism |
-| `cssstyle` | 5 | 27 | 8 | cssom-live |
+| `rendertree` | 1 | 62 | 3 |  |
+| `textshape` | 7 | 50 | 16 | fonts-determinism |
+| `animtimeline` | 3 | 47 | 5.5 | anim-live |
+| `cssstyle` | 6 | 36 | 10 | cssom-live |
 | `boxpaint` | 4 | 16 | 8.5 | g5-modern |
-| `domtree` | 1 | 2 | 2 | cssom-live |
+| `paintcompose` | 2 | 6 | 4.5 |  |
 | `markdom` | 1 | 2 | 0.5 |  |
+| `domtree` | 1 | 2 | 2 | cssom-live |
 
 ## What is already in flight
 
@@ -359,8 +380,8 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT case: `css/css-fonts/parsing/palette-mix-valid.html \| e.style['font-palette'] = "palette-mix(palette-mix(in srgb, l...`
 - **Cause:** font-palette does not accept palette-mix(in &lt;color-space>, &lt;palette> &lt;percentage>?, &lt;palette> &lt;percentage>?), so every value with it is rejected, both when set and when asked for as a computed value.
 - **Crates:** `cssparse`, `cssstyle`, `textshape`
-- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Font.cpp`; `crates/support/textshape/native/Source/WebCore/platform/graphics/FontPalette.h`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
-- **Stage:** style. **Effort:** 2 days; 39.0 tests per day. **Cause is:** checked.
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Font.cpp`; `crates/internal/fontvalues/native/Source/WebCore/platform/graphics/FontPalette.h`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
+- **Stage:** style. **Effort:** 2 days; 39.0 tests per day. **Cause is:** checked. **Status:** done (2026-12-22): 78 of 78 pass in the engine job. The mixed colours are not painted. The choices are in [DECISIONS.md](../DECISIONS.md#2026-12-22-palette-mix-is-a-function-value-a-computed-match-parent-carries-its-used-value-gap-css-d).
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-palette-mix.md](gaps/css-palette-mix.md)
 
@@ -708,10 +729,10 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT case: `css/css-align/parsing/align-items-invalid.html \| e.style['align-items'] = "anchor-center" should not set the...`
   - WPT case: `css/css-align/parsing/place-content-computed.html \| Property place-content value 'baseline'`
   - WPT case: `css/css-align/parsing/place-content-valid.html \| e.style['place-content'] = "baseline" should set the proper...`
-- **Cause:** justify-content, place-content and align-content must accept baseline, first baseline and last baseline (a content alignment baseline), and align-items and justify-items must reject anchor-center (it is valid only for align-self and justify-self).
+- **Cause:** place-content rejects a single baseline value, because it copies the value to justify-content, which has no baseline values; it must fill in `start`. align-items and justify-items accept anchor-center, which only align-self and justify-self have.
 - **Crates:** `cssparse`
 - **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Align.cpp`
-- **Stage:** style. **Effort:** 1 days; 8.0 tests per day. **Cause is:** checked.
+- **Stage:** style. **Effort:** 1 days; 8.0 tests per day. **Cause is:** checked. **Status:** done (2026-12-22): 8 of 8 pass in the engine job, the two anchor-center cases and the six place-content cases.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-align-baseline-and-anchor-center.md](gaps/css-align-baseline-and-anchor-center.md)
 
@@ -811,9 +832,9 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT case: `css/css-fonts/parsing/font-style-computed.html \| Property font-style value 'oblique 14deg'`
   - WPT case: `css/css-text/parsing/text-align-last-computed.html \| Property text-align-last value 'match-parent'`
 - **Cause:** The first reading (the extractor resolves four properties to the wrong form) was wrong for every case. The three `font-size-adjust: from-font` cases read the fallback font because the runner loads no web font (moved to group 93). The four `background-position-x` and `-y` cases with a lone logical keyword contradict the same file, which expects the same keyword in a list to resolve; the engine resolves it, so they stay failing. `font-style: oblique 14deg` computes to "oblique" because the value type does not remember that an angle was written, and `text-align-last: match-parent` is resolved against the parent when the style is built, where the test expects the keyword.
-- **Crates:** `cssstyle`, `cssparse`, `fontcore`, `boxlayout`
+- **Crates:** `cssstyle`, `cssparse`, `fontvalues`, `boxlayout`
 - **Files:** `crates/cssparse/native/Source/WebCore/style/values/fonts/StyleFontStyle.h`; `crates/cssstyle/native/Source/WebCore/style/conversion/StyleFontStyle+Conversion.cpp`; `crates/cssparse/native/Source/WebCore/style/values/text/StyleTextAlignLast.h`; `crates/cssstyle/native/Source/WebCore/style/values/text/StyleTextAlignLast.cpp`; `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
-- **Stage:** style. **Effort:** 1.5 days; 4.0 tests per day. **Cause is:** checked. **Status:** not done; the changes are outside the files of the package that read the group (`gap-style-builder`) and are written out in the brief. Nothing passes that did not; the list lost the three `from-font` cases (group 93) and keeps the six that still fail. The choice for background-position is in [DECISIONS.md](../DECISIONS.md#2026-12-22-overflow-clip-stays-clip-next-to-a-scrolling-axis-and-what-three-computed-value-groups-turned-out-to-be-gap-style-builder).
+- **Stage:** style. **Effort:** 1.5 days; 4.0 tests per day. **Cause is:** checked. **Status:** `font-style: oblique 14deg` and `text-align-last: match-parent` are done (`gap-css-d`, 2026-12-22): 2 of 6 pass in the engine job. The package that read the group first (`gap-style-builder`) did not change the engine. It moved the three `from-font` cases to group 93. The four background-position cases still fail. The choice for background-position is in [DECISIONS.md](../DECISIONS.md#2026-12-22-overflow-clip-stays-clip-next-to-a-scrolling-axis-and-what-three-computed-value-groups-turned-out-to-be-gap-style-builder).
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-computed-value-keywords.md](gaps/css-computed-value-keywords.md)
 
@@ -1026,7 +1047,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - LayoutTest: `fast/block/float/floats-offset-image-quirk.html`
   - LayoutTest: `fast/block/float/floats-wrap-inside-inline-007.html`
 - **Cause:** Checked: four tests show the outline of an image without a source, one a block beside a float that `RenderBlockFlow` places, one the width of a word.
-- **Status:** 5 of 7 pass (`gap-inline-floats`, 2026-12-22). The [brief](gaps/lt-floats-legacy.md#result) names the cause of every test that fails.
+- **Status:** 6 of 7 pass (`gap-inline-floats` and `gap-block-floats`, 2026-12-22). The [brief](gaps/lt-floats-legacy.md#result) names the cause of every test that fails.
 - **Crates:** `boxlayout`
 - **Files:** `crates/boxlayout/native/Source/WebCore/layout/floats/`
 - **Stage:** layout. **Effort:** 2 days; 3.5 tests per day. **Cause is:** checked.
@@ -1040,8 +1061,8 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT reftest: `css/CSS2/floats/float-nowrap-4.html`
   - WPT reftest: `css/CSS2/floats/floats-rule3-outside-left-002.xht`
   - WPT reftest: `css/CSS2/floats/zero-width-floats-positioning.tentative.html`
-- **Cause:** Checked: lines treated a float as a place to break unbreakable content, and ignored floats without height; the outside-left and outside-right tests are placed in `RenderBlockFlow`.
-- **Status:** 6 of 12 pass (`gap-inline-floats`, 2026-12-22). The [brief](gaps/wpt-ref-float-does-not-fit.md#result) names the cause of every test that fails.
+- **Cause:** Checked: lines treated a float as a place to break unbreakable content, and ignored floats without height. A negative margin pulled a box past a float without width.
+- **Status:** 7 of 12 pass (`gap-inline-floats` and `gap-block-floats`, 2026-12-22). The [brief](gaps/wpt-ref-float-does-not-fit.md#result) names the cause of every test that fails.
 - **Crates:** `boxlayout`
 - **Files:** `crates/boxlayout/native/Source/WebCore/layout/floats/`; `webkit/Source/WebCore/rendering/RenderBlockFlow.cpp`
 - **Stage:** layout. **Effort:** 4 days; 3.0 tests per day. **Cause is:** checked.
@@ -1242,8 +1263,8 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT reftest: `css/CSS2/floats/floats-wrap-bfc-006.xht`
   - WPT reftest: `css/CSS2/floats/floats-wrap-bfc-with-margin-008.tentative.html`
   - WPT reftest: `css/CSS2/floats/new-fc-beside-float-with-margin-rtl.html`
-- **Cause:** Checked: `RenderBlockFlow` places a block that makes its own formatting context, not the layout core. One of the six tests is about the width of a table with a wide caption.
-- **Status:** 0 of 6 pass (`gap-inline-floats`, 2026-12-22). The [brief](gaps/wpt-ref-bfc-beside-float.md#result) names the cause of every test that fails.
+- **Cause:** Checked: negative margins beside a float were counted on the side of the float and ignored on the other side. One of the six tests is about the width of a table with a wide caption.
+- **Status:** 3 of 6 pass (`gap-block-floats`, 2026-12-22). The [brief](gaps/wpt-ref-bfc-beside-float.md#result) names the cause of every test that fails.
 - **Crates:** `boxlayout`
 - **Files:** `crates/boxlayout/native/Source/WebCore/layout/floats/`; `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/block/`
 - **Stage:** layout. **Effort:** 3 days; 2.0 tests per day. **Cause is:** checked.
@@ -1301,8 +1322,8 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT reftest: `css/CSS2/floats-clear/margin-collapse-134.xht`
   - WPT reftest: `css/CSS2/floats-clear/no-clearance-due-to-large-margin-after-left-right.html`
   - WPT reftest: `css/CSS2/normal-flow/clearance-covers-the-margin-of-a-collapsed-through-block-in-inline.html`
-- **Cause:** Checked: clearance is computed in `RenderBlockFlow`, not in the layout core.
-- **Status:** 1 of 4 passes (`gap-inline-floats`, 2026-12-22). The [brief](gaps/wpt-ref-clearance.md#result) names the cause of every test that fails.
+- **Cause:** Checked: clearance was decided before every margin that collapses was known. One of the four tests is about the baseline of an inline table with empty cells.
+- **Status:** 3 of 4 pass (`gap-inline-floats` and `gap-block-floats`, 2026-12-22). The [brief](gaps/wpt-ref-clearance.md#result) names the cause of every test that fails.
 - **Crates:** `boxlayout`
 - **Files:** `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/block/`; `crates/boxlayout/native/Source/WebCore/layout/floats/`
 - **Stage:** layout. **Effort:** 2 days; 2.0 tests per day. **Cause is:** checked.
@@ -1385,10 +1406,11 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - LayoutTest: `fast/block/positioning/border-change-relayout-test.html`
   - LayoutTest: `fast/inline/out-of-flow-with-static-position-in-ifc.html`
   - LayoutTest: `fast/css/vertical-align-baseline-rowspan-010.html`
-- **Cause:** Five unrelated cases: relayout after a border change, a marker inside a container with a margin, a static position of an out-of-flow box in an inline formatting context, a collapse with an absolutely positioned child with a negative margin, and baseline alignment in a rowspan.
+- **Cause:** Checked: five unrelated cases. A list marker beside a flex container, a page that needs a script, the baseline of a row with a spanning cell, the metrics of the default font, and a static position that is right today.
+- **Status:** 3 of 5 pass (`gap-block-floats`, 2026-12-22). The [brief](gaps/lt-block-inline-layout-edge-cases.md#result) names the cause of every test that fails.
 - **Crates:** `boxlayout`
 - **Files:** `crates/boxlayout/native/Source/WebCore/layout/`
-- **Stage:** layout. **Effort:** 3 days; 1.7 tests per day. **Cause is:** unconfirmed.
+- **Stage:** layout. **Effort:** 3 days; 1.7 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** 2 of 5 LayoutTests.
 - **Brief:** [gaps/lt-block-inline-layout-edge-cases.md](gaps/lt-block-inline-layout-edge-cases.md)
 
@@ -1399,10 +1421,11 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - LayoutTest: `fast/inline/text-box-trim-with-underline3.html`
   - LayoutTest: `fast/text/text-box-edge-no-half-leading-with-line-height-simple.html`
   - LayoutTest: `fast/text/text-box-edge-with-margin-padding-border-simple.html`
-- **Cause:** The trim of the first and last line is computed from the font metrics of the text edge; the result is a few pixels off or not applied with an underline.
+- **Cause:** Checked: the trim is right. One reference has the metrics of a macOS font written into it; three tests want a difference that only an older draft or `line-fit-edge` gives.
+- **Status:** 0 of 4 pass (`gap-block-floats`, 2026-12-22). The [brief](gaps/lt-text-box-trim.md#result) names the cause of every test that fails.
 - **Crates:** `boxlayout`
 - **Files:** `webkit/Source/WebCore/rendering/TextBoxTrimmer.h`; `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
-- **Stage:** layout. **Effort:** 2.5 days; 1.6 tests per day. **Cause is:** probable.
+- **Stage:** layout. **Effort:** 2.5 days; 1.6 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** 4 of 4 LayoutTests.
 - **Brief:** [gaps/lt-text-box-trim.md](gaps/lt-text-box-trim.md)
 
@@ -1442,10 +1465,11 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT reftest: `css/CSS2/box-display/block-in-inline-relpos-002.xht`
   - WPT reftest: `css/CSS2/normal-flow/block-in-inline-float-in-layer-001.html`
   - WPT reftest: `css/CSS2/visuren/float-inside-inline-between-blocks-1.html`
-- **Cause:** A block-level child of an inline splits the line; in these tests a float or a position: relative span in the split inline lands in the wrong place (differences start at the top left corner).
-- **Crates:** `boxlayout`
-- **Files:** `webkit/Source/WebCore/rendering/RenderBlockFlow.cpp`; `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
-- **Stage:** layout. **Effort:** 3 days; 1.3 tests per day. **Cause is:** unconfirmed.
+- **Cause:** Checked: the layout is right. A float in an inline box with a relative offset or a layer is painted by its containing block, without the offset or the layer.
+- **Status:** 2 of 4 pass (`gap-block-floats`, 2026-12-22). The [brief](gaps/wpt-ref-block-in-inline.md#result) names the cause of every test that fails.
+- **Crates:** `paintcompose`
+- **Files:** `crates/paintcompose/native/Source/WebCore/paint/g5/b4/RenderBlockFlowPaint.cpp`
+- **Stage:** paint. **Effort:** 3 days; 1.3 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** 3 of 4 reftests.
 - **Brief:** [gaps/wpt-ref-block-in-inline.md](gaps/wpt-ref-block-in-inline.md)
 
@@ -1468,10 +1492,11 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Examples:**
   - WPT reftest: `css/CSS2/margin-padding-clear/margin-auto-on-block-box.html`
   - WPT reftest: `css/CSS2/normal-flow/max-height-separates-margin.html`
-- **Cause:** Not yet found; margin-auto-on-block-box (centered block with auto margins) and max-height-separates-margin (a max-height that clips the box so its margin no longer collapses with the child) both differ by block margin.
+- **Cause:** Checked: an auto start margin became negative when the box did not fit its container. The `max-height` test contradicts another web-platform-test that passes.
+- **Status:** 1 of 2 passes (`gap-block-floats`, 2026-12-22). The [brief](gaps/wpt-ref-block-width-margin-edge.md#result) names the cause of every test that fails.
 - **Crates:** `boxlayout`
 - **Files:** `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/block/`
-- **Stage:** layout. **Effort:** 1.5 days; 1.3 tests per day. **Cause is:** unconfirmed.
+- **Stage:** layout. **Effort:** 1.5 days; 1.3 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** 1 of 2 reftests.
 - **Brief:** [gaps/wpt-ref-block-width-margin-edge.md](gaps/wpt-ref-block-width-margin-edge.md)
 
@@ -1481,10 +1506,11 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Examples:**
   - WPT reftest: `css/CSS2/box-display/root-box-003.xht`
   - WPT reftest: `css/CSS2/margin-padding-clear/margin-collapse-020.xht`
-- **Cause:** With html { display: none } the body background must still propagate to the canvas (root-box-003), and margin-collapse-020 expects the root's margin not to collapse with its first child.
-- **Crates:** `boxlayout`, `cssstyle`
-- **Files:** `webkit/Source/WebCore/page/FrameView.cpp`; `crates/cssstyle/native/Source/WebCore/style/`
-- **Stage:** layout. **Effort:** 1.5 days; 1.3 tests per day. **Cause is:** probable.
+- **Cause:** Checked: the background image of the root element was placed from the corner of the canvas instead of the root element's box. The `display: none` test contradicts CSS Backgrounds 3.
+- **Status:** 1 of 2 passes (`gap-block-floats`, 2026-12-22). The [brief](gaps/wpt-ref-root-element.md#result) names the cause of every test that fails.
+- **Crates:** `paintcompose`
+- **Files:** `crates/paintcompose/native/Source/WebCore/rendering/BackgroundPainter.cpp`
+- **Stage:** paint. **Effort:** 1.5 days; 1.3 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** 1 of 2 reftests.
 - **Brief:** [gaps/wpt-ref-root-element.md](gaps/wpt-ref-root-element.md)
 
@@ -1591,6 +1617,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Crates:** `boxlayout`
 - **Files:** `webkit/Source/WebCore/layout/algorithms/g5/g/RenderGridLayout.cpp`
 - **Stage:** layout. **Effort:** 3 days; 4.7 tests per day. **Cause is:** checked.
+- **Status:** done (`gap-grid-lanes`, 2026-12-22): 12 of 14 pass, and the list is empty. The tracks are sized as if every item were placed automatically, and the count comes from those sizes. The two that remain moved to group 114.
 - **Brief:** [gaps/grid-lanes-intrinsic-auto-repeat-count.md](gaps/grid-lanes-intrinsic-auto-repeat-count.md)
 
 ### 95. size as a shorthand of width and height: the name is the @page descriptor
@@ -1665,3 +1692,63 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/internal/fontvalues/native/Source/WebCore/platform/text/TextSpacing.cpp`; `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
 - **Stage:** layout. **Effort:** 3 days; 0.7 tests per day. **Cause is:** checked.
 - **Brief:** [gaps/css-text-spacing-initial-values.md](gaps/css-text-spacing-initial-values.md)
+
+### 110. Baseline content alignment in grid items: align-content: baseline
+
+- **Tests:** 12 (12 WPT reftests). List: [gaps/tests/grid-baseline-content-alignment.txt](gaps/tests/grid-baseline-content-alignment.txt). Opened 2026-12-22 by `gap-grid-lanes`.
+- **Examples:**
+  - WPT reftest: `css/css-grid/alignment/grid-baseline-align-001.html`
+  - WPT reftest: `css/css-grid/alignment/grid-baseline-align-cycles-001.html`
+- **Cause:** WebKit does not implement baseline *content* alignment: `align-content: baseline` and `last baseline` on a grid item behave as `start`.
+- **Crates:** `rendertree`, `boxlayout`
+- **Files:** `webkit/Source/WebCore/layout/algorithms/g5/g/RenderGridLayout.cpp`; `webkit/Source/WebCore/rendering/GridBaselineAlignment.cpp`; the block layout of an item that aligns its content (`RenderBlockFlow`)
+- **Stage:** layout. **Effort:** 4 days; 3.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/grid-baseline-content-alignment.md](gaps/grid-baseline-content-alignment.md)
+
+### 111. The baselines and heights of multi-column containers
+
+- **Tests:** 9 (9 WPT reftests). List: [gaps/tests/multicol-container-baselines.txt](gaps/tests/multicol-container-baselines.txt). Opened 2026-12-22 by `gap-grid-lanes`.
+- **Examples:**
+  - WPT reftest: `css/css-grid/grid-lanes/alignment/grid-lanes-align-content-001.html`
+  - WPT reftest: `css/css-grid/grid-lanes/baseline/column-grid-lanes-container-baseline-001a.html`
+- **Cause:** The references of these grid lanes tests are multi-column containers, and ours get the baseline and the breaks between columns wrong. The grid lanes pages look as they should.
+- **Crates:** `boxlayout`
+- **Files:** `webkit/Source/WebCore/layout/algorithms/g5/m/`; `RenderBlockFlow`, where the baselines of a block container are read
+- **Stage:** layout. **Effort:** 2 days; 4.5 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/multicol-container-baselines.md](gaps/multicol-container-baselines.md)
+
+### 112. Form controls as grid items: fixed theme sizes, button text colour, overflow of text fields
+
+- **Tests:** 6 (6 WPT reftests). List: [gaps/tests/grid-form-control-items.txt](gaps/tests/grid-form-control-items.txt). Opened 2026-12-22 by `gap-grid-lanes`.
+- **Examples:**
+  - WPT reftest: `css/css-grid/grid-lanes/subgrid/grid-subgridded-to-grid-lanes/column-subgrid-button.html`
+  - WPT reftest: `css/css-grid/grid-lanes/subgrid/grid-subgridded-to-grid-lanes/row-subgrid-button.html`
+- **Cause:** The built-in theme writes a fixed size into the style of a check box, so it cannot stretch; its button text is dark grey where the tests expect black; and text fields still honour `overflow`.
+- **Crates:** `cssstyle`
+- **Files:** `crates/cssstyle/native/Source/WebCore/style/theme/StyleThemeAdwaita.cpp`; the user agent style sheet, `webkit/Source/WebCore/css/html.css`
+- **Stage:** style. **Effort:** 2 days; 3.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/grid-form-control-items.md](gaps/grid-form-control-items.md)
+
+### 113. Grid: sizes that depend on each other across the two axes
+
+- **Tests:** 9 (9 WPT reftests). List: [gaps/tests/grid-track-sizing-cycles.txt](gaps/tests/grid-track-sizing-cycles.txt). Opened 2026-12-22 by `gap-grid-lanes`.
+- **Examples:**
+  - WPT reftest: `css/css-grid/firefox-bug-1881495.html`
+  - WPT reftest: `css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid-lanes/track-sizing/column-auto-placed-subgrid-standalone-rows-004.html`
+- **Cause:** A width that depends on a height that depends on the same width: nested subgrids with aspect-ratio items, grids with vertical text, a subgrid in a scroll container. Each needs one more, or one differently ordered, sizing pass.
+- **Crates:** `rendertree`, `boxlayout`
+- **Files:** `webkit/Source/WebCore/rendering/GridTrackSizingAlgorithm.cpp`; `webkit/Source/WebCore/rendering/GridMasonryLayout.cpp`
+- **Stage:** layout. **Effort:** 5 days; 1.8 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/grid-track-sizing-cycles.md](gaps/grid-track-sizing-cycles.md)
+
+### 114. Grid tests whose reference does not follow the specification or needs another font
+
+- **Tests:** 25 (2 WPT cases and 23 WPT reftests). List: [gaps/tests/grid-tests-against-reference.txt](gaps/tests/grid-tests-against-reference.txt). Opened 2026-12-22 by `gap-grid-lanes`.
+- **Examples:**
+  - WPT reftest: `css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-outer-cb-001.tentative.html`
+  - WPT reftest: `css/css-grid/grid-lanes/alignment/column-grid-lanes-justify-self-003.html`
+- **Cause:** The test page has the layout the specification asks for; the reference has another one, contradicts another test that passes, or differs only in the width of a font.
+- **Crates:** none (the test lists)
+- **Files:** `tests/wpt/`
+- **Stage:** harness issue. **Effort:** 1 days; 25.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/grid-tests-against-reference.md](gaps/grid-tests-against-reference.md)

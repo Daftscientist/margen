@@ -10,15 +10,16 @@ Measured on 2026-12-22 by the engine job. These numbers are separate from those 
 
 | Result | Tests | Meaning |
 |---|---:|---|
-| Exact | 1,031 of 1,060 | The dump is WebKit's, character for character. Only this is a pass |
-| Same tree | 26 | The same boxes with the same nesting, but a position, a size, a run of text or another attribute after the geometry (a colour, a border, a cell's span) differs. Not a pass |
-| Failed | 3 | The boxes or layers differ |
+| Exact | 1,990 of 2,070 | The dump is WebKit's, character for character. Only this is a pass |
+| Same tree | 64 | The same boxes with the same nesting, but a position, a size, a run of text or another attribute after the geometry (a colour, a border, a cell's span) differs. Not a pass |
+| Failed | 16 | The boxes or layers differ |
 
-Why the other 29 tests do not pass:
+Why the other 80 tests do not pass:
 
 | Tests | Cause | What would fix it |
 |---:|---|---|
-| 18 | WebKitGTK does not pass them either: its `TestExpectations` files mark them as failures. All 3 failed tests are here | Nothing in Margen, unless the page itself shows a fault |
+| 26 | WebKitGTK does not pass them either: its `TestExpectations` files mark them as failures. 9 of the 16 failed tests are here | Nothing in Margen, unless the page itself shows a fault |
+| 35 | SMIL animations do not run: [out of scope](../../../docs/PROJECT.md), see [plans/svgdom.md](../../../docs/plans/svgdom.md#what-does-not-work). 6 of the failed tests are here | The owner's decision on SMIL |
 | 1 | `fast/text/hyphenate-locale.html`: the expected result was made with other dictionaries. It breaks "reciproc-ity" where the TeX patterns give "reci-procity", and it hyphenates `en_GB` | British patterns would fix the `en_GB` lines; the other break stays ([hyphenation brief](../../../docs/plans/gaps/lt-hyphenation.md#render-tree-dump-tests)) |
 | 1 | `fast/text/hyphenate-limit-lines.html`: Margen breaks "Re-public", because it finds the breaks of a word in any letter case. libhyphen, which WebKitGTK uses, does not match a capital | Nothing: a [deliberate difference](../../../docs/DECISIONS.md#2026-12-22-hyphenation-with-the-tex-patterns-for-english-built-in) |
 | 2 | White space follows CSS Text and the web-platform-tests, a [deliberate difference](../../../docs/DECISIONS.md) ("white space where a dump disagrees with the web-platform-tests") | Nothing: the change is wanted |
@@ -26,6 +27,11 @@ Why the other 29 tests do not pass:
 | 1 | A visited link is matched by `:not(:link)`, as `fast/selectors/061.html` itself asks for ("should have a green background"); WebKit's dump has red. A [deliberate difference](../../../docs/DECISIONS.md) | Nothing: the change is wanted |
 | 2 | A `<textarea>` without a width is 15 pixels narrower, because the stand-in for the test scrollbars (below) does not count in its automatic width | A test scrollbar theme in the engine |
 | 2 | One pixel of difference: the text above a `<ruby>` (`fast/css/bidi-override-in-anonymous-block.html`) and an old flexible box (`fast/flexbox/flex-hang.html`). Not explained yet | Somebody has to look |
+| 2 | The page is broken XML, and libxml2 words the error differently in the version the expected result was made with | Nothing |
+| 2 | Sizes under a fractional `zoom` (`svg/stroke/nan-stroke-width-crash.html`, `fast/backgrounds/background-position-parsing.html`). Not explained yet | Somebody has to look |
+| 1 | `svg/foreignObject/text-tref-02-b.svg`: a `<tref>` before its text stays empty ([STUBS.md](../../../docs/STUBS.md), "SVG drawing"). A failed test | Another way for the element to follow its text |
+| 1 | `svg/W3C-SVG-1.1/paths-data-03-f.svg`: one coordinate of an arc differs in its last digit | Nothing |
+| 2 | A fallback letter beside an SVG font is narrower (`svg/custom/svg-fonts-fallback.xhtml`), and a space beside a bidi control character is collapsed (`fast/borders/bidi-012.html`). Not explained yet | Somebody has to look |
 
 Every run writes this grouping to `summary.txt`. The groups come from [`causes.tsv`](causes.tsv), written by hand after reading each difference, and from WebKitGTK's own expectations. A new difference appears there as "not looked at yet".
 
@@ -48,14 +54,15 @@ A run fails if a test in `pass.txt` is not exact, if a test in `same-tree.txt` l
 
 | Reason | Tests | Rule |
 |---|---:|---|
-| `script` | 347 | The page needs a script, and the engine runs none |
+| `script` | 777 | The page needs a script, and the engine runs none |
 | `load-handler` | 10 | An attribute such as `onload` changes the page |
 | `remote-url` | 8 | It loads something from a server |
-| `iframe`, `object`, `applet`, `embed` | 17 | It holds a frame or a plugin |
-| `webkitgtk-skips` | 6 | WebKitGTK does not run it, so nobody keeps its expected file right |
+| `iframe`, `object`, `applet`, `embed` | 38 | It holds a frame or a plugin |
+| `webkitgtk-skips` | 12 | WebKitGTK does not run it, so nobody keeps its expected file right |
 | `runner-options` | 5 | It asks WebKit's test runner for special settings |
+| `other-output` | 7 | The expected file starts with something else than the dump, such as a console message |
 
-That leaves 1,060 of 1,453 tests. The pages and expected files are not copied into the repository: they come from the pinned checkout.
+That leaves 2,070 of 2,927 tests. The pages and expected files are not copied into the repository: they come from the pinned checkout.
 
 ## Which expected file
 
@@ -66,7 +73,7 @@ A test can have a different expected file for each platform WebKit runs on, beca
 3. `platform/wk2`
 4. the directory of the test.
 
-20 tests use the first, 875 the second and 165 the last. An expected file of another platform is never used, and none is ever edited.
+23 tests use the first, 1,452 the second and 595 the last. An expected file of another platform is never used, and none is ever edited.
 
 ## The same conditions as WebKit's runner
 
@@ -74,7 +81,7 @@ The expected files are right only for the fonts and settings they were made with
 
 - the fonts and font configuration of WebKitGTK's test runner (`Tools/WebKitTestRunner/glib/fonts`), and no other font;
 - its font for each generic name (for example Helvetica for `sans-serif`) and its desktop font, Liberation Sans at 16 pixels, which form controls use;
-- text without hinting, a window of 800 by 600, device pixel ratio 1, and ISO-8859-1 for a page that names no encoding;
+- text without hinting, a window of 800 by 600 (480 by 360 for the W3C SVG tests, as that runner has it), device pixel ratio 1, and ISO-8859-1 for a page that names no encoding;
 - scrollbars 15 pixels wide. WebKit's runner has mock scrollbars, which Margen does not include. A user style sheet stands in for them.
 
 These settings are in `margen_treedump` only. They do not change the engine.

@@ -141,6 +141,7 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyFillOpacity,
         CSSPropertyID::CSSPropertyFillRule,
         CSSPropertyID::CSSPropertyFilter,
+        CSSPropertyID::CSSPropertyFitTolerance,
         CSSPropertyID::CSSPropertyFlexBasis,
         CSSPropertyID::CSSPropertyFlexDirection,
         CSSPropertyID::CSSPropertyFlexGrow,
@@ -149,7 +150,6 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyFloat,
         CSSPropertyID::CSSPropertyFloodColor,
         CSSPropertyID::CSSPropertyFloodOpacity,
-        CSSPropertyID::CSSPropertyFlowTolerance,
         CSSPropertyID::CSSPropertyFontLanguageOverride,
         CSSPropertyID::CSSPropertyFontSynthesisPosition,
         CSSPropertyID::CSSPropertyGlyphOrientationVertical,
@@ -158,6 +158,8 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyGridAutoRows,
         CSSPropertyID::CSSPropertyGridColumnEnd,
         CSSPropertyID::CSSPropertyGridColumnStart,
+        CSSPropertyID::CSSPropertyGridLanesDirection,
+        CSSPropertyID::CSSPropertyGridLanesPack,
         CSSPropertyID::CSSPropertyGridRowEnd,
         CSSPropertyID::CSSPropertyGridRowStart,
         CSSPropertyID::CSSPropertyGridTemplateAreas,
@@ -2349,13 +2351,15 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyFillOpacity:
     case CSSPropertyID::CSSPropertyFillRule:
     case CSSPropertyID::CSSPropertyFilter:
+    case CSSPropertyID::CSSPropertyFitTolerance:
     case CSSPropertyID::CSSPropertyFloat:
     case CSSPropertyID::CSSPropertyFloodColor:
     case CSSPropertyID::CSSPropertyFloodOpacity:
-    case CSSPropertyID::CSSPropertyFlowTolerance:
     case CSSPropertyID::CSSPropertyFontLanguageOverride:
     case CSSPropertyID::CSSPropertyFontPalette:
     case CSSPropertyID::CSSPropertyGlyphOrientationVertical:
+    case CSSPropertyID::CSSPropertyGridLanesDirection:
+    case CSSPropertyID::CSSPropertyGridLanesPack:
     case CSSPropertyID::CSSPropertyHangingPunctuation:
     case CSSPropertyID::CSSPropertyHeight:
     case CSSPropertyID::CSSPropertyHyphenateCharacter:

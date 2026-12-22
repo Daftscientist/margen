@@ -213,7 +213,7 @@ inline void ComputedStyleProperties::setFontWidth(FontWidth value)
 inline void ComputedStyleProperties::setFontStyle(FontStyle style)
 {
     auto description = fontDescription();
-    description.setFontStyleSlope(style.platformSlope());
+    description.setFontStyleSlope(style.platformSlope(), style.isDefaultAngleExplicit());
     description.setFontStyleAxis(style.platformAxis());
     setFontDescription(WTF::move(description));
 }

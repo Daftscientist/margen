@@ -5,7 +5,7 @@
 // (scripts/verify/layouttest_dumps.py, tests/layouttests/dumps/README.md).
 //
 // The dump is the engine's own externalRepresentation() (RenderTreeAsText.cpp), the function WebKit's test runner calls.
-// A page is loaded as that runner loads it: an 800 by 600 view, device pixel ratio 1, quirks mode when the page asks for
+// A page is loaded as that runner loads it: an 800 by 600 view (480 by 360 for the W3C SVG tests), device pixel ratio 1, quirks mode when the page asks for
 // it, ISO-8859-1 for a page that does not name its encoding, that runner's fonts, text without hinting and 15-pixel
 // scrollbars. No script runs. This program judges nothing: the script compares the dump with WebKit's expected result.
 //
@@ -149,7 +149,10 @@ bool dumpPage(const std::string& root, const std::string& path, std::string& res
         isVisuallyOrdered = decoded.isVisuallyOrdered;
     }
 
-    auto page = Margen::toolEngine().createPage(path, 800, 600, 1.0f);
+    // The W3C SVG 1.1 tests are 480 by 360 pictures, and that runner opens them in a window of that size
+    // (overrideViewWidthAndHeightForTest() in Tools/TestRunnerShared/TestFeatures.cpp).
+    bool isW3CSVGTest = path.find("svg/W3C-SVG-1.1") != std::string::npos;
+    auto page = Margen::toolEngine().createPage(path, isW3CSVGTest ? 480 : 800, isW3CSVGTest ? 360 : 600, 1.0f);
     if (!page) {
         result = "cannot create a page";
         return false;
