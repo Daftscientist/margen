@@ -105,6 +105,34 @@ func (d *AddEventListenerOptions) toC(a *arena) *C.margen_add_event_listener_opt
 	return out
 }
 
+// ElementCreationOptions is `dictionary ElementCreationOptions { } (WebKit's has no member the engine reads)`.
+//
+// The zero value has every member false and every optional member unset; DefaultElementCreationOptions returns the defaults
+// the IDL gives. Pass nil where a *ElementCreationOptions is wanted to get the defaults.
+type ElementCreationOptions struct {
+}
+
+// DefaultElementCreationOptions returns the ElementCreationOptions that has the defaults the IDL gives its members.
+func DefaultElementCreationOptions() ElementCreationOptions {
+	var a arena
+	defer a.free()
+	defaults := (*C.margen_element_creation_options)(a.alloc(C.sizeof_margen_element_creation_options))
+	C.margen_element_creation_options_default(defaults)
+	result := ElementCreationOptions{}
+	return result
+}
+
+// toC fills the C struct: first with the defaults, by the library, then with this value's members. A nil dictionary is
+// a NULL pointer, which the engine reads as all defaults.
+func (d *ElementCreationOptions) toC(a *arena) *C.margen_element_creation_options {
+	if d == nil {
+		return nil
+	}
+	out := (*C.margen_element_creation_options)(a.alloc(C.sizeof_margen_element_creation_options))
+	C.margen_element_creation_options_default(out)
+	return out
+}
+
 // AddEventListenerOptionsOrBool is `(AddEventListenerOptions or boolean)`: pass any one of the types below, or nil for none.
 type AddEventListenerOptionsOrBool interface {
 	isAddEventListenerOptionsOrBool()
@@ -132,6 +160,30 @@ func toCAddEventListenerOptionsOrBool(value AddEventListenerOptionsOrBool, a *ar
 		C.margen_add_event_listener_options_or_bool_go_set_bool_value(out, C.bool(member))
 	default:
 		unexpectedUnionMember(value, "AddEventListenerOptionsOrBool")
+	}
+	return out
+}
+
+// StringOrElementCreationOptions is `(DOMString or ElementCreationOptions)`: pass any one of the types below, or nil for none.
+type StringOrElementCreationOptions interface {
+	isStringOrElementCreationOptions()
+}
+
+func (ElementCreationOptions) isStringOrElementCreationOptions() {}
+
+// toCStringOrElementCreationOptions makes the C struct for a value of the union, in memory that lives until the call is over.
+func toCStringOrElementCreationOptions(value StringOrElementCreationOptions, a *arena) *C.margen_string_or_element_creation_options {
+	if value == nil {
+		return nil
+	}
+	out := (*C.margen_string_or_element_creation_options)(a.alloc(C.sizeof_margen_string_or_element_creation_options))
+	switch member := value.(type) {
+	case ElementCreationOptions:
+		C.margen_string_or_element_creation_options_go_set_element_creation_options(out, member.toC(a))
+	case *ElementCreationOptions:
+		C.margen_string_or_element_creation_options_go_set_element_creation_options(out, member.toC(a))
+	default:
+		unexpectedUnionMember(value, "StringOrElementCreationOptions")
 	}
 	return out
 }
@@ -466,24 +518,25 @@ func DocumentFrom(other EventTargetLike) *Document {
 	return wrapDocument(C.margen_document_retain(cast))
 }
 
-// NewDocument is `constructor()`.
-func NewDocument() (*Document, error) {
+// NewDocument is `[CallWith=CurrentDocument] constructor()`.
+func NewDocument(document DocumentLike) (*Document, error) {
 	var a arena
 	defer a.free()
 	var out *C.margen_document
-	status := C.margen_document_new(&out)
+	status := C.margen_document_new((*C.margen_document)(handleOfDocument(document)), &out)
+	runtime.KeepAlive(document)
 	if err := check(status); err != nil {
 		return nil, err
 	}
 	return wrapDocument(out), nil
 }
 
-// CreateElement is `[CEReactions] Element createElement(DOMString localName)`.
-func (self *Document) CreateElement(localName string) (*Element, error) {
+// CreateElement is `[CEReactions] Element createElement(DOMString localName, optional (DOMString or ElementCreationOptions) options = {})`.
+func (self *Document) CreateElement(localName string, options StringOrElementCreationOptions) (*Element, error) {
 	var a arena
 	defer a.free()
 	var out *C.margen_element
-	status := C.margen_document_create_element((*C.margen_document)(self.obj.ptr), a.str(localName), &out)
+	status := C.margen_document_create_element((*C.margen_document)(self.obj.ptr), a.str(localName), toCStringOrElementCreationOptions(options, &a), &out)
 	runtime.KeepAlive(self)
 	if err := check(status); err != nil {
 		return nil, err
@@ -540,12 +593,11 @@ func wrapEvent(handle *C.margen_event) *Event {
 }
 
 // NewEvent is `constructor(DOMString type, optional EventInit eventInitDict = {})`.
-func NewEvent(document DocumentLike, type_ string, eventInitDict *EventInit) (*Event, error) {
+func NewEvent(type_ string, eventInitDict *EventInit) (*Event, error) {
 	var a arena
 	defer a.free()
 	var out *C.margen_event
-	status := C.margen_event_new((*C.margen_document)(mustHandle(handleOfDocument(document), "document")), a.str(type_), eventInitDict.toC(&a), &out)
-	runtime.KeepAlive(document)
+	status := C.margen_event_new(a.str(type_), eventInitDict.toC(&a), &out)
 	if err := check(status); err != nil {
 		return nil, err
 	}

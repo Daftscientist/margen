@@ -1,0 +1,40 @@
+#!/bin/bash
+# margen-bindings
+#
+# Runs the language bindings against the real engine on a remote Depot builder (.depot/bindings.Dockerfile): builds
+# libmargen, runs the margen crate's tests (Rust's conformance runner among them), runs the shared conformance suite in
+# C, C++, Python and Bun against the library, and checks that every supported language ran every case. Prints one line
+# per step:
+#
+#   build=OK 312s
+#   rust=OK 40s
+#   languages=OK 25s
+#   check=OK 0s
+#
+# Setup as for scripts/margen-build (the Depot CLI, `depot login`, and depot.json or DEPOT_PROJECT); in CI, DEPOT_TOKEN,
+# DEPOT_PROJECT and DEPOT_ORG come from the environment (scripts/depot-env.sh).
+#
+# Output: the reports and logs in build/.margen-bindings/; on failure the end of the failing step's log is printed. Exit
+# status 0 only if every step passed. One run at a time per checkout (it waits).
+set -uo pipefail
+tool=margen-bindings
+# shellcheck source=depot-env.sh
+source "$(dirname "${BASH_SOURCE[0]}")/depot-env.sh"
+mkdir -p build && exec 9>build/.margen-bindings.lock && flock 9
+
+out="$root/build/.margen-bindings"; rm -rf "$out"; mkdir -p "$out"
+depot_run .depot/bindings.Dockerfile
+rc=$?
+if [ ! -f "$out/summary.txt" ]; then
+  echo "margen-bindings: the remote build did not finish (exit $rc). End of $out/depot.log:"
+  tail -20 "$out/depot.log"; exit 1
+fi
+cat "$out/summary.txt"
+status=0
+for step in build rust languages check; do
+  if ! grep -q "^$step=OK" "$out/summary.txt"; then
+    status=1; echo "--- $step failed (end of $out/$step.log)"
+    grep -E "error|FAILED|panicked|not ok|undefined" "$out/$step.log" | head -30; tail -15 "$out/$step.log"
+  fi
+done
+exit $status

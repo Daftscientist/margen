@@ -92,13 +92,13 @@ MARGEN_API margen_node* margen_intersection_observer_root(margen_intersection_ob
 MARGEN_API margen_string margen_intersection_observer_root_margin(margen_intersection_observer* self)
 {
     auto& impl = fromHandle<margen_intersection_observer>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.rootMargin(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.rootMargin(); }));
 }
 
 MARGEN_API margen_string margen_intersection_observer_scroll_margin(margen_intersection_observer* self)
 {
     auto& impl = fromHandle<margen_intersection_observer>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.scrollMargin(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.scrollMargin(); }));
 }
 
 MARGEN_API margen_f64_array margen_intersection_observer_thresholds(margen_intersection_observer* self)

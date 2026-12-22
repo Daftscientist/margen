@@ -57,6 +57,13 @@
 //! is the engine thread. The first [`run`] makes it WebKit's main thread, and every job runs where it is called,
 //! directly; a panic in a job goes straight to the caller. Such a host promises that the engine is used from that
 //! one thread only.
+//!
+//! # A thread of the program's own
+//!
+//! A program that calls the engine's C functions from its own thread (a language binding: Python, Bun, C) cannot
+//! afford a hop to another thread on every call. [`adopt`] makes the calling thread the engine thread instead of
+//! starting one: every job asked for on it runs there directly, the initializers included. Only that thread may then
+//! use the engine; a [`run`] from any other thread fails with a message that says so.
 
 use alloc::boxed::Box;
 use alloc::collections::VecDeque;
@@ -90,6 +97,10 @@ static ENGINE_THREAD: AtomicU64 = AtomicU64::new(0);
 /// Why the engine thread stopped, when it could not become WebKit's main thread.
 const NOT_MAIN_THREAD: &str = "another thread is already WebKit's main thread, so the margen engine thread cannot be: \
                                call HostLoop::attach() inside margen_wtf::engine::run(), not on a thread of your own";
+
+/// Why a job from another thread cannot run, when a thread of the program's own is the engine thread ([`adopt`]).
+const ADOPTED_ELSEWHERE: &str = "the margen engine belongs to the program thread that adopted it (margen_wtf::engine::adopt): \
+                                 use the engine from that thread";
 
 /// Why the engine thread is not running, when the platform host could not start it.
 const NO_THREADS: &str = "the platform host refused to start the margen engine thread: it has no threads";
@@ -149,8 +160,81 @@ impl Queue {
     }
 }
 
-/// Starts the engine thread the first time it is called.
+/// Which thread is the engine thread: none yet, the one [`run`] starts, or one of the program's own ([`adopt`]).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Owner {
+    Nobody,
+    Started,
+    Adopted,
+}
+
+static OWNER: Mutex<Owner> = Mutex::new(Owner::Nobody);
+
+/// Why [`adopt`] could not make the calling thread the engine thread.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum AdoptError {
+    /// The engine thread has started already ([`run`] was called first, from any thread).
+    EngineThreadRunning,
+    /// Another thread of the program adopted the engine first.
+    AdoptedElsewhere,
+    /// Another thread is WebKit's main thread already (it attached the run loop, or called
+    /// `margen_init_document_thread` itself).
+    NotMainThread,
+}
+
+impl fmt::Display for AdoptError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            AdoptError::EngineThreadRunning => "the margen engine thread is running already, so another thread cannot become the engine thread",
+            AdoptError::AdoptedElsewhere => "another thread of the program is the margen engine thread already",
+            AdoptError::NotMainThread => NOT_MAIN_THREAD,
+        })
+    }
+}
+
+impl core::error::Error for AdoptError {}
+
+/// Makes the calling thread the engine thread, instead of starting one: WebKit's main thread, with the common atom
+/// strings built. From then on every job asked for on this thread ([`run`], [`Initializer::ensure`]) runs here
+/// directly, and a job asked for on any other thread fails, saying which thread owns the engine. Called again on the
+/// same thread, it does nothing.
+///
+/// For programs that call the engine's C functions from a thread of their own, where a hop to another thread on every
+/// call would cost more than the call (see the module documentation).
+pub fn adopt() -> Result<(), AdoptError> {
+    if is_engine_thread() {
+        return Ok(());
+    }
+    if !platform_thread::available() {
+        // The program's one thread is the engine thread anyway.
+        run_without_threads(|| ());
+        return Ok(());
+    }
+    let mut owner = OWNER.lock();
+    match *owner {
+        Owner::Started => return Err(AdoptError::EngineThreadRunning),
+        Owner::Adopted => return Err(AdoptError::AdoptedElsewhere),
+        Owner::Nobody => {}
+    }
+    // SAFETY: no preconditions; it runs once, on the adopting thread, before any job.
+    if !unsafe { margen_engine_thread_start() } {
+        return Err(AdoptError::NotMainThread);
+    }
+    *owner = Owner::Adopted;
+    ENGINE_THREAD.store(platform_thread::current_id(), Ordering::Release);
+    Ok(())
+}
+
+/// Starts the engine thread the first time it is called; fails when a thread of the program's own adopted the engine.
 fn start_engine_thread() {
+    {
+        let mut owner = OWNER.lock();
+        if *owner == Owner::Adopted {
+            drop(owner);
+            panic!("{ADOPTED_ELSEWHERE}");
+        }
+        *owner = Owner::Started;
+    }
     static STARTED: Once = Once::new();
     STARTED.call_once(|| {
         let engine = platform_thread::spawn(

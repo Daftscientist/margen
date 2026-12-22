@@ -612,7 +612,7 @@ MARGEN_API margen_status margen_html_input_element_set_popover_target_action(mar
 MARGEN_API margen_string margen_html_input_element_accept(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::acceptAttr); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::acceptAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_accept(margen_html_input_element* self, margen_str value)
@@ -647,7 +647,7 @@ MARGEN_API margen_status margen_html_input_element_set_alpha(margen_html_input_e
 MARGEN_API margen_string margen_html_input_element_alt(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::altAttr); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::altAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_alt(margen_html_input_element* self, margen_str value)
@@ -661,7 +661,7 @@ MARGEN_API margen_status margen_html_input_element_set_alt(margen_html_input_ele
 MARGEN_API margen_string margen_html_input_element_autocomplete(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.autocomplete(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.autocomplete(); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_autocomplete(margen_html_input_element* self, margen_str value)
@@ -708,7 +708,10 @@ MARGEN_API margen_status margen_html_input_element_color_space(margen_html_input
         return settingOff("HTMLInputElement.colorSpace");
     if (!result)
         return nullArgument("result");
-    return callResult<margen_string>([&]() -> decltype(auto) { return impl.colorSpace(); }, result);
+    if (auto s = callResult<margen_string>([&]() -> decltype(auto) { return impl.colorSpace(); }, result))
+        return s;
+    *result = nonNull(*result);
+    return MARGEN_OK;
 }
 
 MARGEN_API margen_status margen_html_input_element_set_color_space(margen_html_input_element* self, margen_str value)
@@ -724,7 +727,7 @@ MARGEN_API margen_status margen_html_input_element_set_color_space(margen_html_i
 MARGEN_API margen_string margen_html_input_element_dir_name(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::dirnameAttr); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::dirnameAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_dir_name(margen_html_input_element* self, margen_str value)
@@ -758,7 +761,7 @@ MARGEN_API margen_html_form_element* margen_html_input_element_form(margen_html_
 MARGEN_API margen_string margen_html_input_element_form_action(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.formAction(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.formAction(); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_form_action(margen_html_input_element* self, margen_str value)
@@ -772,7 +775,7 @@ MARGEN_API margen_status margen_html_input_element_set_form_action(margen_html_i
 MARGEN_API margen_string margen_html_input_element_form_enctype(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.formEnctype(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.formEnctype(); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_form_enctype(margen_html_input_element* self, margen_str value)
@@ -786,7 +789,7 @@ MARGEN_API margen_status margen_html_input_element_set_form_enctype(margen_html_
 MARGEN_API margen_string margen_html_input_element_form_method(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.formMethod(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.formMethod(); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_form_method(margen_html_input_element* self, margen_str value)
@@ -814,7 +817,7 @@ MARGEN_API margen_status margen_html_input_element_set_form_no_validate(margen_h
 MARGEN_API margen_string margen_html_input_element_form_target(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::formtargetAttr); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::formtargetAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_form_target(margen_html_input_element* self, margen_str value)
@@ -862,7 +865,7 @@ MARGEN_API margen_html_element* margen_html_input_element_list(margen_html_input
 MARGEN_API margen_string margen_html_input_element_max(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::maxAttr); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::maxAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_max(margen_html_input_element* self, margen_str value)
@@ -904,7 +907,7 @@ MARGEN_API margen_status margen_html_input_element_set_max_length(margen_html_in
 MARGEN_API margen_string margen_html_input_element_min(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::minAttr); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::minAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_min(margen_html_input_element* self, margen_str value)
@@ -932,7 +935,7 @@ MARGEN_API margen_status margen_html_input_element_set_multiple(margen_html_inpu
 MARGEN_API margen_string margen_html_input_element_name(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.getNameAttribute(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.getNameAttribute(); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_name(margen_html_input_element* self, margen_str value)
@@ -946,7 +949,7 @@ MARGEN_API margen_status margen_html_input_element_set_name(margen_html_input_el
 MARGEN_API margen_string margen_html_input_element_pattern(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::patternAttr); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::patternAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_pattern(margen_html_input_element* self, margen_str value)
@@ -960,7 +963,7 @@ MARGEN_API margen_status margen_html_input_element_set_pattern(margen_html_input
 MARGEN_API margen_string margen_html_input_element_placeholder(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::placeholderAttr); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::placeholderAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_placeholder(margen_html_input_element* self, margen_str value)
@@ -1016,7 +1019,7 @@ MARGEN_API margen_status margen_html_input_element_set_size(margen_html_input_el
 MARGEN_API margen_string margen_html_input_element_src(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.getURLAttributeForBindings(WebCore::HTMLNames::srcAttr); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.getURLAttributeForBindings(WebCore::HTMLNames::srcAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_src(margen_html_input_element* self, margen_str value)
@@ -1030,7 +1033,7 @@ MARGEN_API margen_status margen_html_input_element_set_src(margen_html_input_ele
 MARGEN_API margen_string margen_html_input_element_step(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::stepAttr); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::stepAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_step(margen_html_input_element* self, margen_str value)
@@ -1065,7 +1068,7 @@ MARGEN_API margen_status margen_html_input_element_set_switch(margen_html_input_
 MARGEN_API margen_string margen_html_input_element_type(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.type(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.type(); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_type(margen_html_input_element* self, margen_str value)
@@ -1079,7 +1082,7 @@ MARGEN_API margen_status margen_html_input_element_set_type(margen_html_input_el
 MARGEN_API margen_string margen_html_input_element_default_value(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::valueAttr); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::valueAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_default_value(margen_html_input_element* self, margen_str value)
@@ -1093,7 +1096,7 @@ MARGEN_API margen_status margen_html_input_element_set_default_value(margen_html
 MARGEN_API margen_string margen_html_input_element_value(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.value(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.value(); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_value(margen_html_input_element* self, margen_str value)
@@ -1163,7 +1166,7 @@ MARGEN_API margen_validity_state* margen_html_input_element_validity(margen_html
 MARGEN_API margen_string margen_html_input_element_validation_message(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.validationMessage(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.validationMessage(); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_check_validity(margen_html_input_element* self, bool* result)
@@ -1288,7 +1291,7 @@ MARGEN_API margen_status margen_html_input_element_show_picker(margen_html_input
 MARGEN_API margen_string margen_html_input_element_align(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::alignAttr); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::alignAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_align(margen_html_input_element* self, margen_str value)
@@ -1302,7 +1305,7 @@ MARGEN_API margen_status margen_html_input_element_set_align(margen_html_input_e
 MARGEN_API margen_string margen_html_input_element_use_map(margen_html_input_element* self)
 {
     auto& impl = fromHandle<margen_html_input_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::usemapAttr); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::usemapAttr); }));
 }
 
 MARGEN_API margen_status margen_html_input_element_set_use_map(margen_html_input_element* self, margen_str value)
@@ -1450,7 +1453,10 @@ MARGEN_API margen_status margen_html_input_element_popover_target_action(margen_
         return settingOff("HTMLInputElement.popoverTargetAction");
     if (!result)
         return nullArgument("result");
-    return callResult<margen_string>([&]() -> decltype(auto) { return impl.popoverTargetAction(); }, result);
+    if (auto s = callResult<margen_string>([&]() -> decltype(auto) { return impl.popoverTargetAction(); }, result))
+        return s;
+    *result = nonNull(*result);
+    return MARGEN_OK;
 }
 
 MARGEN_API margen_status margen_html_input_element_set_popover_target_action(margen_html_input_element* self, margen_str value)
@@ -1493,7 +1499,7 @@ impl HtmlInputElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn alpha(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_input_element_alpha(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -1609,7 +1615,7 @@ impl HtmlInputElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn color_space(&self) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_html_input_element_color_space(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -2143,7 +2149,7 @@ impl HtmlInputElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn switch(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_input_element_switch(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -2334,7 +2340,7 @@ impl HtmlInputElement {
     /// `HTMLInputElement.boolean checkValidity()`
     pub fn check_validity(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_input_element_check_validity(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -2349,7 +2355,7 @@ impl HtmlInputElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn report_validity(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_input_element_report_validity(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -2716,7 +2722,7 @@ impl HtmlInputElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn popover_target_element(&self) -> Result<Option<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
             check(ffi::margen_html_input_element_popover_target_element(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result))
@@ -2731,7 +2737,7 @@ impl HtmlInputElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn set_popover_target_element(&self, value: Option<&Element>) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_html_input_element_set_popover_target_element(self.as_raw(), value.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            check(ffi::margen_html_input_element_set_popover_target_element(self.as_raw(), value.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
             Ok(())
         }
     }
@@ -2744,7 +2750,7 @@ impl HtmlInputElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn popover_target_action(&self) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_html_input_element_popover_target_action(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())

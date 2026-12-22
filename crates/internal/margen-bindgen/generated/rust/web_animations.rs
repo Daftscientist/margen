@@ -6,6 +6,11 @@
 #![allow(clippy::all, unused_imports, unused_mut, unused_variables, dead_code, non_camel_case_types)]
 
 use super::runtime::{self, ffi as ffi_runtime, *};
+use alloc::borrow::ToOwned;
+use alloc::boxed::Box;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+use alloc::{format, vec};
 use super::dom::*;
 
 /// The C declarations of `margen/web_animations.h`.
@@ -745,15 +750,15 @@ impl ScrollAxis {
 
 /// interface `Animation`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct Animation(std::ptr::NonNull<ffi::margen_animation>);
+pub struct Animation(core::ptr::NonNull<ffi::margen_animation>);
 
 unsafe impl Handle for Animation {
     type Raw = ffi::margen_animation;
     unsafe fn from_owned(raw: *mut ffi::margen_animation) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(Animation)
+        core::ptr::NonNull::new(raw).map(Animation)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_animation) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_animation_retain(raw)).map(Animation)
+        core::ptr::NonNull::new(ffi::margen_animation_retain(raw)).map(Animation)
     }
     fn as_raw(&self) -> *mut ffi::margen_animation {
         self.0.as_ptr()
@@ -797,7 +802,7 @@ impl PartialEq for Animation {
 
 impl Eq for Animation {}
 
-impl std::ops::Deref for Animation {
+impl core::ops::Deref for Animation {
     type Target = EventTarget;
     fn deref(&self) -> &EventTarget {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -807,15 +812,15 @@ impl std::ops::Deref for Animation {
 
 /// interface `AnimationEffect`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct AnimationEffect(std::ptr::NonNull<ffi::margen_animation_effect>);
+pub struct AnimationEffect(core::ptr::NonNull<ffi::margen_animation_effect>);
 
 unsafe impl Handle for AnimationEffect {
     type Raw = ffi::margen_animation_effect;
     unsafe fn from_owned(raw: *mut ffi::margen_animation_effect) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(AnimationEffect)
+        core::ptr::NonNull::new(raw).map(AnimationEffect)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_animation_effect) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_animation_effect_retain(raw)).map(AnimationEffect)
+        core::ptr::NonNull::new(ffi::margen_animation_effect_retain(raw)).map(AnimationEffect)
     }
     fn as_raw(&self) -> *mut ffi::margen_animation_effect {
         self.0.as_ptr()
@@ -857,15 +862,15 @@ impl Eq for AnimationEffect {}
 
 /// interface `AnimationEvent`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct AnimationEvent(std::ptr::NonNull<ffi::margen_animation_event>);
+pub struct AnimationEvent(core::ptr::NonNull<ffi::margen_animation_event>);
 
 unsafe impl Handle for AnimationEvent {
     type Raw = ffi::margen_animation_event;
     unsafe fn from_owned(raw: *mut ffi::margen_animation_event) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(AnimationEvent)
+        core::ptr::NonNull::new(raw).map(AnimationEvent)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_animation_event) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_animation_event_retain(raw)).map(AnimationEvent)
+        core::ptr::NonNull::new(ffi::margen_animation_event_retain(raw)).map(AnimationEvent)
     }
     fn as_raw(&self) -> *mut ffi::margen_animation_event {
         self.0.as_ptr()
@@ -909,7 +914,7 @@ impl PartialEq for AnimationEvent {
 
 impl Eq for AnimationEvent {}
 
-impl std::ops::Deref for AnimationEvent {
+impl core::ops::Deref for AnimationEvent {
     type Target = Event;
     fn deref(&self) -> &Event {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -919,15 +924,15 @@ impl std::ops::Deref for AnimationEvent {
 
 /// interface `AnimationPlaybackEvent`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct AnimationPlaybackEvent(std::ptr::NonNull<ffi::margen_animation_playback_event>);
+pub struct AnimationPlaybackEvent(core::ptr::NonNull<ffi::margen_animation_playback_event>);
 
 unsafe impl Handle for AnimationPlaybackEvent {
     type Raw = ffi::margen_animation_playback_event;
     unsafe fn from_owned(raw: *mut ffi::margen_animation_playback_event) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(AnimationPlaybackEvent)
+        core::ptr::NonNull::new(raw).map(AnimationPlaybackEvent)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_animation_playback_event) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_animation_playback_event_retain(raw)).map(AnimationPlaybackEvent)
+        core::ptr::NonNull::new(ffi::margen_animation_playback_event_retain(raw)).map(AnimationPlaybackEvent)
     }
     fn as_raw(&self) -> *mut ffi::margen_animation_playback_event {
         self.0.as_ptr()
@@ -971,7 +976,7 @@ impl PartialEq for AnimationPlaybackEvent {
 
 impl Eq for AnimationPlaybackEvent {}
 
-impl std::ops::Deref for AnimationPlaybackEvent {
+impl core::ops::Deref for AnimationPlaybackEvent {
     type Target = Event;
     fn deref(&self) -> &Event {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -981,15 +986,15 @@ impl std::ops::Deref for AnimationPlaybackEvent {
 
 /// interface `AnimationTimeline`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct AnimationTimeline(std::ptr::NonNull<ffi::margen_animation_timeline>);
+pub struct AnimationTimeline(core::ptr::NonNull<ffi::margen_animation_timeline>);
 
 unsafe impl Handle for AnimationTimeline {
     type Raw = ffi::margen_animation_timeline;
     unsafe fn from_owned(raw: *mut ffi::margen_animation_timeline) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(AnimationTimeline)
+        core::ptr::NonNull::new(raw).map(AnimationTimeline)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_animation_timeline) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_animation_timeline_retain(raw)).map(AnimationTimeline)
+        core::ptr::NonNull::new(ffi::margen_animation_timeline_retain(raw)).map(AnimationTimeline)
     }
     fn as_raw(&self) -> *mut ffi::margen_animation_timeline {
         self.0.as_ptr()
@@ -1031,15 +1036,15 @@ impl Eq for AnimationTimeline {}
 
 /// interface `CSSAnimation`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssAnimation(std::ptr::NonNull<ffi::margen_css_animation>);
+pub struct CssAnimation(core::ptr::NonNull<ffi::margen_css_animation>);
 
 unsafe impl Handle for CssAnimation {
     type Raw = ffi::margen_css_animation;
     unsafe fn from_owned(raw: *mut ffi::margen_css_animation) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssAnimation)
+        core::ptr::NonNull::new(raw).map(CssAnimation)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_animation) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_animation_retain(raw)).map(CssAnimation)
+        core::ptr::NonNull::new(ffi::margen_css_animation_retain(raw)).map(CssAnimation)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_animation {
         self.0.as_ptr()
@@ -1083,7 +1088,7 @@ impl PartialEq for CssAnimation {
 
 impl Eq for CssAnimation {}
 
-impl std::ops::Deref for CssAnimation {
+impl core::ops::Deref for CssAnimation {
     type Target = Animation;
     fn deref(&self) -> &Animation {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1093,15 +1098,15 @@ impl std::ops::Deref for CssAnimation {
 
 /// interface `CSSTransition`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssTransition(std::ptr::NonNull<ffi::margen_css_transition>);
+pub struct CssTransition(core::ptr::NonNull<ffi::margen_css_transition>);
 
 unsafe impl Handle for CssTransition {
     type Raw = ffi::margen_css_transition;
     unsafe fn from_owned(raw: *mut ffi::margen_css_transition) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssTransition)
+        core::ptr::NonNull::new(raw).map(CssTransition)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_transition) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_transition_retain(raw)).map(CssTransition)
+        core::ptr::NonNull::new(ffi::margen_css_transition_retain(raw)).map(CssTransition)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_transition {
         self.0.as_ptr()
@@ -1145,7 +1150,7 @@ impl PartialEq for CssTransition {
 
 impl Eq for CssTransition {}
 
-impl std::ops::Deref for CssTransition {
+impl core::ops::Deref for CssTransition {
     type Target = Animation;
     fn deref(&self) -> &Animation {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1155,15 +1160,15 @@ impl std::ops::Deref for CssTransition {
 
 /// interface `DocumentTimeline`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct DocumentTimeline(std::ptr::NonNull<ffi::margen_document_timeline>);
+pub struct DocumentTimeline(core::ptr::NonNull<ffi::margen_document_timeline>);
 
 unsafe impl Handle for DocumentTimeline {
     type Raw = ffi::margen_document_timeline;
     unsafe fn from_owned(raw: *mut ffi::margen_document_timeline) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(DocumentTimeline)
+        core::ptr::NonNull::new(raw).map(DocumentTimeline)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_document_timeline) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_document_timeline_retain(raw)).map(DocumentTimeline)
+        core::ptr::NonNull::new(ffi::margen_document_timeline_retain(raw)).map(DocumentTimeline)
     }
     fn as_raw(&self) -> *mut ffi::margen_document_timeline {
         self.0.as_ptr()
@@ -1207,7 +1212,7 @@ impl PartialEq for DocumentTimeline {
 
 impl Eq for DocumentTimeline {}
 
-impl std::ops::Deref for DocumentTimeline {
+impl core::ops::Deref for DocumentTimeline {
     type Target = AnimationTimeline;
     fn deref(&self) -> &AnimationTimeline {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1217,15 +1222,15 @@ impl std::ops::Deref for DocumentTimeline {
 
 /// interface `KeyframeEffect`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct KeyframeEffect(std::ptr::NonNull<ffi::margen_keyframe_effect>);
+pub struct KeyframeEffect(core::ptr::NonNull<ffi::margen_keyframe_effect>);
 
 unsafe impl Handle for KeyframeEffect {
     type Raw = ffi::margen_keyframe_effect;
     unsafe fn from_owned(raw: *mut ffi::margen_keyframe_effect) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(KeyframeEffect)
+        core::ptr::NonNull::new(raw).map(KeyframeEffect)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_keyframe_effect) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_keyframe_effect_retain(raw)).map(KeyframeEffect)
+        core::ptr::NonNull::new(ffi::margen_keyframe_effect_retain(raw)).map(KeyframeEffect)
     }
     fn as_raw(&self) -> *mut ffi::margen_keyframe_effect {
         self.0.as_ptr()
@@ -1269,7 +1274,7 @@ impl PartialEq for KeyframeEffect {
 
 impl Eq for KeyframeEffect {}
 
-impl std::ops::Deref for KeyframeEffect {
+impl core::ops::Deref for KeyframeEffect {
     type Target = AnimationEffect;
     fn deref(&self) -> &AnimationEffect {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1279,15 +1284,15 @@ impl std::ops::Deref for KeyframeEffect {
 
 /// interface `ScrollTimeline`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct ScrollTimeline(std::ptr::NonNull<ffi::margen_scroll_timeline>);
+pub struct ScrollTimeline(core::ptr::NonNull<ffi::margen_scroll_timeline>);
 
 unsafe impl Handle for ScrollTimeline {
     type Raw = ffi::margen_scroll_timeline;
     unsafe fn from_owned(raw: *mut ffi::margen_scroll_timeline) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(ScrollTimeline)
+        core::ptr::NonNull::new(raw).map(ScrollTimeline)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_scroll_timeline) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_scroll_timeline_retain(raw)).map(ScrollTimeline)
+        core::ptr::NonNull::new(ffi::margen_scroll_timeline_retain(raw)).map(ScrollTimeline)
     }
     fn as_raw(&self) -> *mut ffi::margen_scroll_timeline {
         self.0.as_ptr()
@@ -1331,7 +1336,7 @@ impl PartialEq for ScrollTimeline {
 
 impl Eq for ScrollTimeline {}
 
-impl std::ops::Deref for ScrollTimeline {
+impl core::ops::Deref for ScrollTimeline {
     type Target = AnimationTimeline;
     fn deref(&self) -> &AnimationTimeline {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1341,15 +1346,15 @@ impl std::ops::Deref for ScrollTimeline {
 
 /// interface `TransitionEvent`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct TransitionEvent(std::ptr::NonNull<ffi::margen_transition_event>);
+pub struct TransitionEvent(core::ptr::NonNull<ffi::margen_transition_event>);
 
 unsafe impl Handle for TransitionEvent {
     type Raw = ffi::margen_transition_event;
     unsafe fn from_owned(raw: *mut ffi::margen_transition_event) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(TransitionEvent)
+        core::ptr::NonNull::new(raw).map(TransitionEvent)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_transition_event) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_transition_event_retain(raw)).map(TransitionEvent)
+        core::ptr::NonNull::new(ffi::margen_transition_event_retain(raw)).map(TransitionEvent)
     }
     fn as_raw(&self) -> *mut ffi::margen_transition_event {
         self.0.as_ptr()
@@ -1393,7 +1398,7 @@ impl PartialEq for TransitionEvent {
 
 impl Eq for TransitionEvent {}
 
-impl std::ops::Deref for TransitionEvent {
+impl core::ops::Deref for TransitionEvent {
     type Target = Event;
     fn deref(&self) -> &Event {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1403,15 +1408,15 @@ impl std::ops::Deref for TransitionEvent {
 
 /// interface `ViewTimeline`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct ViewTimeline(std::ptr::NonNull<ffi::margen_view_timeline>);
+pub struct ViewTimeline(core::ptr::NonNull<ffi::margen_view_timeline>);
 
 unsafe impl Handle for ViewTimeline {
     type Raw = ffi::margen_view_timeline;
     unsafe fn from_owned(raw: *mut ffi::margen_view_timeline) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(ViewTimeline)
+        core::ptr::NonNull::new(raw).map(ViewTimeline)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_view_timeline) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_view_timeline_retain(raw)).map(ViewTimeline)
+        core::ptr::NonNull::new(ffi::margen_view_timeline_retain(raw)).map(ViewTimeline)
     }
     fn as_raw(&self) -> *mut ffi::margen_view_timeline {
         self.0.as_ptr()
@@ -1455,7 +1460,7 @@ impl PartialEq for ViewTimeline {
 
 impl Eq for ViewTimeline {}
 
-impl std::ops::Deref for ViewTimeline {
+impl core::ops::Deref for ViewTimeline {
     type Target = ScrollTimeline;
     fn deref(&self) -> &ScrollTimeline {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1522,7 +1527,7 @@ impl AnimationEventInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_animation_event_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_animation_event_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_animation_event_init>::uninit();
             ffi::margen_animation_event_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.bubbles = self.bubbles;
@@ -1573,7 +1578,7 @@ impl AnimationPlaybackEventInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_animation_playback_event_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_animation_playback_event_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_animation_playback_event_init>::uninit();
             ffi::margen_animation_playback_event_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.bubbles = self.bubbles;
@@ -1681,7 +1686,7 @@ impl DocumentTimelineOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_document_timeline_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_document_timeline_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_document_timeline_options>::uninit();
             ffi::margen_document_timeline_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.origin_time = self.origin_time;
@@ -1764,7 +1769,7 @@ impl GetAnimationsOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_get_animations_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_get_animations_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_get_animations_options>::uninit();
             ffi::margen_get_animations_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.subtree = self.subtree;
@@ -1814,7 +1819,7 @@ impl OptionalEffectTiming {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_optional_effect_timing {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_optional_effect_timing>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_optional_effect_timing>::uninit();
             ffi::margen_optional_effect_timing_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             if let Some(v) = self.delay { c.has_delay = true; c.delay = v; }
@@ -1853,7 +1858,7 @@ impl ScrollTimelineOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_scroll_timeline_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_scroll_timeline_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_scroll_timeline_options>::uninit();
             ffi::margen_scroll_timeline_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             if let Some(v) = &self.source { c.source = v.as_raw(); }
@@ -1883,7 +1888,7 @@ impl TimelineRangeOffset {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_timeline_range_offset {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_timeline_range_offset>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_timeline_range_offset>::uninit();
             ffi::margen_timeline_range_offset_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             if let Some(v) = &self.range_name { c.range_name = str_arg(v); }
@@ -1933,7 +1938,7 @@ impl TransitionEventInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_transition_event_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_transition_event_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_transition_event_init>::uninit();
             ffi::margen_transition_event_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.bubbles = self.bubbles;
@@ -1975,7 +1980,7 @@ impl ViewTimelineOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_view_timeline_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_view_timeline_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_view_timeline_options>::uninit();
             ffi::margen_view_timeline_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             if let Some(v) = &self.subject { c.subject = v.as_raw(); }
@@ -2014,7 +2019,7 @@ impl Animation {
     /// `Animation.attribute AnimationEffect? effect; (setter)`
     pub fn set_effect(&self, value: Option<&AnimationEffect>) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_animation_set_effect(self.as_raw(), value.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            check(ffi::margen_animation_set_effect(self.as_raw(), value.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
             Ok(())
         }
     }
@@ -2030,7 +2035,7 @@ impl Animation {
     /// `Animation.attribute AnimationTimeline? timeline; (setter)`
     pub fn set_timeline(&self, value: Option<&AnimationTimeline>) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_animation_set_timeline(self.as_raw(), value.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            check(ffi::margen_animation_set_timeline(self.as_raw(), value.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
             Ok(())
         }
     }
@@ -2187,7 +2192,7 @@ impl AnimationEffect {
     /// `AnimationEffect.EffectTiming getTiming()`
     pub fn get_timing(&self) -> Result<EffectTiming, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_effect_timing_result>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_effect_timing_result>::uninit();
             check(ffi::margen_animation_effect_get_timing(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(EffectTiming::take_result(result))
@@ -2197,7 +2202,7 @@ impl AnimationEffect {
     /// `AnimationEffect.ComputedEffectTiming getComputedTiming()`
     pub fn get_computed_timing(&self) -> Result<ComputedEffectTiming, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_computed_effect_timing_result>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_computed_effect_timing_result>::uninit();
             check(ffi::margen_animation_effect_get_computed_timing(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(ComputedEffectTiming::take_result(result))
@@ -2209,7 +2214,7 @@ impl AnimationEffect {
         unsafe {
             let mut arena = Arena::default();
             let d1 = timing.map(|d| d.to_c(&mut arena));
-            check(ffi::margen_animation_effect_update_timing(document.as_raw(), self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            check(ffi::margen_animation_effect_update_timing(document.as_raw(), self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
             Ok(())
         }
     }
@@ -2222,8 +2227,8 @@ impl AnimationEvent {
         unsafe {
             let mut arena = Arena::default();
             let d2 = animation_event_init_dict.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_animation_event>::uninit();
-            check(ffi::margen_animation_event_new(str_arg(type_), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_animation_event>::uninit();
+            check(ffi::margen_animation_event_new(str_arg(type_), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(AnimationEvent::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -2269,8 +2274,8 @@ impl AnimationPlaybackEvent {
         unsafe {
             let mut arena = Arena::default();
             let d2 = event_init_dict.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_animation_playback_event>::uninit();
-            check(ffi::margen_animation_playback_event_new(str_arg(type_), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_animation_playback_event>::uninit();
+            check(ffi::margen_animation_playback_event_new(str_arg(type_), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(AnimationPlaybackEvent::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -2321,7 +2326,7 @@ impl DocumentWebAnimations for Document {
 
     fn get_animations(&self) -> Result<Vec<Animation>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_animation_array>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_animation_array>::uninit();
             check(ffi::margen_document_get_animations(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok({ let v: Vec<_> = (0..result.len).map(|i| Animation::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_animation_array_free(result); v })
@@ -2336,8 +2341,8 @@ impl DocumentTimeline {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_document_timeline>::uninit();
-            check(ffi::margen_document_timeline_new(document.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_document_timeline>::uninit();
+            check(ffi::margen_document_timeline_new(document.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DocumentTimeline::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -2358,8 +2363,8 @@ impl ElementWebAnimations for Element {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<ffi::margen_animation_array>::uninit();
-            check(ffi::margen_element_get_animations(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<ffi::margen_animation_array>::uninit();
+            check(ffi::margen_element_get_animations(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok({ let v: Vec<_> = (0..result.len).map(|i| Animation::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_animation_array_free(result); v })
         }
@@ -2371,7 +2376,7 @@ impl KeyframeEffect {
     /// `KeyframeEffect.constructor(KeyframeEffect source)`
     pub fn new_source(source: &KeyframeEffect) -> Result<KeyframeEffect, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_keyframe_effect>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_keyframe_effect>::uninit();
             check(ffi::margen_keyframe_effect_new_source(source.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(KeyframeEffect::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2389,7 +2394,7 @@ impl KeyframeEffect {
     /// `KeyframeEffect.attribute Element? target; (setter)`
     pub fn set_target(&self, value: Option<&Element>) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_keyframe_effect_set_target(self.as_raw(), value.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            check(ffi::margen_keyframe_effect_set_target(self.as_raw(), value.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
             Ok(())
         }
     }
@@ -2450,8 +2455,8 @@ impl ScrollTimeline {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_scroll_timeline>::uninit();
-            check(ffi::margen_scroll_timeline_new(document.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_scroll_timeline>::uninit();
+            check(ffi::margen_scroll_timeline_new(document.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(ScrollTimeline::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -2486,7 +2491,7 @@ pub trait ShadowRootWebAnimations {
 impl ShadowRootWebAnimations for ShadowRoot {
     fn get_animations(&self) -> Result<Vec<Animation>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_animation_array>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_animation_array>::uninit();
             check(ffi::margen_shadow_root_get_animations(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok({ let v: Vec<_> = (0..result.len).map(|i| Animation::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_animation_array_free(result); v })
@@ -2501,8 +2506,8 @@ impl TransitionEvent {
         unsafe {
             let mut arena = Arena::default();
             let d2 = transition_event_init_dict.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_transition_event>::uninit();
-            check(ffi::margen_transition_event_new(str_arg(type_), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_transition_event>::uninit();
+            check(ffi::margen_transition_event_new(str_arg(type_), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(TransitionEvent::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -2548,8 +2553,8 @@ impl ViewTimeline {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_view_timeline>::uninit();
-            check(ffi::margen_view_timeline_new(document.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_view_timeline>::uninit();
+            check(ffi::margen_view_timeline_new(document.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(ViewTimeline::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }

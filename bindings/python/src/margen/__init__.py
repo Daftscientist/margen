@@ -5,7 +5,7 @@ script has (`Document`, `Element`, `EventTarget`, ...), over the engine's C ABI,
 
     import margen
 
-    document = margen.Document()
+    document = margen.Window().document     # an empty HTML document
     div = document.create_element("div")
     div.class_list.add("card", "wide")
     document.append_child(div)
@@ -18,11 +18,13 @@ from ._runtime import ABI_VERSION, AbiMismatchError, LibraryNotFoundError, drain
 from .dom import *  # noqa: F401,F403  (the generated interfaces)
 from .errors import *  # noqa: F401,F403
 from .errors import DomException
+from .window import Engine, Layout, Style, Window
 from . import dom as _dom
 from . import errors as _errors
 
 __all__ = (
     ["ABI_VERSION", "AbiMismatchError", "LibraryNotFoundError", "drain_release_queue", "load", "DomException"]
+    + ["Window", "Engine", "Style", "Layout"]
     + list(_dom.__all__)
     + [name for name in dir(_errors) if name.endswith("Error") or name.endswith("Error_")]
 )

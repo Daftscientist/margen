@@ -70,6 +70,23 @@ public struct AddEventListenerOptions {
     }
 }
 
+/// `dictionary ElementCreationOptions { } (WebKit's has no member the engine reads)`
+///
+/// A member that is left out takes the IDL default. An optional member that is nil was left out: the engine then
+/// behaves as if it were absent.
+public struct ElementCreationOptions {
+
+    public init() {
+    }
+
+    /// The C struct: first filled with the IDL defaults by the library, then with this value's members.
+    fileprivate func makeC(_ arena: Arena) -> UnsafePointer<margen_element_creation_options> {
+        let native = arena.allocate(margen_element_creation_options.self)
+        margen_element_creation_options_default(native)
+        return UnsafePointer(native)
+    }
+}
+
 /// `(AddEventListenerOptions or boolean)`: one of the types below.
 public enum AddEventListenerOptionsOrBool {
     case `addEventListenerOptions`(AddEventListenerOptions)
@@ -85,6 +102,22 @@ public enum AddEventListenerOptionsOrBool {
         case .`bool`(let member):
             native.pointee.tag = MARGEN_ADD_EVENT_LISTENER_OPTIONS_OR_BOOL_BOOL
             native.pointee.value.bool_value = member
+        }
+        return UnsafePointer(native)
+    }
+}
+
+/// `(DOMString or ElementCreationOptions)`: one of the types below.
+public enum StringOrElementCreationOptions {
+    case `elementCreationOptions`(ElementCreationOptions)
+
+    /// The C struct for a value of the union, in memory that lives until the call is over.
+    fileprivate func makeC(_ arena: Arena) -> UnsafePointer<margen_string_or_element_creation_options> {
+        let native = arena.allocate(margen_string_or_element_creation_options.self)
+        switch self {
+        case .`elementCreationOptions`(let member):
+            native.pointee.tag = MARGEN_STRING_OR_ELEMENT_CREATION_OPTIONS_ELEMENT_CREATION_OPTIONS
+            native.pointee.value.element_creation_options = member.makeC(arena)
         }
         return UnsafePointer(native)
     }
@@ -268,22 +301,22 @@ public class Document: Node {
         return margen_document_retain(cast)
     }
 
-    /// `constructor()`
-    public convenience init() throws {
+    /// `[CallWith=CurrentDocument] constructor()`
+    public convenience init(_ `document`: Document?) throws {
         let arena = Arena()
         defer { arena.free() }
         var result: OpaquePointer? = nil
-        try Runtime.check(margen_document_new(&result))
+        try Runtime.check(margen_document_new(`document`?.handle, &result))
         self.init(adopting: result!)
     }
 
-    /// `[CEReactions] Element createElement(DOMString localName)`
+    /// `[CEReactions] Element createElement(DOMString localName, optional (DOMString or ElementCreationOptions) options = {})`
     @discardableResult
-    public func `createElement`(_ `localName`: String) throws -> Element {
+    public func `createElement`(_ `localName`: String, _ `options`: StringOrElementCreationOptions? = nil) throws -> Element {
         let arena = Arena()
         defer { arena.free() }
         var result: OpaquePointer? = nil
-        try Runtime.check(margen_document_create_element(handle, arena.str(`localName`), &result))
+        try Runtime.check(margen_document_create_element(handle, arena.str(`localName`), `options`?.makeC(arena), &result))
         return wrapElement(result)!
     }
 }
@@ -334,11 +367,11 @@ public class Event: Hashable {
     }
 
     /// `constructor(DOMString type, optional EventInit eventInitDict = {})`
-    public convenience init(_ `document`: Document, _ `type`: String, _ `eventInitDict`: EventInit? = nil) throws {
+    public convenience init(_ `type`: String, _ `eventInitDict`: EventInit? = nil) throws {
         let arena = Arena()
         defer { arena.free() }
         var result: OpaquePointer? = nil
-        try Runtime.check(margen_event_new(`document`.handle, arena.str(`type`), `eventInitDict`?.makeC(arena), &result))
+        try Runtime.check(margen_event_new(arena.str(`type`), `eventInitDict`?.makeC(arena), &result))
         self.init(adopting: result!)
     }
 

@@ -1,7 +1,8 @@
 {
   "format": 1,
   "about": "The behaviour every language binding of Margen's C ABI must have. See README.md for the vocabulary. Each language's runner (in its own test folder) carries out every case; check.py fails when a language does not report one.",
-  "languages": ["python", "node", "bun", "go", "csharp", "swift"],
+  "languages": ["c", "cpp", "python", "node", "bun", "go", "csharp", "swift"],
+  "engineLanguages": ["rust", "c", "cpp", "python", "bun"],
   "ops": [
     "Document.new", "Document.createElement",
     "Node.nodeName", "Node.firstChild", "Node.hasChildNodes", "Node.appendChild",
@@ -87,7 +88,7 @@
         {"op": "Node.appendChild", "on": "$doc", "args": ["$div"]},
         {"op": "Node.firstChild", "on": "$doc"},
         {"op": "Node.firstChild", "on": "$doc"},
-        {"op": "Node.appendChild", "on": "$doc", "args": ["$div"]},
+        {"op": "Node.appendChild", "on": "$doc", "args": ["$div"], "throws": {"name": "HierarchyRequestError"}},
         {"op": "Element.classList", "on": "$div"},
         {"op": "Element.classList", "on": "$div"},
         {"op": "Document.createElement", "on": "$doc", "args": ["not a name"], "throws": {"name": "InvalidCharacterError"}},
@@ -251,7 +252,8 @@
       "summary": "A string that is not valid Unicode (an unpaired surrogate) is passed through without an error; the library decides what it means.",
       "notApplicable": {
         "go": "a Go string is bytes: there is no unpaired surrogate to build, and invalid UTF-8 is replaced by the library like any other bytes",
-        "swift": "a Swift String cannot hold an unpaired surrogate"
+        "swift": "a Swift String cannot hold an unpaired surrogate",
+        "rust": "a Rust str is valid UTF-8 and cannot hold an unpaired surrogate"
       },
       "steps": [
         {"op": "Document.new", "as": "$doc"},
@@ -313,7 +315,7 @@
       "steps": [
         {"op": "Document.new", "as": "$doc"},
         {"op": "Node.firstChild", "on": "$doc", "is": null},
-        {"op": "Event.new", "args": ["$doc", "click"], "as": "$event"},
+        {"op": "Event.new", "args": ["click"], "as": "$event"},
         {"op": "Event.currentTarget", "on": "$event", "is": null}
       ]
     },
@@ -323,14 +325,14 @@
       "summary": "An optional dictionary left out, empty or partly filled gives the IDL defaults for the members not given.",
       "steps": [
         {"op": "Document.new", "as": "$doc"},
-        {"op": "Event.new", "args": ["$doc", "click"], "as": "$plain"},
+        {"op": "Event.new", "args": ["click"], "as": "$plain"},
         {"op": "Event.bubbles", "on": "$plain", "is": false},
-        {"op": "Event.new", "args": ["$doc", "click", {"dict": "EventInit"}], "as": "$empty"},
+        {"op": "Event.new", "args": ["click", {"dict": "EventInit"}], "as": "$empty"},
         {"op": "Event.bubbles", "on": "$empty", "is": false},
-        {"op": "Event.new", "args": ["$doc", "click", {"dict": "EventInit", "bubbles": true}], "as": "$bubbling"},
+        {"op": "Event.new", "args": ["click", {"dict": "EventInit", "bubbles": true}], "as": "$bubbling"},
         {"op": "Event.bubbles", "on": "$bubbling", "is": true},
         {"op": "Event.type", "on": "$bubbling", "is": "click"},
-        {"op": "Event.new", "args": ["$doc", "click", null], "as": "$nulled"},
+        {"op": "Event.new", "args": ["click", null], "as": "$nulled"},
         {"op": "Event.bubbles", "on": "$nulled", "is": false}
       ]
     },
@@ -347,16 +349,16 @@
         {"op": "EventTarget.addEventListener", "on": "$div", "args": ["c", "$listener", null]},
         {"op": "EventTarget.addEventListener", "on": "$div", "args": ["d", "$listener"]},
         {"op": "EventTarget.addEventListener", "on": "$div", "args": ["e", "$listener", {"dict": "AddEventListenerOptions", "passive": true}]},
-        {"op": "Event.new", "args": ["$doc", "a"], "as": "$a"},
+        {"op": "Event.new", "args": ["a"], "as": "$a"},
         {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$a"], "is": true},
         {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$a"], "is": true},
-        {"op": "Event.new", "args": ["$doc", "b"], "as": "$b"},
+        {"op": "Event.new", "args": ["b"], "as": "$b"},
         {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$b"], "is": true},
-        {"op": "Event.new", "args": ["$doc", "c"], "as": "$c"},
+        {"op": "Event.new", "args": ["c"], "as": "$c"},
         {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$c"], "is": true},
-        {"op": "Event.new", "args": ["$doc", "d"], "as": "$d"},
+        {"op": "Event.new", "args": ["d"], "as": "$d"},
         {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$d"], "is": true},
-        {"op": "Event.new", "args": ["$doc", "e"], "as": "$e"},
+        {"op": "Event.new", "args": ["e"], "as": "$e"},
         {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$e"], "is": true},
         {"op": "log", "is": ["a", "b", "c", "d", "e"]}
       ]
@@ -368,7 +370,10 @@
       "notApplicable": {
         "go": "the argument has the Go interface type of the union; another type does not compile",
         "csharp": "the argument has the C# type of the union; another type does not compile",
-        "swift": "the argument has the Swift enum of the union; another type does not compile"
+        "swift": "the argument has the Swift enum of the union; another type does not compile",
+        "rust": "the argument has the Rust enum of the union; another type does not compile",
+        "cpp": "the argument has the C++ std::variant of the union; another type does not compile",
+        "c": "the argument is the C struct of the union, with a tag for each of its types; another type does not compile"
       },
       "steps": [
         {"op": "Document.new", "as": "$doc"},
@@ -429,7 +434,7 @@
         {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
         {"op": "EventListener.new", "args": [[{"log": "type"}, {"log": "currentTargetIs", "var": "$div"}, {"log": "eventClass"}]], "as": "$listener"},
         {"op": "EventTarget.addEventListener", "on": "$div", "args": ["click", "$listener"]},
-        {"op": "Event.new", "args": ["$doc", "click"], "as": "$event"},
+        {"op": "Event.new", "args": ["click"], "as": "$event"},
         {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$event"], "is": true},
         {"op": "log", "is": ["click", true, "Event"]},
         {"op": "Event.currentTarget", "on": "$event", "is": null}
@@ -444,7 +449,7 @@
         {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
         {"op": "EventListener.new", "args": [[{"keep": "$kept"}]], "as": "$listener"},
         {"op": "EventTarget.addEventListener", "on": "$div", "args": ["x", "$listener"]},
-        {"op": "Event.new", "args": ["$doc", "x"], "as": "$event"},
+        {"op": "Event.new", "args": ["x"], "as": "$event"},
         {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$event"]},
         {"op": "release", "var": "$event"},
         {"op": "Event.type", "on": "$kept", "is": "x"}
@@ -455,7 +460,9 @@
       "area": "callbacks",
       "summary": "A listener that fails does not unwind into the library: the error is reported to the language's handler and the other listeners still run.",
       "notApplicable": {
-        "swift": "a Swift listener closure cannot throw, so there is no error to report"
+        "swift": "a Swift listener closure cannot throw, so there is no error to report",
+        "rust": "a Rust listener closure returns nothing and cannot fail; a panic inside it aborts the process by design",
+        "c": "a C listener is a function with no way to fail, so there is no error to report"
       },
       "steps": [
         {"op": "Document.new", "as": "$doc"},
@@ -464,7 +471,7 @@
         {"op": "EventListener.new", "args": [[{"log": "text", "text": "good"}]], "as": "$good"},
         {"op": "EventTarget.addEventListener", "on": "$div", "args": ["x", "$bad"]},
         {"op": "EventTarget.addEventListener", "on": "$div", "args": ["x", "$good"]},
-        {"op": "Event.new", "args": ["$doc", "x"], "as": "$event"},
+        {"op": "Event.new", "args": ["x"], "as": "$event"},
         {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$event"], "is": true},
         {"op": "log", "is": ["bad", "good"]},
         {"op": "reportedErrors", "is": ["boom"]}
@@ -479,7 +486,7 @@
         {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
         {"op": "EventListener.new", "args": [[{"appendChild": "i", "document": "$doc"}]], "as": "$listener"},
         {"op": "EventTarget.addEventListener", "on": "$div", "args": ["x", "$listener"]},
-        {"op": "Event.new", "args": ["$doc", "x"], "as": "$event"},
+        {"op": "Event.new", "args": ["x"], "as": "$event"},
         {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$event"]},
         {"op": "Node.hasChildNodes", "on": "$div", "is": true},
         {"op": "Node.firstChild", "on": "$div", "as": "$child"},
@@ -499,7 +506,7 @@
         {"op": "release", "var": "$listener"},
         {"op": "liveObjects", "is": 3},
         {"op": "liveCallbacks", "is": 1},
-        {"op": "Event.new", "args": ["$doc", "x"], "as": "$event"},
+        {"op": "Event.new", "args": ["x"], "as": "$event"},
         {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$event"]},
         {"op": "log", "is": ["x"]},
         {"op": "release", "var": "$event"},
@@ -526,7 +533,8 @@
       "area": "threads",
       "summary": "A reference dropped on another thread must not call the library there: the release is queued with margen_release_later and runs when the document thread drains the queue.",
       "notApplicable": {
-        "bun": "a Bun program finalizes objects on the thread that owns them, so no wrapper is ever dropped on another thread"
+        "bun": "a Bun program finalizes objects on the thread that owns them, so no wrapper is ever dropped on another thread",
+        "rust": "Rust handles are not Send yet, so a Rust program cannot drop one on another thread"
       },
       "steps": [
         {"op": "Document.new", "as": "$doc"},

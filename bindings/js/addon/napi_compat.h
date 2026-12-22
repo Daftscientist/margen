@@ -90,6 +90,9 @@ NAPI_EXTERN napi_status napi_get_boolean(napi_env env, bool value, napi_value* r
 NAPI_EXTERN napi_status napi_get_value_uint32(napi_env env, napi_value value, uint32_t* result);
 NAPI_EXTERN napi_status napi_create_uint32(napi_env env, uint32_t value, napi_value* result);
 NAPI_EXTERN napi_status napi_create_int32(napi_env env, int32_t value, napi_value* result);
+NAPI_EXTERN napi_status napi_get_value_double(napi_env env, napi_value value, double* result);
+NAPI_EXTERN napi_status napi_create_double(napi_env env, double value, napi_value* result);
+NAPI_EXTERN napi_status napi_get_value_int32(napi_env env, napi_value value, int32_t* result);
 NAPI_EXTERN napi_status napi_get_null(napi_env env, napi_value* result);
 NAPI_EXTERN napi_status napi_get_undefined(napi_env env, napi_value* result);
 NAPI_EXTERN napi_status napi_create_array_with_length(napi_env env, size_t length, napi_value* result);

@@ -196,13 +196,12 @@ scroller = document.scrollingElement
 
 ## domain
 
-The host part of the document's URL. Setting it is an old way for pages on sibling subdomains to share access;
-Margen follows the specification's checks.
+The host part of the document's URL. Setting it is an old way for pages on sibling subdomains to share access.
 
 Returns: the host, or the empty string for documents with no host (such as `about:blank`).
 
-Errors: setting it raises `SecurityError` when the new value is not a suffix of the current host, and in documents
-with no host.
+Note: only reading it is in Margen's API. Setting it is implemented in WebKit's page runtime, which no crate compiles
+yet; it comes with `pagerun` (docs/STUBS.md, "Bindings on the real engine").
 
 ```example
 host = document.domain
@@ -210,39 +209,38 @@ host = document.domain
 
 ## referrer
 
-The address of the page that linked to this one. A Margen window is never reached by following a link, so this is the
-empty string.
+The address of the page that linked to this one. A Margen window is never reached by following a link, so there is
+none to give.
 
-Returns: the empty string.
+Returns: the address, or the empty string when there is none.
 
-```example
-from = document.referrer
-```
+Note: not in Margen's API yet. WebKit implements it in its page runtime, the part of a document that needs a page
+and a browser around it, which no crate compiles yet; it comes with `pagerun` (docs/STUBS.md, "Bindings on the real
+engine").
 
 ## cookie
 
 The cookies of the document's address, as one `name=value; name=value` string. Margen keeps no cookies of its own:
-cookie storage is one of the browsing hooks a host will supply, which are still being designed. Until then, reading
-gives the empty string and setting has no lasting effect.
+cookie storage is one of the browsing hooks a host will supply, which are still being designed.
 
 Returns: the cookies as one string.
 
 Errors: `SecurityError` for documents that cannot have cookies (such as `about:blank` or a `data:` URL).
 
-```example
-cookies = document.cookie
-```
+Note: not in Margen's API yet. WebKit implements it in its page runtime, the part of a document that needs a page
+and a browser around it, which no crate compiles yet; it comes with `pagerun` (docs/STUBS.md, "Bindings on the real
+engine").
 
 ## lastModified
 
 When the document was last changed, as its server reported it, in the form `MM/DD/YYYY hh:mm:ss`. Content passed as a
-string has no such date, so this is the time the document was made, on the window's clock.
+string has no such date; a browser gives the time the document was made.
 
 Returns: the date and time as a string.
 
-```example
-modified = document.lastModified
-```
+Note: not in Margen's API yet. WebKit implements it in its page runtime, the part of a document that needs a page
+and a browser around it, which no crate compiles yet; it comes with `pagerun` (docs/STUBS.md, "Bindings on the real
+engine").
 
 ## readyState
 
@@ -822,21 +820,21 @@ Whether this document, or something inside it, has focus.
 
 Returns: true if the document's window is focused and the focus is in this document.
 
-```example
-focused = document.hasFocus()
-```
+Note: not in Margen's API yet. WebKit implements it in its page runtime, the part of a document that needs a page
+and a browser around it, which no crate compiles yet; it comes with `pagerun` (docs/STUBS.md, "Bindings on the real
+engine").
 
 ## execCommand
 
 Runs an editing command (`"bold"`, `"insertText"`, `"delete"`, ...) on the current selection in editable content
 (`contenteditable` elements, or the whole document with `designMode`). This is an old API that each browser implements a
-little differently; Margen behaves as WebKit does.
+little differently.
 
 Returns: true if the command ran, false if it is unknown or not possible here.
 
-```example
-done = document.execCommand("bold")
-```
+Note: not in Margen's API yet. WebKit implements it in its page runtime, the part of a document that needs a page
+and a browser around it, which no crate compiles yet; it comes with `pagerun` (docs/STUBS.md, "Bindings on the real
+engine").
 
 ## queryCommandEnabled
 
@@ -844,9 +842,9 @@ Whether an editing command could run now, on the current selection.
 
 Returns: true if `execCommand` with this command would do something.
 
-```example
-enabled = document.queryCommandEnabled("bold")
-```
+Note: not in Margen's API yet. WebKit implements it in its page runtime, the part of a document that needs a page
+and a browser around it, which no crate compiles yet; it comes with `pagerun` (docs/STUBS.md, "Bindings on the real
+engine").
 
 ## queryCommandIndeterm
 
@@ -854,9 +852,9 @@ Whether an editing command's state is mixed for the current selection (part bold
 
 Returns: true if the state is mixed.
 
-```example
-mixed = document.queryCommandIndeterm("bold")
-```
+Note: not in Margen's API yet. WebKit implements it in its page runtime, the part of a document that needs a page
+and a browser around it, which no crate compiles yet; it comes with `pagerun` (docs/STUBS.md, "Bindings on the real
+engine").
 
 ## queryCommandState
 
@@ -864,9 +862,9 @@ Whether an editing command's state is on for the current selection (the selectio
 
 Returns: true if it is on.
 
-```example
-bold = document.queryCommandState("bold")
-```
+Note: not in Margen's API yet. WebKit implements it in its page runtime, the part of a document that needs a page
+and a browser around it, which no crate compiles yet; it comes with `pagerun` (docs/STUBS.md, "Bindings on the real
+engine").
 
 ## queryCommandSupported
 
@@ -874,9 +872,9 @@ Whether the editing command is one this engine knows.
 
 Returns: true if it is supported.
 
-```example
-supported = document.queryCommandSupported("insertText")
-```
+Note: not in Margen's API yet. WebKit implements it in its page runtime, the part of a document that needs a page
+and a browser around it, which no crate compiles yet; it comes with `pagerun` (docs/STUBS.md, "Bindings on the real
+engine").
 
 ## queryCommandValue
 
@@ -884,9 +882,9 @@ The value of an editing command for the current selection, such as the font name
 
 Returns: the value as a string, or the empty string if the command has none.
 
-```example
-font = document.queryCommandValue("fontName")
-```
+Note: not in Margen's API yet. WebKit implements it in its page runtime, the part of a document that needs a page
+and a browser around it, which no crate compiles yet; it comes with `pagerun` (docs/STUBS.md, "Bindings on the real
+engine").
 
 ## clear
 

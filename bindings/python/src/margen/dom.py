@@ -93,6 +93,32 @@ class AddEventListenerOptions:
         return result
 
 
+class _ElementCreationOptionsC(ctypes.Structure):
+    """`margen_element_creation_options`, laid out as the C header declares it."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+    ]
+
+
+_margen_element_creation_options_default = Function("margen_element_creation_options_default", [T_POINTER], None)
+
+
+@dataclass
+class ElementCreationOptions:
+    """`dictionary ElementCreationOptions { } (WebKit's has no member the engine reads)`
+
+    A field typed Optional that is None was left out: the engine then behaves as if the member were absent.
+    """
+
+
+    def _to_c(self) -> _ElementCreationOptionsC:
+        """The C struct: first filled with the IDL defaults by the library, then with this object's fields."""
+        result = _ElementCreationOptionsC()
+        _margen_element_creation_options_default(byref(result))
+        return result
+
+
 AddEventListenerOptionsOrBool = Union[AddEventListenerOptions, bool]
 """`(AddEventListenerOptions or boolean)`: pass any one of the types."""
 
@@ -126,6 +152,36 @@ def _union_to_c_add_event_listener_options_or_bool(value) -> Optional[_AddEventL
         result.value.bool_value = value
         return result
     raise TypeError(f"expected one of AddEventListenerOptions, bool for AddEventListenerOptionsOrBool, got {type(value).__name__}")
+
+
+StringOrElementCreationOptions = Union[ElementCreationOptions]
+"""`(DOMString or ElementCreationOptions)`: pass any one of the types."""
+
+
+class _StringOrElementCreationOptionsValue(ctypes.Union):
+    _fields_ = [
+        ("element_creation_options", c_void_p),
+    ]
+
+
+class _StringOrElementCreationOptionsC(ctypes.Structure):
+    """`margen_string_or_element_creation_options`: a tag and the value it names."""
+
+    _fields_ = [("tag", c_int32), ("value", _StringOrElementCreationOptionsValue)]
+
+
+def _union_to_c_string_or_element_creation_options(value) -> Optional[_StringOrElementCreationOptionsC]:
+    """The C struct for a value of the union, or None for None (the C side then uses the default)."""
+    if value is None:
+        return None
+    result = _StringOrElementCreationOptionsC()
+    if isinstance(value, ElementCreationOptions):
+        owned = value._to_c()
+        result.tag = 1   # MARGEN_STRING_OR_ELEMENT_CREATION_OPTIONS_ELEMENT_CREATION_OPTIONS
+        result.value.element_creation_options = ctypes.cast(ctypes.pointer(owned), c_void_p).value
+        result._keepalive = owned   # the struct is borrowed for the call: keep it alive until then
+        return result
+    raise TypeError(f"expected one of ElementCreationOptions for StringOrElementCreationOptions, got {type(value).__name__}")
 
 
 _margen_event_target_retain = Function("margen_event_target_retain", [T_POINTER], T_POINTER)
@@ -249,8 +305,8 @@ class Element(Node):
 
 
 _margen_document_downcast = Function("margen_document_downcast", [T_POINTER], T_POINTER)
-_margen_document_new = Function("margen_document_new", [T_POINTER], T_STATUS)
-_margen_document_create_element = Function("margen_document_create_element", [T_POINTER, T_STR, T_POINTER], T_STATUS)
+_margen_document_new = Function("margen_document_new", [T_POINTER, T_POINTER], T_STATUS)
+_margen_document_create_element = Function("margen_document_create_element", [T_POINTER, T_STR, T_POINTER, T_POINTER], T_STATUS)
 
 
 class Document(Node):
@@ -263,23 +319,24 @@ class Document(Node):
         """The same object seen as a `Document`, or None if it is not one."""
         return cls._downcast(other, _margen_document_downcast)
 
-    def __init__(self) -> None:
-        """`constructor()`"""
+    def __init__(self, document: Optional["Document"]) -> None:
+        """`[CallWith=CurrentDocument] constructor()`"""
         result = c_void_p()
-        check(_margen_document_new(byref(result)))
+        check(_margen_document_new((document._ptr if document is not None else None), byref(result)))
         self._ptr = result.value
 
-    def create_element(self, local_name: str) -> "Element":
-        """`[CEReactions] Element createElement(DOMString localName)`"""
+    def create_element(self, local_name: str, options: Optional[StringOrElementCreationOptions] = None) -> "Element":
+        """`[CEReactions] Element createElement(DOMString localName, optional (DOMString or ElementCreationOptions) options = {})`"""
         local_name_c = str_arg(local_name)
+        options_c = _union_to_c_string_or_element_creation_options(options)
         result = c_void_p()
-        check(_margen_document_create_element(self._ptr, local_name_c, byref(result)))
+        check(_margen_document_create_element(self._ptr, local_name_c, pointer_to(options_c), byref(result)))
         return Element._wrap(result.value)
 
 
 _margen_event_retain = Function("margen_event_retain", [T_POINTER], T_POINTER)
 _margen_event_release = Function("margen_event_release", [T_POINTER], None)
-_margen_event_new = Function("margen_event_new", [T_POINTER, T_STR, T_POINTER, T_POINTER], T_STATUS)
+_margen_event_new = Function("margen_event_new", [T_STR, T_POINTER, T_POINTER], T_STATUS)
 _margen_event_type = Function("margen_event_type", [T_POINTER], T_STRING)
 _margen_event_bubbles = Function("margen_event_bubbles", [T_POINTER], T_BOOL)
 _margen_event_current_target = Function("margen_event_current_target", [T_POINTER], T_POINTER)
@@ -292,12 +349,12 @@ class Event(Handle):
     _retain = _margen_event_retain
     _release = _margen_event_release
 
-    def __init__(self, document: "Document", type_: str, event_init_dict: Optional[EventInit] = None) -> None:
+    def __init__(self, type_: str, event_init_dict: Optional[EventInit] = None) -> None:
         """`constructor(DOMString type, optional EventInit eventInitDict = {})`"""
         type__c = str_arg(type_)
         event_init_dict_c = event_init_dict._to_c() if event_init_dict is not None else None
         result = c_void_p()
-        check(_margen_event_new(document._ptr, type__c, pointer_to(event_init_dict_c), byref(result)))
+        check(_margen_event_new(type__c, pointer_to(event_init_dict_c), byref(result)))
         self._ptr = result.value
 
     @property
@@ -377,7 +434,9 @@ class DOMTokenList(Handle):
 __all__ = [
     "EventInit",
     "AddEventListenerOptions",
+    "ElementCreationOptions",
     "AddEventListenerOptionsOrBool",
+    "StringOrElementCreationOptions",
     "EventTarget",
     "Node",
     "Element",

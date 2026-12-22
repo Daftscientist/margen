@@ -94,6 +94,14 @@ typedef struct margen_string {
 /* Free an owned string. Freeing a null string is allowed and does nothing. */
 MARGEN_API void margen_string_free(margen_string string);
 
+/*
+ * Copy an owned string's len bytes (without the terminator) to destination, then free it as margen_string_free does.
+ * destination must hold string.len bytes; nothing is written for a null or empty string. For bindings that cannot read
+ * native memory at an address they were given: they read the string into memory of their own and give it back in the
+ * same call (Bun's bun:ffi misreads some addresses that it did not produce itself; see bindings/js/lib/backends/bun.js).
+ */
+MARGEN_API void margen_string_copy_and_free(margen_string string, char* destination);
+
 /* A borrowed list of borrowed strings, for sequence<DOMString> arguments. Null when items is NULL. */
 typedef struct margen_str_slice {
     const margen_str* items;
@@ -328,6 +336,36 @@ MARGEN_API void margen_release_later(void* handle, margen_release_fn release);
  * document thread, from the host's loop; Margen's page runtime calls it as part of running pending work.
  */
 MARGEN_API size_t margen_drain_release_queue(void);
+
+/* ==== Test support ========================================================================================= */
+
+/*
+ * Counters for the tests of a language binding (bindings/conformance): they show whether a binding leaks a
+ * reference or a string, or calls the engine from a thread other than the document thread. They count nothing
+ * until margen_testing_enable() is called. Call it once, on the document thread, before any other engine
+ * function: a string or an object handed out before it is not counted. Counting costs a little on every call
+ * that takes or returns a handle, so programs that are not tests leave it off.
+ */
+MARGEN_API void margen_testing_enable(void);
+
+/*
+ * The engine objects that functions have returned since counting began and that are still alive, each counted
+ * once however many handles name it. An object stays alive while a handle or the engine holds it (a node in a
+ * tree, a listener on a target). Objects that live inside another one (an element's classList) are not counted.
+ * Call on the document thread.
+ */
+MARGEN_API int32_t margen_testing_live_objects(void);
+
+/* Strings handed out since counting began and not yet given back with margen_string_free or
+ * margen_string_array_free. */
+MARGEN_API int32_t margen_testing_live_strings(void);
+
+/* Releases queued with margen_release_later that margen_drain_release_queue has not run yet. */
+MARGEN_API int32_t margen_testing_pending_releases(void);
+
+/* Calls, since counting began, to functions that take or return a handle, made on a thread other than the
+ * document thread. */
+MARGEN_API int32_t margen_testing_wrong_thread_calls(void);
 
 #ifdef __cplusplus
 } /* extern "C" */

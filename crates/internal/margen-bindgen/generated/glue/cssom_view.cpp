@@ -1029,7 +1029,10 @@ MARGEN_API margen_status margen_dom_matrix_read_only_to_string(margen_dom_matrix
     auto& impl = fromHandle<margen_dom_matrix_read_only>(self);
     if (!result)
         return nullArgument("result");
-    return callResult<margen_string>([&]() -> decltype(auto) { return impl.toString(); }, result);
+    if (auto s = callResult<margen_string>([&]() -> decltype(auto) { return impl.toString(); }, result))
+        return s;
+    *result = nonNull(*result);
+    return MARGEN_OK;
 }
 
 MARGEN_API margen_status margen_dom_point_new(double x, double y, double z, double w, margen_dom_point** result)

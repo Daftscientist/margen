@@ -1,7 +1,8 @@
 """Tests of the Python package against the C test double (bindings/testdouble), which stands in for the real library.
 
 Run from bindings/python:  python3 -m unittest discover -s tests -v
-The test double is built by the test itself (needs `cc`). Set MARGEN_TESTDOUBLE to use a library you built yourself.
+The test double is built by the test itself (needs `cc`). Set MARGEN_TESTDOUBLE to use a test double you built yourself,
+or MARGEN_LIBRARY to test against another library (test/run-engine.sh runs the conformance suite against libmargen).
 """
 
 import ctypes
@@ -26,21 +27,24 @@ def build_testdouble() -> str:
     return out.stdout.strip()
 
 
-LIBRARY = build_testdouble()
+# MARGEN_LIBRARY names the library to test (the real one, libmargen, in the engine's run); without it the test double is
+# built and tested.
+LIBRARY = os.environ.get("MARGEN_LIBRARY") or build_testdouble()
 os.environ["MARGEN_LIBRARY"] = LIBRARY
 
 import margen  # noqa: E402  (after the library is configured)
 from margen import _runtime  # noqa: E402
 
-# Test-only functions of the test double; the real library has no such thing.
+# The test support functions (margen/abi.h, "Test support"), which the real library and the test double both have.
 _td = ctypes.CDLL(LIBRARY)
 for _name in ("live_objects", "pending_releases", "live_strings", "wrong_thread_calls"):
-    getattr(_td, f"margen_testdouble_{_name}").restype = ctypes.c_int32
+    getattr(_td, f"margen_testing_{_name}").restype = ctypes.c_int32
+_td.margen_testing_enable()
 
 
 def live_objects():
     gc.collect()
-    return _td.margen_testdouble_live_objects()
+    return _td.margen_testing_live_objects()
 
 
 class Common(unittest.TestCase):
@@ -50,8 +54,8 @@ class Common(unittest.TestCase):
 
     def tearDown(self):
         self.assertEqual(live_objects(), 0, "this test leaked objects")
-        self.assertEqual(_td.margen_testdouble_live_strings(), 0, "this test leaked strings")
-        self.assertEqual(_td.margen_testdouble_wrong_thread_calls(), 0)
+        self.assertEqual(_td.margen_testing_live_strings(), 0, "this test leaked strings")
+        self.assertEqual(_td.margen_testing_wrong_thread_calls(), 0)
 
 
 class LibraryTests(unittest.TestCase):
@@ -71,7 +75,7 @@ class LibraryTests(unittest.TestCase):
 
 class HandleTests(Common):
     def test_create_and_navigate(self):
-        document = margen.Document()
+        document = margen.Window().document
         self.assertEqual(document.node_name, "#document")
         self.assertFalse(document.has_child_nodes())
         self.assertIsNone(document.first_child)
@@ -84,7 +88,7 @@ class HandleTests(Common):
         self.assertEqual(document.first_child, div)
 
     def test_handles_are_released_when_dropped(self):
-        document = margen.Document()
+        document = margen.Window().document
         self.assertEqual(live_objects(), 1)
         div = document.create_element("div")
         self.assertEqual(live_objects(), 2)
@@ -94,7 +98,7 @@ class HandleTests(Common):
         self.assertEqual(live_objects(), 0)
 
     def test_the_tree_keeps_children_alive(self):
-        document = margen.Document()
+        document = margen.Window().document
         document.append_child(document.create_element("p"))
         gc.collect()
         self.assertEqual(live_objects(), 2, "the document owns the paragraph")
@@ -105,7 +109,7 @@ class HandleTests(Common):
         self.assertEqual(child.node_name, "P")
 
     def test_downcast(self):
-        document = margen.Document()
+        document = margen.Window().document
         element = document.create_element("span")
         as_node = document.append_child(element)
         self.assertIsInstance(as_node, margen.Node)
@@ -120,7 +124,7 @@ class HandleTests(Common):
         self.assertEqual(live_objects(), 2, "downcasting added and released its own reference")
 
     def test_an_element_is_a_node_and_an_event_target(self):
-        document = margen.Document()
+        document = margen.Window().document
         element = document.create_element("div")
         self.assertIsInstance(element, margen.Node)
         self.assertIsInstance(element, margen.EventTarget)
@@ -134,7 +138,7 @@ class HandleTests(Common):
 
 class StringTests(Common):
     def test_attributes_round_trip_utf8(self):
-        document = margen.Document()
+        document = margen.Window().document
         div = document.create_element("div")
         text = "héllo 世界 \U0001F600"
         div.id = text
@@ -143,28 +147,28 @@ class StringTests(Common):
         self.assertEqual(div.get_attribute("data-x"), "", "empty is not null")
 
     def test_null_string(self):
-        div = margen.Document().create_element("div")
+        div = margen.Window().document.create_element("div")
         self.assertIsNone(div.get_attribute("missing"))
 
     def test_attribute_names_are_case_insensitive(self):
-        div = margen.Document().create_element("div")
+        div = margen.Window().document.create_element("div")
         div.set_attribute("Title", "t")
         self.assertEqual(div.get_attribute("TITLE"), "t")
 
     def test_strings_are_passed_with_their_length(self):
-        document = margen.Document()
+        document = margen.Window().document
         document.create_element("a")   # fine as a name
         # The test double checks every byte of a name. If the binding stopped at the NUL ("a") this would succeed.
         with self.assertRaises(margen.InvalidCharacterError):
             document.create_element("a\x00b")
 
     def test_lone_surrogate_does_not_fail(self):
-        div = margen.Document().create_element("div")
+        div = margen.Window().document.create_element("div")
         div.id = "a\ud800b"   # not encodable as UTF-8; passed through, the engine decides what it means
         self.assertEqual(div.id[0], "a")
 
     def test_sequences_of_strings(self):
-        div = margen.Document().create_element("div")
+        div = margen.Window().document.create_element("div")
         classes = div.class_list
         classes.add("a", "b", "a")
         self.assertEqual(classes.value, "a b")
@@ -175,7 +179,7 @@ class StringTests(Common):
 
 class ErrorTests(Common):
     def test_invalid_character(self):
-        document = margen.Document()
+        document = margen.Window().document
         with self.assertRaises(margen.InvalidCharacterError) as caught:
             document.create_element("not a name")
         error = caught.exception
@@ -186,7 +190,7 @@ class ErrorTests(Common):
         self.assertEqual(str(error), "InvalidCharacterError: The string contains invalid characters.")
 
     def test_hierarchy_request(self):
-        document = margen.Document()
+        document = margen.Window().document
         parent = document.create_element("div")
         child = document.create_element("div")
         parent.append_child(child)
@@ -194,14 +198,14 @@ class ErrorTests(Common):
             child.append_child(parent)
 
     def test_syntax_error_has_a_python_safe_name(self):
-        div = margen.Document().create_element("div")
+        div = margen.Window().document.create_element("div")
         with self.assertRaises(margen.SyntaxError_) as caught:
             div.class_list.add("")
         self.assertEqual(caught.exception.code, 12)
         self.assertEqual(caught.exception.name, "SyntaxError")
 
     def test_failed_call_changes_nothing(self):
-        classes = margen.Document().create_element("div").class_list
+        classes = margen.Window().document.create_element("div").class_list
         classes.add("ok")
         with self.assertRaises(margen.InvalidCharacterError):
             classes.add("fine", "has space")
@@ -220,15 +224,15 @@ class ErrorTests(Common):
 
 class DictionaryAndUnionTests(Common):
     def test_event_init_dictionary(self):
-        document = margen.Document()
-        plain = margen.Event(document, "click")
+        document = margen.Window().document
+        plain = margen.Event("click")
         self.assertFalse(plain.bubbles, "no dictionary: the defaults")
-        bubbling = margen.Event(document, "click", margen.EventInit(bubbles=True))
+        bubbling = margen.Event("click", margen.EventInit(bubbles=True))
         self.assertTrue(bubbling.bubbles)
         self.assertEqual(bubbling.type_, "click")
 
     def test_union_accepts_dictionary_bool_or_none(self):
-        document = margen.Document()
+        document = margen.Window().document
         div = document.create_element("div")
         calls = []
         listener = margen.EventListener(lambda event: calls.append(event.type_))
@@ -237,11 +241,11 @@ class DictionaryAndUnionTests(Common):
         div.add_event_listener("c", listener, None)
         div.add_event_listener("d", listener)
         for name in "aab":
-            div.dispatch_event(margen.Event(document, name))
+            div.dispatch_event(margen.Event(name))
         self.assertEqual(calls, ["a", "b"], "'a' was once; 'b' ran once")
 
     def test_union_rejects_other_types(self):
-        div = margen.Document().create_element("div")
+        div = margen.Window().document.create_element("div")
         listener = margen.EventListener(lambda event: None)
         with self.assertRaises(TypeError):
             div.add_event_listener("a", listener, "capture")
@@ -256,7 +260,7 @@ class DictionaryAndUnionTests(Common):
 
 class CallbackTests(Common):
     def test_listener_receives_the_event(self):
-        document = margen.Document()
+        document = margen.Window().document
         div = document.create_element("div")
         seen = []
         weak_div = weakref.ref(div)   # a closure holding its own target would be a cycle the engine cannot see
@@ -266,19 +270,19 @@ class CallbackTests(Common):
 
         listener = margen.EventListener(on_click)
         div.add_event_listener("click", listener)
-        self.assertTrue(div.dispatch_event(margen.Event(document, "click")))
+        self.assertTrue(div.dispatch_event(margen.Event("click")))
         self.assertEqual(seen, [("click", True, "Event")])
 
     def test_event_handle_may_be_kept_after_the_callback(self):
-        document = margen.Document()
+        document = margen.Window().document
         div = document.create_element("div")
         kept = []
         div.add_event_listener("x", margen.EventListener(kept.append))
-        div.dispatch_event(margen.Event(document, "x"))
+        div.dispatch_event(margen.Event("x"))
         self.assertEqual(kept[0].type_, "x", "the wrapper holds its own reference")
 
     def test_exception_in_listener_is_reported_and_dispatch_goes_on(self):
-        document = margen.Document()
+        document = margen.Window().document
         div = document.create_element("div")
         order = []
 
@@ -292,12 +296,12 @@ class CallbackTests(Common):
         import contextlib
         stderr = io.StringIO()
         with contextlib.redirect_stderr(stderr):
-            div.dispatch_event(margen.Event(document, "x"))
+            div.dispatch_event(margen.Event("x"))
         self.assertEqual(order, ["bad", "good"])
         self.assertIn("RuntimeError: boom", stderr.getvalue())
 
     def test_callback_user_data_is_freed_once_with_the_listener(self):
-        document = margen.Document()
+        document = margen.Window().document
         div = document.create_element("div")
         before = len(_runtime._callbacks)
         listener = margen.EventListener(lambda event: None)
@@ -311,7 +315,7 @@ class CallbackTests(Common):
         self.assertEqual(len(_runtime._callbacks), before, "the engine freed the user data when the listener died")
 
     def test_listener_may_mutate_the_tree(self):
-        document = margen.Document()
+        document = margen.Window().document
         div = document.create_element("div")
         # A closure that holds the document it is attached to would keep the pair alive forever (docs/BINDINGS.md,
         # section 2), so it holds the document weakly.
@@ -322,13 +326,13 @@ class CallbackTests(Common):
             target.append_child(weak_document().create_element("i"))
 
         div.add_event_listener("x", margen.EventListener(grow))
-        div.dispatch_event(margen.Event(document, "x"))
+        div.dispatch_event(margen.Event("x"))
         self.assertTrue(div.has_child_nodes())
 
 
 class ThreadTests(Common):
     def test_dropping_on_another_thread_queues_the_release(self):
-        document = margen.Document()
+        document = margen.Window().document
         div = document.create_element("div")
         self.assertEqual(live_objects(), 2)
         holder = [div]
@@ -341,10 +345,10 @@ class ThreadTests(Common):
         worker = threading.Thread(target=drop)
         worker.start()
         worker.join()
-        self.assertEqual(_td.margen_testdouble_pending_releases(), 1, "queued, not released on the wrong thread")
+        self.assertEqual(_td.margen_testing_pending_releases(), 1, "queued, not released on the wrong thread")
         self.assertEqual(live_objects(), 2)
         margen.drain_release_queue()
-        self.assertEqual(_td.margen_testdouble_pending_releases(), 0)
+        self.assertEqual(_td.margen_testing_pending_releases(), 0)
         self.assertEqual(live_objects(), 1, "the queued release ran on this thread: only the document is left")
         del document
         self.assertEqual(live_objects(), 0)

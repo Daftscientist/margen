@@ -34,7 +34,7 @@ extern "C" {
 
 /* The ABI version these headers describe. margen_abi_version() returns the library's; they must be equal. */
 #define MARGEN_ABI_VERSION 1
-MARGEN_API int32_t margen_abi_version(void);
+MARGEN_API uint32_t margen_abi_version(void);
 
 /* ---------------------------------------------------------------------------------------------------------------------
  * Status codes (docs/BINDINGS.md, section 9). 1 to 25 are the DOMException legacy codes.
@@ -99,6 +99,9 @@ typedef struct margen_string {
 
 MARGEN_API void margen_string_free(margen_string s);
 
+/* Copies the string's len bytes to destination (which holds len bytes), then frees it as margen_string_free does. */
+MARGEN_API void margen_string_copy_and_free(margen_string s, char* destination);
+
 /* Not in margen/abi.h: it is declared in the generated margen/common.h. The length in bytes of the string that the most
  * recent function returning a margen_string by value returned on this thread (0 for a null string). It exists for
  * foreign function interfaces that cannot return a two-word struct (Bun's bun:ffi): they read the string's address as
@@ -114,9 +117,12 @@ MARGEN_API margen_string margen_last_error_message(void);
 typedef void (*margen_free_fn)(void* user_data);
 
 /* Releasing handles from another thread (section 18): margen_release_later is thread-safe and queues the call;
- * margen_drain_release_queue runs the queued releases and must be called on the document thread. */
+ * margen_drain_release_queue runs the queued releases, returns how many, and must be called on the document thread. */
 MARGEN_API void margen_release_later(void* handle, void (*release)(void* handle));
-MARGEN_API void margen_drain_release_queue(void);
+MARGEN_API size_t margen_drain_release_queue(void);
+
+/* Makes the calling thread the document thread, if no thread is yet. Returns true on the document thread. */
+MARGEN_API bool margen_init(void);
 
 /* ---------------------------------------------------------------------------------------------------------------------
  * Nullable numbers and booleans (section 3).

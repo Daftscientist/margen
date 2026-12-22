@@ -250,7 +250,7 @@ final class ConformanceTests: EngineTestCase {
     // MARK: operations
 
     static let operations: [String: Operation] = [
-        "Document.new": { _, _, _, _ in try Document() },
+        "Document.new": { _, _, _, _ in try Document(nil) },
         "Document.createElement": { _, on, a, _ in try (on as! Document).createElement(text(a[0])) },
         "Node.nodeName": { _, on, _, _ in (on as! Node).nodeName },
         "Node.firstChild": { _, on, _, _ in (on as! Node).firstChild },
@@ -283,7 +283,7 @@ final class ConformanceTests: EngineTestCase {
         },
         "EventTarget.dispatchEvent": { _, on, a, _ in try (on as! EventTarget).dispatchEvent(a[0] as! Event) },
         "Event.new": { _, _, a, _ in
-            try Event(a[0] as! Document, text(a[1]), a.count > 2 ? a[2] as? EventInit : nil)
+            try Event(text(a[0]), a.count > 1 ? a[1] as? EventInit : nil)
         },
         "Event.type": { _, on, _, _ in (on as! Event).type },
         "Event.bubbles": { _, on, _, _ in (on as! Event).bubbles },

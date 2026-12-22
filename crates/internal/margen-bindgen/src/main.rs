@@ -17,7 +17,9 @@ Generates the C ABI of Margen's web APIs from WebKit's WebIDL files.
   --features FILE       engine feature switches (default: ROOT/crates/internal/margen-wtf/native/config/cmakeconfig.h)
   --engine-headers DIR  more directories with engine headers; the glue includes only headers found in a WEBCORE
                         directory or these (default: every ROOT/crates/*/native, crates/support/*/native and crates/internal/*/native)
-  --out DIR             where to write the generated tree (default: ROOT/crates/internal/margen-bindgen/generated)
+  --out DIR             the directory the output paths are relative to (default: ROOT). Each group's files go to the
+                        webapi/ directory of the crate that compiles them, or to crates/internal/margen-bindgen/generated
+                        while no crate does (see src/groups.rs)
   --coverage FILE       where to write the coverage report (default: ROOT/crates/internal/margen-bindgen/COVERAGE.md)
   --check               write nothing; exit 1 if any output file differs from what is on disk
   --list-inputs         print the IDL files the output depends on (relative to their WEBCORE directory) and exit
@@ -127,7 +129,7 @@ fn main() -> ExitCode {
             }
         };
     }
-    let out = out.unwrap_or_else(|| root.join("crates/internal/margen-bindgen/generated"));
+    let out = out.unwrap_or_else(|| root.clone());
     let coverage = coverage.unwrap_or_else(|| root.join("crates/internal/margen-bindgen/COVERAGE.md"));
     let output = match generate(&opts) {
         Ok(o) => o,
@@ -136,32 +138,33 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let mut files: Vec<(PathBuf, String)> = output.files.iter().map(|(p, t)| (out.join(p), t.clone())).collect();
+    let mut files: Vec<(PathBuf, String)> = output.files.iter().map(|(p, t)| (out.join(margen_bindgen::groups::output_path(p)), t.clone())).collect();
     files.push((coverage, output.coverage.clone()));
+    // Every file in an output directory is generated, so a file there that this run does not write is stale.
+    let dirs: Vec<PathBuf> = margen_bindgen::groups::output_dirs().iter().map(|d| out.join(d)).collect();
+    let stale: Vec<PathBuf> = dirs.iter().flat_map(|d| margen_bindgen::list_files(d)).filter(|p| !files.iter().any(|(f, _)| f == p)).collect();
     if check {
-        let mut stale = 0;
+        let mut differ = 0;
         for (p, t) in &files {
             if std::fs::read_to_string(p).ok().as_deref() != Some(t.as_str()) {
                 println!("out of date: {}", p.display());
-                stale += 1;
+                differ += 1;
             }
         }
-        for p in margen_bindgen::list_files(&out) {
-            if !files.iter().any(|(f, _)| *f == p) {
-                println!("no longer generated: {}", p.display());
-                stale += 1;
-            }
+        for p in &stale {
+            println!("no longer generated: {}", p.display());
+            differ += 1;
         }
-        if stale > 0 {
-            println!("{stale} file(s) differ; run margen-bindgen to regenerate");
+        if differ > 0 {
+            println!("{differ} file(s) differ; run margen-bindgen to regenerate");
             return ExitCode::FAILURE;
         }
         println!("generated output is up to date ({} files)", files.len());
         return ExitCode::SUCCESS;
     }
-    if out.is_dir() {
-        if let Err(e) = std::fs::remove_dir_all(&out) {
-            eprintln!("margen-bindgen: cannot clear {}: {e}", out.display());
+    for p in &stale {
+        if let Err(e) = std::fs::remove_file(p) {
+            eprintln!("margen-bindgen: cannot remove {}: {e}", p.display());
             return ExitCode::FAILURE;
         }
     }
@@ -171,6 +174,9 @@ fn main() -> ExitCode {
                 eprintln!("margen-bindgen: cannot create {}: {e}", parent.display());
                 return ExitCode::FAILURE;
             }
+        }
+        if std::fs::read_to_string(p).ok().as_deref() == Some(t.as_str()) {
+            continue;
         }
         if let Err(e) = std::fs::write(p, t) {
             eprintln!("margen-bindgen: cannot write {}: {e}", p.display());

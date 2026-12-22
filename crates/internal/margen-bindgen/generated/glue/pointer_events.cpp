@@ -170,7 +170,7 @@ MARGEN_API int32_t margen_pointer_event_twist(margen_pointer_event* self)
 MARGEN_API margen_string margen_pointer_event_pointer_type(margen_pointer_event* self)
 {
     auto& impl = fromHandle<margen_pointer_event>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.pointerType(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.pointerType(); }));
 }
 
 MARGEN_API bool margen_pointer_event_is_primary(margen_pointer_event* self)

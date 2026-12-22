@@ -7,8 +7,8 @@
  * a web page's script has (`Document`, `Element`, `EventTarget`, ...), over the engine's C ABI, with the same names and
  * behaviour.
  *
- *     import { Document } from 'margen';
- *     const document = new Document();
+ *     import { Window } from 'margen';
+ *     const { document } = new Window();
  *     const div = document.createElement('div');
  *     div.classList.add('card', 'wide');
  *     document.appendChild(div);
@@ -23,6 +23,7 @@
 const runtime = require('./runtime');
 const errors = require('./errors');
 const dom = require('./dom');
+const window = require('./window');
 
 const { errorFor, ...errorClasses } = errors;
 
@@ -33,5 +34,6 @@ module.exports = {
   drainReleaseQueue: runtime.drainReleaseQueue,
   setCallbackErrorHandler: runtime.setCallbackErrorHandler,
   ...dom,
+  ...window,
   ...errorClasses,
 };

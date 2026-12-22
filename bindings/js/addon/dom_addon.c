@@ -96,6 +96,18 @@ static bool read_margen_add_event_listener_options(napi_env env, napi_value valu
     return true;
 }
 
+/* `dictionary ElementCreationOptions { } (WebKit's has no member the engine reads)`: reads a JavaScript object. Missing members keep the IDL defaults, which the library sets. */
+static bool read_margen_element_creation_options(napi_env env, napi_value value, margen_element_creation_options* out, const margen_element_creation_options** pointer)
+{
+    if (margen_js_is_nullish(env, value)) {
+        *pointer = NULL;
+        return true;
+    }
+    margen_element_creation_options_default(out);
+    *pointer = out;
+    return true;
+}
+
 /* `(AddEventListenerOptions or boolean)`: reads a JavaScript value that is one of the union's types. */
 static bool read_margen_add_event_listener_options_or_bool(napi_env env, margen_arena* arena, napi_value value, margen_add_event_listener_options_or_bool* out, const margen_add_event_listener_options_or_bool** pointer)
 {
@@ -124,6 +136,29 @@ static bool read_margen_add_event_listener_options_or_bool(napi_env env, margen_
         return true;
     }
     return margen_js_throw_type_error(env, "expected one of AddEventListenerOptions, boolean for AddEventListenerOptionsOrBool");
+}
+
+/* `(DOMString or ElementCreationOptions)`: reads a JavaScript value that is one of the union's types. */
+static bool read_margen_string_or_element_creation_options(napi_env env, margen_arena* arena, napi_value value, margen_string_or_element_creation_options* out, const margen_string_or_element_creation_options** pointer)
+{
+    napi_valuetype type;
+    if (margen_js_is_nullish(env, value)) {
+        *pointer = NULL;
+        return true;
+    }
+    if (napi_typeof(env, value, &type) != napi_ok)
+        return false;
+    if (type == napi_object) {
+        margen_element_creation_options* member = margen_arena_alloc(env, arena, sizeof *member);
+        const margen_element_creation_options* member_pointer;
+        if (!member || !read_margen_element_creation_options(env, value, member, &member_pointer))
+            return false;
+        out->tag = MARGEN_STRING_OR_ELEMENT_CREATION_OPTIONS_ELEMENT_CREATION_OPTIONS;
+        out->value.element_creation_options = member_pointer;
+        *pointer = out;
+        return true;
+    }
+    return margen_js_throw_type_error(env, "expected one of ElementCreationOptions for StringOrElementCreationOptions");
 }
 
 /* `undefined addEventListener(DOMString type, EventListener? listener, optional (AddEventListenerOptions or boolean) options = false)` */
@@ -409,7 +444,7 @@ done:
     return result;
 }
 
-/* `constructor()` */
+/* `[CallWith=CurrentDocument] constructor()` */
 static napi_value js_margen_document_new(napi_env env, napi_callback_info info)
 {
     napi_value args[MARGEN_JS_MAX_ARGS];
@@ -418,9 +453,11 @@ static napi_value js_margen_document_new(napi_env env, napi_callback_info info)
     size_t next = 0;
     margen_status status;
     margen_document* out = NULL;
+    void* arg_document;
     TRY(margen_js_args(env, info, args));
+    TRY(margen_js_nullable_handle(env, args[next++], &arg_document));
     (void)next;
-    status = margen_document_new(&out);
+    status = margen_document_new((margen_document*)arg_document, &out);
     TRY(margen_js_check(env, status));
     result = margen_js_wrap_handle(env, out, (void (*)(void*))margen_document_release);
 done:
@@ -428,7 +465,7 @@ done:
     return result;
 }
 
-/* `[CEReactions] Element createElement(DOMString localName)` */
+/* `[CEReactions] Element createElement(DOMString localName, optional (DOMString or ElementCreationOptions) options = {})` */
 static napi_value js_margen_document_create_element(napi_env env, napi_callback_info info)
 {
     napi_value args[MARGEN_JS_MAX_ARGS];
@@ -438,12 +475,15 @@ static napi_value js_margen_document_create_element(napi_env env, napi_callback_
     void* self;
     margen_status status;
     margen_str arg_local_name;
+    margen_string_or_element_creation_options arg_options_value;
+    const margen_string_or_element_creation_options* arg_options = NULL;
     margen_element* out = NULL;
     TRY(margen_js_args(env, info, args));
     TRY(margen_js_handle(env, args[0], &self));
     TRY(margen_js_str(env, &arena, args[next++], &arg_local_name));
+    TRY(read_margen_string_or_element_creation_options(env, &arena, args[next++], &arg_options_value, &arg_options));
     (void)next;
-    status = margen_document_create_element((margen_document*)self, arg_local_name, &out);
+    status = margen_document_create_element((margen_document*)self, arg_local_name, arg_options, &out);
     TRY(margen_js_check(env, status));
     result = margen_js_wrap_handle(env, out, (void (*)(void*))margen_element_release);
 done:
@@ -460,16 +500,14 @@ static napi_value js_margen_event_new(napi_env env, napi_callback_info info)
     size_t next = 0;
     margen_status status;
     margen_event* out = NULL;
-    void* arg_document;
     margen_str arg_type;
     margen_event_init arg_event_init_dict_value;
     const margen_event_init* arg_event_init_dict = NULL;
     TRY(margen_js_args(env, info, args));
-    TRY(margen_js_handle(env, args[next++], &arg_document));
     TRY(margen_js_str(env, &arena, args[next++], &arg_type));
     TRY(read_margen_event_init(env, args[next++], &arg_event_init_dict_value, &arg_event_init_dict));
     (void)next;
-    status = margen_event_new((margen_document*)arg_document, arg_type, arg_event_init_dict, &out);
+    status = margen_event_new(arg_type, arg_event_init_dict, &out);
     TRY(margen_js_check(env, status));
     result = margen_js_wrap_handle(env, out, (void (*)(void*))margen_event_release);
 done:
