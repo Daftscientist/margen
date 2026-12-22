@@ -28,12 +28,18 @@
 #include "RenderView.h"
 #include <stdio.h>
 #include <wtf/CheckedArithmetic.h>
+#include <wtf/SaturatingArithmetic.h>
 
 namespace WebCore {
 
-CounterNode::CounterNode(RenderElement& owner, OptionSet<CounterNode::Type> type, int value)
-    : m_type(type)
-    , m_value(value)
+CounterNode::CounterNode(RenderElement& owner, const CounterPlan& plan)
+    : m_type(plan.type)
+    , m_value(plan.value)
+    , m_increment(plan.increment)
+    , m_set(plan.set)
+    , m_incrementIsAutomatic(plan.incrementIsAutomatic)
+    , m_isReversed(plan.isReversed)
+    , m_startIsCalculated(plan.startIsCalculated)
     , m_owner(owner)
 {
 }
@@ -91,9 +97,25 @@ RenderElement& CounterNode::owner() const
     return m_owner.get();
 }
 
-Ref<CounterNode> CounterNode::create(RenderElement& owner, OptionSet<CounterNode::Type> type, int value)
+Ref<CounterNode> CounterNode::create(RenderElement& owner, const CounterPlan& plan)
 {
-    return adoptRef(*new CounterNode(owner, type, value));
+    return adoptRef(*new CounterNode(owner, plan));
+}
+
+void CounterNode::setCalculatedStart(int start, unsigned generation)
+{
+    ASSERT(m_startIsCalculated);
+    m_calculatedStartGeneration = generation;
+
+    // The same order as for a counter with an integer: the reset, then the increment of the owner, then its counter-set.
+    int newValue = m_set ? *m_set : WTF::saturatingSum<int>(start, m_increment);
+    if (newValue == m_value)
+        return;
+    m_value = newValue;
+
+    resetRenderers();
+    if (RefPtr firstChild = m_firstChild.get())
+        firstChild->recount();
 }
 
 CounterNode* CounterNode::nextInPreOrderAfterChildren(const CounterNode* stayWithin) const
@@ -143,12 +165,19 @@ CounterNode* CounterNode::previousInPreOrder() const
     return const_cast<CounterNode*>(previous);
 }
 
+int CounterNode::incrementInParent() const
+{
+    if (!m_incrementIsAutomatic)
+        return m_value;
+    return m_parent->m_isReversed ? -1 : 1;
+}
+
 int CounterNode::computeCountInParent() const
 {
     if (hasSetType())
         return m_value;
 
-    int increment = actsAsReset() ? 0 : m_value;
+    int increment = actsAsReset() ? 0 : incrementInParent();
     // In case the sum overflows we need to ignore the operation instead
     // of just clamping the result, as per spec resolution.
     // See https://github.com/w3c/csswg-drafts/issues/9029

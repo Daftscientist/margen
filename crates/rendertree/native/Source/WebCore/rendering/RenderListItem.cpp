@@ -31,6 +31,7 @@
 #include "HTMLUListElement.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
+#include "RenderCounter.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderObjectInlines.h"
 #include "StyleComputedStyle+SettersInlines.h"
@@ -197,6 +198,11 @@ static RenderListItem* previousListItem(const Element& list, const RenderListIte
 
 void RenderListItem::updateItemValuesForOrderedList(const HTMLOListElement& list)
 {
+    // The start and reversed attributes decide what the list resets list-item to, so its counter and those of its
+    // items are made anew. They are made again when a marker is laid out.
+    RenderCounter::noteScopeChanged();
+    if (CheckedPtr listRenderer = list.renderer())
+        RenderCounter::destroyCounterNode(*listRenderer, "list-item"_s);
     for (auto* listItem = firstListItem(list); listItem; listItem = nextListItem(list, *listItem))
         listItem->updateValue();
 }
@@ -209,74 +215,15 @@ unsigned RenderListItem::itemCountForOrderedList(const HTMLOListElement& list)
     return itemCount;
 }
 
-int RenderListItem::startForReversedOrderedList(const HTMLOListElement& list)
+int RenderListItem::value() const
 {
-    ASSERT(list.isReversed() && !list.hasExplicitStart());
-    size_t itemsBefore = 0;
-    for (CheckedPtr item = firstListItem(list); item; item = nextListItem(list, *item)) {
-        auto directives = item->style().usedCounterDirectives().map.get("list-item"_s);
-        if (directives.setValue)
-            return itemsBefore + *directives.setValue;
-        ++itemsBefore;
+    if (!m_value || m_valueGeneration != RenderCounter::scopeGeneration()) {
+        // The marker shows the value of the list-item counter, which the counter tree keeps: the same number
+        // that counter(list-item) gives on the item (CSS Lists 3, "The Implicit list-item Counter").
+        m_value = RenderCounter::valueOfListItemCounter(const_cast<RenderListItem&>(*this));
+        m_valueGeneration = RenderCounter::scopeGeneration();
     }
-    return list.start();
-}
-
-void RenderListItem::updateValueNow() const
-{
-    RefPtr list = enclosingList(*this);
-    RefPtr orderedList = dynamicDowncast<HTMLOListElement>(list);
-
-    // The start item is either the closest item before this one in the list that already has a value,
-    // or the first item in the list if none have before this have values yet.
-    // FIXME: This should skip over items with counter-reset.
-    auto* startItem = this;
-    if (list) {
-        auto* item = this;
-        while ((item = previousListItem(*list, *item))) {
-            startItem = item;
-            if (item->m_value)
-                break;
-        }
-    }
-
-    int defaultIncrement = orderedList && orderedList->isReversed() ? -1 : 1;
-    auto valueForItem = [&](int previousValue, CounterDirectives& directives) {
-        if (directives.setValue)
-            return *directives.setValue;
-        int increment = directives.incrementValue.value_or(defaultIncrement);
-        if (directives.resetValue)
-            return *directives.resetValue + increment;
-        return previousValue + increment;
-    };
-
-    auto& startValue = startItem->m_value;
-    if (!startValue) {
-        // Take in account enclosing list counter-reset.
-        // FIXME: This can be a lot more simple when lists use presentational hints.
-        if (list && list->renderer()) {
-            auto listDirectives = list->renderer()->style().usedCounterDirectives().map.get("list-item"_s);
-            if (listDirectives.resetValue)
-                startValue = *listDirectives.resetValue;
-            else if (orderedList && orderedList->isReversed() && !orderedList->hasExplicitStart())
-                startValue = startForReversedOrderedList(*orderedList) - defaultIncrement;
-            else
-                startValue = orderedList ? orderedList->start() - defaultIncrement : 0;
-        }
-        auto directives = startItem->style().usedCounterDirectives().map.get("list-item"_s);
-        startValue = valueForItem(startValue.value_or(0), directives);
-    }
-
-    int value = *startValue;
-
-    for (auto* item = startItem; item != this; ) {
-        item = nextListItem(*list, *item);
-        auto directives = item->style().usedCounterDirectives().map.get("list-item"_s);
-        item->m_value = valueForItem(value, directives);
-        // counter-reset creates a new nested counter, so it should not be counted towards the current counter.
-        if (!directives.resetValue)
-            value = *item->m_value;
-    }
+    return *m_value;
 }
 
 void RenderListItem::updateValue()
@@ -334,28 +281,24 @@ void RenderListItem::usedCounterDirectivesChanged()
 
 void RenderListItem::updateListMarkerNumbers()
 {
+    // A list item came or went: counters that count down start from a different value now.
+    RenderCounter::noteScopeChanged();
+
     RefPtr list = enclosingList(*this);
     if (!list)
         return;
 
-    bool isInReversedOrderedList = false;
-    if (auto* orderedList = dynamicDowncast<HTMLOListElement>(*list)) {
+    if (auto* orderedList = dynamicDowncast<HTMLOListElement>(*list))
         orderedList->itemCountChanged();
-        isInReversedOrderedList = orderedList->isReversed();
-    }
 
-    // If an item has been marked for update before, we know that all following items have, too.
-    // This gives us the opportunity to stop and avoid marking the same nodes again.
+    // If an item has been marked for update before, we know that all following items have, too, and the same
+    // for the preceding ones. The ones before the item change when the list counts down, as the start does.
     auto* item = this;
-    auto subsequentListItem = isInReversedOrderedList ? previousListItem : nextListItem;
-    while ((item = subsequentListItem(*list, *item)) && item->m_value)
+    while ((item = nextListItem(*list, *item)) && item->m_value)
         item->updateValue();
-}
-
-bool RenderListItem::isInReversedOrderedList() const
-{
-    RefPtr list = dynamicDowncast<HTMLOListElement>(enclosingList(*this));
-    return list && list->isReversed();
+    item = this;
+    while ((item = previousListItem(*list, *item)) && item->m_value)
+        item->updateValue();
 }
 
 } // namespace WebCore

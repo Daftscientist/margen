@@ -402,8 +402,8 @@ void ComputedStyleBase::updateUsedCounterResetDirectives()
 
     for (auto& counterResetValue : m_nonInheritedData->rareData->counterReset) {
         auto& directives = map.add(counterResetValue.name.value, CounterDirectives { }).iterator->value;
-        // A reversed counter without a value should start from a value calculated from the elements that
-        // increment it (docs/STUBS.md); until then it starts at 0, like a counter that is not reversed.
+        // A reversed counter without a value gets 0 here; rendertree's RenderCounter replaces it with the
+        // start calculated from the elements in the counter's scope.
         directives.resetValue = counterResetValue.value ? counterResetValue.value->value : 0;
     }
 }
