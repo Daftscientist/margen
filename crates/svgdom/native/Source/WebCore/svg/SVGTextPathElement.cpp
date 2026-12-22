@@ -100,6 +100,27 @@ void SVGTextPathElement::attributeChanged(const QualifiedName& name, const AtomS
 
     SVGURIReference::parseAttribute(name, newValue);
     SVGTextContentElement::attributeChanged(name, oldValue, newValue, attributeModificationReason);
+
+    if (name == SVGNames::pathAttr || name == sideAttribute()) {
+        InstanceInvalidationGuard guard(*this);
+        updateSVGRendererForElementChange();
+    }
+}
+
+const QualifiedName& SVGTextPathElement::sideAttribute()
+{
+    static NeverDestroyed<const QualifiedName> name(nullAtom(), "side"_s, nullAtom());
+    return name;
+}
+
+String SVGTextPathElement::pathData() const
+{
+    return getAttribute(SVGNames::pathAttr);
+}
+
+bool SVGTextPathElement::isOnRightSide() const
+{
+    return getAttribute(sideAttribute()) == "right"_s;
 }
 
 void SVGTextPathElement::svgAttributeChanged(const QualifiedName& attrName)
