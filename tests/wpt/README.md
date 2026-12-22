@@ -38,7 +38,7 @@ A case's id is the test file, ` | `, and the subtest name (for html5lib entries,
 
 ## The baseline
 
-`baseline.tsv` is the result of a run in the CI environment (fonts included), so a run elsewhere may differ where fonts matter. [`scripts/verify/wpt.py`](../../scripts/verify/wpt.py) compares every run with it:
+`baseline.tsv` is the result of a run in the CI environment (fonts included), so a run elsewhere may differ where fonts matter. The default font and `serif` are Liberation Serif, which has the metrics of Times that the CSS tests are made with ([margen-fonts](../../crates/support/margen-fonts/README.md#the-default-font)); the CI image installs it (`fonts-liberation`), and on a machine without it the engine falls back to fontconfig's `serif`, which moves many default-font reftests by a pixel. [`scripts/verify/wpt.py`](../../scripts/verify/wpt.py) compares every run with it:
 
 - A test listed as `PASS` that does not pass, or a listed test missing from the run, is a **regression** and fails the run.
 - A test that passes but is not listed as `PASS` is reported as a new pass. It does not fail the run; add it with `scripts/margen-engine --update-baselines`, which rewrites the file from a fresh run.

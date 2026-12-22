@@ -43,7 +43,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 13 | [Element.animate() and updateTiming(): the argument checks that JavaScript bindings do](gaps/wa-input-validation.md) | 40 | 40 |  |  | 1.5 | 26.7 | style | animtimeline | checked |
 | 14 | [font-language-override](gaps/css-font-language-override.md) **(done: 21 pass)** | 21 | 21 |  |  | 1 | 21.0 | style | cssparse, cssstyle, textshape | checked |
 | 15 | [CSS Sizing 4: size, min-size and max-size](gaps/css-size-shorthands.md) **(done: 28 pass, 10 moved to group 95)** | 38 | 38 |  |  | 2 | 19.0 | style | cssparse, cssstyle | checked |
-| 16 | [Inline content sits one pixel low with the default serif font](gaps/wpt-ref-default-font-strut.md) | 38 |  | 38 |  | 2 | 19.0 | layout | boxlayout, textshape | probable |
+| 16 | [Inline content sits one pixel low with the default serif font](gaps/wpt-ref-default-font-strut.md) **(done: 38 pass)** | 38 |  | 38 |  | 2 | 19.0 | layout | boxlayout, textshape | checked |
 | 17 | [fit-content(&lt;length-percentage>) and stretch() as sizes](gaps/css-fit-content-function.md) | 46 | 46 |  |  | 3 | 15.3 | style | cssparse, cssstyle, boxlayout | checked |
 | 18 | [CSS Text 4: hyphenate-limit-chars and hyphenate-limit-lines](gaps/css-hyphenate-limits.md) | 30 | 30 |  |  | 2 | 15.0 | style | cssparse, cssstyle | checked |
 | 19 | [font-synthesis: position and oblique-only](gaps/css-font-synthesis-position.md) | 29 | 29 |  |  | 2 | 14.5 | style | cssparse, cssstyle, textshape | checked |
@@ -434,7 +434,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** In the 35 tests the blocks use the browser default font; on the CI machine its ascent is 17px where the tests were made with 16px or less, so every inline-block and image in the line lands one pixel lower than its reference (a 1px shift of a 32px square: 64 or 128 pixels differ). Three more tests, moved here from group 77 on 2026-12-22, show it from the other side: the CI machine's `serif` is Noto Serif, so the line box under an inline image is one or two pixel rows taller than the tests assume, and the green box ends that much too low.
 - **Crates:** `boxlayout`, `textshape`
 - **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`; `webkit/Source/WebCore/rendering/RenderBlockFlow.cpp`; `tests/wpt/README.md`
-- **Stage:** layout. **Effort:** 2 days; 19.0 tests per day. **Cause is:** probable.
+- **Stage:** layout. **Effort:** 2 days; 19.0 tests per day. **Cause is:** checked. **Status:** done (`gap-font-strut`, 2026-12-22). All 38 tests pass in the engine job: the default font and `serif` are now Liberation Serif, which has the metrics of Times (ascent 14px, descent 3px and line gap 1px at 16px), in the bundle and, when installed, in the whole-engine build (the change is in `textshape` and `margen-fonts`; `boxlayout` and `RenderBlockFlow.cpp` are unchanged). Web-platform-tests 17,511 to 17,548 of 19,302 (67 gained, 30 lost), LayoutTests non-blank passes 1,136 to 1,175 of 1,385 (56 gained, 17 lost); every loss is a font-dependent test whose cause is in the brief's Result, and the WPT baseline lines are changed by hand with that record. The choice is in [DECISIONS.md](../DECISIONS.md#2026-12-22-the-default-serif-is-liberation-serif-the-metrics-of-times).
 - **Also fails in WebKit:** 0 of 38 reftests.
 - **Brief:** [gaps/wpt-ref-default-font-strut.md](gaps/wpt-ref-default-font-strut.md)
 
