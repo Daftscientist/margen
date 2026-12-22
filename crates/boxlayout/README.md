@@ -125,3 +125,7 @@ Tests lay out parsed HTML with style sheets in an 800 x 600 viewport, with the A
 [tests/floats.rs](tests/floats.rs) (left and right floats, floats that do not fit, lines beside floats, a float in the middle of text, clearance, block formatting context roots, shrink-to-fit floats, floats from an earlier block).
 
 The example above runs as a documentation test.
+
+## License
+
+Licensed file by file: what Margen's contributors wrote is `MIT OR Apache-2.0`, and the files taken from WebKit keep their licences (BSD, and the LGPL for part of them). The `license` field of this crate's [Cargo.toml](Cargo.toml) is the exact expression for all its files, and [docs/LICENSING.md](../../docs/LICENSING.md#the-crates) says what it asks of a program that uses the crate.

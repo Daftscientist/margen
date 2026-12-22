@@ -17,6 +17,8 @@ Start with the [README](../README.md) for what Margen is.
 |---|---|
 | [plans/](plans/) | One implementation plan per crate (built or still to be built) |
 | [cut/](cut/README.md) | The split of WebCore into layers (called *the cut* in those records): design notes per step (G1 to G7) and the lists of which crate owns which file |
+| [reference/](reference/README.md) | The descriptions of the web API's interfaces, written once in our own words; the API documentation is generated from them and from the WebIDL |
+| [site/](site/README.md) | The guides and the theme of the [API documentation site](https://daftscientist.github.io/margen/), which the docs workflow publishes from `main` |
 | [DECISIONS.md](DECISIONS.md) | Every implementation decision, with the reasons (append only) |
 | [STUBS.md](STUBS.md) | Features removed or stubbed on purpose, and why |
 | [SNAPSHOT-SCHEMA.md](SNAPSHOT-SCHEMA.md) | Format of the layout snapshot |

@@ -32,40 +32,27 @@ The job is fast enough for every pull request. On the 64-core builder, compiling
 
 ## Results
 
-Measured on 2026-12-22 on the branch that added the `stylecompose` crate (rebased on `main` at `a8876ee3`), with the fonts of the CI image.
+Measured on 2026-12-22 by the engine job, on the branches of the last merges to `main` (the figures of the web-platform-tests subset are the README's, which the workflow rewrites after every merge), with the fonts of the CI image.
 
 | Step | Result |
 |---|---|
 | Build | The whole engine and its 22 programs build and link |
 | Plumbing | 16 of 16 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests subset | Conformance 88.8%: 14,345 of 16,146 enrolled tests pass. Coverage 10.3%: 4,210 of 41,030 applicable test files are enrolled |
+| Web-platform-tests subset | Conformance 91.5%: 14,749 of 16,112 enrolled tests pass. Coverage 10.3%: 4,208 of 41,030 applicable test files are enrolled |
 | LayoutTests reftests | 926 of 1,108 tests pass (83.6%); 903 of the passes are not blank versus blank |
 
 ### Web-platform-tests subset, by area
 
-This table groups the subset by what its tests check, as the run measured it on that date. The [README's table](../README.md#web-platform-tests-results) groups the same tests by the directory of web-platform-tests they are in, so that conformance and coverage describe the same part of the suite.
+The [README's table](../README.md#web-platform-tests-results) is the current one, rewritten after every merge: it groups the subset's tests by the directory of web-platform-tests they are in, so that conformance and coverage describe the same part of the suite. This section says what the subset's areas contain, and why some tests fail. (The areas below are those of [tests/wpt/README.md](../tests/wpt/README.md); the README's rows regroup them by directory.)
 
-| Area | Passed | Total | Pass rate |
-|---|---:|---:|---:|
-| HTML parsing | 1,838 | 1,941 | 94.7% |
-| DOM | 963 | 963 | 100.0% |
-| CSSOM | 3,894 | 4,458 | 87.3% |
-| Selectors | 324 | 382 | 84.8% |
-| Cascade and computed style | 2,010 | 2,499 | 80.4% |
-| Conditional rules and media queries | 179 | 192 | 93.2% |
-| Block and inline layout | 2,291 | 2,403 | 95.3% |
-| Animations and transitions | 2,452 | 2,710 | 90.5% |
-| Generated content and the box tree | 394 | 598 | 65.9% |
-| **All** | **14,345** | **16,146** | **88.8%** |
-
-The animations area covers `css/css-animations/`, `css/css-transitions/` and `web-animations/`: the parsing and computed-value tests and the reftests of the two CSS modules, and the web-animations tests that are plain `test()` calls (the interpolation, addition and accumulation of every property, the timing and effect interfaces, the timing model). Of its 2,710 tests, 1,923 are the animation-types tests, 194 other web-animations tests and 593 the two CSS modules. The animation-types failures are properties or values the engine does not support yet (for example `block-step-*`, `column-height`, `flow-start`), and the timing failures are checks that WebKit makes in its script bindings, which the harness does not go through (an infinite or NaN delay is a `TypeError` there, and an invalid easing string is rejected there). The tests that need promises, events, frames or a script engine's objects (`promise_test`, `animation.finished`, `getAnimations()`) are left out and counted in `left_out_not_literal`.
+The animations area covers `css/css-animations/`, `css/css-transitions/` and `web-animations/`: the parsing and computed-value tests and the reftests of the two CSS modules, and the web-animations tests that are plain `test()` calls (the interpolation, addition and accumulation of every property, the timing and effect interfaces, the timing model). Of its 2,710 tests, 1,923 are the animation-types tests, 194 other web-animations tests and 593 the two CSS modules. The animation-types failures are properties or values the engine does not support yet or supports only in part (for example `column-height`, `text-autospace`), and the timing failures are checks that WebKit makes in its script bindings, which the harness does not go through (for example an invalid easing string is rejected there). The tests that need promises, events, frames or a script engine's objects (`promise_test`, `animation.finished`, `getAnimations()`) are left out and counted in `left_out_not_literal`.
 
 The conditional rules and media queries area is the reftests of `css/css-conditional/` and `css/mediaqueries/` (the `css-conditional` and `mediaqueries` parsing tests are read like the other modules', and none of them is a literal helper call yet). `css/cssom/` is part of the CSSOM area and has no reftest in the selection. `css/css-variables/` is part of the cascade area.
 
-The generated content area (added 2026-12-22 with the `stylecompose` crate, and measured on its branch) holds the reftests of `css/css-content/`, `css/css-pseudo/`, `css/css-lists/`, `css/css-display/`, `css/CSS2/generate/` and `css/CSS2/lists/`: the boxes of `::before` and `::after`, counters and quotes, list markers, the other pseudo-elements and the values of `display`, which the style composer builds into the box tree. The web-platform-tests of restyling after a change are script tests and are not in it; the plumbing program `margen_stylecompose_plumbing` checks that ground.
+The generated content area (added 2026-12-22 with the `stylecompose` crate) holds the reftests of `css/css-content/`, `css/css-pseudo/`, `css/css-lists/`, `css/css-display/`, `css/CSS2/generate/` and `css/CSS2/lists/`: the boxes of `::before` and `::after`, counters and quotes, list markers, the other pseudo-elements and the values of `display`, which the style composer builds into the box tree. The web-platform-tests of restyling after a change are script tests and are not in it; the plumbing program `margen_stylecompose_plumbing` checks that ground.
 
-The README's table is the current one, updated after every merge. The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than the tests at the pinned WPT revision. Most of the HTML parsing failures (84 of 103) are processing instructions: the tests at this revision expect them to stay processing instructions in the tree, and WebKit 2.54 turns them into comments, the older rule. Most others are NULL characters in foreign content.
+The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than the tests at the pinned WPT revision. The rest of the HTML parsing failures are mostly NULL characters in foreign content (the group of processing instructions, 88 tests, was fixed on 2026-12-22). What is left, grouped by cause and with a brief for each, is in [plans/conformance-gaps.md](plans/conformance-gaps.md).
 
 ### LayoutTests, by directory
 

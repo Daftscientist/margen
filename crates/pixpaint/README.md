@@ -117,3 +117,7 @@ Setup is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To b
 - `tests/boundary.rs`: every file is recorded once, includes stay in this crate and the crates below it, and a drawing program links the backend but no GPU, compositing, decoder, DOM, style, rendering or page code.
 
 The example above runs as a documentation test. The test data is described in [tests/data/README.md](tests/data/README.md).
+
+## License
+
+Licensed file by file: what Margen's contributors wrote is `MIT OR Apache-2.0`, and the files taken from WebKit keep their licences (BSD, and the LGPL for part of them). The `license` field of this crate's [Cargo.toml](Cargo.toml) is the exact expression for all its files, and [docs/LICENSING.md](../../docs/LICENSING.md#the-crates) says what it asks of a program that uses the crate.
