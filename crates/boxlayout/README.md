@@ -10,7 +10,7 @@ Where it sits: Document › Style › **Layout** › Paint (it reads the styles 
 
 Layout turns computed style into geometry: how wide each box is, where it goes, how its margins collapse with its neighbours', where lines of text break and how floats push them aside. WebKit has two layout engines. The older one is written into the renderer classes; the newer one, the layout formatting contexts, works on its own tree of layout boxes and does inline layout for every page today. This crate holds the newer one, the same C++ the browser runs: the block, inline, table and grid formatting contexts, floats, the layout box tree and the inline display geometry.
 
-The browser builds its layout boxes from the render tree. That tree is not a crate yet, so this crate builds the layout boxes straight from the DOM and each element's computed style, following the render tree's rules for the boxes it supports, and lays them out from the initial containing block. No painting, page or window. Stop here when you want box geometry for your own renderer: games, terminals, GPU interfaces.
+The browser builds its layout boxes from the render tree. The `rendertree` crate holds that tree's code but cannot build it on its own yet, so this crate builds the layout boxes straight from the DOM and each element's computed style, following the render tree's rules for the boxes it supports, and lays them out from the initial containing block. No painting, page or window. Stop here when you want box geometry for your own renderer: games, terminals, GPU interfaces.
 
 ## Example
 
@@ -60,7 +60,7 @@ The whole engine lays out flex, grid, tables, multi-column, positioned and repla
 - Tables: rows, row groups (the header group first, the footer group last), cells with `colspan` and `rowspan`, column widths from `<col>`, `border-spacing`, auto margins, `vertical-align` of cell content (top, middle, bottom, baseline), and the anonymous table, row and cell boxes around table parts in the wrong place.
 - Replaced elements whose size needs no file: `<canvas>` (its `width` and `height` attributes, and their ratio), `<iframe>` (300 by 150), and `<img>` when both its width and height are given.
 - `display: none` and `display: contents`.
-- The geometry elements report to script (CSSOM View): `getClientRects()`, `getBoundingClientRect()`, `offsetParent` and `offsetLeft`, `offsetTop`, `offsetWidth`, `offsetHeight`, `clientLeft`, `clientTop`, `clientWidth`, `clientHeight`, `scrollWidth` and `scrollHeight`, computed as WebKit computes them. Nothing is scrolled, so `scrollLeft` and `scrollTop` are 0.
+- The geometry elements report to script (CSSOM View): `getClientRects()`, `getBoundingClientRect()`, `offsetParent` and `offsetLeft`, `offsetTop`, `offsetWidth`, `offsetHeight`, `clientLeft`, `clientTop`, `clientWidth`, `clientHeight`, `scrollWidth` and `scrollHeight`, computed as WebKit computes them, through `Layout::client_rects` and `Layout::element_metrics`. Nothing is scrolled, so `scrollLeft` and `scrollTop` are 0. The `Window` does not ask this crate for them yet: in a program made from the crates, `Element.getBoundingClientRect()` and the rest still go to the render tree, which is not built there.
 
 **Planned.** A document that needs any of these gets `LayoutError::Unsupported` with the element named, instead of a wrong layout:
 
@@ -74,7 +74,7 @@ The whole engine lays out flex, grid, tables, multi-column, positioned and repla
 
 In the geometry for script, scrollbars take no space and transforms are not applied. Collapsed table borders (`border-collapse: collapse`) are not tested yet.
 
-The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS.md) ("boxlayout"); the parts that follow are in [docs/plans/boxlayout.md](../../docs/plans/boxlayout.md).
+The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS.md) ("boxlayout" and "boxlayout, part 2"); the parts that follow are in [docs/plans/boxlayout.md](../../docs/plans/boxlayout.md).
 
 ## Rust API
 
