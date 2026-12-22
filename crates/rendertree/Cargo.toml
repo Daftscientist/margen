@@ -1,9 +1,9 @@
 [package]
 name = "rendertree"
-description = "WebKit's render tree stage contracts (and, later, the renderer tree itself), usable on its own: no layout, no painting, no page"
+description = "WebKit's render tree: the renderer classes, the tree builder and the stage contract through which layout and painting plug in. Its own build compiles the stage contract; the whole engine builds the tree"
 version.workspace = true
 edition.workspace = true
-license = "LGPL-2.1-or-later AND (MIT OR Apache-2.0)"
+license = "LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)"
 repository.workspace = true
 links = "margen_rendertree"
 build = "build.rs"

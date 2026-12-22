@@ -281,7 +281,7 @@ fn every_file_is_recorded_once() {
     assert!(files.len() >= 440, "the crate holds the render tree: {} files", files.len());
     for file in &files {
         let test_data = file.starts_with(ENGINE_TEST_DATA)
-            && (file.ends_with(".html") || file.ends_with("-expected.txt") || file.ends_with("/tests.txt") || file.ends_with("/README.md"));
+            && [".html", "-expected.txt", "/tests.txt", "/README.md", "/REUSE.toml"].iter().any(|end| file.ends_with(end));
         assert!(is_tree_file(file) || ENGINE_TEST.contains(&file.as_str()) || test_data, "{file} is not render tree code");
     }
 
