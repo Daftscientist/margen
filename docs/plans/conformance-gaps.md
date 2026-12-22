@@ -70,7 +70,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 40 | [System font keywords (caption, icon, menu, message-box, small-caption, status-bar) and -webkit-*-control](gaps/lt-system-font-keywords.md) | 9 |  |  | 9 | 1.5 | 6.0 | style | textshape, cssstyle | unconfirmed |
 | 41 | [overflow: clip with a scrolling axis stays clip](gaps/css-overflow-clip-keyword.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssstyle | checked |
 | 42 | [SVG pathLength as a CSS property](gaps/svg-path-length.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssparse, cssstyle, svgdom | checked |
-| 43 | [getComputedTiming().startTime and endTime](gaps/wa-computed-timing-start-time.md) **(done: 6 pass)** | 6 | 6 |  |  | 1 | 6.0 | style | animtimeline | probable |
+| 43 | [getComputedTiming().startTime and endTime](gaps/wa-computed-timing-start-time.md) **(done: 6 pass)** | 6 | 6 |  |  | 1 | 6.0 | style | animtimeline | checked |
 | 44 | [Text after an inline-block or float is offset by a fraction of a pixel](gaps/wpt-ref-subpixel-text-offset.md) | 14 |  | 14 |  | 2.5 | 5.6 | layout | boxlayout, textshape | probable |
 | 45 | [Selectors: forgiving lists, :is()/:where() edge cases and ::part() followed by pseudo-classes](gaps/sel-grammar-edge-cases.md) **(done: 8 pass)** | 8 | 8 |  |  | 1.5 | 5.3 | document | cssparse | checked |
 | 46 | [stroke-linejoin animates discretely, with miter-clip and arcs](gaps/svg-stroke-linejoin-animation.md) **(done: 5 pass; the cause was the runner)** | 5 | 5 |  |  | 1 | 5.0 | style | none (WPT runner) | checked |
@@ -823,7 +823,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** The tests read startTime from getComputedTiming(); the computed timing the C API returns has no such member (the harness reports it as undefined).
 - **Crates:** `animtimeline`
 - **Files:** `crates/animtimeline/include/margen/animtimeline.h`; `crates/animtimeline/shim/animtimeline_ffi.cpp`; `webkit/Source/Margen/wpt.cpp`
-- **Stage:** style. **Effort:** 1 days; 6.0 tests per day. **Cause is:** probable.
+- **Stage:** style. **Effort:** 1 days; 6.0 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/wa-computed-timing-start-time.md](gaps/wa-computed-timing-start-time.md)
 - **Status:** done (`gap-parser-anim`, 2026-12-22): 6 tests pass, and the list is empty. `startTime` (always zero) is computed in `AnimationEffect::getComputedTiming`, carried by `margen_effect_timing` and read by the WPT runner. The IDL member and the Rust `ComputedTiming` field are left for later (docs/STUBS.md; the Rust field is in the package's patch).

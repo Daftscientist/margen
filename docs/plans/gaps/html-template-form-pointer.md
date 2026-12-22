@@ -24,7 +24,7 @@ Note: 2 cases in template.dat.
 
 Done 2026-12-22 (`gap-parser-anim`). Both tests pass in the engine job, with no regression.
 
-The cause was a step earlier than the brief says: `isParsingTemplateContents()` asks for a template in the stack of open elements, which a fragment parsed with a template context (innerHTML on a template) does not have, so the form element pointer was set and the nested `<form>` dropped. It is also true now for a fragment whose context is a template (the stack of template insertion modes is not empty). The form start tags of "in body" and "in table" go through one function that restores the pointer inside template contents. `HTMLConstructionSite.cpp` did not need a change.
+The cause was a step earlier than the brief says: `isParsingTemplateContents()` asks for a template in the stack of open elements, which a fragment parsed with a template context (innerHTML on a template) does not have, so the form element pointer was set and the nested `<form>` dropped. It is also true now for a fragment whose context is a template (the stack of template insertion modes is not empty). The form start tags of "in body" and "in table" go through one function, which inside template contents inserts the form with `insertHTMLElement`, so the pointer is never set there. `insertHTMLFormElement` in `HTMLConstructionSite.cpp` is now only called outside template contents and always sets the pointer.
 
 ### Done when
 
