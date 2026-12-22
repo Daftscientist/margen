@@ -226,6 +226,20 @@ class AsyncVariants(Common):
         self.assertEqual(classes.value, " ".join(f"t{n}" for n in range(200)))
         del classes, document
 
+    def test_batch_async_takes_its_turn_with_the_other_async_calls(self):
+        window = margen.Window()
+        classes = window.document.create_element("div").class_list
+
+        async def main():
+            first = [classes.add_async(f"a{n}") for n in range(50)]
+            batch = window.batch_async(lambda document: classes.add("batch"))
+            last = classes.add_async("last")
+            await asyncio.gather(*first, batch, last)
+
+        asyncio.run(main())
+        self.assertEqual(classes.value.split(), [f"a{n}" for n in range(50)] + ["batch", "last"])
+        del classes, window
+
     def test_the_event_loop_goes_on_while_the_calls_run(self):
         document = margen.Window().document
         classes = document.create_element("div").class_list

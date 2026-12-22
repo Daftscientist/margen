@@ -19,7 +19,7 @@ import ctypes
 from ctypes import POINTER, byref, c_bool, c_double, c_int32, c_size_t, c_uint32, c_void_p
 from typing import Any, Callable, Iterable, Optional
 
-from ._runtime import Function, Str, check, release_handle, run_on_document_thread, str_arg
+from ._runtime import Function, Str, check, release_handle, run_async, run_on_document_thread, str_arg
 from .dom import Document
 
 __all__ = ["Window", "Engine", "Style", "Layout"]
@@ -170,10 +170,9 @@ class Window:
         return run_on_document_thread(lambda: function(self.document))
 
     async def batch_async(self, function: Callable[[Document], Any]) -> Any:
-        """`batch`, for asyncio: the event loop keeps running while the document thread works."""
-        import asyncio
-
-        return await asyncio.get_running_loop().run_in_executor(None, self.batch, function)
+        """`batch`, for asyncio: the event loop keeps running while the document thread works. It takes its turn with the
+        other `_async` calls, so it runs after those started before it."""
+        return await run_async(self.batch, function)
 
     def __del__(self):
         pointer = getattr(self, "_ptr", None)

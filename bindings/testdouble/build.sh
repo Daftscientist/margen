@@ -13,7 +13,7 @@ esac
 # SANITIZE=address (or address,undefined) builds it with the sanitizers, for runs under python or another host that is not
 # itself built with them: the host must load the sanitizer's runtime first (python/test/run.sh does, with LD_PRELOAD).
 flags=
-[ -z "${SANITIZE:-}" ] || flags="-fsanitize=$SANITIZE -fno-omit-frame-pointer -fno-sanitize-recover=all"
+[ -z "${SANITIZE:-}" ] || [ "$SANITIZE" = none ] || flags="-fsanitize=$SANITIZE -fno-omit-frame-pointer -fno-sanitize-recover=all"
 ${CC:-cc} -std=c11 -O1 -g -fPIC -shared -fvisibility=hidden -Wall -Wextra -Werror $flags \
     -I"$here/include" -o "$out/$lib" "$here/margen_testdouble.c" -lpthread
 echo "$out/$lib"
