@@ -46,6 +46,9 @@ struct MatchedRule {
     unsigned scopingRootDistance { 0 };
     ScopeOrdinal styleScopeOrdinal;
     CascadeLayerPriority cascadeLayerPriority;
+    // SelectorChecker::LinkMatchMask: the rule's own mask, or the link state of the pass that matched it (see
+    // SelectorChecker::LinkMatchPass).
+    uint8_t linkMatchType { SelectorChecker::MatchAll };
 };
 
 class ElementRuleCollector {
@@ -105,7 +108,8 @@ private:
         unsigned distance { std::numeric_limits<unsigned>::max() };
         bool matchesVisited { false };
     };
-    bool ruleMatches(const RuleData&, unsigned& specificity, ScopeOrdinal, const ScopingRootWithDistance* = nullptr);
+    bool ruleMatches(const RuleData&, unsigned& specificity, ScopeOrdinal, const ScopingRootWithDistance* = nullptr, SelectorChecker::LinkMatchPass = SelectorChecker::LinkMatchPass::Unrestricted, bool* linkStateUsedInFunctionalPseudoClass = nullptr);
+    void addRuleIfMatches(const RuleData&, const MatchRequest&, const ScopingRootWithDistance* = nullptr);
     bool containerQueriesMatch(const RuleData&, const MatchRequest&);
     std::pair<bool, std::optional<Vector<ScopingRootWithDistance>>> scopeRulesMatch(const RuleData&, const MatchRequest&);
 
@@ -115,7 +119,7 @@ private:
     void sortAndTransferMatchedRules(DeclarationOrigin);
     void transferMatchedRules(DeclarationOrigin, std::optional<ScopeOrdinal> forScope = { });
 
-    void addMatchedRule(const RuleData&, unsigned specificity, unsigned scopingRootDistance, const MatchRequest&);
+    void addMatchedRule(const RuleData&, unsigned specificity, unsigned scopingRootDistance, const MatchRequest&, unsigned linkMatchType);
     void addMatchedProperties(MatchedProperties&&, DeclarationOrigin);
 
     const Element& element() const { return m_element.get(); }

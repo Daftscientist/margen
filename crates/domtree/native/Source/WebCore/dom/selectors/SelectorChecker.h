@@ -86,6 +86,22 @@ public:
 
     SelectorChecker(Document&);
 
+    // Which link state a match assumes for the relevant link: the element itself or its first link ancestor reached
+    // through descendant and child combinators (the only link :visited can match).
+    //
+    // Unrestricted is the default. :link and :visited both match the relevant link, and the rule's link match mask
+    // (determineLinkMatchType) decides whether its declarations go to the unvisited style, the visited style or both.
+    // That mask is read from the selector's own compounds, so it cannot describe :link or :visited inside a functional
+    // pseudo-class (:is(), :where(), :not(), :host() ...). There, :visited never matches and :link matches any link, and
+    // when either is evaluated on the relevant link the match reports it in linkStateUsedInFunctionalPseudoClass.
+    //
+    // The rule collector then matches that rule again, once per link state: in the Unvisited pass :visited never matches;
+    // in the Visited pass :link does not match the relevant link and :visited does, inside functional pseudo-classes too.
+    // A match in the Unvisited pass styles the element as an unvisited link, one in the Visited pass only its visited
+    // style, which is used for painting and never seen by script. Neither pass reads whether the link is visited, so what
+    // matches never depends on the history.
+    enum class LinkMatchPass : uint8_t { Unrestricted, Unvisited, Visited };
+
     struct CheckingContext {
         CheckingContext(SelectorChecker::Mode resolvingMode)
             : resolvingMode(resolvingMode)
@@ -112,6 +128,7 @@ public:
         bool matchesAllHasScopes { false };
         bool isEvaluatingScopingRoot { false };
         ScopeOrdinal styleScopeOrdinal { ScopeOrdinal::Element };
+        LinkMatchPass linkMatchPass { LinkMatchPass::Unrestricted };
         SelectorMatchCaches* selectorMatchingState { nullptr };
 
         // FIXME: It would be nicer to have a separate object for return values. This requires some more work in the selector compiler.
@@ -120,6 +137,9 @@ public:
         bool matchedInsideScope { false };
         bool disallowHasPseudoClass { false };
         bool scopingRootMatchesVisited { false };
+        // Set in the Unrestricted pass when :link or :visited inside a functional pseudo-class was evaluated on the
+        // relevant link, so the result may differ per link state (see LinkMatchPass).
+        bool linkStateUsedInFunctionalPseudoClass { false };
     };
 
     bool match(const CSSSelector&, const Element&, CheckingContext&) const;
