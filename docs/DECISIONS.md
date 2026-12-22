@@ -1829,3 +1829,31 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 - Ignoring text widths and positions. Rejected as a pass: it hides most layout faults. It is kept as the "same tree" result.
 - Making our own expected files. Rejected: they would record what the engine does today, not what is right.
 - Restoring WebKit's mock scrollbar theme in the engine. Not done: it is test code in the product, for two tests.
+
+## 2026-12-22: grid lanes follow the CSS Grid 3 draft, not WebKit's masonry code
+
+**Problem.** WebKit's code for grid lanes was written for the masonry proposal and predates most of the present draft. 463 web-platform-tests of `css/css-grid/grid-lanes` failed, for a few shared causes: no `grid-lanes-direction`, no alignment in the stacking axis, automatically placed items that sized one track instead of all of them, and subgrids that lost their place in the lanes.
+
+**Decision.** The code stays WebKit's (`RenderGrid`, `GridMasonryLayout`, `GridTrackSizingAlgorithm`, `GridBaselineAlignment`) and is changed where the draft differs. Some results of that:
+
+- **`grid-lanes-direction` decides the stacking axis**, and `grid-auto-flow` only when the direction is `normal`. The `fill-reverse` and `track-reverse` keywords reverse an axis for placement and for `flex-start` and `flex-end`.
+- **`fit-tolerance` replaces `flow-tolerance`** as the name of the property, without an alias: the draft and the tests only have the new name.
+- **`normal` is `start` in the stacking axis.** Two tests (`independent-formatting-context`) want it to stretch, and the alignment tests of the same directory want `start`. The larger group decides, and it is what the draft says.
+- **A subgrid keeps its own `display`.** A `display: grid` subgrid of a grid lanes container places its items as a grid. WebKit made it grid lanes too.
+- **The repetitions of an intrinsic auto repeat come from a first sizing** in which every item counts as automatically placed, as the draft describes. Tracks are not stretched in it, or a container with a minimum height would always get one repetition.
+- **Baseline positions are distances from the edge the group is aligned to**, computed in one place for grid items, items of subgrids and grid lanes. The separate ascent and descent functions of WebKit are gone.
+
+Fixes that also change normal grids, each confirmed by a test of its own:
+
+- A subgrid subtracts its block margins from the first and last inherited row in the first layout too, and a negative margin makes that track larger.
+- `width: min-content` on a block also limits its max-content contribution.
+- An absolutely positioned child with automatic insets is aligned in its grid area by `align-self` and `justify-self` ([static position](https://drafts.csswg.org/css-grid-2/#static-position)).
+- An image with `width: stretch` contributes its natural width to its container instead of 0.
+
+**Alternatives.**
+- Turning the grid lanes feature off. Rejected: the tests are enrolled, and the property values already parse.
+- Following the references that contradict the draft. Rejected; they are listed with the reason in [group 114](plans/gaps/grid-tests-against-reference.md).
+
+**A byte order mark is not text.** `Page::loadHTML` decoded the three bytes at the start of a file as a character, which opened the body before the DOCTYPE. 22 test files (21 of flexbox) start with one. The mark is now removed, as the [Encoding Standard](https://encoding.spec.whatwg.org/#utf-8-decode) says.
+
+**Result.** 471 more tests of `css/css-grid` pass (2,540 of 2,601) and 23 of `css/css-flexbox`. The 61 that remain are in groups 110 to 114 of the [gap list](plans/conformance-gaps.md).

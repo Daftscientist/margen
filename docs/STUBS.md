@@ -759,7 +759,7 @@ These values parse, compute and serialize as the specifications say, and the web
 | `display: inline list-item` and `inline flow-root list-item` | Laid out as `inline` and `inline-block`, without a marker: the list item code makes markers for block-level list items only. `DisplayFlag::InlineListItem` keeps the computed value; blockification makes them `list-item` and `flow-root list-item`. Three reftests whose test and reference both use inline list items pass, which says nothing about the marker. Removed when the marker generation in the render tree handles inline list items. |
 | `display: flow-root list-item` | Laid out as `list-item`: it has a marker but does not establish an independent formatting context (floats inside are not contained). `DisplayFlag::FlowRootListItem` keeps the computed value. Removed when a list item can also be a flow root in layout. |
 | `font-language-override` | Parsed (`normal` or a tag of one to four printable ASCII characters), inherited, computed and animated discretely; text shaping does not pass the tag to HarfBuzz, so it changes no glyph. Removed when `textshape` reads it from the font description. |
-| `repeat(auto-fill \| auto-fit, ...)` with intrinsic track sizes | Accepted when grid lanes are on. In a grid lanes container the repeat is laid out once instead of being counted from the items' sizes ([group 94](plans/gaps/grid-lanes-intrinsic-auto-repeat-count.md)); on any other element the track list computes to `none`, as the tests expect. |
+| `repeat(auto-fill \| auto-fit, ...)` with intrinsic track sizes | Accepted when grid lanes are on, and laid out: a grid lanes container counts the repetitions from the sizes the items give the tracks. On any other element the track list computes to `none`, as the tests expect. |
 | `size` as a shorthand of `width` and `height` (CSS Sizing 4) | Not added: the name is the `@page` descriptor's property ID, which the page cascade applies ([group 95](plans/gaps/css-size-shorthand-name.md)). `min-size` and `max-size` are there. |
 
 ## The default serif (2026-12-22)
@@ -797,3 +797,14 @@ These values parse, compute and serialize as the specifications say, and the web
 | `hyphens: auto` in English text | Works with `lang="en"` and `lang="en-US"`, and with `-webkit-locale` set to `en`, `en-US` or `en_US`. The patterns are for American English, so `en-GB` and other regions are not hyphenated. A word breaks after two letters at the earliest and before three at the latest, unless the page sets other limits. |
 | `hyphens: auto` in any other language | Does nothing, as in a browser without a dictionary for the language. `hyphens: manual` and soft hyphens work in every language. Removed when a host can supply patterns, or when more languages are built in ([DECISIONS.md](DECISIONS.md#2026-12-22-hyphenation-with-the-tex-patterns-for-english-built-in)). |
 | Line breaks equal to those of macOS | Not a goal. Four LayoutTests have them written into the reference and still fail ([group 66](plans/gaps/lt-hyphenation.md#result)). |
+
+## Grid lanes and grid alignment (2026-12-22)
+
+Grid lanes (`display: grid-lanes`, CSS Grid 3) lay out as the draft of the pinned web-platform-tests says ([DECISIONS.md](DECISIONS.md#2026-12-22-grid-lanes-follow-the-css-grid-3-draft-not-webkits-masonry-code)). What is missing:
+
+| What | Status |
+|---|---|
+| `align-content: baseline` and `last baseline` on a grid item | Behave as `start`. WebKit has no baseline alignment of the content of an item, only of the item itself. Removed by [gap group 110](plans/gaps/grid-baseline-content-alignment.md). |
+| The `grid-lanes` shorthand | Not parsed. The longhands `grid-template-columns`, `grid-template-rows`, `grid-lanes-direction` and `grid-lanes-pack` are. Its tests are in `css/css-grid/tentative/parsing/`, which the runner does not read. Removed when the shorthand is added to `CSSProperties.json`. |
+| A check box or radio button as a stretched grid item | Keeps its 12px: the theme writes the size into the computed style. Removed by [gap group 112](plans/gaps/grid-form-control-items.md). |
+| Vertical text in a grid with a fixed height | The minimum content width of the grid is computed as if the height had no limit, so the text does not wrap there. It wraps in the layout itself. Removed by [gap group 113](plans/gaps/grid-track-sizing-cycles.md). |
