@@ -39,3 +39,11 @@ Note: English text is hyphenated since [group 66](lt-hyphenation.md#result); the
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight package `cssom-live` owns part of the same paths; start after it merges or coordinate the paths
+
+### Result (`gap-css-c`, 2026-12-22)
+
+The cause was right. 30 of 30 tests pass in the engine job.
+
+- `hyphenate-limit-lines` replaces `-webkit-hyphenate-limit-lines`, which stays as an alias, with the same storage and the same effect in line breaking. It takes an integer, where the old property took any number.
+- `hyphenate-limit-chars` is new (`auto` or an integer, one to three values), written in the shortest form. Hyphenation reads the older `-webkit-hyphenate-limit-before` and `-after`, not this ([STUBS.md](../../STUBS.md#css-values-of-part-c-kept-for-the-computed-value-2026-12-22)).
+- The value types, their storage and their conversions are outside the package's paths; they came as the package's needs-outside patch.

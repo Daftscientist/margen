@@ -2,6 +2,7 @@
 fast/block/align-content-on-input-incorrect.html
 fast/block/block-with-inline-replaced-child.html
 fast/block/block-with-inline-replaced-children-in-inline-flows.html
+fast/block/css-line-clamp-simple.html
 fast/block/fill-available-on-container-chain.html
 fast/block/fit-content-width-with-out-of-flow-box.html
 fast/block/float/avoid-floats-with-negative-margins.html

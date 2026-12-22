@@ -899,6 +899,14 @@ public:
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.columnGap());
     }
+    static RefPtr<CSSValue> extractColumnHeight(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.columnHeight());
+    }
+    static void extractColumnHeightSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.columnHeight());
+    }
     static RefPtr<CSSValue> extractColumnRuleColor(ExtractorState& extractorState)
     {
         if (extractorState.allowVisitedStyle) {
@@ -945,6 +953,14 @@ public:
     static void extractColumnWidthSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.columnWidth());
+    }
+    static RefPtr<CSSValue> extractColumnWrap(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.columnWrap());
+    }
+    static void extractColumnWrapSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.columnWrap());
     }
     static RefPtr<CSSValue> extractContain(ExtractorState& extractorState)
     {
@@ -1185,6 +1201,14 @@ public:
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.fontLanguageOverride());
     }
+    static RefPtr<CSSValue> extractFontSynthesisPosition(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.fontSynthesisPosition());
+    }
+    static void extractFontSynthesisPositionSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.fontSynthesisPosition());
+    }
     static RefPtr<CSSValue> extractGlyphOrientationVertical(ExtractorState& extractorState)
     {
         return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.glyphOrientationVertical());
@@ -1265,6 +1289,22 @@ public:
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.hyphenateCharacter());
     }
+    static RefPtr<CSSValue> extractHyphenateLimitChars(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.hyphenateLimitChars());
+    }
+    static void extractHyphenateLimitCharsSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.hyphenateLimitChars());
+    }
+    static RefPtr<CSSValue> extractHyphenateLimitLines(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.hyphenateLimitLines());
+    }
+    static void extractHyphenateLimitLinesSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.hyphenateLimitLines());
+    }
     static RefPtr<CSSValue> extractHyphens(ExtractorState& extractorState)
     {
         return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.hyphens());
@@ -1296,6 +1336,14 @@ public:
     static void extractInputSecuritySerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.inputSecurity());
+    }
+    static RefPtr<CSSValue> extractInteractivity(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.interactivity());
+    }
+    static void extractInteractivitySerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.interactivity());
     }
     static RefPtr<CSSValue> extractIsolation(ExtractorState& extractorState)
     {
@@ -1852,6 +1900,14 @@ public:
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.ry());
     }
+    static RefPtr<CSSValue> extractScrollAxisLock(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.scrollAxisLock());
+    }
+    static void extractScrollAxisLockSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.scrollAxisLock());
+    }
     static RefPtr<CSSValue> extractScrollBehavior(ExtractorState& extractorState)
     {
         return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.scrollBehavior());
@@ -1883,6 +1939,14 @@ public:
     static void extractScrollSnapTypeSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.scrollSnapType());
+    }
+    static RefPtr<CSSValue> extractScrollTargetGroup(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.scrollTargetGroup());
+    }
+    static void extractScrollTargetGroupSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.scrollTargetGroup());
     }
     static RefPtr<CSSValue> extractScrollTimelineAxis(ExtractorState& extractorState)
     {
@@ -2228,6 +2292,14 @@ public:
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.textEmphasisStyle());
     }
+    static RefPtr<CSSValue> extractTextFit(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.textFit());
+    }
+    static void extractTextFitSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.textFit());
+    }
     static RefPtr<CSSValue> extractTextGroupAlign(ExtractorState& extractorState)
     {
         return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.textGroupAlign());
@@ -2509,6 +2581,14 @@ public:
     static void extractUnicodeBidiSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.unicodeBidi());
+    }
+    static RefPtr<CSSValue> extractUserSelect(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.userSelect());
+    }
+    static void extractUserSelectSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.userSelect());
     }
     static RefPtr<CSSValue> extractVectorEffect(ExtractorState& extractorState)
     {
@@ -2844,14 +2924,6 @@ public:
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.hyphenateLimitBefore());
     }
-    static RefPtr<CSSValue> extractWebkitHyphenateLimitLines(ExtractorState& extractorState)
-    {
-        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.hyphenateLimitLines());
-    }
-    static void extractWebkitHyphenateLimitLinesSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
-    {
-        serializationForCSS(builder, context, extractorState.style, extractorState.style.hyphenateLimitLines());
-    }
     static RefPtr<CSSValue> extractWebkitInitialLetter(ExtractorState& extractorState)
     {
         return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.initialLetter());
@@ -3035,14 +3107,6 @@ public:
     static void extractWebkitUserModifySerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.userModify());
-    }
-    static RefPtr<CSSValue> extractWebkitUserSelect(ExtractorState& extractorState)
-    {
-        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.userSelect());
-    }
-    static void extractWebkitUserSelectSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
-    {
-        serializationForCSS(builder, context, extractorState.style, extractorState.style.userSelect());
     }
     static RefPtr<CSSValue> extractBorderBottomColor(ExtractorState& extractorState)
     {
@@ -3784,6 +3848,14 @@ public:
     {
         extractCoalescingPairShorthandSerialization(extractorState, builder, context, scrollPaddingInlineShorthand());
     }
+    static RefPtr<CSSValue> extractTextAlignAllShorthand(ExtractorState& extractorState)
+    {
+        return extractSingleShorthand(extractorState, textAlignAllShorthand());
+    }
+    static void extractTextAlignAllShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractSingleShorthandSerialization(extractorState, builder, context, textAlignAllShorthand());
+    }
     static RefPtr<CSSValue> extractTextEmphasisShorthand(ExtractorState& extractorState)
     {
         return extractStandardSpaceSeparatedShorthand(extractorState, textEmphasisShorthand());
@@ -4049,6 +4121,8 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
         return ExtractorFunctions::extractColumnFill(extractorState);
     case CSSPropertyID::CSSPropertyColumnGap:
         return ExtractorFunctions::extractColumnGap(extractorState);
+    case CSSPropertyID::CSSPropertyColumnHeight:
+        return ExtractorFunctions::extractColumnHeight(extractorState);
     case CSSPropertyID::CSSPropertyColumnRuleColor:
         return ExtractorFunctions::extractColumnRuleColor(extractorState);
     case CSSPropertyID::CSSPropertyColumnRuleStyle:
@@ -4059,6 +4133,8 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
         return ExtractorFunctions::extractColumnSpan(extractorState);
     case CSSPropertyID::CSSPropertyColumnWidth:
         return ExtractorFunctions::extractColumnWidth(extractorState);
+    case CSSPropertyID::CSSPropertyColumnWrap:
+        return ExtractorFunctions::extractColumnWrap(extractorState);
     case CSSPropertyID::CSSPropertyContain:
         return ExtractorFunctions::extractContain(extractorState);
     case CSSPropertyID::CSSPropertyContainerName:
@@ -4130,6 +4206,8 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
         return nullptr;
     case CSSPropertyID::CSSPropertyFontLanguageOverride:
         return ExtractorFunctions::extractFontLanguageOverride(extractorState);
+    case CSSPropertyID::CSSPropertyFontSynthesisPosition:
+        return ExtractorFunctions::extractFontSynthesisPosition(extractorState);
     case CSSPropertyID::CSSPropertyGlyphOrientationVertical:
         return ExtractorFunctions::extractGlyphOrientationVertical(extractorState);
     case CSSPropertyID::CSSPropertyGridAutoColumns:
@@ -4156,6 +4234,10 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
         return ExtractorFunctions::extractHangingPunctuation(extractorState);
     case CSSPropertyID::CSSPropertyHyphenateCharacter:
         return ExtractorFunctions::extractHyphenateCharacter(extractorState);
+    case CSSPropertyID::CSSPropertyHyphenateLimitChars:
+        return ExtractorFunctions::extractHyphenateLimitChars(extractorState);
+    case CSSPropertyID::CSSPropertyHyphenateLimitLines:
+        return ExtractorFunctions::extractHyphenateLimitLines(extractorState);
     case CSSPropertyID::CSSPropertyHyphens:
         return ExtractorFunctions::extractHyphens(extractorState);
     case CSSPropertyID::CSSPropertyImageOrientation:
@@ -4170,6 +4252,8 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
         return nullptr;
     case CSSPropertyID::CSSPropertyInputSecurity:
         return ExtractorFunctions::extractInputSecurity(extractorState);
+    case CSSPropertyID::CSSPropertyInteractivity:
+        return ExtractorFunctions::extractInteractivity(extractorState);
     case CSSPropertyID::CSSPropertyIsolation:
         return ExtractorFunctions::extractIsolation(extractorState);
     case CSSPropertyID::CSSPropertyJustifyContent:
@@ -4341,14 +4425,20 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
         return ExtractorFunctions::extractRy(extractorState);
     case CSSPropertyID::CSSPropertyScale:
         return ExtractorCustom::extractScale(extractorState);
+    case CSSPropertyID::CSSPropertyScrollAxisLock:
+        return ExtractorFunctions::extractScrollAxisLock(extractorState);
     case CSSPropertyID::CSSPropertyScrollBehavior:
         return ExtractorFunctions::extractScrollBehavior(extractorState);
+    case CSSPropertyID::CSSPropertyScrollMarkerGroup:
+        return ExtractorCustom::extractScrollMarkerGroup(extractorState);
     case CSSPropertyID::CSSPropertyScrollSnapAlign:
         return ExtractorFunctions::extractScrollSnapAlign(extractorState);
     case CSSPropertyID::CSSPropertyScrollSnapStop:
         return ExtractorFunctions::extractScrollSnapStop(extractorState);
     case CSSPropertyID::CSSPropertyScrollSnapType:
         return ExtractorFunctions::extractScrollSnapType(extractorState);
+    case CSSPropertyID::CSSPropertyScrollTargetGroup:
+        return ExtractorFunctions::extractScrollTargetGroup(extractorState);
     case CSSPropertyID::CSSPropertyScrollTimelineAxis:
         return ExtractorFunctions::extractScrollTimelineAxis(extractorState);
     case CSSPropertyID::CSSPropertyScrollTimelineName:
@@ -4446,6 +4536,8 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
         return ExtractorFunctions::extractTextEmphasisPosition(extractorState);
     case CSSPropertyID::CSSPropertyTextEmphasisStyle:
         return ExtractorFunctions::extractTextEmphasisStyle(extractorState);
+    case CSSPropertyID::CSSPropertyTextFit:
+        return ExtractorFunctions::extractTextFit(extractorState);
     case CSSPropertyID::CSSPropertyTextGroupAlign:
         return ExtractorFunctions::extractTextGroupAlign(extractorState);
     case CSSPropertyID::CSSPropertyTextIndent:
@@ -4519,6 +4611,8 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
     case CSSPropertyID::CSSPropertyUnicodeRange:
         // Skipped - Descriptor-only property
         return nullptr;
+    case CSSPropertyID::CSSPropertyUserSelect:
+        return ExtractorFunctions::extractUserSelect(extractorState);
     case CSSPropertyID::CSSPropertyVectorEffect:
         return ExtractorFunctions::extractVectorEffect(extractorState);
     case CSSPropertyID::CSSPropertyVerticalAlign:
@@ -4545,6 +4639,8 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
         return ExtractorFunctions::extractWillChange(extractorState);
     case CSSPropertyID::CSSPropertyWordBreak:
         return ExtractorFunctions::extractWordBreak(extractorState);
+    case CSSPropertyID::CSSPropertyWordSpaceTransform:
+        return ExtractorCustom::extractWordSpaceTransform(extractorState);
     case CSSPropertyID::CSSPropertyWrapInside:
         return ExtractorFunctions::extractWrapInside(extractorState);
     case CSSPropertyID::CSSPropertyX:
@@ -4600,8 +4696,6 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
         return ExtractorFunctions::extractWebkitHyphenateLimitAfter(extractorState);
     case CSSPropertyID::CSSPropertyWebkitHyphenateLimitBefore:
         return ExtractorFunctions::extractWebkitHyphenateLimitBefore(extractorState);
-    case CSSPropertyID::CSSPropertyWebkitHyphenateLimitLines:
-        return ExtractorFunctions::extractWebkitHyphenateLimitLines(extractorState);
     case CSSPropertyID::CSSPropertyWebkitInitialLetter:
         return ExtractorFunctions::extractWebkitInitialLetter(extractorState);
     case CSSPropertyID::CSSPropertyWebkitLineAlign:
@@ -4663,8 +4757,6 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
         return ExtractorFunctions::extractWebkitUserDrag(extractorState);
     case CSSPropertyID::CSSPropertyWebkitUserModify:
         return ExtractorFunctions::extractWebkitUserModify(extractorState);
-    case CSSPropertyID::CSSPropertyWebkitUserSelect:
-        return ExtractorFunctions::extractWebkitUserSelect(extractorState);
     case CSSPropertyID::CSSPropertyBorderBottomColor:
         return ExtractorFunctions::extractBorderBottomColor(extractorState);
     case CSSPropertyID::CSSPropertyBorderBottomLeftRadius:
@@ -5192,6 +5284,9 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
     case CSSPropertyID::CSSPropertyScrollTimeline:
         ASSERT(isShorthand(id));
         return ExtractorCustom::extractScrollTimelineShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyTextAlignAll:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractTextAlignAllShorthand(extractorState);
     case CSSPropertyID::CSSPropertyTextBox:
         ASSERT(isShorthand(id));
         return ExtractorCustom::extractTextBoxShorthand(extractorState);
@@ -5593,6 +5688,9 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
     case CSSPropertyID::CSSPropertyColumnGap:
         ExtractorFunctions::extractColumnGapSerialization(extractorState, builder, context);
         return;
+    case CSSPropertyID::CSSPropertyColumnHeight:
+        ExtractorFunctions::extractColumnHeightSerialization(extractorState, builder, context);
+        return;
     case CSSPropertyID::CSSPropertyColumnRuleColor:
         ExtractorFunctions::extractColumnRuleColorSerialization(extractorState, builder, context);
         return;
@@ -5607,6 +5705,9 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
         return;
     case CSSPropertyID::CSSPropertyColumnWidth:
         ExtractorFunctions::extractColumnWidthSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyColumnWrap:
+        ExtractorFunctions::extractColumnWrapSerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyContain:
         ExtractorFunctions::extractContainSerialization(extractorState, builder, context);
@@ -5710,6 +5811,9 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
     case CSSPropertyID::CSSPropertyFontLanguageOverride:
         ExtractorFunctions::extractFontLanguageOverrideSerialization(extractorState, builder, context);
         return;
+    case CSSPropertyID::CSSPropertyFontSynthesisPosition:
+        ExtractorFunctions::extractFontSynthesisPositionSerialization(extractorState, builder, context);
+        return;
     case CSSPropertyID::CSSPropertyGlyphOrientationVertical:
         ExtractorFunctions::extractGlyphOrientationVerticalSerialization(extractorState, builder, context);
         return;
@@ -5749,6 +5853,12 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
     case CSSPropertyID::CSSPropertyHyphenateCharacter:
         ExtractorFunctions::extractHyphenateCharacterSerialization(extractorState, builder, context);
         return;
+    case CSSPropertyID::CSSPropertyHyphenateLimitChars:
+        ExtractorFunctions::extractHyphenateLimitCharsSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyHyphenateLimitLines:
+        ExtractorFunctions::extractHyphenateLimitLinesSerialization(extractorState, builder, context);
+        return;
     case CSSPropertyID::CSSPropertyHyphens:
         ExtractorFunctions::extractHyphensSerialization(extractorState, builder, context);
         return;
@@ -5766,6 +5876,9 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
         return;
     case CSSPropertyID::CSSPropertyInputSecurity:
         ExtractorFunctions::extractInputSecuritySerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyInteractivity:
+        ExtractorFunctions::extractInteractivitySerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyIsolation:
         ExtractorFunctions::extractIsolationSerialization(extractorState, builder, context);
@@ -6007,8 +6120,14 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
     case CSSPropertyID::CSSPropertyScale:
         ExtractorCustom::extractScaleSerialization(extractorState, builder, context);
         return;
+    case CSSPropertyID::CSSPropertyScrollAxisLock:
+        ExtractorFunctions::extractScrollAxisLockSerialization(extractorState, builder, context);
+        return;
     case CSSPropertyID::CSSPropertyScrollBehavior:
         ExtractorFunctions::extractScrollBehaviorSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyScrollMarkerGroup:
+        ExtractorCustom::extractScrollMarkerGroupSerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyScrollSnapAlign:
         ExtractorFunctions::extractScrollSnapAlignSerialization(extractorState, builder, context);
@@ -6018,6 +6137,9 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
         return;
     case CSSPropertyID::CSSPropertyScrollSnapType:
         ExtractorFunctions::extractScrollSnapTypeSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyScrollTargetGroup:
+        ExtractorFunctions::extractScrollTargetGroupSerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyScrollTimelineAxis:
         ExtractorFunctions::extractScrollTimelineAxisSerialization(extractorState, builder, context);
@@ -6154,6 +6276,9 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
     case CSSPropertyID::CSSPropertyTextEmphasisStyle:
         ExtractorFunctions::extractTextEmphasisStyleSerialization(extractorState, builder, context);
         return;
+    case CSSPropertyID::CSSPropertyTextFit:
+        ExtractorFunctions::extractTextFitSerialization(extractorState, builder, context);
+        return;
     case CSSPropertyID::CSSPropertyTextGroupAlign:
         ExtractorFunctions::extractTextGroupAlignSerialization(extractorState, builder, context);
         return;
@@ -6256,6 +6381,9 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
     case CSSPropertyID::CSSPropertyUnicodeRange:
         // Skipped - Descriptor-only property
         return;
+    case CSSPropertyID::CSSPropertyUserSelect:
+        ExtractorFunctions::extractUserSelectSerialization(extractorState, builder, context);
+        return;
     case CSSPropertyID::CSSPropertyVectorEffect:
         ExtractorFunctions::extractVectorEffectSerialization(extractorState, builder, context);
         return;
@@ -6294,6 +6422,9 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
         return;
     case CSSPropertyID::CSSPropertyWordBreak:
         ExtractorFunctions::extractWordBreakSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyWordSpaceTransform:
+        ExtractorCustom::extractWordSpaceTransformSerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyWrapInside:
         ExtractorFunctions::extractWrapInsideSerialization(extractorState, builder, context);
@@ -6375,9 +6506,6 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
         return;
     case CSSPropertyID::CSSPropertyWebkitHyphenateLimitBefore:
         ExtractorFunctions::extractWebkitHyphenateLimitBeforeSerialization(extractorState, builder, context);
-        return;
-    case CSSPropertyID::CSSPropertyWebkitHyphenateLimitLines:
-        ExtractorFunctions::extractWebkitHyphenateLimitLinesSerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyWebkitInitialLetter:
         ExtractorFunctions::extractWebkitInitialLetterSerialization(extractorState, builder, context);
@@ -6462,9 +6590,6 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
         return;
     case CSSPropertyID::CSSPropertyWebkitUserModify:
         ExtractorFunctions::extractWebkitUserModifySerialization(extractorState, builder, context);
-        return;
-    case CSSPropertyID::CSSPropertyWebkitUserSelect:
-        ExtractorFunctions::extractWebkitUserSelectSerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyBorderBottomColor:
         ExtractorFunctions::extractBorderBottomColorSerialization(extractorState, builder, context);
@@ -7184,6 +7309,10 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
     case CSSPropertyID::CSSPropertyScrollTimeline:
         ASSERT(isShorthand(id));
         ExtractorCustom::extractScrollTimelineShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyTextAlignAll:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractTextAlignAllShorthandSerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyTextBox:
         ASSERT(isShorthand(id));

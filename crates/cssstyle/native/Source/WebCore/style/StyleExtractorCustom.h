@@ -114,6 +114,8 @@ public:
     static Ref<CSSValue> extractAnimationDuration(ExtractorState&);
     static Ref<CSSValue> extractWidows(ExtractorState&);
     static Ref<CSSValue> extractOrphans(ExtractorState&);
+    static Ref<CSSValue> extractScrollMarkerGroup(ExtractorState&);
+    static Ref<CSSValue> extractWordSpaceTransform(ExtractorState&);
     static Ref<CSSValue> extractWebkitTextCombine(ExtractorState&);
     static Ref<CSSValue> extractWebkitRubyPosition(ExtractorState&);
     static Ref<CSSValue> extractWebkitMaskComposite(ExtractorState&);
@@ -215,6 +217,8 @@ public:
     static void extractAnimationDurationSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
     static void extractWidowsSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
     static void extractOrphansSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
+    static void extractScrollMarkerGroupSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
+    static void extractWordSpaceTransformSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
     static void extractWebkitTextCombineSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
     static void extractWebkitRubyPositionSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
     static void extractWebkitMaskCompositeSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
@@ -746,6 +750,45 @@ template<> struct PropertyExtractorAdaptor<CSSPropertyWebkitTextCombine> {
     }
 };
 
+template<> struct PropertyExtractorAdaptor<CSSPropertyScrollMarkerGroup> {
+    // The computed value always names links or tabs, also where the specified value left links out.
+    template<typename F> decltype(auto) computedValue(ExtractorState& state, F&& functor) const
+    {
+        switch (state.style.scrollMarkerGroup()) {
+        case ScrollMarkerGroup::None:
+            return functor(CSS::Keyword::None { });
+        case ScrollMarkerGroup::BeforeLinks:
+            return functor(SpaceSeparatedTuple { CSS::Keyword::Before { }, CSS::Keyword::Links { } });
+        case ScrollMarkerGroup::BeforeTabs:
+            return functor(SpaceSeparatedTuple { CSS::Keyword::Before { }, CSS::Keyword::Tabs { } });
+        case ScrollMarkerGroup::AfterLinks:
+            return functor(SpaceSeparatedTuple { CSS::Keyword::After { }, CSS::Keyword::Links { } });
+        case ScrollMarkerGroup::AfterTabs:
+            return functor(SpaceSeparatedTuple { CSS::Keyword::After { }, CSS::Keyword::Tabs { } });
+        }
+        RELEASE_ASSERT_NOT_REACHED();
+    }
+};
+
+template<> struct PropertyExtractorAdaptor<CSSPropertyWordSpaceTransform> {
+    template<typename F> decltype(auto) computedValue(ExtractorState& state, F&& functor) const
+    {
+        switch (state.style.wordSpaceTransform()) {
+        case WordSpaceTransform::None:
+            return functor(CSS::Keyword::None { });
+        case WordSpaceTransform::Space:
+            return functor(CSS::Keyword::Space { });
+        case WordSpaceTransform::IdeographicSpace:
+            return functor(CSS::Keyword::IdeographicSpace { });
+        case WordSpaceTransform::SpaceAutoPhrase:
+            return functor(SpaceSeparatedTuple { CSS::Keyword::Space { }, CSS::Keyword::AutoPhrase { } });
+        case WordSpaceTransform::IdeographicSpaceAutoPhrase:
+            return functor(SpaceSeparatedTuple { CSS::Keyword::IdeographicSpace { }, CSS::Keyword::AutoPhrase { } });
+        }
+        RELEASE_ASSERT_NOT_REACHED();
+    }
+};
+
 template<> struct PropertyExtractorAdaptor<CSSPropertyWebkitRubyPosition> {
     template<typename F> decltype(auto) computedValue(ExtractorState& state, F&& functor) const
     {
@@ -806,29 +849,67 @@ template<> struct PropertyExtractorAdaptor<CSSPropertyFontSynthesis> {
             return hasWeight ? std::make_optional(CSS::Keyword::Weight { }) : std::nullopt;
         };
 
-        bool hasStyle = description.hasAutoFontSynthesisStyle();
-        auto styleValue = [&] -> std::optional<CSS::Keyword::Style> {
-            return hasStyle ? std::make_optional(CSS::Keyword::Style { }) : std::nullopt;
+        using StyleKeyword = Variant<CSS::Keyword::Style, CSS::Keyword::ObliqueOnly>;
+        auto styleValue = [&] -> std::optional<StyleKeyword> {
+            switch (description.fontSynthesisStyle()) {
+            case FontSynthesisStyleLonghandValue::None:
+                return std::nullopt;
+            case FontSynthesisStyleLonghandValue::Auto:
+                return StyleKeyword { CSS::Keyword::Style { } };
+            case FontSynthesisStyleLonghandValue::ObliqueOnly:
+                return StyleKeyword { CSS::Keyword::ObliqueOnly { } };
+            }
+            RELEASE_ASSERT_NOT_REACHED();
         };
+        auto style = styleValue();
 
         bool hasSmallCaps = description.hasAutoFontSynthesisSmallCaps();
         auto smallCapsValue = [&] -> std::optional<CSS::Keyword::SmallCaps> {
             return hasSmallCaps ? std::make_optional(CSS::Keyword::SmallCaps { }) : std::nullopt;
         };
 
-        if (!hasWeight && !hasStyle && !hasSmallCaps)
+        bool hasPosition = state.style.fontSynthesisPosition() == FontSynthesisLonghandValue::Auto;
+        auto positionValue = [&] -> std::optional<CSS::Keyword::Position> {
+            return hasPosition ? std::make_optional(CSS::Keyword::Position { }) : std::nullopt;
+        };
+
+        if (!hasWeight && !style && !hasSmallCaps && !hasPosition)
             return functor(CSS::Keyword::None { });
-        return functor(SpaceSeparatedTuple { weightValue(), styleValue(), smallCapsValue() });
+        return functor(SpaceSeparatedTuple { weightValue(), style, smallCapsValue(), positionValue() });
     }
 };
 
 template<> struct PropertyExtractorAdaptor<CSSPropertyLineClamp> {
+    // line-clamp: none | [ <integer [1,∞]> || auto || <'block-ellipsis'> ] -webkit-legacy?
+    // It cannot write every combination of its longhands: continue: discard, for one.
+    static bool canRepresent(const ExtractorState& state)
+    {
+        switch (state.style.overflowContinue()) {
+        case OverflowContinue::Normal:
+            return state.style.maxLines().isAuto() && state.style.blockEllipsis().isNone();
+        case OverflowContinue::Discard:
+            return false;
+        case OverflowContinue::Collapse:
+        case OverflowContinue::WebkitLegacy:
+            return true;
+        }
+        RELEASE_ASSERT_NOT_REACHED();
+    }
+
     template<typename F> decltype(auto) computedValue(ExtractorState& state, F&& functor) const
     {
-        auto maxLines = state.style.maxLines().tryValue();
-        if (!maxLines)
+        auto overflowContinue = state.style.overflowContinue();
+        if (overflowContinue == OverflowContinue::Normal)
             return functor(CSS::Keyword::None { });
-        return functor(SpaceSeparatedTuple { *maxLines, state.style.blockEllipsis() });
+
+        // ellipsis is what line-clamp gives block-ellipsis when it is left out.
+        auto blockEllipsis = state.style.blockEllipsis();
+        auto blockEllipsisValue = blockEllipsis.isEllipsis() ? std::optional<BlockEllipsis> { } : std::make_optional(blockEllipsis);
+        auto legacyValue = overflowContinue == OverflowContinue::WebkitLegacy ? std::make_optional(CSS::Keyword::WebkitLegacy { }) : std::nullopt;
+        // auto says nothing next to no-ellipsis, which already tells line-clamp from none; the specified value drops it too.
+        auto maxLines = state.style.maxLines();
+        auto maxLinesValue = maxLines.isAuto() && blockEllipsis.isNone() ? std::optional<MaximumLines> { } : std::make_optional(maxLines);
+        return functor(SpaceSeparatedTuple { maxLinesValue, blockEllipsisValue, legacyValue });
     }
 };
 
@@ -2024,6 +2105,26 @@ inline void ExtractorCustom::extractOrphansSerialization(ExtractorState& state, 
     extractSerialization<CSSPropertyOrphans>(state, builder, context);
 }
 
+inline Ref<CSSValue> ExtractorCustom::extractScrollMarkerGroup(ExtractorState& state)
+{
+    return extractCSSValue<CSSPropertyScrollMarkerGroup>(state);
+}
+
+inline void ExtractorCustom::extractScrollMarkerGroupSerialization(ExtractorState& state, StringBuilder& builder, const CSS::SerializationContext& context)
+{
+    extractSerialization<CSSPropertyScrollMarkerGroup>(state, builder, context);
+}
+
+inline Ref<CSSValue> ExtractorCustom::extractWordSpaceTransform(ExtractorState& state)
+{
+    return extractCSSValue<CSSPropertyWordSpaceTransform>(state);
+}
+
+inline void ExtractorCustom::extractWordSpaceTransformSerialization(ExtractorState& state, StringBuilder& builder, const CSS::SerializationContext& context)
+{
+    extractSerialization<CSSPropertyWordSpaceTransform>(state, builder, context);
+}
+
 inline Ref<CSSValue> ExtractorCustom::extractWebkitTextCombine(ExtractorState& state)
 {
     return extractCSSValue<CSSPropertyWebkitTextCombine>(state);
@@ -2609,11 +2710,15 @@ inline void ExtractorCustom::extractFontVariantShorthandSerialization(ExtractorS
 
 inline RefPtr<CSSValue> ExtractorCustom::extractLineClampShorthand(ExtractorState& state)
 {
+    if (!PropertyExtractorAdaptor<CSSPropertyLineClamp>::canRepresent(state))
+        return nullptr;
     return extractCSSValue<CSSPropertyLineClamp>(state);
 }
 
 inline void ExtractorCustom::extractLineClampShorthandSerialization(ExtractorState& state, StringBuilder& builder, const CSS::SerializationContext& context)
 {
+    if (!PropertyExtractorAdaptor<CSSPropertyLineClamp>::canRepresent(state))
+        return;
     extractSerialization<CSSPropertyLineClamp>(state, builder, context);
 }
 

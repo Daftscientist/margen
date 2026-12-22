@@ -446,6 +446,11 @@ public:
     inline void setColumnGap(Style::GapGutter&&);
     static inline Style::GapGutter initialColumnGap();
 
+    // 'column-height'
+    inline Style::ColumnHeight columnHeight() const;
+    inline void setColumnHeight(Style::ColumnHeight);
+    static constexpr Style::ColumnHeight initialColumnHeight();
+
     // 'column-rule-color'
     inline const Style::Color& columnRuleColor() const;
     inline void setColumnRuleColor(Style::Color&&);
@@ -479,6 +484,11 @@ public:
     inline Style::ColumnWidth columnWidth() const;
     inline void setColumnWidth(Style::ColumnWidth);
     static constexpr Style::ColumnWidth initialColumnWidth();
+
+    // 'column-wrap'
+    inline ColumnWrap columnWrap() const;
+    inline void setColumnWrap(ColumnWrap);
+    static constexpr ColumnWrap initialColumnWrap();
 
     // 'contain'
     inline Style::Contain contain() const;
@@ -652,6 +662,11 @@ public:
     inline void setFontLanguageOverride(Style::FontLanguageOverride&&);
     static inline Style::FontLanguageOverride initialFontLanguageOverride();
 
+    // 'font-synthesis-position'
+    inline FontSynthesisLonghandValue fontSynthesisPosition() const;
+    inline void setFontSynthesisPosition(FontSynthesisLonghandValue);
+    static constexpr FontSynthesisLonghandValue initialFontSynthesisPosition();
+
     // 'glyph-orientation-vertical'
     inline Style::SVGGlyphOrientationVertical glyphOrientationVertical() const;
     inline void setGlyphOrientationVertical(Style::SVGGlyphOrientationVertical);
@@ -717,6 +732,16 @@ public:
     inline void setHyphenateCharacter(Style::HyphenateCharacter&&);
     static inline Style::HyphenateCharacter initialHyphenateCharacter();
 
+    // 'hyphenate-limit-chars'
+    inline Style::HyphenateLimitChars hyphenateLimitChars() const;
+    inline void setHyphenateLimitChars(Style::HyphenateLimitChars);
+    static constexpr Style::HyphenateLimitChars initialHyphenateLimitChars();
+
+    // 'hyphenate-limit-lines'
+    inline Style::HyphenateLimitLines hyphenateLimitLines() const;
+    inline void setHyphenateLimitLines(Style::HyphenateLimitLines);
+    static constexpr Style::HyphenateLimitLines initialHyphenateLimitLines();
+
     // 'hyphens'
     inline Hyphens hyphens() const;
     inline void setHyphens(Hyphens);
@@ -736,6 +761,11 @@ public:
     inline InputSecurity inputSecurity() const;
     inline void setInputSecurity(InputSecurity);
     static constexpr InputSecurity initialInputSecurity();
+
+    // 'interactivity'
+    inline Interactivity interactivity() const;
+    inline void setInteractivity(Interactivity);
+    static constexpr Interactivity initialInteractivity();
 
     // 'isolation'
     inline Isolation isolation() const;
@@ -1076,10 +1106,20 @@ public:
     inline void setScale(Style::Scale&&);
     static inline Style::Scale initialScale();
 
+    // 'scroll-axis-lock'
+    inline ScrollAxisLock scrollAxisLock() const;
+    inline void setScrollAxisLock(ScrollAxisLock);
+    static constexpr ScrollAxisLock initialScrollAxisLock();
+
     // 'scroll-behavior'
     inline Style::ScrollBehavior scrollBehavior() const;
     inline void setScrollBehavior(Style::ScrollBehavior);
     static constexpr Style::ScrollBehavior initialScrollBehavior();
+
+    // 'scroll-marker-group'
+    inline ScrollMarkerGroup scrollMarkerGroup() const;
+    inline void setScrollMarkerGroup(ScrollMarkerGroup);
+    static constexpr ScrollMarkerGroup initialScrollMarkerGroup();
 
     // 'scroll-snap-align'
     inline const Style::ScrollSnapAlign& scrollSnapAlign() const;
@@ -1095,6 +1135,11 @@ public:
     inline const Style::ScrollSnapType& scrollSnapType() const;
     inline void setScrollSnapType(Style::ScrollSnapType&&);
     static constexpr Style::ScrollSnapType initialScrollSnapType();
+
+    // 'scroll-target-group'
+    inline ScrollTargetGroup scrollTargetGroup() const;
+    inline void setScrollTargetGroup(ScrollTargetGroup);
+    static constexpr ScrollTargetGroup initialScrollTargetGroup();
 
     // 'scrollbar-color'
     inline const Style::ScrollbarColor& scrollbarColor() const;
@@ -1321,6 +1366,11 @@ public:
     inline void setTextEmphasisStyle(Style::TextEmphasisStyle&&);
     static inline Style::TextEmphasisStyle initialTextEmphasisStyle();
 
+    // 'text-fit'
+    inline Style::TextFit textFit() const;
+    inline void setTextFit(Style::TextFit);
+    static constexpr Style::TextFit initialTextFit();
+
     // 'text-group-align'
     inline TextGroupAlign textGroupAlign() const;
     inline void setTextGroupAlign(TextGroupAlign);
@@ -1426,6 +1476,11 @@ public:
     inline void setUnicodeBidi(UnicodeBidi);
     static constexpr UnicodeBidi initialUnicodeBidi();
 
+    // 'user-select'
+    inline UserSelect userSelect() const;
+    inline void setUserSelect(UserSelect);
+    static constexpr UserSelect initialUserSelect();
+
     // 'vector-effect'
     inline VectorEffect vectorEffect() const;
     inline void setVectorEffect(VectorEffect);
@@ -1475,6 +1530,11 @@ public:
     inline WordBreak wordBreak() const;
     inline void setWordBreak(WordBreak);
     static constexpr WordBreak initialWordBreak();
+
+    // 'word-space-transform'
+    inline WordSpaceTransform wordSpaceTransform() const;
+    inline void setWordSpaceTransform(WordSpaceTransform);
+    static constexpr WordSpaceTransform initialWordSpaceTransform();
 
     // 'wrap-inside'
     inline WrapInside wrapInside() const;
@@ -1585,11 +1645,6 @@ public:
     inline Style::HyphenateLimitEdge hyphenateLimitBefore() const;
     inline void setHyphenateLimitBefore(Style::HyphenateLimitEdge);
     static constexpr Style::HyphenateLimitEdge initialHyphenateLimitBefore();
-
-    // '-webkit-hyphenate-limit-lines'
-    inline Style::HyphenateLimitLines hyphenateLimitLines() const;
-    inline void setHyphenateLimitLines(Style::HyphenateLimitLines);
-    static constexpr Style::HyphenateLimitLines initialHyphenateLimitLines();
 
     // '-webkit-initial-letter'
     inline const Style::WebkitInitialLetter& initialLetter() const;
@@ -1718,11 +1773,6 @@ public:
     inline UserModify userModify() const;
     inline void setUserModify(UserModify);
     static constexpr UserModify initialUserModify();
-
-    // '-webkit-user-select'
-    inline UserSelect userSelect() const;
-    inline void setUserSelect(UserSelect);
-    static constexpr UserSelect initialUserSelect();
 
     // 'border-bottom-color'
     inline const Style::Color& borderBottomColor() const;

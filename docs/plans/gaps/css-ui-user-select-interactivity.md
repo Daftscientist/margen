@@ -38,3 +38,12 @@ Note: user-select 10 cases, interactivity 8.
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight package `cssom-live` owns part of the same paths; start after it merges or coordinate the paths
+
+### Result (`gap-css-c`, 2026-12-22)
+
+The cause was right. 18 of 18 tests pass in the engine job.
+
+- `user-select` is the property and `-webkit-user-select` its alias. The initial value is `auto`, as in the specification; it was `text`. The property stays inherited, as in WebKit.
+- `auto` and `contain` select like `text` (`ComputedStyle::usedUserSelect`).
+- `interactivity: inert` makes the box inert as the `inert` attribute does, through the same flag of the style (`Style::Adjuster`). The flag is inherited, so a descendant with `interactivity: auto` stays inert ([STUBS.md](../../STUBS.md#css-values-of-part-c-kept-for-the-computed-value-2026-12-22)).
+- The value types, their storage and their conversions are outside the package's paths; they came as the package's needs-outside patch.

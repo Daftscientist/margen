@@ -37,3 +37,12 @@ The font-synthesis shorthand knows weight, style and small-caps but not position
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight packages `cssom-live`, `fonts-determinism` own part of the same paths; start after they merge or coordinate the paths
+
+### Result (`gap-css-c`, 2026-12-22)
+
+The cause was right. 29 of 29 tests pass in the engine job.
+
+- `font-synthesis-position` is a longhand of `font-synthesis`, stored in the computed style and not in the font description, because font selection does not depend on it.
+- `font-synthesis-style: oblique-only` was already in WebKit behind `CSSFontSynthesisStyleObliqueOnlyEnabled`; the engine turns it on (`Engine.cpp`).
+- Superscript and subscript glyphs are not synthesized, so `font-synthesis-position` changes no glyph ([STUBS.md](../../STUBS.md#css-values-of-part-c-kept-for-the-computed-value-2026-12-22)).
+- The value types, their storage and their conversions are outside the package's paths; they came as the package's needs-outside patch.

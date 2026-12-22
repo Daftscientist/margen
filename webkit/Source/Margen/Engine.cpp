@@ -101,8 +101,11 @@ void enableCompleteCSSFeatures(Settings& settings)
     // block-step-size, -insert, -align, -round and the block-step shorthand.
     settings.setCSSRhythmicSizingEnabled(true);
     settings.setCSSOverflowClipMarginEnabled(true);
-    // Not CSSLineClampEnabled: line-clamp, max-lines, block-ellipsis and continue follow an older draft
-    // (block-ellipsis: auto, continue: auto, max-lines: none), which the current grammar rejects.
+    // line-clamp, max-lines, block-ellipsis and continue, with the grammar of the current CSS Overflow 4 draft.
+    settings.setCSSLineClampEnabled(true);
+    // font-synthesis-style: oblique-only, and word-break: auto-phrase (ICU finds no phrase boundaries, so it breaks between words as normal does).
+    settings.setCSSFontSynthesisStyleObliqueOnlyEnabled(true);
+    settings.setCSSWordBreakAutoPhraseEnabled(true);
     settings.setCSSTextSpacingTrimEnabled(true);
     settings.setCSSTextGroupAlignEnabled(true);
     // WebKit's default for this one is a runtime expression, so applyWebKitDefaults leaves it alone.

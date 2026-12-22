@@ -338,6 +338,16 @@ TextStream& operator<<(TextStream& ts, ColumnAxis axis)
     return ts;
 }
 
+TextStream& operator<<(TextStream& ts, ColumnWrap wrap)
+{
+    switch (wrap) {
+    case ColumnWrap::Auto: ts << "auto"_s; break;
+    case ColumnWrap::Nowrap: ts << "nowrap"_s; break;
+    case ColumnWrap::Wrap: ts << "wrap"_s; break;
+    }
+    return ts;
+}
+
 TextStream& operator<<(TextStream& ts, ColumnFill fill)
 {
     switch (fill) {
@@ -1286,6 +1296,8 @@ TextStream& operator<<(TextStream& ts, UserModify userModify)
 TextStream& operator<<(TextStream& ts, UserSelect userSelect)
 {
     switch (userSelect) {
+    case UserSelect::Auto: ts << "auto"_s; break;
+    case UserSelect::Contain: ts << "contain"_s; break;
     case UserSelect::None: ts << "none"_s; break;
     case UserSelect::Text: ts << "text"_s; break;
     case UserSelect::All: ts << "all"_s; break;
@@ -1336,6 +1348,58 @@ TextStream& operator<<(TextStream& ts, WordBreak wordBreak)
     case WordBreak::KeepAll: ts << "keep-all"_s; break;
     case WordBreak::BreakWord: ts << "break-word"_s; break;
     case WordBreak::AutoPhrase: ts << "auto-phrase"_s; break;
+    case WordBreak::Manual: ts << "manual"_s; break;
+    }
+    return ts;
+}
+
+TextStream& operator<<(TextStream& ts, WordSpaceTransform transform)
+{
+    switch (transform) {
+    case WordSpaceTransform::None: ts << "none"_s; break;
+    case WordSpaceTransform::Space: ts << "space"_s; break;
+    case WordSpaceTransform::IdeographicSpace: ts << "ideographic-space"_s; break;
+    case WordSpaceTransform::SpaceAutoPhrase: ts << "space auto-phrase"_s; break;
+    case WordSpaceTransform::IdeographicSpaceAutoPhrase: ts << "ideographic-space auto-phrase"_s; break;
+    }
+    return ts;
+}
+
+TextStream& operator<<(TextStream& ts, Interactivity interactivity)
+{
+    switch (interactivity) {
+    case Interactivity::Auto: ts << "auto"_s; break;
+    case Interactivity::Inert: ts << "inert"_s; break;
+    }
+    return ts;
+}
+
+TextStream& operator<<(TextStream& ts, ScrollAxisLock lock)
+{
+    switch (lock) {
+    case ScrollAxisLock::Auto: ts << "auto"_s; break;
+    case ScrollAxisLock::None: ts << "none"_s; break;
+    }
+    return ts;
+}
+
+TextStream& operator<<(TextStream& ts, ScrollMarkerGroup group)
+{
+    switch (group) {
+    case ScrollMarkerGroup::None: ts << "none"_s; break;
+    case ScrollMarkerGroup::BeforeLinks: ts << "before links"_s; break;
+    case ScrollMarkerGroup::BeforeTabs: ts << "before tabs"_s; break;
+    case ScrollMarkerGroup::AfterLinks: ts << "after links"_s; break;
+    case ScrollMarkerGroup::AfterTabs: ts << "after tabs"_s; break;
+    }
+    return ts;
+}
+
+TextStream& operator<<(TextStream& ts, ScrollTargetGroup group)
+{
+    switch (group) {
+    case ScrollTargetGroup::None: ts << "none"_s; break;
+    case ScrollTargetGroup::Auto: ts << "auto"_s; break;
     }
     return ts;
 }
@@ -1372,11 +1436,17 @@ TextStream& operator<<(TextStream& ts, ContainIntrinsicSizeType containIntrinsic
 TextStream& operator<<(TextStream& ts, OverflowContinue overflowContinue)
 {
     switch (overflowContinue) {
-    case OverflowContinue::Auto:
-        ts << "auto"_s;
+    case OverflowContinue::Normal:
+        ts << "normal"_s;
         break;
     case OverflowContinue::Discard:
         ts << "discard"_s;
+        break;
+    case OverflowContinue::Collapse:
+        ts << "collapse"_s;
+        break;
+    case OverflowContinue::WebkitLegacy:
+        ts << "-webkit-legacy"_s;
         break;
     }
     return ts;

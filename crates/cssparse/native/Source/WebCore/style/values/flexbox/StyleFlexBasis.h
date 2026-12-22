@@ -32,6 +32,7 @@ namespace Style {
 struct PreferredSize;
 
 // <'flex-basis'> = content | <‘width’>
+// fit-content() and stretch() keep their argument for the computed value (tryFunctionArgument()); layout reads the keyword only.
 // https://drafts.csswg.org/css-flexbox/#propdef-flex-basis
 struct FlexBasis : PrimitiveNumericOrKeyword<LengthPercentage<CSS::NonnegativeLayoutUnitClampedUnzoomed>, CSS::Keyword::Content, CSS::Keyword::Auto, CSS::Keyword::MinContent, CSS::Keyword::MaxContent, CSS::Keyword::FitContent, CSS::Keyword::Stretch, CSS::Keyword::WebkitFillAvailable, CSS::Keyword::Intrinsic, CSS::Keyword::MinIntrinsic> {
     using Base::Base;

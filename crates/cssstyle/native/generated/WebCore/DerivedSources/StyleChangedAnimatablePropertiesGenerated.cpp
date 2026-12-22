@@ -65,10 +65,14 @@ public:
             changingProperties.m_properties.set(CSSPropertyColumnCount);
         if (a.columnFill != b.columnFill)
             changingProperties.m_properties.set(CSSPropertyColumnFill);
+        if (a.columnHeight != b.columnHeight)
+            changingProperties.m_properties.set(CSSPropertyColumnHeight);
         if (a.columnSpan != b.columnSpan)
             changingProperties.m_properties.set(CSSPropertyColumnSpan);
         if (a.columnWidth != b.columnWidth)
             changingProperties.m_properties.set(CSSPropertyColumnWidth);
+        if (a.columnWrap != b.columnWrap)
+            changingProperties.m_properties.set(CSSPropertyColumnWrap);
 
         if (a.visitedLinkColumnRuleColor != b.visitedLinkColumnRuleColor)
             changingProperties.m_properties.set(CSSPropertyColumnRuleColor);
@@ -333,14 +337,20 @@ public:
             changingProperties.m_properties.set(CSSPropertyRowGap);
         if (a.scale != b.scale)
             changingProperties.m_properties.set(CSSPropertyScale);
+        if (a.scrollAxisLock != b.scrollAxisLock)
+            changingProperties.m_properties.set(CSSPropertyScrollAxisLock);
         if (a.scrollBehavior != b.scrollBehavior)
             changingProperties.m_properties.set(CSSPropertyScrollBehavior);
+        if (a.scrollMarkerGroup != b.scrollMarkerGroup)
+            changingProperties.m_properties.set(CSSPropertyScrollMarkerGroup);
         if (a.scrollSnapAlign != b.scrollSnapAlign)
             changingProperties.m_properties.set(CSSPropertyScrollSnapAlign);
         if (a.scrollSnapStop != b.scrollSnapStop)
             changingProperties.m_properties.set(CSSPropertyScrollSnapStop);
         if (a.scrollSnapType != b.scrollSnapType)
             changingProperties.m_properties.set(CSSPropertyScrollSnapType);
+        if (a.scrollTargetGroup != b.scrollTargetGroup)
+            changingProperties.m_properties.set(CSSPropertyScrollTargetGroup);
         if (a.scrollbarGutter != b.scrollbarGutter)
             changingProperties.m_properties.set(CSSPropertyScrollbarGutter);
         if (a.scrollbarWidth != b.scrollbarWidth)
@@ -361,6 +371,8 @@ public:
             changingProperties.m_properties.set(CSSPropertyTextDecorationStyle);
         if (a.textDecorationThickness != b.textDecorationThickness)
             changingProperties.m_properties.set(CSSPropertyTextDecorationThickness);
+        if (a.textFit != b.textFit)
+            changingProperties.m_properties.set(CSSPropertyTextFit);
         if (a.textGroupAlign != b.textGroupAlign)
             changingProperties.m_properties.set(CSSPropertyTextGroupAlign);
         if (a.touchAction != b.touchAction)
@@ -622,16 +634,24 @@ public:
             changingProperties.m_properties.set(CSSPropertyColorScheme);
         if (a.fontLanguageOverride != b.fontLanguageOverride)
             changingProperties.m_properties.set(CSSPropertyFontLanguageOverride);
+        if (a.fontSynthesisPosition != b.fontSynthesisPosition)
+            changingProperties.m_properties.set(CSSPropertyFontSynthesisPosition);
         if (a.hangingPunctuation != b.hangingPunctuation)
             changingProperties.m_properties.set(CSSPropertyHangingPunctuation);
         if (a.hyphenateCharacter != b.hyphenateCharacter)
             changingProperties.m_properties.set(CSSPropertyHyphenateCharacter);
+        if (a.hyphenateLimitChars != b.hyphenateLimitChars)
+            changingProperties.m_properties.set(CSSPropertyHyphenateLimitChars);
+        if (a.hyphenateLimitLines != b.hyphenateLimitLines)
+            changingProperties.m_properties.set(CSSPropertyHyphenateLimitLines);
         if (a.hyphens != b.hyphens)
             changingProperties.m_properties.set(CSSPropertyHyphens);
         if (a.imageOrientation != b.imageOrientation)
             changingProperties.m_properties.set(CSSPropertyImageOrientation);
         if (a.imageRendering != b.imageRendering)
             changingProperties.m_properties.set(CSSPropertyImageRendering);
+        if (a.interactivity != b.interactivity)
+            changingProperties.m_properties.set(CSSPropertyInteractivity);
         if (a.lineBreak != b.lineBreak)
             changingProperties.m_properties.set(CSSPropertyLineBreak);
         if (a.lineFitEdge != b.lineFitEdge)
@@ -696,6 +716,8 @@ public:
             changingProperties.m_properties.set(CSSPropertyTextUnderlineOffset);
         if (a.textUnderlinePosition != b.textUnderlinePosition)
             changingProperties.m_properties.set(CSSPropertyTextUnderlinePosition);
+        if (a.userSelect != b.userSelect)
+            changingProperties.m_properties.set(CSSPropertyUserSelect);
         if (a.textFillColor != b.textFillColor)
             changingProperties.m_properties.set(CSSPropertyWebkitTextFillColor);
         if (a.textStrokeColor != b.textStrokeColor)
@@ -704,6 +726,8 @@ public:
             changingProperties.m_properties.set(CSSPropertyWidows);
         if (a.wordBreak != b.wordBreak)
             changingProperties.m_properties.set(CSSPropertyWordBreak);
+        if (a.wordSpaceTransform != b.wordSpaceTransform)
+            changingProperties.m_properties.set(CSSPropertyWordSpaceTransform);
 
         if (a.visitedLinkCaretColor != b.visitedLinkCaretColor)
             changingProperties.m_properties.set(CSSPropertyCaretColor);
@@ -722,7 +746,6 @@ public:
         // SKIPPED 'text-combine-upright' - not animatable
         // SKIPPED '-webkit-hyphenate-limit-after' - not animatable (legacy)
         // SKIPPED '-webkit-hyphenate-limit-before' - not animatable (legacy)
-        // SKIPPED '-webkit-hyphenate-limit-lines' - not animatable (legacy)
         // SKIPPED '-webkit-line-align' - not animatable (legacy)
         // SKIPPED '-webkit-line-box-contain' - not animatable (legacy)
         // SKIPPED '-webkit-line-grid' - not animatable (legacy)
@@ -733,7 +756,6 @@ public:
         // SKIPPED '-webkit-text-stroke-width' - not animatable (legacy)
         // SKIPPED '-webkit-text-zoom' - not animatable
         // SKIPPED '-webkit-user-modify' - not animatable (legacy)
-        // SKIPPED '-webkit-user-select' - not animatable (needs triage)
     }
 
     static void collect_m_inheritedFlags(const auto& a, const auto& b, CSSPropertiesBitSet& changingProperties)

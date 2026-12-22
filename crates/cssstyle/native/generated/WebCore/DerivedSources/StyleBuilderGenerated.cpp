@@ -1242,6 +1242,18 @@ public:
     {
         builderState.style().setColumnGap(toStyleFromCSSValue<Style::GapGutter>(builderState, value));
     }
+    static void applyInitialColumnHeight(BuilderState& builderState)
+    {
+        builderState.style().setColumnHeight(Style::ComputedStyle::initialColumnHeight());
+    }
+    static void applyInheritColumnHeight(BuilderState& builderState)
+    {
+        builderState.style().setColumnHeight(forwardInheritedValue(builderState.parentStyle().columnHeight()));
+    }
+    static void applyValueColumnHeight(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setColumnHeight(toStyleFromCSSValue<Style::ColumnHeight>(builderState, value));
+    }
     static void applyInitialColumnRuleColor(BuilderState& builderState)
     {
         if (builderState.applyPropertyToRegularStyle())
@@ -1306,6 +1318,18 @@ public:
     static void applyValueColumnWidth(BuilderState& builderState, CSSValue& value)
     {
         builderState.style().setColumnWidth(toStyleFromCSSValue<Style::ColumnWidth>(builderState, value));
+    }
+    static void applyInitialColumnWrap(BuilderState& builderState)
+    {
+        builderState.style().setColumnWrap(Style::ComputedStyle::initialColumnWrap());
+    }
+    static void applyInheritColumnWrap(BuilderState& builderState)
+    {
+        builderState.style().setColumnWrap(forwardInheritedValue(builderState.parentStyle().columnWrap()));
+    }
+    static void applyValueColumnWrap(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setColumnWrap(toStyleFromCSSValue<ColumnWrap>(builderState, value));
     }
     static void applyInitialContain(BuilderState& builderState)
     {
@@ -1688,6 +1712,18 @@ public:
     {
         builderState.style().setFontLanguageOverride(toStyleFromCSSValue<Style::FontLanguageOverride>(builderState, value));
     }
+    static void applyInitialFontSynthesisPosition(BuilderState& builderState)
+    {
+        builderState.style().setFontSynthesisPosition(Style::ComputedStyle::initialFontSynthesisPosition());
+    }
+    static void applyInheritFontSynthesisPosition(BuilderState& builderState)
+    {
+        builderState.style().setFontSynthesisPosition(forwardInheritedValue(builderState.parentStyle().fontSynthesisPosition()));
+    }
+    static void applyValueFontSynthesisPosition(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setFontSynthesisPosition(toStyleFromCSSValue<FontSynthesisLonghandValue>(builderState, value));
+    }
     static void applyInitialGlyphOrientationVertical(BuilderState& builderState)
     {
         builderState.style().setGlyphOrientationVertical(Style::ComputedStyle::initialGlyphOrientationVertical());
@@ -1828,6 +1864,26 @@ public:
     {
         builderState.style().setHyphenateCharacter(toStyleFromCSSValue<Style::HyphenateCharacter>(builderState, value));
     }
+    static void applyInitialHyphenateLimitChars(BuilderState& builderState)
+    {
+        builderState.style().setHyphenateLimitChars(Style::ComputedStyle::initialHyphenateLimitChars());
+    }
+    static void applyInheritHyphenateLimitChars(BuilderState& builderState)
+    {
+        builderState.style().setHyphenateLimitChars(forwardInheritedValue(builderState.parentStyle().hyphenateLimitChars()));
+    }
+    static void applyInitialHyphenateLimitLines(BuilderState& builderState)
+    {
+        builderState.style().setHyphenateLimitLines(Style::ComputedStyle::initialHyphenateLimitLines());
+    }
+    static void applyInheritHyphenateLimitLines(BuilderState& builderState)
+    {
+        builderState.style().setHyphenateLimitLines(forwardInheritedValue(builderState.parentStyle().hyphenateLimitLines()));
+    }
+    static void applyValueHyphenateLimitLines(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setHyphenateLimitLines(toStyleFromCSSValue<Style::HyphenateLimitLines>(builderState, value));
+    }
     static void applyInitialHyphens(BuilderState& builderState)
     {
         builderState.style().setHyphens(Style::ComputedStyle::initialHyphens());
@@ -1875,6 +1931,18 @@ public:
     static void applyValueInputSecurity(BuilderState& builderState, CSSValue& value)
     {
         builderState.style().setInputSecurity(toStyleFromCSSValue<InputSecurity>(builderState, value));
+    }
+    static void applyInitialInteractivity(BuilderState& builderState)
+    {
+        builderState.style().setInteractivity(Style::ComputedStyle::initialInteractivity());
+    }
+    static void applyInheritInteractivity(BuilderState& builderState)
+    {
+        builderState.style().setInteractivity(forwardInheritedValue(builderState.parentStyle().interactivity()));
+    }
+    static void applyValueInteractivity(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setInteractivity(toStyleFromCSSValue<Interactivity>(builderState, value));
     }
     static void applyInitialIsolation(BuilderState& builderState)
     {
@@ -2232,10 +2300,6 @@ public:
     {
         builderState.style().setMaxLines(forwardInheritedValue(builderState.parentStyle().maxLines()));
     }
-    static void applyValueMaxLines(BuilderState& builderState, CSSValue& value)
-    {
-        builderState.style().setMaxLines(toStyleFromCSSValue<Style::MaximumLines>(builderState, value));
-    }
     static void applyInitialMixBlendMode(BuilderState& builderState)
     {
         builderState.style().setBlendMode(Style::ComputedStyle::initialBlendMode());
@@ -2393,13 +2457,6 @@ public:
             builderState.style().setOutlineColor(forwardInheritedValue(builderState.parentStyle().outlineColor()));
         if (builderState.applyPropertyToVisitedLinkStyle())
             builderState.style().setVisitedLinkOutlineColor(forwardInheritedValue(builderState.parentStyle().outlineColor()));
-    }
-    static void applyValueOutlineColor(BuilderState& builderState, CSSValue& value)
-    {
-        if (builderState.applyPropertyToRegularStyle())
-            builderState.style().setOutlineColor(toStyleFromCSSValue<Style::Color>(builderState, value, ForVisitedLink::No));
-        if (builderState.applyPropertyToVisitedLinkStyle())
-            builderState.style().setVisitedLinkOutlineColor(toStyleFromCSSValue<Style::Color>(builderState, value, ForVisitedLink::Yes));
     }
     static void applyInitialOutlineOffset(BuilderState& builderState)
     {
@@ -2733,6 +2790,18 @@ public:
     {
         builderState.style().setScale(toStyleFromCSSValue<Style::Scale>(builderState, value));
     }
+    static void applyInitialScrollAxisLock(BuilderState& builderState)
+    {
+        builderState.style().setScrollAxisLock(Style::ComputedStyle::initialScrollAxisLock());
+    }
+    static void applyInheritScrollAxisLock(BuilderState& builderState)
+    {
+        builderState.style().setScrollAxisLock(forwardInheritedValue(builderState.parentStyle().scrollAxisLock()));
+    }
+    static void applyValueScrollAxisLock(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setScrollAxisLock(toStyleFromCSSValue<ScrollAxisLock>(builderState, value));
+    }
     static void applyInitialScrollBehavior(BuilderState& builderState)
     {
         builderState.style().setScrollBehavior(Style::ComputedStyle::initialScrollBehavior());
@@ -2744,6 +2813,14 @@ public:
     static void applyValueScrollBehavior(BuilderState& builderState, CSSValue& value)
     {
         builderState.style().setScrollBehavior(toStyleFromCSSValue<Style::ScrollBehavior>(builderState, value));
+    }
+    static void applyInitialScrollMarkerGroup(BuilderState& builderState)
+    {
+        builderState.style().setScrollMarkerGroup(Style::ComputedStyle::initialScrollMarkerGroup());
+    }
+    static void applyInheritScrollMarkerGroup(BuilderState& builderState)
+    {
+        builderState.style().setScrollMarkerGroup(forwardInheritedValue(builderState.parentStyle().scrollMarkerGroup()));
     }
     static void applyInitialScrollSnapAlign(BuilderState& builderState)
     {
@@ -2780,6 +2857,18 @@ public:
     static void applyValueScrollSnapType(BuilderState& builderState, CSSValue& value)
     {
         builderState.style().setScrollSnapType(toStyleFromCSSValue<Style::ScrollSnapType>(builderState, value));
+    }
+    static void applyInitialScrollTargetGroup(BuilderState& builderState)
+    {
+        builderState.style().setScrollTargetGroup(Style::ComputedStyle::initialScrollTargetGroup());
+    }
+    static void applyInheritScrollTargetGroup(BuilderState& builderState)
+    {
+        builderState.style().setScrollTargetGroup(forwardInheritedValue(builderState.parentStyle().scrollTargetGroup()));
+    }
+    static void applyValueScrollTargetGroup(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setScrollTargetGroup(toStyleFromCSSValue<ScrollTargetGroup>(builderState, value));
     }
     static void applyInitialScrollTimelineAxis(BuilderState& builderState)
     {
@@ -3275,6 +3364,14 @@ public:
     {
         builderState.style().setTextEmphasisStyle(toStyleFromCSSValue<Style::TextEmphasisStyle>(builderState, value));
     }
+    static void applyInitialTextFit(BuilderState& builderState)
+    {
+        builderState.style().setTextFit(Style::ComputedStyle::initialTextFit());
+    }
+    static void applyInheritTextFit(BuilderState& builderState)
+    {
+        builderState.style().setTextFit(forwardInheritedValue(builderState.parentStyle().textFit()));
+    }
     static void applyInitialTextGroupAlign(BuilderState& builderState)
     {
         builderState.style().setTextGroupAlign(Style::ComputedStyle::initialTextGroupAlign());
@@ -3659,6 +3756,18 @@ public:
     {
         builderState.style().setUnicodeBidi(toStyleFromCSSValue<UnicodeBidi>(builderState, value));
     }
+    static void applyInitialUserSelect(BuilderState& builderState)
+    {
+        builderState.style().setUserSelect(Style::ComputedStyle::initialUserSelect());
+    }
+    static void applyInheritUserSelect(BuilderState& builderState)
+    {
+        builderState.style().setUserSelect(forwardInheritedValue(builderState.parentStyle().userSelect()));
+    }
+    static void applyValueUserSelect(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setUserSelect(toStyleFromCSSValue<UserSelect>(builderState, value));
+    }
     static void applyInitialVectorEffect(BuilderState& builderState)
     {
         builderState.style().setVectorEffect(Style::ComputedStyle::initialVectorEffect());
@@ -3817,6 +3926,14 @@ public:
     static void applyValueWordBreak(BuilderState& builderState, CSSValue& value)
     {
         builderState.style().setWordBreak(toStyleFromCSSValue<WordBreak>(builderState, value));
+    }
+    static void applyInitialWordSpaceTransform(BuilderState& builderState)
+    {
+        builderState.style().setWordSpaceTransform(Style::ComputedStyle::initialWordSpaceTransform());
+    }
+    static void applyInheritWordSpaceTransform(BuilderState& builderState)
+    {
+        builderState.style().setWordSpaceTransform(forwardInheritedValue(builderState.parentStyle().wordSpaceTransform()));
     }
     static void applyInitialWrapInside(BuilderState& builderState)
     {
@@ -4081,18 +4198,6 @@ public:
     static void applyValueWebkitHyphenateLimitBefore(BuilderState& builderState, CSSValue& value)
     {
         builderState.style().setHyphenateLimitBefore(toStyleFromCSSValue<Style::HyphenateLimitEdge>(builderState, value));
-    }
-    static void applyInitialWebkitHyphenateLimitLines(BuilderState& builderState)
-    {
-        builderState.style().setHyphenateLimitLines(Style::ComputedStyle::initialHyphenateLimitLines());
-    }
-    static void applyInheritWebkitHyphenateLimitLines(BuilderState& builderState)
-    {
-        builderState.style().setHyphenateLimitLines(forwardInheritedValue(builderState.parentStyle().hyphenateLimitLines()));
-    }
-    static void applyValueWebkitHyphenateLimitLines(BuilderState& builderState, CSSValue& value)
-    {
-        builderState.style().setHyphenateLimitLines(toStyleFromCSSValue<Style::HyphenateLimitLines>(builderState, value));
     }
     static void applyInitialWebkitInitialLetter(BuilderState& builderState)
     {
@@ -4375,18 +4480,6 @@ public:
     static void applyValueWebkitUserModify(BuilderState& builderState, CSSValue& value)
     {
         builderState.style().setUserModify(toStyleFromCSSValue<UserModify>(builderState, value));
-    }
-    static void applyInitialWebkitUserSelect(BuilderState& builderState)
-    {
-        builderState.style().setUserSelect(Style::ComputedStyle::initialUserSelect());
-    }
-    static void applyInheritWebkitUserSelect(BuilderState& builderState)
-    {
-        builderState.style().setUserSelect(forwardInheritedValue(builderState.parentStyle().userSelect()));
-    }
-    static void applyValueWebkitUserSelect(BuilderState& builderState, CSSValue& value)
-    {
-        builderState.style().setUserSelect(toStyleFromCSSValue<UserSelect>(builderState, value));
     }
     static void applyInitialBorderBottomColor(BuilderState& builderState)
     {
@@ -6411,6 +6504,19 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         }
         break;
+    case CSSPropertyID::CSSPropertyColumnHeight:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialColumnHeight(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritColumnHeight(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueColumnHeight(builderState, value);
+            break;
+        }
+        break;
     case CSSPropertyID::CSSPropertyColumnRuleColor:
         switch (valueType) {
         case ApplyValueType::Initial:
@@ -6473,6 +6579,19 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         case ApplyValueType::Value:
             BuilderFunctions::applyValueColumnWidth(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyColumnWrap:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialColumnWrap(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritColumnWrap(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueColumnWrap(builderState, value);
             break;
         }
         break;
@@ -6885,6 +7004,19 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         }
         break;
+    case CSSPropertyID::CSSPropertyFontSynthesisPosition:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialFontSynthesisPosition(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritFontSynthesisPosition(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueFontSynthesisPosition(builderState, value);
+            break;
+        }
+        break;
     case CSSPropertyID::CSSPropertyGlyphOrientationVertical:
         switch (valueType) {
         case ApplyValueType::Initial:
@@ -7054,6 +7186,32 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         }
         break;
+    case CSSPropertyID::CSSPropertyHyphenateLimitChars:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialHyphenateLimitChars(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritHyphenateLimitChars(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderCustom::applyValueHyphenateLimitChars(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyHyphenateLimitLines:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialHyphenateLimitLines(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritHyphenateLimitLines(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueHyphenateLimitLines(builderState, value);
+            break;
+        }
+        break;
     case CSSPropertyID::CSSPropertyHyphens:
         switch (valueType) {
         case ApplyValueType::Initial:
@@ -7107,6 +7265,19 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         case ApplyValueType::Value:
             BuilderFunctions::applyValueInputSecurity(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyInteractivity:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialInteractivity(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritInteractivity(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueInteractivity(builderState, value);
             break;
         }
         break;
@@ -7498,7 +7669,7 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             BuilderFunctions::applyInheritMaxLines(builderState);
             break;
         case ApplyValueType::Value:
-            BuilderFunctions::applyValueMaxLines(builderState, value);
+            BuilderCustom::applyValueMaxLines(builderState, value);
             break;
         }
         break;
@@ -7671,7 +7842,7 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             BuilderFunctions::applyInheritOutlineColor(builderState);
             break;
         case ApplyValueType::Value:
-            BuilderFunctions::applyValueOutlineColor(builderState, value);
+            BuilderCustom::applyValueOutlineColor(builderState, value);
             break;
         }
         break;
@@ -8051,6 +8222,19 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         }
         break;
+    case CSSPropertyID::CSSPropertyScrollAxisLock:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialScrollAxisLock(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritScrollAxisLock(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueScrollAxisLock(builderState, value);
+            break;
+        }
+        break;
     case CSSPropertyID::CSSPropertyScrollBehavior:
         switch (valueType) {
         case ApplyValueType::Initial:
@@ -8061,6 +8245,19 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         case ApplyValueType::Value:
             BuilderFunctions::applyValueScrollBehavior(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyScrollMarkerGroup:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialScrollMarkerGroup(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritScrollMarkerGroup(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderCustom::applyValueScrollMarkerGroup(builderState, value);
             break;
         }
         break;
@@ -8100,6 +8297,19 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         case ApplyValueType::Value:
             BuilderFunctions::applyValueScrollSnapType(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyScrollTargetGroup:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialScrollTargetGroup(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritScrollTargetGroup(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueScrollTargetGroup(builderState, value);
             break;
         }
         break;
@@ -8611,6 +8821,19 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         }
         break;
+    case CSSPropertyID::CSSPropertyTextFit:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialTextFit(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritTextFit(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderCustom::applyValueTextFit(builderState, value);
+            break;
+        }
+        break;
     case CSSPropertyID::CSSPropertyTextGroupAlign:
         switch (valueType) {
         case ApplyValueType::Initial:
@@ -9031,6 +9254,19 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
         break;
     case CSSPropertyID::CSSPropertyUnicodeRange:
         break;
+    case CSSPropertyID::CSSPropertyUserSelect:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialUserSelect(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritUserSelect(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueUserSelect(builderState, value);
+            break;
+        }
+        break;
     case CSSPropertyID::CSSPropertyVectorEffect:
         switch (valueType) {
         case ApplyValueType::Initial:
@@ -9197,6 +9433,19 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         case ApplyValueType::Value:
             BuilderFunctions::applyValueWordBreak(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyWordSpaceTransform:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialWordSpaceTransform(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritWordSpaceTransform(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderCustom::applyValueWordSpaceTransform(builderState, value);
             break;
         }
         break;
@@ -9496,19 +9745,6 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         }
         break;
-    case CSSPropertyID::CSSPropertyWebkitHyphenateLimitLines:
-        switch (valueType) {
-        case ApplyValueType::Initial:
-            BuilderFunctions::applyInitialWebkitHyphenateLimitLines(builderState);
-            break;
-        case ApplyValueType::Inherit:
-            BuilderFunctions::applyInheritWebkitHyphenateLimitLines(builderState);
-            break;
-        case ApplyValueType::Value:
-            BuilderFunctions::applyValueWebkitHyphenateLimitLines(builderState, value);
-            break;
-        }
-        break;
     case CSSPropertyID::CSSPropertyWebkitInitialLetter:
         switch (valueType) {
         case ApplyValueType::Initial:
@@ -9804,19 +10040,6 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         case ApplyValueType::Value:
             BuilderFunctions::applyValueWebkitUserModify(builderState, value);
-            break;
-        }
-        break;
-    case CSSPropertyID::CSSPropertyWebkitUserSelect:
-        switch (valueType) {
-        case ApplyValueType::Initial:
-            BuilderFunctions::applyInitialWebkitUserSelect(builderState);
-            break;
-        case ApplyValueType::Inherit:
-            BuilderFunctions::applyInheritWebkitUserSelect(builderState);
-            break;
-        case ApplyValueType::Value:
-            BuilderFunctions::applyValueWebkitUserSelect(builderState, value);
             break;
         }
         break;
@@ -10953,6 +11176,10 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
         ASSERT_NOT_REACHED();
         break;
     case CSSPropertyID::CSSPropertyScrollTimeline:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyTextAlignAll:
         ASSERT(isShorthand(id));
         ASSERT_NOT_REACHED();
         break;

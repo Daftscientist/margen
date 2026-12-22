@@ -1,0 +1,2 @@
+wpt-reftest	css/css-flexbox/flex-basis-fit-content-function-001.html
+wpt-reftest	css/css-flexbox/flex-basis-stretch-function-001.html

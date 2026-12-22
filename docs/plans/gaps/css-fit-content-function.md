@@ -42,3 +42,12 @@ Note: 40 cases with fit-content(), 6 with stretch(). The cases that name the key
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight packages `cssom-live`, `boxlayout-2 and g5-modern` own part of the same paths; start after they merge or coordinate the paths
+
+### Result (`gap-css-c`, 2026-12-22)
+
+The cause was right. 46 of 46 tests pass in the engine job.
+
+- The grammars of the width, height, min and max properties and their logical forms take `fit-content(<length-percentage [0,inf]>)`; `flex-basis` takes it and `stretch(<length-percentage [0,inf]>)`, also inside the `flex` shorthand.
+- The computed value keeps the argument next to the keyword (`functionWithArgument` in `StylePrimitiveData.h`), in a byte that was unused, so the box data does not grow.
+- Layout does not read the argument: the two functions size the box as `fit-content` and `stretch` do ([STUBS.md](../../STUBS.md#css-values-of-part-c-kept-for-the-computed-value-2026-12-22)). Two reftests of `css-flexbox` show it and are in [fit-content-function-layout](fit-content-function-layout.md).
+- The value types, their storage and their conversions are outside the package's paths; they came as the package's needs-outside patch.

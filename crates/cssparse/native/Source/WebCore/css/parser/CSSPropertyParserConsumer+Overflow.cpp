@@ -28,6 +28,8 @@
 #include "CSSKeywordValueInlines.h"
 #include "CSSParserTokenRange.h"
 #include "CSSPropertyParserConsumer+CSSPrimitiveValueResolver.h"
+#include "CSSPropertyParserConsumer+Ident.h"
+#include "CSSPropertyParserConsumer+IntegerDefinitions.h"
 #include "CSSPropertyParserConsumer+LengthDefinitions.h"
 #include "CSSPropertyParserState.h"
 #include "CSSPropertyParsing.h"
@@ -39,8 +41,10 @@ namespace CSSPropertyParserHelpers {
 
 RefPtr<CSSValue> consumeOverflowClipMargin(CSSParserTokenRange& range, CSS::PropertyParserState& state)
 {
-    // <'overflow-clip-margin'> = <visual-box> || <length [0,∞]>
-    // https://drafts.csswg.org/css-overflow/#overflow-clip-margin
+    // <'overflow-clip-margin'> = <visual-box> || <length>
+    // https://drafts.csswg.org/css-overflow-4/#overflow-clip-margin
+    // The length may be negative, which draws the clip edge inside the reference box (the current draft and its
+    // web-platform-tests; the first draft took <length [0,∞]>).
     RefPtr<CSSValue> visualBox;
     auto tryConsumeVisualBox = [&visualBox](CSSParserTokenRange& range) -> bool {
         if (visualBox)
@@ -52,7 +56,7 @@ RefPtr<CSSValue> consumeOverflowClipMargin(CSSParserTokenRange& range, CSS::Prop
     RefPtr<CSSPrimitiveValue> length;
     auto tryConsumeLength = [&length](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> bool {
         auto consumeLength = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSPrimitiveValue> {
-            return CSSPrimitiveValueResolver<CSS::Length<CSS::NonnegativeUnzoomed>>::consumeAndResolve(range, state);
+            return CSSPrimitiveValueResolver<CSS::Length<CSS::AllUnzoomed>>::consumeAndResolve(range, state);
         };
         if (length)
             return false;
@@ -85,6 +89,27 @@ RefPtr<CSSValue> consumeOverflowClipMargin(CSSParserTokenRange& range, CSS::Prop
         return WTF::move(list[0]);
 
     return CSSValueList::createSpaceSeparated(WTF::move(list));
+}
+
+RefPtr<CSSValue> consumeMaxLines(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+{
+    // <'max-lines'> = auto || <integer [1,∞]>
+    // https://drafts.csswg.org/css-overflow-4/#propdef-max-lines
+    // The specified value writes the number first: "auto 8" is "8 auto".
+    RefPtr<CSSValue> count;
+    RefPtr<CSSValue> autoKeyword;
+    for (size_t i = 0; i < 2 && !range.atEnd(); ++i) {
+        if (!count && (count = CSSPrimitiveValueResolver<CSS::Integer<CSS::Range { 1, CSS::Range::infinity }>>::consumeAndResolve(range, state)))
+            continue;
+        if (!autoKeyword && (autoKeyword = consumeIdent<CSSValueAuto>(range)))
+            continue;
+        break;
+    }
+    if (!count)
+        return autoKeyword;
+    if (!autoKeyword)
+        return count;
+    return CSSValueList::createSpaceSeparated(count.releaseNonNull(), autoKeyword.releaseNonNull());
 }
 
 } // namespace CSSPropertyParserHelpers

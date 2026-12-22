@@ -140,6 +140,14 @@ enum class ColumnFill : bool {
     Auto
 };
 
+// <'column-wrap'> = auto | nowrap | wrap
+// https://drafts.csswg.org/css-multicol-2/#cwr
+enum class ColumnWrap : uint8_t {
+    Auto,
+    Nowrap,
+    Wrap
+};
+
 enum class ColumnSpan : bool {
     None,
     All
@@ -491,10 +499,22 @@ enum class UserDrag : uint8_t {
 
 // CSS3 User Select Values
 
+// <'user-select'> = auto | text | none | contain | all
+// https://drafts.csswg.org/css-ui-4/#propdef-user-select
+// Auto and Contain are kept for the computed value; ComputedStyle::usedUserSelect() treats both as Text.
 enum class UserSelect : uint8_t {
+    Auto,
     None,
     Text,
+    Contain,
     All
+};
+
+// <'interactivity'> = auto | inert
+// https://drafts.csswg.org/css-ui-4/#propdef-interactivity
+enum class Interactivity : bool {
+    Auto,
+    Inert
 };
 
 // CSS3 Image Values
@@ -518,7 +538,21 @@ enum class WordBreak : uint8_t {
     BreakAll,
     KeepAll,
     BreakWord,
-    AutoPhrase
+    AutoPhrase,
+    // Layout treats manual as normal: it differs only where line breaking finds word boundaries by
+    // dictionary (Southeast Asian scripts), which the engine does not do.
+    Manual
+};
+
+// <'word-space-transform'> = none | [ space | ideographic-space ] && auto-phrase?
+// https://drafts.csswg.org/css-text-4/#word-space-transform
+// One value per combination; text layout does not read it yet.
+enum class WordSpaceTransform : uint8_t {
+    None,
+    Space,
+    IdeographicSpace,
+    SpaceAutoPhrase,
+    IdeographicSpaceAutoPhrase
 };
 
 enum class OverflowWrap : uint8_t {
@@ -774,9 +808,14 @@ enum class TransformBox : uint8_t {
     ViewBox
 };
 
-enum class OverflowContinue : bool {
-    Auto,
-    Discard
+// <'continue'> = normal | discard | collapse | -webkit-legacy
+// https://drafts.csswg.org/css-overflow-4/#propdef-continue
+// Layout hides the lines after a line-clamp for discard, collapse and -webkit-legacy alike (LineClampUpdater).
+enum class OverflowContinue : uint8_t {
+    Normal,
+    Discard,
+    Collapse,
+    WebkitLegacy
 };
 
 enum class Hyphens : uint8_t {
@@ -927,6 +966,31 @@ enum class ScrollSnapAxisAlignType : uint8_t {
 enum class ScrollSnapStop : bool {
     Normal,
     Always,
+};
+
+// <'scroll-axis-lock'> = auto | none
+// https://drafts.csswg.org/css-overflow-5/#scroll-axis-lock
+enum class ScrollAxisLock : bool {
+    Auto,
+    None
+};
+
+// <'scroll-marker-group'> = none | [ before | after ] [ links | tabs ]?
+// https://drafts.csswg.org/css-overflow-5/#scroll-marker-group-property
+// One value per combination: the computed value always names the mode, and links is the default.
+enum class ScrollMarkerGroup : uint8_t {
+    None,
+    BeforeLinks,
+    BeforeTabs,
+    AfterLinks,
+    AfterTabs
+};
+
+// <'scroll-target-group'> = none | auto
+// https://drafts.csswg.org/css-overflow-5/#scroll-target-group
+enum class ScrollTargetGroup : bool {
+    None,
+    Auto
 };
 
 enum class FontLoadingBehavior : uint8_t {
@@ -1165,6 +1229,7 @@ WTF::TextStream& operator<<(WTF::TextStream&, ColumnAxis);
 WTF::TextStream& operator<<(WTF::TextStream&, ColumnFill);
 WTF::TextStream& operator<<(WTF::TextStream&, ColumnProgression);
 WTF::TextStream& operator<<(WTF::TextStream&, ColumnSpan);
+WTF::TextStream& operator<<(WTF::TextStream&, ColumnWrap);
 WTF::TextStream& operator<<(WTF::TextStream&, ContentDistribution);
 WTF::TextStream& operator<<(WTF::TextStream&, ContentPosition);
 WTF::TextStream& operator<<(WTF::TextStream&, ContentVisibility);
@@ -1215,6 +1280,9 @@ WTF::TextStream& operator<<(WTF::TextStream&, RubyOverhang);
 WTF::TextStream& operator<<(WTF::TextStream&, ScrollSnapAxis);
 WTF::TextStream& operator<<(WTF::TextStream&, ScrollSnapAxisAlignType);
 WTF::TextStream& operator<<(WTF::TextStream&, ScrollSnapStop);
+WTF::TextStream& operator<<(WTF::TextStream&, ScrollAxisLock);
+WTF::TextStream& operator<<(WTF::TextStream&, ScrollMarkerGroup);
+WTF::TextStream& operator<<(WTF::TextStream&, ScrollTargetGroup);
 WTF::TextStream& operator<<(WTF::TextStream&, ScrollSnapStrictness);
 WTF::TextStream& operator<<(WTF::TextStream&, Scroller);
 WTF::TextStream& operator<<(WTF::TextStream&, SpatialType);
@@ -1241,10 +1309,12 @@ WTF::TextStream& operator<<(WTF::TextStream&, TransitionBehavior);
 WTF::TextStream& operator<<(WTF::TextStream&, UserDrag);
 WTF::TextStream& operator<<(WTF::TextStream&, UserModify);
 WTF::TextStream& operator<<(WTF::TextStream&, UserSelect);
+WTF::TextStream& operator<<(WTF::TextStream&, Interactivity);
 WTF::TextStream& operator<<(WTF::TextStream&, Visibility);
 WTF::TextStream& operator<<(WTF::TextStream&, WhiteSpace);
 WTF::TextStream& operator<<(WTF::TextStream&, WhiteSpaceCollapse);
 WTF::TextStream& operator<<(WTF::TextStream&, WordBreak);
+WTF::TextStream& operator<<(WTF::TextStream&, WordSpaceTransform);
 WTF::TextStream& operator<<(WTF::TextStream&, MathShift);
 WTF::TextStream& operator<<(WTF::TextStream&, MathStyle);
 WTF::TextStream& operator<<(WTF::TextStream&, ContainIntrinsicSizeType);

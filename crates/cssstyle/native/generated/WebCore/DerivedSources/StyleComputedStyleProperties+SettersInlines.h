@@ -396,6 +396,13 @@ inline void ComputedStyleProperties::setColumnGap(Style::GapGutter&& value)
     }
 }
 
+inline void ComputedStyleProperties::setColumnHeight(Style::ColumnHeight value)
+{
+    if (value != m_nonInheritedData->miscData->multiCol->columnHeight) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().columnHeight = value;
+    }
+}
+
 inline void ComputedStyleProperties::setColumnRuleColor(Style::Color&& value)
 {
     if (value != m_nonInheritedData->miscData->multiCol->columnRule.color) {
@@ -435,6 +442,13 @@ inline void ComputedStyleProperties::setColumnWidth(Style::ColumnWidth value)
 {
     if (value != m_nonInheritedData->miscData->multiCol->columnWidth) {
         m_nonInheritedData.access().miscData.access().multiCol.access().columnWidth = value;
+    }
+}
+
+inline void ComputedStyleProperties::setColumnWrap(ColumnWrap value)
+{
+    if (value != static_cast<ColumnWrap>(m_nonInheritedData->miscData->multiCol->columnWrap)) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().columnWrap = static_cast<unsigned>(value);
     }
 }
 
@@ -658,6 +672,13 @@ inline void ComputedStyleProperties::setFontLanguageOverride(Style::FontLanguage
     }
 }
 
+inline void ComputedStyleProperties::setFontSynthesisPosition(FontSynthesisLonghandValue value)
+{
+    if (value != static_cast<FontSynthesisLonghandValue>(m_inheritedRareData->fontSynthesisPosition)) {
+        m_inheritedRareData.access().fontSynthesisPosition = static_cast<unsigned>(value);
+    }
+}
+
 inline void ComputedStyleProperties::setGlyphOrientationVertical(Style::SVGGlyphOrientationVertical value)
 {
     if (value != static_cast<Style::SVGGlyphOrientationVertical>(m_svgData->inheritedFlags.glyphOrientationVertical)) {
@@ -749,6 +770,20 @@ inline void ComputedStyleProperties::setHyphenateCharacter(Style::HyphenateChara
     }
 }
 
+inline void ComputedStyleProperties::setHyphenateLimitChars(Style::HyphenateLimitChars value)
+{
+    if (value != m_inheritedRareData->hyphenateLimitChars) {
+        m_inheritedRareData.access().hyphenateLimitChars = value;
+    }
+}
+
+inline void ComputedStyleProperties::setHyphenateLimitLines(Style::HyphenateLimitLines value)
+{
+    if (value != m_inheritedRareData->hyphenateLimitLines) {
+        m_inheritedRareData.access().hyphenateLimitLines = value;
+    }
+}
+
 inline void ComputedStyleProperties::setHyphens(Hyphens value)
 {
     if (value != static_cast<Hyphens>(m_inheritedRareData->hyphens)) {
@@ -774,6 +809,13 @@ inline void ComputedStyleProperties::setInputSecurity(InputSecurity value)
 {
     if (value != static_cast<InputSecurity>(m_nonInheritedData->rareData->inputSecurity)) {
         m_nonInheritedData.access().rareData.access().inputSecurity = static_cast<unsigned>(value);
+    }
+}
+
+inline void ComputedStyleProperties::setInteractivity(Interactivity value)
+{
+    if (value != static_cast<Interactivity>(m_inheritedRareData->interactivity)) {
+        m_inheritedRareData.access().interactivity = static_cast<unsigned>(value);
     }
 }
 
@@ -1232,10 +1274,24 @@ inline void ComputedStyleProperties::setScale(Style::Scale&& value)
     }
 }
 
+inline void ComputedStyleProperties::setScrollAxisLock(ScrollAxisLock value)
+{
+    if (value != static_cast<ScrollAxisLock>(m_nonInheritedData->rareData->scrollAxisLock)) {
+        m_nonInheritedData.access().rareData.access().scrollAxisLock = static_cast<unsigned>(value);
+    }
+}
+
 inline void ComputedStyleProperties::setScrollBehavior(Style::ScrollBehavior value)
 {
     if (value != static_cast<Style::ScrollBehavior>(m_nonInheritedData->rareData->scrollBehavior)) {
         m_nonInheritedData.access().rareData.access().scrollBehavior = static_cast<unsigned>(value);
+    }
+}
+
+inline void ComputedStyleProperties::setScrollMarkerGroup(ScrollMarkerGroup value)
+{
+    if (value != static_cast<ScrollMarkerGroup>(m_nonInheritedData->rareData->scrollMarkerGroup)) {
+        m_nonInheritedData.access().rareData.access().scrollMarkerGroup = static_cast<unsigned>(value);
     }
 }
 
@@ -1257,6 +1313,13 @@ inline void ComputedStyleProperties::setScrollSnapType(Style::ScrollSnapType&& v
 {
     if (value != m_nonInheritedData->rareData->scrollSnapType) {
         m_nonInheritedData.access().rareData.access().scrollSnapType = WTF::move(value);
+    }
+}
+
+inline void ComputedStyleProperties::setScrollTargetGroup(ScrollTargetGroup value)
+{
+    if (value != static_cast<ScrollTargetGroup>(m_nonInheritedData->rareData->scrollTargetGroup)) {
+        m_nonInheritedData.access().rareData.access().scrollTargetGroup = static_cast<unsigned>(value);
     }
 }
 
@@ -1554,6 +1617,13 @@ inline void ComputedStyleProperties::setTextEmphasisStyle(Style::TextEmphasisSty
     }
 }
 
+inline void ComputedStyleProperties::setTextFit(Style::TextFit value)
+{
+    if (value != m_nonInheritedData->rareData->textFit) {
+        m_nonInheritedData.access().rareData.access().textFit = value;
+    }
+}
+
 inline void ComputedStyleProperties::setTextGroupAlign(TextGroupAlign value)
 {
     if (value != static_cast<TextGroupAlign>(m_nonInheritedData->rareData->textGroupAlign)) {
@@ -1701,6 +1771,13 @@ inline void ComputedStyleProperties::setUnicodeBidi(UnicodeBidi value)
     }
 }
 
+inline void ComputedStyleProperties::setUserSelect(UserSelect value)
+{
+    if (value != static_cast<UserSelect>(m_inheritedRareData->userSelect)) {
+        m_inheritedRareData.access().userSelect = static_cast<unsigned>(value);
+    }
+}
+
 inline void ComputedStyleProperties::setVectorEffect(VectorEffect value)
 {
     if (value != static_cast<VectorEffect>(m_svgData->nonInheritedFlags.vectorEffect)) {
@@ -1768,6 +1845,13 @@ inline void ComputedStyleProperties::setWordBreak(WordBreak value)
 {
     if (value != static_cast<WordBreak>(m_inheritedRareData->wordBreak)) {
         m_inheritedRareData.access().wordBreak = static_cast<unsigned>(value);
+    }
+}
+
+inline void ComputedStyleProperties::setWordSpaceTransform(WordSpaceTransform value)
+{
+    if (value != static_cast<WordSpaceTransform>(m_inheritedRareData->wordSpaceTransform)) {
+        m_inheritedRareData.access().wordSpaceTransform = static_cast<unsigned>(value);
     }
 }
 
@@ -1915,13 +1999,6 @@ inline void ComputedStyleProperties::setHyphenateLimitBefore(Style::HyphenateLim
 {
     if (value != m_inheritedRareData->hyphenateLimitBefore) {
         m_inheritedRareData.access().hyphenateLimitBefore = value;
-    }
-}
-
-inline void ComputedStyleProperties::setHyphenateLimitLines(Style::HyphenateLimitLines value)
-{
-    if (value != m_inheritedRareData->hyphenateLimitLines) {
-        m_inheritedRareData.access().hyphenateLimitLines = value;
     }
 }
 
@@ -2083,13 +2160,6 @@ inline void ComputedStyleProperties::setUserModify(UserModify value)
 {
     if (value != static_cast<UserModify>(m_inheritedRareData->userModify)) {
         m_inheritedRareData.access().userModify = static_cast<unsigned>(value);
-    }
-}
-
-inline void ComputedStyleProperties::setUserSelect(UserSelect value)
-{
-    if (value != static_cast<UserSelect>(m_inheritedRareData->userSelect)) {
-        m_inheritedRareData.access().userSelect = static_cast<unsigned>(value);
     }
 }
 
