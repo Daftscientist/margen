@@ -412,7 +412,8 @@ static bool isWordCharacter(char16_t character)
 
 bool canHyphenate(const AtomString& localeIdentifier)
 {
-    return equalLettersIgnoringASCIICase(localeIdentifier, "en"_s) || equalLettersIgnoringASCIICase(localeIdentifier, "en-us"_s) || equalLettersIgnoringASCIICase(localeIdentifier, "en_us"_s);
+    // equalLettersIgnoringASCIICase() can't match an underscore.
+    return equalLettersIgnoringASCIICase(localeIdentifier, "en"_s) || equalLettersIgnoringASCIICase(localeIdentifier, "en-us"_s) || equalIgnoringASCIICase(localeIdentifier, "en_us"_s);
 }
 
 size_t lastHyphenLocation(StringView string, size_t beforeIndex, const AtomString& localeIdentifier)

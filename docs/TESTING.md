@@ -18,17 +18,17 @@ The crates hold the engine's C++ (each file in the one crate that owns it, the r
 
 | Step | What it runs | Passes when |
 |---|---|---|
-| `build` | The test programs (`margen_smoke`, `margen_render`, `margen_reftest`, `margen_snapshot`, `margen_features`, `margen_wpt`) and every plumbing program (`margen_*_plumbing`, `margen_g4_p7_theme`), built and linked | Everything compiles and links |
+| `build` | The test programs (`margen_smoke`, `margen_render`, `margen_reftest`, `margen_snapshot`, `margen_features`, `margen_wpt`, `margen_treedump`) and every plumbing program (`margen_*_plumbing`, `margen_g4_p7_theme`), built and linked | Everything compiles and links |
 | `plumbing` | Each plumbing program. They check how the split pieces are wired together, for example that each renderer's layout and paint operations go through its stage families and that the stages attach and detach in the right order | Every program exits 0 |
 | `features` | [`scripts/run-features.sh`](../scripts/run-features.sh): the feature tests F01 to F29 (images, SVG, forms, scrolling, selection and more) | Every test in `tests/golden/features-pass.txt` passes |
 | `wpt` | [`scripts/verify/wpt.py`](../scripts/verify/wpt.py): the web-platform-tests subset ([tests/wpt/README.md](../tests/wpt/README.md)) | No test listed as passing in `tests/wpt/baseline.tsv` fails |
-| `layouttests` | [`scripts/verify/layouttests.py`](../scripts/verify/layouttests.py): WebKit LayoutTests reftests ([tests/layouttests/README.md](../tests/layouttests/README.md)) | No test in `tests/layouttests/pass.txt` fails |
+| `layouttests` | [`scripts/verify/layouttests.py`](../scripts/verify/layouttests.py): WebKit LayoutTests: the reftests, compared by pixels ([tests/layouttests/README.md](../tests/layouttests/README.md)), then the render tree dump tests, compared as text ([tests/layouttests/dumps/README.md](../tests/layouttests/dumps/README.md)) | No test in `tests/layouttests/pass.txt` or in the two baselines of `tests/layouttests/dumps/` fails, and every dump test gives a dump |
 
 A failed step fails the job; the steps after a failed build are skipped. Results are kept as the workflow's `engine-results` artifact and summarized on the workflow run's page. After a merge to `main`, the workflow writes the two web-platform-tests metrics, [conformance and coverage](#web-platform-tests-conformance-and-coverage), into the [README](../README.md#web-platform-tests-results) ([`scripts/verify/wpt-readme.py`](../scripts/verify/wpt-readme.py)) and commits them.
 
 ### On every pull request, not nightly
 
-The job is fast enough for every pull request. On the 64-core builder, compiling the whole engine from an empty cache takes about 4 minutes. A typical pull request recompiles a few hundred files: the run measured on 2026-12-21 rebuilt 149 targets in 53 seconds and finished every step in 95 seconds. A run that changes nothing takes about 40 seconds. The test steps take seconds: the web-platform-tests subset about 3 seconds and the LayoutTests about 2.
+The job is fast enough for every pull request. On the 64-core builder, compiling the whole engine from an empty cache takes about 4 minutes. A typical pull request recompiles a few hundred files: the run measured on 2026-12-21 rebuilt 149 targets in 53 seconds and finished every step in 95 seconds. A run that changes nothing takes about 40 seconds. The test steps take seconds: the web-platform-tests subset about 3 seconds and the LayoutTests about 6: 2 for the reftests, 2 for the render tree dumps, 2 for the test of their runner.
 
 ## Results
 
@@ -36,11 +36,12 @@ Measured on 2026-12-22 by the engine job: the web-platform-tests figures are the
 
 | Step | Result |
 |---|---|
-| Build | The whole engine and its 22 programs build and link |
+| Build | The whole engine and its 23 programs build and link |
 | Plumbing | 16 of 16 programs pass |
 | Feature tests | 29 of 29 pass |
 | Web-platform-tests subset | Conformance 92.9%: 17,937 of 19,302 enrolled tests pass. Coverage 18.0%: 7,398 of 41,030 applicable test files are enrolled |
 | LayoutTests reftests | 1,201 of 1,385 tests pass (86.7%) |
+| LayoutTests render tree dumps | 1,031 of 1,060 tests are exact (97.3%). 26 more have the same tree with a different position, size or line of text, which is not a pass, and 3 fail |
 
 ### Web-platform-tests subset, by area
 
@@ -150,11 +151,12 @@ Each suite has a baseline in the repository, and a run fails when a test of the 
 |---|---|---|
 | Feature tests | `tests/golden/features-pass.txt` | A listed test fails |
 | Web-platform-tests subset | `tests/wpt/baseline.tsv`, every test with its status | A test listed as `PASS` does not pass, or a listed test is missing from the run |
-| LayoutTests | `tests/layouttests/pass.txt`, the passing tests | A listed test does not pass |
+| LayoutTests reftests | `tests/layouttests/pass.txt`, the passing tests | A listed test does not pass |
+| LayoutTests render tree dumps | `tests/layouttests/dumps/pass.txt`, the exact tests, and `same-tree.txt`, those with the same tree only | A listed test is not exact, or has lost its tree |
 
-A test that newly passes is reported but does not fail the run. To record it, run `scripts/margen-engine --update-baselines`, which copies the run's baselines into the checkout, and commit them with the change that made the test pass. It refuses to write the web-platform-tests baseline from a run with regressions, and the LayoutTests list only grows. A regression is fixed, not accepted. If one is expected (a deliberate change of behaviour), record why in [KNOWN-ISSUES.md](KNOWN-ISSUES.md) and change the line by hand in the same commit.
+A test that newly passes is reported but does not fail the run. To record it, run `scripts/margen-engine --update-baselines`, which copies the run's baselines into the checkout, and commit them with the change that made the test pass. It refuses to write the web-platform-tests baseline from a run with regressions, and the LayoutTests list only grows. The baselines of the render tree dumps are not copied by it: [`layouttest_dumps.py --accept`](../tests/layouttests/dumps/README.md#accepting-new-results) adds a run's results to them. A regression is fixed, not accepted. If one is expected (a deliberate change of behaviour), record why in [KNOWN-ISSUES.md](KNOWN-ISSUES.md) and change the line by hand in the same commit.
 
-The results depend on the fonts installed, so baselines are always taken from the CI image: Liberation, DejaVu, Noto and the URW base 35 fonts, plus the Ahem test font of each suite.
+The results depend on the fonts installed, so baselines are always taken from the CI image: Liberation, DejaVu, Noto and the URW base 35 fonts, plus the Ahem test font of each suite. The render tree dumps are the exception: they use only the fonts of WebKit's own test runner, with which their expected results were made.
 
 ## Running it yourself
 
@@ -174,6 +176,6 @@ scripts/margen-engine --update-baselines           # also copy the new baselines
 | `plumbing.tsv`, `plumbing/<program>.log` | Each plumbing program's exit status, time and output |
 | `features.log` | The feature tests |
 | `wpt/` | `results.tsv` (test, area, status), `details.tsv` (what failed), `areas.json` (the per-area counts the README is made from), `compare.txt` (against the baseline) |
-| `layouttests/` | `results.tsv` (test, status, comparison details), `pass.txt`, `summary.txt` |
+| `layouttests/` | `results.tsv` (test, status, comparison details), `pass.txt`, `summary.txt`; `dumps/` holds the render tree dump tests: `summary.txt` (the numbers, and what fails grouped by cause), `differences.diff`, `results.tsv`, `actual.tsv` |
 
 With a whole-engine build of your own, the suites also run locally: `scripts/verify/fetch-suites.sh` fetches the test suites at their pinned revisions into `third_party/`, then `BUILD_DIR=<build tree> scripts/verify/wpt.py --out <dir>` or `scripts/verify/layouttests.py`.
