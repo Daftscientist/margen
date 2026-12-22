@@ -35,7 +35,7 @@
   <!-- readme-stats:end -->
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="Web-platform-tests subset: 13,594 of 15,175 passing (89.6%)" src="https://img.shields.io/badge/WPT%20subset-89.6%25%20passing-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="Web-platform-tests subset: 13,951 of 15,548 passing (89.7%)" src="https://img.shields.io/badge/WPT%20subset-89.7%25%20passing-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
 
@@ -173,12 +173,13 @@ A curated subset of [web-platform-tests](https://web-platform-tests.org/), run a
 | DOM | 963 | 963 | 100.0% |
 | CSSOM | 3,894 | 4,458 | 87.3% |
 | Selectors | 324 | 382 | 84.8% |
-| Cascade and computed style | 1,832 | 2,318 | 79.0% |
+| Cascade and computed style | 2,010 | 2,499 | 80.4% |
+| Conditional rules and media queries | 179 | 192 | 93.2% |
 | Block and inline layout | 2,291 | 2,403 | 95.3% |
 | Animations and transitions | 2,452 | 2,710 | 90.5% |
-| **All** | **13,594** | **15,175** | **89.6%** |
+| **All** | **13,951** | **15,548** | **89.7%** |
 
-Measured on 2026-12-22 at commit [`ca509a15`](https://github.com/Daftscientist/margen/commit/ca509a152231f9663ec2f8eebdc9cc0f65c6c3fe), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
+Measured on 2026-12-22 at commit [`c3e86d90`](https://github.com/Daftscientist/margen/commit/c3e86d90c351f1165dfde0de9dd984ffa97d12c6), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 ## Web APIs in any language

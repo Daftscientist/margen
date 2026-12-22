@@ -39,7 +39,7 @@ Measured on 2026-12-21 on the branch that added the engine job (rebased on `main
 | Build | The whole engine and its 21 programs build and link |
 | Plumbing | 15 of 15 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests subset | 13,594 of 15,175 tests pass (89.6%) |
+| Web-platform-tests subset | 13,951 of 15,548 tests pass (89.7%) |
 | LayoutTests reftests | 903 of 1,074 tests pass (84.1%); 880 of the passes are not blank versus blank |
 
 ### Web-platform-tests subset, by area
@@ -50,12 +50,15 @@ Measured on 2026-12-21 on the branch that added the engine job (rebased on `main
 | DOM | 963 | 963 | 100.0% |
 | CSSOM | 3,894 | 4,458 | 87.3% |
 | Selectors | 324 | 382 | 84.8% |
-| Cascade and computed style | 1,832 | 2,318 | 79.0% |
+| Cascade and computed style | 2,010 | 2,499 | 80.4% |
+| Conditional rules and media queries | 179 | 192 | 93.2% |
 | Block and inline layout | 2,291 | 2,403 | 95.3% |
 | Animations and transitions | 2,452 | 2,710 | 90.5% |
-| **All** | **13,594** | **15,175** | **89.6%** |
+| **All** | **13,951** | **15,548** | **89.7%** |
 
 The animations area covers `css/css-animations/`, `css/css-transitions/` and `web-animations/`: the parsing and computed-value tests and the reftests of the two CSS modules, and the web-animations tests that are plain `test()` calls (the interpolation, addition and accumulation of every property, the timing and effect interfaces, the timing model). Of its 2,710 tests, 1,923 are the animation-types tests, 194 other web-animations tests and 593 the two CSS modules. The animation-types failures are properties or values the engine does not support yet (for example `block-step-*`, `column-height`, `flow-start`), and the timing failures are checks that WebKit makes in its script bindings, which the harness does not go through (an infinite or NaN delay is a `TypeError` there, and an invalid easing string is rejected there). The tests that need promises, events, frames or a script engine's objects (`promise_test`, `animation.finished`, `getAnimations()`) are left out and counted in `left_out_not_literal`.
+
+The conditional rules and media queries area is the reftests of `css/css-conditional/` and `css/mediaqueries/` (the `css-conditional` and `mediaqueries` parsing tests are read like the other modules', and none of them is a literal helper call yet). `css/cssom/` is part of the CSSOM area and has no reftest in the selection. `css/css-variables/` is part of the cascade area.
 
 The README's table is the current one, updated after every merge. The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than the tests at the pinned WPT revision. Most of the HTML parsing failures (84 of 103) are processing instructions: the tests at this revision expect them to stay processing instructions in the tree, and WebKit 2.54 turns them into comments, the older rule. Most others are NULL characters in foreign content.
 
