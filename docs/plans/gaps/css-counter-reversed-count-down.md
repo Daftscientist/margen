@@ -17,7 +17,7 @@ A reversed counter without an integer (`counter-reset: reversed(name)`, and the 
 
 ### Result
 
-56 of the 62 reftests pass (the first 50 are `counter-reset-reversed-*`, `foo-counter-reversed-*` and `li-value-reversed-*`; the other six are `li-list-item-counter-002` to `005`, `counter-list-item-2` and the CSS 2 test `counter-reset-increment-002`, which the same change fixes). The engine job counts 14,973 of 16,112 WPT cases passing after the change; 56 of its cases are new passes of this change. No WPT regression, and one LayoutTests change, below.
+56 of the 62 reftests pass (the first 50 are `counter-reset-reversed-*`, `foo-counter-reversed-*` and `li-value-reversed-*`; the other six are `li-list-item-counter-002` to `005`, `counter-list-item-2` and the CSS 2 test `counter-reset-increment-002`, which the same change fixes). The engine job counts 17,567 of 19,302 WPT cases passing after the change; 56 of its cases are new passes of this change. No WPT regression, and one LayoutTests change, below.
 
 What was built, all in `crates/rendertree/native/Source/WebCore/rendering/`:
 
