@@ -8794,6 +8794,8 @@ examples/html-to-png/tests/fonts/Poppins_400Regular.ttf	OFL-1.1	permissive	rule	
 examples/html-to-png/tests/fonts/Poppins_700Bold.ttf	OFL-1.1	permissive	rule	third-party	html-to-png
 scripts/g4-p8-report.py	LGPL-2.1-or-later	copyleft	tag	own	-
 scripts/upstream-sync.py	LGPL-2.1-or-later	copyleft	tag	own	-
+tests/reftests/test_reftest_manifest.py	LGPL-2.1-or-later	copyleft	tag	own	-
+tests/reftests/test_run_reftests.py	LGPL-2.1-or-later	copyleft	tag	own	-
 tests/samples/resources/Ahem.ttf	CC0-1.0	permissive	rule	third-party	-
 webkit/CMakeLists.txt	LGPL-2.1-or-later	copyleft	rule	webkit	-
 webkit/Documentation/jsc-glib-6.0/RedHatDisplay-Black.woff	OFL-1.1	permissive	rule	third-party	-
