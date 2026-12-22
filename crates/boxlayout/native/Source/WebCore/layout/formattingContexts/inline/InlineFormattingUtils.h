@@ -73,7 +73,6 @@ public:
     bool NODELETE shouldDiscardRemainingContentInBlockDirection() const;
 
 private:
-
     const InlineFormattingContext& formattingContext() const LIFETIME_BOUND { return m_inlineFormattingContext; }
 
 private:

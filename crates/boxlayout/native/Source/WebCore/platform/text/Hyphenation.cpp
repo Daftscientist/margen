@@ -294,7 +294,7 @@ public:
         for (auto pattern : StringView { englishPatterns }.split(' '))
             addPattern(pattern);
         for (auto word : StringView { englishExceptions }.split(' '))
-            m_exceptions.add(makeStringByReplacingAll(word.toString(), '-', ""_s), word.toString());
+            addException(word);
     }
 
     // Returns the last position before beforeIndex where the word may break, or 0 when there's no such position.
@@ -314,6 +314,7 @@ public:
 private:
     // Both the letters and the numbers of a pattern fit in 64 bits, 5 bits for a letter and 4 bits for a number.
     static constexpr size_t maximumPatternLength = 9;
+    static constexpr size_t maximumExceptionLength = 32;
     static constexpr unsigned bitsPerLetter = 5;
     static constexpr unsigned bitsPerLevel = 4;
     static constexpr uint64_t wordBoundary = 27;
@@ -343,20 +344,29 @@ private:
         m_patterns.add(letters, levels);
     }
 
+    void addException(StringView hyphenatedWord)
+    {
+        uint32_t hyphenLocations = 0;
+        size_t length = 0;
+        for (auto character : hyphenatedWord.codeUnits()) {
+            if (character == '-')
+                hyphenLocations |= 1u << length;
+            else
+                ++length;
+        }
+        ASSERT(length < maximumExceptionLength);
+        m_exceptions.add(makeStringByReplacingAll(hyphenatedWord.toString(), '-', ""_s), hyphenLocations);
+    }
+
     // The level at an index is the one of the position before the character at that index.
     Vector<uint8_t, 32> hyphenationLevels(StringView word) const
     {
         Vector<uint8_t, 32> levels;
         levels.fill(0, word.length() + 1);
 
-        if (auto exception = m_exceptions.getOptional(word.convertToASCIILowercase())) {
-            size_t index = 0;
-            for (auto character : StringView { *exception }.codeUnits()) {
-                if (character == '-')
-                    levels[index] = 1;
-                else
-                    ++index;
-            }
+        if (auto exception = m_exceptions.find(word.convertToASCIILowercase()); exception != m_exceptions.end()) {
+            for (size_t index = 0; index < word.length(); ++index)
+                levels[index] = (exception->value >> index) & 1;
             return levels;
         }
 
@@ -387,7 +397,8 @@ private:
     }
 
     HashMap<uint64_t, uint64_t> m_patterns;
-    HashMap<String, String> m_exceptions;
+    // A bit is set for every position where the word may break.
+    HashMap<String, uint32_t> m_exceptions;
 };
 
 static bool isWordCharacter(char16_t character)
