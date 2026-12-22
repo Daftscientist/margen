@@ -206,6 +206,14 @@ private:
     std::optional<LayoutUnit> lastLineBaselineImplementation() const;
     bool willStretchItemImplementation(const RenderBox& item, LogicalBoxAxis containingAxis, StretchingMode) const;
     std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidthsImplementation() const;
+
+    // An item of a multi-line column container while its max-content width is computed; the sizes include margins.
+    struct ColumnItemContribution {
+        int order { 0 };
+        LayoutUnit hypotheticalMainSize;
+        LayoutUnit maxContentContribution;
+    };
+    LayoutUnit maxContentLogicalWidthOfWrappedColumns(const Vector<ColumnItemContribution>&) const;
     bool isChildEligibleForMarginTrimImplementation(Style::MarginTrimSide, const RenderBox& flexItem) const;
     std::optional<LayoutUnit> usedFlexItemOverridingLogicalHeightForPercentageResolutionImplementation(const RenderBox& flexItem);
     bool canUseFlexItemForPercentageResolutionImplementation(const RenderBox& flexItem);

@@ -70,6 +70,7 @@
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "WritingMode.h"
 #include <WebCore/RenderFlexibleBoxStageClients.h>
+#include <algorithm>
 #include <limits>
 #include <wtf/MathExtras.h>
 #include <wtf/SetForScope.h>
@@ -306,6 +307,145 @@ bool RenderFlexibleBox::willStretchItemImplementation(const RenderBox& item, Log
         : !itemStyle.marginLeft().isAuto() && !itemStyle.marginRight().isAuto();
 }
 
+// The border-box main size a fixed length gives a flex item; nothing for a percentage, a keyword or auto, which
+// have no value while the container is being sized.
+template<typename SizeType> static std::optional<LayoutUnit> fixedMainBorderBoxSize(const RenderBox& flexItem, const SizeType& size, bool mainAxisIsInlineAxis)
+{
+    auto fixedSize = size.tryFixed();
+    if (!fixedSize)
+        return { };
+    if (mainAxisIsInlineAxis)
+        return flexItem.adjustBorderBoxLogicalWidthForBoxSizing(*fixedSize);
+    return flexItem.adjustBorderBoxLogicalHeightForBoxSizing(LayoutUnit { fixedSize->resolveZoom(flexItem.style().usedZoomForLength()) });
+}
+
+// The min-content size of a flex item whatever its width property says: the content size suggestion of its
+// automatic minimum size (https://drafts.csswg.org/css-flexbox/#min-size-auto).
+static LayoutUnit minContentLogicalWidthIgnoringSpecifiedWidth(RenderBox& flexItem)
+{
+    if (flexItem.style().logicalWidth().isAuto())
+        return flexItem.minContentLogicalWidthContribution();
+
+    flexItem.setOverridingBorderBoxLogicalWidthForFlexBasisComputation(Style::PreferredSize { CSS::Keyword::Auto { } });
+    flexItem.invalidateContentLogicalWidths(MarkingBehavior::MarkOnlyThis);
+    auto minContentLogicalWidth = flexItem.minContentLogicalWidthContribution();
+    flexItem.clearOverridingLogicalWidthForFlexBasisComputation();
+    flexItem.invalidateContentLogicalWidths(MarkingBehavior::MarkOnlyThis);
+    return minContentLogicalWidth;
+}
+
+// The main-size contributions of a flex item to a row container: its min-content and max-content contributions,
+// clamped by its flex base size as a maximum if it cannot grow and as a minimum if it cannot shrink, and then by
+// its min and max main size (https://drafts.csswg.org/css-flexbox/#intrinsic-item-contributions).
+static std::pair<LayoutUnit, LayoutUnit> mainSizeContributions(const RenderFlexibleBox& flexBox, RenderBox& flexItem, LayoutUnit minContentContribution, LayoutUnit maxContentContribution)
+{
+    auto unclamped = std::pair { minContentContribution, maxContentContribution };
+    auto canGrow = flexItem.style().flexGrow().value > 0;
+    auto canShrink = flexItem.style().flexShrink().value > 0;
+    if (canGrow && canShrink)
+        return unclamped;
+
+    auto mainAxisIsInlineAxis = FlexFormattingUtils::mainAxisIsFlexItemInlineAxis(flexBox, flexItem);
+    // Only a flex basis that is a length clamps. A basis that depends on the content gives the max-content size as
+    // the flex base size, and clamping the min-content contribution up to it would keep every `flex: none` item
+    // from wrapping, which pages do not expect (css/css-flexbox/intrinsic-size/row-compat-001.html).
+    auto flexBaseSize = fixedMainBorderBoxSize(flexItem, FlexFormattingUtils::flexBasisForFlexItem(flexBox, flexItem), mainAxisIsInlineAxis);
+    if (!flexBaseSize)
+        return unclamped;
+    auto usedFlexBaseSize = std::max(*flexBaseSize, mainAxisIsInlineAxis ? flexItem.borderAndPaddingLogicalWidth() : flexItem.borderAndPaddingLogicalHeight());
+
+    auto clampedContribution = [&](LayoutUnit contribution) {
+        if (!canGrow)
+            contribution = std::min(contribution, usedFlexBaseSize);
+        if (!canShrink)
+            contribution = std::max(contribution, usedFlexBaseSize);
+        return contribution;
+    };
+    auto minContribution = clampedContribution(minContentContribution);
+    auto maxContribution = clampedContribution(maxContentContribution);
+    if (minContribution == minContentContribution && maxContribution == maxContentContribution)
+        return unclamped;
+
+    auto& maxMainSize = FlexFormattingUtils { flexBox }.maxMainSizeLengthForFlexItem(flexItem);
+    if (auto maxSize = fixedMainBorderBoxSize(flexItem, maxMainSize, mainAxisIsInlineAxis)) {
+        minContribution = std::min(minContribution, *maxSize);
+        maxContribution = std::min(maxContribution, *maxSize);
+    }
+
+    auto minSize = [&] -> LayoutUnit {
+        auto& minMainSize = FlexFormattingUtils::minMainSizeLengthForFlexItem(flexBox, flexItem);
+        if (auto fixedMinSize = fixedMainBorderBoxSize(flexItem, minMainSize, mainAxisIsInlineAxis))
+            return *fixedMinSize;
+        if (!mainAxisIsInlineAxis || !FlexFormattingUtils::useContentBasedMinimumSize(flexBox, flexItem))
+            return { };
+        auto automaticMinimumSize = minContentLogicalWidthIgnoringSpecifiedWidth(flexItem);
+        if (auto specifiedSize = fixedMainBorderBoxSize(flexItem, FlexFormattingUtils::preferredMainSizeLengthForFlexItem(flexBox, flexItem), mainAxisIsInlineAxis))
+            automaticMinimumSize = std::min(automaticMinimumSize, *specifiedSize);
+        if (auto maxSize = fixedMainBorderBoxSize(flexItem, maxMainSize, mainAxisIsInlineAxis))
+            automaticMinimumSize = std::min(automaticMinimumSize, *maxSize);
+        return automaticMinimumSize;
+    }();
+    return { std::max(minContribution, minSize), std::max(maxContribution, minSize) };
+}
+
+// The hypothetical main size (border box) of an item of a column container, when lengths alone give it. Nothing
+// when it depends on the item's content, which has not been laid out while the container's width is computed.
+static std::optional<LayoutUnit> hypotheticalMainSizeOfColumnItemFromLengths(const RenderFlexibleBox& flexBox, const RenderBox& flexItem)
+{
+    if (FlexFormattingUtils::mainAxisIsFlexItemInlineAxis(flexBox, flexItem))
+        return { };
+
+    auto flexBaseSize = fixedMainBorderBoxSize(flexItem, FlexFormattingUtils::flexBasisForFlexItem(flexBox, flexItem), false);
+    if (!flexBaseSize)
+        return { };
+    auto hypotheticalMainSize = std::max(*flexBaseSize, flexItem.borderAndPaddingLogicalHeight());
+
+    auto& maxMainSize = FlexFormattingUtils { flexBox }.maxMainSizeLengthForFlexItem(flexItem);
+    if (auto maxSize = fixedMainBorderBoxSize(flexItem, maxMainSize, false))
+        hypotheticalMainSize = std::min(hypotheticalMainSize, *maxSize);
+    else if (!maxMainSize.isNone())
+        return { };
+
+    if (auto minSize = fixedMainBorderBoxSize(flexItem, FlexFormattingUtils::minMainSizeLengthForFlexItem(flexBox, flexItem), false))
+        return std::max(hypotheticalMainSize, *minSize);
+    if (!FlexFormattingUtils::useContentBasedMinimumSize(flexBox, flexItem))
+        return hypotheticalMainSize;
+    // The automatic minimum size is at most the specified height, so it has no effect on an item at least that tall.
+    auto specifiedSize = fixedMainBorderBoxSize(flexItem, FlexFormattingUtils::preferredMainSizeLengthForFlexItem(flexBox, flexItem), false);
+    if (specifiedSize && *specifiedSize <= hypotheticalMainSize)
+        return hypotheticalMainSize;
+    return { };
+}
+
+LayoutUnit RenderFlexibleBox::maxContentLogicalWidthOfWrappedColumns(const Vector<ColumnItemContribution>& items) const
+{
+    // https://drafts.csswg.org/css-flexbox/#intrinsic-cross-sizes: the max-content cross size of a multi-line column
+    // container is the sum of the line cross sizes that wrapping its items into the available height gives, each
+    // item taking its max-content width.
+    auto availableMainSize = computeLogicalHeight(LayoutUnit::max(), 0_lu).extent;
+    if (availableMainSize != LayoutUnit::max())
+        availableMainSize = std::max(0_lu, availableMainSize - borderAndPaddingLogicalHeight() - scrollbarLogicalHeight());
+    auto gapBetweenItems = FlexFormattingUtils::computeGap(*this, FlexFormattingUtils::GapType::BetweenItems);
+    auto gapBetweenLines = FlexFormattingUtils::computeGap(*this, FlexFormattingUtils::GapType::BetweenLines);
+
+    LayoutUnit sumOfLineCrossSizes;
+    LayoutUnit lineMainSize;
+    LayoutUnit lineCrossSize;
+    bool lineIsEmpty = true;
+    for (auto& item : items) {
+        if (!lineIsEmpty && lineMainSize + gapBetweenItems + item.hypotheticalMainSize > availableMainSize) {
+            sumOfLineCrossSizes += lineCrossSize + gapBetweenLines;
+            lineMainSize = { };
+            lineCrossSize = { };
+            lineIsEmpty = true;
+        }
+        lineMainSize += item.hypotheticalMainSize + (lineIsEmpty ? 0_lu : gapBetweenItems);
+        lineCrossSize = std::max(lineCrossSize, item.maxContentContribution);
+        lineIsEmpty = false;
+    }
+    return sumOfLineCrossSizes + lineCrossSize;
+}
+
 std::pair<LayoutUnit, LayoutUnit> RenderFlexibleBox::computeIntrinsicLogicalWidthsImplementation() const
 {
     auto scrollbarWidth = scrollbarLogicalWidth();
@@ -316,14 +456,14 @@ std::pair<LayoutUnit, LayoutUnit> RenderFlexibleBox::computeIntrinsicLogicalWidt
         return { scrollbarWidth, scrollbarWidth };
     }
 
-    // FIXME: We're ignoring flex-basis here and we shouldn't. We can't start
-    // honoring it though until the flex shorthand stops setting it to 0. See
-    // https://bugs.webkit.org/show_bug.cgi?id=116117 and
-    // https://crbug.com/240765.
     auto [legendMinWidth, legendMaxWidth] = computeIntrinsicLogicalWidthsForFieldsetLegend();
 
     auto minLogicalWidth = LayoutUnit { };
     auto maxLogicalWidth = LayoutUnit { };
+
+    auto isWrappingColumn = FlexFormattingUtils::isColumnFlow(*this) && FlexFormattingUtils::isMultiline(*this);
+    Vector<ColumnItemContribution> columnItems;
+    bool columnItemsHaveKnownMainSizes = isWrappingColumn;
 
     size_t numItemsWithNormalLayout = 0;
     for (RenderBox* flexItem = firstChildBox(); flexItem; flexItem = flexItem->nextSiblingBox()) {
@@ -338,6 +478,8 @@ std::pair<LayoutUnit, LayoutUnit> RenderFlexibleBox::computeIntrinsicLogicalWidt
         LayoutUnit margin = marginIntrinsicLogicalWidthForChild(*flexItem);
 
         auto [minContentLogicalWidth, maxContentLogicalWidth] = computeChildIntrinsicLogicalWidths(*flexItem);
+        if (!FlexFormattingUtils::isColumnFlow(*this))
+            std::tie(minContentLogicalWidth, maxContentLogicalWidth) = mainSizeContributions(*this, *flexItem, minContentLogicalWidth, maxContentLogicalWidth);
 
         minContentLogicalWidth += margin;
         maxContentLogicalWidth += margin;
@@ -353,7 +495,23 @@ std::pair<LayoutUnit, LayoutUnit> RenderFlexibleBox::computeIntrinsicLogicalWidt
         } else {
             minLogicalWidth = std::max(minContentLogicalWidth, minLogicalWidth);
             maxLogicalWidth = std::max(maxContentLogicalWidth, maxLogicalWidth);
+            if (columnItemsHaveKnownMainSizes) {
+                if (auto hypotheticalMainSize = hypotheticalMainSizeOfColumnItemFromLengths(*this, *flexItem)) {
+                    auto& itemStyle = flexItem->style();
+                    auto mainAxisMargins = Style::evaluateMinimum<LayoutUnit>(itemStyle.marginBefore(writingMode()), 0_lu, itemStyle.usedZoomForLength())
+                        + Style::evaluateMinimum<LayoutUnit>(itemStyle.marginAfter(writingMode()), 0_lu, itemStyle.usedZoomForLength());
+                    columnItems.append({ itemStyle.order().value, *hypotheticalMainSize + mainAxisMargins, maxContentLogicalWidth });
+                } else
+                    columnItemsHaveKnownMainSizes = false;
+            }
         }
+    }
+
+    // FIXME: An item whose height depends on its content would have to be laid out at its max-content width first.
+    // Without that the columns cannot be counted, and the widest item alone sets the max-content width.
+    if (columnItemsHaveKnownMainSizes && columnItems.size() > 1) {
+        std::ranges::stable_sort(columnItems, { }, &ColumnItemContribution::order);
+        maxLogicalWidth = std::max(maxLogicalWidth, maxContentLogicalWidthOfWrappedColumns(columnItems));
     }
 
     if (!FlexFormattingUtils::isColumnFlow(*this) && numItemsWithNormalLayout > 1) {
