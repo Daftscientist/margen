@@ -137,13 +137,13 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 108 | [Multi-column: seven separate causes](gaps/css-multicol-other.md) (opened 2026-12-22) | 7 |  | 7 |  | 6 | 1.2 | layout | rendertree, boxlayout, cssparse | checked |
 | 109 | [Sticky positioning tests that scroll from a script](gaps/css-position-sticky-scripted-scroll.md) (opened 2026-12-22) | 9 |  | 9 |  | 0.5 | 18.0 | harness issue | - | checked |
 | 110 | [Baseline content alignment in grid items: align-content: baseline](gaps/grid-baseline-content-alignment.md) (opened 2026-12-22) | 12 |  | 12 |  | 4 | 3.0 | layout | rendertree, boxlayout | checked |
-| 111 | [The baselines and heights of multi-column containers](gaps/multicol-container-baselines.md) (opened 2026-12-22) | 9 |  | 9 |  | 2 | 4.5 | layout | boxlayout | checked |
+| 111 | [The baselines and heights of multi-column containers](gaps/multicol-container-baselines.md) (opened 2026-12-22) **(7 pass, 2 left)** | 9 |  | 9 |  | 2 | 4.5 | layout | boxlayout | checked |
 | 112 | [Form controls as grid items: fixed theme sizes, button text colour, overflow of text fields](gaps/grid-form-control-items.md) (opened 2026-12-22) | 6 |  | 6 |  | 2 | 3.0 | style | cssstyle | checked |
 | 113 | [Grid: sizes that depend on each other across the two axes](gaps/grid-track-sizing-cycles.md) (opened 2026-12-22) | 9 |  | 9 |  | 5 | 1.8 | layout | rendertree, boxlayout | checked |
 | 114 | [Grid tests whose reference does not follow the specification or needs another font](gaps/grid-tests-against-reference.md) (opened 2026-12-22) | 25 | 2 | 23 |  | 1 | 25.0 | harness issue | - | checked |
 | 115 | [Tables: collapsed borders of spanning cells and groups](gaps/css-tables-collapsed-borders.md) (opened 2026-12-22) | 4 |  | 4 |  | 3 | 1.3 | layout | rendertree, boxpaint | checked |
 | 116 | [Tables: white space, collapsed tracks and overflow](gaps/css-tables-other.md) (opened 2026-12-22) | 7 |  | 7 |  | 4 | 1.8 | layout | rendertree | checked |
-| 117 | [Flexbox: aspect ratios, form controls and intrinsic sizes of items](gaps/css-flexbox-form-controls-and-intrinsic-sizes.md) (opened 2026-12-22) | 14 |  | 14 |  | 6 | 2.3 | layout | boxlayout, rendertree | checked |
+| 117 | [Flexbox: aspect ratios, form controls and intrinsic sizes of items](gaps/css-flexbox-form-controls-and-intrinsic-sizes.md) (opened 2026-12-22) | 12 |  | 12 |  | 6 | 2.0 | layout | boxlayout, rendertree | checked |
 | 118 | [Flexbox: safe alignment, paint order, vertical -webkit-box and text at fractions of a pixel](gaps/css-flexbox-other.md) (opened 2026-12-22) | 9 |  | 9 |  | 4 | 2.2 | layout | boxlayout, boxpaint | checked |
 | 119 | [Two tests that a render tree dump of WebKit contradicts](gaps/wpt-against-render-tree-dumps.md) (opened 2026-12-22) | 2 |  | 2 |  | 0.5 | 4.0 | layout | - | checked |
 | 120 | [flex-wrap: balance and flex-line-count](gaps/css-flex-wrap-balance.md) (opened 2026-12-22) | 29 |  | 29 |  | 4 | 7.2 | style | cssparse, svgdom, boxlayout | checked |
@@ -154,7 +154,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 125 | [Tables: background images of rows and columns behind cells that span](gaps/css-tables-track-backgrounds.md) (opened 2026-12-22) | 4 |  | 4 |  | 2 | 2.0 | paint | boxpaint | checked |
 | | **All 89 groups** | **1752** | **1461** | **120** | **171** | **170.5** | | | | |
 
-The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either. Group 97 holds four LayoutTests that passed before group 16 was done; they are not in the totals either. Group 100 holds two reftests that failed in the baseline but were in no group, group 101 five tests of group 49, and group 102 two tests of group 7; none is added to the totals. Groups 110 to 114 hold the 61 tests of `css/css-grid` that fail after `gap-grid-lanes`: 59 reftests that were in no group, because grid tests were enrolled after the triage (#175), and two cases of group 94. They are not added to the totals.
+The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either. Group 97 holds four LayoutTests that passed before group 16 was done; they are not in the totals either. Group 100 holds two reftests that failed in the baseline but were in no group, group 101 five tests of group 49, and group 102 two tests of group 7; none is added to the totals. Groups 110 to 114 hold the 61 tests of `css/css-grid` that fail after `gap-grid-lanes`: 59 reftests that were in no group, because grid tests were enrolled after the triage (#175), and two cases of group 94. They are not added to the totals. Groups 103 to 109 and 115 to 125 hold the 166 reftests of `css/css-multicol`, `css/css-flexbox`, `css/css-tables` and `css/css-position` that still fail after the package `gap-flex-table-columns`, with its patch to files outside its paths applied; these areas were enrolled after the first triage, so they are not in the totals. Two more failures of `css/css-flexbox` are group 100.
 
 ## Progress
 
@@ -223,7 +223,7 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 39. Computed values that keep a keyword or an angle | `gap-css-d` (2026-12-22) | Done. 2 of 6 pass. The 4 background-position cases contradict their own test file and stay failing ([brief](gaps/css-computed-value-keywords.md)). |
 | 94. Grid lanes: how many times an intrinsic auto repeat repeats | `gap-grid-lanes` (2026-12-22) | Done. 12 of 14 pass; the other two contradict the rest of their files and moved to group 114. |
 | 57. min-width and max-width on table-column-group | `gap-flex-table-columns` (2026-12-22) | Done. 6 of 6 pass with the package's patch to files outside its paths (`gap-flex-table-columns.needs-outside.patch`); without it none changes. |
-| Multi-column, flexbox, tables and positioning (enrolled after the first triage) | `gap-flex-table-columns` (2026-12-22) | Of 338 failing reftests, 31 pass with the package alone and 137 more with its patch. Tests of other areas pass too: one of `css/css-grid` with the package alone, and with the patch group 57, 12 of `css/css-lists` (files that start with a byte order mark), one of `css/css-backgrounds` and another one of `css/css-grid`. The rest is in group 100 (2) and the groups 103 to 109 and 115 to 125 (168), each with a checked cause. The layout of `column-height` and `column-wrap` (group 28 made them parse) is in the patch. |
+| Multi-column, flexbox, tables and positioning (enrolled after the first triage) | `gap-flex-table-columns` (2026-12-22) | Of 315 failing reftests, 31 pass with the package alone and 116 more with its patch. Tests of other areas pass too: five of `css/css-grid` with the package alone (group 111), and with the patch group 57 and two more of `css/css-grid`. The rest is in group 100 (2) and the groups 103 to 109 and 115 to 125 (166), each with a checked cause. The layout of `column-height` and `column-wrap` (group 28 made them parse) is in the patch. |
 
 Together `gap-css-a` made 313 more tests pass, with no regression in either baseline.
 
@@ -1812,9 +1812,10 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 ### 111. The baselines and heights of multi-column containers
 
 - **Tests:** 9 (9 WPT reftests). List: [gaps/tests/multicol-container-baselines.txt](gaps/tests/multicol-container-baselines.txt). Opened 2026-12-22 by `gap-grid-lanes`.
+- **Status:** 5 of 9 pass (`gap-flex-table-columns`, 2026-12-22) and 2 more with that package's patch. The list holds the 2 that are left.
 - **Examples:**
   - WPT reftest: `css/css-grid/grid-lanes/alignment/grid-lanes-align-content-001.html`
-  - WPT reftest: `css/css-grid/grid-lanes/baseline/column-grid-lanes-container-baseline-001a.html`
+  - WPT reftest: `css/css-grid/grid-lanes/baseline/column-grid-lanes-container-baseline-008.html`
 - **Cause:** The references of these grid lanes tests are multi-column containers, and ours get the baseline and the breaks between columns wrong. The grid lanes pages look as they should.
 - **Crates:** `boxlayout`
 - **Files:** `webkit/Source/WebCore/layout/algorithms/g5/m/`; `RenderBlockFlow`, where the baselines of a block container are read
@@ -1883,14 +1884,14 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 
 ### 117. Flexbox: aspect ratios, form controls and intrinsic sizes of items
 
-- **Tests:** 14 (14 WPT reftests). List: [gaps/tests/css-flexbox-form-controls-and-intrinsic-sizes.txt](gaps/tests/css-flexbox-form-controls-and-intrinsic-sizes.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Tests:** 12 (12 WPT reftests). List: [gaps/tests/css-flexbox-form-controls-and-intrinsic-sizes.txt](gaps/tests/css-flexbox-form-controls-and-intrinsic-sizes.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
 - **Examples:**
   - WPT reftest: `css/css-flexbox/align-self-016.html`
   - WPT reftest: `css/css-flexbox/aspect-ratio-intrinsic-size-009.html`
 - **Cause:** The size of a flex item comes from a width or height that is not the one of the specification; the brief names it for each test.
 - **Crates:** `boxlayout`, `rendertree`
 - **Files:** `webkit/Source/WebCore/layout/formattingContexts/flex/`; `webkit/Source/WebCore/layout/algorithms/g5/f/`; `crates/rendertree/native/Source/WebCore/rendering/RenderFlexibleBox*`
-- **Stage:** layout. **Effort:** 6 days; 2.3 tests per day. **Cause is:** checked.
+- **Stage:** layout. **Effort:** 6 days; 2.0 tests per day. **Cause is:** checked.
 - **Brief:** [gaps/css-flexbox-form-controls-and-intrinsic-sizes.md](gaps/css-flexbox-form-controls-and-intrinsic-sizes.md)
 
 ### 118. Flexbox: safe alignment, paint order, vertical -webkit-box and text at fractions of a pixel
