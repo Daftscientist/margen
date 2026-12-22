@@ -6,6 +6,8 @@ Start with the [README](../README.md) for what Margen is.
 
 | Doc | What it covers |
 |---|---|
+| [STATUS.md](STATUS.md) | What works today, part by part |
+| [CRATES.md](CRATES.md) | Every crate: what goes in, what comes out, and which to combine for a job |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How Margen is built: the fork, the crates, the rules that keep them independent, the language bindings |
 | [ROADMAP.md](ROADMAP.md) | What works today, what is being worked on, the stages ahead, open questions |
 | [BINDINGS.md](BINDINGS.md) | The web APIs as a C ABI and the language packages on top of it: the design, the supported languages, the public API |
@@ -26,7 +28,7 @@ Start with the [README](../README.md) for what Margen is.
 | [FUZZING.md](FUZZING.md) | Fuzzing and sanitizer runs: what runs, what was found, what is not covered |
 | [SIZE.md](SIZE.md) | Release size: measurements, budgets and how the check works |
 | [LICENSING.md](LICENSING.md) | How each file is licensed, what the LGPL asks of a program that uses the crates, which crates are free of it, and the release checklist. [licences.tsv](licences.tsv) lists the licence of every file that is not under Margen's own licence |
-| [assets/](assets/README.md) | The brand pack (logos, colours, fonts) and the crate diagram the README shows, and the script that draws the diagram |
+| [assets/](assets/README.md) | The brand pack (logos, colours, fonts) and the README's pictures, with the script that draws them |
 | [layers.txt](layers.txt) | The directory layering `scripts/dir-deps.py` uses to find wrong-way dependencies in the whole-engine build. Not the crate order (that is in [ARCHITECTURE.md](ARCHITECTURE.md#layers)) |
 
 ## History
@@ -42,3 +44,16 @@ These describe earlier stages. They are kept because the reasoning behind many d
 | [ARCHITECTURE-PHASE2.md](ARCHITECTURE-PHASE2.md) | The first design for separate components |
 | [CUT-PLAN.md](CUT-PLAN.md) | The original plan for splitting WebCore into layers |
 | [KNOWN-ISSUES.md](KNOWN-ISSUES.md), [ki/](ki/) | Phase 1's known issues and their analyses; all closed |
+
+## Repository layout
+
+| Path | What |
+|---|---|
+| [`crates/`](../crates/) | The crates you use. [`crates/support/`](../crates/support/README.md) holds the shared helpers, [`crates/internal/`](../crates/internal/README.md) the plumbing and [`crates/hosts/`](../crates/hosts/README.md) the platform hosts. Each C++ crate has `native/`, the C++ it owns; each file exists in one crate only, and is edited there |
+| [`examples/`](../examples/) | Programs that join the crates. [`html-to-png`](../examples/html-to-png/README.md) takes a page through every step to a picture |
+| [`bindings/`](../bindings/README.md) | The language packages over the C ABI (JavaScript on Bun and Node, Python, Go, C#, Swift; Bun and Python are the supported ones, with C and C++ through the headers), the shared conformance suite and its runners, their templates, and the test double the unsupported ones are tested against. Rust is the [`margen`](../crates/margen/README.md) crate |
+| [`fuzz/`](../fuzz/README.md) | The fuzz targets for the parsers and the style engine, their seed inputs and the inputs of past bugs ([docs/FUZZING.md](FUZZING.md)) |
+| [`webkit/`](../webkit/) | The WebKit code no crate has claimed yet; it shrinks as crates take their files. Tag `webkitgtk-2.54.3-pristine` is the untouched import |
+| [`scripts/`](../scripts/) | Build and check tooling: `margen-build` (remote builds), `margen-vendor` (syntax checks), `check-one-owner.py`, and the old CMake-build tools ([guide](../scripts/README.md)) |
+| [`tests/`](../tests/) | Reference tests, golden lists, samples, fuzzing ([guide](../tests/README.md)) |
+| [`docs/`]() | [Architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), plans and decisions; [index](README.md). [`docs/reference/`](reference/README.md) and [`docs/site/`](site/README.md) are the sources of the [API documentation](https://daftscientist.github.io/margen/) |

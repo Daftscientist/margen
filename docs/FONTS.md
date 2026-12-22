@@ -4,7 +4,7 @@ A plain [textshape](../crates/support/textshape/README.md) cascade works without
 
 ## What ships
 
-The [bundle](../crates/support/margen-fonts/README.md) takes **3,276,504 bytes** (3.12 MiB) before compression. The ten text faces use the SIL Open Font License 1.1. A separate public-domain test face accounts for 21,768 of those bytes. See the [notices](../LICENSES/README.md).
+The [bundle](../crates/support/margen-fonts/README.md) takes **3,276,504 bytes** (3.12 MiB) before compression. The ten text faces use the SIL Open Font License 1.1. A separate public-domain test face accounts for 21,768 of those bytes. See the [notices](../crates/support/margen-fonts/notices/README.md).
 
 | Faces in fallback order | Coverage | Bytes |
 |---|---|---:|

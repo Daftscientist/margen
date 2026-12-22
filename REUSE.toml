@@ -163,6 +163,24 @@ precedence = "closest"
 SPDX-FileCopyrightText = "The font's authors (see the OFL.txt next to it)"
 SPDX-License-Identifier = "OFL-1.1"
 
+# Instrument Sans, embedded in a style sheet
+[[annotations]]
+path = [
+    "docs/assets/readme/source/font.css",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "The font's authors (see the OFL.txt next to it)"
+SPDX-License-Identifier = "OFL-1.1"
+
+# logos of the languages
+[[annotations]]
+path = [
+    "docs/assets/readme/source/logos/**",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "Gil Barbara (github.com/gilbarbara/logos)"
+SPDX-License-Identifier = "CC0-1.0"
+
 # variable-font test fonts from Chromium
 [[annotations]]
 path = [

@@ -247,7 +247,7 @@ The [engine-tests](../crates/internal/engine-tests/README.md) crate checks this 
 
 ## Web APIs in other languages
 
-Margen has no JavaScript engine. Instead, the APIs that JavaScript sees (DOM, CSSOM, events, observers and the rest; the list is in the [README](../README.md#web-apis-in-any-language)) are generated from WebKit's WebIDL files into a C ABI, and from there into language packages.
+Margen has no JavaScript engine. Instead, the APIs that JavaScript sees (DOM, CSSOM, events, observers and the rest; the list is in the [README](CRATES.md#web-apis-in-any-language)) are generated from WebKit's WebIDL files into a C ABI, and from there into language packages.
 
 - **Source.** The `.idl` files under `webkit/Source/WebCore` define each interface exactly as browsers expose it. `margen-bindgen` reads them, in WebKit's dialect, and writes C instead of JavaScript bindings (WebKit's own generator scripts in `webkit/Source/WebCore/bindings/scripts/` are not used).
 - **Shape.** Objects are opaque handles with explicit reference counting; attributes become getter and setter functions; callbacks (event listeners, observer callbacks) are function pointers with a user-data pointer; errors are returned, not thrown.
