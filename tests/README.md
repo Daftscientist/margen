@@ -36,7 +36,7 @@ Exclusion is mechanical: [`scripts/reftest-manifest.py`](../scripts/reftest-mani
 
 | Reason | Meaning | Count |
 |---|---|---|
-| `script` | Uses `<script>`. Margen has no JavaScript. | 3,287 |
+| `script` | Uses `<script>`. Margen has no JavaScript. | 3,305 |
 | `iframe`, `object`, `embed` | Embeds another document; not supported | 253 |
 | `canvas`, `video`, `audio` | Uses elements removed from Margen | 168 |
 | `print` | A print-layout test | 88 |
