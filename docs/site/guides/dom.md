@@ -114,8 +114,8 @@ tree in one step.
 ## Events
 
 Events are the web's: the same types, the same capture and bubble phases, the same order of listeners. They run
-synchronously, on the window's thread, from inside the call that caused them: `dispatchEvent`, `click()`, or input
-you deliver with `window.pointer(...)` and `window.key(...)`.
+synchronously, from inside the call that caused them (`dispatchEvent`, `click()`, or input you deliver with
+`window.pointer(...)` and `window.key(...)`), on the thread that made that call: see [Threads](threads.md).
 
 A listener is a plain function in Python, Rust, C++ and Bun. In C it is an `EventListener` handle made from a
 function pointer. Keep the listener if you will remove it: removing takes the same listener object.

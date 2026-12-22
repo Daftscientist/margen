@@ -4,8 +4,8 @@
  * The runtime layer under the generated modules: loading the library through a backend, and the base class of every
  * interface wrapper. Nothing here is specific to one interface or one backend. It implements, for JavaScript, the rules of
  * docs/BINDINGS.md: every handle owns one reference and releases it once (section 2); a failing call throws (section
- * 9); a callback is a function the engine calls back (section 8); handles dropped off the document thread are released
- * later (section 18). Strings, numbers and the C calls themselves are in the backend (backends/node.js with
+ * 9); a callback is a function the engine calls back (section 8); a call is handed to the engine's thread and
+ * the callback it causes runs on the calling JavaScript thread (section 18). Strings, numbers and the C calls themselves are in the backend (backends/node.js with
  * addon/node_runtime.c, or backends/bun.js).
  *
  * The generated modules (`dom.js`, ...) import from here; application code does not.
@@ -34,10 +34,11 @@ let backendName = null;
  * a `bun build --compile` executable); under Node, a Node-API addon does. `MARGEN_BACKEND=bun` or `MARGEN_BACKEND=node`
  * chooses one by hand. See backends/index.js.
  *
- * The thread that loads it is the document thread: every web API call has to be made from it (docs/BINDINGS.md,
- * section 18). `file` names what the backend loads: the addon (`margen.node`) for Node, the shared library for Bun.
- * Without it the environment variable `MARGEN_NODE_ADDON` (Node) or `MARGEN_LIBRARY` (Bun) is used. Calling `load`
- * again returns the same object.
+ * Every JavaScript thread, the main one or a worker, loads the package for itself and uses documents of its own; a
+ * document cannot be passed from one to another. The engine runs on a thread of its own, which each call is handed to
+ * (docs/BINDINGS.md, section 18). `file` names what the backend loads: the addon (`margen.node`) for Node, the shared
+ * library for Bun. Without it the environment variable `MARGEN_NODE_ADDON` (Node) or `MARGEN_LIBRARY` (Bun) is used.
+ * Calling `load` again on the same thread returns the same object.
  */
 function load(file) {
   if (loaded) return loaded;
@@ -116,6 +117,48 @@ function handleOrNull(value, Class, name) {
   return value === null || value === undefined ? null : handleOf(value, Class, name);
 }
 
+/**
+ * Calls waiting for their turn (see `runAsync`).
+ * @type {Array<{call: () => any, resolve: (value: any) => void, reject: (reason: any) => void}>}
+ */
+let waitingCalls = [];
+
+/** Runs the calls that were waiting when this turn of the event loop began, in the order they were made. */
+function runWaitingCalls() {
+  const turn = waitingCalls;
+  waitingCalls = [];
+  for (const { call, resolve, reject } of turn) {
+    try {
+      resolve(call());
+    } catch (error) {
+      reject(error);
+    }
+  }
+}
+
+/**
+ * Runs `call` in a later turn of the event loop and returns a promise for its result (a rejection carries what it
+ * threw), so that promises, timers and I/O that are waiting get their turn before it. Every generated operation has an
+ * `...Async` variant that is this around the call, and `runAsync(() => { ...many calls... })` runs several in one turn.
+ *
+ * Calls started this way run one at a time, in the order they were started, and the calls that were waiting for a turn
+ * run together in it. The call itself still occupies the JavaScript thread while the engine works: it is handed to the
+ * engine's thread and waited for, a few microseconds, so what the promise buys today is the event loop's turn-taking and
+ * the ordering, not parallel work (docs/STUBS.md, "Threads and concurrency").
+ *
+ * @template T
+ * @param {() => T} call
+ * @returns {Promise<T>}
+ */
+function runAsync(call) {
+  if (typeof call !== 'function') throw new TypeError('call must be a function');
+  load();
+  return new Promise((resolve, reject) => {
+    if (waitingCalls.length === 0) setImmediate(runWaitingCalls);
+    waitingCalls.push({ call, resolve, reject });
+  });
+}
+
 const defaultCallbackErrorHandler = (error) => console.error('Uncaught exception in a Margen callback:', error);
 let reportCallbackError = defaultCallbackErrorHandler;
 
@@ -142,7 +185,8 @@ function guardCallback(callback) {
   };
 }
 
-/** Runs the releases that other threads queued. The host calls this from its loop, on the document thread. */
+/** Runs the releases that `margen_release_later` queued (a binding never queues one itself: a collected wrapper
+ * releases at once, through the hand-over). Any thread may call it. */
 function drainReleaseQueue() {
   native.drainReleaseQueue();
 }
@@ -158,6 +202,7 @@ module.exports = {
   handleOf,
   handleOrNull,
   guardCallback,
+  runAsync,
   setCallbackErrorHandler,
   drainReleaseQueue,
 };

@@ -13,9 +13,10 @@
  * event handler attributes as plain attributes.
  *
  * Every function follows margen/abi.h: a window is a reference-counted handle released with margen_window_release,
- * strings are UTF-8 with a length, and a function that can fail returns a margen_status and sets the last error. A
- * window belongs to the document thread, the thread that created the first window (or called margen_init); call
- * every function there.
+ * strings are UTF-8 with a length, and a function that can fail returns a margen_status and sets the last error. Any
+ * thread may call any function: the engine runs on a thread of its own (the document thread), calls from other threads
+ * are handed to it and wait for the result, and callbacks run on the thread whose call caused them (margen/abi.h,
+ * "Threads").
  *
  * This header is the one declaration of these functions: the C++ that defines them (shim/window.cpp) includes it, and
  * the crate's Rust declarations are generated from it. Plain C11; it also compiles as C++.
@@ -73,8 +74,8 @@ MARGEN_API void margen_window_init_default(margen_window_init* out);
 /*
  * Makes a window: parses `init->html` into its document as a browser would, with the settings in `init`, and checks
  * the engine list (a missing engine that another needs is an error that says what to add). `init` may be NULL for
- * every default. On success *result is a new reference. The first window makes the calling thread the document thread
- * (margen_init); on another thread this fails with MARGEN_INVALID_STATE_ERR.
+ * every default. On success *result is a new reference. The first call starts the engine thread (margen_init); a
+ * window made on any thread can be used from any thread.
  */
 MARGEN_API margen_status margen_window_new(const margen_window_init* init, margen_window** result);
 

@@ -17,9 +17,9 @@ document as inert elements.
 
 import ctypes
 from ctypes import POINTER, byref, c_bool, c_double, c_int32, c_size_t, c_uint32, c_void_p
-from typing import Iterable, Optional
+from typing import Any, Callable, Iterable, Optional
 
-from ._runtime import Function, Str, check, release_handle, str_arg
+from ._runtime import Function, Str, check, release_handle, run_async, run_on_document_thread, str_arg
 from .dom import Document
 
 __all__ = ["Window", "Engine", "Style", "Layout"]
@@ -119,25 +119,60 @@ class Window:
         check(_margen_window_new(byref(init), byref(result)))
         self._ptr = result.value
 
+    def _live(self):
+        if not self._ptr:
+            raise ValueError("the window is closed")
+        return self._ptr
+
     @property
     def document(self) -> Document:
-        """`window.document`."""
-        return Document._wrap(_margen_window_document(self._ptr))
+        """`window.document`. It stays valid after the window is closed or collected: it is a reference of its own."""
+        return Document._wrap(_margen_window_document(self._live()))
 
     @property
     def inner_width(self) -> int:
         """`window.innerWidth`: the viewport's width in CSS pixels."""
-        return _margen_window_inner_width(self._ptr)
+        return _margen_window_inner_width(self._live())
 
     @property
     def inner_height(self) -> int:
         """`window.innerHeight`."""
-        return _margen_window_inner_height(self._ptr)
+        return _margen_window_inner_height(self._live())
 
     @property
     def device_pixel_ratio(self) -> float:
         """`window.devicePixelRatio`."""
-        return _margen_window_device_pixel_ratio(self._ptr)
+        return _margen_window_device_pixel_ratio(self._live())
+
+    def close(self) -> None:
+        """Lets go of the window now instead of when it is collected. Documents and elements already taken from it stay
+        valid. Closing twice does nothing; using a closed window raises `ValueError`. `with Window(...) as window:`
+        closes it at the end of the block."""
+        pointer = self._ptr
+        if pointer:
+            self._ptr = None
+            release_handle(pointer, _margen_window_release)
+
+    def __reduce_ex__(self, protocol):
+        raise TypeError("Window wraps an object of the engine and cannot be copied or pickled")
+
+    def __enter__(self) -> "Window":
+        self._live()
+        return self
+
+    def __exit__(self, exc_type, exc, traceback) -> None:
+        self.close()
+
+    def batch(self, function: Callable[[Document], Any]) -> Any:
+        """Runs `function(window.document)` on the document thread and returns its result. The calls it makes are direct,
+        so a thousand of them cost what one does from another thread (docs/BINDINGS.md, section 18). From an `async`
+        function use `await window.batch_async(function)`."""
+        return run_on_document_thread(lambda: function(self.document))
+
+    async def batch_async(self, function: Callable[[Document], Any]) -> Any:
+        """`batch`, for asyncio: the event loop keeps running while the document thread works. It takes its turn with the
+        other `_async` calls, so it runs after those started before it."""
+        return await run_async(self.batch, function)
 
     def __del__(self):
         pointer = getattr(self, "_ptr", None)
@@ -146,4 +181,6 @@ class Window:
             release_handle(pointer, _margen_window_release)
 
     def __repr__(self):
+        if not self._ptr:
+            return "<Window closed>"
         return f"<Window {self.inner_width}x{self.inner_height} at {self._ptr:#x}>"

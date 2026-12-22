@@ -44,20 +44,19 @@ return WTF::adoptRef(*new MargenIntersectionObserverCallback(context, callback))
 }
 ~MargenIntersectionObserverCallback()
 {
-if (m_callback.free_user_data)
-m_callback.free_user_data(m_callback.user_data);
+margen::abi::freeUserData(m_callback.free_user_data, m_callback.user_data);
 }
     bool hasCallback() const final { return !!m_callback.invoke; }
     WebCore::CallbackResult<void> invoke(WebCore::IntersectionObserver&, const WTF::Vector<WTF::Ref<WebCore::IntersectionObserverEntry>>& entries, WebCore::IntersectionObserver& observer) final
     {
         BorrowedHandleSlice<margen_intersection_observer_entry_slice, margen_intersection_observer_entry> slice { entries };
-        m_callback.invoke(m_callback.user_data, slice.c(), borrowHandle<margen_intersection_observer>(observer));
+        margen::abi::onWaitingThread([&] { m_callback.invoke(m_callback.user_data, slice.c(), borrowHandle<margen_intersection_observer>(observer)); });
         return { };
     }
     WebCore::CallbackResult<void> invokeRethrowingException(WebCore::IntersectionObserver&, const WTF::Vector<WTF::Ref<WebCore::IntersectionObserverEntry>>& entries, WebCore::IntersectionObserver& observer) final
     {
         BorrowedHandleSlice<margen_intersection_observer_entry_slice, margen_intersection_observer_entry> slice { entries };
-        m_callback.invoke(m_callback.user_data, slice.c(), borrowHandle<margen_intersection_observer>(observer));
+        margen::abi::onWaitingThread([&] { m_callback.invoke(m_callback.user_data, slice.c(), borrowHandle<margen_intersection_observer>(observer)); });
         return { };
     }
 

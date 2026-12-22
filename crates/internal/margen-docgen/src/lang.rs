@@ -269,7 +269,7 @@ pub fn rust_in(api: &Api, t: &Ty, omittable: bool) -> String {
         Ty::Dictionary(d) => format!("&{}", rty(d)),
         Ty::Union(u) if omittable => format!("Option<&{}>", rust_union(u)),
         Ty::Union(u) => format!("&{}", rust_union(u)),
-        Ty::Callback(c) => format!("impl {} + 'static", rust_callback_trait(api, c)),
+        Ty::Callback(c) => format!("impl {} + Send + 'static", rust_callback_trait(api, c)),
         Ty::Sequence(e) => format!("&[{}]", rust_elem_in(e)),
         Ty::Undefined => "()".into(),
         other => format!("/* {other} */"),

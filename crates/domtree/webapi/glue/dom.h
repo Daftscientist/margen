@@ -435,14 +435,13 @@ return WTF::adoptRef(*new MargenMutationCallback(context, callback));
 }
 ~MargenMutationCallback()
 {
-if (m_callback.free_user_data)
-m_callback.free_user_data(m_callback.user_data);
+margen::abi::freeUserData(m_callback.free_user_data, m_callback.user_data);
 }
     bool hasCallback() const final { return !!m_callback.invoke; }
     WebCore::CallbackResult<void> invoke(WebCore::MutationObserver&, const WTF::Vector<WTF::Ref<WebCore::MutationRecord>>& entries, WebCore::MutationObserver& observer) final
     {
         BorrowedHandleSlice<margen_mutation_record_slice, margen_mutation_record> slice { entries };
-        m_callback.invoke(m_callback.user_data, slice.c(), borrowHandle<margen_mutation_observer>(observer));
+        margen::abi::onWaitingThread([&] { m_callback.invoke(m_callback.user_data, slice.c(), borrowHandle<margen_mutation_observer>(observer)); });
         return { };
     }
 
@@ -465,12 +464,12 @@ public:
     }
     ~MargenEventListener()
     {
-        if (m_freeUserData)
-            m_freeUserData(m_userData);
+        margen::abi::freeUserData(m_freeUserData, m_userData);
     }
     void handleEvent(WebCore::ScriptExecutionContext&, WebCore::Event& event) final
     {
-        m_handleEvent(m_userData, borrowHandle<margen_event>(event));
+        // On the thread that dispatched the event, while it waits (docs/BINDINGS.md, section 18).
+        margen::abi::onWaitingThread([&] { m_handleEvent(m_userData, borrowHandle<margen_event>(event)); });
     }
 
 private:
@@ -496,12 +495,11 @@ public:
     }
     ~MargenNodeFilter()
     {
-        if (m_freeUserData)
-            m_freeUserData(m_userData);
+        margen::abi::freeUserData(m_freeUserData, m_userData);
     }
     WebCore::CallbackResult<unsigned short> acceptNode(WebCore::Node& node) final
     {
-        return static_cast<unsigned short>(m_acceptNode(m_userData, borrowHandle<margen_node>(node)));
+        return margen::abi::onWaitingThread([&] { return static_cast<unsigned short>(m_acceptNode(m_userData, borrowHandle<margen_node>(node))); });
     }
     WebCore::CallbackResult<unsigned short> acceptNodeRethrowingException(WebCore::Node& node) final
     {

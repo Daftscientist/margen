@@ -1,15 +1,17 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
-# The runner side of the GitHub Actions build backend: the steps of .github/workflows/remote-build.yml that are more than
-# a line. Run from the root of the checkout, on a GitHub-hosted Ubuntu runner.
+# The runner side of the GitHub Actions build backend: the steps of .github/workflows/remote-build.yml, and of the engine
+# job of bindings.yml, that are more than a line. Run from the root of the checkout, on a GitHub-hosted Ubuntu runner.
 #
 #   runner.sh prepare GB     make sure a disk has GB gigabytes free, removing preinstalled toolchains the builds do not use
 #                            if needed, and choose the work directory on the disk with the most room (exported as WORK);
 #                            also checks $CACHE_NAME, the name of the set of caches the run uses
-#   runner.sh image KIND     the toolchain image of .depot/KIND.Dockerfile (cargo or engine), exported as IMAGE: pulled
+#   runner.sh image KIND     the toolchain image of .depot/KIND.Dockerfile (cargo, engine or bindings), exported as IMAGE: pulled
 #                            from ghcr.io when this version of the Dockerfile was built before, else built here and pushed
 #   runner.sh crates         build and test $CRATES (scripts/gha-build/crates.sh) in the cargo image; results in $WORK/out
+#   runner.sh bindings       the language bindings against the real engine (scripts/gha-build/bindings.sh) in the bindings
+#                            image; results in $WORK/out. Fails when a step failed
 #   runner.sh engine         the engine stage of scripts/margen-engine in the engine image; results in $WORK/out. Exports
 #                            SUITES_OK=1 when the test-suite checkouts are complete, and so fit to be cached
 #   runner.sh summary DIR    a Markdown summary of the engine results in DIR, for the job summary
@@ -91,6 +93,25 @@ crates() {
   echo "--- compiler cache"; cat "$WORK/out/sccache.txt" 2>/dev/null
 }
 
+bindings() {
+  local args step status=0; mapfile -t args < <(cache_env)
+  mkdir -p "$WORK/out" "$WORK/cargo-registry" "$WORK/target"
+  # As for the crates. The tests write into the checkout (each language's build directory), which this job then throws away;
+  # Go must not ask git about a checkout that another user owns.
+  docker run --rm -v "$PWD:/src" -w /src -v "$WORK/target:/src/target" -v "$WORK/cargo-registry:/root/.cargo/registry" \
+    -v "$WORK/out:/out" -e JOBS -e OUT=/out -e GOFLAGS=-buildvcs=false \
+    -e SCCACHE_GHA_ENABLED=true -e SCCACHE_GHA_VERSION="margen-bindings-$IMAGE_TAG-$CACHE_NAME" "${args[@]}" \
+    "$IMAGE" bash scripts/gha-build/bindings.sh
+  for step in build rust languages check; do
+    grep -q "^$step=OK" "$WORK/out/summary.txt" 2>/dev/null && continue
+    status=1; echo "::error::$step did not pass"
+    grep -E "error|FAILED|panicked|not ok|undefined" "$WORK/out/$step.log" 2>/dev/null | head -30
+    tail -40 "$WORK/out/$step.log" 2>/dev/null
+  done
+  echo "--- compiler cache"; cat "$WORK/out/sccache.txt" 2>/dev/null
+  return "$status"
+}
+
 engine() {
   mkdir -p "$WORK/out" "$WORK/cache/src" "$WORK/cache/build" "$WORK/cache/ccache" "$WORK/cache/suites"
   # The context Depot gets (.depot/engine.Dockerfile.dockerignore): webkit/, scripts/, tests/ and crates/, without build
@@ -124,9 +145,10 @@ summary() {
 
 case "${1:-}" in
   prepare) prepare "${2:?gigabytes}" ;;
-  image) image "${2:?cargo or engine}" ;;
+  image) image "${2:?cargo, engine or bindings}" ;;
   crates) crates ;;
+  bindings) bindings ;;
   engine) engine ;;
   summary) summary "${2:?results directory}" ;;
-  *) sed -n '4,16p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '4,19p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

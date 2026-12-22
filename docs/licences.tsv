@@ -1,7 +1,9 @@
 path	licence	kind	basis	origin	crate
 bindings/c/test/conformance.c	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/c/test/json.h	LGPL-2.1-or-later	copyleft	tag	own	-
+bindings/c/test/semantics.c	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/cpp/test/conformance.cpp	LGPL-2.1-or-later	copyleft	tag	own	-
+bindings/cpp/test/semantics.cpp	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/js/addon/window_addon.c	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/testdouble/include/margen/window.h	LGPL-2.1-or-later	copyleft	tag	own	-
 crates/animtimeline/native/Source/WebCore/animation/AcceleratedEffectStackUpdater.cpp	BSD-2-Clause	permissive	header	webkit	animtimeline
@@ -3455,6 +3457,7 @@ crates/internal/gfxtypes/native/Source/WebCore/platform/graphics/transforms/Tran
 crates/internal/gfxtypes/native/Source/WebCore/platform/graphics/transforms/TranslateTransformOperation.h	LGPL-2.0-or-later	copyleft	header	webkit	gfxtypes
 crates/internal/gfxtypes/native/Source/WebCore/platform/text/WritingMode.h	BSD-3-Clause	permissive	header	webkit	gfxtypes
 crates/internal/margen-abi/cxx/abi.cpp	LGPL-2.1-or-later	copyleft	tag	own	margen-abi
+crates/internal/margen-abi/cxx/engine_link.h	LGPL-2.1-or-later	copyleft	tag	own	margen-abi
 crates/internal/margen-bindgen/generated/glue/cssom_view.cpp	LGPL-2.1-or-later	copyleft	tag	generated	margen-bindgen
 crates/internal/margen-bindgen/generated/glue/cssom_view.h	LGPL-2.1-or-later	copyleft	tag	generated	margen-bindgen
 crates/internal/margen-bindgen/generated/glue/drag_drop.cpp	LGPL-2.1-or-later	copyleft	tag	generated	margen-bindgen

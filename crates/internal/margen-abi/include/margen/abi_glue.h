@@ -24,11 +24,13 @@
 
 #include <atomic>
 #include <concepts>
+#include <optional>
 #include <span>
 #include <type_traits>
 #include <utility>
 #include <wtf/Assertions.h>
 #include <wtf/Function.h>
+#include <wtf/MainThread.h>
 #include <wtf/Ref.h>
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
@@ -36,8 +38,10 @@
 #include <wtf/text/AtomString.h>
 #include <wtf/text/WTFString.h>
 
-// Debug builds check that the calling thread is the document thread (see "Threads" in margen/abi.h). While the test
-// counters are on (margen_testing_enable), every build also counts a call made from another thread.
+// Every function that reaches the engine runs on the document thread: the exported entry points begin with
+// MARGEN_ON_DOCUMENT_THREAD (below), which hands a call from any other thread over. This is the check that what runs
+// is where it should. Debug builds assert it. While the test counters are on (margen_testing_enable), every build
+// also counts a call that reached the engine on another thread, which only a bypass of the hand-over can cause.
 #define MARGEN_ASSERT_DOCUMENT_THREAD() \
     do { \
         ASSERT(margen_is_document_thread()); \
@@ -69,6 +73,83 @@ void trackObject(const void* key, WTF::Function<bool()>&& alive);
 } // namespace margen::abi
 
 namespace margen::abi {
+
+// ---- Threads: calls from any thread ---------------------------------------------------------------------------
+//
+// See "Threads" in margen/abi.h for the rules. In short: a call made on another thread is handed to the document
+// thread and the caller waits; a callback runs on the thread of the call that caused it, while that call waits.
+
+using JobFunction = void (*)(void*);
+
+// The length of the string that the last function on this thread returned (margen_last_string_length), for callers that
+// cannot read a struct returned by value. Per thread, so a call handed over from another thread brings it back.
+inline thread_local size_t lastStringLength = 0;
+
+// True on the document thread (WebKit's main thread).
+inline bool onDocumentThread() { return WTF::isMainThread(); }
+
+// Run function(context) on the document thread and wait for it, directly when this already is that thread. The last
+// error the function records is recorded for the calling thread too. False, running nothing and recording an
+// InvalidStateError, when the document thread cannot run it.
+bool runOnDocumentThread(JobFunction function, void* context);
+
+// Run function(context) on the thread that waits for the call the document thread is running, and wait for it. False,
+// running nothing, when no thread waits (the document thread runs the work itself, or a job posted for it): the caller
+// then runs it in place.
+bool runOnWaitingThread(JobFunction function, void* context);
+
+namespace detail {
+template<typename F> void callFunctor(void* context) { (*static_cast<F*>(context))(); }
+} // namespace detail
+
+// Run `function` on the document thread and return its result. Not on that thread, the call is handed over and this one
+// waits. When the document thread cannot run it, a status result is MARGEN_INVALID_STATE_ERR (the message is the last
+// error) and any other result is its zero value.
+template<typename F> auto onDocumentThread(F&& function) -> std::invoke_result_t<F&>
+{
+    using Result = std::invoke_result_t<F&>;
+    if (onDocumentThread())
+        return function();
+    if constexpr (std::is_void_v<Result>) {
+        runOnDocumentThread(&detail::callFunctor<F>, &function);
+    } else {
+        std::optional<Result> result;
+        auto call = [&] { result.emplace(function()); };
+        if (!runOnDocumentThread(&detail::callFunctor<decltype(call)>, &call)) {
+            if constexpr (std::is_same_v<Result, margen_status>)
+                return MARGEN_INVALID_STATE_ERR;
+            else
+                return Result { };
+        }
+        return std::move(*result);
+    }
+}
+
+// Run `function` on the thread that waits for the current call, and return its result; in place when none waits. This is
+// how the engine calls a C callback or frees its user data, so that a listener runs on the thread that dispatched the
+// event rather than on the engine thread.
+template<typename F> auto onWaitingThread(F&& function) -> std::invoke_result_t<F&>
+{
+    using Result = std::invoke_result_t<F&>;
+    static_assert(!std::is_reference_v<Result>, "a callback returns a value");
+    if constexpr (std::is_void_v<Result>) {
+        if (!runOnWaitingThread(&detail::callFunctor<F>, &function))
+            function();
+    } else {
+        std::optional<Result> result;
+        auto call = [&] { result.emplace(function()); };
+        if (!runOnWaitingThread(&detail::callFunctor<decltype(call)>, &call))
+            call();
+        return std::move(*result);
+    }
+}
+
+// Free a callback's user data (see UserData).
+inline void freeUserData(margen_free_fn free, void* data)
+{
+    if (free)
+        onWaitingThread([&] { free(data); });
+}
 
 // ---- Strings ------------------------------------------------------------------------------------------------
 
@@ -190,8 +271,9 @@ template<typename To, typename From> To* upcast(From* handle)
 
 // ---- Callbacks ----------------------------------------------------------------------------------------------
 
-// A C caller's user data and the function that frees it. The function runs exactly once, when this is
-// destroyed, on the document thread. Move-only.
+// A C caller's user data and the function that frees it. The function runs exactly once, when this is destroyed.
+// This is destroyed on the document thread, but the function runs where a callback would (freeUserData): on the
+// thread waiting for the call that dropped the data, or on the document thread when none waits. Move-only.
 class UserData {
     WTF_MAKE_NONCOPYABLE(UserData);
 public:
@@ -224,9 +306,9 @@ public:
 private:
     void reset()
     {
-        if (auto freeUserData = std::exchange(m_free, nullptr)) {
+        if (auto free = std::exchange(m_free, nullptr)) {
             MARGEN_ASSERT_DOCUMENT_THREAD();
-            freeUserData(std::exchange(m_data, nullptr));
+            margen::abi::freeUserData(free, std::exchange(m_data, nullptr));
         }
         m_data = nullptr;
     }
@@ -252,11 +334,12 @@ public:
         return WTF::adoptRef(*new Callback(callback));
     }
 
-    // Call the C function with the user data and `arguments`, on the document thread.
+    // Call the C function with the user data and `arguments`, on the thread that waits for the current call (the document
+    // thread when none does).
     template<typename... Arguments> decltype(auto) operator()(Arguments&&... arguments) const
     {
         MARGEN_ASSERT_DOCUMENT_THREAD();
-        return m_invoke(m_userData.get(), std::forward<Arguments>(arguments)...);
+        return onWaitingThread([&]() -> decltype(auto) { return m_invoke(m_userData.get(), std::forward<Arguments>(arguments)...); });
     }
 
     void* userData() const { return m_userData.get(); }
@@ -275,6 +358,13 @@ private:
 
 } // namespace margen::abi
 
+// The first statement of every exported function that reaches the engine: on any thread but the document thread, hand
+// the call (the function and its arguments, as given) to the document thread and return its result. The arguments are
+// plain C values and pointers the caller keeps alive, which is why the call can wait for it.
+#define MARGEN_ON_DOCUMENT_THREAD(function, ...) \
+    if (!margen::abi::onDocumentThread()) [[unlikely]] \
+        return margen::abi::onDocumentThread([&] { return function(__VA_ARGS__); })
+
 // Say which C++ class a handle type stands for and which class is the root of its inheritance tree. Use at
 // global scope, once per handle type, where the handle's struct is declared.
 #define MARGEN_DECLARE_HANDLE(HandleType_, CppType_, RootType_) \
@@ -289,11 +379,13 @@ private:
 #define MARGEN_DEFINE_RETAIN_RELEASE(HandleType_) \
     extern "C" MARGEN_API HandleType_* HandleType_##_retain(HandleType_* handle) \
     { \
+        MARGEN_ON_DOCUMENT_THREAD(HandleType_##_retain, handle); \
         MARGEN_ASSERT_DOCUMENT_THREAD(); \
         return margen::abi::retain(handle); \
     } \
     extern "C" MARGEN_API void HandleType_##_release(HandleType_* handle) \
     { \
+        MARGEN_ON_DOCUMENT_THREAD(HandleType_##_release, handle); \
         MARGEN_ASSERT_DOCUMENT_THREAD(); \
         margen::abi::release(handle); \
     } \

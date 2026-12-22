@@ -82,6 +82,7 @@ extern "C" {
 
 margen_test_object* margen_test_object_downcast(margen_test_root* root)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_test_object_downcast, root);
     auto& object = unwrap(root);
     if (!object.isTestObject())
         return nullptr;
@@ -90,11 +91,13 @@ margen_test_object* margen_test_object_downcast(margen_test_root* root)
 
 margen_test_root* margen_test_root_new(void)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_test_root_new);
     return margen::abi::adopt<margen_test_root>(TestRoot::create());
 }
 
 margen_status margen_test_object_new(margen_str name, margen_test_object** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_test_object_new, name, result);
     auto string = margen::abi::toString(name);
     if (auto status = validateName(string))
         return status;
@@ -104,11 +107,13 @@ margen_status margen_test_object_new(margen_str name, margen_test_object** resul
 
 margen_string margen_test_object_name(margen_test_object* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_test_object_name, self);
     return margen::abi::toOwned(unwrap(self).name());
 }
 
 margen_status margen_test_object_set_name(margen_test_object* self, margen_str name)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_test_object_set_name, self, name);
     auto string = margen::abi::toString(name);
     if (auto status = validateName(string))
         return status;
@@ -118,17 +123,20 @@ margen_status margen_test_object_set_name(margen_test_object* self, margen_str n
 
 margen_string margen_test_object_nickname(margen_test_object* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_test_object_nickname, self);
     return margen::abi::toOwned(unwrap(self).nickname());
 }
 
 margen_status margen_test_object_set_nickname(margen_test_object* self, margen_str nickname)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_test_object_set_nickname, self, nickname);
     unwrap(self).setNickname(margen::abi::toString(nickname));
     return MARGEN_OK;
 }
 
 margen_status margen_test_object_name_parts(margen_test_object* self, margen_string_array* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_test_object_name_parts, self, result);
     auto parts = unwrap(self).name().split('-');
     *result = margen::abi::toOwnedArray(parts.span());
     return MARGEN_OK;
@@ -136,6 +144,7 @@ margen_status margen_test_object_name_parts(margen_test_object* self, margen_str
 
 margen_string margen_test_join(margen_str_slice parts)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_test_join, parts);
     WTF::StringBuilder builder;
     bool first = true;
     for (auto& part : margen::abi::toStringVector(parts)) {
@@ -149,21 +158,25 @@ margen_string margen_test_join(margen_str_slice parts)
 
 margen_test_object* margen_test_object_self(margen_test_object* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_test_object_self, self);
     return margen::abi::share<margen_test_object>(unwrap(self));
 }
 
 void margen_test_object_set_callback(margen_test_object* self, margen_test_callback callback)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_test_object_set_callback, self, callback);
     unwrap(self).setCallback(TestCallback::create(callback));
 }
 
 void margen_test_object_clear_callback(margen_test_object* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_test_object_clear_callback, self);
     unwrap(self).setCallback(nullptr);
 }
 
 margen_status margen_test_object_fire(margen_test_object* self, int32_t value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_test_object_fire, self, value);
     auto& object = unwrap(self);
     // Keep the object and the callback alive while the callback runs: it may release its handles or replace
     // the callback (re-entrancy is allowed).
@@ -177,16 +190,19 @@ margen_status margen_test_object_fire(margen_test_object* self, int32_t value)
 
 uint32_t margen_test_root_ref_count(margen_test_root* root)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_test_root_ref_count, root);
     return unwrap(root).refCount();
 }
 
 size_t margen_test_live_objects(void)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_test_live_objects);
     return liveObjects;
 }
 
 bool margen_test_object_handle_is_root_address(margen_test_object* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_test_object_handle_is_root_address, self);
     auto& object = unwrap(self);
     void* rootAddress = static_cast<TestRoot*>(&object);
     void* objectAddress = &object;

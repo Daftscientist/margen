@@ -1,0 +1,6 @@
+{{#type.kind==handle}}
+GC.KeepAlive({{name.local}});
+{{/type.kind==handle}}
+{{#type.kind==nullable_handle}}
+GC.KeepAlive({{name.local}});
+{{/type.kind==nullable_handle}}

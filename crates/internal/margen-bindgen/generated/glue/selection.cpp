@@ -14,11 +14,13 @@ extern "C" {
 
 MARGEN_API void margen_selection_release(margen_selection* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_selection* margen_selection_retain(margen_selection* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_retain, self);
     return retainHandle(self);
 }
 
@@ -37,6 +39,7 @@ MARGEN_API void margen_get_composed_ranges_options_default(margen_get_composed_r
 
 MARGEN_API margen_status margen_document_get_selection(margen_document* self, margen_selection** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_document_get_selection, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_document>(self);
     if (!result)
@@ -46,54 +49,63 @@ MARGEN_API margen_status margen_document_get_selection(margen_document* self, ma
 
 MARGEN_API margen_node* margen_selection_anchor_node(margen_selection* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_anchor_node, self);
     auto& impl = fromHandle<margen_selection>(self);
     return callDirect<margen_node*>([&]() -> decltype(auto) { return impl.anchorNode(); });
 }
 
 MARGEN_API uint32_t margen_selection_anchor_offset(margen_selection* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_anchor_offset, self);
     auto& impl = fromHandle<margen_selection>(self);
     return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.anchorOffset(); });
 }
 
 MARGEN_API margen_node* margen_selection_focus_node(margen_selection* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_focus_node, self);
     auto& impl = fromHandle<margen_selection>(self);
     return callDirect<margen_node*>([&]() -> decltype(auto) { return impl.focusNode(); });
 }
 
 MARGEN_API uint32_t margen_selection_focus_offset(margen_selection* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_focus_offset, self);
     auto& impl = fromHandle<margen_selection>(self);
     return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.focusOffset(); });
 }
 
 MARGEN_API bool margen_selection_is_collapsed(margen_selection* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_is_collapsed, self);
     auto& impl = fromHandle<margen_selection>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.isCollapsed(); });
 }
 
 MARGEN_API uint32_t margen_selection_range_count(margen_selection* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_range_count, self);
     auto& impl = fromHandle<margen_selection>(self);
     return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.rangeCount(); });
 }
 
 MARGEN_API margen_string margen_selection_type(margen_selection* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_type, self);
     auto& impl = fromHandle<margen_selection>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.type(); }));
 }
 
 MARGEN_API margen_string margen_selection_direction(margen_selection* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_direction, self);
     auto& impl = fromHandle<margen_selection>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.direction(); }));
 }
 
 MARGEN_API margen_status margen_selection_get_range_at(margen_selection* self, uint32_t index, margen_range** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_get_range_at, self, index, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_selection>(self);
     auto v_1 = index;
@@ -104,6 +116,7 @@ MARGEN_API margen_status margen_selection_get_range_at(margen_selection* self, u
 
 MARGEN_API margen_status margen_selection_add_range(margen_selection* self, margen_range* range)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_add_range, self, range);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_selection>(self);
     if (!range) return nullArgument("range");
@@ -113,6 +126,7 @@ MARGEN_API margen_status margen_selection_add_range(margen_selection* self, marg
 
 MARGEN_API margen_status margen_selection_remove_range(margen_selection* self, margen_range* range)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_remove_range, self, range);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_selection>(self);
     if (!range) return nullArgument("range");
@@ -122,6 +136,7 @@ MARGEN_API margen_status margen_selection_remove_range(margen_selection* self, m
 
 MARGEN_API margen_status margen_selection_remove_all_ranges(margen_selection* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_remove_all_ranges, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_selection>(self);
     return call([&]() -> decltype(auto) { return impl.removeAllRanges(); });
@@ -129,6 +144,7 @@ MARGEN_API margen_status margen_selection_remove_all_ranges(margen_selection* se
 
 MARGEN_API margen_status margen_selection_get_composed_ranges(margen_selection* self, const margen_shadow_root_or_get_composed_ranges_options* options, margen_shadow_root_slice shadow_roots, margen_static_range_array* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_get_composed_ranges, self, options, shadow_roots, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_selection>(self);
     std::optional<WTF::Variant<WTF::Ref<WebCore::ShadowRoot>, WebCore::GetComposedRangesOptions>> v_1;
@@ -155,6 +171,7 @@ MARGEN_API margen_status margen_selection_get_composed_ranges(margen_selection* 
 
 MARGEN_API margen_status margen_selection_empty(margen_selection* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_empty, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_selection>(self);
     return call([&]() -> decltype(auto) { return impl.empty(); });
@@ -162,6 +179,7 @@ MARGEN_API margen_status margen_selection_empty(margen_selection* self)
 
 MARGEN_API margen_status margen_selection_collapse(margen_selection* self, margen_node* node, uint32_t offset)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_collapse, self, node, offset);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_selection>(self);
     auto* v_1 = fromNullableHandle<margen_node>(node);
@@ -171,6 +189,7 @@ MARGEN_API margen_status margen_selection_collapse(margen_selection* self, marge
 
 MARGEN_API margen_status margen_selection_set_position(margen_selection* self, margen_node* node, uint32_t offset)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_set_position, self, node, offset);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_selection>(self);
     auto* v_1 = fromNullableHandle<margen_node>(node);
@@ -180,6 +199,7 @@ MARGEN_API margen_status margen_selection_set_position(margen_selection* self, m
 
 MARGEN_API margen_status margen_selection_collapse_to_start(margen_selection* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_collapse_to_start, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_selection>(self);
     return call([&]() -> decltype(auto) { return impl.collapseToStart(); });
@@ -187,6 +207,7 @@ MARGEN_API margen_status margen_selection_collapse_to_start(margen_selection* se
 
 MARGEN_API margen_status margen_selection_collapse_to_end(margen_selection* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_collapse_to_end, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_selection>(self);
     return call([&]() -> decltype(auto) { return impl.collapseToEnd(); });
@@ -194,6 +215,7 @@ MARGEN_API margen_status margen_selection_collapse_to_end(margen_selection* self
 
 MARGEN_API margen_status margen_selection_extend(margen_selection* self, margen_node* node, uint32_t offset)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_extend, self, node, offset);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_selection>(self);
     if (!node) return nullArgument("node");
@@ -204,6 +226,7 @@ MARGEN_API margen_status margen_selection_extend(margen_selection* self, margen_
 
 MARGEN_API margen_status margen_selection_set_base_and_extent(margen_selection* self, margen_node* anchor_node, uint32_t anchor_offset, margen_node* focus_node, uint32_t focus_offset)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_set_base_and_extent, self, anchor_node, anchor_offset, focus_node, focus_offset);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_selection>(self);
     if (!anchor_node) return nullArgument("anchorNode");
@@ -217,6 +240,7 @@ MARGEN_API margen_status margen_selection_set_base_and_extent(margen_selection* 
 
 MARGEN_API margen_status margen_selection_select_all_children(margen_selection* self, margen_node* node)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_select_all_children, self, node);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_selection>(self);
     if (!node) return nullArgument("node");
@@ -226,6 +250,7 @@ MARGEN_API margen_status margen_selection_select_all_children(margen_selection* 
 
 MARGEN_API margen_status margen_selection_delete_from_document(margen_selection* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_delete_from_document, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_selection>(self);
     return call([&]() -> decltype(auto) { return impl.deleteFromDocument(); });
@@ -233,6 +258,7 @@ MARGEN_API margen_status margen_selection_delete_from_document(margen_selection*
 
 MARGEN_API margen_status margen_selection_contains_node(margen_selection* self, margen_node* node, bool allow_partial_containment, bool* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_contains_node, self, node, allow_partial_containment, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_selection>(self);
     if (!node) return nullArgument("node");
@@ -245,6 +271,7 @@ MARGEN_API margen_status margen_selection_contains_node(margen_selection* self, 
 
 MARGEN_API margen_status margen_selection_to_string(margen_selection* self, margen_string* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_to_string, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_selection>(self);
     if (!result)
@@ -257,6 +284,7 @@ MARGEN_API margen_status margen_selection_to_string(margen_selection* self, marg
 
 MARGEN_API margen_status margen_selection_modify(margen_selection* self, margen_str alter, margen_str direction, margen_str granularity)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_modify, self, alter, direction, granularity);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_selection>(self);
     auto v_1 = fromC(alter);
@@ -267,24 +295,28 @@ MARGEN_API margen_status margen_selection_modify(margen_selection* self, margen_
 
 MARGEN_API margen_node* margen_selection_base_node(margen_selection* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_base_node, self);
     auto& impl = fromHandle<margen_selection>(self);
     return callDirect<margen_node*>([&]() -> decltype(auto) { return impl.anchorNode(); });
 }
 
 MARGEN_API uint32_t margen_selection_base_offset(margen_selection* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_base_offset, self);
     auto& impl = fromHandle<margen_selection>(self);
     return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.anchorOffset(); });
 }
 
 MARGEN_API margen_node* margen_selection_extent_node(margen_selection* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_extent_node, self);
     auto& impl = fromHandle<margen_selection>(self);
     return callDirect<margen_node*>([&]() -> decltype(auto) { return impl.focusNode(); });
 }
 
 MARGEN_API uint32_t margen_selection_extent_offset(margen_selection* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_selection_extent_offset, self);
     auto& impl = fromHandle<margen_selection>(self);
     return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.focusOffset(); });
 }
