@@ -64,9 +64,17 @@ AtomString ListStyleType::identifier(const IPCData& data)
     );
 }
 
+RefPtr<const SymbolsFunction> ListStyleType::symbols(const IPCData& data)
+{
+    if (auto* counterStyleData = std::get_if<CounterStyleData>(&data))
+        return counterStyleData->symbols;
+    return nullptr;
+}
+
 ListStyleType::ListStyleType(const IPCData& data)
     : m_type { ListStyleType::type(data) }
     , m_identifier { ListStyleType::identifier(data) }
+    , m_symbols { ListStyleType::symbols(data) }
 {
 }
 
@@ -78,7 +86,7 @@ ListStyleType::IPCData ListStyleType::ipcData() const
     case Type::String:
         return IPCData { StringData { m_identifier } };
     case Type::CounterStyle:
-        return IPCData { CounterStyleData { m_identifier } };
+        return IPCData { CounterStyleData { m_identifier, m_symbols } };
     }
     RELEASE_ASSERT_NOT_REACHED();
 }

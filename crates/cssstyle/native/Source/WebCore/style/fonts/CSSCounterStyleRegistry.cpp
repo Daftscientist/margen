@@ -144,8 +144,41 @@ Ref<CSSRegisteredCounterStyle> CSSCounterStyleRegistry::counterStyle(const AtomS
     return decimalCounter();
 }
 
+static CSSCounterStyleDescriptors::System systemForSymbolsType(Style::SymbolsFunction::Type type)
+{
+    switch (type) {
+    case Style::SymbolsFunction::Type::Cyclic:
+        return CSSCounterStyleDescriptors::System::Cyclic;
+    case Style::SymbolsFunction::Type::Numeric:
+        return CSSCounterStyleDescriptors::System::Numeric;
+    case Style::SymbolsFunction::Type::Alphabetic:
+        return CSSCounterStyleDescriptors::System::Alphabetic;
+    case Style::SymbolsFunction::Type::Symbolic:
+        return CSSCounterStyleDescriptors::System::Symbolic;
+    case Style::SymbolsFunction::Type::Fixed:
+        return CSSCounterStyleDescriptors::System::Fixed;
+    }
+    RELEASE_ASSERT_NOT_REACHED();
+}
+
+Ref<CSSRegisteredCounterStyle> CSSCounterStyleRegistry::counterStyleForSymbolsFunction(const Style::SymbolsFunction& symbolsFunction)
+{
+    // The anonymous counter style of a symbols() function is not registered under a name; it is made when needed.
+    Vector<CSSCounterStyleDescriptors::Symbol> symbols;
+    symbols.reserveInitialCapacity(symbolsFunction.symbols.size());
+    for (auto& symbol : symbolsFunction.symbols)
+        symbols.append({ false, symbol.string() });
+
+    auto counter = CSSRegisteredCounterStyle::create(CSSCounterStyleDescriptors::createForSymbolsFunction(systemForSymbolsType(symbolsFunction.type), WTF::move(symbols)), false);
+    counter->setFallbackReference(decimalCounter());
+    return counter;
+}
+
 Ref<CSSRegisteredCounterStyle> CSSCounterStyleRegistry::resolvedCounterStyle(const Style::CounterStyle& style)
 {
+    if (RefPtr symbols = style.symbols)
+        return counterStyleForSymbolsFunction(*symbols);
+
     resolveReferencesIfNeeded();
     return counterStyle(style.identifier.value, &m_authorCounterStyles);
 }
