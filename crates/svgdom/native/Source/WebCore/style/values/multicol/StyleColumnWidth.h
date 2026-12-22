@@ -39,6 +39,18 @@ struct ColumnWidth : ValueOrKeyword<Length<CSS::NonnegativeUnzoomed, float>, CSS
     std::optional<Length> tryLength() const { return tryValue(); }
 };
 
+// <'column-height'> = auto | <length [0,∞]>
+// https://drafts.csswg.org/css-multicol-2/#ch
+// It has the shape of column-width, so it lives next to it.
+struct ColumnHeight : ValueOrKeyword<Length<CSS::NonnegativeUnzoomed, float>, CSS::Keyword::Auto> {
+    using Base::Base;
+    using Length = typename Base::Value;
+
+    bool isAuto() const { return isKeyword(); }
+    std::optional<Length> tryLength() const { return tryValue(); }
+};
+
 } // namespace WebCore::Style
 
 DEFINE_VARIANT_LIKE_CONFORMANCE(WebCore::Style::ColumnWidth)
+DEFINE_VARIANT_LIKE_CONFORMANCE(WebCore::Style::ColumnHeight)

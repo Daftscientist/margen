@@ -34,6 +34,22 @@
 
 namespace WebCore {
 
+// Whether the lines after the clamp are left out. collapse would also take the boxes after it out of the layout, and
+// -webkit-legacy would only hide them; both are laid out like discard, which is what line-clamp used to set.
+inline bool discardsLinesAfterClamp(OverflowContinue overflowContinue)
+{
+    switch (overflowContinue) {
+    case OverflowContinue::Normal:
+        return false;
+    case OverflowContinue::Discard:
+    case OverflowContinue::Collapse:
+    case OverflowContinue::WebkitLegacy:
+        return true;
+    }
+    ASSERT_NOT_REACHED();
+    return false;
+}
+
 class LineClampUpdater {
 public:
     LineClampUpdater(const RenderBlock& blockContainer);
@@ -64,7 +80,7 @@ inline LineClampUpdater::LineClampUpdater(const RenderBlock& blockContainer)
 
     if (auto maximumLinesForBlockContainer = m_blockContainer->style().maxLines().tryValue()) {
         // New, top level line clamp.
-        layoutState->setLineClamp(RenderLayoutState::LineClamp { static_cast<size_t>(maximumLinesForBlockContainer->value), m_blockContainer->style().overflowContinue() == OverflowContinue::Discard });
+        layoutState->setLineClamp(RenderLayoutState::LineClamp { static_cast<size_t>(maximumLinesForBlockContainer->value), discardsLinesAfterClamp(m_blockContainer->style().overflowContinue()) });
         return;
     }
 
@@ -75,7 +91,7 @@ inline LineClampUpdater::LineClampUpdater(const RenderBlock& blockContainer)
             layoutState->setLineClamp({ });
             return;
         }
-        auto effectiveShouldDiscard = m_previousLineClamp->shouldDiscardOverflow  || m_blockContainer->style().overflowContinue() == OverflowContinue::Discard;
+        auto effectiveShouldDiscard = m_previousLineClamp->shouldDiscardOverflow  || discardsLinesAfterClamp(m_blockContainer->style().overflowContinue());
         layoutState->setLineClamp(RenderLayoutState::LineClamp { m_previousLineClamp->maximumLines, effectiveShouldDiscard });
         return;
     }

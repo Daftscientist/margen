@@ -39,8 +39,8 @@ Measured on 2026-12-22 by the engine job: the web-platform-tests figures are the
 | Build | The whole engine and its 22 programs build and link |
 | Plumbing | 16 of 16 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests subset | Conformance 89.3%: 17,229 of 19,302 enrolled tests pass. Coverage 18.0%: 7,398 of 41,030 applicable test files are enrolled |
-| LayoutTests reftests | 1,186 of 1,385 tests pass (85.6%) |
+| Web-platform-tests subset | Conformance 92.7%: 17,887 of 19,302 enrolled tests pass. Coverage 18.0%: 7,398 of 41,030 applicable test files are enrolled |
+| LayoutTests reftests | 1,187 of 1,385 tests pass (85.7%) |
 
 ### Web-platform-tests subset, by area
 
@@ -60,7 +60,7 @@ The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than
 
 | Directory | Passed | Total |
 |---|---:|---:|
-| `fast/block` | 110 | 121 |
+| `fast/block` | 111 | 121 |
 | `fast/css` | 296 | 335 |
 | `fast/css-generated-content` | 9 | 17 |
 | `fast/css-grid-layout` | 40 | 41 |

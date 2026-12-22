@@ -35,8 +35,9 @@ namespace Style {
 //
 // <'max-width'>/<'max-height'> = none | <length-percentage [0,∞]> | min-content | max-content | fit-content | stretch | intrinsic | min-intrinsic
 //
+// fit-content(<length-percentage [0,∞]>) is kept for the computed value (tryFunctionArgument()); layout treats it as fit-content.
+//
 // MISSING:
-//    fit-content(<length-percentage [0,∞]>)
 //    <calc-size()>
 //    contain
 

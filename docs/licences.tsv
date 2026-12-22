@@ -639,6 +639,8 @@ crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Symbo
 crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+SymbolDefinitions.h	BSD-2-Clause	permissive	header	webkit	cssparse
 crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Syntax.cpp	BSD-2-Clause	permissive	header	webkit	cssparse
 crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Syntax.h	BSD-2-Clause	permissive	header	webkit	cssparse
+crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Text.cpp	LGPL-2.1-or-later	copyleft	tag	webkit	cssparse
+crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Text.h	LGPL-2.1-or-later	copyleft	tag	webkit	cssparse
 crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+TextDecoration.cpp	BSD-2-Clause	permissive	header	webkit	cssparse
 crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+TextDecoration.h	BSD-2-Clause	permissive	header	webkit	cssparse
 crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+TimeDefinitions.h	BSD-2-Clause	permissive	header	webkit	cssparse
@@ -9175,6 +9177,7 @@ crates/svgdom/native/Source/WebCore/style/values/text/StyleHyphenateLimitEdge.h	
 crates/svgdom/native/Source/WebCore/style/values/text/StyleHyphenateLimitLines.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/text/StyleLetterSpacing.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/text/StyleTextAutospace.h	BSD-2-Clause	permissive	header	webkit	svgdom
+crates/svgdom/native/Source/WebCore/style/values/text/StyleTextFit.h	LGPL-2.1-or-later	copyleft	tag	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/text/StyleTextSpacingTrim.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/text/StyleWordSpacing.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/transforms/StylePerspectiveOrigin.h	BSD-2-Clause	permissive	header	webkit	svgdom

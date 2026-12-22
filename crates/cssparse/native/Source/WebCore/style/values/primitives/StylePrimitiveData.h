@@ -61,6 +61,9 @@ struct PrimitiveData {
     WEBCORE_EXPORT explicit PrimitiveData(uint8_t opaqueType, UnevaluatedCalculationBase&&);
     WEBCORE_EXPORT explicit PrimitiveData(uint8_t opaqueType, const UnevaluatedCalculationBase&);
 
+    // A keyword written as a function, such as fit-content(10px): the type is the keyword's, the value the argument's.
+    static PrimitiveData functionWithArgument(uint8_t opaqueType, const PrimitiveData& argument);
+
     explicit PrimitiveData(WTF::HashTableEmptyValueType);
     explicit PrimitiveData(WTF::HashTableDeletedValueType);
 
@@ -75,6 +78,10 @@ struct PrimitiveData {
 
     uint8_t type() const { return m_opaqueType; }
     bool hasQuirk() const { return m_hasQuirk; }
+
+    // The argument of a keyword written as a function, with the type it was given with.
+    bool hasArgument() const { return m_argumentTypePlusOne; }
+    PrimitiveData argument() const;
 
     float value() const { ASSERT(m_kind != PrimitiveDataKind::Calculation); return m_floatValue; }
     Calculation::Value& calculationValue() const;
@@ -115,6 +122,7 @@ private:
     uint8_t m_opaqueType { 0 };
     PrimitiveDataKind m_kind;
     bool m_hasQuirk { false };
+    uint8_t m_argumentTypePlusOne { 0 }; // 0 if there is no argument.
 };
 
 inline PrimitiveData::PrimitiveData(uint8_t opaqueType)
@@ -131,6 +139,24 @@ inline PrimitiveData::PrimitiveData(uint8_t opaqueType, float value, bool hasQui
     , m_kind { PrimitiveDataKind::Default }
     , m_hasQuirk { hasQuirk }
 {
+}
+
+inline PrimitiveData PrimitiveData::functionWithArgument(uint8_t opaqueType, const PrimitiveData& argument)
+{
+    ASSERT(!argument.hasArgument());
+    auto result = argument;
+    result.m_opaqueType = opaqueType;
+    result.m_argumentTypePlusOne = argument.m_opaqueType + 1;
+    return result;
+}
+
+inline PrimitiveData PrimitiveData::argument() const
+{
+    ASSERT(hasArgument());
+    auto result = *this;
+    result.m_opaqueType = m_argumentTypePlusOne - 1;
+    result.m_argumentTypePlusOne = 0;
+    return result;
 }
 
 inline PrimitiveData::PrimitiveData(WTF::HashTableEmptyValueType)
@@ -181,6 +207,7 @@ inline void PrimitiveData::initialize(const PrimitiveData& other)
 {
     m_opaqueType = other.m_opaqueType;
     m_hasQuirk = other.m_hasQuirk;
+    m_argumentTypePlusOne = other.m_argumentTypePlusOne;
     m_kind = other.m_kind;
 
     switch (m_kind) {
@@ -201,6 +228,7 @@ inline void PrimitiveData::initialize(PrimitiveData&& other)
 {
     m_opaqueType = other.m_opaqueType;
     m_hasQuirk = other.m_hasQuirk;
+    m_argumentTypePlusOne = other.m_argumentTypePlusOne;
     m_kind = other.m_kind;
 
     switch (m_kind) {
@@ -216,6 +244,7 @@ inline void PrimitiveData::initialize(PrimitiveData&& other)
     }
 
     other.m_kind = PrimitiveDataKind::Default;
+    other.m_argumentTypePlusOne = 0;
 }
 
 inline PrimitiveData::~PrimitiveData()
@@ -226,7 +255,7 @@ inline PrimitiveData::~PrimitiveData()
 
 inline bool PrimitiveData::operator==(const PrimitiveData& other) const
 {
-    if (type() != other.type() || hasQuirk() != other.hasQuirk())
+    if (type() != other.type() || hasQuirk() != other.hasQuirk() || m_argumentTypePlusOne != other.m_argumentTypePlusOne)
         return false;
     if (m_kind == PrimitiveDataKind::Calculation)
         return isCalculatedEqual(other);
@@ -289,7 +318,7 @@ ReturnType PrimitiveData::minimumValueForPrimitiveDataWithLazyMaximum(PrimitiveD
         ASSERT(m_kind == PrimitiveDataKind::Calculation);
         return ReturnType(nonNanCalculatedValue(range, lazyMaximumValueFunctor(), token));
     case PrimitiveDataEvaluationKind::Flag:
-        ASSERT(m_kind == PrimitiveDataKind::Default);
+        ASSERT(m_kind == PrimitiveDataKind::Default || hasArgument());
         return ReturnType(0);
     }
     ASSERT_NOT_REACHED();
@@ -310,7 +339,7 @@ ReturnType PrimitiveData::minimumValueForPrimitiveDataWithLazyMaximum(PrimitiveD
         ASSERT(m_kind == PrimitiveDataKind::Calculation);
         return ReturnType(nonNanCalculatedValue(range, lazyMaximumValueFunctor(), zoom));
     case PrimitiveDataEvaluationKind::Flag:
-        ASSERT(m_kind == PrimitiveDataKind::Default);
+        ASSERT(m_kind == PrimitiveDataKind::Default || hasArgument());
         return ReturnType(0);
     }
     ASSERT_NOT_REACHED();
@@ -331,7 +360,7 @@ ReturnType PrimitiveData::valueForPrimitiveDataWithLazyMaximum(PrimitiveDataEval
         ASSERT(m_kind == PrimitiveDataKind::Calculation);
         return ReturnType(nonNanCalculatedValue(range, lazyMaximumValueFunctor(), token));
     case PrimitiveDataEvaluationKind::Flag:
-        ASSERT(m_kind == PrimitiveDataKind::Default);
+        ASSERT(m_kind == PrimitiveDataKind::Default || hasArgument());
         return ReturnType(lazyMaximumValueFunctor());
     }
     ASSERT_NOT_REACHED();
@@ -352,7 +381,7 @@ ReturnType PrimitiveData::valueForPrimitiveDataWithLazyMaximum(PrimitiveDataEval
         ASSERT(m_kind == PrimitiveDataKind::Calculation);
         return ReturnType(nonNanCalculatedValue(range, lazyMaximumValueFunctor(), zoom));
     case PrimitiveDataEvaluationKind::Flag:
-        ASSERT(m_kind == PrimitiveDataKind::Default);
+        ASSERT(m_kind == PrimitiveDataKind::Default || hasArgument());
         return ReturnType(lazyMaximumValueFunctor());
     }
     ASSERT_NOT_REACHED();

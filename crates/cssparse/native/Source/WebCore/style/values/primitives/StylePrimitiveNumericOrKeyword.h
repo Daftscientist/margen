@@ -61,6 +61,14 @@ public:
     {
     }
 
+    // A keyword written as a function, such as fit-content(10px). It is the keyword for `holdsAlternative` and
+    // `switchOn`, so layout that does not ask for the argument treats fit-content(10px) as fit-content.
+    template<WebCore::CSS::ValidKeywordForList<Keywords> Keyword>
+    PrimitiveNumericOrKeyword(Keyword, const Numeric& argument)
+        : m_value(Representation::functionWithArgument(indexForType<Keyword>(), toRepresentation(argument)))
+    {
+    }
+
     PrimitiveNumericOrKeyword(Dimension dimension)
         : m_value(indexForType<Dimension>(), dimension.unresolvedValue())
     {
@@ -135,6 +143,16 @@ public:
 
         if (holdsAlternative<Numeric>())
             return Numeric(m_value);
+        return { };
+    }
+
+    // The argument of a keyword written as a function; none for a plain keyword or a numeric value.
+    std::optional<Numeric> tryFunctionArgument() const
+    {
+        static_assert(hasSameIndicesAsNumeric());
+
+        if (m_value.hasArgument())
+            return Numeric(m_value.argument());
         return { };
     }
 
@@ -327,6 +345,56 @@ template<typename T> T get(PrimitiveNumericOrKeywordDerived auto const& value)
 {
     return value.template get<T>();
 }
+
+// Converts between types that share their numeric type and keywords, keeping the argument of a keyword written as a function.
+template<PrimitiveNumericOrKeywordDerived To, PrimitiveNumericOrKeywordDerived From> To convertPreservingFunctionArgument(const From& value)
+{
+    return WTF::switchOn(value,
+        [&]<CSS::SpecificKeyword Keyword>(const Keyword& keyword) {
+            if (auto argument = value.tryFunctionArgument())
+                return To { keyword, *argument };
+            return To { keyword };
+        },
+        [&](const auto& numeric) {
+            return To { numeric };
+        }
+    );
+}
+
+// The name of a value that is a keyword, plain or written as a function.
+template<PrimitiveNumericOrKeywordDerived StyleType> CSSValueID keywordValueID(const StyleType& value)
+{
+    return WTF::switchOn(value,
+        []<CSS::SpecificKeyword Keyword>(const Keyword& keyword) -> CSSValueID { return keyword.value; },
+        [](const auto&) { return CSSValueInvalid; }
+    );
+}
+
+// MARK: - Conversion directly from "Style" to "Ref<CSSValue>"
+
+template<PrimitiveNumericOrKeywordDerived StyleType> struct CSSValueCreation<StyleType> {
+    template<typename... Rest> Ref<CSSValue> operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const StyleType& value, Rest&&... rest)
+    {
+        if (auto argument = value.tryFunctionArgument())
+            return CSS::makeFunctionCSSValue(keywordValueID(value), createCSSValue(pool, style, *argument, std::forward<Rest>(rest)...));
+        return WTF::switchOn(value, [&](const auto& alternative) -> Ref<CSSValue> { return createCSSValue(pool, style, alternative, std::forward<Rest>(rest)...); });
+    }
+};
+
+// MARK: - Serialization
+
+template<PrimitiveNumericOrKeywordDerived StyleType> struct Serialize<StyleType> {
+    template<typename... Rest> void operator()(StringBuilder& builder, const CSS::SerializationContext& context, const Style::ComputedStyle& style, const StyleType& value, Rest&&... rest)
+    {
+        if (auto argument = value.tryFunctionArgument()) {
+            builder.append(nameLiteralForSerialization(keywordValueID(value)), '(');
+            serializationForCSS(builder, context, style, *argument, std::forward<Rest>(rest)...);
+            builder.append(')');
+            return;
+        }
+        serializationForCSSOnVariantLike(builder, context, style, value, std::forward<Rest>(rest)...);
+    }
+};
 
 } // namespace Style
 } // namespace WebCore

@@ -75,6 +75,7 @@
 #include <WebCore/StyleShapeOutside.h>
 #include <WebCore/StyleTextDecorationInset.h>
 #include <WebCore/StyleTextDecorationThickness.h>
+#include <WebCore/StyleTextFit.h>
 #include <WebCore/StyleTimelineTriggers.h>
 #include <WebCore/StyleTouchAction.h>
 #include <WebCore/StyleTranslate.h>
@@ -189,6 +190,8 @@ public:
     TextDecorationInset textDecorationInset;
     TextDecorationThickness textDecorationThickness;
 
+    TextFit textFit;
+
     ScrollTimelines scrollTimelines;
     ViewTimelines viewTimelines;
 
@@ -258,8 +261,11 @@ public:
     PREFERRED_TYPE(bool) unsigned useSVGZoomRulesForLength : 1;
     PREFERRED_TYPE(MarginTrim) unsigned marginTrim : 4;
     PREFERRED_TYPE(Contain) unsigned contain : 5;
-    PREFERRED_TYPE(OverflowContinue) unsigned overflowContinue : 1;
+    PREFERRED_TYPE(OverflowContinue) unsigned overflowContinue : 2;
     PREFERRED_TYPE(ScrollSnapStop) unsigned scrollSnapStop : 1;
+    PREFERRED_TYPE(ScrollAxisLock) unsigned scrollAxisLock : 1;
+    PREFERRED_TYPE(ScrollMarkerGroup) unsigned scrollMarkerGroup : 3;
+    PREFERRED_TYPE(ScrollTargetGroup) unsigned scrollTargetGroup : 1;
     PREFERRED_TYPE(WhiteSpaceTrim) unsigned whiteSpaceTrim : 3;
 
 private:
