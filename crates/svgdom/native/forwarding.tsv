@@ -14,12 +14,14 @@ WebCore/G4AnchorScrollSnapshots.h	Source/WebCore/rendering/anchors/G4AnchorScrol
 WebCore/GapRects.h	Source/WebCore/rendering/GapRects.h
 WebCore/GlyphDisplayListCacheRemoval.h	Source/WebCore/rendering/GlyphDisplayListCacheRemoval.h
 WebCore/InlineDisplayBox.h	Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayBox.h
+WebCore/InlineDisplayBoxInlines.h	Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayBoxInlines.h
 WebCore/InlineDisplayContent.h	Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayContent.h
 WebCore/InlineDisplayLine.h	Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayLine.h
 WebCore/InlineItem.h	Source/WebCore/layout/formattingContexts/inline/InlineItem.h
 WebCore/InlineIteratorBox.h	Source/WebCore/layout/integration/inline/InlineIteratorBox.h
 WebCore/InlineIteratorBoxLegacyPath.h	Source/WebCore/layout/integration/inline/InlineIteratorBoxLegacyPath.h
 WebCore/InlineIteratorBoxModernPath.h	Source/WebCore/layout/integration/inline/InlineIteratorBoxModernPath.h
+WebCore/InlineIteratorTextBox.h	Source/WebCore/layout/integration/inline/InlineIteratorTextBox.h
 WebCore/InlineLine.h	Source/WebCore/layout/formattingContexts/inline/InlineLine.h
 WebCore/InlineLineTypes.h	Source/WebCore/layout/formattingContexts/inline/InlineLineTypes.h
 WebCore/InlineRect.h	Source/WebCore/layout/formattingContexts/inline/InlineRect.h
@@ -66,6 +68,7 @@ WebCore/RenderObjectStyle.h	Source/WebCore/rendering/RenderObjectStyle.h
 WebCore/RenderOverflow.h	Source/WebCore/rendering/RenderOverflow.h
 WebCore/RenderReplaced.h	Source/WebCore/rendering/RenderReplaced.h
 WebCore/RenderSVGInlineText.h	Source/WebCore/rendering/svg/RenderSVGInlineText.h
+WebCore/RenderSVGModelObject.h	Source/WebCore/rendering/svg/RenderSVGModelObject.h
 WebCore/RenderSelection.h	Source/WebCore/rendering/RenderSelection.h
 WebCore/RenderSelectionGeometry.h	Source/WebCore/rendering/RenderSelectionGeometry.h
 WebCore/RenderStageServices.h	Source/WebCore/rendering/stage/RenderStageServices.h
@@ -82,12 +85,14 @@ WebCore/SVGReferencePathProvider.h	Source/WebCore/dom/SVGReferencePathProvider.h
 WebCore/SVGRenderSupport.h	Source/WebCore/rendering/svg/SVGRenderSupport.h
 WebCore/SVGTextLayoutAttributes.h	Source/WebCore/rendering/svg/SVGTextLayoutAttributes.h
 WebCore/SVGTextMetrics.h	Source/WebCore/rendering/svg/SVGTextMetrics.h
+WebCore/SVGTextMetricsBuilder.h	Source/WebCore/rendering/svg/SVGTextMetricsBuilder.h
 WebCore/ScrollSnapOffsetsInfo.h	Source/WebCore/rendering/ScrollSnapOffsetsInfo.h
 WebCore/ScrollView.h	Source/WebCore/platform/ScrollView.h
 WebCore/ScrollableArea.h	Source/WebCore/platform/ScrollableArea.h
 WebCore/Scrollbar.h	Source/WebCore/platform/Scrollbar.h
 WebCore/ScrollbarTheme.h	Source/WebCore/platform/ScrollbarTheme.h
 WebCore/ShapeOutsideInfo.h	Source/WebCore/rendering/shapes/ShapeOutsideInfo.h
+WebCore/StageOwnedPtr.h	Source/WebCore/rendering/stage/StageOwnedPtr.h
 WebCore/StyleAlignSelf.h	Source/WebCore/style/values/align/StyleAlignSelf.h
 WebCore/StyleAnchorName.h	Source/WebCore/style/values/anchor-position/StyleAnchorName.h
 WebCore/StyleAnimations.h	Source/WebCore/style/values/animations/StyleAnimations.h

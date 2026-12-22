@@ -47,12 +47,15 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderGrid);
 RenderGrid::RenderGrid(Element& element, Style::ComputedStyle&& style)
     : RenderBlock(Type::Grid, element, WTF::move(style), { })
     , m_grid(*this)
-    , m_trackSizingAlgorithm(this, currentGrid())
-    , m_masonryLayout(*this)
 {
     ASSERT(isRenderGrid());
     // All of our children must be block level.
     setChildrenInline(false);
+}
+
+Element& RenderGrid::element() const
+{
+    return downcast<Element>(nodeForNonAnonymous());
 }
 
 RenderGrid::~RenderGrid() = default;
@@ -147,6 +150,11 @@ void RenderGrid::layoutOutOfFlowBox(RenderBox& gridItem, RelayoutChildren relayo
 bool RenderGrid::willStretchItem(const RenderBox& item, LogicalBoxAxis containingAxis, StretchingMode mode) const
 {
     return renderGridLayoutClient(*this).willStretchItem(*this, item, containingAxis, mode);
+}
+
+LayoutRange RenderGrid::gridAreaRangeForOutOfFlow(const RenderBox& gridItem, Style::GridTrackSizingDirection direction) const
+{
+    return renderGridLayoutClient(*this).gridAreaRangeForOutOfFlow(*this, gridItem, direction);
 }
 
 bool RenderGrid::isChildEligibleForMarginTrim(Style::MarginTrimSide marginTrimSide, const RenderBox& gridItem) const

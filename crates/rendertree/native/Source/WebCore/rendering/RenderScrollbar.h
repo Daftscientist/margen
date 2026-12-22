@@ -27,12 +27,12 @@
 
 #include "RenderPtr.h"
 #include "RenderStyleConstants.h"
-#include "GraphicsContext.h"
 #include "Scrollbar.h"
 #include <wtf/HashMap.h>
 
 namespace WebCore {
 
+class GraphicsContext;
 class Element;
 class LocalFrameViewBase;
 class RenderBox;
@@ -72,7 +72,6 @@ private:
     void setParent(ScrollView*) override;
     void setEnabled(bool) override;
 
-    void paint(GraphicsContext&, const IntRect& damageRect, Widget::SecurityOriginPaintPolicy, RegionContext*) override;
 
     void setHoveredPart(ScrollbarPart) override;
     void setPressedPart(ScrollbarPart) override;

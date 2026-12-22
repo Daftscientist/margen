@@ -96,7 +96,7 @@ Each crate's `Cargo.toml` has a `license` field with the SPDX expression of **al
 | Crate | Licence expression | Files under the project's own licence | Portable with attribution | Copyleft (LGPL and similar) |
 |---|---|---|---|---|
 | `animtimeline` (`crates/animtimeline`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)` | 13 | 120 | 7 |
-| `boxlayout` (`crates/boxlayout`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND CC0-1.0 AND FSFAP AND (MIT OR Apache-2.0)` | 18 | 153 | 5 |
+| `boxlayout` (`crates/boxlayout`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND CC0-1.0 AND FSFAP AND (MIT OR Apache-2.0)` | 18 | 152 | 5 |
 | `boxpaint` (`crates/boxpaint`) | `MIT OR Apache-2.0` | 12 | 0 | 0 |
 | `cssparse` (`crates/cssparse`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 11 | 1025 | 111 |
 | `cssstyle` (`crates/cssstyle`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 16 | 349 | 109 |
@@ -105,7 +105,7 @@ Each crate's `Cargo.toml` has a `license` field with the SPDX expression of **al
 | `engine-tests` (`crates/internal/engine-tests`) | `MIT OR Apache-2.0` | 7 | 0 | 0 |
 | `fontcore` (`crates/support/fontcore`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 14 | 54 | 19 |
 | `fontvalues` (`crates/internal/fontvalues`) | `LGPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 19 | 25 | 3 |
-| `gfxtypes` (`crates/internal/gfxtypes`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 25 | 181 | 29 |
+| `gfxtypes` (`crates/internal/gfxtypes`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 25 | 184 | 29 |
 | `html-to-png` (`examples/html-to-png`) | `CC0-1.0 AND OFL-1.1 AND (MIT OR Apache-2.0)` | 27 | 3 | 0 |
 | `htmlparse` (`crates/htmlparse`) | `LGPL-2.0-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)` | 10 | 13 | 3 |
 | `imgcodec` (`crates/support/imgcodec`) | `(LGPL-2.1-only OR MPL-1.1 OR GPL-2.0-only) AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 33 | 28 | 6 |
@@ -126,13 +126,13 @@ Each crate's `Cargo.toml` has a `license` field with the SPDX expression of **al
 | `margen-skia` (`crates/internal/margen-skia`) | `BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND MIT` | 11 | 3006 | 0 |
 | `margen-wtf` (`crates/internal/margen-wtf`) | `LGPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND MPL-1.1 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND ISC AND MIT` | 27 | 745 | 95 |
 | `markdom` (`crates/markdom`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 10 | 82 | 28 |
-| `paintcompose` (`crates/paintcompose`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 9 | 25 | 76 |
-| `paintlist` (`crates/paintlist`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND (MIT OR Apache-2.0)` | 24 | 139 | 54 |
+| `paintcompose` (`crates/paintcompose`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 9 | 26 | 78 |
+| `paintlist` (`crates/paintlist`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND (MIT OR Apache-2.0)` | 24 | 136 | 54 |
 | `pixpaint` (`crates/pixpaint`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND CC0-1.0 AND (MIT OR Apache-2.0)` | 17 | 81 | 41 |
-| `rendertree` (`crates/rendertree`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 16 | 174 | 457 |
+| `rendertree` (`crates/rendertree`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 24 | 249 | 485 |
 | `resload` (`crates/support/resload`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 14 | 102 | 32 |
 | `stylecompose` (`crates/stylecompose`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)` | 9 | 15 | 16 |
-| `svgdom` (`crates/svgdom`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 10 | 226 | 329 |
+| `svgdom` (`crates/svgdom`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 10 | 230 | 330 |
 | `textshape` (`crates/support/textshape`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND CC0-1.0 AND OFL-1.1 AND (MIT OR Apache-2.0)` | 13 | 23 | 7 |
 | `webdata` (`crates/internal/webdata`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 12 | 62 | 6 |
 | `webleaf` (`crates/support/webleaf`) | `BSD-3-Clause AND CC-BY-4.0 AND CC0-1.0 AND OFL-1.1 AND Unicode-3.0 AND (MIT OR Apache-2.0)` | 35 | 34 | 0 |

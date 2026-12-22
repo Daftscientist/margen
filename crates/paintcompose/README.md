@@ -12,7 +12,7 @@ Layout says where every box and every line of text is. Painting decides what is 
 
 The painters draw into `paintlist`'s abstract graphics context and never name a rasteriser. Painting into a recorder gives a display list; that is `record(window_or_element)` of the [public API](../../docs/BINDINGS.md#the-public-api-decided-2026-12-21).
 
-> **Not usable on its own yet.** The painters are the paint half of WebKit's renderer classes. Those classes are in [`rendertree`](../rendertree/README.md), but that crate's own build does not compile them yet. Until it does, `cargo build -p paintcompose` compiles none of this crate's C++ and the crate has no Rust API. The code is built, linked and tested as part of the whole engine by the engine job, which every change must keep green ([docs/TESTING.md](../../docs/TESTING.md)). A program built from the crates paints simple pages with [`boxpaint`](../boxpaint/README.md) meanwhile ([`examples/html-to-png`](../../examples/html-to-png/README.md)).
+> **Not usable on its own yet.** The painters are the paint half of WebKit's renderer classes. [`rendertree`](../rendertree/README.md) compiles and links those classes on its own since rendertree v2, but the painters still include 31 headers that no crate owns, so `cargo build -p paintcompose` compiles none of this crate's C++ and the crate has no Rust API. The code is built, linked and tested as part of the whole engine by the engine job, which every change must keep green ([docs/TESTING.md](../../docs/TESTING.md)). A program built from the crates paints simple pages with [`boxpaint`](../boxpaint/README.md) meanwhile ([`examples/html-to-png`](../../examples/html-to-png/README.md)).
 
 ## What it takes and gives
 
@@ -45,12 +45,12 @@ Style and layout are brought up to date before painting, so a list always shows 
 
 ³ The dark and light sides of `groove`, `ridge`, `inset` and `outset` borders (WebKit lightens and darkens the colour by a third; `boxpaint` uses two thirds of it), and underlines and overlines, which WebKit stops short of the letters they would cross (`text-decoration-skip-ink: auto`) where `boxpaint` draws through.
 
-**Works today, in this crate alone.** Only its boundary is tested ([tests/boundary.rs](tests/boundary.rs)): every file is recorded once; no other crate includes a painter header; the painters include nothing but their own headers, headers of the crates below them, and the 44 headers that no crate owns yet ([unclaimed-headers.tsv](unclaimed-headers.tsv)); and no painter includes a header of Skia or Cairo.
+**Works today, in this crate alone.** Only its boundary is tested ([tests/boundary.rs](tests/boundary.rs)): every file is recorded once; no other crate includes a painter header; the painters include nothing but their own headers, headers of the crates below them, and the 31 headers that no crate owns yet ([unclaimed-headers.tsv](unclaimed-headers.tsv)); and no painter includes a header of Skia or Cairo.
 
 **Planned:**
 
-- **Building and linking on its own.** It waits for `rendertree`'s own build to compile the renderer classes ([docs/plans/rendertree.md](../../docs/plans/rendertree.md)), and for the 44 unowned headers to get an owner. Then this crate gets a build script like the other C++ crates, depends on `rendertree`, `boxlayout` and `paintlist`, and installs itself as `paintlist`'s page painter when it is linked.
-- **The six painter files that are not here yet**: `TextBoxPainter`, `StyledMarkedText`, `GlyphDisplayListCache`, `RenderLayerFilters`, `CSSFilterRenderer` and `SVGTextBoxPainter`. Files of `rendertree` include their headers, and the painters are above the render tree, so they stay in `webkit/` (where the engine job builds them as before) until `rendertree` cuts those includes.
+- **Building and linking on its own.** `rendertree` builds the renderer classes on its own now ([docs/plans/rendertree.md](../../docs/plans/rendertree.md)); what is left is an owner for the 31 unowned headers. Then this crate gets a build script like the other C++ crates, depends on `rendertree`, `boxlayout` and `paintlist`, and installs itself as `paintlist`'s page painter when it is linked.
+- **The six painter files that are not here yet**: `TextBoxPainter`, `StyledMarkedText`, `GlyphDisplayListCache`, `RenderLayerFilters`, `CSSFilterRenderer` and `SVGTextBoxPainter`. No file of `rendertree` includes their headers any more (rendertree v2), so they can move here; until then the engine job builds them from `webkit/` as before.
 - **`record` on the `Window`**, in Rust, C, C++, Python and Bun. The C function is there (`margen_paintlist_record` in `paintlist`) and takes the handles the web API gives; the [`margen`](../margen/README.md) crate's `Window` gets it with its `Layout` engine.
 - **Replacing `boxpaint`.** [`examples/html-to-png`](../../examples/html-to-png/README.md) paints with `boxpaint` because it lays out with `boxlayout` and no render tree. When this crate links, the example paints with it, and `boxpaint` is retired with its tests kept.
 - **The rest of painting that is still outside the crate**: the form control drawing of `RenderTheme`, custom scrollbars, and the compositor (layer backings, tiles, accelerated animations), which is for hosts that composite on a GPU.
@@ -67,7 +67,7 @@ None today: nothing of it is compiled by Cargo. Its C++ includes headers of [`bo
 
 ## Inside: the C++ it owns
 
-86 `.cpp` files and 15 headers under `native/Source/WebCore/`, listed in [native/sources.txt](native/sources.txt), and the engine test under `native/Source/Margen/`:
+88 `.cpp` files and 16 headers under `native/Source/WebCore/`, listed in [native/sources.txt](native/sources.txt), and the engine test under `native/Source/Margen/`:
 
 | Files | What |
 |---|---|

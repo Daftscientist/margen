@@ -58,7 +58,7 @@ FloatPoint LegacyRenderSVGResourceLinearGradient::endPoint(const LinearGradientA
 // are the <name>Implementation members, defined in paint/g5/svg-res/LegacyRenderSVGResourceLinearGradientPaint.cpp and
 // reached through the typed families of rendering/stage/svg-res/SVGResourceStageClients.h.
 
-Ref<Gradient> LegacyRenderSVGResourceLinearGradient::buildGradient(const Style::ComputedStyle& style) const
+StageOwnedPtr<Gradient> LegacyRenderSVGResourceLinearGradient::buildGradient(const Style::ComputedStyle& style) const
 {
     return svgResourcePaintClient(*this).buildGradient(*this, style);
 }

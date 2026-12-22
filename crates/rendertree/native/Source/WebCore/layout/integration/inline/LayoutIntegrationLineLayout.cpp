@@ -38,7 +38,6 @@
 #include "HitTestLocation.h"
 #include "HitTestRequest.h"
 #include "HitTestResult.h"
-#include "InlineDamage.h"
 #include "InlineDisplayBoxInlines.h"
 #include "RenderBlockFlow.h"
 #include "RenderBlockFlowInlines.h"
@@ -47,6 +46,7 @@
 #include "RenderElementStyleInlines.h"
 #include "RenderInline.h"
 #include "RenderObjectInlines.h"
+#include "SVGTextFragment.h"
 #include "Settings.h"
 #include <WebCore/LayoutIntegrationLayerPaintScope.h>
 #include <WebCore/LineLayoutStageClients.h>
@@ -58,6 +58,11 @@
 
 namespace WebCore {
 namespace LayoutIntegration {
+
+LineLayout::~LineLayout()
+{
+    m_work->tearDown(*this);
+}
 
 DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(LayoutIntegration_LineLayout);
 
@@ -519,7 +524,7 @@ bool LineLayout::isContentConsideredStale() const
     }
     if (rootRenderer->style().isSkippedRootOrSkippedContent())
         return true;
-    if (m_lineDamage && m_lineDamage->hasDetachedContent())
+    if (m_work->hasDetachedContent())
         return true;
     return false;
 }

@@ -27,7 +27,6 @@
 #include "RenderScrollbar.h"
 
 #include "ContainerNodeInlines.h"
-#include "GraphicsContext.h"
 #include "LocalFrameViewBase.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderObjectInlines.h"
@@ -106,15 +105,6 @@ void RenderScrollbar::setEnabled(bool e)
 void RenderScrollbar::styleChanged()
 {
     updateScrollbarParts();
-}
-
-void RenderScrollbar::paint(GraphicsContext& context, const IntRect& damageRect, Widget::SecurityOriginPaintPolicy, RegionContext*)
-{
-    if (context.invalidatingControlTints()) {
-        updateScrollbarParts();
-        return;
-    }
-    Scrollbar::paint(context, damageRect);
 }
 
 void RenderScrollbar::setHoveredPart(ScrollbarPart part)

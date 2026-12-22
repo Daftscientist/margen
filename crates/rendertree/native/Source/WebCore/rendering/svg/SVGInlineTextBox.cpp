@@ -27,7 +27,6 @@
 
 #include "FloatConversion.h"
 #include "FontCascadeInlines.h"
-#include "GraphicsContext.h"
 #include "HitTestResult.h"
 #include "LegacyInlineFlowBox.h"
 #include "LegacyRenderSVGResourceSolidColor.h"

@@ -2985,7 +2985,9 @@ String AccessibilityObject::embeddedImageDescription() const
     if (!renderImage)
         return { };
 
-    return renderImage->accessibilityDescription();
+    // Null when the image has no description of its own.
+    RefPtr image = renderImage->imageResource().image();
+    return image ? image->accessibilityDescription() : String();
 }
 
 static RefPtr<Image> imageFromRenderer(RenderObject* renderer)

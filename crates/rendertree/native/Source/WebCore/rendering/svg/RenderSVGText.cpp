@@ -30,7 +30,6 @@
 #include "FloatQuad.h"
 #include "Font.h"
 #include "FontCascadeInlines.h"
-#include "GraphicsContext.h"
 #include "HitTestRequest.h"
 #include "HitTestRequestStyle.h"
 #include "HitTestResult.h"
@@ -63,16 +62,15 @@
 #include "SVGRenderingContext.h"
 #include "SVGResourcesCache.h"
 #include "SVGRootInlineBox.h"
-#include "SVGTextBoxPainter.h"
 #include "SVGTextElement.h"
-#include "SVGTextLayoutEngine.h"
+#include "SVGTextFragment.h"
+#include "SVGTextFragmentGeometry.h"
 #include "SVGURIReference.h"
 #include "SVGVisitedRendererTracking.h"
 #include "Settings.h"
 #include "StyleTextShadow.h"
 #include "StyleTransformResolver.h"
 #include "TransformState.h"
-#include "VisiblePosition.h"
 #include <WebCore/SVGTextStageClients.h>
 #include <WebCore/SVGTextStageState.h>
 #include <tuple>
@@ -125,8 +123,11 @@ const RenderSVGText* RenderSVGText::locateRenderSVGTextAncestor(const RenderObje
 // paint/g5/svg-res/RenderSVGTextPaint.cpp and reached through the typed families of rendering/stage/svg-
 // res/SVGTextStageClients.h.
 
+// The layout attributes of the characters are kept from the first layout on.
 void RenderSVGText::subtreeChildWasAdded(RenderObject* child)
 {
+    if (layoutServiceNeverInstalled(*this))
+        return;
     svgTextLayoutClient(*this).subtreeChildWasAdded(*this, child);
 }
 
@@ -140,16 +141,22 @@ void RenderSVGText::willBeDestroyed()
 
 void RenderSVGText::subtreeChildWillBeRemoved(RenderObject* child, Vector<SVGTextLayoutAttributes*, 2>& affectedAttributes)
 {
+    if (layoutServiceNeverInstalled(*this))
+        return;
     svgTextLayoutClient(*this).subtreeChildWillBeRemoved(*this, child, affectedAttributes);
 }
 
 void RenderSVGText::subtreeChildWasRemoved(const Vector<SVGTextLayoutAttributes*, 2>& affectedAttributes)
 {
+    if (layoutServiceNeverInstalled(*this))
+        return;
     svgTextLayoutClient(*this).subtreeChildWasRemoved(*this, affectedAttributes);
 }
 
 void RenderSVGText::subtreeTextDidChange(RenderSVGInlineText* text)
 {
+    if (layoutServiceNeverInstalled(*this))
+        return;
     svgTextLayoutClient(*this).subtreeTextDidChange(*this, text);
 }
 

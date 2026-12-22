@@ -197,7 +197,6 @@
 #include "PointerEvent.h"
 #include "Position.h"
 #include "ProcessingInstruction.h"
-#include "PseudoClassChangeInvalidation.h"
 #include "PublicSuffixStore.h"
 #include "Quirks.h"
 #include "RFC8941.h"
@@ -725,7 +724,7 @@ void RenderDocumentUpdateDriver::resolveStyle(Document::ResolveStyleType type)
                 LocalFrameViewBase& frameView;
             } host(*this, document, frameView.get());
 
-            StyleCompose::StylePipeline::resolveTree(document, WTF::move(renderState.pendingRenderTreeUpdate), host);
+            StyleCompose::StylePipeline::resolveTree(document, renderState.pendingRenderTreeUpdate.takeUnique(), host);
         }
 
         updatedCompositingLayers = frameView->layoutContext().updateCompositingLayersAfterStyleChange();
@@ -1697,40 +1696,6 @@ void Document::dispatchPageswapEvent(CanTriggerCrossDocumentViewTransition canTr
     }
 }
 
-ContentVisibilityDocumentState& Document::contentVisibilityDocumentState()
-{
-    // The state is dom-owned (m_contentVisibilityDocumentState); the first use still creates the render extension, as before.
-    RenderDocumentExtension::ensure(*this);
-    if (!m_contentVisibilityDocumentState)
-        m_contentVisibilityDocumentState = makeUnique<ContentVisibilityDocumentState>();
-    return *m_contentVisibilityDocumentState;
-}
-
-bool Document::activeViewTransitionCapturedDocumentElement() const
-{
-    if (RefPtr activeViewTransition = m_activeViewTransition)
-        return activeViewTransition->documentElementIsCaptured();
-    return false;
-}
-
-void Document::setActiveViewTransition(RefPtr<ViewTransition>&& viewTransition)
-{
-    std::optional<PseudoClassChangeInvalidation> activeViewTransitionInvalidation;
-    std::optional<PseudoClassChangeInvalidation> activeViewTransitionTypeInvalidation;
-    if (RefPtr documentElement = this->documentElement()) {
-        activeViewTransitionInvalidation.emplace(*documentElement, CSSSelector::PseudoClass::ActiveViewTransition, !!viewTransition);
-        activeViewTransitionTypeInvalidation.emplace(*documentElement, CSSSelector::PseudoClass::ActiveViewTransitionType, PseudoClassChangeInvalidation::AnyValue);
-    }
-
-    clearRenderingIsSuppressedForViewTransition();
-    RenderDocumentExtension::ensure(*this); // the first transition creates the render extension, as before
-    bool hadViewTransition = !!m_activeViewTransition;
-    m_activeViewTransition = WTF::move(viewTransition);
-    bool hasViewTransition = !!m_activeViewTransition;
-    if (hadViewTransition != hasViewTransition)
-        DOMLayerRegistry::style().updateDriver(*this).viewTransitionStateChanged(hasViewTransition);
-}
-
 void Document::performPendingViewTransitions()
 {
     RefPtr<ViewTransition> activeTransition = m_activeViewTransition;
@@ -1758,24 +1723,6 @@ void Document::clearInboundViewTransitionParams()
         extension->inboundViewTransitionParams = nullptr;
 }
 
-RenderDocumentExtension::RenderDocumentExtension(Document& document)
-    : driver(makeUniqueWithoutFastMallocCheck<RenderDocumentUpdateDriver>(document))
-{
-    // A document with render state has the live style services (render facts, actions, scope invalidation).
-    StyleCompose::bindDocumentStyleServices(document);
-}
-RenderDocumentExtension::~RenderDocumentExtension() = default;
-RenderDocumentExtension& RenderDocumentExtension::ensure(Document& document)
-{
-    auto* value = document.ensureExtension(DocumentExtensionSlot::Render);
-    RELEASE_ASSERT(value);
-    return static_cast<RenderDocumentExtension&>(*value);
-}
-RenderView* renderViewOf(const Document& document)
-{
-    auto* state = static_cast<RenderDocumentExtension*>(document.extension(DocumentExtensionSlot::Render));
-    return state ? state->renderView.get() : nullptr;
-}
 std::unique_ptr<Style::ComputedStyle> Document::styleForElementIgnoringPendingStylesheets(Element& element, const Style::ComputedStyle* parentStyle, const std::optional<Style::PseudoElementIdentifier>& pseudo)
 {
     return std::unique_ptr<Style::ComputedStyle>(DOMLayerRegistry::style().updateDriver(*this).styleForElementIgnoringPendingStylesheets(element, parentStyle, pseudo).release());
@@ -1789,6 +1736,11 @@ void Document::updateRenderTree(std::unique_ptr<Style::Update> update)
 // registered, so the first document that gets render state already finds its driver.
 void StyleCompose::registerUpdateDriver()
 {
+    RenderDocumentExtension::setInitializer([](RenderDocumentExtension& extension, Document& document) {
+        extension.driver = makeUniqueWithoutFastMallocCheck<RenderDocumentUpdateDriver>(document);
+        // A document with render state has the live style services (render facts, actions, scope invalidation).
+        StyleCompose::bindDocumentStyleServices(document);
+    });
     StyleDOMServices::singleton().setUpdateDriverProvider([](Document& document) -> DocumentUpdateDriver& {
         return *RenderDocumentExtension::ensure(document).driver;
     });

@@ -238,14 +238,6 @@ FloatRect SVGRenderSupport::computeContainerStrokeBoundingBox(const RenderElemen
     return strokeBoundingBox;
 }
 
-bool SVGRenderSupport::paintInfoIntersectsRepaintRect(const FloatRect& localRepaintRect, const AffineTransform& localTransform, const PaintInfo& paintInfo)
-{
-    if (localTransform.isIdentity())
-        return localRepaintRect.intersects(paintInfo.rect);
-
-    return localTransform.mapRect(localRepaintRect).intersects(paintInfo.rect);
-}
-
 LegacyRenderSVGRoot* SVGRenderSupport::findTreeRootObject(RenderElement& start)
 {
     return lineageOfType<LegacyRenderSVGRoot>(start).first();
@@ -341,7 +333,7 @@ bool SVGRenderSupport::filtersForceContainerLayout(const RenderElement& renderer
     return true;
 }
 
-inline FloatRect clipPathReferenceBox(const RenderElement& renderer, CSSBoxType boxType)
+FloatRect SVGRenderSupport::clipPathReferenceBox(const RenderElement& renderer, CSSBoxType boxType)
 {
     FloatRect referenceBox;
     switch (boxType) {
@@ -373,13 +365,13 @@ inline bool isPointInCSSClippingArea(const RenderElement& renderer, const FloatP
 {
     return WTF::switchOn(renderer.style().clipPath(),
         [&](const Style::BasicShapePath& clipPath) {
-            auto referenceBox = clipPathReferenceBox(renderer, clipPath.referenceBox());
+            auto referenceBox = SVGRenderSupport::clipPathReferenceBox(renderer, clipPath.referenceBox());
             if (!referenceBox.contains(point))
                 return false;
             return Style::path(clipPath.shape(), referenceBox, renderer.style().usedZoomForLength()).contains(point, Style::windRule(clipPath.shape()));
         },
         [&](const Style::BoxPath& clipPath) {
-            auto referenceBox = clipPathReferenceBox(renderer, clipPath.referenceBox());
+            auto referenceBox = SVGRenderSupport::clipPathReferenceBox(renderer, clipPath.referenceBox());
             if (!referenceBox.contains(point))
                 return false;
             return FloatRoundedRect { referenceBox }.path().contains(point);
@@ -387,28 +379,6 @@ inline bool isPointInCSSClippingArea(const RenderElement& renderer, const FloatP
         [&](const auto&) {
             return true;
         }
-    );
-}
-
-void SVGRenderSupport::clipContextToCSSClippingArea(GraphicsContext& context, const RenderElement& renderer)
-{
-    WTF::switchOn(renderer.style().clipPath(),
-        [&](const Style::BasicShapePath& clipPath) {
-            auto localToParentTransform = renderer.localToParentTransform();
-
-            auto referenceBox = clipPathReferenceBox(renderer, clipPath.referenceBox());
-            referenceBox = localToParentTransform.mapRect(referenceBox);
-
-            auto path = Style::path(clipPath.shape(), referenceBox, renderer.style().usedZoomForLength());
-            path.transform(valueOrDefault(localToParentTransform.inverse()));
-
-            context.clipPath(path, Style::windRule(clipPath.shape()));
-        },
-        [&](const Style::BoxPath& clipPath) {
-            auto referenceBox = clipPathReferenceBox(renderer, clipPath.referenceBox());
-            context.clipPath(FloatRoundedRect { referenceBox }.path());
-        },
-        [&](const auto&) { }
     );
 }
 
@@ -429,60 +399,6 @@ bool SVGRenderSupport::pointInClippingArea(const RenderElement& renderer, const 
         return clipper->hitTestClipContent(renderer.objectBoundingBox(), point);
 
     return true;
-}
-
-void SVGRenderSupport::applyStrokeStyleToContext(GraphicsContext& context, const Style::ComputedStyle& style, const RenderElement& renderer)
-{
-    auto element = dynamicDowncast<SVGElement>(protect(renderer.element()));
-    if (!element) {
-        ASSERT_NOT_REACHED();
-        return;
-    }
-
-    auto usedZoom = style.usedZoomForLength();
-    SVGLengthContext lengthContext(element.get());
-    context.setStrokeThickness(lengthContext.valueForLength(style.strokeWidth(), usedZoom));
-    context.setLineCap(style.capStyle());
-    context.setLineJoin(style.joinStyle());
-    if (style.joinStyle() == LineJoin::Miter)
-        context.setMiterLimit(style.strokeMiterLimit().value.value);
-
-    auto& dashes = style.strokeDashArray();
-    if (dashes.isNone())
-        context.setStrokeStyle(StrokeStyle::SolidStroke);
-    else {
-        float scaleFactor = 1;
-
-        if (auto geometryElement = dynamicDowncast<SVGGeometryElement>(*element)) {
-            ASSERT(renderer.isRenderOrLegacyRenderSVGShape());
-            if (geometryElement->hasAttribute(SVGNames::pathLengthAttr)) {
-                float pathLength = geometryElement->pathLength();
-                if (!pathLength) {
-                    context.setStrokeStyle(StrokeStyle::SolidStroke);
-                    return;
-                }
-                if (pathLength > 0) {
-                    if (CheckedPtr shape = dynamicDowncast<LegacyRenderSVGShape>(renderer))
-                        scaleFactor = shape->getTotalLength() / pathLength;
-                    else if (CheckedPtr shape = dynamicDowncast<RenderSVGShape>(renderer))
-                        scaleFactor = shape->getTotalLength() / pathLength;
-                }
-            }
-        }
-        
-        bool canSetLineDash = false;
-        auto dashArray = DashArray::map(dashes, [&lengthContext, usedZoom, scaleFactor, &canSetLineDash](auto& dash) -> DashArrayElement {
-            auto value = lengthContext.valueForLength(dash, usedZoom) * scaleFactor;
-            if (value > 0)
-                canSetLineDash = true;
-            return value;
-        });
-
-        if (canSetLineDash)
-            context.setLineDash(dashArray, lengthContext.valueForLength(style.strokeDashOffset(), usedZoom) * scaleFactor);
-        else
-            context.setStrokeStyle(StrokeStyle::SolidStroke);
-    }
 }
 
 void SVGRenderSupport::styleChanged(RenderElement& renderer, const Style::ComputedStyle* oldStyle)

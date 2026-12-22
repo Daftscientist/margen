@@ -64,6 +64,7 @@ WebCore/DocumentExtension.h	Source/WebCore/dom/DocumentExtension.h
 WebCore/DocumentFragment.h	Source/WebCore/dom/DocumentFragment.h
 WebCore/DocumentHost.h	Source/WebCore/dom/DocumentHost.h
 WebCore/Document.h	Source/WebCore/dom/Document.h
+WebCore/DocumentLayoutQueries.h	Source/WebCore/dom/DocumentLayoutQueries.h
 WebCore/DocumentMarkerController.h	Source/WebCore/dom/DocumentMarkerController.h
 WebCore/DocumentMarker.h	Source/WebCore/dom/DocumentMarker.h
 WebCore/DocumentParser.h	Source/WebCore/dom/DocumentParser.h
@@ -120,6 +121,7 @@ WebCore/Exception.h	Source/WebCore/dom/Exception.h
 WebCore/ExceptionOr.h	Source/WebCore/dom/ExceptionOr.h
 WebCore/ExtensionStyleSheets.h	Source/WebCore/dom/ExtensionStyleSheets.h
 WebCore/File.h	Source/WebCore/fileapi/File.h
+WebCore/FileList.h	Source/WebCore/fileapi/FileList.h
 WebCore/FindOptions.h	Source/WebCore/dom/editing/FindOptions.h
 WebCore/FocusControllerTypes.h	Source/WebCore/dom/FocusControllerTypes.h
 WebCore/FocusDirection.h	Source/WebCore/dom/FocusDirection.h
@@ -160,6 +162,7 @@ WebCore/InlineStyleSheetOwner.h	Source/WebCore/dom/InlineStyleSheetOwner.h
 WebCore/InputMode.h	Source/WebCore/html/InputMode.h
 WebCore/IntersectionObserverMarginBox.h	Source/WebCore/dom/IntersectionObserverMarginBox.h
 WebCore/InvalidateContentEventRegionsReason.h	Source/WebCore/dom/InvalidateContentEventRegionsReason.h
+WebCore/KeyboardEvent.h	Source/WebCore/dom/KeyboardEvent.h
 WebCore/KeypressCommand.h	Source/WebCore/platform/KeypressCommand.h
 WebCore/LayoutMilestone.h	Source/WebCore/dom/LayoutMilestone.h
 WebCore/LinkDecorationFilteringTrigger.h	Source/WebCore/dom/LinkDecorationFilteringTrigger.h
@@ -171,6 +174,7 @@ WebCore/LinkLoadParameters.h	Source/WebCore/dom/LinkLoadParameters.h
 WebCore/LinkRelAttribute.h	Source/WebCore/html/LinkRelAttribute.h
 WebCore/LiveNodeList.h	Source/WebCore/dom/LiveNodeList.h
 WebCore/LiveNodeListInlines.h	Source/WebCore/dom/LiveNodeListInlines.h
+WebCore/LocalizedStrings.h	Source/WebCore/platform/LocalizedStrings.h
 WebCore/MarkupExclusionRule.h	Source/WebCore/dom/editing/MarkupExclusionRule.h
 WebCore/MediaList.h	Source/WebCore/dom/cssom/MediaList.h
 WebCore/MouseEvent.h	Source/WebCore/dom/MouseEvent.h

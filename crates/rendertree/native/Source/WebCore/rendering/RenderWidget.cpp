@@ -26,7 +26,8 @@
 #include "HitTestResult.h"
 #include "RenderBoxInlines.h"
 #include "RenderElementStyleInlines.h"
-#include "RenderLayerBacking.h"
+#include "LayerTreeCompositor.h"
+#include "RenderLayer.h"
 #include "RenderObjectInlines.h"
 #include "RenderWidgetInlines.h"
 #include <WebCore/RenderReplacedStageClients.h>
@@ -161,8 +162,10 @@ bool RenderWidget::setWidgetGeometry(const LayoutRect& frame)
     if (!weakThis)
         return true;
 
-    if (boundsChanged)
-        view().compositor().widgetDidChangeSize(*this);
+    if (boundsChanged) {
+        if (auto* compositor = view().layerTreeCompositor())
+            compositor->widgetDidChangeSize(*this);
+    }
 
     return oldFrameRect.size() != newFrameRect.size();
 }

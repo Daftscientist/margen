@@ -3,6 +3,7 @@ native/Source/WebCore/platform/BoxExtents.cpp	webkit/Source/WebCore/platform/Box
 native/Source/WebCore/platform/BoxExtents.h	webkit/Source/WebCore/platform/BoxExtents.h	identical	-	-
 native/Source/WebCore/platform/BoxSides.h	webkit/Source/WebCore/platform/BoxSides.h	identical	-	-
 native/Source/WebCore/platform/FloatConversion.h	webkit/Source/WebCore/platform/FloatConversion.h	identical	-	-
+native/Source/WebCore/platform/GraphicsClient.h	webkit/Source/WebCore/platform/GraphicsClient.h	identical	-	-
 native/Source/WebCore/platform/LayoutUnit.cpp	webkit/Source/WebCore/platform/LayoutUnit.cpp	identical	-	-
 native/Source/WebCore/platform/LayoutUnit.h	webkit/Source/WebCore/platform/LayoutUnit.h	identical	-	-
 native/Source/WebCore/platform/PODInterval.h	webkit/Source/WebCore/platform/PODInterval.h	identical	-	-
@@ -53,6 +54,8 @@ native/Source/WebCore/platform/graphics/ContentsFormat.h	webkit/Source/WebCore/p
 native/Source/WebCore/platform/graphics/CopyImageOptions.h	webkit/Source/WebCore/platform/graphics/CopyImageOptions.h	identical	-	-
 native/Source/WebCore/platform/graphics/CornerRadii.cpp	webkit/Source/WebCore/platform/graphics/CornerRadii.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/CornerRadii.h	webkit/Source/WebCore/platform/graphics/CornerRadii.h	identical	-	-
+native/Source/WebCore/platform/graphics/CornerShapeUtilities.cpp	webkit/Source/WebCore/platform/graphics/CornerShapeUtilities.cpp	identical	webkit/Source/WebCore/platform/graphics/CornerShapeUtilities.cpp	-
+native/Source/WebCore/platform/graphics/CornerShapeUtilities.h	webkit/Source/WebCore/platform/graphics/CornerShapeUtilities.h	identical	webkit/Source/WebCore/platform/graphics/CornerShapeUtilities.h	-
 native/Source/WebCore/platform/graphics/Damage.h	webkit/Source/WebCore/platform/graphics/Damage.h	identical	-	-
 native/Source/WebCore/platform/graphics/DashArray.h	webkit/Source/WebCore/platform/graphics/DashArray.h	identical	-	-
 native/Source/WebCore/platform/graphics/DecodingOptions.h	webkit/Source/WebCore/platform/graphics/DecodingOptions.h	identical	-	-

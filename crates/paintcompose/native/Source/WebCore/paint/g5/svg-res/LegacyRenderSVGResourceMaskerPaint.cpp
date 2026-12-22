@@ -31,7 +31,10 @@
 #include "Element.h"
 #include "ElementChildIteratorInlines.h"
 #include "FloatPoint.h"
+#include "GraphicsContext.h"
+#include "GraphicsContextStateSaver.h"
 #include "Image.h"
+#include "ImageBuffer.h"
 #include "IntRect.h"
 #include "LegacyRenderSVGResourceMaskerInlines.h"
 #include "SVGRenderingContext.h"
@@ -93,7 +96,7 @@ auto LegacyRenderSVGResourceMasker::applyResourceImplementation(RenderElement& r
 
 bool LegacyRenderSVGResourceMasker::drawContentIntoMaskImage(MaskerData* maskerData, const DestinationColorSpace& colorSpace, RenderObject* object)
 {
-    RefPtr maskImage = maskerData->maskImage;
+    RefPtr maskImage = maskerData->maskImage.get();
     auto& maskImageContext = maskImage->context();
     auto objectBoundingBox = object->objectBoundingBox();
 
