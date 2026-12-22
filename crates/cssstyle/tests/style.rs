@@ -289,6 +289,37 @@ fn changes_to_the_tree_are_seen_by_the_next_read() {
     assert_eq!(value(&doc, "#s", "margin-left"), "0px");
 }
 
+/// What `.foo-*` matches as an element's classes change: the prefix rule follows the element's own class and an
+/// ancestor's. A document read here has no renderer, and such a document discards its computed styles whenever the tree
+/// changes, so this test does not depend on the style invalidation. Whether a class change restyles a render tree is
+/// seen only in a document with one (a layout after each class change), which this crate's tests do not have.
+#[test]
+fn a_class_prefix_rule_follows_changes_to_the_class_attribute() {
+    let doc = document(
+        "<!DOCTYPE html><style>.foo-* { color: rgb(0, 128, 0) } .bar-* > span { margin-left: 3px }</style>\
+         <div id=a class=other><span id=s>s</span></div>",
+        800,
+        600,
+    );
+    assert_eq!(value(&doc, "#a", "color"), "rgb(0, 0, 0)");
+    // A class that starts with the prefix turns the rule on, and one that no longer does turns it off again.
+    element(&doc, "#a").set_attribute("class", "other foo-bar").unwrap();
+    assert_eq!(value(&doc, "#a", "color"), "rgb(0, 128, 0)");
+    element(&doc, "#a").set_attribute("class", "other").unwrap();
+    assert_eq!(value(&doc, "#a", "color"), "rgb(0, 0, 0)");
+    // The prefix as the whole class name does not match: `foo-` is the prefix, `foo` and `afoo-x` do not start with it.
+    element(&doc, "#a").set_attribute("class", "foo afoo-x").unwrap();
+    assert_eq!(value(&doc, "#a", "color"), "rgb(0, 0, 0)");
+    element(&doc, "#a").set_attribute("class", "foo-").unwrap();
+    assert_eq!(value(&doc, "#a", "color"), "rgb(0, 128, 0)");
+    // The prefix rule is an ancestor of the subject: the child's style follows the parent's class.
+    assert_eq!(value(&doc, "#s", "margin-left"), "0px");
+    element(&doc, "#a").set_attribute("class", "bar-1").unwrap();
+    assert_eq!(value(&doc, "#s", "margin-left"), "3px");
+    element(&doc, "#a").remove_attribute("class").unwrap();
+    assert_eq!(value(&doc, "#s", "margin-left"), "0px");
+}
+
 #[test]
 fn unknown_properties_and_unstyled_nodes_are_errors() {
     let doc = document("<!DOCTYPE html><p id=p>text</p>", 800, 600);

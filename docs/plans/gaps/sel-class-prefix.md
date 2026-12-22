@@ -49,4 +49,8 @@ Done. 24 of 24 tests pass, no regression. The cause was as the brief says: `.foo
 - Matching (`SelectorChecker.cpp`): an element matches when one of its class names starts with the prefix. It works inside `:is()`, `:not()` and `:has()` like any other simple selector.
 - Tests: `class_prefix_selectors_are_parsed_and_serialized` in `crates/cssparse/tests/parse.rs` and `class_prefix_selector_matches_the_start_of_a_class_name` in `crates/domtree/tests/tree.rs`.
 
-Step 2 of the brief (invalidation) is not done: `RuleFeature.cpp` and `RuleSet.cpp` are in `cssstyle`, outside the package's paths. A rule with `.foo-*` is matched correctly when the style is first computed, but a later change of the class attribute does not restyle for it. It is in `docs/STUBS.md`.
+Step 2 of the brief (invalidation) was not done by this package: `RuleFeature.cpp` and `RuleSet.cpp` are in `cssstyle`, outside its paths.
+
+### Result of the invalidation (package `gap-style-followups`, 2026-12-22)
+
+Done: a change of an element's class attribute restyles what a `.foo-*` rule reaches. `RuleFeature.cpp` records the selector in the class features under a key that cannot be a class name (the prefix and a space); `ClassChangeInvalidation.cpp` looks a changed class up under its own name and under the key of each prefix of it that ends with a hyphen (the class `foo-bar-baz` is also a change of `foo-` and of `foo-bar-`), and only when some rule uses a prefix selector. `RuleSet.cpp` and `RuleData.cpp` name `ClassPrefix` in their switches: such a rule has no bucket and no hash match, so a rule with no other bucketable simple selector in its subject stays in the list that is checked for every element. The choice is in `docs/DECISIONS.md` (2026-12-22 "style follow-ups"); what is left (no bucket, no test in the tree that sees the restyle) is in `docs/STUBS.md`.

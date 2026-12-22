@@ -143,6 +143,8 @@ struct RuleFeatureSet {
     bool usesFirstLetterRules { false };
     bool hasStartingStyleRules { false };
     bool usesHasPseudoClass { false };
+    // Some rule has a ".foo-*" selector, so classRules holds entries under classPrefixInvalidationKey().
+    bool usesClassPrefixRules { false };
 
 private:
     struct SelectorFeatures {
@@ -165,6 +167,12 @@ enum class InvalidationKeyType : uint8_t { Universal = 1, Class, Id, Attribute, 
 PseudoClassInvalidationKey makePseudoClassInvalidationKey(CSSSelector::PseudoClass, InvalidationKeyType, const AtomString& = starAtom());
 
 bool NODELETE unlikelyToHaveSelectorForAttribute(const AtomString&);
+
+// The key under which RuleFeatureSet::classRules, and the class invalidation rule sets built from it, record a
+// ".prefix-*" selector: the prefix followed by a space. A class name never contains whitespace, so the key cannot be
+// the name of a class and a ".foo-*" entry cannot be mistaken for a ".foo-" one. A change to the class "foo-bar" looks
+// up the rule sets under "foo-bar" and under the key of each prefix of it that ends with a hyphen ("foo-").
+AtomString classPrefixInvalidationKey(const AtomString& prefix);
 
 inline bool isUniversalInvalidation(const PseudoClassInvalidationKey& key)
 {

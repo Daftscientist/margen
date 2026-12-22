@@ -147,6 +147,8 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 14. font-language-override | `gap-css-b` (2026-12-22) | Done. 21 of 21 pass with the same patch. |
 | 15. CSS Sizing 4: size, min-size and max-size | `gap-css-b` (2026-12-22) | Done. 28 of 38 pass; the 10 of `size` moved to group 95. |
 
+| 88. :host inside :is()/:not(), and :visited inside :is()/:where() | `gap-selectors` (2026-12-22) | 1 of 2 pass. `featureless-004` passes; `is-where-visited` does not: it needs the rule collector in `cssstyle` to match one rule as an unvisited and as a visited style, and the matcher in `domtree` to be told which one ([brief](gaps/wpt-ref-shadow-and-visited-selectors.md)). |
+
 Together `gap-css-a` made 313 more tests pass, with no regression in either baseline.
 
 Together `gap-selectors` made 56 more WPT tests pass in the committed state (24 + 19 + 8 + 4 + 1), and 9 more with the patch, with no regression in either baseline.
@@ -644,7 +646,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Stage:** document. **Effort:** 3 days; 8.0 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/sel-class-prefix.md](gaps/sel-class-prefix.md)
-- **Status:** done (`gap-selectors`, 2026-12-22): `.foo-*` is a selector kind of its own; 24 tests pass, and the list is empty. A class change does not restyle `.foo-*` rules yet (a `cssstyle` change, in `docs/STUBS.md`).
+- **Status:** done (`gap-selectors`, 2026-12-22): `.foo-*` is a selector kind of its own; 24 tests pass, and the list is empty. A class change restyles `.foo-*` rules since `gap-style-followups` (2026-12-22); the rules have no bucket of their own yet (`docs/STUBS.md`).
 
 ### 32. Align: baseline for content alignment, and anchor-center only for self-alignment
 
@@ -783,7 +785,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** The style adjuster turns clip into hidden when the other axis is scrollable; the test expects "auto clip", "clip scroll" and the like to keep both values (CSS Overflow 4 changed this).
 - **Crates:** `cssstyle`
 - **Files:** `crates/cssstyle/native/Source/WebCore/style/StyleBuilderCustom.h`; `crates/cssstyle/native/Source/WebCore/style/StyleAdjuster.cpp`
-- **Stage:** style. **Effort:** 1 days; 6.0 tests per day. **Cause is:** checked. **Status:** done (2026-12-22). All 6 tests pass in the engine job: web-platform-tests 14,789 to 14,795 of 16,112 (+6), LayoutTests unchanged at 926 of 1,108, no regression. The style adjuster keeps `clip` next to a scrolling axis; the one reader that assumed otherwise (`RenderElement::hasPotentiallyScrollableOverflow`, in `svgdom`) is written out in the brief and in [STUBS.md](../STUBS.md#cssstyle-overflow-clip-next-to-a-scrolling-axis-2026-12-22). The choice is in [DECISIONS.md](../DECISIONS.md#2026-12-22-overflow-clip-stays-clip-next-to-a-scrolling-axis-and-what-three-computed-value-groups-turned-out-to-be-gap-style-builder). The list is emptied.
+- **Stage:** style. **Effort:** 1 days; 6.0 tests per day. **Cause is:** checked. **Status:** done (2026-12-22). All 6 tests pass in the engine job: web-platform-tests 14,789 to 14,795 of 16,112 (+6), LayoutTests unchanged at 926 of 1,108, no regression. The style adjuster keeps `clip` next to a scrolling axis; the one reader that assumed otherwise (`RenderElement::hasPotentiallyScrollableOverflow`, in `svgdom`) tests both axes since `gap-style-followups` (2026-12-22). The choice is in [DECISIONS.md](../DECISIONS.md#2026-12-22-overflow-clip-stays-clip-next-to-a-scrolling-axis-and-what-three-computed-value-groups-turned-out-to-be-gap-style-builder). The list is emptied.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-overflow-clip-keyword.md](gaps/css-overflow-clip-keyword.md)
 
@@ -1439,7 +1441,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Stage:** document. **Effort:** 2 days; 1.0 tests per day. **Cause is:** unconfirmed.
 - **Also fails in WebKit:** 2 of 2 reftests.
 - **Brief:** [gaps/wpt-ref-shadow-and-visited-selectors.md](gaps/wpt-ref-shadow-and-visited-selectors.md)
-- **Status:** 1 of 2 done (`gap-selectors`, 2026-12-22): `featureless-004` passes and left the list. `is-where-visited` still fails; the cause is in the brief and in `docs/DECISIONS.md`, and the fix is in `cssstyle`.
+- **Status:** 1 of 2 done (`gap-selectors`, 2026-12-22): `featureless-004` passes and left the list. `is-where-visited` still fails; the cause is in the brief and in `docs/DECISIONS.md`. `gap-style-followups` (2026-12-22) read the code again: the fix needs both the matcher (`domtree`) and the rule collector (`cssstyle`), the brief lists the change and the files, and the package that takes it needs both crates.
 
 ### 89. @keyframes in a tree scope with var() and anchor positioning
 

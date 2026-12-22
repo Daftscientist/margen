@@ -212,6 +212,7 @@ int main()
       #children > div { width:10px; height:10px }
       #children > div:first-child { width:30px }
       #children > div:last-child { height:40px }
+      .t { width:10px; height:5px } .pfx-* { width:33px } .kid { width:4px; height:5px } .anc-* > .kid { width:9px }
       #anchor { anchor-name:--a; width:20px; height:20px; margin-left:40px }
       #anchored { position:absolute; position-anchor:--a; position-area:right; width:15px; height:15px; position-try-fallbacks:flip-inline }
       #anchored::before { content:''; position:absolute; position-anchor:--a; position-area:right; width:3px; height:3px }
@@ -221,6 +222,7 @@ int main()
     <div id="container"><div id="query"></div></div>
     <div id="children"><div id="old"></div></div>
     <div id="anchor"></div><div id="anchored"></div><div id="animated"></div>
+    <div id="prefix" class="t"></div><div id="anc"><div id="kid" class="kid"></div></div>
     <div id="unrelated" style="width:7px"></div>)HTML", "http://app.test/g4-p3"));
     page->layout();
     RefPtr document = documentForURL("http://app.test/g4-p3");
@@ -247,6 +249,31 @@ int main()
     CHECK(!children->removeChild(*element(*document, "new")).hasException());
     page->layout();
     CHECK(width(*old) == 30);
+    {
+        RefPtr prefix = element(*document, "prefix");
+        RefPtr anc = element(*document, "anc");
+        RefPtr kid = element(*document, "kid");
+        CHECK(width(*prefix) == 10 && width(*kid) == 4);
+        prefix->setAttribute(HTMLNames::classAttr, AtomString("t pfx-a"_s));
+        page->layout();
+        CHECK(width(*prefix) == 33);
+        prefix->setAttribute(HTMLNames::classAttr, AtomString("t x-pfx-a pfx"_s));
+        page->layout();
+        CHECK(width(*prefix) == 10);
+        prefix->setAttribute(HTMLNames::classAttr, AtomString("t pfx-"_s));
+        page->layout();
+        CHECK(width(*prefix) == 33);
+        prefix->setAttribute(HTMLNames::classAttr, AtomString("t"_s));
+        page->layout();
+        CHECK(width(*prefix) == 10);
+        anc->setAttribute(HTMLNames::classAttr, AtomString("anc-1"_s));
+        page->layout();
+        CHECK(width(*kid) == 9);
+        anc->setAttribute(HTMLNames::classAttr, AtomString("other"_s));
+        page->layout();
+        CHECK(width(*kid) == 4);
+        std::puts("CLASSPREFIX-PROBE OK");
+    }
     RefPtr sheet = element(*document, "sheet");
     CHECK(!sheet->setInnerHTML(makeString(sheet->textContent(), "#unrelated { width:19px !important }"_s)).hasException());
     page->layout();
