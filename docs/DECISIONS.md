@@ -2055,3 +2055,24 @@ Fixes that also change normal grids. The first four and the last were each confi
 - Moving wide floats and boxes below every float they touch, as the text of the specification can be read. Rejected for the reasons in the table.
 
 **Result.** 8 more web-platform-tests (20,074 to 20,082 of 21,756) and 2 more LayoutTests (1,440 to 1,442 of 1,682) pass, with no regression, and the render tree dumps are unchanged. Seven fixes of WebKit after 2.54.3 are in, in whole or in part: `327784@main` and `327832@main` (floats without room and with fractional heights), `327697@main` and `327709@main` (floats in lines; the second one with an addition: a float that sticks out of its container still may not pass a float of the other side, CSS 2.2, 9.5.1 rule 3), and the parts of `328905@main`, `328929@main` and `328950@main` that concern `min-height` and `aspect-ratio`.
+
+## 2026-12-22: drawing SVG: WebKit's default SVG engine, SMIL stays off, and what counts as the SVG tests
+
+**Problem.** The package `svg-render` asks for SVG layout and painting on the real engine. WebKit 2.54 holds two SVG engines (the older one, "legacy", and the layer-based one), a full implementation of SMIL that did not run in Margen, and switches for unfinished features. SVG had no tests of its own in the engine job.
+
+**Decision.**
+
+- **The legacy SVG engine**, because WebKit 2.54 uses it by default (`LayerBasedSVGEngineEnabled` is off). Fixes go to it. The layer-based one stays compiled, and fixes in shared code (markers, text on a path) reach both.
+- **SMIL stays off.** The owner's scope says "SMIL: no" ([PROJECT.md](PROJECT.md)). This package first turned it on, because the tests asked for it, and took it out again: a better test result does not change the scope. [`tests/wpt/scope.tsv`](../tests/wpt/scope.tsv) still counts the 327 tests of `svg/animations` as applicable, because three of them are enrolled; the rest are not planned, so they lower the coverage figure. What turning SMIL on would take, with measurements: [plans/svgdom.md](plans/svgdom.md).
+- **Settings stay at WebKit's defaults.** The CSS property `d` is off there, so its tests fail and stay listed as failures.
+- **Marker positions come from the path data as written**, not from the drawing path. The drawing path has arcs turned into curves and empty segments dropped, so it has other points than the author wrote.
+- **A half change is not merged.** `transform` on an inner `<svg>` needs a tree half, which this package owns, and a paint half, which it does not. With the tree half alone the content is clipped in the wrong place, so both are in the patch.
+- **The SVG area of the web-platform-tests** is every reference test under `svg/` and every parsing and computed-value test in `svg/*/parsing/`, by the rules of the other areas. SVG files count as reference tests, as in WPT.
+
+**Alternatives.**
+
+- The layer-based engine. Rejected: WebKit does not ship it as the default, and it is the way SVG would drift from the WebKit release Margen is made from.
+- Turning the `d` property on. Rejected for the same reason.
+- Leaving out the tests of features that are off. Rejected: a list chosen by result hides what is missing.
+
+**Result.** The SVG area went from 845 to 906 of 1,064 (911 with the patch), all enrolled tests from 20,829 to 20,890 of 22,820, with no regression in any suite.

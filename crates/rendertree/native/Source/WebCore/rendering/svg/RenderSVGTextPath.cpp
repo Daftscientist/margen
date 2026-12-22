@@ -36,11 +36,13 @@
 #include "SVGNames.h"
 #include "SVGPathElement.h"
 #include "SVGPathFromElement.h"
+#include "SVGPathUtilities.h"
 #include "SVGRootInlineBox.h"
 #include "SVGTextPathElement.h"
 #include "Settings.h"
 #include "StyleTransformResolver.h"
 #include "TransformationMatrix.h"
+#include <ranges>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -60,14 +62,98 @@ SVGTextPathElement& RenderSVGTextPath::textPathElement() const
     return downcast<SVGTextPathElement>(RenderSVGInline::graphicsElement());
 }
 
+// The path of the 'path' attribute, up to its first error. Empty when there is none, and then 'href' counts.
+static Path pathFromAttribute(const SVGTextPathElement& element)
+{
+    auto data = element.pathData();
+    return data.isEmpty() ? Path { } : buildPathFromString(data);
+}
+
+// The same line walked from its end to its start, subpath by subpath.
+static Path reversedPath(const Path& path)
+{
+    struct Segment {
+        PathElement::Type type;
+        std::array<FloatPoint, 2> controlPoints;
+        FloatPoint start;
+    };
+    struct Subpath {
+        FloatPoint start;
+        FloatPoint end;
+        Vector<Segment> segments;
+    };
+
+    Vector<Subpath> subpaths;
+    path.applyElements([&](const PathElement& element) {
+        auto& points = element.points;
+        if (element.type == PathElement::Type::MoveToPoint) {
+            subpaths.append({ points[0], points[0], { } });
+            return;
+        }
+        if (subpaths.isEmpty())
+            return;
+
+        auto& subpath = subpaths.last();
+        auto start = subpath.end;
+        switch (element.type) {
+        case PathElement::Type::MoveToPoint:
+            break;
+        case PathElement::Type::AddLineToPoint:
+            subpath.segments.append({ element.type, { }, start });
+            subpath.end = points[0];
+            break;
+        case PathElement::Type::AddQuadCurveToPoint:
+            subpath.segments.append({ element.type, { points[0] }, start });
+            subpath.end = points[1];
+            break;
+        case PathElement::Type::AddCurveToPoint:
+            subpath.segments.append({ element.type, { points[1], points[0] }, start });
+            subpath.end = points[2];
+            break;
+        case PathElement::Type::CloseSubpath:
+            if (start != subpath.start)
+                subpath.segments.append({ PathElement::Type::AddLineToPoint, { }, start });
+            subpath.end = subpath.start;
+            break;
+        }
+    });
+
+    Path result;
+    for (auto& subpath : subpaths | std::views::reverse) {
+        result.moveTo(subpath.end);
+        for (auto& segment : subpath.segments | std::views::reverse) {
+            if (segment.type == PathElement::Type::AddQuadCurveToPoint)
+                result.addQuadCurveTo(segment.controlPoints[0], segment.start);
+            else if (segment.type == PathElement::Type::AddCurveToPoint)
+                result.addBezierCurveTo(segment.controlPoints[0], segment.controlPoints[1], segment.start);
+            else
+                result.addLineTo(segment.start);
+        }
+    }
+    return result;
+}
+
 RefPtr<SVGGeometryElement> RenderSVGTextPath::targetElement() const
 {
+    if (!pathFromAttribute(textPathElement()).isEmpty())
+        return nullptr;
+
     auto target = SVGURIReference::targetElementFromIRIString(textPathElement().href(), protect(textPathElement())->treeScopeForSVGReferences());
     return dynamicDowncast<SVGGeometryElement>(WTF::move(target.element));
 }
 
 Path RenderSVGTextPath::layoutPath() const
 {
+    auto path = pathOnLeftSide();
+    return textPathElement().isOnRightSide() ? reversedPath(path) : path;
+}
+
+Path RenderSVGTextPath::pathOnLeftSide() const
+{
+    // This path is in the user space of the text already.
+    if (auto path = pathFromAttribute(textPathElement()); !path.isEmpty())
+        return path;
+
     RefPtr element = targetElement();
     if (!is<SVGGeometryElement>(element))
         return { };
