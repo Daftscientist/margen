@@ -187,11 +187,11 @@ fn menu(docs: &Docs, page: &Page) -> String {
         out.push_str("</ul></details>");
     }
     out.push_str("<p class=\"elsewhere\">");
-    for (section, path, text) in [(Section::Learn, "learn/index", "Learn Margen"), (Section::Site, "status", "Status")] {
-        if page.section != section {
-            write!(out, "<a href=\"{}.html\">{text}</a>", relative(&page.path, path)).unwrap();
-        }
+    if Section::lang(page.section).is_some() {
+        write!(out, "<a href=\"{}.html\">Learn Margen</a>", relative(&page.path, "learn/index")).unwrap();
     }
+    let here = if page.path == "status" { " aria-current=\"page\"" } else { "" };
+    write!(out, "<a href=\"{}.html\"{here}>Status</a>", relative(&page.path, "status")).unwrap();
     out.push_str("</p>");
     out.replace("<ul></ul>", "")
 }

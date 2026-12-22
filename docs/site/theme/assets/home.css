@@ -149,6 +149,13 @@ main > .parts { margin: clamp(84px, 10vw, 140px) -8px 0; padding: 40px 18px 32px
   :root:not([data-theme=light]) .go .g5 { background: #2A341B; }
 }
 
+@media (max-width: 359px) {
+  .see { height: 350px; }
+  .sheet { --s: .4; }
+  .pull { padding: 0 14px; gap: 12px; }
+  .pull input { width: 116px; }
+  .tab .read { font-size: 14px; padding-inline: 10px; }
+}
 @media (min-width: 700px) {
   .hero { padding: 52px 0 34px; }
   h1 { font-size: clamp(2.7rem, 6.1vw, 5.5rem); }
