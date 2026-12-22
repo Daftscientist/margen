@@ -23,24 +23,12 @@
 #include "config.h"
 #include "RenderWidget.h"
 
-#include "AXNotificationSink.h"
-#include "BackgroundPainter.h"
-#include "DocumentSecurityOrigin.h"
-#include "FloatRoundedRect.h"
-#include "HTMLFrameOwnerElement.h"
 #include "HitTestResult.h"
-#include "LocalFrameViewBase.h"
-#include "RenderBox.h"
 #include "RenderBoxInlines.h"
 #include "RenderElementStyleInlines.h"
-#include "RenderElementInlines.h"
-#include "RenderLayer.h"
 #include "RenderLayerBacking.h"
-#include "RenderLayerScrollableArea.h"
 #include "RenderObjectInlines.h"
-#include "RenderView.h"
 #include "RenderWidgetInlines.h"
-#include "SecurityOrigin.h"
 #include <WebCore/RenderReplacedStageClients.h>
 #include <WebCore/RenderReplacedStageState.h>
 #include <wtf/Ref.h>

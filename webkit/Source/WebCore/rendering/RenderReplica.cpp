@@ -29,9 +29,7 @@
 #include "config.h"
 #include "RenderReplica.h"
 
-#include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
-#include "RenderLayer.h"
 #include <WebCore/RenderReplacedStageClients.h>
 #include <WebCore/RenderReplacedStageState.h>
 #include <wtf/StackStats.h>

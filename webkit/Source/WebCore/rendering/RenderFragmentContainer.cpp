@@ -32,22 +32,10 @@
 #include "config.h"
 #include "RenderFragmentContainer.h"
 
-#include "GraphicsContext.h"
-#include "HitTestResult.h"
-#include "IntRect.h"
-#include "LayoutRepainter.h"
-#include "Range.h"
 #include "RenderBoxFragmentInfo.h"
 #include "RenderBoxInlines.h"
-#include "RenderBoxModelObjectInlines.h"
-#include "RenderFragmentedFlow.h"
-#include "RenderInline.h"
-#include "RenderIterator.h"
 #include "RenderLayer.h"
 #include "RenderObjectInlines.h"
-#include "RenderView.h"
-#include "StyleComputedStyle+GettersInlines.h"
-#include "StyleResolver.h"
 #include <WebCore/RenderFragmentStageClients.h>
 #include <WebCore/RenderFragmentStageState.h>
 #include <wtf/HexNumber.h>

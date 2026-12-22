@@ -28,17 +28,9 @@
 #include "config.h"
 #include "RenderMultiColumnSet.h"
 
-#include "BorderPainter.h"
 #include "HitTestResult.h"
-#include "LocalFrameViewBase.h"
-#include "PaintInfo.h"
-#include "RenderBlockInlines.h"
-#include "RenderBoxFragmentInfo.h"
 #include "RenderBoxInlines.h"
-#include "RenderLayer.h"
-#include "RenderMultiColumnFlow.h"
 #include "RenderMultiColumnSpannerPlaceholder.h"
-#include "RenderObjectInlines.h"
 #include "RenderView.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include <WebCore/RenderFragmentStageClients.h>
