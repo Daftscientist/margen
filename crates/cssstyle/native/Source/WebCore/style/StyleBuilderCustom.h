@@ -124,7 +124,15 @@ public:
     static void applyValueWritingMode(BuilderState&, CSSValue&);
     static void applyValueFontSizeAdjust(BuilderState&, CSSValue&);
 
+    // An intrinsic auto repetition computes to none outside grid lanes containers (see gridTemplateListForDisplay).
+    static void applyInheritGridTemplateColumns(BuilderState&);
+    static void applyValueGridTemplateColumns(BuilderState&, CSSValue&);
+    static void applyInheritGridTemplateRows(BuilderState&);
+    static void applyValueGridTemplateRows(BuilderState&, CSSValue&);
+
 private:
+    static GridTemplateList gridTemplateListForDisplay(const BuilderState&, GridTemplateList&&);
+
     static void resetUsedZoom(BuilderState&);
 
     static float largerFontSize(float size);
@@ -408,6 +416,47 @@ inline void BuilderCustom::applyValueWritingMode(BuilderState& builderState, CSS
 inline void BuilderCustom::applyValueTextOrientation(BuilderState& builderState, CSSValue& value)
 {
     builderState.setTextOrientation(fromCSSValue<TextOrientation>(value));
+}
+
+// grid-template-columns and grid-template-rows
+
+// CSS Grid 3 lets repeat(auto-fill) and repeat(auto-fit) take intrinsic track sizes (min-content, max-content, auto,
+// fit-content(), and minmax() of those), and says how many repetitions they make in a grid lanes container only
+// (https://drafts.csswg.org/css-grid-3/#repeat-notation). Regular grid layout counts repetitions from fixed sizes alone,
+// so on every other element such a track list computes to none, as the web-platform-tests expect of an element that is
+// not a grid lanes container. The display used here is the one already applied: display is a high-priority property.
+inline GridTemplateList BuilderCustom::gridTemplateListForDisplay(const BuilderState& builderState, GridTemplateList&& list)
+{
+    auto isFixedBreadth = [](const GridTrackBreadth& breadth) {
+        return breadth.isLength() && !breadth.isContentSized();
+    };
+    auto isIntrinsic = [&](const GridTrackSize& size) {
+        return size.isFitContent() || (!isFixedBreadth(size.minTrackBreadth()) && !isFixedBreadth(size.maxTrackBreadth()));
+    };
+
+    if (builderState.style().display().isGridLanesBox() || !std::ranges::any_of(list.autoRepeatSizes, isIntrinsic))
+        return WTF::move(list);
+    return CSS::Keyword::None { };
+}
+
+inline void BuilderCustom::applyInheritGridTemplateColumns(BuilderState& builderState)
+{
+    builderState.style().setGridTemplateColumns(gridTemplateListForDisplay(builderState, forwardInheritedValue(builderState.parentStyle().gridTemplateColumns())));
+}
+
+inline void BuilderCustom::applyValueGridTemplateColumns(BuilderState& builderState, CSSValue& value)
+{
+    builderState.style().setGridTemplateColumns(gridTemplateListForDisplay(builderState, toStyleFromCSSValue<GridTemplateList>(builderState, value)));
+}
+
+inline void BuilderCustom::applyInheritGridTemplateRows(BuilderState& builderState)
+{
+    builderState.style().setGridTemplateRows(gridTemplateListForDisplay(builderState, forwardInheritedValue(builderState.parentStyle().gridTemplateRows())));
+}
+
+inline void BuilderCustom::applyValueGridTemplateRows(BuilderState& builderState, CSSValue& value)
+{
+    builderState.style().setGridTemplateRows(gridTemplateListForDisplay(builderState, toStyleFromCSSValue<GridTemplateList>(builderState, value)));
 }
 
 #if ENABLE(TEXT_AUTOSIZING)

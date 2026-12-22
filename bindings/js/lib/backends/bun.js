@@ -29,6 +29,7 @@
  * document thread, so a collected wrapper releases its reference directly (no `margen_release_later`).
  */
 
+const { prebuilt } = require('./prebuilt');
 const { define } = require('./dom_ffi');
 const { structLayout, unionLayout, WINDOW_INIT } = require('./layout');
 
@@ -65,7 +66,8 @@ const EMPTY = new Uint8Array(8);
 
 /**
  * Loads the library and returns the backend's functions. `file` names the shared library; without it `MARGEN_LIBRARY`
- * is used, then `libmargen` through the system's usual search.
+ * is used, then the library of the platform package npm installed with `margen` (prebuilt.js), then `libmargen` through the
+ * system's usual search.
  */
 function load(file) {
   const ffi = require('bun:ffi');
@@ -465,7 +467,8 @@ function load(file) {
   const copyAndFreeArgs = physicalParameters('margen_string_copy_and_free', ['rawstr', 'handle']);
   want('margen_string_copy_and_free', copyAndFreeArgs.types, 'void');
 
-  const library = file || process.env.MARGEN_LIBRARY || `libmargen.${ffi.suffix}`;
+  const filename = `libmargen.${ffi.suffix}`;
+  const library = file || process.env.MARGEN_LIBRARY || prebuilt(IS_WINDOWS ? 'margen.dll' : filename) || filename;
   const spec = {};
   for (const [name, { args, returns }] of wanted) spec[name] = { args, returns };
   let opened;

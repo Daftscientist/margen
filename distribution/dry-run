@@ -1,0 +1,42 @@
+#!/bin/bash
+# distribution/dry-run [TAG]
+#
+# A rehearsal of a release on a remote Depot builder (.depot/release.Dockerfile): builds libmargen, packs the SDK, the wheel, the
+# npm packages and the crates, installs each in a clean image and runs the shared conformance suite through it. Nothing is
+# published and no tag is made. Prints one line per step:
+#
+#   plan=OK 0s
+#   build=OK 61s
+#   sdk=OK 2s
+#   ...
+#   smoke-python=OK
+#
+# TAG is test-vX.Y.Z (the default, with X.Y.Z the workspace's version). The files a release would publish are left in
+# build/.release/release/, the logs beside them. Setup as for scripts/margen-bindings (the Depot CLI and `depot login`, or
+# DEPOT_TOKEN, DEPOT_PROJECT and DEPOT_ORG). Exit status 0 only if every step passed. One run at a time per checkout.
+set -uo pipefail
+tool=distribution/dry-run
+# shellcheck source=../scripts/depot-env.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../scripts/depot-env.sh"
+mkdir -p build && exec 9>build/.release.lock && flock 9
+
+version=$(python3 -c 'import tomllib;print(tomllib.load(open("Cargo.toml","rb"))["workspace"]["package"]["version"])')
+tag=${1:-test-v$version}
+commit=$(git rev-parse HEAD)
+out="$root/build/.release"; rm -rf "$out"; mkdir -p "$out"
+depot_run .depot/release.Dockerfile --build-arg TAG="$tag" --build-arg COMMIT="$commit"
+rc=$?
+if [ ! -f "$out/summary.txt" ]; then
+  echo "dry-run: the remote build did not finish (exit $rc). End of $out/depot.log:"
+  tail -20 "$out/depot.log"; exit 1
+fi
+cat "$out/summary.txt"
+cat "$out"/smoke-*.txt 2>/dev/null
+status=0
+for step in plan build notices sdk wheel npm-native npm crates sums smoke-source; do
+  grep -q "^$step=OK" "$out/summary.txt" || { status=1; echo "--- $step failed (end of $out/$step.log)"; tail -25 "$out/$step.log" 2>/dev/null; }
+done
+for smoke in smoke-python smoke-bun smoke-c smoke-rust-download smoke-rust-checksum; do
+  grep -q "^$smoke=OK" "$out"/smoke-*.txt 2>/dev/null || { status=1; echo "--- $smoke failed (end of its log)"; tail -25 "$out/$smoke.log" 2>/dev/null; }
+done
+exit $status

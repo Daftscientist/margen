@@ -139,6 +139,7 @@ WebCore/StyleGridItemData.h	Source/WebCore/style/computed/data/StyleGridItemData
 WebCore/StyleGridNamedAreaMap.h	Source/WebCore/style/values/grid/StyleGridNamedAreaMap.h
 WebCore/StyleGridTemplateAreas.h	Source/WebCore/style/values/grid/StyleGridTemplateAreas.h
 WebCore/StyleHyphenateCharacter.h	Source/WebCore/style/values/text/StyleHyphenateCharacter.h
+WebCore/StyleFontLanguageOverride.h	Source/WebCore/style/values/fonts/StyleFontLanguageOverride.h
 WebCore/StyleHyphenateLimitEdge.h	Source/WebCore/style/values/text/StyleHyphenateLimitEdge.h
 WebCore/StyleHyphenateLimitLines.h	Source/WebCore/style/values/text/StyleHyphenateLimitLines.h
 WebCore/StyleInheritedData.h	Source/WebCore/style/computed/data/StyleInheritedData.h

@@ -3,7 +3,7 @@
 # Copyright (c) 2026 Margen contributors
 """The core crates do not depend on an operating system: what the engine needs from outside comes from margen-platform.
 
-Every crate under crates/ is a core crate, except the host adapters (crates/hosts/) and the tools that never become
+Every crate under crates/ is a core crate, except the host adapters (crates/hosts/, crates/adapters/) and the tools that never become
 part of a program: margen-build (build time), margen-bindgen (a code generator), and engine-tests and leaf-compare
 (test harnesses).
 In a core crate this check counts, per file:
@@ -259,7 +259,8 @@ def crates(root):
 
 
 def is_core(root, name, directory):
-    return name not in TOOLS and 'hosts' not in directory.relative_to(root / 'crates').parts
+    # Host adapters (crates/hosts/) and file, network and window adapters (crates/adapters/) are host-side by design.
+    return name not in TOOLS and not {'hosts', 'adapters'} & set(directory.relative_to(root / 'crates').parts)
 
 
 class Index:

@@ -39,3 +39,11 @@ Note: Depends on display-list-item-keywords and display-ruby (in settings-flags-
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight package `cssom-live` owns part of the same paths; start after it merges or coordinate the paths
+
+### Result (`gap-css-b`, 2026-12-22)
+
+The cause was right. All 54 tests pass in the engine job.
+
+- `run-in` is a keyword again (`CSSValueKeywords.in`), and no longer marked removed in `CSSProperties.json`.
+- The parser takes it as a `<display-outside>`, alone and with any `<display-inside>` or `list-item`; "run-in flow" is written `run-in`.
+- The computed value keeps it as `DisplayFlag::RunIn` next to the block-level type of the same inside keyword ("run-in flex" is laid out as `flex`, "run-in" as `block`), and blockification drops it. Layout never sees run-in: it is laid out as block. See [STUBS.md](../../STUBS.md#css-values-kept-for-the-computed-value-only-2026-12-22).

@@ -109,6 +109,8 @@ Each crate's `Cargo.toml` has a `license` field with the SPDX expression of **al
 | `htmlparse` (`crates/htmlparse`) | `LGPL-2.0-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)` | 10 | 13 | 3 |
 | `imgcodec` (`crates/support/imgcodec`) | `(LGPL-2.1-only OR MPL-1.1 OR GPL-2.0-only) AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 33 | 28 | 6 |
 | `leaf-compare` (`crates/internal/leaf-compare`) | `MIT OR Apache-2.0` | 5 | 0 | 0 |
+| `load-files` (`crates/adapters/load-files`) | `MIT OR Apache-2.0` | 4 | 0 | 0 |
+| `loader` (`crates/loader`) | `LGPL-2.0-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)` | 25 | 0 | 2 |
 | `margen` (`crates/margen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 7 | 0 | 6 |
 | `margen-abi` (`crates/internal/margen-abi`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 24 | 0 | 1 |
 | `margen-bindgen` (`crates/internal/margen-bindgen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 347 | 0 | 44 |
@@ -127,13 +129,13 @@ Each crate's `Cargo.toml` has a `license` field with the SPDX expression of **al
 | `rendertree` (`crates/rendertree`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 16 | 174 | 457 |
 | `resload` (`crates/support/resload`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 14 | 102 | 32 |
 | `stylecompose` (`crates/stylecompose`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)` | 9 | 15 | 16 |
-| `svgdom` (`crates/svgdom`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 10 | 226 | 327 |
+| `svgdom` (`crates/svgdom`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 10 | 226 | 328 |
 | `textshape` (`crates/support/textshape`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND CC0-1.0 AND OFL-1.1 AND (MIT OR Apache-2.0)` | 13 | 23 | 7 |
 | `webdata` (`crates/internal/webdata`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 12 | 62 | 6 |
 | `webleaf` (`crates/support/webleaf`) | `BSD-3-Clause AND CC-BY-4.0 AND CC0-1.0 AND OFL-1.1 AND Unicode-3.0 AND (MIT OR Apache-2.0)` | 35 | 34 | 0 |
 | `webnames` (`crates/internal/webnames`) | `LGPL-2.0-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)` | 11 | 22 | 4 |
 
-**Crates with no copyleft file today:** `boxpaint`, `docshot`, `engine-tests`, `html-to-png`, `leaf-compare`, `margen-build`, `margen-fonts`, `margen-fuzz`, `margen-host-std`, `margen-host-test`, `margen-platform`, `margen-skia`, `webleaf`.
+**Crates with no copyleft file today:** `boxpaint`, `docshot`, `engine-tests`, `html-to-png`, `leaf-compare`, `load-files`, `margen-build`, `margen-fonts`, `margen-fuzz`, `margen-host-std`, `margen-host-test`, `margen-platform`, `margen-skia`, `webleaf`.
 
 <!-- crate-table:end -->
 

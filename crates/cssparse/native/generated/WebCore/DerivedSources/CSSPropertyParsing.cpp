@@ -11666,6 +11666,8 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeIdent(range, isKeywordValidForFloat);
     case CSSPropertyID::CSSPropertyFlowTolerance:
         return consumeFlowTolerance(range, state);
+    case CSSPropertyID::CSSPropertyFontLanguageOverride:
+        return consumeFontLanguageOverride(range, state);
     case CSSPropertyID::CSSPropertyGlyphOrientationVertical:
         return consumeGlyphOrientationVertical(range, state);
     case CSSPropertyID::CSSPropertyGridAutoColumns:
@@ -12443,6 +12445,10 @@ bool CSSPropertyParsing::parseStylePropertyShorthand(CSSParserTokenRange& range,
         return CSS::PropertyParserCustom::consumeMaskBorderShorthand(range, state, maskBorderShorthand(), result);
     case CSSPropertyID::CSSPropertyMaskPosition:
         return CSS::PropertyParserCustom::consumeMaskPositionShorthand(range, state, maskPositionShorthand(), result);
+    case CSSPropertyID::CSSPropertyMaxSize:
+        return CSS::PropertyParserCustom::consumeCoalescingPairShorthand(range, state, maxSizeShorthand(), result);
+    case CSSPropertyID::CSSPropertyMinSize:
+        return CSS::PropertyParserCustom::consumeCoalescingPairShorthand(range, state, minSizeShorthand(), result);
     case CSSPropertyID::CSSPropertyOffset:
         return CSS::PropertyParserCustom::consumeOffsetShorthand(range, state, offsetShorthand(), result);
     case CSSPropertyID::CSSPropertyOutline:

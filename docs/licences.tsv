@@ -7477,6 +7477,8 @@ crates/internal/webnames/native/generated/WebCore/DerivedSources/XMLNSNames.cpp	
 crates/internal/webnames/native/generated/WebCore/DerivedSources/XMLNSNames.h	BSD-2-Clause	permissive	header	generated	webnames
 crates/internal/webnames/native/generated/WebCore/DerivedSources/XMLNames.cpp	BSD-2-Clause	permissive	header	generated	webnames
 crates/internal/webnames/native/generated/WebCore/DerivedSources/XMLNames.h	BSD-2-Clause	permissive	header	generated	webnames
+crates/loader/shim/HostResourceRequester.cpp	LGPL-2.0-or-later AND BSD-2-Clause	copyleft	tag	own	loader
+crates/loader/shim/HostResourceRequester.h	LGPL-2.0-or-later AND BSD-2-Clause	copyleft	tag	own	loader
 crates/margen/include/margen/margen.h	LGPL-2.1-or-later	copyleft	tag	own	margen
 crates/margen/include/margen/margen.hpp	LGPL-2.1-or-later	copyleft	tag	own	margen
 crates/margen/include/margen/window.h	LGPL-2.1-or-later	copyleft	tag	own	margen
@@ -9108,6 +9110,7 @@ crates/svgdom/native/Source/WebCore/style/values/flexbox/StyleFlexShrink.h	BSD-2
 crates/svgdom/native/Source/WebCore/style/values/flexbox/StyleWebKitBoxFlex.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/flexbox/StyleWebKitBoxFlexGroup.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/flexbox/StyleWebKitBoxOrdinalGroup.h	BSD-2-Clause	permissive	header	webkit	svgdom
+crates/svgdom/native/Source/WebCore/style/values/fonts/StyleFontLanguageOverride.h	LGPL-2.1-or-later	copyleft	tag	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/fonts/StyleFontPalette.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/fonts/StyleFontVariantEastAsian.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/fonts/StyleFontVariantLigatures.h	BSD-2-Clause	permissive	header	webkit	svgdom

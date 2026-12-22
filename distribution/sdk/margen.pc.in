@@ -1,0 +1,11 @@
+# pkg-config file of the Margen SDK. It finds the SDK it sits in, wherever the folder was unpacked.
+prefix=${pcfiledir}/../..
+libdir=${prefix}/lib
+includedir=${prefix}/include
+
+Name: margen
+Description: Margen's web API (DOM, HTML elements, CSS object model) as a C and C++ library
+URL: @REPOSITORY@
+Version: @VERSION@
+Libs: -L${libdir} -lmargen
+Cflags: -I${includedir}

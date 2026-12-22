@@ -1,0 +1,31 @@
+# Margen SDK @VERSION@ for C and C++
+
+The Margen engine's web API (DOM, HTML elements, CSS object model) as a shared library, `lib/@LIBRARY@`, with its C headers
+and the header-only C++20 layer. This folder is relocatable: unpack it anywhere.
+
+| Path | What |
+|---|---|
+| `lib/@LIBRARY@` | The library. It exports the C API and nothing else |
+| `include/margen/margen.h` | The C API in one include; start with `margen_window_new` |
+| `include/margen/margen.hpp` | The C++20 layer over it: `margen::Window`, `margen::Document`, exceptions, handles that release themselves |
+| `lib/cmake/margen/` | `find_package(margen CONFIG)`: the targets `margen::margen` and `margen::margen_cxx` |
+| `lib/pkgconfig/margen.pc` | `pkg-config --cflags --libs margen` |
+| `share/doc/margen/` | The licences, the notices of what the library contains, and the copyright files of the system libraries it needs |
+
+```cmake
+find_package(margen 0.0.1 CONFIG REQUIRED)       # with CMAKE_PREFIX_PATH naming the folder you unpacked
+add_executable(app main.cpp)
+target_link_libraries(app PRIVATE margen::margen_cxx)
+```
+
+```sh
+export PKG_CONFIG_PATH=/path/to/this/folder/lib/pkgconfig
+cc main.c $(pkg-config --cflags --libs margen) -o app
+LD_LIBRARY_PATH=/path/to/this/folder/lib ./app     # or link with -Wl,-rpath,/path/to/this/folder/lib
+```
+
+The library needs the system libraries listed in `share/doc/margen/system-libraries.json` (on Ubuntu 24.04: `libxml2`,
+`libglib2.0-0t64`, `libicu74`). Installation, the languages and what is not supported yet: [docs/INSTALL.md](@REPOSITORY@/blob/v@VERSION@/docs/INSTALL.md).
+
+Margen is licensed file by file; read `LICENSE.md`, `NOTICE.md` and `THIRD_PARTY_NOTICES.md` before you give a program that uses
+this library to anyone else.

@@ -577,6 +577,11 @@ inline Style::FlowTolerance ComputedStyleProperties::initialFlowTolerance()
     return CSS::Keyword::Normal { };
 }
 
+inline Style::FontLanguageOverride ComputedStyleProperties::initialFontLanguageOverride()
+{
+    return CSS::Keyword::Normal { };
+}
+
 constexpr Style::SVGGlyphOrientationVertical ComputedStyleProperties::initialGlyphOrientationVertical()
 {
     return Style::SVGGlyphOrientationVertical::Auto;

@@ -12,6 +12,7 @@ members = [
     "crates/docshot",
     "crates/domtree",
     "crates/htmlparse",
+    "crates/loader",
     "crates/margen",
     "crates/markdom",
     "crates/paintlist",
@@ -22,6 +23,7 @@ members = [
     "crates/support/*",
     "crates/internal/*",
     "crates/hosts/*",
+    "crates/adapters/*",
     "examples/*",
 ]
 # The engine fork and build products are not Rust.

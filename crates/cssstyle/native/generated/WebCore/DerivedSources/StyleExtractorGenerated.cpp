@@ -1177,6 +1177,14 @@ public:
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.flowTolerance());
     }
+    static RefPtr<CSSValue> extractFontLanguageOverride(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.fontLanguageOverride());
+    }
+    static void extractFontLanguageOverrideSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.fontLanguageOverride());
+    }
     static RefPtr<CSSValue> extractGlyphOrientationVertical(ExtractorState& extractorState)
     {
         return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.glyphOrientationVertical());
@@ -3648,6 +3656,22 @@ public:
     {
         extractCoalescingPairShorthandSerialization(extractorState, builder, context, marginInlineShorthand());
     }
+    static RefPtr<CSSValue> extractMaxSizeShorthand(ExtractorState& extractorState)
+    {
+        return extractCoalescingPairShorthand(extractorState, maxSizeShorthand());
+    }
+    static void extractMaxSizeShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractCoalescingPairShorthandSerialization(extractorState, builder, context, maxSizeShorthand());
+    }
+    static RefPtr<CSSValue> extractMinSizeShorthand(ExtractorState& extractorState)
+    {
+        return extractCoalescingPairShorthand(extractorState, minSizeShorthand());
+    }
+    static void extractMinSizeShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractCoalescingPairShorthandSerialization(extractorState, builder, context, minSizeShorthand());
+    }
     static RefPtr<CSSValue> extractOutlineShorthand(ExtractorState& extractorState)
     {
         return extractStandardSpaceSeparatedShorthand(extractorState, outlineShorthand());
@@ -4104,6 +4128,8 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
     case CSSPropertyID::CSSPropertyFontDisplay:
         // Skipped - Descriptor-only property
         return nullptr;
+    case CSSPropertyID::CSSPropertyFontLanguageOverride:
+        return ExtractorFunctions::extractFontLanguageOverride(extractorState);
     case CSSPropertyID::CSSPropertyGlyphOrientationVertical:
         return ExtractorFunctions::extractGlyphOrientationVertical(extractorState);
     case CSSPropertyID::CSSPropertyGridAutoColumns:
@@ -5094,6 +5120,12 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
     case CSSPropertyID::CSSPropertyMaskPosition:
         ASSERT(isShorthand(id));
         return ExtractorCustom::extractMaskPositionShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyMaxSize:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractMaxSizeShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyMinSize:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractMinSizeShorthand(extractorState);
     case CSSPropertyID::CSSPropertyOffset:
         ASSERT(isShorthand(id));
         return ExtractorCustom::extractOffsetShorthand(extractorState);
@@ -5674,6 +5706,9 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
         return;
     case CSSPropertyID::CSSPropertyFontDisplay:
         // Skipped - Descriptor-only property
+        return;
+    case CSSPropertyID::CSSPropertyFontLanguageOverride:
+        ExtractorFunctions::extractFontLanguageOverrideSerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyGlyphOrientationVertical:
         ExtractorFunctions::extractGlyphOrientationVerticalSerialization(extractorState, builder, context);
@@ -7053,6 +7088,14 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
     case CSSPropertyID::CSSPropertyMaskPosition:
         ASSERT(isShorthand(id));
         ExtractorCustom::extractMaskPositionShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyMaxSize:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractMaxSizeShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyMinSize:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractMinSizeShorthandSerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyOffset:
         ASSERT(isShorthand(id));

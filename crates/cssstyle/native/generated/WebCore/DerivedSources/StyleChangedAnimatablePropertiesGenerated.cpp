@@ -620,6 +620,8 @@ public:
             changingProperties.m_properties.set(CSSPropertyCaretColor);
         if (a.colorScheme != b.colorScheme)
             changingProperties.m_properties.set(CSSPropertyColorScheme);
+        if (a.fontLanguageOverride != b.fontLanguageOverride)
+            changingProperties.m_properties.set(CSSPropertyFontLanguageOverride);
         if (a.hangingPunctuation != b.hangingPunctuation)
             changingProperties.m_properties.set(CSSPropertyHangingPunctuation);
         if (a.hyphenateCharacter != b.hyphenateCharacter)
