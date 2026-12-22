@@ -156,7 +156,7 @@ and the layout repainter headers. Pairs are counted per file with its whole head
   default size constants and the lines using them, the two `markerForType` definitions and `currentContentTransformation`).
 - Object check on Depot (`margen-vendor --exec`; the 62 files compiled to objects with WebCore's compile command, then
   `nm`; table under "Includes"): no tree object references a symbol defined in a layout or paint object; no layout object
-  references a paint or tree-forwarder symbol of the other half; the paint objects reference the layout family's install
+  references a paint symbol; the paint objects reference the layout family's install
   function in the registrar only. Other tree objects of the SVG directory that call a paint half symbol: RenderSVGDOMUpdates.o.
 - `scripts/margen-vendor --syntax-check` of the 63 touched and new .cpp files: all OK, also with `-Werror=undefined-inline
   -Werror=undefined-internal -Werror=missing-declarations -Werror=unused-function -UNDEBUG -DASSERT_ENABLED=1`.
