@@ -770,3 +770,11 @@ The default font and `serif` are Noto Serif with the vertical metrics of Times (
 | The fonts of the whole-engine build | Still the machine's, through fontconfig: the web-platform-tests and LayoutTests runners include `/etc/fonts/fonts.conf`. The vertical metrics of the default serif are in the code, but its glyphs and widths come from the machine's Noto Serif, and a machine without that font uses fontconfig's `serif` with that font's own metrics. The CI image installs it (`fonts-noto-core`). Removed when the runners use the bundled fonts ([tests/fonts/README.md](../tests/fonts/README.md#whole-engine-reference-tests)). |
 | Text widths of the default font | Those of Noto Serif, which is wider than Times, so lines can break in other places than in a browser that uses Times. |
 | Four LayoutTests | `fast/multicol/multicol-intrusive-float-orphan`, `fast/text/combining-character-sequence-vertical`, `fast/text/complex-small-caps-non-bmp-capitalize` and `fast/text/system-font-fallback` passed with Noto Serif's own metrics and fail now. The causes are in [group 97](plans/gaps/lt-default-font-metrics.md). |
+
+## Hyphenation (2026-12-22)
+
+| What | Status |
+|---|---|
+| `hyphens: auto` in English text | Works with `lang="en"` and `lang="en-US"`. The patterns are for American English, so `en-GB` and other regions are not hyphenated. A word breaks after two letters at the earliest and before three at the latest, unless the page sets other limits. |
+| `hyphens: auto` in any other language | Does nothing, as in a browser without a dictionary for the language. `hyphens: manual` and soft hyphens work in every language. Removed when a host can supply patterns, or when more languages are built in ([DECISIONS.md](DECISIONS.md#2026-12-22-hyphenation-with-the-tex-patterns-for-english-built-in)). |
+| Line breaks equal to those of macOS | Not a goal. Four LayoutTests have them written into the reference and still fail ([group 66](plans/gaps/lt-hyphenation.md#result)). |

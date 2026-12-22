@@ -8,7 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | layout |
 | Crates | `boxlayout` |
 | Effort estimate | 2 days |
-| How sure the cause is | unconfirmed (first guess from the failing output or the pixel difference; confirm before building) |
+| How sure the cause is | checked (every test rendered next to its reference; see the result below) |
 
 ### Cause
 
@@ -21,6 +21,15 @@ Not yet found; both tests have right-to-left text next to inline boxes, and the 
 Note: Tests: inline-formatting-context-023 and white-space-collapsing-bidi-001.
 
 Start by running the tests of this group in the engine job (`scripts/margen-engine --steps build,wpt,layouttests`) and reading the first failure line of three of them, to confirm the cause above before you change code.
+
+### Result
+
+Done on 2026-12-22 (package `gap-inline-floats`): 1 of 2 passes. Both tests were rendered next to their references. The test that passes without a patch left the list; 1 remain.
+
+| Test | Cause | State |
+|---|---|---|
+| `white-space-collapsing-bidi-001` | A space after another space and a bidi control character was kept. `Line` now looks past the control characters. | Passes. |
+| `inline-formatting-context-023` | The sub-pixel step of [group 44](wpt-ref-subpixel-text-offset.md#result): identical with Ahem. | Fails. Same layout. |
 
 ### Done when
 

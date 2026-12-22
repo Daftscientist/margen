@@ -8,7 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | layout |
 | Crates | `boxlayout`, `textshape` |
 | Effort estimate | 3 days |
-| How sure the cause is | unconfirmed (first guess from the failing output or the pixel difference; confirm before building) |
+| How sure the cause is | checked (every test rendered next to its reference; see the result below) |
 
 ### Cause
 
@@ -21,6 +21,16 @@ Six unrelated differences: inline-formatting-context-013, inlines-017 (line box 
 Start by running the tests of this group in the engine job (`scripts/margen-engine --steps build,wpt,layouttests`) and reading the first failure line of three of them, to confirm the cause above before you change code.
 
 Updated 2026-12-22 by the package `gap-font-strut`: `css/CSS2/linebox/inline-formatting-context-013.xht`, `css/CSS2/normal-flow/inlines-017.xht`, `css/CSS2/visudet/line-height-205.html` pass in the engine job since the default serif has the vertical metrics of Times ([group 16](wpt-ref-default-font-strut.md#result)), and left the list. Tests that remain: 3. The change was in the font, so the cause above still stands for them.
+
+### Result
+
+Done on 2026-12-22 (package `gap-inline-floats`): 3 of 6 pass. Every test was rendered next to its reference. The list keeps the 3 tests that do not pass in this tree.
+
+| Test | Cause | State |
+|---|---|---|
+| `inline-formatting-context-013`, `inlines-017`, `line-height-205` | The vertical metrics of the default font. | Pass since group 16. |
+| `letter-spacing-080` | The test has a letter spacing of 6em at 20px, which is 120px; the reference has 96px written in. | Fails. Nothing to fix in the engine. |
+| `text-indent-intrinsic-003`, `-004` | WebKit never makes the min-content width larger than the max-content width when the indent is negative. Its LayoutTest `fast/text/min-max-content-negative-text-indent.html` holds that; a change that follows these two tests breaks it. | Fail. Kept as WebKit has it ([DECISIONS.md](../../DECISIONS.md#2026-12-22-inline-layout-and-floats-where-a-test-disagrees-with-webkits-own-tests)). |
 
 ### Done when
 

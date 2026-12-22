@@ -1726,3 +1726,36 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 - Making the tokenizer emit U+0000 in every state and drop it in the tree builder's HTML modes. Rejected: it changes every consumer of the tokenizer's character tokens.
 - Enabling `startTime` in the IDL now. Rejected: `margen-bindgen`'s test requires its generated output to be current, so the change would touch every crate's generated files for one member nothing in the package reads through bindings.
 - Making `rect` an SVG element that animates outside an `<svg>` root. Rejected: no page does that, and the cause lies in the style path of another package.
+
+## 2026-12-22: hyphenation with the TeX patterns for English, built in
+
+**Problem.** `hyphens: auto` did nothing: WebKit asks Core Foundation on macOS and libhyphen with the dictionaries of the system on Linux, and Margen has neither.
+
+**Decision.** `Hyphenation.cpp` (`boxlayout`) holds the patterns for American English of the hyph-utf8 package (`hyph-en-us`, 2005-05-30) and Liang's algorithm, behind WebKit's own interface (`canHyphenate`, `lastHyphenLocation`). The notice of the patterns allows copies as long as it stays with them; it is in the file.
+
+- The patterns are in the source, because a crate reads no files ([ARCHITECTURE.md](ARCHITECTURE.md)) and a page should break its lines the same way on every machine.
+- Only `en`, `en-US` and `en_US` use them. British English breaks words elsewhere, so `en-GB` stays without hyphenation instead of getting wrong breaks.
+- The exceptions are stored as a bit for each position, not as strings, so that layouts on several threads can look them up without sharing a reference count.
+
+**Alternatives.**
+- libhyphen with the dictionaries of the system. Rejected: a file read in a crate, a new library, and other line breaks on another machine.
+- Skipping the nine tests and recording that there is no hyphenation. Rejected: `hyphens: auto` is common on real pages, and the change is one file.
+- Patterns supplied by the host. Not done: it needs an interface in the public API. It is the way to more languages.
+
+**Result.** 3 of the 9 LayoutTests of [group 66](plans/gaps/lt-hyphenation.md#result) pass. The others have the breaks of another dictionary, or the widths of another font, written into the reference.
+
+## 2026-12-22: inline layout and floats: where a test disagrees with WebKit's own tests
+
+**Problem.** Four web-platform-tests of the inline layout and float groups want the opposite of what a LayoutTest of WebKit holds. Only one of each pair can pass.
+
+**Decision.** Margen keeps WebKit's behaviour:
+
+| Web-platform-test that fails | What it wants | LayoutTest that holds the opposite |
+|---|---|---|
+| `css/CSS2/floats/float-nowrap-4.html` | Content with `text-overflow: ellipsis` moves below a float it does not fit beside | `fast/css/text-overflow-ellipsis-behind-floats.html`, `text-overflow-ellipsis-full-truncate-rtl.html` |
+| `css/CSS2/text/white-space-processing-048.xht` | No line break between a float and the text after it | `fast/inline/float-prevents-adjacent-content-on-zero-width-line.html` |
+| `css/CSS2/text/text-indent-intrinsic-003.xht`, `-004.xht` | With a negative indent the min-content width can be larger than the max-content width | `fast/text/min-max-content-negative-text-indent.html` |
+
+**Why.** The changes for `float-nowrap-4` and `text-indent-intrinsic` were built and run, and broke the LayoutTests in the table. `white-space-processing-048` and its LayoutTest have the same content (text, a float, text, and no other place to break) and want opposite lines. Pages are written for browsers that behave like WebKit here, and a special case for one test would be a rule no specification has.
+
+**What did change.** A float no longer makes a place to break unbreakable content, a float without height shortens the line at its position, white space collapses across bidi control characters, and two fixes of WebKit after 2.54.3 are in (suspended floats of a line that is built again, `321274@main`; the margin that clearance covers, `fe53385f31`, of which the half in `RenderBlockFlow` is outside the layout core).

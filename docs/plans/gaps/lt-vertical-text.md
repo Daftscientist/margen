@@ -8,7 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | layout |
 | Crates | `boxlayout`, `textshape` |
 | Effort estimate | 3 days |
-| How sure the cause is | unconfirmed (first guess from the failing output or the pixel difference; confirm before building) |
+| How sure the cause is | checked (every test rendered next to its reference; see the result below) |
 
 ### Cause
 
@@ -21,6 +21,17 @@ Upright glyph orientation, multi-codeunit clusters, synthesized italic and decor
 Start by running the tests of this group in the engine job (`scripts/margen-engine --steps build,wpt,layouttests`) and reading the first failure line of three of them, to confirm the cause above before you change code.
 
 Updated 2026-12-22 by the package `gap-font-strut`: `fast/text/international/synthesized-italic-vertical.html` passes in the engine job since the default serif has the vertical metrics of Times ([group 16](wpt-ref-default-font-strut.md#result)), and left the list. Tests that remain: 5. The page passes when a slanted glyph stays outside a fixed clip rectangle, and the new metrics moved the glyph; the drawing of synthesized italics is unchanged. Both pages are white, so the test does not join `tests/layouttests/pass.txt`.
+
+### Result
+
+Done on 2026-12-22 (package `gap-inline-floats`): 0 of 6 pass, 1 with the patch. Every test was rendered next to its reference. `synthesized-italic-vertical` matches on two white pages, which the runner does not count as a pass. The list keeps the 5 tests that do not pass in this tree.
+
+| Test | Cause | State |
+|---|---|---|
+| `decorating-box-vertical-rl` | `GraphicsContext::computeLineBoundsAndAntialiasingModeForText` rounds the device y coordinate up. In vertical text that is the direction of the line, so two pieces of an underline are 1px apart (100 pixels). | Passes with `gap-inline-floats.needs-outside.patch`. |
+| `cjk-multi-codepoint-cluster-vertical` | No font has the pair of characters, so two boxes for missing glyphs are drawn, below each other in the vertical text and side by side in the reference. | Fails, also in WebKit trunk. |
+| `multiple-codeunit-vertical-upright`, `-2` | The upright glyph is offset from the glyph of the horizontal reference by the vertical origin of the font. | Fail, also in WebKit trunk ([211940](https://webkit.org/b/211940)). |
+| `text-underline-vertical-first-line-decoration` | The first line is too long for the page in the default font and wraps. The test decorates the first line only, the reference the whole sentence. Matches with Liberation Serif, whose letters are narrower. | Fails. The layout is right for this font. |
 
 ### Done when
 

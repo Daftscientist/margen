@@ -18,7 +18,7 @@ The standard properties are not in the list; only the -webkit- prefixed forms ex
 
 1. Add hyphenate-limit-chars (three-value grammar with auto) and hyphenate-limit-lines (integer or no-limit), mapped onto the existing hyphenation limit fields of the style.
 
-Note: Hyphenation itself cannot run until the engine has a hyphenation dictionary (group lt-hyphenation).
+Note: English text is hyphenated since [group 66](lt-hyphenation.md#result); the limits can be tested with it. Other languages are not hyphenated.
 
 ### Done when
 
