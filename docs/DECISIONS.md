@@ -2076,3 +2076,26 @@ Fixes that also change normal grids. The first four and the last were each confi
 - Leaving out the tests of features that are off. Rejected: a list chosen by result hides what is missing.
 
 **Result.** The SVG area went from 845 to 906 of 1,064 (911 with the patch), all enrolled tests from 20,829 to 20,890 of 22,820, with no regression in any suite.
+
+## 2026-12-22: Python and Bun get the whole API
+
+**Problem.** Rust, C and C++ had all of the web API that `margen-bindgen` generates. Python and Bun had about 20 members of 7 interfaces, written by templates from a description kept by hand (`sample-dom.json`), and one of its structs was smaller than the engine's.
+
+**Decision.**
+
+- **`margen-bindgen` writes both packages,** from the plan it writes the C headers from, and the hand-kept description is gone. A name, a default or a struct can no longer differ from the C API. The generator also writes `api.json`, a description of the whole API, which the checks and the templates of Node, Go, C# and Swift read.
+- **Python stays on `ctypes` for now.** All of the API first, speed next: the CPython extension that meets the target of 30 to 40 ns will be another back end over the same description, with the same names.
+- **A check compares the languages.** `bindings/parity/check.py` reads the files that a user of each language gets (the headers, the Rust modules, `web.pyi`, `web.d.ts` and the code behind the last two) and fails on a member that is missing without a reason in `bindings/parity/reasons.json`. The file is empty today.
+- **A second conformance suite runs on the engine.** The first, `cases.json`, asks how a binding behaves (ownership, strings, errors) and runs on the test double too. `web-cases.json` asks for the web's results. Its operations are the API's own names: Python and Bun look them up, and for Rust, C and C++ it is written out as a program, so that a member with another shape does not compile.
+- **One object per engine object.** `card.parent_node is article` in Python and `===` in JavaScript are true, as in a browser, and an object is always of its own class (`HTMLAnchorElement`), so nothing needs a downcast.
+- **JavaScript converts arguments as WebIDL says,** as a browser does: a number given for a string becomes text, and an object of the wrong interface is a `TypeError`. Python does not convert: a wrong type is a `TypeError`.
+- **An options dictionary at the end of a call is keyword arguments in Python** (`observer.observe(node, child_list=True)`), because that is how Python spells options. In a union, where it could be another type, it is a `dict`.
+- **The document comes first** in constructors and static functions that need one (`Range(document)`, `CSS.supports(document, ...)`), as in C. The alternative, the window made last, gives a program with two windows an object of the wrong one without a sound.
+- **Properties by name are left out,** except on `dataset`: `form.elements.namedItem('q')`, not `form.elements.q`. A name from the page would hide a member of the collection, and the type of `form.elements.q` would be unknown.
+- **The error class is `DOMException`** in Python and JavaScript, the web's name; Rust and C++ keep `DomException`.
+
+**Alternatives.**
+
+- Filling the old templates from the full description. Rejected: the templates cannot say what a union, a dictionary or an overload needs in each language without becoming a programming language. They remain for the four languages that are not supported yet.
+- The Python extension at once. Rejected for this step: it needs one build per Python version and platform, and the names, the types and the tests can be settled without it.
+- Adding only the members that the examples use. Rejected: every next program would find the next gap.
