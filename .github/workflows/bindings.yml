@@ -4,7 +4,8 @@
 #    language runs the shared conformance suite (bindings/conformance) and its own tests, and measures what a call costs;
 #    the "every language ran every case" job checks the reports;
 #  - against the real engine (the engine job): libmargen is built from the crates on a Depot builder
-#    (scripts/margen-bindings), and the supported languages (Rust, C, C++, Python and Bun) run the same suite against it.
+#    (scripts/margen-bindings), and the supported languages (Rust, C, C++, Python and Bun) run the same suite against it;
+#    Node, Go, C# and Swift run their thread tests and a per-call cost measurement against it too.
 #
 # The engine job needs the repository secret DEPOT_TOKEN and the variables DEPOT_PROJECT and DEPOT_ORG; pull requests from
 # forks get no secrets, so for them it reports that it was skipped. See bindings/README.md.
