@@ -9,3 +9,9 @@ class Window(Handle):
     @property
     def document(self) -> Document:
         pass
+
+    def batch(self, function: Callable[[Document], Any]) -> Any:
+        pass
+
+    async def batch_async(self, function: Callable[[Document], Any]) -> Any:
+        pass

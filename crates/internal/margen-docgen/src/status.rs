@@ -19,8 +19,40 @@ use std::path::Path;
 enum Proof {
     /// The binding has this member.
     Member(&'static str, &'static str),
-    /// This program ran in the language.
+    /// This program ran in the language (or one of these, where the name differs: "threads worker").
     Program(&'static str),
+}
+
+impl Proof {
+    fn holds(&self, docs: &Docs, lang: Lang) -> bool {
+        match self {
+            Proof::Member(interface, member) => docs.surface.has(lang, interface, member),
+            Proof::Program(names) => names.split(' ').any(|name| docs.programs.get(lang, name).is_some_and(|p| p.output.is_some())),
+        }
+    }
+}
+
+/// The badge of a tile of the home page's "What will you make?", from the same proofs as the table of jobs: nothing where
+/// every language can do it.
+pub fn badge(docs: &Docs, tile: &str) -> Result<String, String> {
+    let proof = match tile {
+        "interfaces" => Proof::Member("Window", "pointer"),
+        "renderer" => Proof::Program("renderer"),
+        "tools" => Proof::Member("Element", "innerHTML"),
+        // Every language can make a picture, but not of every page. The README says of which.
+        "images" => {
+            let paint = docs.facts.parts.iter().find(|(part, _)| part == "Paint").map(|(_, today)| today.as_str()).unwrap_or_default();
+            return Ok(if paint.starts_with("Simple pages") { "Simple pages".into() } else { String::new() });
+        }
+        _ => return Err(format!("home.html: {{{{badge {tile}}}}} is no tile that status.rs knows")),
+    };
+    let able: Vec<String> = Lang::SHOWN.into_iter().filter(|l| proof.holds(docs, *l)).map(|l| l.title().to_string()).collect();
+    Ok(match able.as_slice() {
+        [] => "In progress".into(),
+        [one] => format!("{one} only"),
+        all if all.len() == Lang::SHOWN.len() => String::new(),
+        some => refpages::and(some),
+    })
 }
 
 /// The jobs of the first table, with the guides that explain them (the first one a language has is linked).
@@ -29,6 +61,7 @@ const JOBS: &[(&str, Proof, &str)] = &[
     ("Read names and attributes", Proof::Member("Element", "getAttribute"), "read find"),
     ("Change the page", Proof::Member("Node", "appendChild"), "change"),
     ("Listen to events", Proof::Member("EventTarget", "addEventListener"), "events"),
+    ("Work from several threads", Proof::Program("threads worker"), "threads async"),
     ("Make a PNG with a command", Proof::Program("demo"), ""),
     ("Find with CSS selectors", Proof::Member("Document", "querySelector"), "find"),
     ("Write HTML back out", Proof::Member("Element", "innerHTML"), "change"),
@@ -152,10 +185,7 @@ fn jobs(docs: &Docs) -> Piece {
         write!(html, "<tr><th scope=\"row\">{}</th>", escape(job)).unwrap();
         write!(md, "| {job} |").unwrap();
         for lang in Lang::SHOWN {
-            let works = match proof {
-                Proof::Member(interface, member) => docs.surface.has(lang, interface, member),
-                Proof::Program(name) => docs.programs.get(lang, name).is_some_and(|p| p.output.is_some()),
-            };
+            let works = proof.holds(docs, lang);
             let guide = guides.split(' ').find(|s| docs.guides.iter().any(|g| g.lang == Some(lang) && g.slug == *s));
             let path = match guide {
                 Some(slug) => format!("{}/{slug}", lang.slug()),

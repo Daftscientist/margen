@@ -593,7 +593,7 @@ MARGEN_API margen_status margen_load_new(margen_load_hook hook, const margen_loa
  *
  * Designed, not implemented yet.
  *
- * @note this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `Layout`, `requestAnimationFrame`, `advance`, `pointer`, `key`, `batch` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
+ * @note this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `Layout`, `requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
  *
  * @par Example
  * ```c
@@ -1072,19 +1072,13 @@ MARGEN_API margen_status margen_window_pointer(margen_window* self, const margen
 MARGEN_API margen_status margen_window_key(margen_window* self, const margen_key_input* input);
 
 /**
- * Runs a function on the window's thread, in one hop, and waits for it. Any thread may use a window: the engine runs on a
- * thread of its own, and each call from your program's threads is handed to it and waited for. `batch` hands over the
- * whole function at once instead, so the calls inside it are direct, which is much faster for many small calls.
+ * Runs a function on Margen's own thread, where every call is quicker. Margen works on a thread of its own. A call from
+ * your thread is handed over to it, which takes a few microseconds. `batch` hands over the whole function once, so use it
+ * for hundreds of calls in a row. It returns when the function has finished.
  *
  * Designed, not implemented yet.
  *
- * @note the function runs on the window's thread, not on yours, so your thread's thread-local values are not visible inside it. Do not make it wait for another thread that is using the library: the two would wait for each other.
- *
- * @note Python and Rust pass the window's document to the function, and Python, Rust and C++ return what it returns.
- *
- * @note C has no `margen_window_batch` yet. Use `margen_run_on_document_thread(job, context)`, which does the same.
- *
- * @note Bun has no `batch`: a JavaScript function cannot run on the engine's thread.
+ * @note do not wait inside the function for another thread that is calling Margen. The two would wait for each other.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1093,7 +1087,7 @@ MARGEN_API margen_status margen_window_key(margen_window* self, const margen_key
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * whatever the function raises is raised again by `batch`.
+ * whatever your function raises, `batch` raises again.
  *
  * @par Example
  * ```c
@@ -1109,7 +1103,7 @@ MARGEN_API margen_status margen_window_key(margen_window* self, const margen_key
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Window.html
+ * @see https://daftscientist.github.io/margen/c/reference/Window.html#batch
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_window_batch(margen_window* self, margen_batch_callback callback);

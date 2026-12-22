@@ -280,7 +280,7 @@ HTMLFormElement.name	The form's name.
 HTMLFormElement.noValidate	Whether the form is sent without checking it.
 HTMLFormElement.target	Where the response is shown.
 HTMLFormElement.submit	Sends the form without checking it. Margen sends nothing: there is no network.
-HTMLFormElement.requestSubmit	Checks the form and fires `submit`, as a click on its button does.
+HTMLFormElement.requestSubmit	Checks the form and fires a `submit` event, as a click on its button does.
 HTMLFormElement.reset	Puts every control back to its first value.
 HTMLFormElement.checkValidity	Says whether every control is valid, and fires `invalid` on those that are not.
 HTMLFieldSetElement.name	The name of the group.

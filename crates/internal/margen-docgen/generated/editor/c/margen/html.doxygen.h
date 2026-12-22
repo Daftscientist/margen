@@ -4484,7 +4484,7 @@ margen_status margen_html_element_set_hidden(margen_html_element* self, const ma
 margen_status margen_html_element_click(margen_html_element* self);
 
 /**
- * The `accessKey` attribute: a keyboard shortcut that focuses or activates the element.
+ * The `accesskey` attribute: a keyboard shortcut that focuses or activates the element.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -4515,7 +4515,7 @@ margen_status margen_html_element_click(margen_html_element* self);
 margen_string margen_html_element_access_key(margen_html_element* self);
 
 /**
- * The `accessKey` attribute: a keyboard shortcut that focuses or activates the element.
+ * The `accesskey` attribute: a keyboard shortcut that focuses or activates the element.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5819,8 +5819,8 @@ int32_t margen_html_element_tab_index(margen_html_element* self);
 margen_status margen_html_element_set_tab_index(margen_html_element* self, int32_t value);
 
 /**
- * Moves focus to the element, if it can be focused, and fires `focus` and `focusin` on it (and `blur` and `focusout`
- * on the element that had focus). An element that cannot be focused is left alone. The page scrolls to show the element
+ * Moves focus to the element, if it can be focused, and tells listeners with a `focus` event and a `focusin` event. The
+ * element that had focus gets a `blur` event and a `focusout` event. An element that cannot be focused is left alone. The page scrolls to show the element
  * unless `preventScroll` is set in the options.
  *
  * @note an element is focusable if it is a link, a form control, has a `tabindex`, or is editable, and it is rendered. Whether it is rendered needs styles, so on a DOM-only window only the attribute rules apply.

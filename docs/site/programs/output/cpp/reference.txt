@@ -2881,3 +2881,6 @@ done
 == Window.hasEngine
 styled = true
 done
+== Window.batch
+count = 103
+done

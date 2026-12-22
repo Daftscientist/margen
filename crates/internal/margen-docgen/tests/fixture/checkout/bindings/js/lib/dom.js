@@ -21,6 +21,14 @@ class Element extends Handle {
   }
 
   /**
+   * `getAttribute` as a promise: the call runs in a later turn of the event loop (see `runAsync`).
+   *
+   * @param {string} qualifiedName
+   */
+  getAttributeAsync(qualifiedName) {
+  }
+
+  /**
    * `attribute DOMString id`
    * @type {string}
    */

@@ -432,3 +432,26 @@ static margen_status window_has_engine(margen_window* window)
     show_finished();
     return MARGEN_OK;
 }
+
+/* [example Window.batch] */
+static void count_up(void* data)
+{
+    margen_element* list = data;
+    for (int n = 0; n < 100; n++)
+        margen_element_set_attribute(list, margen_str_from_cstr("class"), margen_str_from_cstr("long"));
+}
+
+static bool mark(margen_element* list)
+{
+    return margen_run_on_document_thread(count_up, list);
+}
+/* [example end] */
+
+static margen_status window_batch(margen_window* window)
+{
+    margen_element* list = make_element_named_list(window);
+    show_flag("ran", mark(list));
+    margen_element_release(list);
+    show_finished();
+    return MARGEN_OK;
+}

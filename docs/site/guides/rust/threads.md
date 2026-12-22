@@ -2,22 +2,32 @@
 title: Threads and async
 group: Tasks
 order: 10
-summary: What may cross to another thread.
-short: Strings may cross to other threads. Windows and elements may not, and the compiler checks it.
+summary: Share a page between threads.
+short: Windows and elements are `Send` and `Sync`. Move them, share them, or borrow them from another thread.
 ---
 
 {{program threads}}
 
-## The compiler helps
+## Share a page
 
-No handle is `Send` or `Sync`. Move one into another thread and your program does not compile.
+Calls take turns inside Margen, so you need no `Mutex` around a page. Dropping an element is safe on any thread too.
 
-## A thread for pages
+A listener runs on the thread that fires the event, so its closure must be `Send`. Use `Arc` where you would use `Rc`.
 
-{{program engine-thread}}
+## Many calls at once
 
-When many threads need pages, give Margen a thread of its own and send it work.
+{{program batch}}
+
+Each call from your thread is handed over to Margen's, which takes a few microseconds. {{Window.batch}} hands over a whole closure, so a long loop is much faster.
+
+The first `?` is for the batch, and the second is for what your closure returns.
 
 ## Async
 
-No Margen call waits. In an async program, use a single-threaded runtime or the thread above.
+You can hold an element across an `.await`. A call blocks for a few microseconds, which an async runtime does not mind.
+
+Opening a big page or reading many styles takes longer. Do that in `spawn_blocking`, or your runtime's name for it.
+
+## More cores
+
+Threads do not make more pages at once. Start more processes for that.

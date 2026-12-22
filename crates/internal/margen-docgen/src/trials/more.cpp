@@ -271,3 +271,18 @@ static void window_has_engine(margen::Window& window)
     // [example end]
     show_finished();
 }
+
+static void window_batch(margen::Window& window)
+{
+    // [example Window.batch]
+    auto count = window.batch([&] {
+        auto document = window.document();
+        auto list = document.query_selector("#list").value();
+        for (int n = 0; n < 100; ++n)
+            list.append_child(document.create_element("li"));
+        return list.child_element_count();
+    });
+    show_whole("count", count);
+    // [example end]
+    show_finished();
+}

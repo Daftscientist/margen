@@ -6,4 +6,5 @@ class Window {
 public:
     explicit Window(const WindowInit& init = {});
     Document document() const;
+    template<typename F> auto batch(F&& f) const -> std::invoke_result_t<F&>
 };

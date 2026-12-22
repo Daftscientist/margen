@@ -1206,6 +1206,21 @@ static void window_has_engine(margen::Window& window)
     show_finished();
 }
 
+static void window_batch(margen::Window& window)
+{
+    // [example Window.batch]
+    auto count = window.batch([&] {
+        auto document = window.document();
+        auto list = document.query_selector("#list").value();
+        for (int n = 0; n < 100; ++n)
+            list.append_child(document.create_element("li"));
+        return list.child_element_count();
+    });
+    show_whole("count", count);
+    // [example end]
+    show_finished();
+}
+
 static void abort_controller_signal([[maybe_unused]] margen::Window& window)
 {
     auto controller = make_abort_controller(window);
@@ -12508,4 +12523,5 @@ int main()
     run("StaticRange.constructor", static_range_constructor);
     run("Window.constructor", window_constructor);
     run("Window.hasEngine", window_has_engine);
+    run("Window.batch", window_batch);
 }

@@ -148,6 +148,8 @@ await visit("a wrong address shows a page with a way back", PHONE, "python/refer
 
 await visit("a link to a folded part opens it", DESK, "c/reference/Element.html#getAttribute", async (tab) => {
   await tab.until("Math.abs(document.getElementById('getAttribute').getBoundingClientRect().top) < 200");
+  assert.ok(await tab.run("document.querySelector('#getAttribute .code').checkVisibility()"), "its example shows");
+  assert.ok(!await tab.run("document.querySelector('#setAttribute .code').checkVisibility()"), "the others stay folded");
 });
 
 // Without JavaScript every page can still be read, and every menu reached.

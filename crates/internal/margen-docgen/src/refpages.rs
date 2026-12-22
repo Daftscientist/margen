@@ -28,6 +28,8 @@ pub struct Param {
     pub default: String,
 }
 
+/// A page with more members than this shows their names, sentences and signatures, and folds the rest away.
+const LONG_PAGE: usize = 40;
 const NEEDS_LAYOUT: &str = "Not finished: needs layout";
 const SWITCHED_OFF: &str = "Switched off";
 const BROKEN: &str = "Does not work yet";
@@ -39,6 +41,8 @@ pub struct MemberDoc {
     pub name: String,
     pub group: String,
     pub signatures: Vec<String>,
+    /// The form that can be awaited, by name.
+    pub awaitable: Option<String>,
     pub sentence: String,
     /// What is worth knowing beyond the sentence, shown folded.
     pub more: Vec<String>,
@@ -114,6 +118,7 @@ fn member_doc(docs: &Docs, lang: Lang, interface: &str, web: &str, declarations:
     let errors = match description.and_then(|d| d.errors.as_ref()) {
         Some(e) => Some(pages::errors_text(lang, &say(e).0)),
         None if lang == Lang::C && fails => Some("The status says what went wrong.".into()),
+        None if fails && member.is_some_and(|m| m.setter().is_some()) => Some(format!("{} when you set it to a value of the wrong kind.", pages::error_in(lang, "TypeError").unwrap_or_default())),
         None if fails && member.is_some_and(|m| !m.functions.iter().all(|f| f.params.is_empty())) => Some(format!("{} for an argument of the wrong kind.", pages::error_in(lang, "TypeError").unwrap_or_default())),
         None => None,
     };
@@ -126,6 +131,7 @@ fn member_doc(docs: &Docs, lang: Lang, interface: &str, web: &str, declarations:
         name: first.name.clone(),
         group: docs.words.place(web).2.to_string(),
         signatures: declarations.iter().filter(|d| !d.signature.is_empty()).map(|d| d.signature.clone()).collect(),
+        awaitable: docs.surface.awaitable(lang, interface, web).map(String::from),
         sentence,
         more,
         params,
@@ -156,7 +162,7 @@ fn member_doc(docs: &Docs, lang: Lang, interface: &str, web: &str, declarations:
 
 /// The settings of a window. Most languages take them as one object, whose signature does not name them.
 fn window_settings(lang: Lang) -> Vec<Param> {
-    ["html", "width", "height", "devicePixelRatio", "engines", "colorScheme", "mediaType", "contentType", "baseUrl"]
+    ["html", "width", "height", "devicePixelRatio", "engines", "colorScheme", "mediaType", "contentType", "baseURL"]
         .map(|name| Param { name: if lang == Lang::Bun { name.into() } else { naming::snake(name) }, ty: String::new(), default: String::new() })
         .into()
 }
@@ -166,12 +172,15 @@ pub fn params(lang: Lang, signature: &str) -> Vec<Param> {
     let Some(open) = signature.find('(') else { return Vec::new() };
     let mut depth = 0;
     let mut parts = vec![String::new()];
+    let mut previous = ' ';
     for c in signature[open..].chars() {
         match c {
             '(' | '[' | '<' | '{' => depth += 1,
+            '>' if previous == '-' => {} // the arrow of a function's type
             ')' | ']' | '>' | '}' => depth -= 1,
             _ => {}
         }
+        previous = c;
         if depth == 0 {
             break;
         }
@@ -225,13 +234,20 @@ fn sentences(text: &str) -> Vec<String> {
 
 /// Turns the web names in a description into the language's names. Also says whether the language has all of them.
 ///
-/// Only code spans are looked at: `getAttribute`, `classList.add` and `Node`, but not `"beforeend"` or `<div>`.
+/// Only code spans are looked at: `getAttribute`, `classList.add` and `Node`, but not `"beforeend"` or `<div>`. In "the
+/// `id` attribute" and "a `click` event" they are words of HTML, which are the same in every language.
 pub fn localize(docs: &Docs, lang: Lang, interface: &str, text: &str) -> (String, bool) {
     let mut out = String::new();
     let mut known = true;
-    for (n, part) in text.split('`').enumerate() {
+    let parts: Vec<&str> = text.split('`').collect();
+    for (n, part) in parts.iter().copied().enumerate() {
         if n % 2 == 0 {
             out.push_str(&name_nothing(lang, &unlink(part)));
+            continue;
+        }
+        let of_html = parts.get(n + 1).is_some_and(|after| after.starts_with(" attribute") || after.starts_with(" event")) && !part.contains(|c: char| c.is_ascii_uppercase());
+        if of_html {
+            write!(out, "`{part}`").unwrap();
             continue;
         }
         let call = part.ends_with("()");
@@ -362,7 +378,7 @@ pub fn interface_page(docs: &Docs, lang: Lang, interface: &str) -> Page {
             let id = format!("group-{}", markdown::slug(group));
             pieces.push(Piece::Html { html: format!("<h2 id=\"{id}\">{}</h2>", escape(group)), markdown: format!("## {group}"), headings: vec![Heading { level: 2, id, text: group.to_string() }] });
         }
-        pieces.push(member_piece(lang, member, &page::root_of(&format!("{}/reference/{interface}", lang.slug()))));
+        pieces.push(member_piece(lang, member, members.len() > LONG_PAGE, &page::root_of(&format!("{}/reference/{interface}", lang.slug()))));
     }
     Page { path: format!("{}/reference/{interface}", lang.slug()), section: Section::Lang(lang), title: title(lang, interface), summary: sentence.clone(), short: Some(sentence), pieces }
 }
@@ -415,7 +431,7 @@ pub fn breakable(name: &str) -> String {
     out
 }
 
-fn member_piece(lang: Lang, m: &MemberDoc, root: &str) -> Piece {
+fn member_piece(lang: Lang, m: &MemberDoc, folded: bool, root: &str) -> Piece {
     let mut html = String::new();
     let mut md = String::new();
     let line = |html: &mut String, md: &mut String, label: &str, text: &str| {
@@ -434,6 +450,10 @@ fn member_piece(lang: Lang, m: &MemberDoc, root: &str) -> Piece {
         let code = m.signatures.join("\n");
         write!(html, "<pre class=\"sig\" tabindex=\"0\"><code>{}</code></pre>", crate::highlight::highlight(lang.code(), &code)).unwrap();
         writeln!(md, "```{}\n{code}\n```\n", lang.code()).unwrap();
+    }
+    if folded {
+        // site.js opens it when a link leads to this member.
+        html.push_str("<details class=\"fold rest\"><summary>Details and example</summary>");
     }
     html.push_str("<dl>");
     if let Some(import) = &m.import {
@@ -458,6 +478,9 @@ fn member_piece(lang: Lang, m: &MemberDoc, root: &str) -> Piece {
     }
     if let Some(e) = &m.errors {
         line(&mut html, &mut md, "Errors", &capital(e));
+    }
+    if let Some(name) = &m.awaitable {
+        line(&mut html, &mut md, "Async", &format!("`{name}` takes the same and does the same. `await` it."));
     }
     html.push_str("</dl>");
     if let Some((code, result)) = &m.example {
@@ -491,7 +514,7 @@ fn member_piece(lang: Lang, m: &MemberDoc, root: &str) -> Piece {
         write!(html, "<p class=\"links\">{}</p>", markdown::inline(&links.join(" "))).unwrap();
         writeln!(md, "\n{}", links.join(", ")).unwrap();
     }
-    html.push_str("</section>");
+    html.push_str(if folded { "</details></section>" } else { "</section>" });
     Piece::Html { html, markdown: md, headings: Vec::new() }
 }
 
@@ -588,6 +611,23 @@ mod tests {
         assert_eq!(names(Lang::Python, "f(name: str, value: str | None = None) -> None"), ["name|str|", "value|str | None|None"]);
         assert_eq!(names(Lang::Bun, "f(name: string, value?: string): void"), ["name|string|", "value|string|optional"]);
         assert_eq!(names(Lang::Rust, "fn id(&self) -> String"), Vec::<String>::new());
+    }
+
+    #[test]
+    fn the_arrow_of_a_function_type_closes_nothing() {
+        assert_eq!(names(Lang::Rust, "fn f(&self, g: impl Fn(&A) -> R + Send, n: u32) -> R"), ["g|impl Fn(&A) -> R + Send|", "n|u32|"]);
+    }
+
+    #[test]
+    fn a_long_page_folds_the_details_of_its_members() {
+        let member = MemberDoc { web: "id".into(), name: "id".into(), group: "Attributes".into(), signatures: vec!["id: str".into()], awaitable: None, sentence: "The id.".into(), more: Vec::new(), params: Vec::new(), returns: None, errors: Some("a".into()), badge: None, import: None, ownership: Vec::new(), example: None, spec: String::new(), mdn: None, strange: Vec::new() };
+        let html = |folded| match member_piece(Lang::Python, &member, folded, "") {
+            Piece::Html { html, .. } => html,
+            Piece::Markdown(text) => text,
+        };
+        let (before, after) = html(true).split_once("<details class=\"fold rest\">").map(|(b, a)| (b.to_string(), a.to_string())).unwrap();
+        assert!(before.contains("The id.") && before.contains("class=\"sig\"") && after.contains("Errors") && after.ends_with("</details></section>"));
+        assert!(!html(false).contains("<details"));
     }
 
     #[test]

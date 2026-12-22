@@ -62,6 +62,9 @@ done
 == Node.nodeName
 name = "HTML"
 done
+== Window.batch
+full = True
+done
 == Window.constructor
 width = 390
 done

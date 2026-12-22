@@ -13,7 +13,7 @@ A window with no engines is a DOM-only window: parsing, querying and editing the
 or laid out. Add `Style` for computed styles.
 
 Note: this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet:
-`Layout`, `requestAnimationFrame`, `advance`, `pointer`, `key`, `batch` and `loaded`. The site leaves them out, because
+`Layout`, `requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because
 it lists only what the bindings declare.
 
 ```python
@@ -407,20 +407,13 @@ static margen_status press_enter(margen_window* window)
 
 ## batch
 
-Runs a function on the window's thread, in one hop, and waits for it. Any thread may use a window: the engine runs on a
-thread of its own, and each call from your program's threads is handed to it and waited for. `batch` hands over the
-whole function at once instead, so the calls inside it are direct, which is much faster for many small calls.
+Runs a function on Margen's own thread, where every call is quicker. Margen works on a thread of its own. A call from
+your thread is handed over to it, which takes a few microseconds. `batch` hands over the whole function once, so use it
+for hundreds of calls in a row. It returns when the function has finished.
 
-Errors: whatever the function raises is raised again by `batch`.
+Errors: whatever your function raises, `batch` raises again.
 
-Note: the function runs on the window's thread, not on yours, so your thread's thread-local values are not visible
-inside it. Do not make it wait for another thread that is using the library: the two would wait for each other.
-
-Note: Python and Rust pass the window's document to the function, and Python, Rust and C++ return what it returns.
-
-Note: C has no `margen_window_batch` yet. Use `margen_run_on_document_thread(job, context)`, which does the same.
-
-Note: Bun has no `batch`: a JavaScript function cannot run on the engine's thread.
+Note: do not wait inside the function for another thread that is calling Margen. The two would wait for each other.
 
 ```python
 def fill(document):

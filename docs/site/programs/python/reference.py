@@ -176,6 +176,21 @@ def node_node_name(document, element):
     show_result("name", name)
 
 
+def window_batch(document, element):
+    window = Window()
+    # [example Window.batch]
+    def fill(document):
+        basket = document.create_element("ul")
+        for number in range(100):
+            basket.append_child(document.create_element("li"))
+        return basket
+
+    basket = window.batch(fill)
+    full = basket.has_child_nodes()
+    # [example end]
+    show_result("full", full)
+
+
 def window_constructor(document, element):
     # [example Window.constructor]
     window = Window(html="<p>Hello</p>", width=390)
@@ -236,6 +251,7 @@ for name, example in {
     "Node.firstChild": node_first_child,
     "Node.hasChildNodes": node_has_child_nodes,
     "Node.nodeName": node_node_name,
+    "Window.batch": window_batch,
     "Window.constructor": window_constructor,
     "Window.devicePixelRatio": window_device_pixel_ratio,
     "Window.document": window_document,

@@ -2,18 +2,32 @@
 title: Threads
 group: Tasks
 order: 10
-summary: Use Margen next to other threads.
-short: Keep every Margen call on one thread. A worker may only give a reference back.
+summary: Share a page between threads.
+short: Any thread may call any function with any object. You need no lock.
 ---
 
 {{program threads}}
 
-## One thread for pages
+## Share a page
 
-The first thread to open a window owns Margen. On any other thread, `margen_window_new` gives `MARGEN_INVALID_STATE_ERR`.
+Calls take turns inside Margen. Give each thread a reference of its own, and let that thread release it.
 
-Ask `margen_is_document_thread()` when you are not sure where you are.
+The last error belongs to the thread that made the call. Read it on that thread.
 
-## The one exception
+## Many calls at once
 
-Every kind of object has a `_release_later` function. A worker may call it. The page thread does the work when it calls `margen_drain_release_queue`.
+{{program batch}}
+
+Each call from your thread is handed over to Margen's, which takes a few microseconds. {{Window.batch}} hands over a whole function, so a long loop is much faster.
+
+It gives `false` if the function could not run.
+
+## Only one thread
+
+If your program calls Margen from one thread only, call `margen_init_document_thread` there, before anything else. Every call is then direct.
+
+After that, calls from other threads fail with `MARGEN_INVALID_STATE_ERR`.
+
+## More cores
+
+Threads do not make more pages at once. Start more processes for that.

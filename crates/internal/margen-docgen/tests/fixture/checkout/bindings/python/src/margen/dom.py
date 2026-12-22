@@ -11,6 +11,11 @@ class Element(Handle):
     def get_attribute(self, qualified_name: str) -> Optional[str]:
         """`DOMString? getAttribute(DOMString qualifiedName)`"""
 
+    async def get_attribute_async(self, qualified_name: str) -> Optional[str]:
+        """`get_attribute` for asyncio: it runs on a thread of the library's own while the event loop goes on (`margen.run_async`).
+        """
+        return await run_async(self.get_attribute, qualified_name)
+
     @property
     def id(self) -> str:
         """`attribute DOMString id`"""

@@ -4,7 +4,7 @@
 
 impl EventListener {
     /// Makes a listener from a function.
-    pub fn new(f: impl Fn(&Event) + 'static) -> EventListener {
+    pub fn new(f: impl Fn(&Event) + Send + 'static) -> EventListener {
     }
 }
 

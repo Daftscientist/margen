@@ -207,10 +207,12 @@ addEventListener("keydown", (event) => {
   }
 });
 
-// --- A link to something folded opens it
+// --- A link to something folded opens it, and so does a link to a member whose details are folded
 
 function unfold() {
   const target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  const rest = target && one(":scope > .rest", target);
+  if (rest) rest.open = true;
   for (let e = target; e; e = e.parentElement) if (e.tagName === "DETAILS") e.open = true;
 }
 addEventListener("hashchange", unfold);

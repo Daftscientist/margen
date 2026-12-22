@@ -129,7 +129,7 @@ static margen_status hide(margen_html_element* element)
 
 ## accessKey
 
-The `accessKey` attribute: a keyboard shortcut that focuses or activates the element.
+The `accesskey` attribute: a keyboard shortcut that focuses or activates the element.
 
 Returns: the attribute's value, or the empty string.
 
@@ -504,8 +504,8 @@ open = element.togglePopover()
 
 ## focus
 
-Moves focus to the element, if it can be focused, and fires `focus` and `focusin` on it (and `blur` and `focusout`
-on the element that had focus). An element that cannot be focused is left alone. The page scrolls to show the element
+Moves focus to the element, if it can be focused, and tells listeners with a `focus` event and a `focusin` event. The
+element that had focus gets a `blur` event and a `focusout` event. An element that cannot be focused is left alone. The page scrolls to show the element
 unless `preventScroll` is set in the options.
 
 Note: an element is focusable if it is a link, a form control, has a `tabindex`, or is editable, and it is rendered.

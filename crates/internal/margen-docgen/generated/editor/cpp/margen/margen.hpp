@@ -7782,7 +7782,7 @@ public:
  *
  * Designed, not implemented yet.
  *
- * @note this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `Layout`, `requestAnimationFrame`, `advance`, `pointer`, `key`, `batch` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
+ * @note this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `Layout`, `requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
  *
  * @par Example
  * ```cpp
@@ -8038,21 +8038,15 @@ public:
      */
     void key(const KeyInput& input);
     /**
-     * Runs a function on the window's thread, in one hop, and waits for it. Any thread may use a window: the engine runs on a
-     * thread of its own, and each call from your program's threads is handed to it and waited for. `batch` hands over the
-     * whole function at once instead, so the calls inside it are direct, which is much faster for many small calls.
+     * Runs a function on Margen's own thread, where every call is quicker. Margen works on a thread of its own. A call from
+     * your thread is handed over to it, which takes a few microseconds. `batch` hands over the whole function once, so use it
+     * for hundreds of calls in a row. It returns when the function has finished.
      *
      * Designed, not implemented yet.
      *
-     * @note the function runs on the window's thread, not on yours, so your thread's thread-local values are not visible inside it. Do not make it wait for another thread that is using the library: the two would wait for each other.
+     * @note do not wait inside the function for another thread that is calling Margen. The two would wait for each other.
      *
-     * @note Python and Rust pass the window's document to the function, and Python, Rust and C++ return what it returns.
-     *
-     * @note C has no `margen_window_batch` yet. Use `margen_run_on_document_thread(job, context)`, which does the same.
-     *
-     * @note Bun has no `batch`: a JavaScript function cannot run on the engine's thread.
-     *
-     * @throws margen::DomException whatever the function raises is raised again by `batch`.
+     * @throws margen::DomException whatever your function raises, `batch` raises again.
      *
      * @par Example
      * ```cpp
@@ -8061,7 +8055,7 @@ public:
      * });
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html#batch
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     void batch(std::function<void()> callback);
@@ -13788,7 +13782,7 @@ public:
      */
     void click();
     /**
-     * The `accessKey` attribute: a keyboard shortcut that focuses or activates the element.
+     * The `accesskey` attribute: a keyboard shortcut that focuses or activates the element.
      *
      * @return the attribute's value, or the empty string.
      *
@@ -13803,7 +13797,7 @@ public:
      */
     std::string access_key() const;
     /**
-     * The `accessKey` attribute: a keyboard shortcut that focuses or activates the element.
+     * The `accesskey` attribute: a keyboard shortcut that focuses or activates the element.
      *
      * @return the attribute's value, or the empty string.
      *
@@ -14545,8 +14539,8 @@ public:
      */
     void set_tab_index(std::int32_t value);
     /**
-     * Moves focus to the element, if it can be focused, and fires `focus` and `focusin` on it (and `blur` and `focusout`
-     * on the element that had focus). An element that cannot be focused is left alone. The page scrolls to show the element
+     * Moves focus to the element, if it can be focused, and tells listeners with a `focus` event and a `focusin` event. The
+     * element that had focus gets a `blur` event and a `focusout` event. An element that cannot be focused is left alone. The page scrolls to show the element
      * unless `preventScroll` is set in the options.
      *
      * @note an element is focusable if it is a link, a form control, has a `tabindex`, or is editable, and it is rendered. Whether it is rendered needs styles, so on a DOM-only window only the attribute rules apply.

@@ -6,15 +6,18 @@ use std::thread;
 use margen::{DomException, Window, WindowInit};
 
 fn main() -> Result<(), DomException> {
-    let html = Some("<h1>Three small lemons</h1>".into());
+    let html = Some("<h1>Lemon</h1><p>Plum</p>".into());
     let window = Window::new(WindowInit { html, ..Default::default() })?;
-    let title = window.document().query_selector("h1")?.unwrap();
+    let document = window.document();
 
-    // A String can cross to another thread. A handle cannot.
-    let text = title.text_content().unwrap();
-    let words = thread::spawn(move || text.split(' ').count()).join().unwrap();
+    // Both threads use the same document. No lock is needed.
+    let read = |selector| document.query_selector(selector).ok()??.text_content();
+    let (title, text) = thread::scope(|scope| {
+        let title = scope.spawn(|| read("h1"));
+        let text = scope.spawn(|| read("p"));
+        (title.join().unwrap(), text.join().unwrap())
+    });
 
-    title.set_attribute("data-words", &words.to_string())?;
-    println!("{}", title.get_attribute("data-words")?.unwrap());
+    println!("{} and {}", title.unwrap(), text.unwrap());
     Ok(())
 }

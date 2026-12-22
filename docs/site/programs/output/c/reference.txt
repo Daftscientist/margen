@@ -2875,3 +2875,6 @@ done
 == Window.hasEngine
 styled = true
 done
+== Window.batch
+ran = true
+done

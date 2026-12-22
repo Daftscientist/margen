@@ -2,20 +2,30 @@
 title: Threads and async
 group: Tasks
 order: 10
-summary: Use Margen next to other threads.
-short: Keep every Margen call on one thread. Give the others strings.
+summary: Share a page between threads.
+short: Any thread may use any window and any element. You need no lock.
 ---
 
 {{program threads}}
 
-## One thread for pages
+## Share a page
 
-The first thread to open a window owns Margen. On any other thread, opening a window throws an `InvalidStateError`.
+Calls take turns inside Margen. Copying or destroying an element is safe on any thread too.
 
-## Copying counts too
+A listener runs on the thread that fires the event. Guard your own data if two threads can fire it.
 
-Copying or destroying an element is also a call to Margen. Never let a worker hold one, not even by value.
+## Many calls at once
+
+{{program batch}}
+
+Each call from your thread is handed over to Margen's, which takes a few microseconds. {{Window.batch}} hands over a whole function, so a long loop is much faster.
+
+What your function returns or throws comes back out of `batch`.
 
 ## With an event loop
 
-No Margen call waits. Post your work to the thread of the loop, as you do for a user interface.
+A small call is over in microseconds, so call it from the loop. Send slow work, such as opening a big page, to `std::async` or your thread pool.
+
+## More cores
+
+Threads do not make more pages at once. Start more processes for that.

@@ -12,7 +12,7 @@ short: Wrap a closure in `EventListener` and add it. Fire events yourself with `
 
 Margen has no mouse. Your program says what happened by making an {{Event}} and calling {{EventTarget.dispatchEvent}}.
 
-Your closure runs inside that call, on the same thread. That is why `Rc` and `Cell` are enough.
+Your closure runs inside that call. Any thread may fire an event, so the closure must be `Send`: share data with `Arc`, not `Rc`.
 
 ## Say no
 

@@ -2729,7 +2729,7 @@ class Window(EventTarget):
 
     Designed, not implemented yet.
 
-    Note: this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `Layout`, `requestAnimationFrame`, `advance`, `pointer`, `key`, `batch` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
+    Note: this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `Layout`, `requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
 
     Example:
     ```python
@@ -2982,21 +2982,15 @@ class Window(EventTarget):
         """
         ...
     def batch(self, callback: Callable[[], None]) -> None:
-        """Runs a function on the window's thread, in one hop, and waits for it. Any thread may use a window: the engine runs on a
-        thread of its own, and each call from your program's threads is handed to it and waited for. `batch` hands over the
-        whole function at once instead, so the calls inside it are direct, which is much faster for many small calls.
+        """Runs a function on Margen's own thread, where every call is quicker. Margen works on a thread of its own. A call from
+        your thread is handed over to it, which takes a few microseconds. `batch` hands over the whole function once, so use it
+        for hundreds of calls in a row. It returns when the function has finished.
 
         Designed, not implemented yet.
 
-        Note: the function runs on the window's thread, not on yours, so your thread's thread-local values are not visible inside it. Do not make it wait for another thread that is using the library: the two would wait for each other.
+        Note: do not wait inside the function for another thread that is calling Margen. The two would wait for each other.
 
-        Note: Python and Rust pass the window's document to the function, and Python, Rust and C++ return what it returns.
-
-        Note: C has no `margen_window_batch` yet. Use `margen_run_on_document_thread(job, context)`, which does the same.
-
-        Note: Bun has no `batch`: a JavaScript function cannot run on the engine's thread.
-
-        Raises: whatever the function raises is raised again by `batch`.
+        Raises: whatever your function raises, `batch` raises again.
 
         Example:
         ```python
@@ -3009,7 +3003,7 @@ class Window(EventTarget):
         window.batch(fill)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Window.html
+        See: https://daftscientist.github.io/margen/python/reference/Window.html#batch
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
@@ -7311,7 +7305,7 @@ class HTMLElement(Element):
         ...
     @property
     def access_key(self) -> str:
-        """The `accessKey` attribute: a keyboard shortcut that focuses or activates the element.
+        """The `accesskey` attribute: a keyboard shortcut that focuses or activates the element.
 
         Returns: the attribute's value, or the empty string.
 
@@ -7860,8 +7854,8 @@ class HTMLElement(Element):
     def tab_index(self, value: int) -> None:
         ...
     def focus(self, *, prevent_scroll: bool = False, focus_visible: bool | None = None) -> None:
-        """Moves focus to the element, if it can be focused, and fires `focus` and `focusin` on it (and `blur` and `focusout`
-        on the element that had focus). An element that cannot be focused is left alone. The page scrolls to show the element
+        """Moves focus to the element, if it can be focused, and tells listeners with a `focus` event and a `focusin` event. The
+        element that had focus gets a `blur` event and a `focusout` event. An element that cannot be focused is left alone. The page scrolls to show the element
         unless `preventScroll` is set in the options.
 
         Note: an element is focusable if it is a link, a form control, has a `tabindex`, or is editable, and it is rendered. Whether it is rendered needs styles, so on a DOM-only window only the attribute rules apply.

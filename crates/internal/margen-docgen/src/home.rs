@@ -41,6 +41,16 @@ pub fn fill(docs: &Docs, template: &str) -> Result<String, String> {
     data.push('}');
     // The size on the "Layout" drawing is what the layout engine answers for that very box.
     let size = docs.programs.get(Lang::Rust, "home-size").and_then(|p| p.output.clone()).ok_or("docs/site/programs: `home-size` has no recorded result")?;
+    let mut template = template.to_string();
+    for tile in ["interfaces", "images", "renderer", "tools"] {
+        let badge = crate::status::badge(docs, tile)?;
+        let shown = if badge.is_empty() { badge } else { format!("<span class=\"badge\">{}</span>", escape(&badge)) };
+        let mark = format!("{{{{badge {tile}}}}}");
+        if !template.contains(&mark) {
+            return Err(format!("docs/site/theme/home.html: the tile {tile:?} has no {mark}"));
+        }
+        template = template.replace(&mark, &shown);
+    }
     Ok(template
         .replace("{{languages}}", &buttons)
         .replace("{{lines}}", &lines)

@@ -1172,6 +1172,22 @@ fn window_has_engine(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn window_batch(window: &Window) -> Result<(), DomException> {
+    // [example Window.batch]
+    let count = window.batch(|document| {
+        let list = document.query_selector("#list")?.unwrap();
+        for _ in 0..100 {
+            let item = document.create_element("li", None)?;
+            list.append_child(&item)?;
+        }
+        Ok::<_, DomException>(list.child_element_count())
+    })??;
+    show_whole("count", count);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
 fn abort_controller_signal(window: &Window) -> Result<(), DomException> {
     let controller = make_abort_controller(window)?;
     // [example AbortController.signal]
@@ -12041,4 +12057,5 @@ fn main() {
     run("StaticRange.constructor", static_range_constructor);
     run("Window.constructor", window_constructor);
     run("Window.hasEngine", window_has_engine);
+    run("Window.batch", window_batch);
 }

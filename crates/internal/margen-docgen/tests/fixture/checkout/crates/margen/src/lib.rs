@@ -7,4 +7,6 @@ impl Window {
     }
     pub fn document(&self) -> dom::Document {
     }
+    pub fn batch<R: Send>(&self, f: impl FnOnce(&dom::Document) -> R + Send) -> Result<R, DomException> {
+    }
 }

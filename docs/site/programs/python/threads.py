@@ -1,17 +1,18 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 
-from threading import Thread
-import margen
+from concurrent.futures import ThreadPoolExecutor
+from margen import Window
 
-window = margen.Window(html="<html lang=en></html>")
+document = Window().document
+basket = document.create_element("ul")
 
-def work():
-    try:
-        margen.Window()
-    except margen.InvalidStateError as error:
-        print(error.name)
+def make_item(name):
+    item = document.create_element("li")
+    item.id = name
+    return item
 
-thread = Thread(target=work)
-thread.start()
-thread.join()
+with ThreadPoolExecutor() as pool:
+    for item in pool.map(make_item, ["lemon", "plum"]):
+        basket.append_child(item)
+        print(item.id)

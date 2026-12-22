@@ -1,6 +1,8 @@
 callback	your function
 function	your function
 f	your function
+job	your function
+context	what your function gets
 handle_event	your function
 user_data	what your function gets
 free_user_data	how to free it

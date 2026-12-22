@@ -262,3 +262,19 @@ fn window_has_engine(window: &Window) -> Result<(), DomException> {
     show_finished();
     Ok(())
 }
+
+fn window_batch(window: &Window) -> Result<(), DomException> {
+    // [example Window.batch]
+    let count = window.batch(|document| {
+        let list = document.query_selector("#list")?.unwrap();
+        for _ in 0..100 {
+            let item = document.create_element("li", None)?;
+            list.append_child(&item)?;
+        }
+        Ok::<_, DomException>(list.child_element_count())
+    })??;
+    show_whole("count", count);
+    // [example end]
+    show_finished();
+    Ok(())
+}

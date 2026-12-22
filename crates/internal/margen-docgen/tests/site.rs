@@ -80,13 +80,45 @@ fn a_member_has_its_signature_words_result_and_errors() {
 }
 
 #[test]
+fn a_member_with_an_awaitable_form_names_it() {
+    // The awaitable form is part of its member, not a member of its own.
+    let python = text("python/reference/Element.md");
+    assert!(python.contains("- **Async:** `get_attribute_async` takes the same and does the same."), "{python}");
+    assert!(!python.contains("### `get_attribute_async`"));
+    assert!(text("bun/reference/Element.md").contains("- **Async:** `getAttributeAsync` "));
+    assert!(text("python/reference/Window.md").contains("- **Async:** `batch_async` "));
+    assert!(!text("rust/reference/Element.md").contains("**Async:**"));
+}
+
+#[test]
+fn many_calls_in_one_go_have_a_name_in_each_language_that_can() {
+    let has = |lang: &str, signature: &str| {
+        let page = text(&format!("{lang}/reference/Window.md"));
+        assert!(page.contains(signature), "{lang}: {page}");
+    };
+    has("python", "\nbatch(function: Callable[[Document], Any]) -> Any\n");
+    has("rust", "\nfn batch<R: Send>(&self, f: impl FnOnce(&dom::Document) -> R + Send) -> Result<R, DomException>\n");
+    has("cpp", "\ntemplate<typename F> auto batch(F&& f) -> std::invoke_result_t<F&>\n");
+    has("c", "\nbool margen_run_on_document_thread(margen_job_fn job, void* context)\n");
+    assert!(!text("bun/reference/Window.md").contains("batch"));
+}
+
+#[test]
+fn a_word_of_html_stays_as_it_is() {
+    // `id` is an attribute of HTML here, while `getAttribute` is a member, which C calls something else.
+    let page = text("c/reference/Element.md");
+    assert!(page.contains("The `id` attribute, with"), "{page}");
+    assert!(page.contains("Read it with `margen_element_get_attribute`. Setting it fires no `id` event."), "{page}");
+}
+
+#[test]
 fn a_member_that_fails_has_a_badge_and_no_example() {
     let page = text("python/reference/Element.md");
     let id = page.split("### `id`").nth(1).unwrap().split("###").next().unwrap();
     assert!(id.contains("*Does not work yet.*") && !id.contains("Example:"), "{id}");
     assert!(text("python/reference/Element.html").contains("<a class=\"badge\" href=\"../../status.html\">Does not work yet</a>"));
     // It does not count as a call that works.
-    assert!(text("python/reference/index.md").contains("6 calls on 4 kinds of object"), "{}", text("python/reference/index.md"));
+    assert!(text("python/reference/index.md").contains("7 calls on 4 kinds of object"), "{}", text("python/reference/index.md"));
 }
 
 #[test]
@@ -150,6 +182,8 @@ fn the_home_page_shows_the_programs_that_ran() {
     assert!(home.contains("<code>open()</code>") && home.contains("data-step=\"tap\""), "{home}");
     assert!(home.contains("\"rust\":{\"name\":\"Rust\",\"file\":\"demo.rs\""), "{home}");
     assert!(home.contains("1 by 2"), "the size that a program measured");
+    // The badges of the tiles: no excerpt takes input from a pointer, the README says "Simple pages" of painting.
+    assert!(home.contains("<p><span class=\"badge\">In progress</span></p><p><span class=\"badge\">Simple pages</span></p>"), "{home}");
 }
 
 #[test]

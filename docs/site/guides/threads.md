@@ -1,30 +1,30 @@
 ---
 title: Threads
 order: 4
-summary: One thread talks to Margen. Other threads send it work.
-short: The thread that opens the first window is the only one that may use Margen. Other threads hand it text and get text back.
+summary: Any thread may call Margen. Calls take turns.
+short: Call Margen from any thread. Calls take turns, so you need no lock.
 ---
 
 {{diagram threads}}
 
-## One thread for pages
+## Margen has its own thread
 
-A thread is one line of work in your program. The first thread that opens a window becomes the page thread, until the program ends.
+A thread is one line of work in your program. Margen does all its work on one of its own. Your call is handed to it, and your thread waits for the answer.
 
-Any other thread that tries to open a window gets an error.
+## Calls take turns
 
-## Sharing work
+Two threads can use one page. Each call ends before the next one starts, so nobody sees half a change.
 
-Do slow things, such as downloads, on other threads. Send the page thread plain text. Let it send plain text back.
-
-Never pass an element to another thread. Pass what you read from it.
+Another thread's call may still come between two of yours. In most languages a **batch** runs many calls as one, which is also faster.
 
 ## Listeners
 
-Your listeners run on the page thread, inside the call that fires the event. When that call returns, they have all finished.
+A listener runs on the thread that fired the event. When that call returns, every listener has finished.
+
+Never let a listener wait for another thread that is calling Margen. Each would wait for the other, forever.
 
 ## More than one page at once
 
-One program works on one page at a time. To use more cores, start more programs, each with its own page thread.
+All windows share Margen's one thread, so more threads do not make more pages at once. To use more cores, start more processes.
 
-{{in-your-language threads}}
+{{in-your-language threads async}}

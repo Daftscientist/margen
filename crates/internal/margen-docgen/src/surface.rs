@@ -25,7 +25,7 @@ pub struct Declaration {
 
 /// How a listener is made from a function. In these languages nothing in the binding ties it to a web name.
 const LISTENERS: &[(Lang, &str, &str, &str)] = &[
-    (Lang::Rust, "crates/domtree/webapi/rust/dom.rs", "EventListener::new", "pub fn new(f: impl Fn(&Event) + 'static) -> EventListener"),
+    (Lang::Rust, "crates/domtree/webapi/rust/dom.rs", "EventListener::new", "pub fn new(f: impl Fn(&Event) + Send + 'static) -> EventListener"),
     (Lang::C, "crates/domtree/webapi/margen/dom.h", "margen_event_listener_new", "margen_event_listener* margen_event_listener_new(margen_event_listener_handle_event_fn handle_event, void* user_data, margen_free_fn free_user_data)"),
     (Lang::Cpp, "crates/margen/webapi/margen/web.hpp", "EventListener::create", "static EventListener create(Function function)"),
 ];
@@ -34,6 +34,8 @@ const LISTENERS: &[(Lang, &str, &str, &str)] = &[
 #[derive(Default)]
 pub struct Surface {
     members: BTreeMap<(Lang, String), BTreeMap<String, Vec<Declaration>>>,
+    /// The form of a member that can be awaited, by language, interface and web name: `append_child_async`.
+    awaitable: BTreeMap<(Lang, String, String), String>,
 }
 
 impl Surface {
@@ -60,6 +62,12 @@ impl Surface {
         s.window(Lang::Cpp, &read("crates/margen/include/margen/margen.hpp")?);
         s.window(Lang::Python, &read("bindings/python/src/margen/window.py")?);
         s.window(Lang::Bun, &read("bindings/js/lib/window.js")?);
+        // C runs many calls in one go with a function of the library itself, not of the window.
+        let run = "margen_run_on_document_thread";
+        let signature = format!("bool {run}(margen_job_fn job, void* context)");
+        if read("crates/internal/margen-abi/include/margen/abi.h")?.contains(&signature) {
+            s.add(Lang::C, "Window", "batch", Declaration { name: run.into(), signature, home: String::new(), setter: false });
+        }
         for lang in Lang::ALL {
             if !s.has(lang, "Window", "constructor") || !s.has(lang, "Element", "getAttribute") {
                 return Err(format!("could not read the {} binding: its declarations are not where surface.rs looks", lang.title()));
@@ -74,6 +82,11 @@ impl Surface {
 
     pub fn declarations(&self, lang: Lang, interface: &str, member: &str) -> Option<&[Declaration]> {
         self.members.get(&(lang, interface.to_string()))?.get(member).map(Vec::as_slice)
+    }
+
+    /// The name of the member's form that can be awaited, where the language has one.
+    pub fn awaitable(&self, lang: Lang, interface: &str, member: &str) -> Option<&str> {
+        self.awaitable.get(&(lang, interface.to_string(), member.to_string())).map(String::as_str)
     }
 
     /// What a language calls a web name, wherever it has it.
@@ -113,6 +126,16 @@ impl Surface {
         let list = self.members.entry((lang, interface.to_string())).or_default().entry(member.to_string()).or_default();
         if !list.iter().any(|d| d.signature == declaration.signature) {
             list.push(declaration);
+        }
+    }
+
+    /// Notes that `name` is the awaitable form of the member called the same without `suffix`. In every binding it
+    /// stands after that member.
+    fn awaitable_form(&mut self, lang: Lang, interface: &str, name: &str, suffix: &str) {
+        let Some(plain) = name.strip_suffix(suffix) else { return };
+        let member = self.members(lang, interface).and_then(|m| m.iter().find(|(_, d)| d[0].name == plain)).map(|(web, _)| web.clone());
+        if let Some(member) = member {
+            self.awaitable.insert((lang, interface.to_string(), member), name.to_string());
         }
     }
 
@@ -185,12 +208,20 @@ impl Surface {
             if let Some(rest) = line.strip_prefix("class ") {
                 class = rest.split(['(', ':']).next().unwrap_or_default().to_string();
             }
+            // `append_child_async` is `append_child` for asyncio; its docstring does not repeat the declaration.
+            if let Some(name) = line.strip_prefix("    async def ").and_then(|r| r.split('(').next()) {
+                self.awaitable_form(Lang::Python, &class, name, "_async");
+                continue;
+            }
             let Some(declaration) = line.trim().strip_prefix("\"\"\"`").and_then(|t| t.split('`').next()) else { continue };
             if !line.starts_with("        ") {
                 continue;
             }
             let Some((_, member, _)) = web_name(&format!("{class}.{declaration}")) else { continue };
-            let Some(def) = lines[..i].iter().rposition(|l| l.trim_start().starts_with("def ")) else { continue };
+            let Some(def) = lines[..i].iter().rposition(|l| l.trim_start().starts_with("def ") || l.trim_start().starts_with("async def ")) else { continue };
+            if lines[def].trim_start().starts_with("async ") {
+                continue;
+            }
             let head: String = lines[def..i].iter().map(|l| l.trim()).collect::<Vec<_>>().join(" ");
             let head = python_types(head.trim_start_matches("def ").trim_end_matches(':'));
             let name = head.split('(').next().unwrap_or_default().to_string();
@@ -227,6 +258,10 @@ impl Surface {
                 let tag = |name: &str| d.iter().filter_map(|l| l.strip_prefix("* ")?.strip_prefix(name)?.trim().strip_prefix('{')?.split_once('}')).map(|(t, rest)| (js_type(t), rest.trim())).collect::<Vec<_>>();
                 let is_static = t.starts_with("static ");
                 let head = t.trim_start_matches("static ").trim_end_matches([' ', '{']);
+                if let Some(name) = head.split('(').next().filter(|n| n.ends_with("Async")) {
+                    self.awaitable_form(Lang::Bun, &class, name, "Async");
+                    continue;
+                }
                 let (name, signature) = if let Some(property) = head.strip_prefix("get ") {
                     let name = property.trim_end_matches("()").to_string();
                     let ty = tag("@type").first().map(|(t, _)| t.clone()).unwrap_or_default();
@@ -272,6 +307,8 @@ impl Surface {
             ("devicePixelRatio", "device_pixel_ratio"),
             ("hasEngine", "has_engine"),
             ("getComputedStyle", "get_computed_style"),
+            ("batch", "batch"),
+            ("pointer", "pointer"),
         ];
         let constructor = match lang {
             Lang::Rust => text.contains("pub fn new(init: WindowInit)").then_some(("Window::new", "fn new(init: WindowInit) -> Result<Window, DomException>")),
@@ -281,7 +318,7 @@ impl Surface {
                 "Window",
                 "Window(html=None, content_type=None, base_url=None, width=1280, height=720,\n       device_pixel_ratio=1.0, media_type=None, color_scheme=None, engines=())",
             )),
-            Lang::Bun => text.contains("class Window").then_some(("Window", "new Window({ html, contentType, baseUrl, width, height,\n             devicePixelRatio, mediaType, colorScheme, engines })")),
+            Lang::Bun => text.contains("class Window").then_some(("Window", "new Window({ html, contentType, baseURL, width, height,\n             devicePixelRatio, mediaType, colorScheme, engines })")),
         };
         if let Some((name, signature)) = constructor {
             self.add(lang, "Window", "constructor", Declaration { name: name.into(), signature: signature.into(), home: String::new(), setter: false });
@@ -289,7 +326,7 @@ impl Surface {
         for (web, snake) in MEMBERS {
             let found = text.lines().map(str::trim).find_map(|line| {
                 let (name, signature) = match lang {
-                    Lang::Rust => (snake.to_string(), line.strip_prefix("pub ").filter(|l| l.starts_with(&format!("fn {snake}(")))?.trim_end_matches([' ', '{']).to_string()),
+                    Lang::Rust => (snake.to_string(), line.strip_prefix("pub ").filter(|l| l.starts_with(&format!("fn {snake}(")) || l.starts_with(&format!("fn {snake}<")))?.trim_end_matches([' ', '{']).to_string()),
                     Lang::C => {
                         let name = format!("margen_window_{snake}");
                         let line = line.strip_prefix("MARGEN_API ").filter(|l| l.contains(&format!("{name}(")))?;
@@ -299,9 +336,13 @@ impl Surface {
                     }
                     Lang::Cpp => {
                         let head = line.split(" const").next().filter(|_| line.contains(&format!(" {snake}(")) && line.contains(" const"))?;
-                        (snake.to_string(), if line.contains("std::optional<std::string_view> pseudo_element") { line.trim_end_matches(" const").to_string() } else { head.to_string() })
+                        let whole = line.contains("std::optional<std::string_view> pseudo_element") || line.contains(") const -> ");
+                        (snake.to_string(), if whole { line.replace(") const", ")") } else { head.to_string() })
                     }
-                    Lang::Python => (snake.to_string(), format!("{snake}: {}", line.strip_prefix(&format!("def {snake}(self) -> "))?.trim_end_matches(':'))),
+                    Lang::Python => match line.strip_prefix(&format!("def {snake}(self"))?.split_once(") -> ")? {
+                        ("", ty) => (snake.to_string(), format!("{snake}: {}", ty.trim_end_matches(':'))),
+                        (arguments, ty) => (snake.to_string(), format!("{snake}({}) -> {}", arguments.trim_start_matches(", "), ty.trim_end_matches(':'))),
+                    },
                     Lang::Bun => {
                         line.strip_prefix(&format!("get {web}()"))?;
                         (web.to_string(), format!("{web}: {}", if *web == "document" { "Document" } else { "number" }))
@@ -312,6 +353,9 @@ impl Surface {
             if let Some((name, signature)) = found {
                 self.add(lang, "Window", web, Declaration { name, signature, home: String::new(), setter: false });
             }
+        }
+        if lang == Lang::Python && text.contains("async def batch_async(") {
+            self.awaitable_form(lang, "Window", "batch_async", "_async");
         }
     }
 }
