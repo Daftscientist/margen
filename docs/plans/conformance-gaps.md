@@ -115,7 +115,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 85 | [Auto margins on a block box, and max-height separating margins](gaps/wpt-ref-block-width-margin-edge.md) | 2 |  | 2 |  | 1.5 | 1.3 | layout | boxlayout | unconfirmed |
 | 86 | [Root element: display none on html, and margin collapsing through the root](gaps/wpt-ref-root-element.md) | 2 |  | 2 |  | 1.5 | 1.3 | layout | boxlayout, cssstyle | probable |
 | 87 | [Bidirectional text in lines with inline boxes](gaps/wpt-ref-bidi-lines.md) | 2 |  | 2 |  | 2 | 1.0 | layout | boxlayout | unconfirmed |
-| 88 | [:host inside :is()/:not() in declarative shadow DOM, and :visited inside :is()/:where()](gaps/wpt-ref-shadow-and-visited-selectors.md) **(1 of 2 done: featureless-004 passes; is-where-visited needs a cssstyle change)** | 2 |  | 2 |  | 2 | 1.0 | document | domtree, cssparse | unconfirmed |
+| 88 | [:host inside :is()/:not() in declarative shadow DOM, and :visited inside :is()/:where()](gaps/wpt-ref-shadow-and-visited-selectors.md) **(1 of 2 done: featureless-004 passes; is-where-visited waits for the rule collector patch)** | 2 |  | 2 |  | 2 | 1.0 | document | domtree, cssparse | unconfirmed |
 | 89 | [@keyframes in a tree scope with var() and anchor positioning](gaps/wpt-ref-anchor-positioning.md) | 1 |  | 1 |  | 3 | 0.3 | style | animtimeline, cssstyle | unconfirmed |
 | 90 | [line-clamp, max-lines, block-ellipsis and continue: the current draft](gaps/css-line-clamp-current-draft.md) (opened 2026-12-22) | 38 | 37 |  | 1 | 2 | 19.0 | style | cssparse, cssstyle, svgdom | checked |
 | 91 | [overflow-clip-margin: negative lengths](gaps/css-overflow-clip-margin-negative.md) (opened 2026-12-22) | 8 | 8 |  |  | 0.5 | 16.0 | style | cssparse, svgdom | checked |
@@ -142,7 +142,7 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 37. Selectors: :has-slotted | `gap-selectors` (2026-12-22) | Done. 19 of 19 pass. The pseudo-class entry is in `webkit/Source/WebCore/css/CSSPseudoSelectors.json`, outside the package's paths, so the package's patch has to be applied with it. |
 | 45. Selectors: forgiving lists, :is()/:where() edge cases and ::part() | `gap-selectors` (2026-12-22) | Done. 8 of 8 pass. |
 | 61. :nth-last-child(An+B of S) | `gap-selectors` (2026-12-22) | Done. 4 of 4 pass. |
-| 88. :host inside :is()/:not(), and :visited inside :is()/:where() | `gap-selectors` (2026-12-22) | 1 of 2 pass. `featureless-004` passes; `is-where-visited` does not: it needs the rule collector in `cssstyle` to match one rule as an unvisited and as a visited style ([brief](gaps/wpt-ref-shadow-and-visited-selectors.md)). |
+| 88. :host inside :is()/:not(), and :visited inside :is()/:where() | `gap-selectors`, `gap-visited-is` (2026-12-22) | 1 of 2 pass. `featureless-004` passes; `is-where-visited` does not yet: the matcher in `domtree` can match a selector for one link state, and the rule collector that asks for it is a patch that also needs a header of `svgdom` ([brief](gaps/wpt-ref-shadow-and-visited-selectors.md)). |
 | 4. grid-template-columns and -rows: repeat(auto-fill or auto-fit) with intrinsic track sizes | `gap-css-b` (2026-12-22) | Done. 92 of 106 pass; 14 need the repetitions counted from the items in a grid lanes container and moved to group 94. |
 | 10. display: multi-keyword forms of list-item | `gap-css-b` (2026-12-22) | Done. 64 of 64 pass with the package's patch to files outside its paths (`gap-css-b.needs-outside.patch`). |
 | 12. display: run-in | `gap-css-b` (2026-12-22) | Done. 54 of 54 pass with the same patch. |
@@ -150,7 +150,7 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 15. CSS Sizing 4: size, min-size and max-size | `gap-css-b` (2026-12-22) | Done. 28 of 38 pass; the 10 of `size` moved to group 95. |
 | 16. Inline content sits one pixel low with the default serif font | `gap-font-strut` (2026-12-22) | Done. 38 of 38 pass, with 8 more WPT tests and 31 LayoutTests. No WPT test regressed. Four LayoutTests that depend on the old metrics no longer pass (group 97). |
 
-| 88. :host inside :is()/:not(), and :visited inside :is()/:where() | `gap-selectors` (2026-12-22) | 1 of 2 pass. `featureless-004` passes; `is-where-visited` does not: it needs the rule collector in `cssstyle` to match one rule as an unvisited and as a visited style, and the matcher in `domtree` to be told which one ([brief](gaps/wpt-ref-shadow-and-visited-selectors.md)). |
+| 88. :host inside :is()/:not(), and :visited inside :is()/:where() | `gap-selectors`, `gap-visited-is` (2026-12-22) | 1 of 2 pass. `featureless-004` passes; `is-where-visited` does not yet: the matcher in `domtree` can match a selector for one link state, and the rule collector that asks for it is a patch that also needs a header of `svgdom` ([brief](gaps/wpt-ref-shadow-and-visited-selectors.md)). |
 | 96. Reversed counters count down | `gap-counter-reversed` (2026-12-22) | Done for 56 of 62 reftests (WPT 17,567 of 19,302 cases pass, no regression). The 6 that remain are named in the [brief](gaps/css-counter-reversed-count-down.md). `fast/css/counters/counter-list-item.html` of the LayoutTests, which expects two different numbers for one counter, no longer passes and was removed from `tests/layouttests/pass.txt` ([DECISIONS.md](../DECISIONS.md#2026-12-22-the-list-item-number-comes-from-the-counter-tree)). |
 
 Together `gap-css-a` made 313 more tests pass, with no regression in either baseline.
@@ -1445,7 +1445,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Stage:** document. **Effort:** 2 days; 1.0 tests per day. **Cause is:** unconfirmed.
 - **Also fails in WebKit:** 2 of 2 reftests.
 - **Brief:** [gaps/wpt-ref-shadow-and-visited-selectors.md](gaps/wpt-ref-shadow-and-visited-selectors.md)
-- **Status:** 1 of 2 done (`gap-selectors`, 2026-12-22): `featureless-004` passes and left the list. `is-where-visited` still fails; the cause is in the brief and in `docs/DECISIONS.md`. `gap-style-followups` (2026-12-22) read the code again: the fix needs both the matcher (`domtree`) and the rule collector (`cssstyle`), the brief lists the change and the files, and the package that takes it needs both crates.
+- **Status:** 1 of 2 done. `featureless-004` passes and left the list (`gap-selectors`, 2026-12-22). `is-where-visited` still fails. The matcher half of its fix is in `domtree` (`gap-visited-is`, 2026-12-22); the other half, in the rule collector, passes the test in a trial run and waits for a change to `ElementRuleCollector.h`, which `svgdom` owns. The brief has the details.
 
 ### 89. @keyframes in a tree scope with var() and anchor positioning
 
