@@ -30,7 +30,6 @@ import collections
 import importlib.util
 import os
 import re
-import shutil
 import subprocess
 import sys
 import time
@@ -59,6 +58,8 @@ reftest_manifest = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(reftest_manifest)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import layouttest_dumps  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "tests", "fonts"))
+import runner_fonts  # noqa: E402
 # WebKit's test controller hooks (window.testRunner, window.internals) need scripts; listed so the reason is explicit.
 EXTRA_RULES = [
     ("test-runner", re.compile(r"testRunner|internals\.", re.I)),
@@ -135,20 +136,15 @@ def load_list():
     return rows
 
 
-def font_env(out):
-    """System fonts plus Ahem (some LayoutTests use it), as the WPT runner sets them up."""
-    conf = os.path.join(out, "fonts.conf")
-    # Only Ahem: other fonts in LayoutTests/resources could take over generic families.
-    ahem = os.path.join(out, "fonts")
-    os.makedirs(ahem, exist_ok=True)
-    source = os.path.join(LAYOUT_TESTS, "resources", "Ahem.ttf")
-    if os.path.exists(source):
-        shutil.copyfile(source, os.path.join(ahem, "Ahem.ttf"))
-    with open(conf, "w") as f:
-        f.write('<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">\n<fontconfig>\n'
-                '  <include ignore_missing="yes">/etc/fonts/fonts.conf</include>\n  <dir>%s</dir>\n'
-                '  <cachedir>%s</cachedir>\n</fontconfig>\n' % (ahem, os.path.join(out, "fc-cache")))
-    return dict(os.environ, FONTCONFIG_FILE=conf, GSETTINGS_BACKEND="memory", LC_ALL="C.UTF-8")
+def suite_fonts(out):
+    """The fonts the tests were written for, besides the bundled ones: (directories, configuration files).
+
+    They are the files and the names of the test runner of WebKit's Linux ports, which the render tree dump tests use
+    alone. The font step of those tests fetches them into the checkout and puts them in out/fonts."""
+    os.makedirs(out, exist_ok=True)
+    layouttest_dumps.webkit_font_env(out)
+    names = os.path.join(layouttest_dumps.CHECKOUT, layouttest_dumps.WEBKIT_FONTS, "fonts.conf")
+    return [os.path.join(out, "fonts")], [os.path.join(ROOT, "tests", "layouttests", "fonts.conf"), names]
 
 
 def run(out, workers, update):
@@ -159,7 +155,8 @@ def run(out, workers, update):
         return 1, "layouttests: ERROR, tests/layouttests/tests.tsv lists no test"
     for i, row in enumerate(rows):
         row["index"], row["input"] = i, "\t".join((row["rel"], row["test"], row["ref"], row["fuzzy"]))
-    env = font_env(out)
+    env = runner_fonts.environment(os.path.join(out, "fonts.conf"), os.path.join(out, "fc-cache"),
+                                   *suite_fonts(os.path.join(out, "webkit-fonts")))
     start = time.time()
     command = [os.path.join(BUILD_DIR, "bin", "margen_reftest"), "--root", LAYOUT_TESTS, "--size", "800x600"]
     with open(os.path.join(out, "worker-stderr.log"), "ab") as stderr_log:

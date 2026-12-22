@@ -26,6 +26,24 @@ fn generics_cover_latin_greek_and_cyrillic() {
     }
 }
 
+/// The font of the desktop. No desktop font is set in a test, so it is the sans-serif font, never the default serif: a
+/// page that asks for the system font (`font: caption`) must not look like body text.
+#[test]
+fn the_system_font_is_the_sans_serif_font() {
+    textshape::install();
+    for family in [
+        Family::Generic("-webkit-system-ui".into()),
+        Family::Named("system-ui".into()),
+        Family::Named("sans".into()),
+    ] {
+        let mut desc = FontDescription::new();
+        desc.set_size(20.0, 20.0);
+        // The next family shows a system font that was not found.
+        desc.set_families(&[family.clone(), Family::Named("Poppins".into())]);
+        assert_eq!(FontCascade::new(&desc).primary_font().family, "Noto Sans", "{family:?}");
+    }
+}
+
 /// The default font, and `serif`, have the vertical metrics of Times that the CSS tests are made with. A taller default
 /// font moves every image and inline-block in a default-font line down (WPT `inline-replaced-height-002`), a deeper one
 /// makes a line box under an inline image taller (`margin-em-inherit-001`, 40px: 100 + 10 = 110px), and a line gap

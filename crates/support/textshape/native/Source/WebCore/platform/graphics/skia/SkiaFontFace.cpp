@@ -53,6 +53,27 @@ FontBackendKey skiaFontBackendKey()
     return &key;
 }
 
+void skiaGlyphAdvances(const SkFont& font, std::span<const SkGlyphID> glyphs, std::span<SkScalar> advances)
+{
+    // Skia measures text above this size at 64px and scales the result up (SkStrikeSpec::MakeCanonicalized). For a font
+    // of 1000 units per em, one unit at 64px is not a whole number of the units FreeType computes in, and a glyph one em
+    // wide came out as 999.998px at 1000px. At the units per em divided by a power of two there is no rounding.
+    constexpr SkScalar largestExactlyMeasuredSize = 256;
+    auto size = font.getSize();
+    SkScalar measuredSize = font.getTypeface() ? font.getTypeface()->getUnitsPerEm() : 0;
+    if (size <= largestExactlyMeasuredSize || measuredSize <= 0) {
+        font.getWidths({ glyphs.data(), glyphs.size() }, { advances.data(), advances.size() });
+        return;
+    }
+    while (measuredSize > largestExactlyMeasuredSize)
+        measuredSize /= 2;
+    SkFont measuredFont = font;
+    measuredFont.setSize(measuredSize);
+    measuredFont.getWidths({ glyphs.data(), glyphs.size() }, { advances.data(), advances.size() });
+    for (auto& advance : advances)
+        advance = advance * size / measuredSize;
+}
+
 SkiaFontFace::SkiaFontFace(sk_sp<SkTypeface>&& typeface, const FontMetadata& metadata, Vector<hb_feature_t>&& features, VerticalMetrics verticalMetrics)
     : m_metadata(metadata)
     , m_font(typeface, metadata.pointSize)
@@ -290,7 +311,8 @@ std::optional<Glyph> SkiaFontFace::glyphForCodePoint(char32_t character, std::op
 
 float SkiaFontFace::advanceForGlyph(Glyph glyph) const
 {
-    SkScalar width = m_font.getWidth(glyph);
+    SkScalar width = 0;
+    skiaGlyphAdvances(m_font, singleElementSpan(glyph), singleElementSpan(width));
 
     if (!m_font.isSubpixel())
         width = SkScalarRoundToInt(width);
