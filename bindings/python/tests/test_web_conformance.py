@@ -50,7 +50,7 @@ def run_step(step, variables):
     if "throws" in step:
         try:
             carry_out(step, variables)
-        except margen.DomException as error:
+        except margen.DOMException as error:
             for key, wanted in step["throws"].items():
                 if getattr(error, key) != wanted:
                     raise AssertionError(f"the error's {key} is {getattr(error, key)!r}, expected {wanted!r}") from error

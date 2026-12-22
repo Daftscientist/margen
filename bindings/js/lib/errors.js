@@ -17,7 +17,7 @@
  */
 
 /** A failed web API call. Catch this to catch every kind of failure; the subclasses name the specific ones. */
-class DomException extends Error {
+class DOMException extends Error {
   constructor(code, name, message) {
     super(message);
     /** The legacy `DOMException.code` (1 to 25), or Margen's own number for names that have none. */
@@ -67,9 +67,9 @@ const NAMES_BY_CODE = {
 // One class per name, exported under the web platform's name. They are properties of the package, so
 // `margen.SyntaxError` does not hide JavaScript's own `SyntaxError` unless you destructure it into a variable.
 const classesByCode = new Map();
-const exported = { DomException };
+const exported = { DOMException };
 for (const [code, name] of Object.entries(NAMES_BY_CODE)) {
-  const Subclass = class extends DomException {};
+  const Subclass = class extends DOMException {};
   Object.defineProperty(Subclass, 'name', { value: name });
   classesByCode.set(Number(code), Subclass);
   exported[name] = Subclass;
@@ -77,12 +77,12 @@ for (const [code, name] of Object.entries(NAMES_BY_CODE)) {
 
 /**
  * The error to throw for a status code. Called by the addon. WebIDL's `TypeError` and `RangeError` are JavaScript's own;
- * a code this version does not know gives a plain DomException.
+ * a code this version does not know gives a plain DOMException.
  */
 function errorFor(status, name, message) {
   if (status === 200) return Object.assign(new TypeError(message), { code: status });
   if (status === 201) return Object.assign(new RangeError(message), { code: status });
-  const Subclass = classesByCode.get(status) || DomException;
+  const Subclass = classesByCode.get(status) || DOMException;
   return new Subclass(status, name || (NAMES_BY_CODE[status] ?? 'Error'), message);
 }
 

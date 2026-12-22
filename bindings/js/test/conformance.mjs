@@ -160,7 +160,7 @@ const OPERATIONS = {
 const SETTLES = new Set(['liveObjects', 'liveCallbacks']);
 
 function describeError(error) {
-  if (error instanceof margen.DomException) {
+  if (error instanceof margen.DOMException) {
     return { kind: 'DomException', code: error.code, name: error.name, message: error.message };
   }
   if (error instanceof TypeError) return { kind: 'TypeError', message: error.message };

@@ -3,14 +3,14 @@
 
 // Handle errors.
 //
-// A failing call throws the web's error: DomException is the base class, with a subclass per name
+// A failing call throws the web's error: DOMException is the base class, with a subclass per name
 // (InvalidCharacterError), the legacy code, the web's name and a message that says what went wrong. The web's
 // TypeError is JavaScript's own TypeError. Nothing that is merely absent is an error: a selector with no match gives null.
 //
 // Run it with `sh examples/bun/run.sh LIBRARY`.
 
 import assert from "node:assert/strict";
-import { DomException, InvalidCharacterError, Window } from "margen";
+import { DOMException, InvalidCharacterError, Window } from "margen";
 import { Layout } from "margen/boxlayout";
 import { Style } from "margen/cssstyle";
 import { expect, openPage } from "./common.mjs";
@@ -38,9 +38,9 @@ expect('query_selector("!!")', errorOf(() => document.querySelector("!!")).name,
 expect('create_element("not a name")', errorOf(() => document.createElement("not a name")).name, "InvalidCharacterError");
 expect("appending the card to its own heading", errorOf(() => heading.appendChild(card)).name, "HierarchyRequestError");
 
-// Each name has a class of its own, and all of them are DomExceptions.
+// Each name has a class of its own, and all of them are DOMExceptions.
 const invalid = errorOf(() => document.createElement("not a name"));
-assert.ok(invalid instanceof InvalidCharacterError && invalid instanceof DomException);
+assert.ok(invalid instanceof InvalidCharacterError && invalid instanceof DOMException);
 assert.equal(invalid.code, 5, "the legacy code of DOMException");
 
 // The window's engines are checked too. This window runs none, so it has no computed styles; the error names what to add.

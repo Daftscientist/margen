@@ -30,7 +30,7 @@ window = open_page()
 card = window.document.query_selector(".card")
 
 # A listener runs synchronously, inside the call that dispatches the event, on the thread that made that call. What it
-# raises does not reach the engine or the caller: it is printed, and the other listeners still run.
+# raises goes to `sys.unraisablehook`, which prints it, and the other listeners still run.
 ran_on = []
 card.add_event_listener("profile-viewed", lambda event: ran_on.append(threading.get_ident()))
 assert ran_on == [], "nothing has happened yet"
@@ -61,7 +61,7 @@ expect("a listener dispatched by another thread ran on that thread", str(run_on_
 def make_a_window():
     try:
         margen.Window()
-    except margen.DomException as error:
+    except margen.DOMException as error:
         return error.name
     return "allowed"
 

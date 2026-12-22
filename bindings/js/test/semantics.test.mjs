@@ -93,14 +93,14 @@ await check('an object outlives the window that made it', async () => {
   assert.ok(document.hasChildNodes());
 });
 
-await check('errors are Errors, and DomExceptions with the web name and code', async () => {
+await check('errors are Errors, and DOMExceptions with the web name and code', async () => {
   const document = new margen.Window().document;
   try {
     document.createElement('two words');
     assert.fail('did not throw');
   } catch (error) {
     assert.ok(error instanceof Error);
-    assert.ok(error instanceof margen.DomException);
+    assert.ok(error instanceof margen.DOMException);
     assert.equal(error.name, 'InvalidCharacterError');
     assert.equal(typeof error.stack, 'string');
   }

@@ -23,7 +23,6 @@ import operator
 import os
 import sys
 import threading
-import traceback
 import weakref
 from collections import deque
 from collections.abc import Mapping
@@ -937,15 +936,12 @@ def _run_callback(user_data: int, make_arguments: Callable[[], tuple]) -> None:
     """Runs a registered callable from a C trampoline.
 
     An exception must not unwind into the engine. As on the web, where an exception in a listener is reported and the
-    other listeners still run, it is printed and dispatch goes on.
+    other listeners still run, it is reported and dispatch goes on: `ctypes` gives what leaves this function to
+    `sys.unraisablehook`, which prints it unless the program has set another hook.
     """
     entry = _callbacks.get(user_data)
-    if entry is None:
-        return
-    try:
+    if entry is not None:
         entry[0](*make_arguments())
-    except BaseException:
-        traceback.print_exc()
 
 
 class Callback:

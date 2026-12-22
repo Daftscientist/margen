@@ -153,8 +153,8 @@ SETTLES = {"liveObjects", "liveCallbacks"}
 
 def describe_error(error):
     """What the suite compares of a failure: kind, code, name and message."""
-    if isinstance(error, margen.DomException):
-        # The library's own TypeError is both a DomException and a TypeError: the suite calls it a DomException.
+    if isinstance(error, margen.DOMException):
+        # The library's own TypeError is both a DOMException and a TypeError: the suite calls it a DOMException.
         return {"kind": "DomException", "code": error.code, "name": error.name, "message": error.message}
     if isinstance(error, TypeError):
         return {"kind": "TypeError", "message": str(error)}

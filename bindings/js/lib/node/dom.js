@@ -8,7 +8,7 @@
  *
  * Names are the web platform's (`Element`, `appendChild`, `classList`). What each call does is what the web platform
  * specifies; the notes below only say how it maps to JavaScript. Objects are released when JavaScript garbage collects
- * them. Failing calls throw `DomException` (or a subclass, or a `TypeError`).
+ * them. Failing calls throw `DOMException` (or a subclass, or a `TypeError`).
  */
 
 const { native, kHandle, TOKEN, Handle, handleOf, handleOrNull, guardCallback, runAsync } = require('./runtime');

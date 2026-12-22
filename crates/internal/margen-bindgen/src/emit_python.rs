@@ -517,7 +517,7 @@ fn module(s: &Scope) -> String {
 Names are the web's in snake_case (`querySelector` is `query_selector`); class names are the web's. What each member does
 is what the web platform specifies. An options dictionary at the end of a call is given as keyword arguments
 (`Event("click", bubbles=True)`), any other dictionary as a `dict`; enumerations are strings; a callback is any callable.
-A failing call raises `margen.DomException` or a subclass. The types are in web.pyi.
+A failing call raises `margen.DOMException` or a subclass. The types are in web.pyi.
 """
 
 from ctypes import byref, c_bool, c_double, c_int16, c_int32, c_uint16, c_uint32, c_void_p

@@ -197,7 +197,7 @@ class ErrorTests(Common):
         with self.assertRaises(margen.InvalidCharacterError) as caught:
             document.create_element("not a name")
         error = caught.exception
-        self.assertIsInstance(error, margen.DomException)
+        self.assertIsInstance(error, margen.DOMException)
         self.assertEqual(error.code, 5)
         self.assertEqual(error.name, "InvalidCharacterError")
         self.assertEqual(error.message, "The string contains invalid characters.")
@@ -213,7 +213,7 @@ class ErrorTests(Common):
 
     def test_syntax_error_has_a_python_safe_name(self):
         div = margen.Window().document.create_element("div")
-        with self.assertRaises(margen.SyntaxError_) as caught:
+        with self.assertRaises(margen.DOMSyntaxError) as caught:
             div.class_list.add("")
         self.assertEqual(caught.exception.code, 12)
         self.assertEqual(caught.exception.name, "SyntaxError")
@@ -227,13 +227,13 @@ class ErrorTests(Common):
 
     def test_unknown_code_is_a_plain_exception(self):
         error = margen.errors.exception_for(9999, "Mystery", "unknown to these bindings")
-        self.assertIs(type(error), margen.DomException)
+        self.assertIs(type(error), margen.DOMException)
         self.assertEqual(error.code, 9999)
 
     def test_web_type_error_is_also_a_python_type_error(self):
         error = margen.errors.exception_for(200, "TypeError", "bad")
         self.assertIsInstance(error, TypeError)
-        self.assertIsInstance(error, margen.DomException)
+        self.assertIsInstance(error, margen.DOMException)
 
 
 class DictionaryAndUnionTests(Common):

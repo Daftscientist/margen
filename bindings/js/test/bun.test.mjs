@@ -46,7 +46,7 @@ check('a document is a node is an event target', () => {
 check('a failing call throws the web platform error', () => {
   const margen = require('../lib');
   const document = new margen.Window().document;
-  assert.throws(() => document.createElement('not a name'), (error) => error instanceof margen.DomException && error.name === 'InvalidCharacterError');
+  assert.throws(() => document.createElement('not a name'), (error) => error instanceof margen.DOMException && error.name === 'InvalidCharacterError');
 });
 
 check('a program using the package still works after bun build --compile', () => {

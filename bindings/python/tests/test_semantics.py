@@ -149,7 +149,7 @@ class ObjectProtocol(Common):
         document = margen.Window().document
         with self.assertRaises(margen.InvalidCharacterError) as caught:
             document.create_element("bad name")
-        self.assertIsInstance(caught.exception, margen.DomException)
+        self.assertIsInstance(caught.exception, margen.DOMException)
         self.assertEqual(caught.exception.name, "InvalidCharacterError")
         self.assertEqual(document.create_element("fine").tag_name, "FINE", "the failure left the document usable")
         del caught, document

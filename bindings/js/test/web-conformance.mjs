@@ -42,7 +42,7 @@ function runStep(step, variables) {
     try {
       carryOut(step, variables);
     } catch (error) {
-      if (!(error instanceof margen.DomException)) throw error;
+      if (!(error instanceof margen.DOMException)) throw error;
       for (const [key, wanted] of Object.entries(step.throws)) {
         if (error[key] !== wanted) throw new Error(`the error's ${key} is ${error[key]}, expected ${wanted}`);
       }

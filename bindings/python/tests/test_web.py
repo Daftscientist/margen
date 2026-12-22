@@ -119,7 +119,7 @@ class Engine(Common):
         self.assertEqual(self.window.get_computed_style(self.card).color, "rgb(0, 128, 0)")
         self.assertEqual(sheet.insert_rule("i { top: 0 }"), 0)
         self.assertEqual(len(sheet.css_rules), 3)
-        with self.assertRaises(margen.SyntaxError_):
+        with self.assertRaises(margen.DOMSyntaxError):
             sheet.insert_rule("{")
         self.assertTrue(margen.CSS.supports(self.document, "color", "red"))
         self.assertTrue(margen.CSS.supports(self.document, "(color: red)"))

@@ -3,7 +3,7 @@
 
 """Handle errors.
 
-A failing call raises the web's error: `margen.DomException` is the base class, with a subclass per name
+A failing call raises the web's error: `margen.DOMException` is the base class, with a subclass per name
 (`margen.InvalidCharacterError`), the legacy `code`, the web's `name` and a `message` that says what went wrong. The
 web's `TypeError` is also Python's `TypeError`, so `except TypeError` catches it. Nothing that is merely absent is an
 error: a selector with no match gives `None`.
@@ -22,7 +22,7 @@ def error_name(call):
     """The name of the error a call raises; a call that does not fail is a mistake in this example."""
     try:
         call()
-    except margen.DomException as error:
+    except margen.DOMException as error:
         return error.name
     raise AssertionError("the call was expected to fail")
 
@@ -59,6 +59,6 @@ except margen.NotSupportedError as error:
 try:
     margen.Window(color_scheme="sepia")
     raise AssertionError("there is no such colour scheme")
-except TypeError as error:   # Python's own, and still a DomException
+except TypeError as error:   # Python's own, and still a DOMException
     expect('a colour scheme of "sepia"', error.name, "TypeError")
 expect("the Layout engine, which is not built yet", error_name(lambda: margen.Window(engines=[Style(), Layout()])), "NotSupportedError")

@@ -22,14 +22,14 @@ runs anything on a thread of the library's own while the event loop goes on (doc
 from ._runtime import ABI_VERSION, AbiMismatchError, LibraryNotFoundError, drain_release_queue, load, run_async, run_on_document_thread
 from .web import *  # noqa: F401,F403  (the generated interfaces)
 from .errors import *  # noqa: F401,F403
-from .errors import DomException
+from .errors import DOMException
 from .window import Engine, Layout, Style, Window
 from . import errors as _errors
 from . import web as _web
 
 __all__ = (
-    ["ABI_VERSION", "AbiMismatchError", "LibraryNotFoundError", "drain_release_queue", "load", "run_async", "run_on_document_thread", "DomException"]
+    ["ABI_VERSION", "AbiMismatchError", "LibraryNotFoundError", "drain_release_queue", "load", "run_async", "run_on_document_thread", "DOMException"]
     + ["Window", "Engine", "Style", "Layout"]
     + list(_web.__all__)
-    + [name for name in dir(_errors) if name.endswith("Error") or name.endswith("Error_")]
+    + [name for name in dir(_errors) if name.endswith("Error")]
 )

@@ -61,7 +61,7 @@ export class Window {
 }
 
 /** A failed web API call. The web's TypeError and RangeError are JavaScript's own. */
-export class DomException extends Error {
+export class DOMException extends Error {
   constructor(code: number, name: string, message: string);
   /** The web's name of the error, such as "SyntaxError". */
   readonly name: string;
@@ -70,39 +70,39 @@ export class DomException extends Error {
 }
 
 // One class for each of the web's names.
-export class IndexSizeError extends DomException {}
-export class HierarchyRequestError extends DomException {}
-export class WrongDocumentError extends DomException {}
-export class InvalidCharacterError extends DomException {}
-export class NoModificationAllowedError extends DomException {}
-export class NotFoundError extends DomException {}
-export class NotSupportedError extends DomException {}
-export class InUseAttributeError extends DomException {}
-export class InvalidStateError extends DomException {}
-export class SyntaxError extends DomException {}
-export class InvalidModificationError extends DomException {}
-export class NamespaceError extends DomException {}
-export class InvalidAccessError extends DomException {}
-export class TypeMismatchError extends DomException {}
-export class SecurityError extends DomException {}
-export class NetworkError extends DomException {}
-export class AbortError extends DomException {}
-export class URLMismatchError extends DomException {}
-export class QuotaExceededError extends DomException {}
-export class TimeoutError extends DomException {}
-export class InvalidNodeTypeError extends DomException {}
-export class DataCloneError extends DomException {}
-export class EncodingError extends DomException {}
-export class NotReadableError extends DomException {}
-export class UnknownError extends DomException {}
-export class ConstraintError extends DomException {}
-export class DataError extends DomException {}
-export class TransactionInactiveError extends DomException {}
-export class ReadonlyError extends DomException {}
-export class VersionError extends DomException {}
-export class OperationError extends DomException {}
-export class NotAllowedError extends DomException {}
-export class OutOfMemoryError extends DomException {}
+export class IndexSizeError extends DOMException {}
+export class HierarchyRequestError extends DOMException {}
+export class WrongDocumentError extends DOMException {}
+export class InvalidCharacterError extends DOMException {}
+export class NoModificationAllowedError extends DOMException {}
+export class NotFoundError extends DOMException {}
+export class NotSupportedError extends DOMException {}
+export class InUseAttributeError extends DOMException {}
+export class InvalidStateError extends DOMException {}
+export class SyntaxError extends DOMException {}
+export class InvalidModificationError extends DOMException {}
+export class NamespaceError extends DOMException {}
+export class InvalidAccessError extends DOMException {}
+export class TypeMismatchError extends DOMException {}
+export class SecurityError extends DOMException {}
+export class NetworkError extends DOMException {}
+export class AbortError extends DOMException {}
+export class URLMismatchError extends DOMException {}
+export class QuotaExceededError extends DOMException {}
+export class TimeoutError extends DOMException {}
+export class InvalidNodeTypeError extends DOMException {}
+export class DataCloneError extends DOMException {}
+export class EncodingError extends DOMException {}
+export class NotReadableError extends DOMException {}
+export class UnknownError extends DOMException {}
+export class ConstraintError extends DOMException {}
+export class DataError extends DOMException {}
+export class TransactionInactiveError extends DOMException {}
+export class ReadonlyError extends DOMException {}
+export class VersionError extends DOMException {}
+export class OperationError extends DOMException {}
+export class NotAllowedError extends DOMException {}
+export class OutOfMemoryError extends DOMException {}
 
 /** The version of the library's binary interface these bindings were written for. */
 export const ABI_VERSION: number;

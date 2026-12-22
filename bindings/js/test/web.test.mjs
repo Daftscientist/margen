@@ -53,7 +53,7 @@ async function check(name, body) {
 }
 
 const names = (list) => [...list].map((node) => node.nodeName);
-const webError = (name) => (error) => error instanceof margen.DomException && error.name === name;
+const webError = (name) => (error) => error instanceof margen.DOMException && error.name === name;
 
 // ---- The module itself: no library is needed ----
 

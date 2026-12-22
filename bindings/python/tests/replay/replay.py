@@ -3,7 +3,7 @@
 """The Python trace replayer (docs/TESTING.md, "One test suite, five languages").
 
 It replays, through the public API of the `margen` package (`element.set_attribute(name, value)`,
-`document.create_element("p")`, exceptions as `margen.DomException`), the web API calls a WPT page made when it ran under
+`document.create_element("p")`, exceptions as `margen.DOMException`), the web API calls a WPT page made when it ran under
 Bun. scripts/verify/wpt-bun/replay.py sends one step per line on standard input, as JSON, and reads one answer per line;
 the protocol is the C replayer's (bindings/c/tests/replay/replay.c).
 
@@ -302,7 +302,7 @@ def serve(inside_callback=False):
             return
         try:
             answer = {"r": run(step)}
-        except margen.DomException as e:
+        except margen.DOMException as e:
             answer = {"x": {"name": e.name}}
         except NotInApi as e:
             answer = {"skip": str(e)}
