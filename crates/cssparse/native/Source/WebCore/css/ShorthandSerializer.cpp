@@ -316,6 +316,8 @@ String ShorthandSerializerBase::serialize()
         return serializeTextAlignAll();
     case CSSPropertyTextBox:
         return serializeTextBox();
+    case CSSPropertyTextSpacing:
+        return serializeTextSpacing();
     case CSSPropertyWebkitColumnBreakAfter:
     case CSSPropertyWebkitColumnBreakBefore:
         return serializeColumnBreak();
@@ -1479,6 +1481,29 @@ String ShorthandSerializerBase::serializeTextBox() const
         return textBoxEdge->cssText(m_serializationContext);
 
     return makeString(nameLiteral(textBoxTrim), ' ', textBoxEdge->cssText(m_serializationContext));
+}
+
+String ShorthandSerializerBase::serializeTextSpacing() const
+{
+    // text-spacing: none | auto | [ <'text-spacing-trim'> || <'text-autospace'> ]
+    auto trim = longhandValueID(longhandIndex(0, CSSPropertyTextSpacingTrim));
+    Ref autospace = longhandValue(longhandIndex(1, CSSPropertyTextAutospace));
+
+    bool trimIsAuto = trim == CSSValueAuto;
+    bool autospaceIsAuto = isValueID(autospace, CSSValueAuto);
+    if (trimIsAuto && autospaceIsAuto)
+        return nameString(CSSValueAuto);
+    // The shorthand has no way to set only one of its longhands to auto.
+    if (trimIsAuto || autospaceIsAuto)
+        return { };
+
+    if (trim == CSSValueSpaceAll && isValueID(autospace, CSSValueNoAutospace))
+        return nameString(CSSValueNone);
+    if (isValueID(autospace, CSSValueNormal))
+        return nameString(trim);
+    if (trim == CSSValueNormal)
+        return autospace->cssText(m_serializationContext);
+    return makeString(nameLiteral(trim), ' ', autospace->cssText(m_serializationContext));
 }
 
 String ShorthandSerializerBase::serializeTextWrap() const

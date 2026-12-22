@@ -14,11 +14,13 @@ extern "C" {
 
 MARGEN_API void margen_data_transfer_release(margen_data_transfer* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_data_transfer_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_data_transfer* margen_data_transfer_retain(margen_data_transfer* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_data_transfer_retain, self);
     return retainHandle(self);
 }
 
@@ -29,11 +31,13 @@ MARGEN_API void margen_data_transfer_release_later(margen_data_transfer* self)
 
 MARGEN_API void margen_data_transfer_item_release(margen_data_transfer_item* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_data_transfer_item_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_data_transfer_item* margen_data_transfer_item_retain(margen_data_transfer_item* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_data_transfer_item_retain, self);
     return retainHandle(self);
 }
 
@@ -44,11 +48,13 @@ MARGEN_API void margen_data_transfer_item_release_later(margen_data_transfer_ite
 
 MARGEN_API void margen_data_transfer_item_list_release(margen_data_transfer_item_list* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_data_transfer_item_list_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_data_transfer_item_list* margen_data_transfer_item_list_retain(margen_data_transfer_item_list* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_data_transfer_item_list_retain, self);
     return retainHandle(self);
 }
 
@@ -59,11 +65,13 @@ MARGEN_API void margen_data_transfer_item_list_release_later(margen_data_transfe
 
 MARGEN_API void margen_drag_event_release(margen_drag_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_drag_event_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_drag_event* margen_drag_event_retain(margen_drag_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_drag_event_retain, self);
     return retainHandle(self);
 }
 
@@ -74,6 +82,7 @@ MARGEN_API void margen_drag_event_release_later(margen_drag_event* self)
 
 MARGEN_API margen_drag_event* margen_drag_event_downcast(margen_event* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_drag_event_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_event>(object);
@@ -127,6 +136,7 @@ MARGEN_API void margen_drag_event_init_default(margen_drag_event_init* out)
 
 MARGEN_API margen_status margen_clipboard_event_new(margen_str type, const margen_clipboard_event_init* event_init_dict, margen_clipboard_event** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_clipboard_event_new, type, event_init_dict, result);
     auto v_1 = WTF::AtomString { fromC(type) };
     WebCore::ClipboardEvent::Init v_2;
     if (auto s = dictFromC(event_init_dict, v_2)) return s;
@@ -137,12 +147,14 @@ MARGEN_API margen_status margen_clipboard_event_new(margen_str type, const marge
 
 MARGEN_API margen_data_transfer* margen_clipboard_event_clipboard_data(margen_clipboard_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_clipboard_event_clipboard_data, self);
     auto& impl = fromHandle<margen_clipboard_event>(self);
     return callDirect<margen_data_transfer*>([&]() -> decltype(auto) { return impl.clipboardData(); });
 }
 
 MARGEN_API margen_status margen_data_transfer_new(margen_data_transfer** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_data_transfer_new, result);
     if (!result)
         return nullArgument("result");
     return callResult<margen_data_transfer*>([&]() -> decltype(auto) { return WebCore::DataTransfer::create(); }, result);
@@ -150,12 +162,14 @@ MARGEN_API margen_status margen_data_transfer_new(margen_data_transfer** result)
 
 MARGEN_API margen_string margen_data_transfer_drop_effect(margen_data_transfer* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_data_transfer_drop_effect, self);
     auto& impl = fromHandle<margen_data_transfer>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.dropEffect(); }));
 }
 
 MARGEN_API margen_status margen_data_transfer_set_drop_effect(margen_data_transfer* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_data_transfer_set_drop_effect, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_data_transfer>(self);
     auto v_1 = fromC(value);
@@ -164,12 +178,14 @@ MARGEN_API margen_status margen_data_transfer_set_drop_effect(margen_data_transf
 
 MARGEN_API margen_string margen_data_transfer_effect_allowed(margen_data_transfer* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_data_transfer_effect_allowed, self);
     auto& impl = fromHandle<margen_data_transfer>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.effectAllowed(); }));
 }
 
 MARGEN_API margen_status margen_data_transfer_set_effect_allowed(margen_data_transfer* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_data_transfer_set_effect_allowed, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_data_transfer>(self);
     auto v_1 = fromC(value);
@@ -178,6 +194,7 @@ MARGEN_API margen_status margen_data_transfer_set_effect_allowed(margen_data_tra
 
 MARGEN_API margen_status margen_data_transfer_items(margen_document* document, margen_data_transfer* self, margen_data_transfer_item_list** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_data_transfer_items, document, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_data_transfer>(self);
     if (!document) return nullArgument("document");
@@ -191,6 +208,7 @@ MARGEN_API margen_status margen_data_transfer_items(margen_document* document, m
 
 MARGEN_API margen_status margen_data_transfer_set_drag_image(margen_data_transfer* self, margen_element* image, int32_t x, int32_t y)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_data_transfer_set_drag_image, self, image, x, y);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_data_transfer>(self);
     if (!image) return nullArgument("image");
@@ -202,6 +220,7 @@ MARGEN_API margen_status margen_data_transfer_set_drag_image(margen_data_transfe
 
 MARGEN_API margen_status margen_data_transfer_types(margen_document* document, margen_data_transfer* self, margen_string_array* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_data_transfer_types, document, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_data_transfer>(self);
     if (!document) return nullArgument("document");
@@ -213,6 +232,7 @@ MARGEN_API margen_status margen_data_transfer_types(margen_document* document, m
 
 MARGEN_API margen_status margen_data_transfer_get_data(margen_document* document, margen_data_transfer* self, margen_str format, margen_string* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_data_transfer_get_data, document, self, format, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_data_transfer>(self);
     if (!document) return nullArgument("document");
@@ -228,6 +248,7 @@ MARGEN_API margen_status margen_data_transfer_get_data(margen_document* document
 
 MARGEN_API margen_status margen_data_transfer_set_data(margen_document* document, margen_data_transfer* self, margen_str format, margen_str data)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_data_transfer_set_data, document, self, format, data);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_data_transfer>(self);
     if (!document) return nullArgument("document");
@@ -239,6 +260,7 @@ MARGEN_API margen_status margen_data_transfer_set_data(margen_document* document
 
 MARGEN_API margen_status margen_data_transfer_clear_data(margen_data_transfer* self, margen_str format)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_data_transfer_clear_data, self, format);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_data_transfer>(self);
     auto v_1 = fromC(format);
@@ -247,6 +269,7 @@ MARGEN_API margen_status margen_data_transfer_clear_data(margen_data_transfer* s
 
 MARGEN_API margen_status margen_data_transfer_item_list_add(margen_document* document, margen_data_transfer_item_list* self, margen_str data, margen_str type, margen_data_transfer_item** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_data_transfer_item_list_add, document, self, data, type, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_data_transfer_item_list>(self);
     if (!document) return nullArgument("document");
@@ -262,6 +285,7 @@ MARGEN_API margen_status margen_data_transfer_item_list_add(margen_document* doc
 
 MARGEN_API margen_status margen_drag_event_new(margen_str type, const margen_drag_event_init* event_init_dict, margen_drag_event** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_drag_event_new, type, event_init_dict, result);
     auto v_1 = WTF::AtomString { fromC(type) };
     WebCore::DragEvent::Init v_2;
     if (auto s = dictFromC(event_init_dict, v_2)) return s;
@@ -272,12 +296,14 @@ MARGEN_API margen_status margen_drag_event_new(margen_str type, const margen_dra
 
 MARGEN_API margen_data_transfer* margen_drag_event_data_transfer(margen_drag_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_drag_event_data_transfer, self);
     auto& impl = fromHandle<margen_drag_event>(self);
     return callDirect<margen_data_transfer*>([&]() -> decltype(auto) { return impl.dataTransfer(); });
 }
 
 MARGEN_API margen_data_transfer* margen_input_event_data_transfer(margen_input_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_input_event_data_transfer, self);
     auto& impl = fromHandle<margen_input_event>(self);
     return callDirect<margen_data_transfer*>([&]() -> decltype(auto) { return impl.dataTransfer(); });
 }

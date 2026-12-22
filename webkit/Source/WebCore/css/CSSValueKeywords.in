@@ -1864,14 +1864,20 @@ true
 false
 
 // text-spacing-trim
+// normal
+// trim-start
+// trim-both
 space-all
+space-first
 trim-all
 // text-autospace
 // normal
 no-autospace
 ideograph-alpha
 ideograph-numeric
+punctuation
 insert
+// replace
 
 // scrollbar-gutter
 // auto
@@ -2021,3 +2027,6 @@ ideographic-space
 
 // CSS UI Level 4: interactivity
 inert
+
+// CSS Fonts Level 4: font-palette, the palette-mix() function
+palette-mix

@@ -9460,7 +9460,7 @@ css/css-align/parsing/align-items-computed.html | Property align-items value 'st
 css/css-align/parsing/align-items-computed.html | Property align-items value 'unsafe center'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'unsafe flow-end'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'unsafe normal'	PASS
-css/css-align/parsing/align-items-invalid.html | e.style['align-items'] = "anchor-center" should not set the property value	FAIL
+css/css-align/parsing/align-items-invalid.html | e.style['align-items'] = "anchor-center" should not set the property value	PASS
 css/css-align/parsing/align-items-invalid.html | e.style['align-items'] = "auto" should not set the property value	PASS
 css/css-align/parsing/align-items-invalid.html | e.style['align-items'] = "baseline last" should not set the property value	PASS
 css/css-align/parsing/align-items-invalid.html | e.style['align-items'] = "center baseline" should not set the property value	PASS
@@ -9795,7 +9795,7 @@ css/css-align/parsing/justify-items-computed.html | Property justify-items value
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'unsafe center'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'unsafe flow-end'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'unsafe normal'	PASS
-css/css-align/parsing/justify-items-invalid.html | e.style['justify-items'] = "anchor-center" should not set the property value	FAIL
+css/css-align/parsing/justify-items-invalid.html | e.style['justify-items'] = "anchor-center" should not set the property value	PASS
 css/css-align/parsing/justify-items-invalid.html | e.style['justify-items'] = "auto" should not set the property value	PASS
 css/css-align/parsing/justify-items-invalid.html | e.style['justify-items'] = "baseline last" should not set the property value	PASS
 css/css-align/parsing/justify-items-invalid.html | e.style['justify-items'] = "center baseline" should not set the property value	PASS
@@ -9916,18 +9916,18 @@ css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "unsaf
 css/css-align/parsing/place-content-computed.html | Property place-content value 'baseline space-around'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'baseline stretch'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'baseline unsafe left'	PASS
-css/css-align/parsing/place-content-computed.html | Property place-content value 'baseline'	FAIL
+css/css-align/parsing/place-content-computed.html | Property place-content value 'baseline'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'center normal'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'center'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'end'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'first baseline start'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'first baseline stretch'	PASS
-css/css-align/parsing/place-content-computed.html | Property place-content value 'first baseline'	FAIL
+css/css-align/parsing/place-content-computed.html | Property place-content value 'first baseline'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'flex-start flex-start'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'flow-start flow-end'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'flow-start'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'last baseline flex-start'	PASS
-css/css-align/parsing/place-content-computed.html | Property place-content value 'last baseline'	FAIL
+css/css-align/parsing/place-content-computed.html | Property place-content value 'last baseline'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'normal normal'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'normal right'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'normal stretch'	PASS
@@ -9966,18 +9966,18 @@ css/css-align/parsing/place-content-shorthand.html | e.style['place-content'] = 
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "baseline space-around" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "baseline stretch" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "baseline unsafe left" should set the property value	PASS
-css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "baseline" should set the property value	FAIL
+css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "baseline" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "center normal" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "center" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "end" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "first baseline start" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "first baseline stretch" should set the property value	PASS
-css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "first baseline" should set the property value	FAIL
+css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "first baseline" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "flex-start flex-start" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "flow-start flow-end" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "flow-start" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "last baseline flex-start" should set the property value	PASS
-css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "last baseline" should set the property value	FAIL
+css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "last baseline" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "normal normal" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "normal right" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "normal stretch" should set the property value	PASS
@@ -64953,7 +64953,7 @@ css/css-fonts/parsing/font-style-computed.html | Property font-style value 'obli
 css/css-fonts/parsing/font-style-computed.html | Property font-style value 'oblique 0deg'	PASS
 css/css-fonts/parsing/font-style-computed.html | Property font-style value 'oblique 10deg'	PASS
 css/css-fonts/parsing/font-style-computed.html | Property font-style value 'oblique 10grad'	PASS
-css/css-fonts/parsing/font-style-computed.html | Property font-style value 'oblique 14deg'	FAIL
+css/css-fonts/parsing/font-style-computed.html | Property font-style value 'oblique 14deg'	PASS
 css/css-fonts/parsing/font-style-computed.html | Property font-style value 'oblique 90deg'	PASS
 css/css-fonts/parsing/font-style-computed.html | Property font-style value 'oblique calc(-100deg)'	PASS
 css/css-fonts/parsing/font-style-computed.html | Property font-style value 'oblique calc(100deg)'	PASS
@@ -65766,46 +65766,46 @@ css/css-fonts/parsing/font-width-valid.html | e.style['font-width'] = "semi-cond
 css/css-fonts/parsing/font-width-valid.html | e.style['font-width'] = "semi-expanded" should set the property value	PASS
 css/css-fonts/parsing/font-width-valid.html | e.style['font-width'] = "ultra-condensed" should set the property value	PASS
 css/css-fonts/parsing/font-width-valid.html | e.style['font-width'] = "ultra-expanded" should set the property value	PASS
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(          light 30%, dark)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, --foo 30%, normal)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, 30% --foo, normal)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, 30% light, dark)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, light 30%, dark)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, light 30%, light)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, light 30%, normal)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, light calc(sign(1rem - 1px) * 10%), dark calc(sign(1rem - 1px) * 40%))'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark  0%)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark  0%,       light  0%, --foo   0%)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark  0%,       light  0%, --foo  50%)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark  0%,       light  0%, --foo 100%)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 0%,        light 0%)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 10%,       light 90%)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 10%,       light)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 30%,       light 40%)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 30%,       light 60%, --foo  90%)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 40%,       light 50%)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 50%)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 50%,       light 30%, --foo  20%)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 50%,       light 40%)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 50%,       light 50%)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 50%,       light calc(10%))'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 50%,       light)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 75%,       light 75%)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark calc(10%), light 50%)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark calc(10%), light calc(80%))'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark calc(10%), light calc(90%))'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark calc(10%), light)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark calc(50%), light)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light 50%)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light 90%)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light calc(50%))'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light calc(90%))'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light,     --foo)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light,     --foo,     --bar)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(palette-mix(in srgb, light 30%, normal) 20%, dark)'	FAIL
-css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(palette-mix(in srgb, light 30%, normal) 30%, palette-mix(in srgb, --foo 30%, dark))'	FAIL
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(          light 30%, dark)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, --foo 30%, normal)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, 30% --foo, normal)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, 30% light, dark)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, light 30%, dark)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, light 30%, light)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, light 30%, normal)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in oklab, light calc(sign(1rem - 1px) * 10%), dark calc(sign(1rem - 1px) * 40%))'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark  0%)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark  0%,       light  0%, --foo   0%)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark  0%,       light  0%, --foo  50%)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark  0%,       light  0%, --foo 100%)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 0%,        light 0%)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 10%,       light 90%)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 10%,       light)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 30%,       light 40%)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 30%,       light 60%, --foo  90%)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 40%,       light 50%)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 50%)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 50%,       light 30%, --foo  20%)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 50%,       light 40%)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 50%,       light 50%)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 50%,       light calc(10%))'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 50%,       light)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark 75%,       light 75%)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark calc(10%), light 50%)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark calc(10%), light calc(80%))'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark calc(10%), light calc(90%))'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark calc(10%), light)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark calc(50%), light)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light 50%)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light 90%)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light calc(50%))'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light calc(90%))'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light,     --foo)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(in srgb, dark,           light,     --foo,     --bar)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(palette-mix(in srgb, light 30%, normal) 20%, dark)'	PASS
+css/css-fonts/parsing/palette-mix-computed.html | Property font-palette value 'palette-mix(palette-mix(in srgb, light 30%, normal) 30%, palette-mix(in srgb, --foo 30%, dark))'	PASS
 css/css-fonts/parsing/palette-mix-invalid.html | e.style['font-palette'] = "palette-mix(                  dark  60%,   light 40%, in oklab)" should not set the property value	PASS
 css/css-fonts/parsing/palette-mix-invalid.html | e.style['font-palette'] = "palette-mix(   oklab,         dark  60%    light 40%)" should not set the property value	PASS
 css/css-fonts/parsing/palette-mix-invalid.html | e.style['font-palette'] = "palette-mix(in oklab          dark  60%,   light 40%)" should not set the property value	PASS
@@ -65822,44 +65822,44 @@ css/css-fonts/parsing/palette-mix-invalid.html | e.style['font-palette'] = "pale
 css/css-fonts/parsing/palette-mix-invalid.html | e.style['font-palette'] = "palette-mix(in oklch foo,     dark  60%,   light 40%)" should not set the property value	PASS
 css/css-fonts/parsing/palette-mix-invalid.html | e.style['font-palette'] = "palette-mix(in oklch hue,     dark  60%,   light 40%)" should not set the property value	PASS
 css/css-fonts/parsing/palette-mix-invalid.html | e.style['font-palette'] = "palette-mix(in oklch shorter, dark  60%,   light 40%)" should not set the property value	PASS
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(          light 30%, dark)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, --foo 30%, normal)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, 30% --foo, normal)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, 30% light, dark)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, dark,     light,     --foo)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, light 30%, dark)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, light 30%, light)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, light 30%, normal)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark  0%)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark  0%, light  0%, --foo 0%)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark 100%)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark 30%, light 60%, --foo 90%)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark 50%)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark 50%, light 30%, --foo 20%)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark 50%, light,     --foo)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark,     light 25%, --foo 25%)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark,     light,     --foo)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark,     light,     --foo,     --bar)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 0% ,       dark 0%)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 10%,       dark 90%)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 10%,       dark)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 30%,       dark 40%)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 40%,       dark 50%)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 50%,       dark 40%)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 50%,       dark 50%)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 50%,       dark calc(10%))" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 50%,       dark)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 75%,       dark 75%)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light calc(10%), dark 50%)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light calc(10%), dark calc(90%))" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light calc(50%), dark)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light,           dark 50%)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light,           dark 90%)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light,           dark calc(50%))" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light,           dark)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(palette-mix(in srgb, light 30%, normal) 20%, dark)" should set the property value	FAIL
-css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(palette-mix(in srgb, light 30%, normal) 30%, palette-mix(in srgb, --foo 30%, dark))" should set the property value	FAIL
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(          light 30%, dark)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, --foo 30%, normal)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, 30% --foo, normal)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, 30% light, dark)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, dark,     light,     --foo)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, light 30%, dark)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, light 30%, light)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in oklab, light 30%, normal)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark  0%)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark  0%, light  0%, --foo 0%)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark 100%)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark 30%, light 60%, --foo 90%)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark 50%)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark 50%, light 30%, --foo 20%)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark 50%, light,     --foo)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark,     light 25%, --foo 25%)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark,     light,     --foo)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb,  dark,     light,     --foo,     --bar)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 0% ,       dark 0%)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 10%,       dark 90%)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 10%,       dark)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 30%,       dark 40%)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 40%,       dark 50%)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 50%,       dark 40%)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 50%,       dark 50%)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 50%,       dark calc(10%))" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 50%,       dark)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light 75%,       dark 75%)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light calc(10%), dark 50%)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light calc(10%), dark calc(90%))" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light calc(50%), dark)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light,           dark 50%)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light,           dark 90%)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light,           dark calc(50%))" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(in srgb, light,           dark)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(palette-mix(in srgb, light 30%, normal) 20%, dark)" should set the property value	PASS
+css/css-fonts/parsing/palette-mix-valid.html | e.style['font-palette'] = "palette-mix(palette-mix(in srgb, light 30%, normal) 30%, palette-mix(in srgb, --foo 30%, dark))" should set the property value	PASS
 css/css-fonts/synthetic-bold-does-not-widen-advances.html | Synthetic bold does not widen a run of U+0020 spaces	FAIL
 css/css-fonts/synthetic-bold-does-not-widen-advances.html | Synthetic bold does not widen a run of U+00A0 no-break spaces	FAIL
 css/css-fonts/synthetic-bold-does-not-widen-advances.html | Synthetic bold does not widen a run of inked glyphs	FAIL
@@ -129526,7 +129526,7 @@ css/css-text/parsing/text-align-last-computed.html | Property text-align-last va
 css/css-text/parsing/text-align-last-computed.html | Property text-align-last value 'end'	PASS
 css/css-text/parsing/text-align-last-computed.html | Property text-align-last value 'justify'	PASS
 css/css-text/parsing/text-align-last-computed.html | Property text-align-last value 'left'	PASS
-css/css-text/parsing/text-align-last-computed.html | Property text-align-last value 'match-parent'	FAIL
+css/css-text/parsing/text-align-last-computed.html | Property text-align-last value 'match-parent'	PASS
 css/css-text/parsing/text-align-last-computed.html | Property text-align-last value 'right'	PASS
 css/css-text/parsing/text-align-last-computed.html | Property text-align-last value 'start'	PASS
 css/css-text/parsing/text-align-last-invalid.html | e.style['text-align-last'] = "auto start" should not set the property value	PASS
@@ -129552,36 +129552,36 @@ css/css-text/parsing/text-align-valid.html | e.style['text-align'] = "right" sho
 css/css-text/parsing/text-align-valid.html | e.style['text-align'] = "start" should set the property value	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'auto'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-alpha ideograph-numeric insert'	PASS
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-alpha ideograph-numeric replace'	FAIL
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-alpha ideograph-numeric replace'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-alpha ideograph-numeric'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-alpha insert'	PASS
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-alpha replace'	FAIL
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-alpha replace'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-alpha'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-numeric insert'	PASS
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-numeric replace'	FAIL
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-numeric replace'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-numeric'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'initial'	FAIL
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'insert ideograph-alpha ideograph-numeric'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'insert ideograph-alpha'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'insert ideograph-numeric'	PASS
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'insert punctuation ideograph-alpha ideograph-numeric'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'insert punctuation ideograph-alpha'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'insert punctuation'	FAIL
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'insert punctuation ideograph-alpha ideograph-numeric'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'insert punctuation ideograph-alpha'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'insert punctuation'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'no-autospace'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'normal'	PASS
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation ideograph-alpha ideograph-numeric'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation ideograph-alpha insert'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation ideograph-alpha replace'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation ideograph-alpha'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation insert'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation replace'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace ideograph-alpha ideograph-numeric'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace ideograph-alpha'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace ideograph-numeric'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace punctuation ideograph-alpha ideograph-numeric'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace punctuation ideograph-alpha'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace punctuation'	FAIL
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation ideograph-alpha ideograph-numeric'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation ideograph-alpha insert'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation ideograph-alpha replace'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation ideograph-alpha'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation insert'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation replace'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace ideograph-alpha ideograph-numeric'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace ideograph-alpha'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace ideograph-numeric'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace punctuation ideograph-alpha ideograph-numeric'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace punctuation ideograph-alpha'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace punctuation'	PASS
 css/css-text/parsing/text-autospace-invalid.html | e.style['text-autospace'] = "auto ideograph-alpha ideograph-numeric" should not set the property value	PASS
 css/css-text/parsing/text-autospace-invalid.html | e.style['text-autospace'] = "auto ideograph-alpha" should not set the property value	PASS
 css/css-text/parsing/text-autospace-invalid.html | e.style['text-autospace'] = "auto insert" should not set the property value	PASS
@@ -129597,51 +129597,51 @@ css/css-text/parsing/text-autospace-invalid.html | e.style['text-autospace'] = "
 css/css-text/parsing/text-autospace-invalid.html | e.style['text-autospace'] = "punctuation normal replace" should not set the property value	PASS
 css/css-text/parsing/text-autospace-invalid.html | e.style['text-autospace'] = "punctuation normal" should not set the property value	PASS
 css/css-text/parsing/text-autospace-invalid.html | e.style['text-autospace'] = "replace punctuation normal" should not set the property value	PASS
-css/css-text/parsing/text-autospace-size-computed.html | Property text-autospace-size value '-0.25'	FAIL
-css/css-text/parsing/text-autospace-size-computed.html | Property text-autospace-size value '0'	FAIL
-css/css-text/parsing/text-autospace-size-computed.html | Property text-autospace-size value '0.5'	FAIL
-css/css-text/parsing/text-autospace-size-computed.html | Property text-autospace-size value 'calc(1 / 4)'	FAIL
-css/css-text/parsing/text-autospace-size-computed.html | Property text-autospace-size value 'initial'	FAIL
+css/css-text/parsing/text-autospace-size-computed.html | Property text-autospace-size value '-0.25'	PASS
+css/css-text/parsing/text-autospace-size-computed.html | Property text-autospace-size value '0'	PASS
+css/css-text/parsing/text-autospace-size-computed.html | Property text-autospace-size value '0.5'	PASS
+css/css-text/parsing/text-autospace-size-computed.html | Property text-autospace-size value 'calc(1 / 4)'	PASS
+css/css-text/parsing/text-autospace-size-computed.html | Property text-autospace-size value 'initial'	PASS
 css/css-text/parsing/text-autospace-size-invalid.html | e.style['text-autospace-size'] = "10%" should not set the property value	PASS
 css/css-text/parsing/text-autospace-size-invalid.html | e.style['text-autospace-size'] = "10px" should not set the property value	PASS
 css/css-text/parsing/text-autospace-size-invalid.html | e.style['text-autospace-size'] = "calc(1em / 3)" should not set the property value	PASS
 css/css-text/parsing/text-autospace-size-invalid.html | e.style['text-autospace-size'] = "none" should not set the property value	PASS
 css/css-text/parsing/text-autospace-size-invalid.html | e.style['text-autospace-size'] = "normal" should not set the property value	PASS
-css/css-text/parsing/text-autospace-size-valid.html | e.style['text-autospace-size'] = "-0.25" should set the property value	FAIL
-css/css-text/parsing/text-autospace-size-valid.html | e.style['text-autospace-size'] = "0" should set the property value	FAIL
-css/css-text/parsing/text-autospace-size-valid.html | e.style['text-autospace-size'] = "0.5" should set the property value	FAIL
-css/css-text/parsing/text-autospace-size-valid.html | e.style['text-autospace-size'] = "calc(1 / 7)" should set the property value	FAIL
+css/css-text/parsing/text-autospace-size-valid.html | e.style['text-autospace-size'] = "-0.25" should set the property value	PASS
+css/css-text/parsing/text-autospace-size-valid.html | e.style['text-autospace-size'] = "0" should set the property value	PASS
+css/css-text/parsing/text-autospace-size-valid.html | e.style['text-autospace-size'] = "0.5" should set the property value	PASS
+css/css-text/parsing/text-autospace-size-valid.html | e.style['text-autospace-size'] = "calc(1 / 7)" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "auto" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-alpha ideograph-numeric insert" should set the property value	PASS
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-alpha ideograph-numeric replace" should set the property value	FAIL
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-alpha ideograph-numeric replace" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-alpha ideograph-numeric" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-alpha insert" should set the property value	PASS
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-alpha replace" should set the property value	FAIL
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-alpha replace" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-alpha" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-numeric insert" should set the property value	PASS
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-numeric replace" should set the property value	FAIL
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-numeric replace" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-numeric" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "insert ideograph-alpha ideograph-numeric" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "insert ideograph-alpha" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "insert ideograph-numeric" should set the property value	PASS
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "insert punctuation ideograph-alpha ideograph-numeric" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "insert punctuation ideograph-alpha" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "insert punctuation" should set the property value	FAIL
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "insert punctuation ideograph-alpha ideograph-numeric" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "insert punctuation ideograph-alpha" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "insert punctuation" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "no-autospace" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "normal" should set the property value	PASS
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation ideograph-alpha ideograph-numeric" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation ideograph-alpha insert" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation ideograph-alpha replace" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation ideograph-alpha" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation insert" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation replace" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace ideograph-alpha ideograph-numeric" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace ideograph-alpha" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace ideograph-numeric" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace punctuation ideograph-alpha ideograph-numeric" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace punctuation ideograph-alpha" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace punctuation" should set the property value	FAIL
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation ideograph-alpha ideograph-numeric" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation ideograph-alpha insert" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation ideograph-alpha replace" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation ideograph-alpha" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation insert" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation replace" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace ideograph-alpha ideograph-numeric" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace ideograph-alpha" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace ideograph-numeric" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace punctuation ideograph-alpha ideograph-numeric" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace punctuation ideograph-alpha" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace punctuation" should set the property value	PASS
 css/css-text/parsing/text-fit-computed.html | Property text-fit value 'grow consistent 300%'	PASS
 css/css-text/parsing/text-fit-computed.html | Property text-fit value 'grow consistent'	PASS
 css/css-text/parsing/text-fit-computed.html | Property text-fit value 'grow per-line 200%'	PASS
@@ -129733,30 +129733,30 @@ css/css-text/parsing/text-justify-valid.html | e.style['text-justify'] = "auto" 
 css/css-text/parsing/text-justify-valid.html | e.style['text-justify'] = "inter-character" should set the property value	PASS
 css/css-text/parsing/text-justify-valid.html | e.style['text-justify'] = "inter-word" should set the property value	PASS
 css/css-text/parsing/text-justify-valid.html | e.style['text-justify'] = "none" should set the property value	PASS
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'auto'	FAIL
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'auto'	PASS
 css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'initial'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'no-autospace normal'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'no-autospace space-all'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'no-autospace trim-start'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'no-autospace'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'none'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'normal no-autospace'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'normal normal'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'normal trim-start'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'normal'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'space-all no-autospace'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'space-all'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'trim-start no-autospace'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'trim-start normal '	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'trim-start'	FAIL
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'no-autospace normal'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'no-autospace space-all'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'no-autospace trim-start'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'no-autospace'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'none'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'normal no-autospace'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'normal normal'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'normal trim-start'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'normal'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'space-all no-autospace'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'space-all'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'trim-start no-autospace'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'trim-start normal '	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'trim-start'	PASS
 css/css-text/parsing/text-spacing-invalid.html | e.style['text-spacing'] = "normal normal no-autospace" should not set the property value	PASS
 css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'auto'	PASS
-css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'normal'	FAIL
+css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'normal'	PASS
 css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'space-all'	PASS
-css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'space-first'	FAIL
+css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'space-first'	PASS
 css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'trim-all'	PASS
-css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'trim-both'	FAIL
-css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'trim-start'	FAIL
+css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'trim-both'	PASS
+css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'trim-start'	PASS
 css/css-text/parsing/text-spacing-trim-invalid.html | e.style['text-spacing-trim'] = "allow-end space-first" should not set the property value	PASS
 css/css-text/parsing/text-spacing-trim-invalid.html | e.style['text-spacing-trim'] = "allow-end" should not set the property value	PASS
 css/css-text/parsing/text-spacing-trim-invalid.html | e.style['text-spacing-trim'] = "auto space-all" should not set the property value	PASS
@@ -129767,27 +129767,27 @@ css/css-text/parsing/text-spacing-trim-invalid.html | e.style['text-spacing-trim
 css/css-text/parsing/text-spacing-trim-invalid.html | e.style['text-spacing-trim'] = "space-first allow-end" should not set the property value	PASS
 css/css-text/parsing/text-spacing-trim-invalid.html | e.style['text-spacing-trim'] = "trim-auto" should not set the property value	PASS
 css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "auto" should set the property value	PASS
-css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "normal" should set the property value	FAIL
+css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "normal" should set the property value	PASS
 css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "space-all" should set the property value	PASS
-css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "space-first" should set the property value	FAIL
+css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "space-first" should set the property value	PASS
 css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "trim-all" should set the property value	PASS
-css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "trim-both" should set the property value	FAIL
-css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "trim-start" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "auto" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "no-autospace normal" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "no-autospace space-all" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "no-autospace trim-start" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "no-autospace" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "none" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "normal no-autospace" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "normal normal" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "normal trim-start" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "normal" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "space-all no-autospace" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "space-all" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "trim-start no-autospace" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "trim-start normal " should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "trim-start" should set the property value	FAIL
+css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "trim-both" should set the property value	PASS
+css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "trim-start" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "auto" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "no-autospace normal" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "no-autospace space-all" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "no-autospace trim-start" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "no-autospace" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "none" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "normal no-autospace" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "normal normal" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "normal trim-start" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "normal" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "space-all no-autospace" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "space-all" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "trim-start no-autospace" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "trim-start normal " should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "trim-start" should set the property value	PASS
 css/css-text/parsing/text-transform-computed.html | Property text-transform value 'capitalize full-width'	PASS
 css/css-text/parsing/text-transform-computed.html | Property text-transform value 'capitalize'	PASS
 css/css-text/parsing/text-transform-computed.html | Property text-transform value 'full-size-kana'	PASS
@@ -342625,7 +342625,7 @@ web-animations/animation-model/animation-types/accumulation-per-property-002.htm
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-rendering: "optimizeLegibility" onto "optimizeSpeed"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-rendering: "optimizeSpeed" onto "optimizeLegibility"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-shadow: shadow	PASS
-web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-spacing-trim: "normal" onto "space-all"	FAIL
+web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-spacing-trim: "normal" onto "space-all"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-spacing-trim: "space-all" onto "normal"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-transform: "capitalize" onto "uppercase"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-transform: "uppercase" onto "capitalize"	PASS
@@ -343199,7 +343199,7 @@ web-animations/animation-model/animation-types/addition-per-property-002.html | 
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-rendering: "optimizeLegibility" onto "optimizeSpeed"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-rendering: "optimizeSpeed" onto "optimizeLegibility"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-shadow: shadow	PASS
-web-animations/animation-model/animation-types/addition-per-property-002.html | text-spacing-trim: "normal" onto "space-all"	FAIL
+web-animations/animation-model/animation-types/addition-per-property-002.html | text-spacing-trim: "normal" onto "space-all"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-spacing-trim: "space-all" onto "normal"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-transform: "capitalize" onto "uppercase"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-transform: "uppercase" onto "capitalize"	PASS
@@ -343968,9 +343968,9 @@ web-animations/animation-model/animation-types/interpolation-per-property-002.ht
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-shadow: shadow list	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-shadow: single shadow	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-shadow: with currentcolor	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-spacing-trim uses discrete animation when animating between "normal" and "space-all" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-spacing-trim uses discrete animation when animating between "normal" and "space-all" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-spacing-trim uses discrete animation when animating between "normal" and "space-all" with linear easing	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-spacing-trim uses discrete animation when animating between "normal" and "space-all" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-spacing-trim uses discrete animation when animating between "normal" and "space-all" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-spacing-trim uses discrete animation when animating between "normal" and "space-all" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-transform uses discrete animation when animating between "capitalize" and "uppercase" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-transform uses discrete animation when animating between "capitalize" and "uppercase" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-transform uses discrete animation when animating between "capitalize" and "uppercase" with linear easing	PASS

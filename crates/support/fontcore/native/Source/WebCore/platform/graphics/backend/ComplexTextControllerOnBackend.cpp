@@ -51,7 +51,6 @@ ComplexTextController::ComplexTextRun::ComplexTextRun(const FontBackendShapedRun
     , m_glyphCount(shapedRun.glyphs.size())
     , m_stringLocation(stringLocation)
     , m_isLTR(shapedRun.isLTR)
-    , m_textAutospaceSize(TextAutospace::textAutospaceSize(font))
 {
     if (!m_glyphCount)
         return;

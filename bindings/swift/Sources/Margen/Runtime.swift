@@ -4,7 +4,8 @@
 //   - every object owns one reference and releases it exactly once (section 2);
 //   - a failing call returns a status, and the message is read right after it (section 9);
 //   - a callback is a function pointer plus user data that the engine frees once (section 8);
-//   - objects dropped on another thread are released later, on the document thread (section 18).
+//   - any thread may call anything: the library hands a call from another thread to the engine's thread and the caller
+//     waits, so an object is released on whichever thread drops its last reference (section 18).
 
 import CMargen
 import Foundation
@@ -14,16 +15,36 @@ public enum Library {
     /// The version of the C ABI these bindings were written for.
     public static let abiVersion: Int32 = 1
 
-    /// Checks the library's ABI version and makes the calling thread the document thread: every web API call has to be
-    /// made from it (docs/BINDINGS.md, section 18). Called for you on first use. Dropping an object on another thread
-    /// is allowed: the release is queued, see `drainReleaseQueue()`.
+    /// Checks the library's ABI version. Called for you on first use; call it yourself to find out early that the
+    /// library is missing. Any thread may call anything afterwards: the engine runs on a thread of its own, a call from
+    /// another thread is handed to it and the caller waits a few microseconds, and an object is released on whichever
+    /// thread drops its last reference (docs/BINDINGS.md, section 18).
     public static func initialize() {
         Runtime.ensureInitialized()
     }
 
-    /// Runs the releases that other threads queued. Call it from the document thread's loop.
+    /// Runs the releases that were queued with `margen_release_later`. These bindings never queue one, so a program has
+    /// no need to call this; it is here for a program that mixes them with native code that does.
     public static func drainReleaseQueue() {
         margen_drain_release_queue()
+    }
+}
+
+/// The actor that the `async` variants of every operation run on.
+///
+/// The engine is single threaded and takes calls from any thread, so the bindings do not need an actor to be correct.
+/// The actor is for code that awaits: `try await element.setAttribute("id", "x")` runs the call on the actor, so the
+/// caller's task is suspended and its thread is free for other work while the engine works, and the calls of everything
+/// that goes through the actor run one at a time (the calls of one task, in the order it made them). A listener that such a call causes
+/// runs on the actor's executor. Anything else that is more than one call can be run in one hop, the way `batch` is in
+/// other languages: `try await Engine.shared.run { ... }`.
+public actor Engine {
+    public static let shared = Engine()
+
+    /// Runs `body` on the actor and returns its result. `body` may make any number of calls, and an error it throws
+    /// comes out of `run`.
+    public func run<T>(_ body: @Sendable () throws -> T) rethrows -> T {
+        return try body()
     }
 }
 
@@ -33,7 +54,6 @@ internal enum Runtime {
 
     private static let lock = NSLock()
     private static var initialized = false
-    private static var documentThread: pthread_t?
 
     static func ensureInitialized() {
         lock.lock()
@@ -42,26 +62,13 @@ internal enum Runtime {
         let version = margen_abi_version()
         precondition(version == Library.abiVersion,
                      "the Margen library has ABI version \(version), these Swift bindings need \(Library.abiVersion)")
-        documentThread = pthread_self()
         initialized = true
     }
 
-    static var onDocumentThread: Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        guard let thread = documentThread else { return false }
-        return pthread_equal(thread, pthread_self()) != 0
-    }
-
-    /// Drops one reference. `deinit` may run on any thread (the last reference may be dropped anywhere), so off the
-    /// document thread the release is queued.
+    /// Drops one reference. `deinit` may run on any thread (the last reference may be dropped anywhere); the release is a
+    /// call like any other, so the library hands it to the engine's thread when this is not it.
     static func release(_ handle: OpaquePointer, _ function: ReleaseFunction) {
-        let raw = UnsafeMutableRawPointer(handle)
-        if onDocumentThread {
-            function(raw)
-        } else {
-            margen_release_later(raw, function)
-        }
+        function(UnsafeMutableRawPointer(handle))
     }
 
     /// Converts an owned string to a Swift string and frees it. A null string is "".

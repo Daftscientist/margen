@@ -534,10 +534,10 @@ MARGEN_API void margen_load_release(margen_load* self);
 MARGEN_INLINE margen_engine* margen_load_as_engine(margen_load* self) { return (margen_engine*)self; }
 
 /**
- * Makes the loading engine with your hook, to put in a window's `engines`. The hook is called on the window's thread,
- * once per request, with the URL, the kind of resource (`style`, `font`, `image`, ...) and the request headers. It
- * returns the response: a status, a content type, headers and the body; or a response with `error` set to fail the
- * request as a network error would.
+ * Makes the loading engine with your hook, to put in a window's `engines`. The hook is called once per request, on the
+ * thread whose call caused the request, with the URL, the kind of resource (`style`, `font`, `image`, ...) and the
+ * request headers. It returns the response: a status, a content type, headers and the body; or a response with `error`
+ * set to fail the request as a network error would.
  *
  * The options turn the browser's checks off: `cors: false` accepts cross-origin fonts and other resources that a browser
  * would refuse without an `Access-Control-Allow-Origin` header, and `csp: false` ignores the page's
@@ -1085,13 +1085,19 @@ MARGEN_API margen_status margen_window_pointer(margen_window* self, const margen
 MARGEN_API margen_status margen_window_key(margen_window* self, const margen_key_input* input);
 
 /**
- * Runs a function on the window's thread, in one hop, and waits for it. From another thread, every call is otherwise
- * handed to the window's thread one at a time; `batch` hands over the whole function at once, which is much faster for
- * many small calls. On the window's own thread it simply calls the function.
+ * Runs a function on the window's thread, in one hop, and waits for it. Any thread may use a window: the engine runs on a
+ * thread of its own, and each call from your program's threads is handed to it and waited for. `batch` hands over the
+ * whole function at once instead, so the calls inside it are direct, which is much faster for many small calls.
  *
  * Designed, not implemented yet.
  *
- * @note in C and C++ there is no hand-over: every call must be made on the window's thread (see the threads guide), and `batch` only calls the function.
+ * @note the function runs on the window's thread, not on yours, so your thread's thread-local values are not visible inside it. Do not make it wait for another thread that is using the library: the two would wait for each other.
+ *
+ * @note Python and Rust pass the window's document to the function, and Python, Rust and C++ return what it returns.
+ *
+ * @note C has no `margen_window_batch` yet. Use `margen_run_on_document_thread(job, context)`, which does the same.
+ *
+ * @note Bun has no `batch`: a JavaScript function cannot run on the engine's thread.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1104,16 +1110,15 @@ MARGEN_API margen_status margen_window_key(margen_window* self, const margen_key
  *
  * @par Example
  * ```c
- * static void fill(void* user_data)
+ * static void fill(void* context)
  * {
- *     margen_window* window = user_data;
- *     (void)window; // many calls on the window's thread
+ *     margen_window* window = context;
+ *     (void)window; // many calls, all direct
  * }
  *
- * static margen_status example(margen_window* window)
+ * static bool example(margen_window* window)
  * {
- *     margen_batch_callback callback = { fill, window, NULL };
- *     return margen_window_batch(window, callback);
+ *     return margen_run_on_document_thread(fill, window);
  * }
  * ```
  *

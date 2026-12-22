@@ -58,14 +58,15 @@ new paragraph font-weight: 700
 children after removing the link: H1, P, P
 ```
 
-**Threads**: one thread owns the document, listeners run on it from inside the call that dispatches the event, another thread cannot make a window, and a worker is given plain values instead of objects. (C also shows the one thing a worker may do with an object it was given: `release_later`.)
+**Threads**: any thread may use any object, a listener runs on the thread that dispatched the event, and a batch runs many calls in one hop. (C also shows `release_later`, for a thread that must not wait.)
 
 <!-- output: rust cpp / threads -->
 ```text
-the listener ran inside dispatch_event, on the document thread: true
-a window made on another thread: InvalidStateError
-a worker counted the words in the heading: 2
-data-words, written on the document thread: 2
+the listener ran inside dispatch_event, on the thread that dispatched: true
+another thread counted the words in the heading and wrote them in: 2
+a listener dispatched by another thread ran on that thread: true
+a window made on another thread: allowed
+data-count after a batch of 100 updates: 100
 ```
 
 **Errors**: failures arrive with the web's names; an absent value is not a failure; a window refuses a setting it does not know.

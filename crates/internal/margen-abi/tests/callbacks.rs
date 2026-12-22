@@ -2,15 +2,15 @@
 //! and never unwinding into the engine.
 mod common;
 use common::*;
-use std::cell::{Cell, RefCell};
-use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::{Arc, Mutex};
 
 /// Counts how many times it is dropped (that is, how many times the engine freed the user data).
-struct DropCounter(Rc<Cell<u32>>);
+struct DropCounter(Arc<AtomicU32>);
 
 impl Drop for DropCounter {
     fn drop(&mut self) {
-        self.0.set(self.0.get() + 1);
+        self.0.fetch_add(1, Ordering::SeqCst);
     }
 }
 
@@ -18,15 +18,15 @@ impl Drop for DropCounter {
 fn closure_receives_arguments() {
     on_document_thread(|| {
         let object = new_object("target").unwrap();
-        let seen = Rc::new(RefCell::new(Vec::new()));
+        let seen = Arc::new(Mutex::new(Vec::new()));
         let record = seen.clone();
         set_callback(&object, move |target, value| {
             assert!(margen_abi::is_document_thread());
-            record.borrow_mut().push((name(target), value));
+            record.lock().unwrap().push((name(target), value));
         });
         fire(&object, 1).unwrap();
         fire(&object, -2).unwrap();
-        assert_eq!(*seen.borrow(), [("target".to_owned(), 1), ("target".to_owned(), -2)]);
+        assert_eq!(*seen.lock().unwrap(), [("target".to_owned(), 1), ("target".to_owned(), -2)]);
     });
 }
 
@@ -35,11 +35,11 @@ fn the_object_argument_is_the_same_object() {
     on_document_thread(|| {
         let object = new_object("target").unwrap();
         let expected = object.clone();
-        let matched = Rc::new(Cell::new(false));
+        let matched = Arc::new(AtomicBool::new(false));
         let flag = matched.clone();
-        set_callback(&object, move |target, _| flag.set(*target == expected));
+        set_callback(&object, move |target, _| flag.store(*target == expected, Ordering::SeqCst));
         fire(&object, 0).unwrap();
-        assert!(matched.get());
+        assert!(matched.load(Ordering::SeqCst));
     });
 }
 
@@ -47,24 +47,24 @@ fn the_object_argument_is_the_same_object() {
 fn user_data_is_freed_once_when_replaced() {
     on_document_thread(|| {
         let object = new_object("target").unwrap();
-        let drops = Rc::new(Cell::new(0));
+        let drops = Arc::new(AtomicU32::new(0));
         let counter = DropCounter(drops.clone());
         set_callback(&object, move |_, _| {
             let _ = &counter;
         });
         fire(&object, 1).unwrap();
-        assert_eq!(drops.get(), 0);
+        assert_eq!(drops.load(Ordering::SeqCst), 0);
         set_callback(&object, |_, _| {});
-        assert_eq!(drops.get(), 1);
+        assert_eq!(drops.load(Ordering::SeqCst), 1);
         clear_callback(&object);
-        assert_eq!(drops.get(), 1);
+        assert_eq!(drops.load(Ordering::SeqCst), 1);
     });
 }
 
 #[test]
 fn user_data_is_freed_when_the_object_goes() {
     on_document_thread(|| {
-        let drops = Rc::new(Cell::new(0));
+        let drops = Arc::new(AtomicU32::new(0));
         let object = new_object("target").unwrap();
         let counter = DropCounter(drops.clone());
         set_callback(&object, move |_, _| {
@@ -72,9 +72,9 @@ fn user_data_is_freed_when_the_object_goes() {
         });
         let other_reference = object.clone();
         drop(object);
-        assert_eq!(drops.get(), 0, "still referenced");
+        assert_eq!(drops.load(Ordering::SeqCst), 0, "still referenced");
         drop(other_reference);
-        assert_eq!(drops.get(), 1);
+        assert_eq!(drops.load(Ordering::SeqCst), 1);
     });
 }
 
@@ -82,13 +82,13 @@ fn user_data_is_freed_when_the_object_goes() {
 fn callbacks_can_reenter_the_engine() {
     on_document_thread(|| {
         let object = new_object("target").unwrap();
-        let drops = Rc::new(Cell::new(0));
+        let drops = Arc::new(AtomicU32::new(0));
         let counter = DropCounter(drops.clone());
-        let depth = Rc::new(Cell::new(0));
+        let depth = Arc::new(AtomicU32::new(0));
         let observed = depth.clone();
         set_callback(&object, move |target, value| {
             let _ = &counter;
-            observed.set(observed.get() + 1);
+            observed.fetch_add(1, Ordering::SeqCst);
             // Re-enter: rename the object, fire again (nested), then remove this very callback.
             set_name(target, &format!("renamed{value}")).unwrap();
             if value > 0 {
@@ -98,9 +98,9 @@ fn callbacks_can_reenter_the_engine() {
             }
         });
         fire(&object, 2).unwrap();
-        assert_eq!(depth.get(), 3);
+        assert_eq!(depth.load(Ordering::SeqCst), 3);
         assert_eq!(name(&object), "renamed0", "each nested call renamed it after its caller did");
-        assert_eq!(drops.get(), 1, "cleared from inside, freed once the outermost call returned");
+        assert_eq!(drops.load(Ordering::SeqCst), 1, "cleared from inside, freed once the outermost call returned");
         assert!(fire(&object, 0).is_err());
     });
 }

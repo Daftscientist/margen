@@ -932,7 +932,7 @@ fn handle_class(o: &mut String, s: &Scope, h: &str, methods: &[Method], consts: 
             let _ = writeln!(o, "class {h} {{\npublic:\n    using c_type = {c};\n");
             let _ = writeln!(o, "    /* Takes over a reference the caller owns. */\n    static {h} from_owned({c}* raw) noexcept {{ return {h}(raw); }}");
             let _ = writeln!(o, "    /* Takes a new reference to a borrowed handle. */\n    static {h} from_borrowed({c}* raw) noexcept {{ return {h}(raw ? {c}_retain(raw) : nullptr); }}\n");
-            let _ = writeln!(o, "    {h}(const {h}& other) noexcept\n        : m_raw(other.m_raw)\n    {{\n        if (m_raw)\n            {c}_retain(static_cast<{c}*>(m_raw));\n    }}");
+            let _ = writeln!(o, "    /* The copy is empty, like a moved-from handle, on a thread the engine cannot be reached from (another thread of\n       the program is the document thread): a copy that took no reference would release one too many. */\n    {h}(const {h}& other) noexcept\n        : m_raw(other.m_raw)\n    {{\n        if (m_raw)\n            m_raw = {c}_retain(static_cast<{c}*>(m_raw));\n    }}");
             let _ = writeln!(o, "    {h}({h}&& other) noexcept\n        : m_raw(std::exchange(other.m_raw, nullptr))\n    {{\n    }}");
             let _ = writeln!(o, "    {h}& operator=(const {h}& other) noexcept\n    {{\n        {h} copy(other);\n        std::swap(m_raw, copy.m_raw);\n        return *this;\n    }}");
             let _ = writeln!(o, "    {h}& operator=({h}&& other) noexcept\n    {{\n        std::swap(m_raw, other.m_raw);\n        return *this;\n    }}");
@@ -958,7 +958,7 @@ fn handle_class(o: &mut String, s: &Scope, h: &str, methods: &[Method], consts: 
             let (_, _, ret, params) = &ops[0];
             let args: Vec<String> = params.iter().map(|(_, _, t)| cb_arg(t)).collect();
             let _ = writeln!(o, "    /* The C++ function a {h} calls. */\n    using Function = std::function<{ret}({})>;", args.join(", "));
-            let _ = writeln!(o, "    /* A {h} that calls `function`. The engine calls it on the document thread; what it throws is reported to the\n       callback error handler (set_callback_error_handler) and does not reach the engine. */\n    static {h} create(Function function);\n");
+            let _ = writeln!(o, "    /* A {h} that calls `function`. The engine calls it on the thread whose call caused it; what it throws is reported to the\n       callback error handler (set_callback_error_handler) and does not reach the engine. */\n    static {h} create(Function function);\n");
         }
     }
     for c in consts {
@@ -1113,7 +1113,7 @@ pub fn header(m: &Model, plan: &Plan, decls: &Decls) -> String {
         enum_type(&mut o, &s, e);
     }
     for c in &s.callbacks {
-        let _ = writeln!(o, "/* callback {c}: called by the engine on the document thread; its arguments are borrowed for the call. */\nusing {c} = {};\n", callback_function(&s, c));
+        let _ = writeln!(o, "/* callback {c}: called by the engine on the thread whose call caused it; its arguments are borrowed for the call. */\nusing {c} = {};\n", callback_function(&s, c));
     }
 
     // 3. Classes.

@@ -1,8 +1,8 @@
 // Support for the tests. TEST DOUBLE SUPPORT, not shipped.
 //
-// The tests run against the C test double (bindings/testdouble), which stands in for the real library. It exports a few
-// counters that the real library does not have; they are read here so a test can tell that objects and strings are not
-// leaked.
+// The tests run against the C test double (bindings/testdouble), which stands in for the real library, or against the real
+// library (MARGEN_LIBRARY, test/run.sh). Both export the same test counters (margen_testing_*), which are read here so a
+// test can tell that objects and strings are not leaked.
 
 using System;
 using System.Collections.Concurrent;
@@ -17,24 +17,40 @@ using Xunit;
 
 namespace Margen.Tests;
 
+internal static class TestWindows
+{
+    /// <summary>The empty document of a new window. The window is disposed at once, so the tests count only what they make: a document outlives its window.</summary>
+    internal static Document NewDocument()
+    {
+        using var window = new Window();
+        return window.Document;
+    }
+}
+
 internal static class TestDouble
 {
     [DllImport("margen")]
-    internal static extern int margen_testdouble_live_objects();
+    private static extern void margen_testing_enable();
+
+    // Nothing is counted until it is enabled (the test double always counts).
+    static TestDouble() => margen_testing_enable();
 
     [DllImport("margen")]
-    internal static extern int margen_testdouble_live_strings();
+    internal static extern int margen_testing_live_objects();
 
     [DllImport("margen")]
-    internal static extern int margen_testdouble_pending_releases();
+    internal static extern int margen_testing_live_strings();
 
     [DllImport("margen")]
-    internal static extern int margen_testdouble_wrong_thread_calls();
+    internal static extern int margen_testing_pending_releases();
+
+    [DllImport("margen")]
+    internal static extern int margen_testing_wrong_thread_calls();
 }
 
 /// <summary>
-/// Every call into the library is made on one thread, as an application would do it (xunit runs each test on whichever
-/// thread it likes).
+/// Most tests run their body on one thread of their own, which makes a failure easy to read (xunit runs each test on
+/// whichever thread it likes). The library does not need it: ThreadTests.cs calls from many threads.
 /// </summary>
 internal static class DocumentThread
 {
@@ -86,16 +102,15 @@ public abstract class EngineTest : IDisposable
 {
     protected EngineTest()
     {
-        // The thread that initializes the library is its document thread, so every test does it there.
-        DocumentThread.Run(Library.Initialize);
+        Library.Initialize();
         Settle(0, "objects left over from an earlier test");
     }
 
     public void Dispose()
     {
         Settle(0, "this test leaked objects");
-        Assert.Equal(0, TestDouble.margen_testdouble_live_strings());
-        Assert.Equal(0, TestDouble.margen_testdouble_wrong_thread_calls());
+        Assert.Equal(0, TestDouble.margen_testing_live_strings());
+        Assert.Equal(0, TestDouble.margen_testing_wrong_thread_calls());
     }
 
     /// <summary>Collects garbage until the engine has <paramref name="expected"/> live objects.</summary>
@@ -106,8 +121,7 @@ public abstract class EngineTest : IDisposable
         {
             GC.Collect();
             GC.WaitForPendingFinalizers();
-            DocumentThread.Run(Library.DrainReleaseQueue);
-            live = TestDouble.margen_testdouble_live_objects();
+            live = TestDouble.margen_testing_live_objects();
             if (live == expected)
                 return;
             Thread.Sleep(5);

@@ -21,6 +21,24 @@ fn value(doc: &Document, selector: &str, property: &str) -> String {
 }
 
 #[test]
+fn text_autospace_and_its_size_are_inherited() {
+    let doc = document(
+        "<!DOCTYPE html><p id=initial></p>\
+        <div style='text-autospace: replace punctuation; text-autospace-size: 0.25'><p id=child></p>\
+        <p id=reset style='text-autospace: initial; text-autospace-size: initial'></p></div>",
+        800,
+        600,
+    );
+    // The initial value of text-autospace is WebKit's, not the one of the draft (docs/DECISIONS.md, 2026-12-22).
+    for (selector, autospace, size) in
+        [("#initial", "no-autospace", "0.125"), ("#child", "punctuation replace", "0.25"), ("#reset", "no-autospace", "0.125")]
+    {
+        assert_eq!(value(&doc, selector, "text-autospace"), autospace, "{selector}");
+        assert_eq!(value(&doc, selector, "text-autospace-size"), size, "{selector}");
+    }
+}
+
+#[test]
 fn display_of_elements_comes_from_the_user_agent_style_sheet() {
     let doc = document(
         "<!DOCTYPE html><title>t</title><div id=d></div><span id=s></span><ul><li id=l></li></ul>\

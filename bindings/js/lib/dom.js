@@ -11,7 +11,7 @@
  * them. Failing calls throw `DomException` (or a subclass, or a `TypeError`).
  */
 
-const { native, kHandle, TOKEN, Handle, handleOf, handleOrNull, guardCallback } = require('./runtime');
+const { native, kHandle, TOKEN, Handle, handleOf, handleOrNull, guardCallback, runAsync } = require('./runtime');
 
 /**
  * `dictionary EventInit { boolean bubbles = false; boolean cancelable = false; boolean composed = false; }`
@@ -70,6 +70,15 @@ class EventTarget extends Handle {
   }
 
   /**
+   * `addEventListener` as a promise: the call runs in a later turn of the event loop (see `runAsync`). The arguments are
+   * used when the call runs, not when this method returns.
+   * @returns {Promise<void>}
+   */
+  addEventListenerAsync(type_, listener, options) {
+    return runAsync(() => this.addEventListener(type_, listener, options));
+  }
+
+  /**
    * `boolean dispatchEvent(Event event)`
    * @param {Event} event_
    * @returns {boolean}
@@ -77,6 +86,15 @@ class EventTarget extends Handle {
   dispatchEvent(event_) {
     const result = native.margen_event_target_dispatch_event(this[kHandle], handleOf(event_, Event, 'event_'));
     return result;
+  }
+
+  /**
+   * `dispatchEvent` as a promise: the call runs in a later turn of the event loop (see `runAsync`). The arguments are
+   * used when the call runs, not when this method returns.
+   * @returns {Promise<boolean>}
+   */
+  dispatchEventAsync(event_) {
+    return runAsync(() => this.dispatchEvent(event_));
   }
 }
 
@@ -125,12 +143,30 @@ class Node extends EventTarget {
   }
 
   /**
+   * `appendChild` as a promise: the call runs in a later turn of the event loop (see `runAsync`). The arguments are
+   * used when the call runs, not when this method returns.
+   * @returns {Promise<Node>}
+   */
+  appendChildAsync(node) {
+    return runAsync(() => this.appendChild(node));
+  }
+
+  /**
    * `boolean hasChildNodes()`
    * @returns {boolean}
    */
   hasChildNodes() {
     const result = native.margen_node_has_child_nodes(this[kHandle]);
     return result;
+  }
+
+  /**
+   * `hasChildNodes` as a promise: the call runs in a later turn of the event loop (see `runAsync`). The arguments are
+   * used when the call runs, not when this method returns.
+   * @returns {Promise<boolean>}
+   */
+  hasChildNodesAsync() {
+    return runAsync(() => this.hasChildNodes());
   }
 }
 
@@ -183,12 +219,30 @@ class Element extends Node {
   }
 
   /**
+   * `getAttribute` as a promise: the call runs in a later turn of the event loop (see `runAsync`). The arguments are
+   * used when the call runs, not when this method returns.
+   * @returns {Promise<string|null>}
+   */
+  getAttributeAsync(qualifiedName) {
+    return runAsync(() => this.getAttribute(qualifiedName));
+  }
+
+  /**
    * `[CEReactions] undefined setAttribute(DOMString qualifiedName, DOMString value)`
    * @param {string} qualifiedName
    * @param {string} value
    */
   setAttribute(qualifiedName, value) {
     native.margen_element_set_attribute(this[kHandle], qualifiedName, value);
+  }
+
+  /**
+   * `setAttribute` as a promise: the call runs in a later turn of the event loop (see `runAsync`). The arguments are
+   * used when the call runs, not when this method returns.
+   * @returns {Promise<void>}
+   */
+  setAttributeAsync(qualifiedName, value) {
+    return runAsync(() => this.setAttribute(qualifiedName, value));
   }
 
   /**
@@ -232,6 +286,15 @@ class Document extends Node {
   createElement(localName, options) {
     const result = native.margen_document_create_element(this[kHandle], localName, options);
     return Element._wrap(result);
+  }
+
+  /**
+   * `createElement` as a promise: the call runs in a later turn of the event loop (see `runAsync`). The arguments are
+   * used when the call runs, not when this method returns.
+   * @returns {Promise<Element>}
+   */
+  createElementAsync(localName, options) {
+    return runAsync(() => this.createElement(localName, options));
   }
 }
 
@@ -284,7 +347,7 @@ class EventListener extends Handle {
   /**
    * `callback interface EventListener { undefined handleEvent(Event event); }`
    *
-   * `callback` is called on the document thread each time the engine calls this listener. An exception it throws is
+   * `callback` is called, on the JavaScript thread whose call caused the event, each time the engine calls this listener. An exception it throws is
    * reported (to `console.error`) and does not stop the engine. The listener stays alive while it is attached to a
    * target; do not let the callback hold a reference to that target, or the pair is never freed
    * (docs/BINDINGS.md, section 2).
@@ -332,6 +395,15 @@ class DOMTokenList extends Handle {
    */
   add(...tokens) {
     native.margen_dom_token_list_add(this[kHandle], tokens);
+  }
+
+  /**
+   * `add` as a promise: the call runs in a later turn of the event loop (see `runAsync`). The arguments are
+   * used when the call runs, not when this method returns.
+   * @returns {Promise<void>}
+   */
+  addAsync(...tokens) {
+    return runAsync(() => this.add(...tokens));
   }
 }
 

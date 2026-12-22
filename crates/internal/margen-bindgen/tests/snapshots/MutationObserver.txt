@@ -35,10 +35,11 @@ MARGEN_API margen_status margen_mutation_observer_take_records(margen_mutation_o
 
 MARGEN_API margen_status margen_mutation_observer_new(margen_document* document, margen_mutation_callback callback, margen_mutation_observer** result)
 {
-    if (!document) { if (callback.free_user_data) callback.free_user_data(callback.user_data); return nullArgument("document"); }
+    MARGEN_ON_DOCUMENT_THREAD(margen_mutation_observer_new, document, callback, result);
+    if (!document) { margen::abi::freeUserData(callback.free_user_data, callback.user_data); return nullArgument("document"); }
     auto& documentImpl = fromHandle<margen_document>(document);
     WebCore::ScriptExecutionContext* context = &documentImpl;
-    if (!callback.invoke) { if (callback.free_user_data) callback.free_user_data(callback.user_data); return nullArgument("callback"); }
+    if (!callback.invoke) { margen::abi::freeUserData(callback.free_user_data, callback.user_data); return nullArgument("callback"); }
     WTF::Ref<WebCore::MutationCallback> v_1 = MargenMutationCallback::create(context, callback);
     if (!result)
         return nullArgument("result");
@@ -47,6 +48,7 @@ MARGEN_API margen_status margen_mutation_observer_new(margen_document* document,
 
 MARGEN_API margen_status margen_mutation_observer_observe(margen_mutation_observer* self, margen_node* target, const margen_mutation_observer_init* options)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mutation_observer_observe, self, target, options);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_mutation_observer>(self);
     if (!target) return nullArgument("target");
@@ -58,6 +60,7 @@ MARGEN_API margen_status margen_mutation_observer_observe(margen_mutation_observ
 
 MARGEN_API margen_status margen_mutation_observer_disconnect(margen_mutation_observer* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mutation_observer_disconnect, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_mutation_observer>(self);
     return call([&]() -> decltype(auto) { return impl.disconnect(); });
@@ -65,6 +68,7 @@ MARGEN_API margen_status margen_mutation_observer_disconnect(margen_mutation_obs
 
 MARGEN_API margen_status margen_mutation_observer_take_records(margen_mutation_observer* self, margen_mutation_record_array* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mutation_observer_take_records, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_mutation_observer>(self);
     if (!result)
@@ -76,7 +80,7 @@ MARGEN_API margen_status margen_mutation_observer_take_records(margen_mutation_o
 
 impl MutationObserver {
     /// `MutationObserver.constructor(MutationCallback callback)`
-    pub fn new(document: &Document, callback: impl Fn(&[MutationRecord], &MutationObserver) + 'static) -> Result<MutationObserver, DomException> {
+    pub fn new(document: &Document, callback: impl Fn(&[MutationRecord], &MutationObserver) + Send + 'static) -> Result<MutationObserver, DomException> {
         unsafe {
             let cb1: Box<Box<dyn Fn(&[MutationRecord], &MutationObserver)>> = Box::new(Box::new(callback));
             let mut result = core::mem::MaybeUninit::<*mut ffi::margen_mutation_observer>::uninit();

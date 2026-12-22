@@ -14,11 +14,13 @@ extern "C" {
 
 MARGEN_API void margen_clipboard_event_release(margen_clipboard_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_clipboard_event_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_clipboard_event* margen_clipboard_event_retain(margen_clipboard_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_clipboard_event_retain, self);
     return retainHandle(self);
 }
 
@@ -29,6 +31,7 @@ MARGEN_API void margen_clipboard_event_release_later(margen_clipboard_event* sel
 
 MARGEN_API margen_clipboard_event* margen_clipboard_event_downcast(margen_event* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_clipboard_event_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_event>(object);
@@ -39,11 +42,13 @@ MARGEN_API margen_clipboard_event* margen_clipboard_event_downcast(margen_event*
 
 MARGEN_API void margen_composition_event_release(margen_composition_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_composition_event_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_composition_event* margen_composition_event_retain(margen_composition_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_composition_event_retain, self);
     return retainHandle(self);
 }
 
@@ -54,6 +59,7 @@ MARGEN_API void margen_composition_event_release_later(margen_composition_event*
 
 MARGEN_API margen_composition_event* margen_composition_event_downcast(margen_event* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_composition_event_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_event>(object);
@@ -66,11 +72,13 @@ MARGEN_API margen_composition_event* margen_composition_event_downcast(margen_ev
 
 MARGEN_API void margen_focus_event_release(margen_focus_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_focus_event_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_focus_event* margen_focus_event_retain(margen_focus_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_focus_event_retain, self);
     return retainHandle(self);
 }
 
@@ -81,6 +89,7 @@ MARGEN_API void margen_focus_event_release_later(margen_focus_event* self)
 
 MARGEN_API margen_focus_event* margen_focus_event_downcast(margen_event* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_focus_event_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_event>(object);
@@ -93,11 +102,13 @@ MARGEN_API margen_focus_event* margen_focus_event_downcast(margen_event* object)
 
 MARGEN_API void margen_input_event_release(margen_input_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_input_event_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_input_event* margen_input_event_retain(margen_input_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_input_event_retain, self);
     return retainHandle(self);
 }
 
@@ -108,6 +119,7 @@ MARGEN_API void margen_input_event_release_later(margen_input_event* self)
 
 MARGEN_API margen_input_event* margen_input_event_downcast(margen_event* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_input_event_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_event>(object);
@@ -120,11 +132,13 @@ MARGEN_API margen_input_event* margen_input_event_downcast(margen_event* object)
 
 MARGEN_API void margen_keyboard_event_release(margen_keyboard_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyboard_event_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_keyboard_event* margen_keyboard_event_retain(margen_keyboard_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyboard_event_retain, self);
     return retainHandle(self);
 }
 
@@ -135,6 +149,7 @@ MARGEN_API void margen_keyboard_event_release_later(margen_keyboard_event* self)
 
 MARGEN_API margen_keyboard_event* margen_keyboard_event_downcast(margen_event* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyboard_event_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_event>(object);
@@ -147,11 +162,13 @@ MARGEN_API margen_keyboard_event* margen_keyboard_event_downcast(margen_event* o
 
 MARGEN_API void margen_mouse_event_release(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_mouse_event* margen_mouse_event_retain(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_retain, self);
     return retainHandle(self);
 }
 
@@ -162,6 +179,7 @@ MARGEN_API void margen_mouse_event_release_later(margen_mouse_event* self)
 
 MARGEN_API margen_mouse_event* margen_mouse_event_downcast(margen_event* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_event>(object);
@@ -174,11 +192,13 @@ MARGEN_API margen_mouse_event* margen_mouse_event_downcast(margen_event* object)
 
 MARGEN_API void margen_text_event_release(margen_text_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_text_event_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_text_event* margen_text_event_retain(margen_text_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_text_event_retain, self);
     return retainHandle(self);
 }
 
@@ -189,6 +209,7 @@ MARGEN_API void margen_text_event_release_later(margen_text_event* self)
 
 MARGEN_API margen_text_event* margen_text_event_downcast(margen_event* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_text_event_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_event>(object);
@@ -201,11 +222,13 @@ MARGEN_API margen_text_event* margen_text_event_downcast(margen_event* object)
 
 MARGEN_API void margen_ui_event_release(margen_ui_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_ui_event_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_ui_event* margen_ui_event_retain(margen_ui_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_ui_event_retain, self);
     return retainHandle(self);
 }
 
@@ -216,6 +239,7 @@ MARGEN_API void margen_ui_event_release_later(margen_ui_event* self)
 
 MARGEN_API margen_ui_event* margen_ui_event_downcast(margen_event* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_ui_event_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_event>(object);
@@ -226,11 +250,13 @@ MARGEN_API margen_ui_event* margen_ui_event_downcast(margen_event* object)
 
 MARGEN_API void margen_wheel_event_release(margen_wheel_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_wheel_event_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_wheel_event* margen_wheel_event_retain(margen_wheel_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_wheel_event_retain, self);
     return retainHandle(self);
 }
 
@@ -241,6 +267,7 @@ MARGEN_API void margen_wheel_event_release_later(margen_wheel_event* self)
 
 MARGEN_API margen_wheel_event* margen_wheel_event_downcast(margen_event* object)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_wheel_event_downcast, object);
     if (!object)
         return nullptr;
     auto& root = fromHandle<margen_event>(object);
@@ -398,6 +425,7 @@ MARGEN_API void margen_wheel_event_init_default(margen_wheel_event_init* out)
 
 MARGEN_API margen_status margen_composition_event_new(margen_str type, const margen_composition_event_init* event_init_dict, margen_composition_event** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_composition_event_new, type, event_init_dict, result);
     auto v_1 = WTF::AtomString { fromC(type) };
     WebCore::CompositionEvent::Init v_2;
     if (auto s = dictFromC(event_init_dict, v_2)) return s;
@@ -408,12 +436,14 @@ MARGEN_API margen_status margen_composition_event_new(margen_str type, const mar
 
 MARGEN_API margen_string margen_composition_event_data(margen_composition_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_composition_event_data, self);
     auto& impl = fromHandle<margen_composition_event>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.data(); }));
 }
 
 MARGEN_API margen_status margen_focus_event_new(margen_str type, const margen_focus_event_init* event_init_dict, margen_focus_event** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_focus_event_new, type, event_init_dict, result);
     auto v_1 = WTF::AtomString { fromC(type) };
     WebCore::FocusEvent::Init v_2;
     if (auto s = dictFromC(event_init_dict, v_2)) return s;
@@ -424,12 +454,14 @@ MARGEN_API margen_status margen_focus_event_new(margen_str type, const margen_fo
 
 MARGEN_API margen_event_target* margen_focus_event_related_target(margen_focus_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_focus_event_related_target, self);
     auto& impl = fromHandle<margen_focus_event>(self);
     return callDirect<margen_event_target*>([&]() -> decltype(auto) { return impl.relatedTarget(); });
 }
 
 MARGEN_API margen_status margen_input_event_new(margen_str type, const margen_input_event_init* event_init_dict, margen_input_event** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_input_event_new, type, event_init_dict, result);
     auto v_1 = WTF::AtomString { fromC(type) };
     WebCore::InputEvent::Init v_2;
     if (auto s = dictFromC(event_init_dict, v_2)) return s;
@@ -440,24 +472,28 @@ MARGEN_API margen_status margen_input_event_new(margen_str type, const margen_in
 
 MARGEN_API margen_string margen_input_event_input_type(margen_input_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_input_event_input_type, self);
     auto& impl = fromHandle<margen_input_event>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.inputType(); }));
 }
 
 MARGEN_API margen_string margen_input_event_data(margen_input_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_input_event_data, self);
     auto& impl = fromHandle<margen_input_event>(self);
     return callDirect<margen_string>([&]() -> decltype(auto) { return impl.data(); });
 }
 
 MARGEN_API bool margen_input_event_is_composing(margen_input_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_input_event_is_composing, self);
     auto& impl = fromHandle<margen_input_event>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.isInputMethodComposing(); });
 }
 
 MARGEN_API margen_status margen_input_event_get_target_ranges(margen_input_event* self, margen_static_range_array* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_input_event_get_target_ranges, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_input_event>(self);
     if (!result)
@@ -467,6 +503,7 @@ MARGEN_API margen_status margen_input_event_get_target_ranges(margen_input_event
 
 MARGEN_API margen_status margen_keyboard_event_new(margen_str type, const margen_keyboard_event_init* event_init_dict, margen_keyboard_event** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyboard_event_new, type, event_init_dict, result);
     auto v_1 = WTF::AtomString { fromC(type) };
     WebCore::KeyboardEvent::Init v_2;
     if (auto s = dictFromC(event_init_dict, v_2)) return s;
@@ -477,60 +514,70 @@ MARGEN_API margen_status margen_keyboard_event_new(margen_str type, const margen
 
 MARGEN_API margen_string margen_keyboard_event_key(margen_keyboard_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyboard_event_key, self);
     auto& impl = fromHandle<margen_keyboard_event>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.key(); }));
 }
 
 MARGEN_API margen_string margen_keyboard_event_code(margen_keyboard_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyboard_event_code, self);
     auto& impl = fromHandle<margen_keyboard_event>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.code(); }));
 }
 
 MARGEN_API uint32_t margen_keyboard_event_location(margen_keyboard_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyboard_event_location, self);
     auto& impl = fromHandle<margen_keyboard_event>(self);
     return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.location(); });
 }
 
 MARGEN_API bool margen_keyboard_event_ctrl_key(margen_keyboard_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyboard_event_ctrl_key, self);
     auto& impl = fromHandle<margen_keyboard_event>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.ctrlKey(); });
 }
 
 MARGEN_API bool margen_keyboard_event_shift_key(margen_keyboard_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyboard_event_shift_key, self);
     auto& impl = fromHandle<margen_keyboard_event>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.shiftKey(); });
 }
 
 MARGEN_API bool margen_keyboard_event_alt_key(margen_keyboard_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyboard_event_alt_key, self);
     auto& impl = fromHandle<margen_keyboard_event>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.altKey(); });
 }
 
 MARGEN_API bool margen_keyboard_event_meta_key(margen_keyboard_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyboard_event_meta_key, self);
     auto& impl = fromHandle<margen_keyboard_event>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.metaKey(); });
 }
 
 MARGEN_API bool margen_keyboard_event_repeat(margen_keyboard_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyboard_event_repeat, self);
     auto& impl = fromHandle<margen_keyboard_event>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.repeat(); });
 }
 
 MARGEN_API bool margen_keyboard_event_is_composing(margen_keyboard_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyboard_event_is_composing, self);
     auto& impl = fromHandle<margen_keyboard_event>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.isComposing(); });
 }
 
 MARGEN_API margen_status margen_keyboard_event_get_modifier_state(margen_keyboard_event* self, margen_str key_arg, bool* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyboard_event_get_modifier_state, self, key_arg, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_keyboard_event>(self);
     auto v_1 = fromC(key_arg);
@@ -541,24 +588,28 @@ MARGEN_API margen_status margen_keyboard_event_get_modifier_state(margen_keyboar
 
 MARGEN_API margen_string margen_keyboard_event_key_identifier(margen_keyboard_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyboard_event_key_identifier, self);
     auto& impl = fromHandle<margen_keyboard_event>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.keyIdentifier(); }));
 }
 
 MARGEN_API uint32_t margen_keyboard_event_char_code(margen_keyboard_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyboard_event_char_code, self);
     auto& impl = fromHandle<margen_keyboard_event>(self);
     return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.charCode(); });
 }
 
 MARGEN_API uint32_t margen_keyboard_event_key_code(margen_keyboard_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyboard_event_key_code, self);
     auto& impl = fromHandle<margen_keyboard_event>(self);
     return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.keyCode(); });
 }
 
 MARGEN_API margen_status margen_mouse_event_new(margen_str type, const margen_mouse_event_init* event_init_dict, margen_mouse_event** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_new, type, event_init_dict, result);
     auto v_1 = WTF::AtomString { fromC(type) };
     WebCore::MouseEventInit v_2;
     if (auto s = dictFromC(event_init_dict, v_2)) return s;
@@ -569,72 +620,84 @@ MARGEN_API margen_status margen_mouse_event_new(margen_str type, const margen_mo
 
 MARGEN_API double margen_mouse_event_screen_x(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_screen_x, self);
     auto& impl = fromHandle<margen_mouse_event>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.screenX(); });
 }
 
 MARGEN_API double margen_mouse_event_screen_y(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_screen_y, self);
     auto& impl = fromHandle<margen_mouse_event>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.screenY(); });
 }
 
 MARGEN_API double margen_mouse_event_client_x(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_client_x, self);
     auto& impl = fromHandle<margen_mouse_event>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.clientX(); });
 }
 
 MARGEN_API double margen_mouse_event_client_y(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_client_y, self);
     auto& impl = fromHandle<margen_mouse_event>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.clientY(); });
 }
 
 MARGEN_API bool margen_mouse_event_ctrl_key(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_ctrl_key, self);
     auto& impl = fromHandle<margen_mouse_event>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.ctrlKey(); });
 }
 
 MARGEN_API bool margen_mouse_event_shift_key(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_shift_key, self);
     auto& impl = fromHandle<margen_mouse_event>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.shiftKey(); });
 }
 
 MARGEN_API bool margen_mouse_event_alt_key(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_alt_key, self);
     auto& impl = fromHandle<margen_mouse_event>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.altKey(); });
 }
 
 MARGEN_API bool margen_mouse_event_meta_key(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_meta_key, self);
     auto& impl = fromHandle<margen_mouse_event>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.metaKey(); });
 }
 
 MARGEN_API int16_t margen_mouse_event_button(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_button, self);
     auto& impl = fromHandle<margen_mouse_event>(self);
     return callDirect<int16_t>([&]() -> decltype(auto) { return impl.buttonAsShort(); });
 }
 
 MARGEN_API uint16_t margen_mouse_event_buttons(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_buttons, self);
     auto& impl = fromHandle<margen_mouse_event>(self);
     return callDirect<uint16_t>([&]() -> decltype(auto) { return impl.buttons(); });
 }
 
 MARGEN_API margen_event_target* margen_mouse_event_related_target(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_related_target, self);
     auto& impl = fromHandle<margen_mouse_event>(self);
     return callDirect<margen_event_target*>([&]() -> decltype(auto) { return impl.relatedTarget(); });
 }
 
 MARGEN_API margen_status margen_mouse_event_get_modifier_state(margen_mouse_event* self, margen_str key_arg, bool* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_get_modifier_state, self, key_arg, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_mouse_event>(self);
     auto v_1 = fromC(key_arg);
@@ -645,66 +708,77 @@ MARGEN_API margen_status margen_mouse_event_get_modifier_state(margen_mouse_even
 
 MARGEN_API double margen_mouse_event_movement_x(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_movement_x, self);
     auto& impl = fromHandle<margen_mouse_event>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.movementX(); });
 }
 
 MARGEN_API double margen_mouse_event_movement_y(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_movement_y, self);
     auto& impl = fromHandle<margen_mouse_event>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.movementY(); });
 }
 
 MARGEN_API double margen_mouse_event_webkit_force(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_webkit_force, self);
     auto& impl = fromHandle<margen_mouse_event>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.force(); });
 }
 
 MARGEN_API double margen_mouse_event_offset_x(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_offset_x, self);
     auto& impl = fromHandle<margen_mouse_event>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.offsetX(); });
 }
 
 MARGEN_API double margen_mouse_event_offset_y(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_offset_y, self);
     auto& impl = fromHandle<margen_mouse_event>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.offsetY(); });
 }
 
 MARGEN_API double margen_mouse_event_x(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_x, self);
     auto& impl = fromHandle<margen_mouse_event>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.clientX(); });
 }
 
 MARGEN_API double margen_mouse_event_y(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_y, self);
     auto& impl = fromHandle<margen_mouse_event>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.clientY(); });
 }
 
 MARGEN_API margen_node* margen_mouse_event_from_element(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_from_element, self);
     auto& impl = fromHandle<margen_mouse_event>(self);
     return callDirect<margen_node*>([&]() -> decltype(auto) { return impl.fromElement(); });
 }
 
 MARGEN_API margen_node* margen_mouse_event_to_element(margen_mouse_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_mouse_event_to_element, self);
     auto& impl = fromHandle<margen_mouse_event>(self);
     return callDirect<margen_node*>([&]() -> decltype(auto) { return impl.toElement(); });
 }
 
 MARGEN_API margen_string margen_text_event_data(margen_text_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_text_event_data, self);
     auto& impl = fromHandle<margen_text_event>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.data(); }));
 }
 
 MARGEN_API margen_status margen_ui_event_new(margen_str type, const margen_ui_event_init* event_init_dict, margen_ui_event** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_ui_event_new, type, event_init_dict, result);
     auto v_1 = WTF::AtomString { fromC(type) };
     WebCore::UIEventInit v_2;
     if (auto s = dictFromC(event_init_dict, v_2)) return s;
@@ -715,42 +789,49 @@ MARGEN_API margen_status margen_ui_event_new(margen_str type, const margen_ui_ev
 
 MARGEN_API int32_t margen_ui_event_detail(margen_ui_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_ui_event_detail, self);
     auto& impl = fromHandle<margen_ui_event>(self);
     return callDirect<int32_t>([&]() -> decltype(auto) { return impl.detail(); });
 }
 
 MARGEN_API int32_t margen_ui_event_layer_x(margen_ui_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_ui_event_layer_x, self);
     auto& impl = fromHandle<margen_ui_event>(self);
     return callDirect<int32_t>([&]() -> decltype(auto) { return impl.layerX(); });
 }
 
 MARGEN_API int32_t margen_ui_event_layer_y(margen_ui_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_ui_event_layer_y, self);
     auto& impl = fromHandle<margen_ui_event>(self);
     return callDirect<int32_t>([&]() -> decltype(auto) { return impl.layerY(); });
 }
 
 MARGEN_API double margen_ui_event_page_x(margen_ui_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_ui_event_page_x, self);
     auto& impl = fromHandle<margen_ui_event>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.pageX(); });
 }
 
 MARGEN_API double margen_ui_event_page_y(margen_ui_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_ui_event_page_y, self);
     auto& impl = fromHandle<margen_ui_event>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.pageY(); });
 }
 
 MARGEN_API uint32_t margen_ui_event_which(margen_ui_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_ui_event_which, self);
     auto& impl = fromHandle<margen_ui_event>(self);
     return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.which(); });
 }
 
 MARGEN_API margen_status margen_wheel_event_new(margen_str type, const margen_wheel_event_init* event_init_dict, margen_wheel_event** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_wheel_event_new, type, event_init_dict, result);
     auto v_1 = WTF::AtomString { fromC(type) };
     WebCore::WheelEvent::Init v_2;
     if (auto s = dictFromC(event_init_dict, v_2)) return s;
@@ -761,48 +842,56 @@ MARGEN_API margen_status margen_wheel_event_new(margen_str type, const margen_wh
 
 MARGEN_API double margen_wheel_event_delta_x(margen_wheel_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_wheel_event_delta_x, self);
     auto& impl = fromHandle<margen_wheel_event>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.deltaX(); });
 }
 
 MARGEN_API double margen_wheel_event_delta_y(margen_wheel_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_wheel_event_delta_y, self);
     auto& impl = fromHandle<margen_wheel_event>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.deltaY(); });
 }
 
 MARGEN_API double margen_wheel_event_delta_z(margen_wheel_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_wheel_event_delta_z, self);
     auto& impl = fromHandle<margen_wheel_event>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.deltaZ(); });
 }
 
 MARGEN_API uint32_t margen_wheel_event_delta_mode(margen_wheel_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_wheel_event_delta_mode, self);
     auto& impl = fromHandle<margen_wheel_event>(self);
     return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.deltaMode(); });
 }
 
 MARGEN_API int32_t margen_wheel_event_wheel_delta_x(margen_wheel_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_wheel_event_wheel_delta_x, self);
     auto& impl = fromHandle<margen_wheel_event>(self);
     return callDirect<int32_t>([&]() -> decltype(auto) { return impl.wheelDeltaX(); });
 }
 
 MARGEN_API int32_t margen_wheel_event_wheel_delta_y(margen_wheel_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_wheel_event_wheel_delta_y, self);
     auto& impl = fromHandle<margen_wheel_event>(self);
     return callDirect<int32_t>([&]() -> decltype(auto) { return impl.wheelDeltaY(); });
 }
 
 MARGEN_API int32_t margen_wheel_event_wheel_delta(margen_wheel_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_wheel_event_wheel_delta, self);
     auto& impl = fromHandle<margen_wheel_event>(self);
     return callDirect<int32_t>([&]() -> decltype(auto) { return impl.wheelDelta(); });
 }
 
 MARGEN_API bool margen_wheel_event_webkit_direction_inverted_from_device(margen_wheel_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_wheel_event_webkit_direction_inverted_from_device, self);
     auto& impl = fromHandle<margen_wheel_event>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.webkitDirectionInvertedFromDevice(); });
 }

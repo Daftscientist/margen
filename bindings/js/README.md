@@ -56,10 +56,10 @@ MARGEN_NODE_ADDON=build/margen.node node app.js
 
 Run against the C test double (`../testdouble`) on every push, in the workflow `.github/workflows/bindings.yml`:
 
-- the **shared conformance suite** (`../conformance`, all 34 cases) on **Node 20 with the addon** and on **Bun (latest) with `bun:ffi`**: the same file, `test/conformance.mjs`, runs on both;
+- the **shared conformance suite** (`../conformance`, 34 cases) on **Node 20 with the addon** and on **Bun (latest) with `bun:ffi`**: the same file, `test/conformance.mjs`, runs on both;
 - the package's own tests: `test/dom.test.js` on Node, and `test/bun.test.mjs` on Bun (backend selection, the error classes, and a `bun build --compile` program that runs).
 
-On Bun, the same conformance file also runs against the engine's library, `libmargen` (`../conformance/run-engine.sh`), and against the installed npm packages in a clean machine when a release is rehearsed ([docs/DISTRIBUTION.md](../../docs/DISTRIBUTION.md)). Node runs against the test double only.
+On Bun, the same conformance file also runs against the engine's library, `libmargen` (`../conformance/run-engine.sh`), and against the installed npm packages in a clean machine when a release is rehearsed ([docs/DISTRIBUTION.md](../../docs/DISTRIBUTION.md)). Node also runs the shared suite and its thread, promise and cost tests against `libmargen`; the rest of `test/dom.test.js` counts objects in a way that holds only for the test double.
 
 ## How it works
 
@@ -100,7 +100,7 @@ There is almost nothing to learn: names are the web platform's.
 
 ## Rules to know
 
-- **One thread.** The thread that loads the library is the document thread. Call the API only from it; loading the addon on a second thread (a Node worker) throws. Under Node, a handle collected on another thread is not released at once but queued; call `drainReleaseQueue()` from your main loop to run the queue. Under Bun, finalizers run on the thread that owns the object, so nothing is queued.
+- **Any thread, and promises.** Call the API from any JavaScript thread: the engine has a thread of its own and a call is handed to it and waits for the result (a few microseconds, see [bindings/README.md](../README.md#on-and-off-the-document-thread)). Every JavaScript thread, the main one or a worker, may load the package and use documents of its own. A document cannot be shared between workers: a wrapper belongs to the thread that made it, and there is no way to pass one to another. A wrapper that JavaScript collects is released at once. Every operation has a promise variant (`await element.setAttributeAsync("a", "b")`) and `runAsync(() => ...)` runs several calls in one turn. A promise variant runs its call in a later turn of the event loop, in the order the calls were started, so timers and other promises run between them; it does not run the engine in parallel with your JavaScript (the call itself still blocks the thread while it waits). A listener runs on the thread whose call caused it. `drainReleaseQueue()` remains only for a program that queued releases itself.
 - **Handles are references.** Each wrapper owns one reference to an engine object and releases it when JavaScript collects the wrapper. That happens some time after you drop the last name for it, not at once; call `global.gc()` (`node --expose-gc`) or `Bun.gc(true)` in tests that count objects.
 - **Listeners and loops.** The engine keeps a listener's function alive until the listener dies, and a listener lives while its target does. A function that reaches its own target makes a loop that neither the JavaScript collector nor the engine can see, so neither is ever freed. JavaScript gives all closures made in one function the same scope object: a listener created in a function also keeps alive every variable that *any other* closure of that function mentions. Create listeners in a small function of their own, and hold the target through a `WeakRef` inside the listener, as the tests do.
 - **Exceptions in callbacks** are reported through `setCallbackErrorHandler(fn)` (default: `console.error`) and do not reach the engine; the next listener still runs, as in a browser.

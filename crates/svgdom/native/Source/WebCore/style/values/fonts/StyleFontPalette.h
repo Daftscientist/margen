@@ -32,8 +32,17 @@
 namespace WebCore {
 namespace Style {
 
+// <palette-mix()> = palette-mix( <color-interpolation-method>? , [ [ normal | light | dark | <palette-identifier> | <palette-mix()> ] && <percentage [0,100]>? ]# )
+// https://drafts.csswg.org/css-fonts-4/#funcdef-palette-mix
+//
+// It parses and computes. Fonts are not painted with the mixed colors yet (docs/STUBS.md).
+struct PaletteMix {
+    Ref<const WebCore::FontPaletteMix> platform;
+
+    bool operator==(const PaletteMix& other) const { return platform.get() == other.platform.get(); }
+};
+
 // <'font-palette'> = normal | light | dark | <palette-identifier> | <palette-mix()>
-// FIXME: <palette-mix()> is not yet supported.
 // https://drafts.csswg.org/css-fonts/#propdef-font-palette
 struct FontPalette {
     FontPalette(CSS::Keyword::Normal)
@@ -53,6 +62,11 @@ struct FontPalette {
 
     FontPalette(CustomIdent&& identifier)
         : m_platform { .type = WebCore::FontPalette::Type::Custom, .identifier = WTF::move(identifier.value) }
+    {
+    }
+
+    FontPalette(PaletteMix&& paletteMix)
+        : m_platform { .type = WebCore::FontPalette::Type::Mix, .identifier = nullAtom(), .mix = WTF::move(paletteMix.platform) }
     {
     }
 
@@ -79,6 +93,8 @@ struct FontPalette {
             return visitor(CSS::Keyword::Dark { });
         case WebCore::FontPalette::Type::Custom:
             return visitor(CustomIdent { m_platform.identifier });
+        case WebCore::FontPalette::Type::Mix:
+            return visitor(PaletteMix { *m_platform.mix });
         }
         RELEASE_ASSERT_NOT_REACHED();
     }
@@ -94,6 +110,15 @@ private:
 // MARK: - Conversion
 
 template<> struct CSSValueConversion<FontPalette> { auto operator()(BuilderState&, const CSSValue&) -> FontPalette; };
+template<> struct CSSValueCreation<PaletteMix> { Ref<CSSValue> operator()(CSSValuePool&, const Style::ComputedStyle&, const PaletteMix&); };
+
+// MARK: - Serialization
+
+template<> struct Serialize<PaletteMix> { void operator()(StringBuilder&, const CSS::SerializationContext&, const Style::ComputedStyle&, const PaletteMix&); };
+
+// MARK: - Logging
+
+WTF::TextStream& operator<<(WTF::TextStream&, const PaletteMix&);
 
 } // namespace Style
 } // namespace WebCore

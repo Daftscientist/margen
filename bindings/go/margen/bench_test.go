@@ -20,8 +20,7 @@ import (
 
 const benchTarget = 250 * time.Millisecond
 
-// chunk is how many operations run between garbage collections' release queues being drained: wrappers are released by
-// finalizers, which queue the release, and the document goroutine drains the queue.
+// chunk is how many operations run before the clock is read again.
 const chunk = 20000
 
 func timeBatch(operation func(count int), count int) time.Duration {
@@ -32,7 +31,6 @@ func timeBatch(operation func(count int), count int) time.Duration {
 			n = count - done
 		}
 		operation(n)
-		margen.DrainReleaseQueue()
 	}
 	return time.Since(started)
 }
@@ -65,7 +63,7 @@ func BenchmarkPerCallOverhead(b *testing.B) {
 }
 
 func runPerCallBenchmark() {
-	document := must(margen.NewDocument(nil))
+	document := must(newDocument())
 	element := must(document.CreateElement("div", nil))
 	must(document.AppendChild(element))
 	target := must(document.CreateElement("span", nil))

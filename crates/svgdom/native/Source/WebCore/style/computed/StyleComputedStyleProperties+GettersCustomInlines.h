@@ -147,7 +147,7 @@ inline FontSizeAdjust ComputedStyleProperties::fontSizeAdjust() const
 
 inline FontStyle ComputedStyleProperties::fontStyle() const
 {
-    return { fontDescription().fontStyleSlope(), fontDescription().fontStyleAxis() };
+    return { fontDescription().fontStyleSlope(), fontDescription().fontStyleAxis(), fontDescription().isObliqueAngleExplicit() };
 }
 
 #if ENABLE(VARIATION_FONTS)
@@ -251,6 +251,11 @@ inline TextRenderingMode ComputedStyleProperties::textRendering() const
 inline TextAutospace ComputedStyleProperties::textAutospace() const
 {
     return fontDescription().textAutospace();
+}
+
+inline TextAutospaceSize ComputedStyleProperties::textAutospaceSize() const
+{
+    return fontDescription().textAutospaceSize();
 }
 
 inline TextSpacingTrim ComputedStyleProperties::textSpacingTrim() const

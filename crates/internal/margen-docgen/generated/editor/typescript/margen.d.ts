@@ -928,8 +928,8 @@ declare module "margen" {
      * it, or passes through it on the way to a descendant.
      *
      * Events in Margen are the web's: the same types, the same capture and bubble phases, the same order of listeners. They
-     * run synchronously on the window's thread, from inside the call that caused them (`dispatchEvent`, `click()`, or the
-     * window's `pointer` and `key` input).
+     * run synchronously, from inside the call that caused them (`dispatchEvent`, `click()`, or the window's `pointer` and
+     * `key` input), on the thread that made that call.
      *
      * @see https://daftscientist.github.io/margen/bun/reference/EventTarget.html
      * @see https://dom.spec.whatwg.org/#interface-eventtarget
@@ -1895,10 +1895,10 @@ declare module "margen" {
      */
     export class Load extends Engine {
         /**
-         * Makes the loading engine with your hook, to put in a window's `engines`. The hook is called on the window's thread,
-         * once per request, with the URL, the kind of resource (`style`, `font`, `image`, ...) and the request headers. It
-         * returns the response: a status, a content type, headers and the body; or a response with `error` set to fail the
-         * request as a network error would.
+         * Makes the loading engine with your hook, to put in a window's `engines`. The hook is called once per request, on the
+         * thread whose call caused the request, with the URL, the kind of resource (`style`, `font`, `image`, ...) and the
+         * request headers. It returns the response: a status, a content type, headers and the body; or a response with `error`
+         * set to fail the request as a network error would.
          *
          * The options turn the browser's checks off: `cors: false` accepts cross-origin fonts and other resources that a browser
          * would refuse without an `Access-Control-Allow-Origin` header, and `csp: false` ignores the page's
@@ -3203,25 +3203,30 @@ declare module "margen" {
          */
         key(input: KeyInput): void;
         /**
-         * Runs a function on the window's thread, in one hop, and waits for it. From another thread, every call is otherwise
-         * handed to the window's thread one at a time; `batch` hands over the whole function at once, which is much faster for
-         * many small calls. On the window's own thread it simply calls the function.
+         * Runs a function on the window's thread, in one hop, and waits for it. Any thread may use a window: the engine runs on a
+         * thread of its own, and each call from your program's threads is handed to it and waited for. `batch` hands over the
+         * whole function at once instead, so the calls inside it are direct, which is much faster for many small calls.
          *
          * Designed, not implemented yet.
          *
-         * Note: in C and C++ there is no hand-over: every call must be made on the window's thread (see the threads guide), and `batch` only calls the function.
+         * Note: the function runs on the window's thread, not on yours, so your thread's thread-local values are not visible inside it. Do not make it wait for another thread that is using the library: the two would wait for each other.
+         *
+         * Note: Python and Rust pass the window's document to the function, and Python, Rust and C++ return what it returns.
+         *
+         * Note: C has no `margen_window_batch` yet. Use `margen_run_on_document_thread(job, context)`, which does the same.
+         *
+         * Note: Bun has no `batch`: a JavaScript function cannot run on the engine's thread.
          *
          * @throws whatever the function raises is raised again by `batch`.
          *
          * @example
          * ```ts
-         * window.batch(() => {
-         *   for (let n = 0; n < 100; n++) {
-         *     const item = window.document.createElement("li");
-         *     item.textContent = `Item ${n}`;
-         *     window.document.body?.appendChild(item);
-         *   }
-         * });
+         * // Bun has no batch: make the calls one after another, or set innerHTML once.
+         * for (let n = 0; n < 100; n++) {
+         *   const item = window.document.createElement("li");
+         *   item.textContent = `Item ${n}`;
+         *   window.document.body?.appendChild(item);
+         * }
          * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Window.html#batch

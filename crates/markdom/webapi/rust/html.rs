@@ -1787,6 +1787,11 @@ impl AutofillVisibility {
 #[repr(transparent)]
 pub struct CommandEvent(core::ptr::NonNull<ffi::margen_command_event>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CommandEvent {}
+unsafe impl Sync for CommandEvent {}
+
 unsafe impl Handle for CommandEvent {
     type Raw = ffi::margen_command_event;
     unsafe fn from_owned(raw: *mut ffi::margen_command_event) -> Option<Self> {
@@ -1823,8 +1828,11 @@ impl Drop for CommandEvent {
 }
 
 impl Clone for CommandEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_command_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_command_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CommandEvent cloned on a thread the engine cannot be reached from");
         CommandEvent(self.0)
     }
 }
@@ -1848,6 +1856,11 @@ impl core::ops::Deref for CommandEvent {
 /// interface `DOMStringMap`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct DomStringMap(core::ptr::NonNull<ffi::margen_dom_string_map>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DomStringMap {}
+unsafe impl Sync for DomStringMap {}
 
 unsafe impl Handle for DomStringMap {
     type Raw = ffi::margen_dom_string_map;
@@ -1881,8 +1894,11 @@ impl Drop for DomStringMap {
 }
 
 impl Clone for DomStringMap {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_dom_string_map_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_dom_string_map_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DomStringMap cloned on a thread the engine cannot be reached from");
         DomStringMap(self.0)
     }
 }
@@ -1898,6 +1914,11 @@ impl Eq for DomStringMap {}
 /// interface `FormData`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct FormData(core::ptr::NonNull<ffi::margen_form_data>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for FormData {}
+unsafe impl Sync for FormData {}
 
 unsafe impl Handle for FormData {
     type Raw = ffi::margen_form_data;
@@ -1931,8 +1952,11 @@ impl Drop for FormData {
 }
 
 impl Clone for FormData {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_form_data_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_form_data_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "FormData cloned on a thread the engine cannot be reached from");
         FormData(self.0)
     }
 }
@@ -1948,6 +1972,11 @@ impl Eq for FormData {}
 /// interface `FormDataEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct FormDataEvent(core::ptr::NonNull<ffi::margen_form_data_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for FormDataEvent {}
+unsafe impl Sync for FormDataEvent {}
 
 unsafe impl Handle for FormDataEvent {
     type Raw = ffi::margen_form_data_event;
@@ -1985,8 +2014,11 @@ impl Drop for FormDataEvent {
 }
 
 impl Clone for FormDataEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_form_data_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_form_data_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "FormDataEvent cloned on a thread the engine cannot be reached from");
         FormDataEvent(self.0)
     }
 }
@@ -2010,6 +2042,11 @@ impl core::ops::Deref for FormDataEvent {
 /// interface `HTMLAnchorElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlAnchorElement(core::ptr::NonNull<ffi::margen_html_anchor_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlAnchorElement {}
+unsafe impl Sync for HtmlAnchorElement {}
 
 unsafe impl Handle for HtmlAnchorElement {
     type Raw = ffi::margen_html_anchor_element;
@@ -2047,8 +2084,11 @@ impl Drop for HtmlAnchorElement {
 }
 
 impl Clone for HtmlAnchorElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_anchor_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_anchor_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlAnchorElement cloned on a thread the engine cannot be reached from");
         HtmlAnchorElement(self.0)
     }
 }
@@ -2072,6 +2112,11 @@ impl core::ops::Deref for HtmlAnchorElement {
 /// interface `HTMLAreaElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlAreaElement(core::ptr::NonNull<ffi::margen_html_area_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlAreaElement {}
+unsafe impl Sync for HtmlAreaElement {}
 
 unsafe impl Handle for HtmlAreaElement {
     type Raw = ffi::margen_html_area_element;
@@ -2109,8 +2154,11 @@ impl Drop for HtmlAreaElement {
 }
 
 impl Clone for HtmlAreaElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_area_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_area_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlAreaElement cloned on a thread the engine cannot be reached from");
         HtmlAreaElement(self.0)
     }
 }
@@ -2134,6 +2182,11 @@ impl core::ops::Deref for HtmlAreaElement {
 /// interface `HTMLBRElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlbrElement(core::ptr::NonNull<ffi::margen_htmlbr_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlbrElement {}
+unsafe impl Sync for HtmlbrElement {}
 
 unsafe impl Handle for HtmlbrElement {
     type Raw = ffi::margen_htmlbr_element;
@@ -2171,8 +2224,11 @@ impl Drop for HtmlbrElement {
 }
 
 impl Clone for HtmlbrElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_htmlbr_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_htmlbr_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlbrElement cloned on a thread the engine cannot be reached from");
         HtmlbrElement(self.0)
     }
 }
@@ -2196,6 +2252,11 @@ impl core::ops::Deref for HtmlbrElement {
 /// interface `HTMLBaseElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlBaseElement(core::ptr::NonNull<ffi::margen_html_base_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlBaseElement {}
+unsafe impl Sync for HtmlBaseElement {}
 
 unsafe impl Handle for HtmlBaseElement {
     type Raw = ffi::margen_html_base_element;
@@ -2233,8 +2294,11 @@ impl Drop for HtmlBaseElement {
 }
 
 impl Clone for HtmlBaseElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_base_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_base_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlBaseElement cloned on a thread the engine cannot be reached from");
         HtmlBaseElement(self.0)
     }
 }
@@ -2258,6 +2322,11 @@ impl core::ops::Deref for HtmlBaseElement {
 /// interface `HTMLBodyElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlBodyElement(core::ptr::NonNull<ffi::margen_html_body_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlBodyElement {}
+unsafe impl Sync for HtmlBodyElement {}
 
 unsafe impl Handle for HtmlBodyElement {
     type Raw = ffi::margen_html_body_element;
@@ -2295,8 +2364,11 @@ impl Drop for HtmlBodyElement {
 }
 
 impl Clone for HtmlBodyElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_body_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_body_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlBodyElement cloned on a thread the engine cannot be reached from");
         HtmlBodyElement(self.0)
     }
 }
@@ -2320,6 +2392,11 @@ impl core::ops::Deref for HtmlBodyElement {
 /// interface `HTMLButtonElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlButtonElement(core::ptr::NonNull<ffi::margen_html_button_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlButtonElement {}
+unsafe impl Sync for HtmlButtonElement {}
 
 unsafe impl Handle for HtmlButtonElement {
     type Raw = ffi::margen_html_button_element;
@@ -2357,8 +2434,11 @@ impl Drop for HtmlButtonElement {
 }
 
 impl Clone for HtmlButtonElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_button_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_button_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlButtonElement cloned on a thread the engine cannot be reached from");
         HtmlButtonElement(self.0)
     }
 }
@@ -2382,6 +2462,11 @@ impl core::ops::Deref for HtmlButtonElement {
 /// interface `HTMLDListElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmldListElement(core::ptr::NonNull<ffi::margen_htmld_list_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmldListElement {}
+unsafe impl Sync for HtmldListElement {}
 
 unsafe impl Handle for HtmldListElement {
     type Raw = ffi::margen_htmld_list_element;
@@ -2419,8 +2504,11 @@ impl Drop for HtmldListElement {
 }
 
 impl Clone for HtmldListElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_htmld_list_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_htmld_list_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmldListElement cloned on a thread the engine cannot be reached from");
         HtmldListElement(self.0)
     }
 }
@@ -2444,6 +2532,11 @@ impl core::ops::Deref for HtmldListElement {
 /// interface `HTMLDataElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlDataElement(core::ptr::NonNull<ffi::margen_html_data_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlDataElement {}
+unsafe impl Sync for HtmlDataElement {}
 
 unsafe impl Handle for HtmlDataElement {
     type Raw = ffi::margen_html_data_element;
@@ -2481,8 +2574,11 @@ impl Drop for HtmlDataElement {
 }
 
 impl Clone for HtmlDataElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_data_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_data_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlDataElement cloned on a thread the engine cannot be reached from");
         HtmlDataElement(self.0)
     }
 }
@@ -2506,6 +2602,11 @@ impl core::ops::Deref for HtmlDataElement {
 /// interface `HTMLDataListElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlDataListElement(core::ptr::NonNull<ffi::margen_html_data_list_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlDataListElement {}
+unsafe impl Sync for HtmlDataListElement {}
 
 unsafe impl Handle for HtmlDataListElement {
     type Raw = ffi::margen_html_data_list_element;
@@ -2543,8 +2644,11 @@ impl Drop for HtmlDataListElement {
 }
 
 impl Clone for HtmlDataListElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_data_list_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_data_list_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlDataListElement cloned on a thread the engine cannot be reached from");
         HtmlDataListElement(self.0)
     }
 }
@@ -2568,6 +2672,11 @@ impl core::ops::Deref for HtmlDataListElement {
 /// interface `HTMLDetailsElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlDetailsElement(core::ptr::NonNull<ffi::margen_html_details_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlDetailsElement {}
+unsafe impl Sync for HtmlDetailsElement {}
 
 unsafe impl Handle for HtmlDetailsElement {
     type Raw = ffi::margen_html_details_element;
@@ -2605,8 +2714,11 @@ impl Drop for HtmlDetailsElement {
 }
 
 impl Clone for HtmlDetailsElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_details_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_details_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlDetailsElement cloned on a thread the engine cannot be reached from");
         HtmlDetailsElement(self.0)
     }
 }
@@ -2630,6 +2742,11 @@ impl core::ops::Deref for HtmlDetailsElement {
 /// interface `HTMLDirectoryElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlDirectoryElement(core::ptr::NonNull<ffi::margen_html_directory_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlDirectoryElement {}
+unsafe impl Sync for HtmlDirectoryElement {}
 
 unsafe impl Handle for HtmlDirectoryElement {
     type Raw = ffi::margen_html_directory_element;
@@ -2667,8 +2784,11 @@ impl Drop for HtmlDirectoryElement {
 }
 
 impl Clone for HtmlDirectoryElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_directory_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_directory_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlDirectoryElement cloned on a thread the engine cannot be reached from");
         HtmlDirectoryElement(self.0)
     }
 }
@@ -2692,6 +2812,11 @@ impl core::ops::Deref for HtmlDirectoryElement {
 /// interface `HTMLDivElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlDivElement(core::ptr::NonNull<ffi::margen_html_div_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlDivElement {}
+unsafe impl Sync for HtmlDivElement {}
 
 unsafe impl Handle for HtmlDivElement {
     type Raw = ffi::margen_html_div_element;
@@ -2729,8 +2854,11 @@ impl Drop for HtmlDivElement {
 }
 
 impl Clone for HtmlDivElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_div_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_div_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlDivElement cloned on a thread the engine cannot be reached from");
         HtmlDivElement(self.0)
     }
 }
@@ -2754,6 +2882,11 @@ impl core::ops::Deref for HtmlDivElement {
 /// interface `HTMLDocument`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlDocument(core::ptr::NonNull<ffi::margen_html_document>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlDocument {}
+unsafe impl Sync for HtmlDocument {}
 
 unsafe impl Handle for HtmlDocument {
     type Raw = ffi::margen_html_document;
@@ -2791,8 +2924,11 @@ impl Drop for HtmlDocument {
 }
 
 impl Clone for HtmlDocument {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_document_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_document_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlDocument cloned on a thread the engine cannot be reached from");
         HtmlDocument(self.0)
     }
 }
@@ -2816,6 +2952,11 @@ impl core::ops::Deref for HtmlDocument {
 /// interface `HTMLElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlElement(core::ptr::NonNull<ffi::margen_html_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlElement {}
+unsafe impl Sync for HtmlElement {}
 
 unsafe impl Handle for HtmlElement {
     type Raw = ffi::margen_html_element;
@@ -2853,8 +2994,11 @@ impl Drop for HtmlElement {
 }
 
 impl Clone for HtmlElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlElement cloned on a thread the engine cannot be reached from");
         HtmlElement(self.0)
     }
 }
@@ -2878,6 +3022,11 @@ impl core::ops::Deref for HtmlElement {
 /// interface `HTMLFieldSetElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlFieldSetElement(core::ptr::NonNull<ffi::margen_html_field_set_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlFieldSetElement {}
+unsafe impl Sync for HtmlFieldSetElement {}
 
 unsafe impl Handle for HtmlFieldSetElement {
     type Raw = ffi::margen_html_field_set_element;
@@ -2915,8 +3064,11 @@ impl Drop for HtmlFieldSetElement {
 }
 
 impl Clone for HtmlFieldSetElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_field_set_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_field_set_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlFieldSetElement cloned on a thread the engine cannot be reached from");
         HtmlFieldSetElement(self.0)
     }
 }
@@ -2940,6 +3092,11 @@ impl core::ops::Deref for HtmlFieldSetElement {
 /// interface `HTMLFontElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlFontElement(core::ptr::NonNull<ffi::margen_html_font_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlFontElement {}
+unsafe impl Sync for HtmlFontElement {}
 
 unsafe impl Handle for HtmlFontElement {
     type Raw = ffi::margen_html_font_element;
@@ -2977,8 +3134,11 @@ impl Drop for HtmlFontElement {
 }
 
 impl Clone for HtmlFontElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_font_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_font_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlFontElement cloned on a thread the engine cannot be reached from");
         HtmlFontElement(self.0)
     }
 }
@@ -3002,6 +3162,11 @@ impl core::ops::Deref for HtmlFontElement {
 /// interface `HTMLFormControlsCollection`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlFormControlsCollection(core::ptr::NonNull<ffi::margen_html_form_controls_collection>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlFormControlsCollection {}
+unsafe impl Sync for HtmlFormControlsCollection {}
 
 unsafe impl Handle for HtmlFormControlsCollection {
     type Raw = ffi::margen_html_form_controls_collection;
@@ -3039,8 +3204,11 @@ impl Drop for HtmlFormControlsCollection {
 }
 
 impl Clone for HtmlFormControlsCollection {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_form_controls_collection_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_form_controls_collection_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlFormControlsCollection cloned on a thread the engine cannot be reached from");
         HtmlFormControlsCollection(self.0)
     }
 }
@@ -3064,6 +3232,11 @@ impl core::ops::Deref for HtmlFormControlsCollection {
 /// interface `HTMLFormElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlFormElement(core::ptr::NonNull<ffi::margen_html_form_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlFormElement {}
+unsafe impl Sync for HtmlFormElement {}
 
 unsafe impl Handle for HtmlFormElement {
     type Raw = ffi::margen_html_form_element;
@@ -3101,8 +3274,11 @@ impl Drop for HtmlFormElement {
 }
 
 impl Clone for HtmlFormElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_form_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_form_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlFormElement cloned on a thread the engine cannot be reached from");
         HtmlFormElement(self.0)
     }
 }
@@ -3126,6 +3302,11 @@ impl core::ops::Deref for HtmlFormElement {
 /// interface `HTMLHRElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlhrElement(core::ptr::NonNull<ffi::margen_htmlhr_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlhrElement {}
+unsafe impl Sync for HtmlhrElement {}
 
 unsafe impl Handle for HtmlhrElement {
     type Raw = ffi::margen_htmlhr_element;
@@ -3163,8 +3344,11 @@ impl Drop for HtmlhrElement {
 }
 
 impl Clone for HtmlhrElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_htmlhr_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_htmlhr_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlhrElement cloned on a thread the engine cannot be reached from");
         HtmlhrElement(self.0)
     }
 }
@@ -3188,6 +3372,11 @@ impl core::ops::Deref for HtmlhrElement {
 /// interface `HTMLHeadElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlHeadElement(core::ptr::NonNull<ffi::margen_html_head_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlHeadElement {}
+unsafe impl Sync for HtmlHeadElement {}
 
 unsafe impl Handle for HtmlHeadElement {
     type Raw = ffi::margen_html_head_element;
@@ -3225,8 +3414,11 @@ impl Drop for HtmlHeadElement {
 }
 
 impl Clone for HtmlHeadElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_head_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_head_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlHeadElement cloned on a thread the engine cannot be reached from");
         HtmlHeadElement(self.0)
     }
 }
@@ -3250,6 +3442,11 @@ impl core::ops::Deref for HtmlHeadElement {
 /// interface `HTMLHeadingElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlHeadingElement(core::ptr::NonNull<ffi::margen_html_heading_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlHeadingElement {}
+unsafe impl Sync for HtmlHeadingElement {}
 
 unsafe impl Handle for HtmlHeadingElement {
     type Raw = ffi::margen_html_heading_element;
@@ -3287,8 +3484,11 @@ impl Drop for HtmlHeadingElement {
 }
 
 impl Clone for HtmlHeadingElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_heading_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_heading_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlHeadingElement cloned on a thread the engine cannot be reached from");
         HtmlHeadingElement(self.0)
     }
 }
@@ -3312,6 +3512,11 @@ impl core::ops::Deref for HtmlHeadingElement {
 /// interface `HTMLHtmlElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlHtmlElement(core::ptr::NonNull<ffi::margen_html_html_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlHtmlElement {}
+unsafe impl Sync for HtmlHtmlElement {}
 
 unsafe impl Handle for HtmlHtmlElement {
     type Raw = ffi::margen_html_html_element;
@@ -3349,8 +3554,11 @@ impl Drop for HtmlHtmlElement {
 }
 
 impl Clone for HtmlHtmlElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_html_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_html_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlHtmlElement cloned on a thread the engine cannot be reached from");
         HtmlHtmlElement(self.0)
     }
 }
@@ -3374,6 +3582,11 @@ impl core::ops::Deref for HtmlHtmlElement {
 /// interface `HTMLImageElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlImageElement(core::ptr::NonNull<ffi::margen_html_image_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlImageElement {}
+unsafe impl Sync for HtmlImageElement {}
 
 unsafe impl Handle for HtmlImageElement {
     type Raw = ffi::margen_html_image_element;
@@ -3411,8 +3624,11 @@ impl Drop for HtmlImageElement {
 }
 
 impl Clone for HtmlImageElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_image_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_image_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlImageElement cloned on a thread the engine cannot be reached from");
         HtmlImageElement(self.0)
     }
 }
@@ -3436,6 +3652,11 @@ impl core::ops::Deref for HtmlImageElement {
 /// interface `HTMLInputElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlInputElement(core::ptr::NonNull<ffi::margen_html_input_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlInputElement {}
+unsafe impl Sync for HtmlInputElement {}
 
 unsafe impl Handle for HtmlInputElement {
     type Raw = ffi::margen_html_input_element;
@@ -3473,8 +3694,11 @@ impl Drop for HtmlInputElement {
 }
 
 impl Clone for HtmlInputElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_input_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_input_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlInputElement cloned on a thread the engine cannot be reached from");
         HtmlInputElement(self.0)
     }
 }
@@ -3498,6 +3722,11 @@ impl core::ops::Deref for HtmlInputElement {
 /// interface `HTMLLIElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlliElement(core::ptr::NonNull<ffi::margen_htmlli_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlliElement {}
+unsafe impl Sync for HtmlliElement {}
 
 unsafe impl Handle for HtmlliElement {
     type Raw = ffi::margen_htmlli_element;
@@ -3535,8 +3764,11 @@ impl Drop for HtmlliElement {
 }
 
 impl Clone for HtmlliElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_htmlli_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_htmlli_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlliElement cloned on a thread the engine cannot be reached from");
         HtmlliElement(self.0)
     }
 }
@@ -3560,6 +3792,11 @@ impl core::ops::Deref for HtmlliElement {
 /// interface `HTMLLabelElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlLabelElement(core::ptr::NonNull<ffi::margen_html_label_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlLabelElement {}
+unsafe impl Sync for HtmlLabelElement {}
 
 unsafe impl Handle for HtmlLabelElement {
     type Raw = ffi::margen_html_label_element;
@@ -3597,8 +3834,11 @@ impl Drop for HtmlLabelElement {
 }
 
 impl Clone for HtmlLabelElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_label_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_label_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlLabelElement cloned on a thread the engine cannot be reached from");
         HtmlLabelElement(self.0)
     }
 }
@@ -3622,6 +3862,11 @@ impl core::ops::Deref for HtmlLabelElement {
 /// interface `HTMLLegendElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlLegendElement(core::ptr::NonNull<ffi::margen_html_legend_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlLegendElement {}
+unsafe impl Sync for HtmlLegendElement {}
 
 unsafe impl Handle for HtmlLegendElement {
     type Raw = ffi::margen_html_legend_element;
@@ -3659,8 +3904,11 @@ impl Drop for HtmlLegendElement {
 }
 
 impl Clone for HtmlLegendElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_legend_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_legend_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlLegendElement cloned on a thread the engine cannot be reached from");
         HtmlLegendElement(self.0)
     }
 }
@@ -3684,6 +3932,11 @@ impl core::ops::Deref for HtmlLegendElement {
 /// interface `HTMLLinkElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlLinkElement(core::ptr::NonNull<ffi::margen_html_link_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlLinkElement {}
+unsafe impl Sync for HtmlLinkElement {}
 
 unsafe impl Handle for HtmlLinkElement {
     type Raw = ffi::margen_html_link_element;
@@ -3721,8 +3974,11 @@ impl Drop for HtmlLinkElement {
 }
 
 impl Clone for HtmlLinkElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_link_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_link_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlLinkElement cloned on a thread the engine cannot be reached from");
         HtmlLinkElement(self.0)
     }
 }
@@ -3746,6 +4002,11 @@ impl core::ops::Deref for HtmlLinkElement {
 /// interface `HTMLMapElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlMapElement(core::ptr::NonNull<ffi::margen_html_map_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlMapElement {}
+unsafe impl Sync for HtmlMapElement {}
 
 unsafe impl Handle for HtmlMapElement {
     type Raw = ffi::margen_html_map_element;
@@ -3783,8 +4044,11 @@ impl Drop for HtmlMapElement {
 }
 
 impl Clone for HtmlMapElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_map_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_map_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlMapElement cloned on a thread the engine cannot be reached from");
         HtmlMapElement(self.0)
     }
 }
@@ -3808,6 +4072,11 @@ impl core::ops::Deref for HtmlMapElement {
 /// interface `HTMLMenuElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlMenuElement(core::ptr::NonNull<ffi::margen_html_menu_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlMenuElement {}
+unsafe impl Sync for HtmlMenuElement {}
 
 unsafe impl Handle for HtmlMenuElement {
     type Raw = ffi::margen_html_menu_element;
@@ -3845,8 +4114,11 @@ impl Drop for HtmlMenuElement {
 }
 
 impl Clone for HtmlMenuElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_menu_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_menu_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlMenuElement cloned on a thread the engine cannot be reached from");
         HtmlMenuElement(self.0)
     }
 }
@@ -3870,6 +4142,11 @@ impl core::ops::Deref for HtmlMenuElement {
 /// interface `HTMLMetaElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlMetaElement(core::ptr::NonNull<ffi::margen_html_meta_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlMetaElement {}
+unsafe impl Sync for HtmlMetaElement {}
 
 unsafe impl Handle for HtmlMetaElement {
     type Raw = ffi::margen_html_meta_element;
@@ -3907,8 +4184,11 @@ impl Drop for HtmlMetaElement {
 }
 
 impl Clone for HtmlMetaElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_meta_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_meta_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlMetaElement cloned on a thread the engine cannot be reached from");
         HtmlMetaElement(self.0)
     }
 }
@@ -3932,6 +4212,11 @@ impl core::ops::Deref for HtmlMetaElement {
 /// interface `HTMLMeterElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlMeterElement(core::ptr::NonNull<ffi::margen_html_meter_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlMeterElement {}
+unsafe impl Sync for HtmlMeterElement {}
 
 unsafe impl Handle for HtmlMeterElement {
     type Raw = ffi::margen_html_meter_element;
@@ -3969,8 +4254,11 @@ impl Drop for HtmlMeterElement {
 }
 
 impl Clone for HtmlMeterElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_meter_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_meter_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlMeterElement cloned on a thread the engine cannot be reached from");
         HtmlMeterElement(self.0)
     }
 }
@@ -3994,6 +4282,11 @@ impl core::ops::Deref for HtmlMeterElement {
 /// interface `HTMLModElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlModElement(core::ptr::NonNull<ffi::margen_html_mod_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlModElement {}
+unsafe impl Sync for HtmlModElement {}
 
 unsafe impl Handle for HtmlModElement {
     type Raw = ffi::margen_html_mod_element;
@@ -4031,8 +4324,11 @@ impl Drop for HtmlModElement {
 }
 
 impl Clone for HtmlModElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_mod_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_mod_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlModElement cloned on a thread the engine cannot be reached from");
         HtmlModElement(self.0)
     }
 }
@@ -4056,6 +4352,11 @@ impl core::ops::Deref for HtmlModElement {
 /// interface `HTMLOListElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmloListElement(core::ptr::NonNull<ffi::margen_htmlo_list_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmloListElement {}
+unsafe impl Sync for HtmloListElement {}
 
 unsafe impl Handle for HtmloListElement {
     type Raw = ffi::margen_htmlo_list_element;
@@ -4093,8 +4394,11 @@ impl Drop for HtmloListElement {
 }
 
 impl Clone for HtmloListElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_htmlo_list_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_htmlo_list_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmloListElement cloned on a thread the engine cannot be reached from");
         HtmloListElement(self.0)
     }
 }
@@ -4118,6 +4422,11 @@ impl core::ops::Deref for HtmloListElement {
 /// interface `HTMLOptGroupElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlOptGroupElement(core::ptr::NonNull<ffi::margen_html_opt_group_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlOptGroupElement {}
+unsafe impl Sync for HtmlOptGroupElement {}
 
 unsafe impl Handle for HtmlOptGroupElement {
     type Raw = ffi::margen_html_opt_group_element;
@@ -4155,8 +4464,11 @@ impl Drop for HtmlOptGroupElement {
 }
 
 impl Clone for HtmlOptGroupElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_opt_group_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_opt_group_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlOptGroupElement cloned on a thread the engine cannot be reached from");
         HtmlOptGroupElement(self.0)
     }
 }
@@ -4180,6 +4492,11 @@ impl core::ops::Deref for HtmlOptGroupElement {
 /// interface `HTMLOptionElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlOptionElement(core::ptr::NonNull<ffi::margen_html_option_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlOptionElement {}
+unsafe impl Sync for HtmlOptionElement {}
 
 unsafe impl Handle for HtmlOptionElement {
     type Raw = ffi::margen_html_option_element;
@@ -4217,8 +4534,11 @@ impl Drop for HtmlOptionElement {
 }
 
 impl Clone for HtmlOptionElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_option_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_option_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlOptionElement cloned on a thread the engine cannot be reached from");
         HtmlOptionElement(self.0)
     }
 }
@@ -4242,6 +4562,11 @@ impl core::ops::Deref for HtmlOptionElement {
 /// interface `HTMLOptionsCollection`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlOptionsCollection(core::ptr::NonNull<ffi::margen_html_options_collection>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlOptionsCollection {}
+unsafe impl Sync for HtmlOptionsCollection {}
 
 unsafe impl Handle for HtmlOptionsCollection {
     type Raw = ffi::margen_html_options_collection;
@@ -4279,8 +4604,11 @@ impl Drop for HtmlOptionsCollection {
 }
 
 impl Clone for HtmlOptionsCollection {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_options_collection_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_options_collection_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlOptionsCollection cloned on a thread the engine cannot be reached from");
         HtmlOptionsCollection(self.0)
     }
 }
@@ -4304,6 +4632,11 @@ impl core::ops::Deref for HtmlOptionsCollection {
 /// interface `HTMLOutputElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlOutputElement(core::ptr::NonNull<ffi::margen_html_output_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlOutputElement {}
+unsafe impl Sync for HtmlOutputElement {}
 
 unsafe impl Handle for HtmlOutputElement {
     type Raw = ffi::margen_html_output_element;
@@ -4341,8 +4674,11 @@ impl Drop for HtmlOutputElement {
 }
 
 impl Clone for HtmlOutputElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_output_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_output_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlOutputElement cloned on a thread the engine cannot be reached from");
         HtmlOutputElement(self.0)
     }
 }
@@ -4366,6 +4702,11 @@ impl core::ops::Deref for HtmlOutputElement {
 /// interface `HTMLParagraphElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlParagraphElement(core::ptr::NonNull<ffi::margen_html_paragraph_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlParagraphElement {}
+unsafe impl Sync for HtmlParagraphElement {}
 
 unsafe impl Handle for HtmlParagraphElement {
     type Raw = ffi::margen_html_paragraph_element;
@@ -4403,8 +4744,11 @@ impl Drop for HtmlParagraphElement {
 }
 
 impl Clone for HtmlParagraphElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_paragraph_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_paragraph_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlParagraphElement cloned on a thread the engine cannot be reached from");
         HtmlParagraphElement(self.0)
     }
 }
@@ -4428,6 +4772,11 @@ impl core::ops::Deref for HtmlParagraphElement {
 /// interface `HTMLPictureElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlPictureElement(core::ptr::NonNull<ffi::margen_html_picture_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlPictureElement {}
+unsafe impl Sync for HtmlPictureElement {}
 
 unsafe impl Handle for HtmlPictureElement {
     type Raw = ffi::margen_html_picture_element;
@@ -4465,8 +4814,11 @@ impl Drop for HtmlPictureElement {
 }
 
 impl Clone for HtmlPictureElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_picture_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_picture_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlPictureElement cloned on a thread the engine cannot be reached from");
         HtmlPictureElement(self.0)
     }
 }
@@ -4490,6 +4842,11 @@ impl core::ops::Deref for HtmlPictureElement {
 /// interface `HTMLPreElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlPreElement(core::ptr::NonNull<ffi::margen_html_pre_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlPreElement {}
+unsafe impl Sync for HtmlPreElement {}
 
 unsafe impl Handle for HtmlPreElement {
     type Raw = ffi::margen_html_pre_element;
@@ -4527,8 +4884,11 @@ impl Drop for HtmlPreElement {
 }
 
 impl Clone for HtmlPreElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_pre_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_pre_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlPreElement cloned on a thread the engine cannot be reached from");
         HtmlPreElement(self.0)
     }
 }
@@ -4552,6 +4912,11 @@ impl core::ops::Deref for HtmlPreElement {
 /// interface `HTMLProgressElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlProgressElement(core::ptr::NonNull<ffi::margen_html_progress_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlProgressElement {}
+unsafe impl Sync for HtmlProgressElement {}
 
 unsafe impl Handle for HtmlProgressElement {
     type Raw = ffi::margen_html_progress_element;
@@ -4589,8 +4954,11 @@ impl Drop for HtmlProgressElement {
 }
 
 impl Clone for HtmlProgressElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_progress_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_progress_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlProgressElement cloned on a thread the engine cannot be reached from");
         HtmlProgressElement(self.0)
     }
 }
@@ -4614,6 +4982,11 @@ impl core::ops::Deref for HtmlProgressElement {
 /// interface `HTMLQuoteElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlQuoteElement(core::ptr::NonNull<ffi::margen_html_quote_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlQuoteElement {}
+unsafe impl Sync for HtmlQuoteElement {}
 
 unsafe impl Handle for HtmlQuoteElement {
     type Raw = ffi::margen_html_quote_element;
@@ -4651,8 +5024,11 @@ impl Drop for HtmlQuoteElement {
 }
 
 impl Clone for HtmlQuoteElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_quote_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_quote_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlQuoteElement cloned on a thread the engine cannot be reached from");
         HtmlQuoteElement(self.0)
     }
 }
@@ -4676,6 +5052,11 @@ impl core::ops::Deref for HtmlQuoteElement {
 /// interface `HTMLScriptElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlScriptElement(core::ptr::NonNull<ffi::margen_html_script_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlScriptElement {}
+unsafe impl Sync for HtmlScriptElement {}
 
 unsafe impl Handle for HtmlScriptElement {
     type Raw = ffi::margen_html_script_element;
@@ -4713,8 +5094,11 @@ impl Drop for HtmlScriptElement {
 }
 
 impl Clone for HtmlScriptElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_script_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_script_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlScriptElement cloned on a thread the engine cannot be reached from");
         HtmlScriptElement(self.0)
     }
 }
@@ -4738,6 +5122,11 @@ impl core::ops::Deref for HtmlScriptElement {
 /// interface `HTMLSelectElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlSelectElement(core::ptr::NonNull<ffi::margen_html_select_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlSelectElement {}
+unsafe impl Sync for HtmlSelectElement {}
 
 unsafe impl Handle for HtmlSelectElement {
     type Raw = ffi::margen_html_select_element;
@@ -4775,8 +5164,11 @@ impl Drop for HtmlSelectElement {
 }
 
 impl Clone for HtmlSelectElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_select_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_select_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlSelectElement cloned on a thread the engine cannot be reached from");
         HtmlSelectElement(self.0)
     }
 }
@@ -4800,6 +5192,11 @@ impl core::ops::Deref for HtmlSelectElement {
 /// interface `HTMLSelectedContentElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlSelectedContentElement(core::ptr::NonNull<ffi::margen_html_selected_content_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlSelectedContentElement {}
+unsafe impl Sync for HtmlSelectedContentElement {}
 
 unsafe impl Handle for HtmlSelectedContentElement {
     type Raw = ffi::margen_html_selected_content_element;
@@ -4837,8 +5234,11 @@ impl Drop for HtmlSelectedContentElement {
 }
 
 impl Clone for HtmlSelectedContentElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_selected_content_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_selected_content_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlSelectedContentElement cloned on a thread the engine cannot be reached from");
         HtmlSelectedContentElement(self.0)
     }
 }
@@ -4862,6 +5262,11 @@ impl core::ops::Deref for HtmlSelectedContentElement {
 /// interface `HTMLSlotElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlSlotElement(core::ptr::NonNull<ffi::margen_html_slot_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlSlotElement {}
+unsafe impl Sync for HtmlSlotElement {}
 
 unsafe impl Handle for HtmlSlotElement {
     type Raw = ffi::margen_html_slot_element;
@@ -4899,8 +5304,11 @@ impl Drop for HtmlSlotElement {
 }
 
 impl Clone for HtmlSlotElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_slot_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_slot_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlSlotElement cloned on a thread the engine cannot be reached from");
         HtmlSlotElement(self.0)
     }
 }
@@ -4924,6 +5332,11 @@ impl core::ops::Deref for HtmlSlotElement {
 /// interface `HTMLSourceElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlSourceElement(core::ptr::NonNull<ffi::margen_html_source_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlSourceElement {}
+unsafe impl Sync for HtmlSourceElement {}
 
 unsafe impl Handle for HtmlSourceElement {
     type Raw = ffi::margen_html_source_element;
@@ -4961,8 +5374,11 @@ impl Drop for HtmlSourceElement {
 }
 
 impl Clone for HtmlSourceElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_source_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_source_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlSourceElement cloned on a thread the engine cannot be reached from");
         HtmlSourceElement(self.0)
     }
 }
@@ -4986,6 +5402,11 @@ impl core::ops::Deref for HtmlSourceElement {
 /// interface `HTMLSpanElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlSpanElement(core::ptr::NonNull<ffi::margen_html_span_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlSpanElement {}
+unsafe impl Sync for HtmlSpanElement {}
 
 unsafe impl Handle for HtmlSpanElement {
     type Raw = ffi::margen_html_span_element;
@@ -5023,8 +5444,11 @@ impl Drop for HtmlSpanElement {
 }
 
 impl Clone for HtmlSpanElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_span_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_span_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlSpanElement cloned on a thread the engine cannot be reached from");
         HtmlSpanElement(self.0)
     }
 }
@@ -5048,6 +5472,11 @@ impl core::ops::Deref for HtmlSpanElement {
 /// interface `HTMLStyleElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlStyleElement(core::ptr::NonNull<ffi::margen_html_style_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlStyleElement {}
+unsafe impl Sync for HtmlStyleElement {}
 
 unsafe impl Handle for HtmlStyleElement {
     type Raw = ffi::margen_html_style_element;
@@ -5085,8 +5514,11 @@ impl Drop for HtmlStyleElement {
 }
 
 impl Clone for HtmlStyleElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_style_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_style_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlStyleElement cloned on a thread the engine cannot be reached from");
         HtmlStyleElement(self.0)
     }
 }
@@ -5110,6 +5542,11 @@ impl core::ops::Deref for HtmlStyleElement {
 /// interface `HTMLTableCaptionElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlTableCaptionElement(core::ptr::NonNull<ffi::margen_html_table_caption_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlTableCaptionElement {}
+unsafe impl Sync for HtmlTableCaptionElement {}
 
 unsafe impl Handle for HtmlTableCaptionElement {
     type Raw = ffi::margen_html_table_caption_element;
@@ -5147,8 +5584,11 @@ impl Drop for HtmlTableCaptionElement {
 }
 
 impl Clone for HtmlTableCaptionElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_table_caption_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_table_caption_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlTableCaptionElement cloned on a thread the engine cannot be reached from");
         HtmlTableCaptionElement(self.0)
     }
 }
@@ -5172,6 +5612,11 @@ impl core::ops::Deref for HtmlTableCaptionElement {
 /// interface `HTMLTableCellElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlTableCellElement(core::ptr::NonNull<ffi::margen_html_table_cell_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlTableCellElement {}
+unsafe impl Sync for HtmlTableCellElement {}
 
 unsafe impl Handle for HtmlTableCellElement {
     type Raw = ffi::margen_html_table_cell_element;
@@ -5209,8 +5654,11 @@ impl Drop for HtmlTableCellElement {
 }
 
 impl Clone for HtmlTableCellElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_table_cell_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_table_cell_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlTableCellElement cloned on a thread the engine cannot be reached from");
         HtmlTableCellElement(self.0)
     }
 }
@@ -5234,6 +5682,11 @@ impl core::ops::Deref for HtmlTableCellElement {
 /// interface `HTMLTableColElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlTableColElement(core::ptr::NonNull<ffi::margen_html_table_col_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlTableColElement {}
+unsafe impl Sync for HtmlTableColElement {}
 
 unsafe impl Handle for HtmlTableColElement {
     type Raw = ffi::margen_html_table_col_element;
@@ -5271,8 +5724,11 @@ impl Drop for HtmlTableColElement {
 }
 
 impl Clone for HtmlTableColElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_table_col_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_table_col_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlTableColElement cloned on a thread the engine cannot be reached from");
         HtmlTableColElement(self.0)
     }
 }
@@ -5296,6 +5752,11 @@ impl core::ops::Deref for HtmlTableColElement {
 /// interface `HTMLTableElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlTableElement(core::ptr::NonNull<ffi::margen_html_table_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlTableElement {}
+unsafe impl Sync for HtmlTableElement {}
 
 unsafe impl Handle for HtmlTableElement {
     type Raw = ffi::margen_html_table_element;
@@ -5333,8 +5794,11 @@ impl Drop for HtmlTableElement {
 }
 
 impl Clone for HtmlTableElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_table_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_table_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlTableElement cloned on a thread the engine cannot be reached from");
         HtmlTableElement(self.0)
     }
 }
@@ -5358,6 +5822,11 @@ impl core::ops::Deref for HtmlTableElement {
 /// interface `HTMLTableRowElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlTableRowElement(core::ptr::NonNull<ffi::margen_html_table_row_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlTableRowElement {}
+unsafe impl Sync for HtmlTableRowElement {}
 
 unsafe impl Handle for HtmlTableRowElement {
     type Raw = ffi::margen_html_table_row_element;
@@ -5395,8 +5864,11 @@ impl Drop for HtmlTableRowElement {
 }
 
 impl Clone for HtmlTableRowElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_table_row_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_table_row_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlTableRowElement cloned on a thread the engine cannot be reached from");
         HtmlTableRowElement(self.0)
     }
 }
@@ -5420,6 +5892,11 @@ impl core::ops::Deref for HtmlTableRowElement {
 /// interface `HTMLTableSectionElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlTableSectionElement(core::ptr::NonNull<ffi::margen_html_table_section_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlTableSectionElement {}
+unsafe impl Sync for HtmlTableSectionElement {}
 
 unsafe impl Handle for HtmlTableSectionElement {
     type Raw = ffi::margen_html_table_section_element;
@@ -5457,8 +5934,11 @@ impl Drop for HtmlTableSectionElement {
 }
 
 impl Clone for HtmlTableSectionElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_table_section_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_table_section_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlTableSectionElement cloned on a thread the engine cannot be reached from");
         HtmlTableSectionElement(self.0)
     }
 }
@@ -5482,6 +5962,11 @@ impl core::ops::Deref for HtmlTableSectionElement {
 /// interface `HTMLTemplateElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlTemplateElement(core::ptr::NonNull<ffi::margen_html_template_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlTemplateElement {}
+unsafe impl Sync for HtmlTemplateElement {}
 
 unsafe impl Handle for HtmlTemplateElement {
     type Raw = ffi::margen_html_template_element;
@@ -5519,8 +6004,11 @@ impl Drop for HtmlTemplateElement {
 }
 
 impl Clone for HtmlTemplateElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_template_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_template_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlTemplateElement cloned on a thread the engine cannot be reached from");
         HtmlTemplateElement(self.0)
     }
 }
@@ -5544,6 +6032,11 @@ impl core::ops::Deref for HtmlTemplateElement {
 /// interface `HTMLTextAreaElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlTextAreaElement(core::ptr::NonNull<ffi::margen_html_text_area_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlTextAreaElement {}
+unsafe impl Sync for HtmlTextAreaElement {}
 
 unsafe impl Handle for HtmlTextAreaElement {
     type Raw = ffi::margen_html_text_area_element;
@@ -5581,8 +6074,11 @@ impl Drop for HtmlTextAreaElement {
 }
 
 impl Clone for HtmlTextAreaElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_text_area_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_text_area_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlTextAreaElement cloned on a thread the engine cannot be reached from");
         HtmlTextAreaElement(self.0)
     }
 }
@@ -5606,6 +6102,11 @@ impl core::ops::Deref for HtmlTextAreaElement {
 /// interface `HTMLTimeElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlTimeElement(core::ptr::NonNull<ffi::margen_html_time_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlTimeElement {}
+unsafe impl Sync for HtmlTimeElement {}
 
 unsafe impl Handle for HtmlTimeElement {
     type Raw = ffi::margen_html_time_element;
@@ -5643,8 +6144,11 @@ impl Drop for HtmlTimeElement {
 }
 
 impl Clone for HtmlTimeElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_time_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_time_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlTimeElement cloned on a thread the engine cannot be reached from");
         HtmlTimeElement(self.0)
     }
 }
@@ -5668,6 +6172,11 @@ impl core::ops::Deref for HtmlTimeElement {
 /// interface `HTMLTitleElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlTitleElement(core::ptr::NonNull<ffi::margen_html_title_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlTitleElement {}
+unsafe impl Sync for HtmlTitleElement {}
 
 unsafe impl Handle for HtmlTitleElement {
     type Raw = ffi::margen_html_title_element;
@@ -5705,8 +6214,11 @@ impl Drop for HtmlTitleElement {
 }
 
 impl Clone for HtmlTitleElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_title_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_title_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlTitleElement cloned on a thread the engine cannot be reached from");
         HtmlTitleElement(self.0)
     }
 }
@@ -5730,6 +6242,11 @@ impl core::ops::Deref for HtmlTitleElement {
 /// interface `HTMLUListElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmluListElement(core::ptr::NonNull<ffi::margen_htmlu_list_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmluListElement {}
+unsafe impl Sync for HtmluListElement {}
 
 unsafe impl Handle for HtmluListElement {
     type Raw = ffi::margen_htmlu_list_element;
@@ -5767,8 +6284,11 @@ impl Drop for HtmluListElement {
 }
 
 impl Clone for HtmluListElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_htmlu_list_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_htmlu_list_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmluListElement cloned on a thread the engine cannot be reached from");
         HtmluListElement(self.0)
     }
 }
@@ -5792,6 +6312,11 @@ impl core::ops::Deref for HtmluListElement {
 /// interface `HTMLUnknownElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlUnknownElement(core::ptr::NonNull<ffi::margen_html_unknown_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlUnknownElement {}
+unsafe impl Sync for HtmlUnknownElement {}
 
 unsafe impl Handle for HtmlUnknownElement {
     type Raw = ffi::margen_html_unknown_element;
@@ -5829,8 +6354,11 @@ impl Drop for HtmlUnknownElement {
 }
 
 impl Clone for HtmlUnknownElement {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_html_unknown_element_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_html_unknown_element_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "HtmlUnknownElement cloned on a thread the engine cannot be reached from");
         HtmlUnknownElement(self.0)
     }
 }
@@ -5854,6 +6382,11 @@ impl core::ops::Deref for HtmlUnknownElement {
 /// interface `RadioNodeList`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct RadioNodeList(core::ptr::NonNull<ffi::margen_radio_node_list>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for RadioNodeList {}
+unsafe impl Sync for RadioNodeList {}
 
 unsafe impl Handle for RadioNodeList {
     type Raw = ffi::margen_radio_node_list;
@@ -5891,8 +6424,11 @@ impl Drop for RadioNodeList {
 }
 
 impl Clone for RadioNodeList {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_radio_node_list_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_radio_node_list_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "RadioNodeList cloned on a thread the engine cannot be reached from");
         RadioNodeList(self.0)
     }
 }
@@ -5916,6 +6452,11 @@ impl core::ops::Deref for RadioNodeList {
 /// interface `SubmitEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct SubmitEvent(core::ptr::NonNull<ffi::margen_submit_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for SubmitEvent {}
+unsafe impl Sync for SubmitEvent {}
 
 unsafe impl Handle for SubmitEvent {
     type Raw = ffi::margen_submit_event;
@@ -5953,8 +6494,11 @@ impl Drop for SubmitEvent {
 }
 
 impl Clone for SubmitEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_submit_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_submit_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "SubmitEvent cloned on a thread the engine cannot be reached from");
         SubmitEvent(self.0)
     }
 }
@@ -5978,6 +6522,11 @@ impl core::ops::Deref for SubmitEvent {
 /// interface `ToggleEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct ToggleEvent(core::ptr::NonNull<ffi::margen_toggle_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for ToggleEvent {}
+unsafe impl Sync for ToggleEvent {}
 
 unsafe impl Handle for ToggleEvent {
     type Raw = ffi::margen_toggle_event;
@@ -6015,8 +6564,11 @@ impl Drop for ToggleEvent {
 }
 
 impl Clone for ToggleEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_toggle_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_toggle_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "ToggleEvent cloned on a thread the engine cannot be reached from");
         ToggleEvent(self.0)
     }
 }
@@ -6040,6 +6592,11 @@ impl core::ops::Deref for ToggleEvent {
 /// interface `ValidityState`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct ValidityState(core::ptr::NonNull<ffi::margen_validity_state>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for ValidityState {}
+unsafe impl Sync for ValidityState {}
 
 unsafe impl Handle for ValidityState {
     type Raw = ffi::margen_validity_state;
@@ -6073,8 +6630,11 @@ impl Drop for ValidityState {
 }
 
 impl Clone for ValidityState {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_validity_state_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_validity_state_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "ValidityState cloned on a thread the engine cannot be reached from");
         ValidityState(self.0)
     }
 }

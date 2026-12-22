@@ -157,6 +157,7 @@ public:
     static RefPtr<CSSValue> extractTextBoxShorthand(ExtractorState&);
     static RefPtr<CSSValue> extractTextDecorationSkipShorthand(ExtractorState&);
     static RefPtr<CSSValue> extractTextDecorationShorthand(ExtractorState&);
+    static RefPtr<CSSValue> extractTextSpacingShorthand(ExtractorState&);
     static RefPtr<CSSValue> extractTextWrapShorthand(ExtractorState&);
     static RefPtr<CSSValue> extractTimelineTriggerActivationRangeShorthand(ExtractorState&);
     static RefPtr<CSSValue> extractTimelineTriggerActiveRangeShorthand(ExtractorState&);
@@ -258,6 +259,7 @@ public:
     static void extractTextBoxShorthandSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
     static void extractTextDecorationSkipShorthandSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
     static void extractTextDecorationShorthandSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
+    static void extractTextSpacingShorthandSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
     static void extractTextWrapShorthandSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
     static void extractTimelineTriggerActivationRangeShorthandSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
     static void extractTimelineTriggerActiveRangeShorthandSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
@@ -1027,6 +1029,33 @@ template<> struct PropertyExtractorAdaptor<CSSPropertyTextDecoration> {
             return functor(CSS::Keyword::None { });
 
         return functor(SpaceSeparatedTuple { textDecorationLineValue(), textDecorationThicknessValue(), textDecorationStyleValue(), textDecorationColorValue() });
+    }
+};
+
+template<> struct PropertyExtractorAdaptor<CSSPropertyTextSpacing> {
+    // text-spacing: none | auto | [ <'text-spacing-trim'> || <'text-autospace'> ]
+    // It has no way to write auto for only one of its longhands.
+    static bool canRepresent(const ExtractorState& state)
+    {
+        return (state.style.textSpacingTrim() == TextSpacingTrim { CSS::Keyword::Auto { } }) == state.style.textAutospace().isAuto();
+    }
+
+    template<typename F> decltype(auto) computedValue(ExtractorState& state, F&& functor) const
+    {
+        auto trim = state.style.textSpacingTrim();
+        auto autospace = state.style.textAutospace();
+
+        if (autospace.isAuto())
+            return functor(CSS::Keyword::Auto { });
+        if (trim == TextSpacingTrim { CSS::Keyword::SpaceAll { } } && autospace.isNoAutospace())
+            return functor(CSS::Keyword::None { });
+
+        // A longhand that is left out of the shorthand is normal, whatever its initial value.
+        if (autospace.isNormal())
+            return functor(trim);
+        if (trim == TextSpacingTrim { CSS::Keyword::Normal { } })
+            return functor(autospace);
+        return functor(SpaceSeparatedTuple { trim, autospace });
     }
 };
 
@@ -2627,7 +2656,9 @@ inline RefPtr<CSSValue> ExtractorCustom::extractFontShorthand(ExtractorState& st
 {
     auto& description = state.style.fontDescription();
     auto fontWidth = fontWidthKeyword(description.width());
-    auto fontStyle = fontStyleKeyword(description.fontStyleSlope(), description.fontStyleAxis());
+    // The shorthand is written with keywords only. `oblique 14deg` has the slope of the keyword `oblique` but computes to the angle,
+    // so it is as inexpressible as any other angle.
+    auto fontStyle = description.isObliqueAngleExplicit() ? std::nullopt : fontStyleKeyword(description.fontStyleSlope(), description.fontStyleAxis());
 
     auto propertiesResetByShorthandAreExpressible = [&] {
         // The font shorthand can express "font-variant-caps: small-caps". Overwrite with "normal" so we can use isAllNormal to check that all the other settings are normal.
@@ -3008,6 +3039,20 @@ inline void ExtractorCustom::extractTextDecorationSkipShorthandSerialization(Ext
         return;
     }
     RELEASE_ASSERT_NOT_REACHED();
+}
+
+inline RefPtr<CSSValue> ExtractorCustom::extractTextSpacingShorthand(ExtractorState& state)
+{
+    if (!PropertyExtractorAdaptor<CSSPropertyTextSpacing>::canRepresent(state))
+        return nullptr;
+    return extractCSSValue<CSSPropertyTextSpacing>(state);
+}
+
+inline void ExtractorCustom::extractTextSpacingShorthandSerialization(ExtractorState& state, StringBuilder& builder, const CSS::SerializationContext& context)
+{
+    if (!PropertyExtractorAdaptor<CSSPropertyTextSpacing>::canRepresent(state))
+        return;
+    extractSerialization<CSSPropertyTextSpacing>(state, builder, context);
 }
 
 inline RefPtr<CSSValue> ExtractorCustom::extractTextWrapShorthand(ExtractorState& state)

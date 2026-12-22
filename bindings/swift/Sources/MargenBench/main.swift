@@ -40,8 +40,8 @@ func measure(_ operation: (Int) -> Void) -> Double {
     return best * 1e6
 }
 
-Library.initialize()   // this thread is the document thread
-let document = try Document(nil)
+Library.initialize()
+let document = try Window().document   // an empty window; its document
 let element = try document.createElement("div")
 _ = try document.appendChild(element)
 let target = try document.createElement("span")
