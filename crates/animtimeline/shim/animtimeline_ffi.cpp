@@ -673,7 +673,7 @@ static void copyEffectTiming(const EffectTiming& timing, margen_effect_timing& o
         [&](const String&) { out.duration_auto = 1; });
     out.direction = playbackDirectionValue(timing.direction);
     out.easing = copyOut(timing.easing, &out.easing_len);
-    out.end_time = out.active_duration = out.local_time = out.progress = out.current_iteration = 0;
+    out.start_time = out.end_time = out.active_duration = out.local_time = out.progress = out.current_iteration = 0;
     out.local_time_resolved = out.progress_resolved = out.current_iteration_resolved = 0;
 }
 
@@ -690,6 +690,7 @@ int margen_animation_effect_timing(WebAnimation* handle, int computed, margen_ef
     auto timing = effect->getBindingsComputedTiming();
     copyEffectTiming(timing, *out);
     int resolved;
+    out->start_time = milliseconds(timing.startTime, &resolved);
     out->end_time = milliseconds(timing.endTime, &resolved);
     out->active_duration = milliseconds(timing.activeDuration, &resolved);
     out->local_time = milliseconds(timing.localTime, &out->local_time_resolved);

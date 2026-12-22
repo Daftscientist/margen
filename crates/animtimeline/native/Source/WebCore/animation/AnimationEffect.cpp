@@ -138,6 +138,10 @@ ComputedEffectTiming AnimationEffect::getComputedTiming(UseCachedCurrentTime use
     computedTiming.duration = computedDuration;
     computedTiming.direction = m_timing.direction;
     computedTiming.easing = RefPtr { m_timing.timingFunction }->cssText();
+    // https://drafts.csswg.org/web-animations-2/#dom-computedeffecttiming-starttime
+    // The start time of an effect is its own zero: the delay is part of the time from the start time to the end time (endTime
+    // includes it), not an offset of the start. Zero is of the same kind as the end time.
+    computedTiming.startTime = m_timing.endTime.matchingZero();
     computedTiming.endTime = m_timing.endTime;
     computedTiming.activeDuration = m_timing.activeDuration;
     computedTiming.localTime = data.localTime;

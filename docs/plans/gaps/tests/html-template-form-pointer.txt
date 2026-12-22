@@ -1,2 +1,0 @@
-wpt-case	html/syntax/parsing/resources/template.dat | <br>BC<form>D<div>E</form>F</div>G (innerHTML in template)
-wpt-case	html/syntax/parsing/resources/template.dat | <form><form> (innerHTML in template)

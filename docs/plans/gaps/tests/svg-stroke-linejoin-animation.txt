@@ -1,5 +1,0 @@
-wpt-case	web-animations/animation-model/animation-types/accumulation-per-property-002.html | stroke-linejoin: "round" onto "miter"
-wpt-case	web-animations/animation-model/animation-types/addition-per-property-002.html | stroke-linejoin: "round" onto "miter"
-wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | stroke-linejoin uses discrete animation when animating between "round" and "miter" with effect easing
-wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | stroke-linejoin uses discrete animation when animating between "round" and "miter" with keyframe easing
-wpt-case	web-animations/animation-model/animation-types/interpolation-per-property-002.html | stroke-linejoin uses discrete animation when animating between "round" and "miter" with linear easing

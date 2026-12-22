@@ -4,7 +4,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 
 | | |
 |---|---|
-| Tests in this group | 2 (2 WPT cases); the list is [tests/html-template-form-pointer.txt](tests/html-template-form-pointer.txt) |
+| Tests in this group | 2 (2 WPT cases) (all pass now; the list file is removed) |
 | First goal (stage) | document |
 | Crates | `markdom` |
 | Effort estimate | 0.5 days |
@@ -20,9 +20,15 @@ Inside a template (innerHTML with a template context) a &lt;form> inside a &lt;f
 
 Note: 2 cases in template.dat.
 
+### Result
+
+Done 2026-12-22 (`gap-parser-anim`). Both tests pass in the engine job, with no regression.
+
+The cause was a step earlier than the brief says: `isParsingTemplateContents()` asks for a template in the stack of open elements, which a fragment parsed with a template context (innerHTML on a template) does not have, so the form element pointer was set and the nested `<form>` dropped. It is also true now for a fragment whose context is a template (the stack of template insertion modes is not empty). The form start tags of "in body" and "in table" go through one function, which inside template contents inserts the form with `insertHTMLElement`, so the pointer is never set there. `insertHTMLFormElement` in `HTMLConstructionSite.cpp` is now only called outside template contents and always sets the pointer.
+
 ### Done when
 
-- every test of [tests/html-template-form-pointer.txt](tests/html-template-form-pointer.txt) passes in the engine job, or the ones that still fail are named in this file with the failure line and moved to the group that owns their new cause
+- every test of the group's list passes in the engine job, or the ones that still fail are named in this file with the failure line and moved to the group that owns their new cause
 - no regression against `tests/wpt/baseline.tsv` and the LayoutTests baseline; the baselines are updated the way the area's README says
 - `margen-build` of the touched crates is green
 - the crate's plan and README, `docs/STUBS.md` and `docs/DECISIONS.md` say exactly what works and what does not after this change; `scripts/check-doc-links.py` passes
