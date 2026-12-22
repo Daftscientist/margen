@@ -2,7 +2,7 @@
 //! tree is filled by the installer, and renderers join their document's tree as they are created.
 //!
 //! This is its own test binary because a registered installer lasts for the whole process (see `rendertree::integrated`).
-//! The installer here installs the probe family, as `installProbe` does in `webkit/Source/Margen/g5_plumbing.cpp`.
+//! The installer here installs the probe family, as `installProbe` does in `native/Source/Margen/g5_plumbing.cpp`.
 
 use rendertree::{integrated, Document, DocumentId, Renderer, StageKind, StageServices, Status};
 use std::sync::Mutex;
