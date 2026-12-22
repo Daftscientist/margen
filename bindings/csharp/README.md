@@ -2,7 +2,7 @@
 
 C# bindings for Margen's web APIs: the same `Document`, `Element`, `EventTarget`, `Event` and friends that a web page's script has, with the same names and behaviour, called from .NET.
 
-Status: **tested** with .NET 8 on Linux in CI, against the C test double in `../testdouble`: the shared conformance suite (`../conformance`; 33 of its 34 cases run, 1 cannot exist in C#: a union of the wrong type does not compile), 27 xunit tests, and a per-call cost benchmark (`bench/bench.sh`). Not tested on Windows or macOS, and not yet run against the real library, which is still being built.
+Status: **tested** with .NET 8 on Linux in CI, against the C test double in `../testdouble`: the shared conformance suite (`../conformance`; 32 of its 34 cases run, 2 cannot exist in C#: a union of the wrong type does not compile, and a wrapper is never released through a queue), 40 xunit tests (among them calls from 16 threads at once, the `Task` variants, and what a call costs), and a per-call cost benchmark (`bench/bench.sh`). Not tested on Windows or macOS; its thread tests and a measurement of what a call costs also run against `libmargen` in the engine run ([conformance/run-engine.sh](../conformance/run-engine.sh)), but the rest of the package is not run against the real library yet.
 
 C# is not one of Margen's supported languages yet (Rust, C, C++, Python and Bun are; [docs/BINDINGS.md](../../docs/BINDINGS.md#supported-languages-decided-2026-12-21)). This package is kept building and tested, and is not released or promised until C# is added to that list.
 
@@ -12,7 +12,8 @@ The package uses P/Invoke, with unmanaged function pointers for callbacks. It lo
 
 | File | What it is |
 |---|---|
-| `src/Margen/Native.cs`, `src/Margen/Runtime.cs` | Hand-written. Finds the library, converts strings, owns handles, reports callback exceptions. |
+| `src/Margen/Native.cs`, `src/Margen/Runtime.cs` | Hand-written. Finds the library, converts strings, owns handles, runs the `Task` variants on their worker, reports callback exceptions. |
+| `src/Margen/Window.cs` | Hand-written. `new Window()` makes an empty window with the default settings; `window.Document` is the document. |
 | `src/Margen/Errors.cs` | Hand-written. One exception class per `DOMException` name. |
 | `src/Margen/Dom.cs` | **Generated** from the templates in [`../templates/csharp`](../templates/csharp). Do not edit. One class per interface, plus the P/Invoke declarations. |
 | `tests/Margen.Tests` | Tests, run against the C test double in `../testdouble`. `TestSupport.cs` is test-only and never shipped. |
@@ -22,7 +23,7 @@ The package uses P/Invoke, with unmanaged function pointers for callbacks. It lo
 ```csharp
 using Margen;
 
-var document = new Document(null);
+var document = new Window().Document;   // the document of an empty window
 var div = document.CreateElement("div");
 div.ClassList.Add("card", "wide");
 div.Id = "main";
@@ -57,8 +58,8 @@ The library is found through `Library.Load("/path/to/libmargen.so")`, the enviro
 
 ## Rules to know
 
-- **One thread.** The thread that makes the first call is the document thread (`Library.Initialize()` makes the choice explicit). Call the API only from it, and not across an `await` that may resume on another thread.
-- **Handles are references.** Each wrapper owns one reference to an engine object. `Dispose()` drops it at once (on the document thread). A wrapper that is just forgotten is finalized by the garbage collector, on the finalizer thread, so its release is queued; call `Library.DrainReleaseQueue()` from your main loop to run the queue.
+- **Any thread, and `Task`.** Call the API from any thread, and across an `await` that resumes on another one: the engine has a thread of its own, and a call from another thread is handed to it and waits for the result. Every operation has a `<Name>Async` variant that returns a `Task` (`await element.SetAttributeAsync("a", "b")`): the call runs on one worker thread, in the order the calls were started, and the caller does not wait (its continuation runs on the thread pool, never on the worker). `Library.RunAsync(() => ...)` runs several calls in one task. A listener runs on the thread whose call caused it, and a failing call reads its own error.
+- **Handles are references.** Each wrapper owns one reference to an engine object. `Dispose()` drops it at once, on any thread. A wrapper that is just forgotten is finalized by the garbage collector, on the finalizer thread, and releases at once too. `Library.DrainReleaseQueue()` remains only for a program that queued releases itself.
 - **Listeners and cycles.** The engine keeps a listener's delegate alive until the listener dies, and a listener lives while its target does. A delegate that holds its own target makes a loop that neither .NET nor the engine can see, so neither is ever freed. Get the target from `e.CurrentTarget` instead, as the tests do.
 - **Exceptions in callbacks** go to `Library.CallbackExceptionHandler` (default: standard error) and do not reach the engine; the next listener still runs, as in a browser.
 - **Callback arguments** are wrapped with a reference of their own, so you may keep an `event` after the callback returns.

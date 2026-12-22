@@ -20,22 +20,22 @@ Bun and Node are one npm package, `margen`, with the same generated classes on t
 
 Everything here runs on **every push**, by [`.github/workflows/bindings.yml`](../.github/workflows/bindings.yml), twice:
 
-- **Against the real engine**, for the supported languages: the engine job builds `libmargen` from the crates on a Depot builder ([`scripts/margen-bindings`](../scripts/margen-bindings)) and runs the shared conformance suite in Rust (a test of the `margen` crate), C, C++, Python and Bun against it ([`conformance/run-engine.sh`](conformance/run-engine.sh)). The job needs the repository's Depot credentials, like the engine workflow; until they are set it fails, and `scripts/margen-bindings` runs the same thing by hand.
-- **Against the C test double** (below), for every language, on a GitHub-hosted Ubuntu Linux x86-64 runner with each language's own toolchain installed: quick, and the only run for Node, Go, C# and Swift.
+- **Against the real engine**, for the supported languages: the engine job builds `libmargen` from the crates on a Depot builder ([`scripts/margen-bindings`](../scripts/margen-bindings)) and runs the shared conformance suite in Rust (a test of the `margen` crate), C, C++, Python and Bun against it, then the thread tests and the per-call cost measurement of Node, Go, C# and Swift ([`conformance/run-engine.sh`](conformance/run-engine.sh)). The job needs the repository's Depot credentials, like the engine workflow; until they are set it fails, and `scripts/margen-bindings` runs the same thing by hand.
+- **Against the C test double** (below), for every language, on a GitHub-hosted Ubuntu Linux x86-64 runner with each language's own toolchain installed: quick, and the only run of the rest of the Node, Go, C# and Swift packages (their thread tests also run against the engine, as above).
 
-On the engine (2026-12-22): Rust 30 cases run and 4 not applicable, C 32 and 2, C++ 33 and 1, Python all 34, Bun 33 and 1. Python and Bun bind only the part of the API the suite uses so far ([STUBS.md](../docs/STUBS.md#bindings-on-the-real-engine-2026-12-22)). Against the test double:
+On the engine (2026-12-22): Rust 30 cases run and 4 not applicable, C 32 and 2, C++ 33 and 1, Python 33 and 1, Bun 33 and 1 (the case that every language but C and C++ skips is the queued release of a wrapper dropped on another thread: Python, Rust, Go, C#, Swift and Node release it at once, through the hand-over, and Bun never drops one off its thread; C and C++ still queue with `margen_release_later`). Python and Bun bind only the part of the API the suite uses so far ([STUBS.md](../docs/STUBS.md#bindings-on-the-real-engine-2026-12-22)). Against the test double:
 
 | Language | Toolchain in CI | Shared conformance suite | The package's own tests | Also |
 |---|---|---|---|---|
-| Bun | Bun 1.x (`oven-sh/setup-bun`) | 33 cases run, 1 not applicable | 6 checks: backend choice, errors, `bun build --compile`, a wrong `MARGEN_BACKEND` | per-call benchmark |
-| Node | Node 20 (`actions/setup-node`) | all 34 run | 34 tests of the addon backend | per-call benchmark |
-| Python | CPython 3.12 (`actions/setup-python`) | all 34 run | 32 tests, among them the conformance runner and the struct layouts | per-call benchmark; the template tests |
-| Go | Go 1.22 (`actions/setup-go`) | 32 run, 2 not applicable | the package's tests | per-call benchmark |
-| C# | .NET 8 (`actions/setup-dotnet`) | 33 run, 1 not applicable | 27 xunit tests | per-call benchmark |
-| Swift | Swift 5.10 on Linux (the `swift:5.10` image: `setup-swift` does not support the runner's Ubuntu) | 31 run, 3 not applicable | 19 XCTest cases | per-call benchmark |
-| C, C++ | the runner's `cc` and `c++` | C 32 run, 2 not applicable; C++ 33 run, 1 not applicable | | |
+| Bun | Bun 1.x (`oven-sh/setup-bun`) | 33 cases run, 1 not applicable | 10 checks: backend choice, errors, `bun build --compile`, a wrong `MARGEN_BACKEND`, tasks taking turns, the event loop between calls, the promise variants, what a call costs; and 9 of the semantics suite | per-call benchmark |
+| Node | Node 20 (`actions/setup-node`) | 33 run, 1 not applicable | 39 tests of the addon backend, among them worker threads that each load the addon, a listener on the dispatching thread, the promise variants and what a call costs | per-call benchmark |
+| Python | CPython 3.12 (`actions/setup-python`) | 33 run, 1 not applicable | 60 tests, among them the conformance runner, the struct layouts, the threads and asyncio tests and the semantics suite (also run with the test double under AddressSanitizer) | per-call benchmark; the template tests |
+| Go | Go 1.22 (`actions/setup-go`) | 31 run, 3 not applicable | the package's tests, among them 16 goroutines on one document, a failure reading its own error, a listener on the calling goroutine, finalisers releasing without a queue, and what a call costs | per-call benchmark |
+| C# | .NET 8 (`actions/setup-dotnet`) | 32 run, 2 not applicable | 40 xunit tests, among them 16 threads on one document, the `Task` variants (results, faults, order, many at once) and what a call costs | per-call benchmark |
+| Swift | Swift 5.10 on Linux (the `swift:5.10` image: `setup-swift` does not support the runner's Ubuntu) | 30 run, 4 not applicable | 28 XCTest cases, among them many threads on one document, the `async` overloads and what a call costs | per-call benchmark |
+| C, C++ | the runner's `cc` and `c++` | C 32 run, 2 not applicable; C++ 33 run, 1 not applicable | the semantics suites (`test/semantics.c`, `test/semantics.cpp`), built with AddressSanitizer and UndefinedBehaviorSanitizer | |
 
-- The **conformance suite** ([conformance](conformance/README.md)) is one language-neutral list of 34 behaviours that every language runs in full: handles and reference counts, object identity, strings (UTF-8, embedded NUL, non-ASCII, empty, very long), nullable and optional values, exceptions and the last error, callbacks in both directions, inheritance and downcasting, releasing from another thread, and the document-thread rule. A case that a language cannot run (Go has no unpaired surrogate to build; Swift closures cannot throw) says so in the case file, with the reason; that is the only way to skip. A script, `conformance/check.py`, fails the build when any language did not report a case. The last job of the workflow runs it over the test double's reports, and the engine job over the five engine reports (`check.py --engine`).
+- The **conformance suite** ([conformance](conformance/README.md)) is one language-neutral list of 34 behaviours that every language runs in full: handles and reference counts, object identity, strings (UTF-8, embedded NUL, non-ASCII, empty, very long), nullable and optional values, exceptions and the last error, callbacks in both directions, inheritance and downcasting, releasing from another thread, and calls from any thread. A case that a language cannot run (Go has no unpaired surrogate to build; Swift closures cannot throw) says so in the case file, with the reason; that is the only way to skip. A script, `conformance/check.py`, fails the build when any language did not report a case. The last job of the workflow runs it over the test double's reports, and the engine job over the five engine reports (`check.py --engine`).
 - The **struct layouts** are checked: [`layout/check.py`](layout/check.py) compiles a C program against the real headers (and the test double's) that prints `sizeof` and `offsetof` of every dictionary and union struct and of `margen_window_init`, and compares them with the `ctypes` classes of the Python package and with the layout code of the Bun backend. A struct that is smaller than the engine's is memory corruption (the engine's `margen_*_default` writes the whole struct), which a suite run under the usual allocator does not notice, so the engine job also runs Python under `PYTHONMALLOC=malloc`.
 - The **generated files** are checked too: `render.py --check` (every language's generated classes are what the templates write now) and `margen-bindgen --check` (the C headers, glue and Rust wrappers).
 - **Rust** uses the same C ABI, but its generated wrappers declare the whole ABI (some 1,800 functions) and the test double implements a few dozen, so it runs against the engine only ([`crates/margen/tests/conformance.rs`](../crates/margen/tests/conformance.rs)).
@@ -47,14 +47,14 @@ Run them yourself: `sh test.sh` runs the template tests and the tests of every l
 
 Each language package has the same parts:
 
-1. a **runtime layer**, written by hand: finding the library, strings, ownership of objects, errors, callbacks and the document thread. It follows the rules of the ABI document and is the same shape in every language;
+1. a **runtime layer**, written by hand: finding the library, strings, ownership of objects, errors, callbacks and threads. It follows the rules of the ABI document and is the same shape in every language;
 2. the **generated code**, one class per interface (`dom.py`, `Dom.cs`, ...). Do not edit it: it is written by the templates in [templates](templates/README.md);
-3. **tests**: the shared conformance runner and the language's own tests, against the test double, and for the supported languages the conformance runner against the engine too; both libraries count live objects and strings, so the tests also check that nothing leaks;
+3. **tests**: the shared conformance runner and the language's own tests, against the test double, and for the supported languages the conformance runner, the threads tests and the semantics suite against the engine too; both libraries count live objects and strings, so the tests also check that nothing leaks;
 4. a **benchmark** (`bench/`) of what one call costs.
 
 ## The test double
 
-[testdouble](testdouble) is a small C library that implements the part of the DOM that the tests need (documents, elements, events, listeners, class lists) behind the real C ABI. It lets every language be tested in seconds, without building the engine, and it counts live objects, live strings and calls from the wrong thread (as the engine does when its `margen_testing_enable()` is called), so that a leak or a threading mistake in a binding fails a test. It follows the real ABI's names and rules, so the C and C++ runners compile against the real headers and run against either library. It is built with `cc` alone: `testdouble/build.sh`.
+[testdouble](testdouble) is a small C library that implements the part of the DOM that the tests need (documents, elements, events, listeners, class lists) behind the real C ABI. It lets every language be tested in seconds, without building the engine, and it counts live objects and live strings (as the engine does when its `margen_testing_enable()` is called), so that a leak in a binding fails a test. Like the engine it takes calls from any thread (one at a time, behind a recursive lock) and runs a callback on the calling thread. It follows the real ABI's names and rules, so the C and C++ runners compile against the real headers and run against either library. It is built with `cc` alone: `testdouble/build.sh`.
 
 It is for tests only; it is never shipped.
 
@@ -68,7 +68,7 @@ It is for tests only; it is never shipped.
 
 - **no-op call**: a function of the library that does nothing (`margen_abi_version`): the bare crossing;
 - **string round trip**: set an element's `id`, read it back (two crossings, a string each way);
-- **handle retain and release**: read `firstChild`: the library retains the child, and the wrapper releases it when it is dropped (in the languages with a garbage collector the release happens after a collection and is queued for the document thread, so that cost is in the number);
+- **handle retain and release**: read `firstChild`: the library retains the child, and the wrapper releases it when it is dropped (in the languages with a garbage collector the release happens after a collection, and the cost of it is in the number);
 - **callback**: dispatch an event to one listener whose function does nothing: the library calls the binding.
 
 Nanoseconds per operation (the best of four timed runs), on a shared GitHub-hosted Linux x86-64 runner with 4 virtual cores, each language built the way its tests are (optimised where the language has the choice: Go and C# by default, Swift in release mode):
@@ -80,4 +80,23 @@ Nanoseconds per operation (the best of four timed runs), on a shared GitHub-host
 | handle retain and release | 1600 | 276 | 181 | 498 | 97 | 41 |
 | callback                  | 3613 | 443 | 776 | 992 | 140 | 81 |
 
-How to read it: the numbers are from one shared machine on one day and vary by a few tens of percent from run to run, so compare orders of magnitude, not neighbours. The no-op calls of C# and Swift are at the floor of what the timer can resolve (the foreign call is a direct call there). Python's `ctypes` pays hundreds of nanoseconds for every call; JavaScript and the compiled languages pay tens or less. What the table says for design is in [Cost of a call](../docs/BINDINGS.md#cost-of-a-call): one crossing per call, no thread hop, strings converted once, so batch coarse-grained calls.
+### On and off the document thread
+
+The table above is against the test double, which has no engine thread. Against the real engine a call has two costs: on the document thread it is direct, and from any other thread it is handed over and the caller waits ([BINDINGS.md, section 18](../docs/BINDINGS.md#18-threading)). Every language measures it in its own tests (`margen-abi`'s `tests/hand_over.rs`, `crates/margen/tests/threads.rs`, `bindings/c/test/semantics.c`, `bindings/cpp/test/semantics.cpp`, `bindings/python/tests/test_threads.py`, `bindings/js/test/bun.test.mjs` and `dom.test.js`, `bindings/go/margen/threads_test.go`, `bindings/csharp/tests/Margen.Tests/ThreadTests.cs`, `bindings/swift/Tests/MargenTests/ThreadTests.swift`) and the engine run prints them. Nanoseconds per call on the Depot builder (2026-12-22), a read of one value from a class list or an element, best of one run; the engine thread was idle:
+
+| Language | On the document thread | From another thread | What "on" means |
+|---|---:|---:|---|
+| `margen-abi` (C++ fixture, from Rust) | 4 | 2,900 | a call inside `run_on_document_thread` |
+| Rust, `element.id()` | 42 | 3,200 | inside `window.batch`; `setAttribute` 127 and 2,400 |
+| C, `classList.length` | 26 | 4,200 | inside `margen_run_on_document_thread` (built with AddressSanitizer, so every number is higher than an optimised build's) |
+| C++, `classList.length` | 27 | 4,200 | inside `Window::batch` (AddressSanitizer too) |
+| Python, `element.tag_name` | 1,080 | 5,300 | inside `window.batch`; `ctypes` itself costs about 1,000 |
+| Bun, `element.tagName` | | 3,100 to 12,000 | the JavaScript thread is never the engine's, so there is no "on"; `setAttribute` 2,100 to 6,200 |
+| Node, `element.tagName` | | 2,100 | same as Bun; awaiting `getAttributeAsync` costs 27,000 (a turn of the event loop for each call) |
+| Go, `element.TagName` | | 2,300 to 4,900 | a goroutine is never on the engine's thread; the same on a locked and on a free goroutine, since nothing in the package needs the lock |
+| C#, `element.TagName` | | 6,500 | the same; awaiting `GetAttributeAsync` costs 15,000 |
+| Swift, `element.tagName` | | 4,500 | the same |
+
+Runs on the shared builder vary by a factor of two or more (Bun's runs on the same day gave 3,100 and 12,000, C's 4,200 and 14,600 while another build was running), so read these as "a few microseconds off the thread, tens of nanoseconds on it, and the batch is worth it above a handful of calls". The hand-over is a short spin and then a wait on a condition variable; without the spin it was 8,600 (DECISIONS.md, "any thread can call anything"). The test double's costs are not these numbers: it has no thread to hand over to.
+
+How to read the table above: the numbers are from one shared machine on one day and vary by a few tens of percent from run to run, so compare orders of magnitude, not neighbours. The no-op calls of C# and Swift against the test double are at the floor of what the timer can resolve (the foreign call is a direct call there). Python's `ctypes` pays hundreds of nanoseconds for every call; JavaScript and the compiled languages pay tens or less. What the table says for design is in [Cost of a call](../docs/BINDINGS.md#cost-of-a-call): one crossing per call, one hand-over when the caller is not on the document thread, strings converted once, so batch coarse-grained calls.

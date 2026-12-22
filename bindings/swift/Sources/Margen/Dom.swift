@@ -124,7 +124,7 @@ public enum StringOrElementCreationOptions {
 }
 
 /// The `EventTarget` interface (`margen_event_target`).
-public class EventTarget: Hashable {
+public class EventTarget: Hashable, @unchecked Sendable {
     internal let handle: OpaquePointer
 
     /// The C function that drops a reference, for every interface that extends `EventTarget`.
@@ -169,6 +169,12 @@ public class EventTarget: Hashable {
         try Runtime.check(margen_event_target_add_event_listener(handle, arena.str(`type`), `listener`?.handle, `options`?.makeC(arena)))
     }
 
+    /// `undefined addEventListener(DOMString type, EventListener? listener, optional (AddEventListenerOptions or boolean) options = false)`, run on the library's actor (`Engine.shared`): the same call, for code that awaits, so the caller's
+    /// thread is free while the engine works. Calls that go through the actor run one at a time.
+    public func `addEventListener`(_ `type`: String, _ `listener`: EventListener?, _ `options`: AddEventListenerOptionsOrBool? = nil) async throws {
+        return try await Engine.shared.run { try self.`addEventListener`(`type`, `listener`, `options`) }
+    }
+
     /// `boolean dispatchEvent(Event event)`
     @discardableResult
     public func `dispatchEvent`(_ `event`: Event) throws -> Bool {
@@ -177,6 +183,13 @@ public class EventTarget: Hashable {
         var result = false
         try Runtime.check(margen_event_target_dispatch_event(handle, `event`.handle, &result))
         return result
+    }
+
+    /// `boolean dispatchEvent(Event event)`, run on the library's actor (`Engine.shared`): the same call, for code that awaits, so the caller's
+    /// thread is free while the engine works. Calls that go through the actor run one at a time.
+    @discardableResult
+    public func `dispatchEvent`(_ `event`: Event) async throws -> Bool {
+        return try await Engine.shared.run { try self.`dispatchEvent`(`event`) }
     }
 }
 
@@ -217,6 +230,13 @@ public class Node: EventTarget {
         return wrapNode(result)!
     }
 
+    /// `[CEReactions] Node appendChild(Node node)`, run on the library's actor (`Engine.shared`): the same call, for code that awaits, so the caller's
+    /// thread is free while the engine works. Calls that go through the actor run one at a time.
+    @discardableResult
+    public func `appendChild`(_ `node`: Node) async throws -> Node {
+        return try await Engine.shared.run { try self.`appendChild`(`node`) }
+    }
+
     /// `boolean hasChildNodes()`
     @discardableResult
     public func `hasChildNodes`() throws -> Bool {
@@ -225,6 +245,13 @@ public class Node: EventTarget {
         var result = false
         try Runtime.check(margen_node_has_child_nodes(handle, &result))
         return result
+    }
+
+    /// `boolean hasChildNodes()`, run on the library's actor (`Engine.shared`): the same call, for code that awaits, so the caller's
+    /// thread is free while the engine works. Calls that go through the actor run one at a time.
+    @discardableResult
+    public func `hasChildNodes`() async throws -> Bool {
+        return try await Engine.shared.run { try self.`hasChildNodes`() }
     }
 }
 
@@ -272,11 +299,24 @@ public class Element: Node {
         return Runtime.takeNullableString(result)
     }
 
+    /// `DOMString? getAttribute(DOMString qualifiedName)`, run on the library's actor (`Engine.shared`): the same call, for code that awaits, so the caller's
+    /// thread is free while the engine works. Calls that go through the actor run one at a time.
+    @discardableResult
+    public func `getAttribute`(_ `qualifiedName`: String) async throws -> String? {
+        return try await Engine.shared.run { try self.`getAttribute`(`qualifiedName`) }
+    }
+
     /// `[CEReactions] undefined setAttribute(DOMString qualifiedName, DOMString value)`
     public func `setAttribute`(_ `qualifiedName`: String, _ `value`: String) throws {
         let arena = Arena()
         defer { arena.free() }
         try Runtime.check(margen_element_set_attribute(handle, arena.str(`qualifiedName`), arena.str(`value`)))
+    }
+
+    /// `[CEReactions] undefined setAttribute(DOMString qualifiedName, DOMString value)`, run on the library's actor (`Engine.shared`): the same call, for code that awaits, so the caller's
+    /// thread is free while the engine works. Calls that go through the actor run one at a time.
+    public func `setAttribute`(_ `qualifiedName`: String, _ `value`: String) async throws {
+        return try await Engine.shared.run { try self.`setAttribute`(`qualifiedName`, `value`) }
     }
 
     /// `[SameObject, PutForwards=value] readonly attribute DOMTokenList classList`
@@ -319,6 +359,13 @@ public class Document: Node {
         try Runtime.check(margen_document_create_element(handle, arena.str(`localName`), `options`?.makeC(arena), &result))
         return wrapElement(result)!
     }
+
+    /// `[CEReactions] Element createElement(DOMString localName, optional (DOMString or ElementCreationOptions) options = {})`, run on the library's actor (`Engine.shared`): the same call, for code that awaits, so the caller's
+    /// thread is free while the engine works. Calls that go through the actor run one at a time.
+    @discardableResult
+    public func `createElement`(_ `localName`: String, _ `options`: StringOrElementCreationOptions? = nil) async throws -> Element {
+        return try await Engine.shared.run { try self.`createElement`(`localName`, `options`) }
+    }
 }
 
 /// Takes over one reference to an engine object. A NULL handle becomes nil.
@@ -328,7 +375,7 @@ internal func wrapDocument(_ handle: OpaquePointer?) -> Document? {
 }
 
 /// The `Event` interface (`margen_event`).
-public class Event: Hashable {
+public class Event: Hashable, @unchecked Sendable {
     internal let handle: OpaquePointer
 
     /// The C function that drops a reference, for every interface that extends `Event`.
@@ -401,7 +448,7 @@ internal func wrapEvent(_ handle: OpaquePointer?) -> Event? {
 }
 
 /// The `EventListener` interface (`margen_event_listener`).
-public class EventListener: Hashable {
+public class EventListener: Hashable, @unchecked Sendable {
     internal let handle: OpaquePointer
 
     /// The C function that drops a reference, for every interface that extends `EventListener`.
@@ -441,7 +488,7 @@ public class EventListener: Hashable {
 
     /// `callback interface EventListener { undefined handleEvent(Event event); }`
     ///
-    /// `callback` is called on the document thread each time the engine calls this listener. It cannot throw. The
+    /// `callback` is called, on the thread whose call caused the event, each time the engine calls this listener. It cannot throw. The
     /// listener stays alive while it is attached to a target; do not let the closure hold that target, or the pair is
     /// never freed (docs/BINDINGS.md, section 2).
     public convenience init(_ callback: @escaping (Event) -> Void) {
@@ -464,7 +511,7 @@ internal func wrapEventListener(_ handle: OpaquePointer?) -> EventListener? {
 }
 
 /// The `DOMTokenList` interface (`margen_dom_token_list`).
-public class DOMTokenList: Hashable {
+public class DOMTokenList: Hashable, @unchecked Sendable {
     internal let handle: OpaquePointer
 
     /// The C function that drops a reference, for every interface that extends `DOMTokenList`.

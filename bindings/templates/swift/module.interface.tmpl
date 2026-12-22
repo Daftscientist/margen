@@ -4,7 +4,7 @@
 ///
 /// It extends `{{name.idl}}`: everything `{{name.idl}}` has is available on it directly.
 {{/parent}}
-public class {{name.idl}}{{#parent}}: {{name.idl}}{{/parent}}{{^parent}}: Hashable{{/parent}} {
+public class {{name.idl}}{{#parent}}: {{name.idl}}{{/parent}}{{^parent}}: Hashable, @unchecked Sendable{{/parent}} {
 {{#is_root}}
     internal let handle: OpaquePointer
 
@@ -66,7 +66,7 @@ public class {{name.idl}}{{#parent}}: {{name.idl}}{{/parent}}{{^parent}}: Hashab
 
     /// `{{idl}}`
     ///
-    /// `callback` is called on the document thread each time the engine calls this listener. It cannot throw. The
+    /// `callback` is called, on the thread whose call caused the event, each time the engine calls this listener. It cannot throw. The
     /// listener stays alive while it is attached to a target; do not let the closure hold that target, or the pair is
     /// never freed (docs/BINDINGS.md, section 2).
     public convenience init(_ callback: @escaping ({{#params}}{{type.interface}}{{^@last}}, {{/@last}}{{/params}}) -> Void) {
@@ -116,6 +116,17 @@ public class {{name.idl}}{{#parent}}: {{name.idl}}{{/parent}}{{^parent}}: Hashab
         return {{>swresult}}
 {{/returns}}
     }
+{{^has_variadic}}
+
+    /// `{{idl}}`, run on the library's actor (`Engine.shared`): the same call, for code that awaits, so the caller's
+    /// thread is free while the engine works. Calls that go through the actor run one at a time.
+{{#returns}}
+    @discardableResult
+{{/returns}}
+    public func `{{name.camel}}`({{>swparams}}) async throws{{#returns}} -> {{>swret}}{{/returns}} {
+        return try await Engine.shared.run { try self.`{{name.camel}}`({{#params}}`{{name.camel}}`{{^@last}}, {{/@last}}{{/params}}) }
+    }
+{{/has_variadic}}
 {{/kind==operation}}
 {{/members}}
 }

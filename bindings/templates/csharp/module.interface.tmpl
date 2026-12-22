@@ -85,7 +85,7 @@ public unsafe class {{name.idl}} : {{#parent}}{{name.idl}}{{/parent}}{{^parent}}
     /// <c>{{idl}}</c>
     /// </summary>
     /// <param name="callback">
-    /// Called on the document thread each time the engine calls this listener. An exception it throws is reported
+    /// Called, on the thread whose call caused the event, each time the engine calls this listener. An exception it throws is reported
     /// (<see cref="Library.CallbackExceptionHandler"/>) and does not stop the engine. The listener stays alive while it
     /// is attached to a target; do not let the callback hold that target, or the pair is never freed
     /// (docs/BINDINGS.md, section 2).
@@ -172,6 +172,13 @@ public unsafe class {{name.idl}} : {{#parent}}{{name.idl}}{{/parent}}{{^parent}}
         return {{>result}};
 {{/returns}}
     }
+
+    /// <summary>
+    /// <see cref="{{name.pascal}}"/> on a thread of the library's own, so the caller does not wait for the engine
+    /// (<see cref="Library.RunAsync{T}"/>). The arguments are used when the call runs, not when this method returns.
+    /// </summary>
+    public {{#returns}}Task<{{>csret}}>{{/returns}}{{^returns}}Task{{/returns}} {{name.pascal}}Async({{>csparams}})
+        => Library.RunAsync(() => {{name.pascal}}({{#params}}{{name.local}}{{^@last}}, {{/@last}}{{/params}}));
 {{/kind==operation}}
 {{/members}}
 }

@@ -54,7 +54,7 @@ internal static class Program
     private static void Main()
     {
         Library.Initialize();   // this thread is the document thread
-        var document = new Document(null);
+        var document = new Window().Document;   // an empty window; its document
         var element = document.CreateElement("div");
         document.AppendChild(element);
         var target = document.CreateElement("span");

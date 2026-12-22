@@ -79,6 +79,7 @@ func {{name.idl}}From(other {{root.name.idl}}Like) *{{name.idl}} {
 func New{{name.idl}}({{>goparams}}) (*{{name.idl}}, error) {
 	var a arena
 	defer a.free()
+	a.pin()
 	var out *C.{{c}}
 	status := C.{{c_name}}({{#params}}{{>gocallarg}}, {{/params}}&out)
 {{#params}}
@@ -94,7 +95,7 @@ func New{{name.idl}}({{>goparams}}) (*{{name.idl}}, error) {
 
 // New{{name.idl}} makes the {{name.idl}} that calls a Go function (`{{idl}}`).
 //
-// The function is called on the document thread each time the engine calls the listener. A panic in it is reported
+// The function is called, on the goroutine whose call caused the event, each time the engine calls the listener. A panic in it is reported
 // (SetCallbackPanicHandler) and does not stop the engine. The listener stays alive while it is attached to a target;
 // do not let the function hold a reference to that target, or the pair is never freed (docs/BINDINGS.md, section 2).
 func New{{name.idl}}(callback func({{#params}}{{name.local}} *{{type.interface}}{{^@last}}, {{/@last}}{{/params}})) *{{name.idl}} {
@@ -129,6 +130,7 @@ func (self *{{name.idl}}) {{name.pascal}}() {{#returns}}{{>goret}}{{/returns}} {
 func (self *{{name.idl}}) Set{{name.pascal}}({{>goparams}}) error {
 	var a arena
 	defer a.free()
+	a.pin()
 	status := C.{{c_name}}((*C.{{c}})(self.obj.ptr), {{#params}}{{>gocallarg}}{{/params}})
 	runtime.KeepAlive(self)
 	return check(status)
@@ -140,6 +142,7 @@ func (self *{{name.idl}}) Set{{name.pascal}}({{>goparams}}) error {
 func (self *{{name.idl}}) {{name.pascal}}({{>goparams}}) {{#returns}}({{>goret}}, error){{/returns}}{{^returns}}error{{/returns}} {
 	var a arena
 	defer a.free()
+	a.pin()
 {{#returns}}
 	{{>goout}}
 {{/returns}}

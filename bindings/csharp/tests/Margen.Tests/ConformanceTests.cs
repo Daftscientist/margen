@@ -178,7 +178,7 @@ public sealed class ConformanceTests : EngineTest
 
     private static readonly Dictionary<string, Operation> Operations = new()
     {
-        ["Document.new"] = (s, on, a, step) => new Document(null),
+        ["Document.new"] = (s, on, a, step) => TestWindows.NewDocument(),
         ["Document.createElement"] = (s, on, a, step) => ((Document)on!).CreateElement(Text(a[0])),
         ["Node.nodeName"] = (s, on, a, step) => ((Node)on!).NodeName,
         ["Node.firstChild"] = (s, on, a, step) => ((Node)on!).FirstChild,
@@ -210,11 +210,11 @@ public sealed class ConformanceTests : EngineTest
         ["Document.downcast"] = (s, on, a, step) => Document.Downcast((EventTarget)a[0]!),
         ["sameObject"] = (s, on, a, step) => on is not null && on.Equals(a[0]),
         ["isA"] = (s, on, a, step) => IsA(on, Text(a[0])),
-        ["liveObjects"] = (s, on, a, step) => (double)TestDouble.margen_testdouble_live_objects(),
-        ["liveStrings"] = (s, on, a, step) => (double)TestDouble.margen_testdouble_live_strings(),
+        ["liveObjects"] = (s, on, a, step) => (double)TestDouble.margen_testing_live_objects(),
+        ["liveStrings"] = (s, on, a, step) => (double)TestDouble.margen_testing_live_strings(),
         ["liveCallbacks"] = (s, on, a, step) => (double)Volatile.Read(ref s.LiveCallbacks),
-        ["pendingReleases"] = (s, on, a, step) => (double)TestDouble.margen_testdouble_pending_releases(),
-        ["wrongThreadCalls"] = (s, on, a, step) => (double)TestDouble.margen_testdouble_wrong_thread_calls(),
+        ["pendingReleases"] = (s, on, a, step) => (double)TestDouble.margen_testing_pending_releases(),
+        ["wrongThreadCalls"] = (s, on, a, step) => (double)TestDouble.margen_testing_wrong_thread_calls(),
         ["drainReleaseQueue"] = (s, on, a, step) => { Library.DrainReleaseQueue(); return null; },
         ["collect"] = (s, on, a, step) => { Collect(); return null; },
         ["abiVersion"] = (s, on, a, step) => (double)Library.AbiVersion,
@@ -228,15 +228,11 @@ public sealed class ConformanceTests : EngineTest
     /// <summary>Operations whose result is a count that settles after garbage collection.</summary>
     private static readonly HashSet<string> Settles = new() { "liveObjects", "liveCallbacks" };
 
-    /// <summary>
-    /// Makes unreachable wrappers release their engine objects: the finalizer thread queues the releases, and the
-    /// document thread (this one) runs them.
-    /// </summary>
+    /// <summary>Makes unreachable wrappers release their engine objects: the finalizer thread releases them, through the hand-over.</summary>
     private static void Collect()
     {
         GC.Collect();
         GC.WaitForPendingFinalizers();
-        Library.DrainReleaseQueue();
         Thread.Sleep(2);
     }
 
@@ -301,17 +297,6 @@ public sealed class ConformanceTests : EngineTest
                 scenario.Vars.Remove(step.GetProperty("var").GetString()!);
                 Collect();
                 return;
-            case "dropOnOtherThread":
-                // The wrapper is only reachable through the dropped variable; its finalizer runs on the finalizer
-                // thread, which must queue the release. Wait until it has.
-                scenario.Vars.Remove(step.GetProperty("var").GetString()!);
-                for (var attempt = 0; attempt < 200 && TestDouble.margen_testdouble_pending_releases() == 0; attempt++)
-                {
-                    GC.Collect();
-                    GC.WaitForPendingFinalizers();
-                    Thread.Sleep(5);
-                }
-                return;
         }
         var operation = Operations[op];
         var receiver = step.TryGetProperty("on", out var onName) ? scenario.Vars[onName.GetString()!] : null;
@@ -352,11 +337,11 @@ public sealed class ConformanceTests : EngineTest
 
     private static int SettleLive(int expected)
     {
-        var live = TestDouble.margen_testdouble_live_objects();
+        var live = TestDouble.margen_testing_live_objects();
         for (var attempt = 0; attempt < 200 && live != expected; attempt++)
         {
             Collect();
-            live = TestDouble.margen_testdouble_live_objects();
+            live = TestDouble.margen_testing_live_objects();
         }
         return live;
     }
@@ -397,9 +382,9 @@ public sealed class ConformanceTests : EngineTest
                 var left = SettleLive(0);
                 if (left != 0)
                     failure = $"{left} engine objects leaked";
-                else if (TestDouble.margen_testdouble_live_strings() != 0)
+                else if (TestDouble.margen_testing_live_strings() != 0)
                     failure = "strings leaked";
-                else if (TestDouble.margen_testdouble_wrong_thread_calls() != 0)
+                else if (TestDouble.margen_testing_wrong_thread_calls() != 0)
                     failure = "calls were made off the document thread";
             }
             finally

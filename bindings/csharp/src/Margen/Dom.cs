@@ -13,6 +13,7 @@
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 
 namespace Margen;
 
@@ -277,6 +278,13 @@ public unsafe class EventTarget : MargenObject
         Runtime.Check(EventTargetNative.margen_event_target_add_event_listener(Handle, arena.Str(type_), listener?.Handle ?? IntPtr.Zero, AddEventListenerOptionsOrBool.ToNative(options, arena)));
     }
 
+    /// <summary>
+    /// <see cref="AddEventListener"/> on a thread of the library's own, so the caller does not wait for the engine
+    /// (<see cref="Library.RunAsync{T}"/>). The arguments are used when the call runs, not when this method returns.
+    /// </summary>
+    public Task AddEventListenerAsync(string type_, EventListener? listener, AddEventListenerOptionsOrBool? options = null)
+        => Library.RunAsync(() => AddEventListener(type_, listener, options));
+
     /// <summary><c>boolean dispatchEvent(Event event)</c></summary>
     public bool DispatchEvent(Event event_)
     {
@@ -285,6 +293,13 @@ public unsafe class EventTarget : MargenObject
         Runtime.Check(EventTargetNative.margen_event_target_dispatch_event(Handle, event_.Handle, out var result));
         return result != 0;
     }
+
+    /// <summary>
+    /// <see cref="DispatchEvent"/> on a thread of the library's own, so the caller does not wait for the engine
+    /// (<see cref="Library.RunAsync{T}"/>). The arguments are used when the call runs, not when this method returns.
+    /// </summary>
+    public Task<bool> DispatchEventAsync(Event event_)
+        => Library.RunAsync(() => DispatchEvent(event_));
 }
 
 internal static unsafe class NodeNative
@@ -357,6 +372,13 @@ public unsafe class Node : EventTarget
         return Node.Wrap(result)!;
     }
 
+    /// <summary>
+    /// <see cref="AppendChild"/> on a thread of the library's own, so the caller does not wait for the engine
+    /// (<see cref="Library.RunAsync{T}"/>). The arguments are used when the call runs, not when this method returns.
+    /// </summary>
+    public Task<Node> AppendChildAsync(Node node)
+        => Library.RunAsync(() => AppendChild(node));
+
     /// <summary><c>boolean hasChildNodes()</c></summary>
     public bool HasChildNodes()
     {
@@ -364,6 +386,13 @@ public unsafe class Node : EventTarget
         Runtime.Check(NodeNative.margen_node_has_child_nodes(Handle, out var result));
         return result != 0;
     }
+
+    /// <summary>
+    /// <see cref="HasChildNodes"/> on a thread of the library's own, so the caller does not wait for the engine
+    /// (<see cref="Library.RunAsync{T}"/>). The arguments are used when the call runs, not when this method returns.
+    /// </summary>
+    public Task<bool> HasChildNodesAsync()
+        => Library.RunAsync(() => HasChildNodes());
 }
 
 internal static unsafe class ElementNative
@@ -446,12 +475,26 @@ public unsafe class Element : Node
         return Runtime.TakeNullableString(result);
     }
 
+    /// <summary>
+    /// <see cref="GetAttribute"/> on a thread of the library's own, so the caller does not wait for the engine
+    /// (<see cref="Library.RunAsync{T}"/>). The arguments are used when the call runs, not when this method returns.
+    /// </summary>
+    public Task<string?> GetAttributeAsync(string qualifiedName)
+        => Library.RunAsync(() => GetAttribute(qualifiedName));
+
     /// <summary><c>[CEReactions] undefined setAttribute(DOMString qualifiedName, DOMString value)</c></summary>
     public void SetAttribute(string qualifiedName, string value)
     {
         using var arena = new Arena();
         Runtime.Check(ElementNative.margen_element_set_attribute(Handle, arena.Str(qualifiedName), arena.Str(value)));
     }
+
+    /// <summary>
+    /// <see cref="SetAttribute"/> on a thread of the library's own, so the caller does not wait for the engine
+    /// (<see cref="Library.RunAsync{T}"/>). The arguments are used when the call runs, not when this method returns.
+    /// </summary>
+    public Task SetAttributeAsync(string qualifiedName, string value)
+        => Library.RunAsync(() => SetAttribute(qualifiedName, value));
 
     /// <summary><c>[SameObject, PutForwards=value] readonly attribute DOMTokenList classList</c></summary>
     public DOMTokenList ClassList
@@ -518,6 +561,13 @@ public unsafe class Document : Node
         Runtime.Check(DocumentNative.margen_document_create_element(Handle, arena.Str(localName), StringOrElementCreationOptions.ToNative(options, arena), out var result));
         return Element.Wrap(result)!;
     }
+
+    /// <summary>
+    /// <see cref="CreateElement"/> on a thread of the library's own, so the caller does not wait for the engine
+    /// (<see cref="Library.RunAsync{T}"/>). The arguments are used when the call runs, not when this method returns.
+    /// </summary>
+    public Task<Element> CreateElementAsync(string localName, StringOrElementCreationOptions? options = null)
+        => Library.RunAsync(() => CreateElement(localName, options));
 }
 
 internal static unsafe class EventNative
@@ -622,7 +672,7 @@ public unsafe class EventListener : MargenObject
     /// <c>callback interface EventListener { undefined handleEvent(Event event); }</c>
     /// </summary>
     /// <param name="callback">
-    /// Called on the document thread each time the engine calls this listener. An exception it throws is reported
+    /// Called, on the thread whose call caused the event, each time the engine calls this listener. An exception it throws is reported
     /// (<see cref="Library.CallbackExceptionHandler"/>) and does not stop the engine. The listener stays alive while it
     /// is attached to a target; do not let the callback hold that target, or the pair is never freed
     /// (docs/BINDINGS.md, section 2).
@@ -711,4 +761,11 @@ public unsafe class DOMTokenList : MargenObject
         using var arena = new Arena();
         Runtime.Check(DOMTokenListNative.margen_dom_token_list_add(Handle, arena.StrSlice(tokens)));
     }
+
+    /// <summary>
+    /// <see cref="Add"/> on a thread of the library's own, so the caller does not wait for the engine
+    /// (<see cref="Library.RunAsync{T}"/>). The arguments are used when the call runs, not when this method returns.
+    /// </summary>
+    public Task AddAsync(params string[] tokens)
+        => Library.RunAsync(() => Add(tokens));
 }
