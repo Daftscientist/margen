@@ -9,3 +9,4 @@ WebCore/SkiaFontSet.h	Source/WebCore/platform/graphics/skia/SkiaFontSet.h
 WebCore/SkiaHarfBuzzFont.h	Source/WebCore/platform/graphics/skia/SkiaHarfBuzzFont.h
 WebCore/SkiaHarfBuzzFontCache.h	Source/WebCore/platform/graphics/skia/SkiaHarfBuzzFontCache.h
 WebCore/SkiaSpanExtras.h	Source/WebCore/platform/graphics/skia/SkiaSpanExtras.h
+WebCore/SkiaSystemFallbackFontCache.h	Source/WebCore/platform/graphics/skia/SkiaSystemFallbackFontCache.h

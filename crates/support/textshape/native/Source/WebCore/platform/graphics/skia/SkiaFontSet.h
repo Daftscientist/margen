@@ -8,7 +8,7 @@
 // typefaces. SkiaFontManager is the SkFontMgr over the active set, so that matching families, generic families and
 // fallback are lookups in the list, and no machine catalogue (fontconfig) takes part.
 
-#if USE(SKIA)
+#if USE(SKIA) && defined(MARGEN_FONT_SET)
 
 #include "FontBackend.h"
 #include <wtf/Vector.h>
@@ -98,4 +98,4 @@ private:
 
 } // namespace WebCore
 
-#endif // USE(SKIA)
+#endif // USE(SKIA) && defined(MARGEN_FONT_SET)

@@ -416,4 +416,8 @@ crates/support/fontcore/native/Source/WebCore/platform/graphics/opentype/FontMem
 crates/support/fontcore/native/Source/WebCore/platform/graphics/opentype/OpenTypeMathData.cpp	os-cfg	1
 crates/support/fontcore/native/Source/WebCore/platform/text/BidiContext.cpp	std-hosted	1
 crates/support/resload/src/lib.rs	std	2
-crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaFontCache.cpp	os-cfg	3
+crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaFontBackend.h	os-cfg	2
+crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaFontCache.cpp	os-cfg	9
+crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaSystemFallbackFontCache.cpp	os-cfg	1
+crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaSystemFallbackFontCache.cpp	os-header	1
+crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaSystemFallbackFontCache.h	os-cfg	1

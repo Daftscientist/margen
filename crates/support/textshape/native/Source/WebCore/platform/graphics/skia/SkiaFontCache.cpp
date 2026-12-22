@@ -25,9 +25,11 @@
  */
 
 // The font cache's part of the Skia font backend (SkiaFontCache in SkiaFontBackend.h): the Skia port's
-// skia/FontCacheSkia.cpp, moved here from FontCache when the font classes went to fontcore. It finds fonts
-// in the active font set (SkiaFontSet.h, in place of fontconfig), makes their faces with their OpenType features, and
-// keeps the HarfBuzz fonts. What does not depend on the font files (code points that never fall back, font-size-adjust, the
+// skia/FontCacheSkia.cpp, moved here from FontCache when the font classes went to fontcore. It finds installed fonts
+// through fontconfig (or, in the Cargo build, in the active font set: SkiaFontSet.h), makes their faces with their
+// OpenType features, and keeps the HarfBuzz fonts and, with fontconfig, the system fallback fonts. The Cargo build
+// defines MARGEN_FONT_SET: its fonts are deterministic (the bundled fonts, or the list a program supplies) and
+// fontconfig takes no part; the whole-engine CMake build keeps fontconfig. What does not depend on the font files (code points that never fall back, font-size-adjust, the
 // "serif" family before the last resort font) stayed with FontCache (fontcore's backend/FontCacheOnBackend.cpp).
 
 #include "config.h"
@@ -49,6 +51,18 @@
 
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/core/SkData.h>
+#include <skia/ports/SkFontScanner_FreeType.h>
+
+#if defined(MARGEN_FONT_SET)
+// The font manager is SkiaFontManager (SkiaFontSet.h).
+#elif OS(ANDROID)
+#include <skia/ports/SkFontMgr_android.h>
+#elif PLATFORM(WIN)
+#include <dwrite.h>
+#include <skia/ports/SkTypeface_win.h>
+#else
+#include <skia/ports/SkFontMgr_fontconfig.h>
+#endif
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 
 namespace WebCore {
@@ -68,6 +82,8 @@ FontBackendKey SkiaFontCache::backendKey() const
 {
     return skiaFontBackendKey();
 }
+
+#if defined(MARGEN_FONT_SET)
 
 SkiaFontManager& SkiaFontCache::manager() const
 {
@@ -91,6 +107,26 @@ void SkiaFontCache::selectFontSet(Ref<FontBackendFontSet>&& fontSet)
     // The one font backend of the process makes every font set.
     manager().select(Ref<SkiaFontSet> { static_cast<SkiaFontSet&>(fontSet.get()) });
 }
+
+#else
+
+SkFontMgr& SkiaFontCache::fontManager() const
+{
+    if (!m_fontManager) {
+#if OS(ANDROID)
+        m_fontManager = SkFontMgr_New_Android(nullptr, SkFontScanner_Make_FreeType());
+#elif OS(WINDOWS)
+        auto result = createDWriteFactory();
+        m_fontManager = SkFontMgr_New_DirectWrite(result.factory.get(), result.fontCollection.get());
+#else
+        m_fontManager = SkFontMgr_New_FontConfig(FcConfigReference(nullptr), SkFontScanner_Make_FreeType());
+#endif
+    }
+    RELEASE_ASSERT(m_fontManager);
+    return *m_fontManager.get();
+}
+
+#endif // defined(MARGEN_FONT_SET)
 
 static SkFontStyle skiaFontStyle(const FontDescription& fontDescription)
 {
@@ -141,11 +177,23 @@ static std::pair<bool, bool> computeSynthesisProperties(const SkTypeface& typefa
     return { syntheticBold, syntheticOblique };
 }
 
-std::optional<FontPlatformData> SkiaFontCache::systemFallbackForCharacterCluster(const FontDescription& description, bool, StringView stringView)
+std::optional<FontPlatformData> SkiaFontCache::systemFallbackForCharacterCluster(const FontDescription& description, bool isEmoji, StringView stringView)
 {
+#if defined(MARGEN_FONT_SET)
     // The fallback is a face of the font set, in source order; no machine font takes part, and neither the locale nor
     // a request for a colour font changes the order.
+    UNUSED_PARAM(isEmoji);
     auto typeface = manager().activeSet().forCluster(stringView);
+#elif OS(ANDROID) || PLATFORM(WIN)
+    // FIXME: handle locale.
+    char32_t baseCharacter = *stringView.codePoints().begin();
+    Vector<const char*, 1> bcp47;
+    if (isEmoji)
+        bcp47.append("und-Zsye");
+    auto typeface = fontManager().matchFamilyStyleCharacter(nullptr, { }, bcp47.mutableSpan().data(), bcp47.size(), baseCharacter);
+#else
+    auto typeface = m_skiaSystemFallbackFontCache.fontForCharacterCluster(isEmoji ? "und-Zsye"_s : description.computedLocale(), stringView);
+#endif
     if (!typeface)
         return std::nullopt;
 
@@ -205,7 +253,7 @@ static String getFamilyNameStringFromFamily(const String& family)
 #endif
 
     // If we're creating a fallback font (e.g. "-webkit-monospace"), convert the name into
-    // the generic name (like "monospace") that the font set answers.
+    // the generic name (like "monospace") that fontconfig, and the font set, understand.
     if (family.length() && !family.startsWith("-webkit-"_s))
         return family;
 
@@ -437,6 +485,9 @@ RefPtr<FontBackendCustomFont> SkiaFontCache::createCustomFont(SharedBuffer& buff
 void SkiaFontCache::purgeInactiveFontData()
 {
     m_harfBuzzFontCache.clear();
+#if !defined(MARGEN_FONT_SET) && !OS(ANDROID) && !PLATFORM(WIN)
+    m_skiaSystemFallbackFontCache.clear();
+#endif
 }
 
 } // namespace WebCore

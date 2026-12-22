@@ -36,6 +36,8 @@ fn main() {
     build.define("BUILDING_WebCore", None);
     build.define("STATICALLY_LINKED_WITH_PAL", None);
     build.define("STATICALLY_LINKED_WITH_WTF", None);
+    // Fonts come from the font set (SkiaFontSet.h), not fontconfig. The whole-engine CMake build does not define this.
+    build.define("MARGEN_FONT_SET", "1");
     // margen-fonts' header (the font source functions SkiaFontSet.cpp reads).
     build.include(env::var_os("DEP_MARGEN_FONTS_INCLUDE").expect("margen-fonts publishes its include directory"));
     for library in FONT_LIBRARIES {

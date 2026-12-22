@@ -4,7 +4,7 @@
 #include "config.h"
 #include "SkiaFontSet.h"
 
-#if USE(SKIA)
+#if USE(SKIA) && defined(MARGEN_FONT_SET)
 
 #include "FontCascadeDescription.h"
 #include <margen/fonts.h>
@@ -207,4 +207,4 @@ sk_sp<SkTypeface> SkiaFontManager::onMakeFromFile(const char*, int) const
 
 } // namespace WebCore
 
-#endif // USE(SKIA)
+#endif // USE(SKIA) && defined(MARGEN_FONT_SET)
