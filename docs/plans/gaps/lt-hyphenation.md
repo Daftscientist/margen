@@ -8,7 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | layout |
 | Crates | `boxlayout`, `textshape` |
 | Effort estimate | 4 days |
-| How sure the cause is | checked (test, failure line and engine code read) |
+| How sure the cause is | checked (every test rendered next to its reference; see the result below) |
 
 ### Cause
 
@@ -19,6 +19,18 @@ The port has no hyphenation library (it uses WebKit's no-hyphenation code, DECIS
 1. Add a hyphenation provider (a pattern-based one with the Liang patterns for English at least) behind the existing Hyphenation interface; or record the scope removal in docs/STUBS.md and skip the 9 tests.
 
 Note: 9 tests.
+
+### Result
+
+Done on 2026-12-22 (package `gap-inline-floats`): 3 of 9 pass. The cause was right. `Hyphenation.cpp` now has the TeX patterns for American English ([DECISIONS.md](../../DECISIONS.md#2026-12-22-hyphenation-with-the-tex-patterns-for-english-built-in)); other languages are still not hyphenated ([STUBS.md](../../STUBS.md#hyphenation-2026-12-22)). The 3 tests that pass without a patch left the list; 6 remain.
+
+| Test | Cause | State |
+|---|---|---|
+| `hyphenation-when-overflow-wrap-is-break-word`, `min-content-width-with-hypens`, `overflowing-content-with-hypens` | No hyphenation. | Pass. |
+| `simple-line-hyphens-with-word-letter-spacing` | The line breaks are written into the reference and depend on the widths of the font. Passes with Liberation Serif. | Fails. The layout is right for this font. |
+| `simple-line-hyphens-with-text-align` | As above. The test also asks for a minimum difference (1,099 pixels), which an engine that renders both pages alike does not have. | Fails. |
+| `simple-line-layout-hyphen-limit-before`, `-limit-lines`, `simple-line-layout-hyphenation-constrains` | The reference has the breaks of the dictionary of macOS written in: "ses-quipedalian", "lumi-nescent", "locu-tion". The TeX patterns give "sesquipedalian", "lu-minescent", "lo-cution". | Fail, also in WebKit trunk. |
+| `simple-line-layout-hyphen-limit-after` | The same. | Fails. |
 
 ### Done when
 

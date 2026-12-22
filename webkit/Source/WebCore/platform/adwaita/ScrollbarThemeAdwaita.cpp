@@ -143,7 +143,9 @@ bool ScrollbarThemeAdwaita::paint(Scrollbar& scrollbar, GraphicsContext& graphic
 
 void ScrollbarThemeAdwaita::paintScrollCorner(ScrollableArea& scrollableArea, GraphicsContext& graphicsContext, const IntRect& cornerRect)
 {
-    if (graphicsContext.paintingDisabled())
+    // There is no corner unless there are both a horizontal and a vertical scrollbar that take up space. Without this the border below paints
+    // a single pixel in the top left corner of every page that scrolls.
+    if (graphicsContext.paintingDisabled() || cornerRect.isEmpty())
         return;
 
     Color scrollbarBackgroundColor;
