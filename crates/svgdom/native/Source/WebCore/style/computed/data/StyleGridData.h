@@ -27,7 +27,9 @@
 #pragma once
 
 #include <WebCore/StyleFlowTolerance.h>
+#include <WebCore/RenderStyleConstants.h>
 #include <WebCore/StyleGridAutoFlow.h>
+#include <WebCore/StyleGridLanesDirection.h>
 #include <WebCore/StyleGridTemplateAreas.h>
 #include <WebCore/StyleGridTemplateList.h>
 #include <WebCore/StyleGridTrackSizes.h>
@@ -51,6 +53,8 @@ public:
 #endif
 
     GridAutoFlow gridAutoFlow;
+    GridLanesDirection gridLanesDirection;
+    PREFERRED_TYPE(GridLanesPack) unsigned gridLanesPack : 1;
     GridTrackSizes gridAutoColumns;
     GridTrackSizes gridAutoRows;
     GridTemplateAreas gridTemplateAreas;

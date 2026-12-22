@@ -2505,9 +2505,9 @@ void RenderBox::applyAutomaticContentBasedMinimumSize(LayoutUnit& minLogicalWidt
     // "The automatic minimum size in the ratio-dependent axis of a box with a preferred
     // aspect ratio that is neither a replaced element nor a scroll container is its
     // min-content size capped by its maximum size." https://www.w3.org/TR/css-sizing-4/#aspect-ratio-minimum
-    auto [minContentLogicalWidth, maxContentLogicalWidth] = computeIntrinsicKeywordLogicalWidths();
+    auto minContentLogicalWidth = computeIntrinsicKeywordLogicalWidths().first;
     minLogicalWidth = std::max(minLogicalWidth, minContentLogicalWidth);
-    maxLogicalWidth = std::max(maxLogicalWidth, maxContentLogicalWidth);
+    maxLogicalWidth = std::max(maxLogicalWidth, minContentLogicalWidth);
 }
 
 void RenderBox::applyTransferredMinMaxSizesFromAspectRatio(LayoutUnit& minContentLogicalWidth, LayoutUnit& maxContentLogicalWidth) const
