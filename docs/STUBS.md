@@ -679,6 +679,7 @@ The engine turns on a CSS property that WebKit ships behind an off-by-default fl
 | What | Status |
 |---|---|
 | The computed value of a cross-fade() of more than two images | Style computation paints and computes a cross-fade as two images and a progress, so the entries the author wrote (`cross-fade(red 30%, white 30%, blue)`) are held as nested pairs for it, and `getComputedStyle()` returns the nested pairs in the same grammar (`cross-fade(cross-fade(red 50%, white 50%) 60%, blue 40%)` and so on, with `none` left out), not the author's list. The pixels are the same. Removed when `cssstyle` and `pixpaint` take the list of entries. |
+
 ## boxlayout, part 2 (2026-12-22)
 
 `boxlayout` part 2 ([DECISIONS.md](DECISIONS.md), "boxlayout part 2: tables, positioning, replaced elements and the geometry for script without a render tree") builds tables, fixed and nested absolutely positioned boxes, `<canvas>`, `<iframe>` and `<img>` with both sizes given, and computes the geometry elements report to script. Nothing was stubbed to make it link or pass. The rows of the 2026-12-18 section above that are not struck through still hold. In the whole engine, flex, grid, tables, multi-column, positioned and replaced elements are laid out by the renderer code (the G5 families F, G, T, M, E and the block families), and the engine job measures them with the WPT and LayoutTests of those areas.

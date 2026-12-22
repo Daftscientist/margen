@@ -1563,6 +1563,7 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 - Keeping `alpha(from red)` valid as "the color unchanged". Rejected: the tests say it is invalid, and it can be written as `red`.
 
 **What is not done.** The computed value of an unprefixed `cross-fade()` is the nested pairs written back in the same grammar, so a cross-fade of three images computes to a cross-fade of a cross-fade (STUBS.md, "Conformance gaps: CSS values"). The CSS Images reftests of `cross-fade()` are not in the engine job's scope and were not run.
+
 ## 2026-12-22: boxlayout part 2: tables, positioning, replaced elements and the geometry for script without a render tree
 
 **Problem.** The second part of `boxlayout` is flex, grid, tables, columns, positioned and replaced elements, and the geometry `Element` reports to script (`getBoundingClientRect()`, `offset*`, `client*`, `scroll*`). In the whole engine all of these are laid out today by the renderer code, which the G5 families F, G, T, M, E and the block families have split into layout halves under `webkit/Source/WebCore/layout/algorithms/g5/`. Those halves still need the renderers they were split from, and `rendertree` holds the renderers but cannot build them on its own yet, so the halves cannot move into the crate. The crate's own path, which lays out a document without a render tree, had only block, inline and floats.
