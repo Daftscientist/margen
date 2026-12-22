@@ -16,7 +16,7 @@ A page is not styled once. A class is added, an attribute changes, text is typed
 
 The next read of geometry, such as `getBoundingClientRect()`, then lays out what became dirty and nothing else. This is what makes a `Window` live.
 
-> **Not usable on its own yet.** The composer builds renderers, and the renderer classes are still on their way into `rendertree`. Until they are a crate, `cargo build -p stylecompose` compiles none of this crate's C++ and the crate has no Rust API. The code is built, linked and tested as part of the whole engine by the engine job, which every change must keep green ([docs/TESTING.md](../../docs/TESTING.md)). Without this crate, a program built from the crates gets style from `cssstyle` on demand and a fresh layout from `boxlayout` on every call, which is correct but not incremental.
+> **Not usable on its own yet.** The composer builds renderers. The renderer classes are in [`rendertree`](../rendertree/README.md) since rendertree v1, but that crate's own build compiles only its stage contract, not the renderers. Until it builds them, `cargo build -p stylecompose` compiles none of this crate's C++ and the crate has no Rust API. The code is built, linked and tested as part of the whole engine by the engine job, which every change must keep green ([docs/TESTING.md](../../docs/TESTING.md)). Without this crate, a program built from the crates gets style from `cssstyle` on demand and a fresh layout from `boxlayout` on every call, which is correct but not incremental.
 
 ## What it takes and gives
 
@@ -46,12 +46,13 @@ The next read of geometry, such as `getBoundingClientRect()`, then lays out what
 
 ¹ This crate's own engine test, [native/Source/Margen/stylecompose_plumbing.cpp](native/Source/Margen/stylecompose_plumbing.cpp).
 
-**Works today, in this crate alone.** Only its boundary is tested ([tests/boundary.rs](tests/boundary.rs)): every file is recorded once, no crate below the composer includes it or names it, and the composer includes nothing but its own headers, headers of the crates it will depend on, and the 38 renderer and view headers that no crate owns yet ([unclaimed-headers.tsv](unclaimed-headers.tsv)).
+**Works today, in this crate alone.** Only its boundary is tested ([tests/boundary.rs](tests/boundary.rs)): every file is recorded once, no crate below the composer includes it or names it, and the composer includes nothing but its own headers, headers of the crates it will depend on, and the 13 render tree, scrolling and editing headers that no crate owns yet ([unclaimed-headers.tsv](unclaimed-headers.tsv)). The list was 38 headers long before `rendertree` took the renderers.
 
 **Planned:**
 
-- **Building and linking on its own.** It waits for `rendertree` to hold the renderer classes ([docs/plans/rendertree.md](../../docs/plans/rendertree.md)). Then this crate gets a build script like the other C++ crates, depends on `rendertree`, `animtimeline` and `cssstyle`, and installs itself as the document update driver in place of `cssstyle`'s renderer-free one.
-- **A Rust API and tests of its own**: update a document, read the shape of its render tree, and count what a change restyled.
+- **Building and linking on its own.** `rendertree` holds the renderer classes now, but its own build does not compile them yet: they still include 46 headers that no crate owns and 23 of the layout and paint crates ([docs/STUBS.md](../../docs/STUBS.md), "rendertree v1"). When it builds them, and the 13 headers this crate waits for have owners, this crate gets a build script like the other C++ crates, depends on `rendertree`, `animtimeline` and `cssstyle`, and installs itself as the document update driver in place of `cssstyle`'s renderer-free one.
+- **Reached through the `Window`.** The composer is not an engine of its own in a window's `engines` list. A window that runs `Layout` needs a render tree kept in step with its document, so the [`margen`](../margen/README.md) crate, which is above every layer, depends on this one and registers the composer as that document's update driver; a window with `Style` only keeps `cssstyle`'s renderer-free driver. A change made through the web's API is then recorded, and the next `get_bounding_client_rect()` restyles, rebuilds and lays out only what it touched. This needs `Layout` on the `Window` too, which comes with `boxlayout` laying out renderers ([docs/plans/boxlayout.md](../../docs/plans/boxlayout.md), part 2).
+- **Tests of its own in Rust**, through the `Window`: change a page, read its geometry, and count what the change restyled and rebuilt, as `margen_stylecompose_plumbing` does on the whole engine today.
 - **Splitting the update driver.** `DocumentUpdateDriver.cpp` still holds view work next to the composing (hit testing, the caret from a point, event regions, scroll animations, page boxes). That half belongs to the planned `pagerun`.
 - **Script tests of restyling.** The web-platform-tests and WebKit's own tests of restyling after a change are written in JavaScript, which Margen does not run; until a script engine can be plugged in, `margen_stylecompose_plumbing` covers that ground.
 
@@ -59,7 +60,7 @@ The precise limits are in [docs/STUBS.md](../../docs/STUBS.md) ("stylecompose");
 
 ## Rust API
 
-None yet. [src/lib.rs](src/lib.rs) holds the crate's description only.
+None yet. [src/lib.rs](src/lib.rs) holds the crate's description only. When the crate builds on its own, a program reaches it through the `Window` of the [`margen`](../margen/README.md) crate, as described under "Planned" above; the crate's own Rust API is the registration that `margen` calls and what tests need to count the work of an update.
 
 ## Crates it pulls in
 
