@@ -89,4 +89,83 @@ check('an unknown MARGEN_BACKEND is refused', () => {
   assert.match(ran.stdout.toString(), /MARGEN_BACKEND/);
 });
 
+async function checkAsync(name, body) {
+  try {
+    await body();
+  } catch (error) {
+    console.error(`FAILED ${name}`);
+    throw error;
+  }
+  passed += 1;
+  console.log(`ok ${name}`);
+}
+
+// The engine runs on a thread of its own (docs/BINDINGS.md, section 18): each call from the JavaScript thread is handed to
+// it and waits a few microseconds. These checks are about how that sits with the event loop.
+
+await checkAsync('async tasks that take turns build one document', async () => {
+  const margen = require('../lib');
+  const document = new margen.Window().document;
+  const root = document.createElement('div');
+  document.appendChild(root);
+  const tokens = root.classList;
+  await Promise.all(
+    Array.from({ length: 8 }, async (_, index) => {
+      for (let n = 0; n < 40; n += 1) {
+        tokens.add(`t${index}-${n}`);
+        await Promise.resolve(); // yield: the other tasks run between this task's calls
+      }
+    }),
+  );
+  assert.equal(tokens.length, 8 * 40);
+});
+
+await checkAsync('the Async variants and runAsync give promises, in the order the calls were started', async () => {
+  const margen = require('../lib');
+  const document = new margen.Window().document;
+  const element = await document.createElementAsync('section');
+  await element.setAttributeAsync('data-x', 'héllo');
+  assert.equal(await element.getAttributeAsync('data-x'), 'héllo');
+  await assert.rejects(() => document.createElementAsync('two words'), (error) => error.name === 'InvalidCharacterError');
+  const classes = document.createElement('div').classList;
+  await Promise.all(Array.from({ length: 100 }, (_, n) => classes.addAsync(`t${n}`)));
+  assert.equal(classes.value, Array.from({ length: 100 }, (_, n) => `t${n}`).join(' '));
+  assert.equal(await margen.runAsync(() => classes.length), 100);
+});
+
+await checkAsync('timers and promises run between engine calls, and a listener runs on the JavaScript thread', async () => {
+  const margen = require('../lib');
+  const document = new margen.Window().document;
+  const div = document.createElement('div');
+  let ticks = 0;
+  const timer = setInterval(() => { ticks += 1; }, 1);
+  let heardOn = null;
+  div.addEventListener('ping', () => { heardOn = 'the JavaScript thread'; });
+  const started = performance.now();
+  while (performance.now() - started < 30) {
+    div.setAttribute('a', 'b');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+  clearInterval(timer);
+  assert.ok(ticks > 3, `the event loop kept running between calls (${ticks} ticks)`);
+  div.dispatchEvent(new margen.Event('ping'));
+  assert.equal(heardOn, 'the JavaScript thread', 'the callback ran before dispatchEvent returned, on this thread');
+});
+
+await checkAsync('what a call costs from the JavaScript thread (never the engine thread)', async () => {
+  const margen = require('../lib');
+  const div = new margen.Window().document.createElement('div');
+  div.id = 'x';
+  for (let i = 0; i < 2000; i += 1) div.tagName; // warm up
+  const calls = 20000;
+  const started = performance.now();
+  for (let i = 0; i < calls; i += 1) div.tagName;
+  const readNs = ((performance.now() - started) * 1e6) / calls;
+  const setStarted = performance.now();
+  for (let i = 0; i < calls; i += 1) div.setAttribute('a', 'b');
+  const setNs = ((performance.now() - setStarted) * 1e6) / calls;
+  console.log(`bun per call from the JavaScript thread: element.tagName ${readNs.toFixed(0)} ns, element.setAttribute ${setNs.toFixed(0)} ns`);
+  assert.ok(readNs < 1e6 && setNs < 1e6);
+});
+
 console.log(`bun: ${passed} checks passed`);

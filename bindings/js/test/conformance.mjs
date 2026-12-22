@@ -36,7 +36,6 @@ function testingCounters() {
       'liveStrings': addon.liveStrings,
       'pendingReleases': addon.pendingReleases,
       'wrongThreadCalls': addon.wrongThreadCalls,
-      'dropOnOtherThread': (wrapper) => addon.releaseFromOtherThread(wrapper[kHandle]),
     };
   }
   const { dlopen } = require('bun:ffi');
@@ -53,7 +52,6 @@ function testingCounters() {
     'liveStrings': symbols.margen_testing_live_strings,
     'pendingReleases': symbols.margen_testing_pending_releases,
     'wrongThreadCalls': symbols.margen_testing_wrong_thread_calls,
-    'dropOnOtherThread': null,
   };
 }
 const counters = testingCounters();
@@ -147,7 +145,6 @@ const OPERATIONS = {
   'isA': (ctx, on, a) => on instanceof margen[a[0]],
   // These two take the name of a variable, not its value: handled in runStep.
   'release': null,
-  'dropOnOtherThread': null,
   'liveObjects': () => counters.liveObjects(),
   'liveStrings': () => counters.liveStrings(),
   'liveCallbacks': (ctx) => ctx.liveCallbacks,
@@ -186,12 +183,6 @@ async function runStep(ctx, step) {
   if (op === 'release') {
     ctx.vars.delete(step.var);
     await collect();
-    return;
-  }
-  if (op === 'dropOnOtherThread') {
-    const wrapper = ctx.vars.get(step.var);
-    ctx.vars.delete(step.var);
-    counters.dropOnOtherThread(wrapper);
     return;
   }
   const operation = OPERATIONS[op];

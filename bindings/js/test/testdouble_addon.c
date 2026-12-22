@@ -32,7 +32,7 @@ static void* release_on_this_thread(void* handle)
 }
 
 /* releaseFromOtherThread(handle): takes an extra reference and drops it on a new thread, as a finalizer running on a
- * thread of a pool would. The release must be queued, not run. */
+ * thread of a pool would. The release runs at once, through the library's hand-over, and is not queued. */
 static napi_value js_release_from_other_thread(napi_env env, napi_callback_info info)
 {
     napi_value args[MARGEN_JS_MAX_ARGS];
@@ -60,7 +60,7 @@ int32_t node_api_module_get_api_version_v1(void) { return 8; }
 napi_value napi_register_module_v1(napi_env env, napi_value exports)
 {
     margen_testing_enable();
-    if (!margen_js_claim_document_thread(env)
+    if (!margen_js_begin_thread(env)
         || !margen_js_export(env, exports, "liveObjects", js_live_objects)
         || !margen_js_export(env, exports, "liveStrings", js_live_strings)
         || !margen_js_export(env, exports, "pendingReleases", js_pending_releases)

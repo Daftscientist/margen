@@ -16,8 +16,9 @@
  * Under Bun the library is called directly through `bun:ffi`: nothing to compile, and it works in a `bun build --compile`
  * executable. Under Node a Node-API addon calls it. The classes are the same; the backend is chosen when the library
  * loads (see `backends/index.js`). Tell the package where the library is with `MARGEN_LIBRARY` (Bun) or
- * `MARGEN_NODE_ADDON` (Node), or `margen.load(path)`. Everything must run on one thread, the one that first uses the
- * library (docs/BINDINGS.md, section 18).
+ * `MARGEN_NODE_ADDON` (Node), or `margen.load(path)`. One JavaScript thread loads and uses the library. The engine runs on
+ * a thread of its own: each call is handed to it and the JavaScript thread waits for the answer (a few microseconds), and a
+ * callback runs on the JavaScript thread whose call caused it (docs/BINDINGS.md, section 18).
  */
 
 const runtime = require('./runtime');
@@ -32,6 +33,7 @@ module.exports = {
   load: runtime.load,
   backend: runtime.backend,
   drainReleaseQueue: runtime.drainReleaseQueue,
+  runAsync: runtime.runAsync,
   setCallbackErrorHandler: runtime.setCallbackErrorHandler,
   ...dom,
   ...window,
