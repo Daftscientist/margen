@@ -6,7 +6,7 @@ Where Margen is, what is being worked on, and what comes next. Updated as work l
 
 ## Where we are
 
-The stripped engine (HTML and CSS only) is finished and is split into crates, bottom-up. The crates put back together as one CMake build are checked by the engine job on Depot ([TESTING.md](TESTING.md)): the plumbing programs, the feature tests, a web-platform-tests subset (89.0% of 19,302 passing, now with the flexbox, grid, tables, multi-column and positioning tests) and WebKit reference tests (1,159 of 1,385), measured on 2026-12-22. The older reference tests of the end of Phase 1 (2026-11-25, commit a4f3408a) are still the target the crates must match.
+The stripped engine (HTML and CSS only) is finished and is split into crates, bottom-up. The crates put back together as one CMake build are checked by the engine job on Depot ([TESTING.md](TESTING.md)): the plumbing programs, the feature tests, a web-platform-tests subset (89.3% of 19,302 passing, now with the flexbox, grid, tables, multi-column and positioning tests) and WebKit reference tests (1,159 of 1,385), measured on 2026-12-22. The older reference tests of the end of Phase 1 (2026-11-25, commit a4f3408a) are still the target the crates must match.
 
 | Crate | State |
 |---|---|
