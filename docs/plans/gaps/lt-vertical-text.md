@@ -20,6 +20,8 @@ Upright glyph orientation, multi-codeunit clusters, synthesized italic and decor
 
 Start by running the tests of this group in the engine job (`scripts/margen-engine --steps build,wpt,layouttests`) and reading the first failure line of three of them, to confirm the cause above before you change code.
 
+Updated 2026-12-22 by the package `gap-font-strut`: `fast/text/international/synthesized-italic-vertical.html` passes in the engine job since the default serif has the vertical metrics of Times ([group 16](wpt-ref-default-font-strut.md#result)), and left the list. Tests that remain: 5. The page passes when a slanted glyph stays outside a fixed clip rectangle, and the new metrics moved the glyph; the drawing of synthesized italics is unchanged. Both pages are white, so the test does not join `tests/layouttests/pass.txt`.
+
 ### Done when
 
 - every test of [tests/lt-vertical-text.txt](tests/lt-vertical-text.txt) passes in the engine job, or the ones that still fail are named in this file with the failure line and moved to the group that owns their new cause
