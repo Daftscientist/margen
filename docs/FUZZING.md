@@ -8,12 +8,34 @@ Margen reads input that its users do not control: HTML, XML, CSS, and soon image
 
 | Check | What | Where it runs |
 |---|---|---|
-| Fuzzing | Seven libFuzzer targets in [`fuzz/`](../fuzz/README.md): `html_tokenizer`, `html_document`, `xml_document`, `css_stylesheet`, `css_values`, `selector_match`, `style_compute`. Each starts from a seed corpus in the repository, with a dictionary, and replays the inputs of past bugs first | `scripts/margen-fuzz` on Depot, with AddressSanitizer or UndefinedBehaviorSanitizer. In CI ([`security.yml`](../.github/workflows/security.yml)): 60 seconds per target on a push to `main` and on pull requests from this repository, 15 minutes nightly, both sanitizers |
-| Sanitized tests | The tests of the crates run with their C++ compiled with AddressSanitizer and UndefinedBehaviorSanitizer (the Rust tests and doc tests are the inputs) | `scripts/margen-sanitize <crate...>` or `--all` on Depot. In CI: the parsers and the style engine on a push to `main`, every crate with C++ nightly |
+| Fuzzing | Seven libFuzzer targets in [`fuzz/`](../fuzz/README.md): `html_tokenizer`, `html_document`, `xml_document`, `css_stylesheet`, `css_values`, `selector_match`, `style_compute`. Each starts from a seed corpus in the repository, with a dictionary, and replays the inputs of past bugs first | The [Security workflow](#on-github-the-security-workflow): nightly, 15 minutes per target under each sanitizer. By hand on Depot: `scripts/margen-fuzz`, with AddressSanitizer or UndefinedBehaviorSanitizer |
+| Sanitized tests | The tests of the crates run with their C++ compiled with AddressSanitizer and UndefinedBehaviorSanitizer (the Rust tests and doc tests are the inputs) | The [Security workflow](#on-github-the-security-workflow): nightly, every crate with C++. By hand on Depot: `scripts/margen-sanitize <crate...>` or `--all` |
 | Upstream fixes | WebKit's security fixes, mapped to the crates' files | `scripts/upstream-sync.py`, described in [SECURITY.md](../SECURITY.md#keeping-up-with-webkits-security-fixes) |
 | OSS-Fuzz | The same targets, built by OSS-Fuzz | Files ready in [`fuzz/oss-fuzz/`](../fuzz/oss-fuzz/); not submitted yet |
 
 The engine's C++ is what the sanitizers instrument (clang's `-fsanitize`), because that is where memory and undefined-behaviour bugs can happen; the Rust code is safe Rust except for the calls into it. A report stops the program (`halt_on_error`). Reports for undefined behaviour that is known and harmless are listed in [`.depot/ubsan.supp`](../.depot/ubsan.supp), each with its reason; nothing is suppressed for AddressSanitizer. The build is the release profile (WebKit's assertions are off).
+
+### On GitHub: the Security workflow
+
+[`security.yml`](../.github/workflows/security.yml) builds the engine's C++ with the sanitizers on GitHub's own runners and needs no secret. It has three jobs: the crates' tests, the fuzzers under AddressSanitizer, and the fuzzers under UndefinedBehaviorSanitizer. The steps are in [`scripts/gha-build/security.sh`](../scripts/gha-build/security.sh).
+
+| When | Crates' tests | Fuzzers |
+|---|---|---|
+| Every night at 02:17 UTC, on `main` | Every crate that has C++ | 15 minutes per target |
+| By hand | Every crate, or the ones you name | 5 minutes per target, or the time you give |
+| A pull request that changes `fuzz/`, the sanitizer or fuzzer images, or the workflow | `htmlparse` and `cssparse` | 1 minute per target |
+
+Other pull requests and pushes to `main` do not start it, because the runs are long. If you changed a parser, selector matching or style computation, start it by hand for your branch:
+
+```bash
+gh workflow run security.yml --ref <branch>                                        # everything
+gh workflow run security.yml --ref <branch> -f run=sanitizers -f crates="cssparse"   # one crate's tests
+gh workflow run security.yml --ref <branch> -f run=fuzzers -f fuzz_seconds=60
+```
+
+A job fails unless every crate or target it was asked for ran and passed, so a green job means that the work was done. The log shows the first report of each failure; the logs, and the inputs that crashed a fuzzer, are the run's artifacts.
+
+Each job keeps what it compiled in the GitHub Actions cache. Without that cache (the first run, or one that comes after a week without runs) it compiles everything, which takes hours. A build that is not finished after five hours stops, saves what it has and fails; run it again and it goes on from there.
 
 ### What the first runs found (2026-12-21)
 
