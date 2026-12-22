@@ -31,6 +31,7 @@ namespace WebCore {
 class AffineTransform;
 class FloatPoint;
 class FloatRect;
+class GraphicsContext;
 class ImageBuffer;
 class LayoutRect;
 class RenderBoxModelObject;

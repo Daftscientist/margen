@@ -22,6 +22,7 @@
 
 #pragma once
 
+#include "AffineTransform.h"
 #include "FloatRect.h"
 #include "RenderReplaced.h"
 #include "SVGRenderSupport.h"
