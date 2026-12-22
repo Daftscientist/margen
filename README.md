@@ -36,7 +36,7 @@
   <!-- readme-stats:end -->
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="WPT conformance 88.8%: 14,345 of 16,146 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-88.8%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT conformance 89.4%: 14,433 of 16,146 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-89.4%25-536F0A?labelColor=181B17"></a>
   <a href="#web-platform-tests-results"><img alt="WPT coverage 10.3%: 4,210 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-10.3%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
@@ -174,7 +174,7 @@ A curated subset of [web-platform-tests](https://web-platform-tests.org/), run a
 
 | Area | Tests passing | Tests enrolled | Conformance | Files enrolled | Files applicable | Coverage |
 |---|---:|---:|---:|---:|---:|---:|
-| HTML parsing and serialization | 1,838 | 1,941 | 94.7% | 1 | 554 | 0.2% |
+| HTML parsing and serialization | 1,926 | 1,941 | 99.2% | 1 | 554 | 0.2% |
 | DOM | 963 | 963 | 100.0% | 1 | 1,257 | 0.1% |
 | HTML elements and rendering | 0 | 0 | n/a | 0 | 2,666 | 0.0% |
 | CSS selectors | 390 | 492 | 79.3% | 248 | 1,127 | 22.0% |
@@ -188,7 +188,7 @@ A curated subset of [web-platform-tests](https://web-platform-tests.org/), run a
 | SVG | 0 | 0 | n/a | 0 | 883 | 0.0% |
 | Events, selection and observers | 0 | 0 | n/a | 0 | 835 | 0.0% |
 | Images | 0 | 0 | n/a | 0 | 68 | 0.0% |
-| **All** | **14,345** | **16,146** | **88.8%** | **4,210** | **41,030** | **10.3%** |
+| **All** | **14,433** | **16,146** | **89.4%** | **4,210** | **41,030** | **10.3%** |
 
 Measured on 2026-12-22 at commit [`ca509a15`](https://github.com/Daftscientist/margen/commit/ca509a152231f9663ec2f8eebdc9cc0f65c6c3fe), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
