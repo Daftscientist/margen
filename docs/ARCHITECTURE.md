@@ -64,7 +64,7 @@ The functions a crate's Rust calls in its C++ are declared once, in C, in the cr
 
 ### Layers
 
-The table lists the layers from lowest to highest. Dependencies point toward lower layers. The [README pipeline graphic](../README.md) shows the steps from document to pixels, with each step using earlier steps as needed. "Exists" means the crate is in `crates/` today; 30 do (28 in `crates/`, `crates/support/` and `crates/internal/`, and the 2 platform hosts). The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`, `webleaf`, `leaf-compare` and the platform hosts) are listed after the table.
+The table lists the layers from lowest to highest. Dependencies point toward lower layers. The [README pipeline graphic](../README.md) shows the steps from document to pixels, with each step using earlier steps as needed. "Exists" means the crate is in `crates/` today; 32 do (30 in `crates/`, `crates/support/` and `crates/internal/`, and the 2 platform hosts). The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`, `webleaf`, `leaf-compare` and the platform hosts) are listed after the table.
 
 | Layer | Crate | Contents | Exists |
 |---|---|---|---|

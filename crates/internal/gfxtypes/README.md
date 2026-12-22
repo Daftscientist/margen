@@ -1,12 +1,12 @@
 # gfxtypes
 
-WebKit's graphics value types: geometry, colours, transforms, paths, filter operations, easing curves and SVG aspect-ratio fitting.
+WebKit's graphics value types: geometry, colours, transforms, paths, filter operations and the parameters of filter effects, gradient colour stops, easing curves and SVG aspect-ratio fitting.
 
 An internal crate: plumbing that the pipeline crates share. Nobody needs to pick it directly.
 
 ## What it is
 
-Before anything is laid out or drawn, WebKit describes it in a handful of small value types: a rectangle for a box, a layout unit (a 1/64 pixel fixed-point number) for positions, a colour in one of the CSS colour spaces, a transform matrix, a path, a CSS `filter` list. The CSS parser produces them, the DOM stores them, layout computes with them and painting consumes them. This crate holds those types and nothing that uses them; it runs the engine's own code. A path's platform form (a Skia path, with `pixpaint`) is installed by the paint backend through `PathBackend.h`; without one a path keeps its segments. The filter effects that draw a `filter` list are `paintlist`'s.
+Before anything is laid out or drawn, WebKit describes it in a handful of small value types: a rectangle for a box, a layout unit (a 1/64 pixel fixed-point number) for positions, a colour in one of the CSS colour spaces, a transform matrix, a path, a CSS `filter` list, the colour stops of a gradient, the parameters an SVG filter primitive parses (`FilterEffectValues.h`). The paint layer's resources (filter effects among them) derive from this crate's `RenderingResource`, which is what the SVG DOM keeps them as. The CSS parser produces them, the DOM stores them, layout computes with them and painting consumes them. This crate holds those types and nothing that uses them; it runs the engine's own code. A path's platform form (a Skia path, with `pixpaint`) is installed by the paint backend through `PathBackend.h`; without one a path keeps its segments. The filter effects that draw a `filter` list are `paintlist`'s.
 
 | Takes | Gives |
 |---|---|

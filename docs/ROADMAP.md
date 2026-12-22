@@ -10,7 +10,7 @@ The stripped engine (HTML and CSS only) is finished and is split into crates, bo
 
 | Crate | State |
 |---|---|
-| `margen-build`, `margen-wtf`, `webnames`, `webdata`, `gfxtypes`, `resload`, `margen-skia`, `textshape` (values and font backend), `imgcodec`, `cssparse`, `htmlparse` | Build and pass their tests on their own |
+| `margen-build`, `margen-wtf`, `webnames`, `webdata`, `gfxtypes`, `resload`, `margen-skia`, `fontvalues` (the font values), `fontcore` (the fonts, with no font backend), `textshape` (the font backend on Skia), `imgcodec`, `cssparse`, `htmlparse` | Build and pass their tests on their own. Parsing, the DOM, style and layout reach no paint crate, Skia, font backend or fontconfig, which `scripts/check-deps.py` checks ([ARCHITECTURE.md](ARCHITECTURE.md#crate-dependencies)) |
 | `margen-platform`, `margen-host-std`, `margen-host-test` | Part 1 of the platforms work (2026-12-21): everything the engine takes from the operating system comes through one `no_std` interface a host implements; WTF's threads, locks, clocks, pages, stack bounds and random bytes use it. What is left, per file, is in [STUBS.md](STUBS.md) ("platforms") |
 | `webleaf`, `leaf-compare` | Rust libraries for text encodings, Unicode algorithms, font reading and URLs behind one cargo feature each, measured against what WebKit uses (2026-12-21). The engine does not use them yet |
 | `rendertree` | v0: the contract between the render stages, with tests. The renderer classes are not in it yet |
@@ -26,7 +26,7 @@ The stripped engine (HTML and CSS only) is finished and is split into crates, bo
 | Everything else | Planned (`stylecompose`, `paintcompose`, `axtree`, `pagerun`); each has a plan in [`plans/`](plans/) |
 | `stylecompose` | Not a crate yet: it builds and updates renderers, so it follows `rendertree` with renderers. Its second set of boundary cuts is done (2026-12-18); the order of the work before it is in [plans/stylecompose.md](plans/stylecompose.md). The render tree's renderers have been split into tree, layout and paint parts, family by family, as the preparation for `rendertree` v1: blocks, layers, grid, text and inline, controls, flex and tables are done (2026-12-18 to 2026-12-21; [STUBS.md](STUBS.md), "G5" sections) |
 
-So 30 crates exist, 2 of them platform hosts. Preparation ("prep") work, which cuts the wrong-direction dependencies out of the old code before a crate takes it over, has merged for `pixpaint`, `stylecompose`, `paintcompose`, `cssstyle`, `imgcodec`, `webdata`, `textshape`, `resload`, `paintlist`, `animtimeline`, `pagerun`, `boxlayout`, `gfxtypes` and `axtree`.
+So 32 crates exist, 2 of them platform hosts. Preparation ("prep") work, which cuts the wrong-direction dependencies out of the old code before a crate takes it over, has merged for `pixpaint`, `stylecompose`, `paintcompose`, `cssstyle`, `imgcodec`, `webdata`, `textshape`, `resload`, `paintlist`, `animtimeline`, `pagerun`, `boxlayout`, `gfxtypes` and `axtree`.
 
 ## Stages
 
@@ -81,6 +81,7 @@ Work is done in small work items, each on its own branch with an independent rev
 | Platforms, part 1 | `margen-platform`, the std and test hosts, WTF on the platform interface, the ratchet that stops new operating-system use in the core | Merged (#137) |
 | Security | Fuzz targets, sanitizer runs, the tool that maps WebKit's security fixes to the crates' files; then the two bugs the fuzzers found, fixed | Merged (#138, #139) |
 | Size budget | Per-crate and engine size report, budgets and a check | Merged (#140) |
+| Dependency diet | `htmlparse` on `margen-wtf` and `webnames` only; the font values in `fontvalues`, the fonts behind a font backend interface in `fontcore`, with `textshape` the Skia backend; the drawing values in `gfxtypes`; the DOM's images, drag images and SVG filter effects as handles the paint layer fills; each crate's allowed dependencies checked by `scripts/check-deps.py` | In review |
 
 The owner's first goal (2026-12-21, [DECISIONS.md](DECISIONS.md)) is everything up to and including layout (`htmlparse`, `markdom`, `domtree`, `svgdom`, `cssparse`, `cssstyle`, `animtimeline`, `stylecompose`, `rendertree`, `boxlayout`) working on the real engine, and the five supported languages (Rust, C, C++, Python and Bun) built against it, with every documented example tested and full API documentation. It also includes the other agreed work: the engine tests on every pull request, a fully operating-system and architecture independent core (the rest of the platforms work), FFI and thread safety in the bindings, licensing by origin, security checks, prebuilt packages per crate and language, deterministic fonts, the size budget, a smaller dependency set and the API documentation site. Rendering (`paintcompose`, SVG painting), then `axtree`, `pagerun` and live capture in `docshot` come next.
 

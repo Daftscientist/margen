@@ -28,9 +28,9 @@
   <img alt="Compiler: clang 20" src="https://img.shields.io/badge/clang-20-353C2D?logo=llvm&logoColor=white&labelColor=181B17">
   <br>
   <!-- readme-stats:begin -->
-  <img alt="30 crates" src="https://img.shields.io/badge/crates-30-536F0A?labelColor=181B17">
-  <img alt="621 test functions in the crates" src="https://img.shields.io/badge/tests-621-536F0A?labelColor=181B17">
-  <img alt="942,685 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-942%2C685-536F0A?labelColor=181B17">
+  <img alt="32 crates" src="https://img.shields.io/badge/crates-32-536F0A?labelColor=181B17">
+  <img alt="629 test functions in the crates" src="https://img.shields.io/badge/tests-629-536F0A?labelColor=181B17">
+  <img alt="942,044 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-942%2C044-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-22" src="https://img.shields.io/badge/counted-2026--12--22-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
   <br>
@@ -53,7 +53,7 @@
   <sub><a href="crates/htmlparse/README.md">htmlparse</a> · <a href="crates/markdom/README.md">markdom</a> · <a href="crates/domtree/README.md">domtree</a> · <a href="crates/svgdom/README.md">svgdom</a> · <a href="crates/cssparse/README.md">cssparse</a> · <a href="crates/cssstyle/README.md">cssstyle</a> · <a href="crates/animtimeline/README.md">animtimeline</a> · <a href="crates/rendertree/README.md">rendertree</a> · <a href="crates/boxlayout/README.md">boxlayout</a> · <a href="crates/boxpaint/README.md">boxpaint</a> · <a href="crates/paintlist/README.md">paintlist</a> · <a href="crates/pixpaint/README.md">pixpaint</a> · <a href="crates/docshot/README.md">docshot</a></sub>
 </p>
 
-> **Early development, not released.** 30 crates exist, 2 of them platform hosts. The DOM works on its own, the first parts of style, layout, animation and drawing work, and simple pages already go all the way from HTML to a PNG ([example](examples/html-to-png/README.md)). Painting every kind of page and live interaction are still planned. No language binding runs on the engine yet: the packages for Bun, Node, Python, Go, C# and Swift are tested in CI against a test double. Margen is meant to be used from Rust, C, C++, Python and Bun. See [Status](#status).
+> **Early development, not released.** 32 crates exist, 2 of them platform hosts. The DOM works on its own, the first parts of style, layout, animation and drawing work, and simple pages already go all the way from HTML to a PNG ([example](examples/html-to-png/README.md)). Painting every kind of page and live interaction are still planned. No language binding runs on the engine yet: the packages for Bun, Node, Python, Go, C# and Swift are tested in CI against a test double. Margen is meant to be used from Rust, C, C++, Python and Bun. See [Status](#status).
 
 ## Contents
 
@@ -134,7 +134,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 
 ## Status
 
-30 crates exist today (13 crates you use; the rest are support crates, internal plumbing and tools, and the 2 platform hosts in [`crates/hosts/`](crates/hosts/README.md)); 4 more crates are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
+32 crates exist today (13 crates you use; the rest are support crates, internal plumbing and tools, and the 2 platform hosts in [`crates/hosts/`](crates/hosts/README.md)); 4 more crates are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
 
 | Crates | State |
 |---|---|
@@ -280,14 +280,14 @@ The crates the steps share live in [`crates/support/`](crates/support/README.md)
 |---|---|---|
 | Tokenize HTML | `htmlparse` | `margen-wtf`, `webnames`. No CSS, graphics or fonts |
 | Parse CSS | `cssparse` | `margen-wtf`, `webnames`, `webdata`, `gfxtypes`, `fontvalues`, `resload`. No Skia, paint crate or fontconfig |
-| Parse HTML into a DOM | `markdom` (pulls in `domtree`, `htmlparse`, `cssparse`) | The above, plus `margen-abi` and `fontcore` (the font classes, with no font backend); today also `paintlist`, which the DOM does not need for long (see below). No Skia or fontconfig |
+| Parse HTML into a DOM | `markdom` (pulls in `domtree`, `htmlparse`, `cssparse`) | The above, plus `margen-abi` and `fontcore` (the font classes, with no font backend). No paint crate, Skia or fontconfig |
 | Computed styles, no layout | `markdom` + `cssstyle` | The above, plus `svgdom` |
 | Box geometry for your own renderer | Block and inline layout today: `markdom` + `cssstyle` + `boxlayout`. Tables, flex and grid: + `rendertree` and `stylecompose`. Add `textshape` to measure text in real fonts | The same; `textshape` adds Skia's fonts, HarfBuzz and fontconfig |
 | HTML to PNG | Simple pages today: `markdom` + `cssstyle` + `boxlayout` + `boxpaint` + `paintlist` + `pixpaint` + `textshape`, joined in [`examples/html-to-png`](examples/html-to-png/README.md). Every page: + `paintcompose` | Plus `imgcodec`; `boxpaint` is plain Rust |
 | An interactive UI driven from your language | + `pagerun`, `axtree`, and the bindings | |
 | 2D drawing library | `paintlist` + `pixpaint` (+ `textshape` for text) | `paintlist` alone: `margen-wtf`, `gfxtypes`, `webdata`, `resload`, `fontcore`. `pixpaint` adds Skia, `imgcodec`, `textshape` and `fontvalues` |
 
-Parsing, the DOM, style and layout need no graphics library: they draw nothing, and they reach fonts through `fontcore`, whose font backend interface a backend implements. The one on Skia, HarfBuzz and fontconfig is `textshape`; a program that measures or draws text adds it and calls `textshape::install()` once at start, before the first font is made. Without a backend every font is empty (no glyphs, zero widths), which is enough for parsing and computed styles. The DOM still holds drawable images, so a DOM, style or layout program still links `paintlist` (no Skia) for now. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#crate-dependencies) lists what each crate may depend on and what is left to cut, and `scripts/check-deps.py` checks it on every push.
+Parsing, the DOM, style and layout need no graphics library: they draw nothing, and they reach fonts through `fontcore`, whose font backend interface a backend implements. The one on Skia, HarfBuzz and fontconfig is `textshape`; a program that measures or draws text adds it and calls `textshape::install()` once at start, before the first font is made. Without a backend every font is empty (no glyphs, zero widths), which is enough for parsing and computed styles. Images and drag images are handles the DOM passes on to the paint layer, so a DOM, style or layout program links no paint crate either. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#crate-dependencies) lists what each crate may depend on and must never reach, and `scripts/check-deps.py` checks it on every push.
 
 [`examples/html-to-png`](examples/html-to-png/README.md) is the HTML to PNG row as a program you can run; examples for the other rows are planned.
 
