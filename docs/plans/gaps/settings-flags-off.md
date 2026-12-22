@@ -41,3 +41,13 @@ Note: Count per flag: block-step-* 69 (animation-model cases), overflow-clip-mar
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight packages `cssom-live`, `anim-live` own part of the same paths; start after they merge or coordinate the paths
+
+### Result (package `gap-css-a`, 2026-12-22)
+
+Done. `enableCompleteCSSFeatures` in `webkit/Source/Margen/Engine.cpp` turns on seven flags after `applyWebKitDefaults`: `CSSRhythmicSizingEnabled`, `CSSOverflowClipMarginEnabled`, `CSSTextSpacingTrimEnabled`, `CSSTextGroupAlignEnabled`, `CSSScrollbarColorEnabled`, `CSSTextJustifyEnabled` and `CSSRubyDisplayTypesInAuthorStylesEnabled`. The rule is in `docs/DECISIONS.md` (2026-12-22, "CSS feature flags"), and what each property still lacks in layout or painting is in `docs/STUBS.md` ("CSS feature flags").
+
+Measured gain: 176 of the 235 tests pass (all of block-step-*, text-group-align, scrollbar-color, text-justify and the ruby display values; 40 of 48 overflow-clip-margin cases; 8 of 21 text-spacing-trim cases), with no regression in the WPT or LayoutTests baselines. The 59 that still fail have a new cause each and moved to new groups, so [the list](tests/settings-flags-off.txt) is now empty:
+
+- `CSSLineClampEnabled` stays off. Turned on, it made three passing cases fail (`block-ellipsis: auto`, `continue: auto` and `max-lines: none` parse, which the current draft rejects), so its 38 tests moved to [css-line-clamp-current-draft](css-line-clamp-current-draft.md). Failure line with the flag off: `property not set`.
+- 8 overflow-clip-margin cases use a negative length, which WebKit's parser and computed value do not allow: [css-overflow-clip-margin-negative](css-overflow-clip-margin-negative.md). Failure line: `property not set`.
+- 13 text-spacing-trim cases use `normal`, `space-first`, `trim-start` or `trim-both`, which WebKit marks unimplemented: [css-text-spacing-trim-values](css-text-spacing-trim-values.md). Failure line: `property not set`.

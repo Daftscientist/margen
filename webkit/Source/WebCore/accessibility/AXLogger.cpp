@@ -39,8 +39,9 @@
 #include "AXTextRun.h"
 #include "AXUtilities.h"
 #include "AccessibilityNodeObject.h"
-#include "DocumentView.h"
+#include "Document.h"
 #include "HTMLTableElement.h"
+#include "LocalFrameViewBase.h"
 #include "LogInitialization.h"
 #include "Logging.h"
 #include <algorithm>
@@ -1340,7 +1341,7 @@ TextStream& operator<<(TextStream& stream, AXObjectCache& axObjectCache)
     RefPtr document = axObjectCache.document();
     if (!document)
         stream << "No document!";
-    else if (RefPtr root = axObjectCache.get(protect(document->view()).get())) {
+    else if (RefPtr root = axObjectCache.get(protect(document->frameView()).get())) {
         constexpr OptionSet<AXStreamOptions> options = { AXStreamOptions::ObjectID, AXStreamOptions::Role, AXStreamOptions::ParentID, AXStreamOptions::IdentifierAttribute, AXStreamOptions::OuterHTML, AXStreamOptions::DisplayContents, AXStreamOptions::Address, AXStreamOptions::RendererOrNode };
         streamSubtree(stream, root.releaseNonNull(), options);
     } else

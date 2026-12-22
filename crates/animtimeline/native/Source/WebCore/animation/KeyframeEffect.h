@@ -95,7 +95,7 @@ public:
 
     // One keyframe as a host without a script engine gives it (the web's "keyframes" argument of Element.animate() and the
     // KeyframeEffect constructor, with its JavaScript object already taken apart): the offset (none: spread evenly), the
-    // easing as CSS text (empty: linear), the composite operation, and the properties as (name, value) pairs. A name is a
+    // easing as CSS text (null: linear; empty: a TypeError), the composite operation, and the properties as (name, value) pairs. A name is a
     // CSS property name (`margin-left`), the web's attribute form of it (`marginLeft`, `cssFloat`) or a custom property
     // (`--x`); the value is CSS text.
     struct HostKeyframe {

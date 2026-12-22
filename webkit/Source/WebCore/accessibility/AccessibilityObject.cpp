@@ -78,14 +78,12 @@
 #include "HTMLTextAreaElement.h"
 #include "HitTestResult.h"
 #include "Image.h"
-#include "ImageBuffer.h"
 #include "LocalizedStrings.h"
 #include "Logging.h"
 #include "MathMLNames.h"
 #include "NodeList.h"
 #include "NodeName.h"
 #include "NodeTraversal.h"
-#include "PixelBuffer.h"
 #include "PositionInlines.h"
 #include "Range.h"
 #include "RenderElementInlines.h"
@@ -107,7 +105,6 @@
 #include "Settings.h"
 #include "SharedBuffer.h"
 #include "TextCheckerClient.h"
-#include "TextCheckingHelper.h"
 #include "TextIterator.h"
 #include "UserGestureIndicator.h"
 #include "VisibleSelectionLayout.h"
@@ -448,7 +445,7 @@ Vector<AXTextMarkerRange> AccessibilityObject::misspellingRanges() const
     Vector<AXTextMarkerRange> ranges;
     if (host->unifiedTextCheckerEnabled(document)) {
         Vector<TextCheckingResult> misspellings;
-        checkTextOfParagraph(*textChecker, stringValue(), TextCheckingType::Spelling, misspellings, host->selection(document));
+        host->checkTextOfParagraph(*textChecker, stringValue(), TextCheckingType::Spelling, misspellings, host->selection(document));
         for (auto& misspelling : misspellings) {
             if (auto range = host->rangeForTextCheckingResult(document, misspelling))
                 ranges.append(range);
@@ -484,7 +481,7 @@ std::optional<SimpleRange> AccessibilityObject::misspellingRange(const SimpleRan
         return std::nullopt;
 
     Vector<TextCheckingResult> misspellings;
-    checkTextOfParagraph(*textChecker, stringValue(), TextCheckingType::Spelling, misspellings, host->selection(document));
+    host->checkTextOfParagraph(*textChecker, stringValue(), TextCheckingType::Spelling, misspellings, host->selection(document));
 
     // Find the first misspelling past the start.
     if (direction == AccessibilitySearchDirection::Next) {
@@ -3028,14 +3025,6 @@ RefPtr<SharedBuffer> AccessibilityObject::imageData(const AXImageDataParameters&
         targetHeight = std::floor(targetHeight * scale);
     }
 
-    FloatSize bufferSize(targetWidth, targetHeight);
-    auto imageBuffer = ImageBuffer::create(bufferSize, RenderingMode::Unaccelerated, RenderingPurpose::Unspecified, 1.0f, DestinationColorSpace::SRGB(), PixelFormat::BGRA8);
-    if (!imageBuffer)
-        return nullptr;
-
-    // Draw the source image scaled into the buffer.
-    imageBuffer->context().drawImage(*image, FloatRect({ }, bufferSize), FloatRect({ }, nativeSize));
-
     // Determine the extraction rect from subrect parameters or full image.
     IntRect extractionRect;
     if (parameters.width && parameters.height)
@@ -3043,14 +3032,11 @@ RefPtr<SharedBuffer> AccessibilityObject::imageData(const AXImageDataParameters&
     else
         extractionRect = IntRect(IntPoint(), IntSize(targetWidth, targetHeight));
 
-    // Extract pixels as unpremultiplied RGBA8.
-    PixelBufferFormat format { AlphaPremultiplication::Unpremultiplied, PixelFormat::RGBA8, DestinationColorSpace::SRGB() };
-    auto pixelBuffer = imageBuffer->getPixelBuffer(format, extractionRect);
-    if (!pixelBuffer)
+    // Drawing the image and reading its pixels back is the paint layer's: the host does it.
+    CheckedPtr host = runtimeHost();
+    if (!host)
         return nullptr;
-
-    std::span<const uint8_t> bytes = pixelBuffer->bytes();
-    return SharedBuffer::create(bytes);
+    return host->imagePixelData(*image, FloatSize(targetWidth, targetHeight), extractionRect);
 }
 
 bool AccessibilityObject::isLoaded() const

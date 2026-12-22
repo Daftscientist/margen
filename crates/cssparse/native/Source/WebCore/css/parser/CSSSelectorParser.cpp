@@ -85,6 +85,42 @@ static void appendImplicitSelectorIfNeeded(MutableCSSSelector& selector, CSSPars
     }
 }
 
+// A forgiving selector list forgives an item that is not a valid selector, but the arguments of the function as a whole
+// must still be a valid <any-value> (https://drafts.csswg.org/css-syntax/#typedef-any-value): no bad string or bad URL
+// token, and no closing parenthesis, bracket or brace that does not close its own opening token. ":is(.a [b)" ends the
+// bracket with a parenthesis and is invalid, whatever its items are.
+static bool hasOnlyValidAnyValueTokens(CSSParserTokenRange range)
+{
+    Vector<CSSParserTokenType, 8> expectedClosers;
+    for (auto& token : range) {
+        switch (token.type()) {
+        case BadStringToken:
+        case BadUrlToken:
+            return false;
+        case FunctionToken:
+        case LeftParenthesisToken:
+            expectedClosers.append(RightParenthesisToken);
+            break;
+        case LeftBracketToken:
+            expectedClosers.append(RightBracketToken);
+            break;
+        case LeftBraceToken:
+            expectedClosers.append(RightBraceToken);
+            break;
+        case RightParenthesisToken:
+        case RightBracketToken:
+        case RightBraceToken:
+            if (expectedClosers.isEmpty() || expectedClosers.takeLast() != token.type())
+                return false;
+            break;
+        default:
+            break;
+        }
+    }
+    // Blocks that are still open at the end of the range are closed by the end of the input.
+    return true;
+}
+
 MutableCSSSelectorList parseMutableCSSSelectorList(CSSParserTokenRange& range, const CSSSelectorParserContext& context, StyleSheetContents* styleSheet, CSSParserEnum::NestedContext nestedContext, CSSParserEnum::IsForgiving isForgiving, CSSSelectorParser::DisallowPseudoElement disallowPseudoElement)
 {
     CSSSelectorParser parser(context, styleSheet, nestedContext, disallowPseudoElement);
@@ -213,6 +249,11 @@ MutableCSSSelectorList CSSSelectorParser::consumeForgivingSelectorList(CSSParser
                 range.consume();
             if (!m_disableForgivingParsing)
                 selectorList.append(unknownSelector());
+            else if (!initialRange.rangeUntil(range).atEnd()) {
+                // Without forgiving parsing (@supports selector(), CSS.supports()) one item that is not a valid
+                // selector makes the whole list invalid. An empty item (":is(.a,)") is still skipped.
+                m_failedParsing = true;
+            }
             return;
         }
 
@@ -415,6 +456,11 @@ std::unique_ptr<MutableCSSSelector> CSSSelectorParser::consumeComplexSelector(CS
         auto nextSelector = consumeCompoundSelector(range);
         if (!nextSelector)
             return isDescendantCombinator(combinator) ? WTF::move(selector) : nullptr;
+        if (m_restrictToCompoundSelectors) {
+            // ":host(:not(.a .b))": only compound selectors are allowed in the argument of :host() and ::slotted().
+            m_failedParsing = true;
+            return nullptr;
+        }
         if (previousCompoundFlags.contains(CompoundSelectorFlag::HasPseudoElementForRightmostCompound))
             return nullptr;
         auto* end = nextSelector.get();
@@ -519,8 +565,9 @@ static bool NODELETE isPseudoClassValidAfterPseudoElement(CSSSelector::PseudoCla
     // FIXME: https://drafts.csswg.org/selectors-4/#pseudo-element-states states all pseudo-elements
     // can be followed by isUserActionPseudoClass().
     // Validity of these is determined by their content.
+    // ::part() takes no :has(): it is a relational selector, which a part (outside the shadow tree) cannot check.
     if (isLogicalCombinationPseudoClass(pseudoClass))
-        return true;
+        return !(pseudoClass == CSSSelector::PseudoClass::Has && compoundPseudoElement == CSSSelector::PseudoElement::Part);
 
     switch (compoundPseudoElement) {
     case CSSSelector::PseudoElement::Part:
@@ -606,6 +653,13 @@ std::unique_ptr<MutableCSSSelector> CSSSelectorParser::consumeCompoundSelector(C
     std::unique_ptr<MutableCSSSelector> compoundSelector;
 
     auto parsedName = consumeQualifiedName(range);
+
+    // Only pseudo-classes may follow a pseudo-element, also in the arguments of :is(), :where() and :not() after it:
+    // "::part(foo):is(ul)" has an argument that is not valid there.
+    if (parsedName && m_precedingPseudoElement && !isUASheetBehavior(m_context.mode)) {
+        m_failedParsing = true;
+        return nullptr;
+    }
 
     if (!parsedName) {
         compoundSelector = consumeSimpleSelector(range);
@@ -750,6 +804,15 @@ std::unique_ptr<MutableCSSSelector> CSSSelectorParser::consumeClass(CSSParserTok
     selector->setMatch(CSSSelector::Match::Class);
 
     auto token = range.consume();
+
+    // https://drafts.csswg.org/selectors-5/#class-prefix: an identifier that ends with a hyphen and is immediately
+    // followed by an asterisk (".foo-*") matches an element with a class name that starts with the identifier.
+    // Whitespace before the asterisk makes it a universal selector after a descendant combinator instead (".foo- *").
+    if (token.value().endsWith('-') && range.peek().type() == DelimiterToken && range.peek().delimiter() == '*') {
+        range.consume();
+        selector->setMatch(CSSSelector::Match::ClassPrefix);
+    }
+
     selector->setValue(token.value().toAtomString(), m_context.mode == HTMLQuirksMode);
 
     return selector;
@@ -935,6 +998,8 @@ std::unique_ptr<MutableCSSSelector> CSSSelectorParser::consumePseudo(CSSParserTo
         case CSSSelector::PseudoClass::Is:
         case CSSSelector::PseudoClass::Where:
         case CSSSelector::PseudoClass::WebKitAny: {
+            if (!hasOnlyValidAnyValueTokens(block))
+                return nullptr;
             SetForScope resistDefaultNamespace(m_resistDefaultNamespace, true);
             auto selectorList = makeUnique<CSSSelectorList>();
             auto consumedBlock = consumeComplexForgivingSelectorList(block);
@@ -948,6 +1013,7 @@ std::unique_ptr<MutableCSSSelector> CSSSelectorParser::consumePseudo(CSSParserTo
             return selector;
         }
         case CSSSelector::PseudoClass::Host: {
+            SetForScope restrictToCompoundSelectors(m_restrictToCompoundSelectors, true);
             auto innerSelector = consumeCompoundSelector(block);
             block.consumeWhitespace();
             if (!innerSelector || !block.atEnd())
@@ -961,6 +1027,28 @@ std::unique_ptr<MutableCSSSelector> CSSSelectorParser::consumePseudo(CSSParserTo
             SetForScope resistDefaultNamespace(m_resistDefaultNamespace, true);
             SetForScope disallowNestedHas(m_disallowHasPseudoClass, true);
             auto selectorList = consumeRelativeSelectorList(block);
+            if (selectorList.isEmpty() || !block.atEnd())
+                return nullptr;
+            selector->setSelectorList(makeUnique<CSSSelectorList>(WTF::move(selectorList)));
+            return selector;
+        }
+        case CSSSelector::PseudoClass::HasSlotted: {
+            // :has-slotted(S) (https://github.com/w3c/csswg-drafts/pull/10586) matches a slot that has an assigned
+            // node matching S. The assigned nodes are siblings of each other, so S may relate its parts with "+" and
+            // "~" but not with ">" or a descendant combinator: ":has-slotted(div + div)" but not ":has-slotted(div > span)".
+            SetForScope resistDefaultNamespace(m_resistDefaultNamespace, true);
+            auto selectorList = consumeSelectorList(block, [&](CSSParserTokenRange& range) -> std::unique_ptr<MutableCSSSelector> {
+                auto complexSelector = consumeComplexSelector(range);
+                if (!complexSelector)
+                    return nullptr;
+                // The relation of a simple selector is the one to the selector before it, so the leftmost has none.
+                for (auto* simple = complexSelector.get(); simple && simple->precedingInComplexSelector(); simple = simple->precedingInComplexSelector()) {
+                    auto relation = simple->selector().relation();
+                    if (relation != CSSSelector::Relation::Subselector && relation != CSSSelector::Relation::DirectAdjacent && relation != CSSSelector::Relation::IndirectAdjacent)
+                        return nullptr;
+                }
+                return complexSelector;
+            });
             if (selectorList.isEmpty() || !block.atEnd())
                 return nullptr;
             selector->setSelectorList(makeUnique<CSSSelectorList>(WTF::move(selectorList)));
@@ -1072,6 +1160,7 @@ std::unique_ptr<MutableCSSSelector> CSSSelectorParser::consumePseudo(CSSParserTo
             return selector;
         }
         case CSSSelector::PseudoElement::Slotted: {
+            SetForScope restrictToCompoundSelectors(m_restrictToCompoundSelectors, true);
             auto innerSelector = consumeCompoundSelector(block);
             block.consumeWhitespace();
             if (!innerSelector || !block.atEnd())

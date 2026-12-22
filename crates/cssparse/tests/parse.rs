@@ -26,6 +26,58 @@ fn selector_list_is_normalized() {
     assert_eq!(parse_selector_list("a >").as_deref(), None);
 }
 
+#[test]
+fn class_prefix_selectors_are_parsed_and_serialized() {
+    for valid in [".foo-*", ".foo--*", ".foo---*", ".foo-bar-*", "h1.foo-*", "p.foo-*.bar-*", ".foo-*:hover", ".foo-* .bar", ":is(.foo-*)", ":not(.foo-*)", ".a:has(.foo-*)", ":has(> .foo-*)", ":has(~ .bar .foo-*)", ".foo- *"] {
+        assert_eq!(parse_selector_list(valid).as_deref(), Some(valid), "{valid}");
+    }
+    // the universal selector may be dropped, as it may before a plain class
+    assert!(matches!(parse_selector_list("*.foo-*").as_deref(), Some("*.foo-*" | ".foo-*")));
+    // a class followed by an asterisk is a prefix only when the name ends with a hyphen and nothing comes between
+    for invalid in [".foo*", ".foo-**", ".-*", ".*", ".foo-*foo", "foo-*"] {
+        assert_eq!(parse_selector_list(invalid), None, "{invalid}");
+    }
+}
+
+#[test]
+fn selector_grammar_edge_cases() {
+    // :nth-last-child(... of S) with no space before S
+    assert_eq!(parse_selector_list(":nth-last-child(1 of.target)").as_deref(), Some(":nth-last-child(1 of .target)"));
+    assert_eq!(parse_selector_list(":nth-last-child(1 of[target])").as_deref(), Some(":nth-last-child(1 of [target])"));
+    // :host() and ::slotted() take a compound selector, so their :not() takes no complex selector; :is() keeps the item
+    assert_eq!(parse_selector_list(":host(:not(.a))").as_deref(), Some(":host(:not(.a))"));
+    assert_eq!(parse_selector_list(":host(:not(.a .b))"), None);
+    assert_eq!(parse_selector_list("::slotted(:not(.a > .b))"), None);
+    assert_eq!(parse_selector_list(":host(:is(.a, .b+.c, .d))").as_deref(), Some(":host(:is(.a, .b+.c, .d))"));
+    // ::part() takes pseudo-classes that are not structural, and :is(), :where() and :not() with such an argument
+    assert_eq!(parse_selector_list("::part(foo):is(:focus)").as_deref(), Some("::part(foo):is(:focus)"));
+    assert_eq!(parse_selector_list("::part(foo):is(ul)").as_deref(), Some("::part(foo):is(ul)"));
+    assert_eq!(parse_selector_list("::part(foo):is(nav ul)").as_deref(), Some("::part(foo):is(nav ul)"));
+    assert_eq!(parse_selector_list("::part(foo):where(nav ul)").as_deref(), Some("::part(foo):where(nav ul)"));
+    assert_eq!(parse_selector_list("::part(foo):not(ul)"), None);
+    assert_eq!(parse_selector_list("::part(foo):has(li)"), None);
+    // a forgiving list forgives an item that is not a selector, but not a stray closing token
+    assert_eq!(parse_selector_list(":is(.a, 123)").as_deref(), Some(":is(.a, 123)"));
+    assert_eq!(parse_selector_list(":is(.a [b)"), None);
+    assert_eq!(parse_selector_list(":where(# x%=[y0)"), None);
+}
+
+#[test]
+fn has_slotted_is_parsed_with_an_optional_argument() {
+    for valid in [":has-slotted", ":has-slotted(bar)", ":has-slotted(*)", ":has-slotted(.class)", ":has-slotted(#id)", ":has-slotted([attr=\"foo\"])",
+        ":has-slotted(:first-child)", ":has-slotted(div + div)", ":has-slotted(div ~ div)", ":has-slotted(div:has(> span))", ":has-slotted(foo):hover",
+        ":has-slotted(foo):first-child", ":has-slotted(foo):lang(en)", ":has-slotted(foo) + :has-slotted(bar)", ":not(:has-slotted(foo))",
+        ":has-slotted(:not(:nth-last-of-type(2)):not([slot=\"foo\"]))"] {
+        assert_eq!(parse_selector_list(valid).as_deref(), Some(valid), "{valid}");
+    }
+    // a list of arguments is serialized with ", "
+    assert_eq!(parse_selector_list(":has-slotted(a,b)").as_deref(), Some(":has-slotted(a, b)"));
+    // the assigned nodes are siblings: no ">" or descendant combinator; the argument is not empty and not a pseudo-element
+    for invalid in ["::has-slotted(foo)", ":has-slotted()", ":has-slotted(0)", ":has-slotted(div > span)", ":has-slotted(div span)", ":has-slotted(a, b > c)"] {
+        assert_eq!(parse_selector_list(invalid), None, "{invalid}");
+    }
+}
+
 use cssparse::rule_type::{IMPORT, LAYER_BLOCK, LAYER_STATEMENT, MEDIA, NAMESPACE, STYLE, SUPPORTS};
 use cssparse::Rule;
 
@@ -132,4 +184,69 @@ fn property_names_that_are_not_ascii_or_are_too_long_are_rejected() {
     assert_eq!(parse_value("", "red"), None);
     // Property names are ASCII case-insensitive.
     assert_eq!(parse_value("COLOR", "red").as_deref(), Some("red"));
+}
+
+#[test]
+fn symbols_function_is_a_list_style_type() {
+    let list_style_type = |value: &str| parse_value("list-style-type", value);
+    // The type is kept except for symbolic, the default.
+    assert_eq!(list_style_type(r#"symbols(cyclic "a" "b")"#).as_deref(), Some(r#"symbols(cyclic "a" "b")"#));
+    assert_eq!(list_style_type(r#"SYMBOLS(Fixed "1")"#).as_deref(), Some(r#"symbols(fixed "1")"#));
+    assert_eq!(list_style_type(r#"symbols(symbolic "a")"#).as_deref(), Some(r#"symbols("a")"#));
+    assert_eq!(list_style_type(r#"symbols("a" "b")"#).as_deref(), Some(r#"symbols("a" "b")"#));
+    // A symbol may be the empty string.
+    assert_eq!(list_style_type(r#"symbols("")"#).as_deref(), Some(r#"symbols("")"#));
+    // Alphabetic and numeric need two symbols, the others one.
+    assert_eq!(list_style_type(r#"symbols(numeric "a" "b")"#).as_deref(), Some(r#"symbols(numeric "a" "b")"#));
+    assert_eq!(list_style_type(r#"symbols(numeric "a")"#), None);
+    assert_eq!(list_style_type(r#"symbols(alphabetic "a")"#), None);
+    assert_eq!(list_style_type("symbols(cyclic)"), None);
+    assert_eq!(list_style_type("symbols()"), None);
+    // The type comes first and only strings are symbols (images are not supported yet).
+    assert_eq!(list_style_type(r#"symbols("a" cyclic)"#), None);
+    assert_eq!(list_style_type(r#"symbols(fixed url("https://example.test/"))"#), None);
+    assert_eq!(list_style_type(r#"symbols(repeating "a" "b")"#), None);
+    // Nothing may follow it.
+    assert_eq!(list_style_type(r#"symbols("a") disc"#), None);
+}
+
+#[test]
+fn symbols_function_is_a_part_of_the_list_style_shorthand() {
+    let list_style = |value: &str| parse_value("list-style", value);
+    assert_eq!(list_style(r#"symbols("a")"#).as_deref(), Some(r#"symbols("a")"#));
+    assert_eq!(list_style(r#"symbols("a") inside"#).as_deref(), Some(r#"inside symbols("a")"#));
+    assert_eq!(list_style(r#"inside symbols(numeric "a" "b")"#).as_deref(), Some(r#"inside symbols(numeric "a" "b")"#));
+    assert_eq!(list_style(r#"symbols(numeric "a")"#), None);
+    assert_eq!(list_style("symbols(fixed)"), None);
+}
+
+#[test]
+fn counter_reset_takes_reversed_counters() {
+    let counter_reset = |value: &str| parse_value("counter-reset", value);
+    // A counter that is not reversed gets its default value, a reversed one has none.
+    assert_eq!(counter_reset("reversed(chapter)").as_deref(), Some("reversed(chapter)"));
+    assert_eq!(counter_reset("reversed(section) -1").as_deref(), Some("reversed(section) -1"));
+    assert_eq!(counter_reset("chapter reversed(chapter)").as_deref(), Some("chapter 0 reversed(chapter)"));
+    assert_eq!(counter_reset("reversed(chapter) 9 chapter").as_deref(), Some("reversed(chapter) 9 chapter 0"));
+    assert_eq!(
+        counter_reset("reversed(first) -1 reversed(second) third 99").as_deref(),
+        Some("reversed(first) -1 reversed(second) third 99")
+    );
+    assert_eq!(counter_reset("REVERSED(chapter)").as_deref(), Some("reversed(chapter)"));
+    // The name is a counter name: not none, not a number, not another function.
+    assert_eq!(counter_reset("reversed(none)"), None);
+    assert_eq!(counter_reset("reversed(3)"), None);
+    assert_eq!(counter_reset("reversed(a b)"), None);
+    assert_eq!(counter_reset("reversed()"), None);
+    assert_eq!(counter_reset("reversed(chapter) none"), None);
+    assert_eq!(counter_reset("99 reversed(chapter)"), None);
+}
+
+#[test]
+fn only_counter_reset_takes_reversed_counters() {
+    assert_eq!(parse_value("counter-increment", "reversed(chapter)"), None);
+    assert_eq!(parse_value("counter-set", "reversed(chapter) 2"), None);
+    // `none` is not a counter name.
+    assert_eq!(parse_value("counter-increment", "chapter none"), None);
+    assert_eq!(parse_value("counter-reset", "chapter none"), None);
 }

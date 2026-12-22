@@ -64,7 +64,7 @@ The functions a crate's Rust calls in its C++ are declared once, in C, in the cr
 
 ### Layers
 
-The table lists the layers from lowest to highest. Dependencies point toward lower layers. The [README pipeline graphic](../README.md) shows the steps from document to pixels, with each step using earlier steps as needed. "Exists" means the crate is in `crates/` today; 32 do (30 in `crates/`, `crates/support/` and `crates/internal/`, and the 2 platform hosts). The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`, `webleaf`, `leaf-compare` and the platform hosts) are listed after the table.
+The table lists the layers from lowest to highest. Dependencies point toward lower layers. The [README pipeline graphic](../README.md) shows the steps from document to pixels, with each step using earlier steps as needed. "Exists" means the crate is in `crates/` today; 35 do (33 in `crates/`, `crates/support/` and `crates/internal/`, and the 2 platform hosts). The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen`, `margen-abi`, `margen-bindgen`, `margen-docgen`, `webleaf`, `leaf-compare`, `engine-tests` and the platform hosts) are listed after the table.
 
 | Layer | Crate | Contents | Exists |
 |---|---|---|---|
@@ -91,7 +91,7 @@ The table lists the layers from lowest to highest. Dependencies point toward low
 | | `animtimeline` | CSS animations, transitions and the Web Animations timeline (optional). Runs on the time the host gives, with no clock or timer; asks the render tree through an interface whose defaults answer as for an element without a box, so without a render tree it animates style alone (first part) | yes |
 | Render | `rendertree` | The tree of boxes built from DOM and style; scroll positions. So far only the contract between the render stages (v0) | yes |
 | | `boxlayout` | Layout: block, inline, flex, grid, tables, text lines. So far the layout formatting contexts (block and inline layout, floats, line breaking), laying out documents that have no render tree from the DOM and computed style (first part) | yes |
-| `boxpaint` | Paints boxes that were laid out without a render tree: from boxes with their geometry and the style painting reads to drawing commands in CSS painting order (backgrounds, borders, text runs, floats, `z-index`, clips). New code in safe Rust on `core` and `alloc`, with no dependencies: its input and output are plain data, so it uses no other crate and the program joins it to `boxlayout` below and `paintlist` above ([`examples/html-to-png`](../examples/html-to-png/README.md)). First part | yes |
+| | `boxpaint` | Paints boxes that were laid out without a render tree: from boxes with their geometry and the style painting reads to drawing commands in CSS painting order (backgrounds, borders, text runs, floats, `z-index`, clips). New code in safe Rust on `core` and `alloc`, with no dependencies: its input and output are plain data, so it uses no other crate and the program joins it to `boxlayout` below and `paintlist` above ([`examples/html-to-png`](../examples/html-to-png/README.md)). First part | yes |
 | | `stylecompose` | Keeps style and the box tree in step as the document changes: WebKit's tree resolver, render tree updater and the document's update driver. So far the crate owns this code and tests its boundary; the code is built and tested with the whole engine, and builds on its own once `rendertree` holds the renderers | yes |
 | | `paintcompose` | Paints a laid-out document into a display list, including scrollbars | |
 | Extras | `axtree` | The accessibility tree. Platform bridges (AT-SPI, UI Automation, NSAccessibility) are host adapters | |
@@ -106,7 +106,9 @@ Outside the layers:
 | `margen-abi` | The C ABI runtime that generated bindings share: handles, strings, errors, callbacks, threads |
 | `margen-bindgen` | A host tool that generates C headers, C++ glue, Rust wrappers and the C++ layer from WebIDL; no crate links it |
 | `webleaf` | Leaf libraries from the Rust ecosystem (text encodings, Unicode algorithms, font reading, URLs) behind one cargo feature each, on by default only where they measured at least as good as what WebKit uses ([leaf-components.md](cut/leaf-components.md)). `no_std`, no OS code; nothing in the engine uses it yet |
+| `margen-docgen` | A host tool that writes the API documentation (reference pages, guides, the static site and the comments editors show) for the five supported languages from the generator's model; no crate links it ([`crates/internal/margen-docgen`](../crates/internal/margen-docgen/README.md)) |
 | `leaf-compare` | Tests only: the same standards data through `webdata` and `webleaf`, side by side |
+| `engine-tests` | Tests only: programs that use several crates' Rust APIs together ([`crates/internal/engine-tests`](../crates/internal/engine-tests/README.md)) |
 | `margen-host-std` | The ready-made platform host for Linux, macOS and Windows, on Rust's `std` ([`crates/hosts/`](../crates/hosts/README.md)). `margen-wtf` links it by default |
 | `margen-host-test` | A platform host with no operating system, for tests and no-OS builds |
 

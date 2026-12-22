@@ -125,3 +125,7 @@ Setup is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To b
 - `tests/boundary.rs`: every file is recorded once, includes stay in this crate and the crates below it, and the linked test program holds no Skia, font, decoder, DOM, style or rendering code.
 
 The example above runs as a documentation test. Turning the lists into pixels (a Skia raster surface, checked pixel by pixel) is tested with the Skia backend, in [`pixpaint`](../pixpaint/README.md).
+
+## License
+
+Licensed file by file: what Margen's contributors wrote is `MIT OR Apache-2.0`, and the files taken from WebKit keep their licences (BSD, CC0 for some, and the LGPL for part of them). The `license` field of this crate's [Cargo.toml](Cargo.toml) is the exact expression for all its files, and [docs/LICENSING.md](../../docs/LICENSING.md#the-crates) says what it asks of a program that uses the crate.

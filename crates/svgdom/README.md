@@ -75,12 +75,13 @@ The crate registers the SVG namespace (the SVG element factory and document exte
 
 ## Inside: the C++ it compiles
 
-129 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
+131 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
 | Directory (under `Source/WebCore/`) | Files | What |
 |---|---|---|
-| `svg/` | 121 | The SVG element classes, lengths, transforms, path data |
+| `svg/` | 122 | The SVG element classes, lengths, transforms, path data |
 | `svg/properties/`, `svg/animation/` | 7 | Animated-attribute plumbing the element classes are built on |
+| `animation/` | 1 | `WebAnimationTime.cpp`, the time type of animations (used by `animtimeline`) |
 | generated | 1 | `SVGElementFactory.cpp` |
 
 Plus [shim/svgdom_ffi.cpp](shim/svgdom_ffi.cpp), the bridge between Rust and C++.
@@ -101,3 +102,7 @@ cargo test -p svgdom    # links and passes
 Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
 Tests: [tests/svg.rs](tests/svg.rs) covers element classes and serialization, `viewBox`, `transform` and length resolution. The example above runs as a documentation test.
+
+## License
+
+Licensed file by file: what Margen's contributors wrote is `MIT OR Apache-2.0`, and the files taken from WebKit keep their licences (BSD, and the LGPL for part of them). The `license` field of this crate's [Cargo.toml](Cargo.toml) is the exact expression for all its files, and [docs/LICENSING.md](../../docs/LICENSING.md#the-crates) says what it asks of a program that uses the crate.

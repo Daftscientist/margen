@@ -35,6 +35,7 @@ namespace WebCore {
 
 namespace Style {
 struct CounterStyle;
+struct SymbolsFunction;
 }
 
 class StyleRuleCounterStyle;
@@ -72,6 +73,7 @@ private:
     static void resolveExtendsReference(CSSRegisteredCounterStyle&, OrderedHashSet<CSSRegisteredCounterStyle*>&, CounterStyleMap* = nullptr);
 
     static Ref<CSSRegisteredCounterStyle> counterStyle(const AtomString&, CounterStyleMap* = nullptr);
+    static Ref<CSSRegisteredCounterStyle> counterStyleForSymbolsFunction(const Style::SymbolsFunction&);
 
     void NODELETE invalidate();
 

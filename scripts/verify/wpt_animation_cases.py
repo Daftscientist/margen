@@ -359,7 +359,17 @@ def host_keyframes(value):
                     offset = index / (len(values) - 1)
                 frame = out.setdefault(offset, {"offset": offset, "properties": []})
                 frame["properties"].append([dashed(key), js_string(v)])
-        keyframes = sorted(out.values(), key=lambda f: f["offset"])
+        # The keyframes go to the engine in the order they were made, not sorted: the engine throws the TypeError of "not
+        # loosely sorted by offset" ({opacity: [0, 1], offset: [1, 0]}), which sorting here would hide. Offsets that were
+        # all computed from the number of values are the exception: properties with different numbers of values put their
+        # keyframes in the dictionary one property after the other, and ordering those merges them as the web's keyframes.
+        keyframes = list(out.values())
+        if offsets is None:
+            keyframes.sort(key=lambda f: f["offset"])
+        if not keyframes and (easing is not None or composite is not None):
+            # No property, so no keyframe: the web still parses the easing and the composite, and throws for a bad one
+            # ({easing: "inherit"}). Keep them on a keyframe with no properties for the engine to check.
+            keyframes = [{"properties": []}]
         for frame in keyframes:
             if easing is not None:
                 frame["easing"] = easing

@@ -2561,21 +2561,21 @@ css/CSS2/visuren/whitespace-present-1a.html	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'baseline'	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'center'	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'end'	PASS
-css/css-align/parsing/align-content-computed.html | Property align-content value 'flex-end'	FAIL
-css/css-align/parsing/align-content-computed.html | Property align-content value 'flex-start'	FAIL
-css/css-align/parsing/align-content-computed.html | Property align-content value 'flow-end'	FAIL
-css/css-align/parsing/align-content-computed.html | Property align-content value 'flow-start'	FAIL
+css/css-align/parsing/align-content-computed.html | Property align-content value 'flex-end'	PASS
+css/css-align/parsing/align-content-computed.html | Property align-content value 'flex-start'	PASS
+css/css-align/parsing/align-content-computed.html | Property align-content value 'flow-end'	PASS
+css/css-align/parsing/align-content-computed.html | Property align-content value 'flow-start'	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'last baseline'	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'normal'	PASS
-css/css-align/parsing/align-content-computed.html | Property align-content value 'safe flex-start'	FAIL
-css/css-align/parsing/align-content-computed.html | Property align-content value 'safe flow-start'	FAIL
+css/css-align/parsing/align-content-computed.html | Property align-content value 'safe flex-start'	PASS
+css/css-align/parsing/align-content-computed.html | Property align-content value 'safe flow-start'	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'space-around'	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'space-between'	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'space-evenly'	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'start'	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'stretch'	PASS
 css/css-align/parsing/align-content-computed.html | Property align-content value 'unsafe end'	PASS
-css/css-align/parsing/align-content-computed.html | Property align-content value 'unsafe flow-end'	FAIL
+css/css-align/parsing/align-content-computed.html | Property align-content value 'unsafe flow-end'	PASS
 css/css-align/parsing/align-content-invalid.html | e.style['align-content'] = "auto" should not set the property value	PASS
 css/css-align/parsing/align-content-invalid.html | e.style['align-content'] = "baseline last" should not set the property value	PASS
 css/css-align/parsing/align-content-invalid.html | e.style['align-content'] = "center baseline" should not set the property value	PASS
@@ -2619,38 +2619,38 @@ css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "end
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "first baseline" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "flex-end" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "flex-start" should set the property value	PASS
-css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "flow-end" should set the property value	FAIL
-css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "flow-start" should set the property value	FAIL
+css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "flow-end" should set the property value	PASS
+css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "flow-start" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "last baseline" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "normal" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "safe flex-start" should set the property value	PASS
-css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "safe flow-start" should set the property value	FAIL
+css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "safe flow-start" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "space-around" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "space-between" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "space-evenly" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "start" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "stretch" should set the property value	PASS
 css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "unsafe end" should set the property value	PASS
-css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "unsafe flow-end" should set the property value	FAIL
+css/css-align/parsing/align-content-valid.html | e.style['align-content'] = "unsafe flow-end" should set the property value	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'baseline'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'center'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'end'	PASS
-css/css-align/parsing/align-items-computed.html | Property align-items value 'flex-end'	FAIL
-css/css-align/parsing/align-items-computed.html | Property align-items value 'flex-start'	FAIL
-css/css-align/parsing/align-items-computed.html | Property align-items value 'flow-end'	FAIL
-css/css-align/parsing/align-items-computed.html | Property align-items value 'flow-start'	FAIL
+css/css-align/parsing/align-items-computed.html | Property align-items value 'flex-end'	PASS
+css/css-align/parsing/align-items-computed.html | Property align-items value 'flex-start'	PASS
+css/css-align/parsing/align-items-computed.html | Property align-items value 'flow-end'	PASS
+css/css-align/parsing/align-items-computed.html | Property align-items value 'flow-start'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'last baseline'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'normal'	PASS
-css/css-align/parsing/align-items-computed.html | Property align-items value 'safe flow-start'	FAIL
-css/css-align/parsing/align-items-computed.html | Property align-items value 'safe normal'	FAIL
+css/css-align/parsing/align-items-computed.html | Property align-items value 'safe flow-start'	PASS
+css/css-align/parsing/align-items-computed.html | Property align-items value 'safe normal'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'safe self-end'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'self-end'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'self-start'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'start'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'stretch'	PASS
 css/css-align/parsing/align-items-computed.html | Property align-items value 'unsafe center'	PASS
-css/css-align/parsing/align-items-computed.html | Property align-items value 'unsafe flow-end'	FAIL
-css/css-align/parsing/align-items-computed.html | Property align-items value 'unsafe normal'	FAIL
+css/css-align/parsing/align-items-computed.html | Property align-items value 'unsafe flow-end'	PASS
+css/css-align/parsing/align-items-computed.html | Property align-items value 'unsafe normal'	PASS
 css/css-align/parsing/align-items-invalid.html | e.style['align-items'] = "anchor-center" should not set the property value	FAIL
 css/css-align/parsing/align-items-invalid.html | e.style['align-items'] = "auto" should not set the property value	PASS
 css/css-align/parsing/align-items-invalid.html | e.style['align-items'] = "baseline last" should not set the property value	PASS
@@ -2687,40 +2687,40 @@ css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "end" sh
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "first baseline" should set the property value	PASS
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "flex-end" should set the property value	PASS
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "flex-start" should set the property value	PASS
-css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "flow-end" should set the property value	FAIL
-css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "flow-start" should set the property value	FAIL
+css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "flow-end" should set the property value	PASS
+css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "flow-start" should set the property value	PASS
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "last baseline" should set the property value	PASS
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "normal" should set the property value	PASS
-css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "safe flow-start" should set the property value	FAIL
-css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "safe normal" should set the property value	FAIL
+css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "safe flow-start" should set the property value	PASS
+css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "safe normal" should set the property value	PASS
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "safe self-end" should set the property value	PASS
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "self-end" should set the property value	PASS
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "self-start" should set the property value	PASS
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "start" should set the property value	PASS
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "stretch" should set the property value	PASS
 css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "unsafe center" should set the property value	PASS
-css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "unsafe flow-end" should set the property value	FAIL
-css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "unsafe normal" should set the property value	FAIL
+css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "unsafe flow-end" should set the property value	PASS
+css/css-align/parsing/align-items-valid.html | e.style['align-items'] = "unsafe normal" should set the property value	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'auto'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'baseline'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'center'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'end'	PASS
-css/css-align/parsing/align-self-computed.html | Property align-self value 'flex-end'	FAIL
-css/css-align/parsing/align-self-computed.html | Property align-self value 'flex-start'	FAIL
-css/css-align/parsing/align-self-computed.html | Property align-self value 'flow-end'	FAIL
-css/css-align/parsing/align-self-computed.html | Property align-self value 'flow-start'	FAIL
+css/css-align/parsing/align-self-computed.html | Property align-self value 'flex-end'	PASS
+css/css-align/parsing/align-self-computed.html | Property align-self value 'flex-start'	PASS
+css/css-align/parsing/align-self-computed.html | Property align-self value 'flow-end'	PASS
+css/css-align/parsing/align-self-computed.html | Property align-self value 'flow-start'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'last baseline'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'normal'	PASS
-css/css-align/parsing/align-self-computed.html | Property align-self value 'safe flow-start'	FAIL
-css/css-align/parsing/align-self-computed.html | Property align-self value 'safe normal'	FAIL
+css/css-align/parsing/align-self-computed.html | Property align-self value 'safe flow-start'	PASS
+css/css-align/parsing/align-self-computed.html | Property align-self value 'safe normal'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'safe self-end'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'self-end'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'self-start'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'start'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'stretch'	PASS
 css/css-align/parsing/align-self-computed.html | Property align-self value 'unsafe center'	PASS
-css/css-align/parsing/align-self-computed.html | Property align-self value 'unsafe flow-end'	FAIL
-css/css-align/parsing/align-self-computed.html | Property align-self value 'unsafe normal'	FAIL
+css/css-align/parsing/align-self-computed.html | Property align-self value 'unsafe flow-end'	PASS
+css/css-align/parsing/align-self-computed.html | Property align-self value 'unsafe normal'	PASS
 css/css-align/parsing/align-self-invalid.html | e.style['align-self'] = "baseline last" should not set the property value	PASS
 css/css-align/parsing/align-self-invalid.html | e.style['align-self'] = "center baseline" should not set the property value	PASS
 css/css-align/parsing/align-self-invalid.html | e.style['align-self'] = "end unsafe" should not set the property value	PASS
@@ -2756,20 +2756,20 @@ css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "end" shou
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "first baseline" should set the property value	PASS
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "flex-end" should set the property value	PASS
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "flex-start" should set the property value	PASS
-css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "flow-end" should set the property value	FAIL
-css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "flow-start" should set the property value	FAIL
+css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "flow-end" should set the property value	PASS
+css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "flow-start" should set the property value	PASS
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "last baseline" should set the property value	PASS
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "normal" should set the property value	PASS
-css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "safe flow-start" should set the property value	FAIL
-css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "safe normal" should set the property value	FAIL
+css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "safe flow-start" should set the property value	PASS
+css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "safe normal" should set the property value	PASS
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "safe self-end" should set the property value	PASS
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "self-end" should set the property value	PASS
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "self-start" should set the property value	PASS
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "start" should set the property value	PASS
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "stretch" should set the property value	PASS
 css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "unsafe center" should set the property value	PASS
-css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "unsafe flow-end" should set the property value	FAIL
-css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "unsafe normal" should set the property value	FAIL
+css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "unsafe flow-end" should set the property value	PASS
+css/css-align/parsing/align-self-valid.html | e.style['align-self'] = "unsafe normal" should set the property value	PASS
 css/css-align/parsing/column-gap-computed.html | Property column-gap value '40%'	PASS
 css/css-align/parsing/column-gap-computed.html | Property column-gap value 'calc(10px + 0.5em)'	PASS
 css/css-align/parsing/column-gap-computed.html | Property column-gap value 'calc(10px - 0.5em)'	PASS
@@ -2867,21 +2867,21 @@ css/css-align/parsing/grid-row-gap-valid.html | e.style['grid-row-gap'] = "calc(
 css/css-align/parsing/grid-row-gap-valid.html | e.style['grid-row-gap'] = "normal" should set the property value	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'center'	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'end'	PASS
-css/css-align/parsing/justify-content-computed.html | Property justify-content value 'flex-end'	FAIL
-css/css-align/parsing/justify-content-computed.html | Property justify-content value 'flex-start'	FAIL
-css/css-align/parsing/justify-content-computed.html | Property justify-content value 'flow-end'	FAIL
-css/css-align/parsing/justify-content-computed.html | Property justify-content value 'flow-start'	FAIL
+css/css-align/parsing/justify-content-computed.html | Property justify-content value 'flex-end'	PASS
+css/css-align/parsing/justify-content-computed.html | Property justify-content value 'flex-start'	PASS
+css/css-align/parsing/justify-content-computed.html | Property justify-content value 'flow-end'	PASS
+css/css-align/parsing/justify-content-computed.html | Property justify-content value 'flow-start'	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'left'	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'normal'	PASS
-css/css-align/parsing/justify-content-computed.html | Property justify-content value 'safe flex-start'	FAIL
-css/css-align/parsing/justify-content-computed.html | Property justify-content value 'safe flow-start'	FAIL
+css/css-align/parsing/justify-content-computed.html | Property justify-content value 'safe flex-start'	PASS
+css/css-align/parsing/justify-content-computed.html | Property justify-content value 'safe flow-start'	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'space-around'	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'space-between'	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'space-evenly'	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'start'	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'stretch'	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'unsafe end'	PASS
-css/css-align/parsing/justify-content-computed.html | Property justify-content value 'unsafe flow-end'	FAIL
+css/css-align/parsing/justify-content-computed.html | Property justify-content value 'unsafe flow-end'	PASS
 css/css-align/parsing/justify-content-computed.html | Property justify-content value 'unsafe right'	PASS
 css/css-align/parsing/justify-content-invalid.html | e.style['justify-content'] = "auto" should not set the property value	PASS
 css/css-align/parsing/justify-content-invalid.html | e.style['justify-content'] = "baseline last" should not set the property value	PASS
@@ -2923,27 +2923,27 @@ css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = 
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "end" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "flex-end" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "flex-start" should set the property value	PASS
-css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "flow-end" should set the property value	FAIL
-css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "flow-start" should set the property value	FAIL
+css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "flow-end" should set the property value	PASS
+css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "flow-start" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "left" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "normal" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "safe flex-start" should set the property value	PASS
-css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "safe flow-start" should set the property value	FAIL
+css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "safe flow-start" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "space-around" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "space-between" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "space-evenly" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "start" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "stretch" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "unsafe end" should set the property value	PASS
-css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "unsafe flow-end" should set the property value	FAIL
+css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "unsafe flow-end" should set the property value	PASS
 css/css-align/parsing/justify-content-valid.html | e.style['justify-content'] = "unsafe right" should set the property value	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'baseline'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'center'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'end'	PASS
-css/css-align/parsing/justify-items-computed.html | Property justify-items value 'flex-end'	FAIL
-css/css-align/parsing/justify-items-computed.html | Property justify-items value 'flex-start'	FAIL
-css/css-align/parsing/justify-items-computed.html | Property justify-items value 'flow-end'	FAIL
-css/css-align/parsing/justify-items-computed.html | Property justify-items value 'flow-start'	FAIL
+css/css-align/parsing/justify-items-computed.html | Property justify-items value 'flex-end'	PASS
+css/css-align/parsing/justify-items-computed.html | Property justify-items value 'flex-start'	PASS
+css/css-align/parsing/justify-items-computed.html | Property justify-items value 'flow-end'	PASS
+css/css-align/parsing/justify-items-computed.html | Property justify-items value 'flow-start'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'last baseline'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'legacy center'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'legacy left'	PASS
@@ -2951,17 +2951,17 @@ css/css-align/parsing/justify-items-computed.html | Property justify-items value
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'legacy'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'normal'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'right'	PASS
-css/css-align/parsing/justify-items-computed.html | Property justify-items value 'safe flow-start'	FAIL
+css/css-align/parsing/justify-items-computed.html | Property justify-items value 'safe flow-start'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'safe left'	PASS
-css/css-align/parsing/justify-items-computed.html | Property justify-items value 'safe normal'	FAIL
+css/css-align/parsing/justify-items-computed.html | Property justify-items value 'safe normal'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'safe self-end'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'self-end'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'self-start'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'start'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'stretch'	PASS
 css/css-align/parsing/justify-items-computed.html | Property justify-items value 'unsafe center'	PASS
-css/css-align/parsing/justify-items-computed.html | Property justify-items value 'unsafe flow-end'	FAIL
-css/css-align/parsing/justify-items-computed.html | Property justify-items value 'unsafe normal'	FAIL
+css/css-align/parsing/justify-items-computed.html | Property justify-items value 'unsafe flow-end'	PASS
+css/css-align/parsing/justify-items-computed.html | Property justify-items value 'unsafe normal'	PASS
 css/css-align/parsing/justify-items-invalid.html | e.style['justify-items'] = "anchor-center" should not set the property value	FAIL
 css/css-align/parsing/justify-items-invalid.html | e.style['justify-items'] = "auto" should not set the property value	PASS
 css/css-align/parsing/justify-items-invalid.html | e.style['justify-items'] = "baseline last" should not set the property value	PASS
@@ -2993,46 +2993,46 @@ css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "end
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "first baseline" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "flex-end" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "flex-start" should set the property value	PASS
-css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "flow-end" should set the property value	FAIL
-css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "flow-start" should set the property value	FAIL
+css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "flow-end" should set the property value	PASS
+css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "flow-start" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "last baseline" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "left legacy" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "legacy" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "normal" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "right legacy" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "right" should set the property value	PASS
-css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "safe flow-start" should set the property value	FAIL
+css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "safe flow-start" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "safe left" should set the property value	PASS
-css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "safe normal" should set the property value	FAIL
+css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "safe normal" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "safe self-end" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "self-end" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "self-start" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "start" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "stretch" should set the property value	PASS
 css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "unsafe center" should set the property value	PASS
-css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "unsafe flow-end" should set the property value	FAIL
-css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "unsafe normal" should set the property value	FAIL
+css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "unsafe flow-end" should set the property value	PASS
+css/css-align/parsing/justify-items-valid.html | e.style['justify-items'] = "unsafe normal" should set the property value	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'auto'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'baseline'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'center'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'end'	PASS
-css/css-align/parsing/justify-self-computed.html | Property justify-self value 'flex-end'	FAIL
-css/css-align/parsing/justify-self-computed.html | Property justify-self value 'flex-start'	FAIL
-css/css-align/parsing/justify-self-computed.html | Property justify-self value 'flow-end'	FAIL
-css/css-align/parsing/justify-self-computed.html | Property justify-self value 'flow-start'	FAIL
+css/css-align/parsing/justify-self-computed.html | Property justify-self value 'flex-end'	PASS
+css/css-align/parsing/justify-self-computed.html | Property justify-self value 'flex-start'	PASS
+css/css-align/parsing/justify-self-computed.html | Property justify-self value 'flow-end'	PASS
+css/css-align/parsing/justify-self-computed.html | Property justify-self value 'flow-start'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'last baseline'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'left'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'normal'	PASS
-css/css-align/parsing/justify-self-computed.html | Property justify-self value 'safe flow-start'	FAIL
-css/css-align/parsing/justify-self-computed.html | Property justify-self value 'safe normal'	FAIL
+css/css-align/parsing/justify-self-computed.html | Property justify-self value 'safe flow-start'	PASS
+css/css-align/parsing/justify-self-computed.html | Property justify-self value 'safe normal'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'safe self-end'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'self-end'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'self-start'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'start'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'stretch'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'unsafe center'	PASS
-css/css-align/parsing/justify-self-computed.html | Property justify-self value 'unsafe flow-end'	FAIL
-css/css-align/parsing/justify-self-computed.html | Property justify-self value 'unsafe normal'	FAIL
+css/css-align/parsing/justify-self-computed.html | Property justify-self value 'unsafe flow-end'	PASS
+css/css-align/parsing/justify-self-computed.html | Property justify-self value 'unsafe normal'	PASS
 css/css-align/parsing/justify-self-computed.html | Property justify-self value 'unsafe right'	PASS
 css/css-align/parsing/justify-self-invalid.html | e.style['justify-self'] = "baseline last" should not set the property value	PASS
 css/css-align/parsing/justify-self-invalid.html | e.style['justify-self'] = "center baseline" should not set the property value	PASS
@@ -3064,21 +3064,21 @@ css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "end" 
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "first baseline" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "flex-end" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "flex-start" should set the property value	PASS
-css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "flow-end" should set the property value	FAIL
-css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "flow-start" should set the property value	FAIL
+css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "flow-end" should set the property value	PASS
+css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "flow-start" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "last baseline" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "left" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "normal" should set the property value	PASS
-css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "safe flow-start" should set the property value	FAIL
-css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "safe normal" should set the property value	FAIL
+css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "safe flow-start" should set the property value	PASS
+css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "safe normal" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "safe self-end" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "self-end" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "self-start" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "start" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "stretch" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "unsafe center" should set the property value	PASS
-css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "unsafe flow-end" should set the property value	FAIL
-css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "unsafe normal" should set the property value	FAIL
+css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "unsafe flow-end" should set the property value	PASS
+css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "unsafe normal" should set the property value	PASS
 css/css-align/parsing/justify-self-valid.html | e.style['justify-self'] = "unsafe right" should set the property value	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'baseline space-around'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'baseline stretch'	PASS
@@ -3090,15 +3090,15 @@ css/css-align/parsing/place-content-computed.html | Property place-content value
 css/css-align/parsing/place-content-computed.html | Property place-content value 'first baseline start'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'first baseline stretch'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'first baseline'	FAIL
-css/css-align/parsing/place-content-computed.html | Property place-content value 'flex-start flex-start'	FAIL
-css/css-align/parsing/place-content-computed.html | Property place-content value 'flow-start flow-end'	FAIL
-css/css-align/parsing/place-content-computed.html | Property place-content value 'flow-start'	FAIL
-css/css-align/parsing/place-content-computed.html | Property place-content value 'last baseline flex-start'	FAIL
+css/css-align/parsing/place-content-computed.html | Property place-content value 'flex-start flex-start'	PASS
+css/css-align/parsing/place-content-computed.html | Property place-content value 'flow-start flow-end'	PASS
+css/css-align/parsing/place-content-computed.html | Property place-content value 'flow-start'	PASS
+css/css-align/parsing/place-content-computed.html | Property place-content value 'last baseline flex-start'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'last baseline'	FAIL
 css/css-align/parsing/place-content-computed.html | Property place-content value 'normal normal'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'normal right'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'normal stretch'	PASS
-css/css-align/parsing/place-content-computed.html | Property place-content value 'safe flex-start'	FAIL
+css/css-align/parsing/place-content-computed.html | Property place-content value 'safe flex-start'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'space-around'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'space-between'	PASS
 css/css-align/parsing/place-content-computed.html | Property place-content value 'space-evenly unsafe end'	PASS
@@ -3126,15 +3126,15 @@ css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "fir
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "first baseline stretch" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "first baseline" should set the property value	FAIL
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "flex-start flex-start" should set the property value	PASS
-css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "flow-start flow-end" should set the property value	FAIL
-css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "flow-start" should set the property value	FAIL
+css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "flow-start flow-end" should set the property value	PASS
+css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "flow-start" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "last baseline flex-start" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "last baseline" should set the property value	FAIL
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "normal normal" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "normal right" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "normal stretch" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "safe flex-start" should set the property value	PASS
-css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "safe flow-end unsafe flow-start" should set the property value	FAIL
+css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "safe flow-end unsafe flow-start" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "space-around" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "space-between" should set the property value	PASS
 css/css-align/parsing/place-content-valid.html | e.style['place-content'] = "space-evenly unsafe end" should set the property value	PASS
@@ -3146,17 +3146,17 @@ css/css-align/parsing/place-items-computed.html | Property place-items value 'ce
 css/css-align/parsing/place-items-computed.html | Property place-items value 'end end'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'first baseline right legacy'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'first baseline'	PASS
-css/css-align/parsing/place-items-computed.html | Property place-items value 'flex-end legacy'	FAIL
-css/css-align/parsing/place-items-computed.html | Property place-items value 'flex-end'	FAIL
-css/css-align/parsing/place-items-computed.html | Property place-items value 'flow-start flow-end'	FAIL
-css/css-align/parsing/place-items-computed.html | Property place-items value 'flow-start'	FAIL
+css/css-align/parsing/place-items-computed.html | Property place-items value 'flex-end legacy'	PASS
+css/css-align/parsing/place-items-computed.html | Property place-items value 'flex-end'	PASS
+css/css-align/parsing/place-items-computed.html | Property place-items value 'flow-start flow-end'	PASS
+css/css-align/parsing/place-items-computed.html | Property place-items value 'flow-start'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'last baseline center'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'last baseline last baseline'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'normal right'	PASS
-css/css-align/parsing/place-items-computed.html | Property place-items value 'normal safe normal'	FAIL
+css/css-align/parsing/place-items-computed.html | Property place-items value 'normal safe normal'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'normal'	PASS
-css/css-align/parsing/place-items-computed.html | Property place-items value 'safe normal safe normal'	FAIL
-css/css-align/parsing/place-items-computed.html | Property place-items value 'safe normal unsafe normal'	FAIL
+css/css-align/parsing/place-items-computed.html | Property place-items value 'safe normal safe normal'	PASS
+css/css-align/parsing/place-items-computed.html | Property place-items value 'safe normal unsafe normal'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'safe self-end normal'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'safe self-end'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'self-start'	PASS
@@ -3164,7 +3164,7 @@ css/css-align/parsing/place-items-computed.html | Property place-items value 'st
 css/css-align/parsing/place-items-computed.html | Property place-items value 'stretch legacy left'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'stretch stretch'	PASS
 css/css-align/parsing/place-items-computed.html | Property place-items value 'unsafe center unsafe center'	PASS
-css/css-align/parsing/place-items-computed.html | Property place-items value 'unsafe normal unsafe normal'	FAIL
+css/css-align/parsing/place-items-computed.html | Property place-items value 'unsafe normal unsafe normal'	PASS
 css/css-align/parsing/place-items-invalid.html | e.style['place-items'] = "auto" should not set the property value	PASS
 css/css-align/parsing/place-items-invalid.html | e.style['place-items'] = "baseline safe" should not set the property value	PASS
 css/css-align/parsing/place-items-invalid.html | e.style['place-items'] = "left baseline" should not set the property value	PASS
@@ -3189,15 +3189,15 @@ css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "first b
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "first baseline" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "flex-end legacy" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "flex-end" should set the property value	PASS
-css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "flow-start flow-end" should set the property value	FAIL
-css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "flow-start" should set the property value	FAIL
+css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "flow-start flow-end" should set the property value	PASS
+css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "flow-start" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "last baseline center" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "last baseline last baseline" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "normal right" should set the property value	PASS
-css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "normal safe normal" should set the property value	FAIL
+css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "normal safe normal" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "normal" should set the property value	PASS
-css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "safe normal safe normal" should set the property value	FAIL
-css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "safe normal unsafe normal" should set the property value	FAIL
+css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "safe normal safe normal" should set the property value	PASS
+css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "safe normal unsafe normal" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "safe self-end normal" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "safe self-end" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "self-start" should set the property value	PASS
@@ -3205,30 +3205,30 @@ css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "stretch
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "stretch legacy left" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "stretch stretch" should set the property value	PASS
 css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "unsafe center unsafe center" should set the property value	PASS
-css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "unsafe normal unsafe normal" should set the property value	FAIL
+css/css-align/parsing/place-items-valid.html | e.style['place-items'] = "unsafe normal unsafe normal" should set the property value	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'auto auto'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'auto last baseline'	PASS
-css/css-align/parsing/place-self-computed.html | Property place-self value 'auto safe normal'	FAIL
-css/css-align/parsing/place-self-computed.html | Property place-self value 'baseline flex-end'	FAIL
+css/css-align/parsing/place-self-computed.html | Property place-self value 'auto safe normal'	PASS
+css/css-align/parsing/place-self-computed.html | Property place-self value 'baseline flex-end'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'baseline unsafe left'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'center center'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'first baseline'	PASS
-css/css-align/parsing/place-self-computed.html | Property place-self value 'flex-end'	FAIL
-css/css-align/parsing/place-self-computed.html | Property place-self value 'flow-start flow-end'	FAIL
-css/css-align/parsing/place-self-computed.html | Property place-self value 'flow-start'	FAIL
+css/css-align/parsing/place-self-computed.html | Property place-self value 'flex-end'	PASS
+css/css-align/parsing/place-self-computed.html | Property place-self value 'flow-start flow-end'	PASS
+css/css-align/parsing/place-self-computed.html | Property place-self value 'flow-start'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'last baseline last baseline'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'normal right'	PASS
-css/css-align/parsing/place-self-computed.html | Property place-self value 'normal safe normal'	FAIL
+css/css-align/parsing/place-self-computed.html | Property place-self value 'normal safe normal'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'normal'	PASS
-css/css-align/parsing/place-self-computed.html | Property place-self value 'safe normal safe normal'	FAIL
-css/css-align/parsing/place-self-computed.html | Property place-self value 'safe normal unsafe normal'	FAIL
+css/css-align/parsing/place-self-computed.html | Property place-self value 'safe normal safe normal'	PASS
+css/css-align/parsing/place-self-computed.html | Property place-self value 'safe normal unsafe normal'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'safe self-end safe self-end'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'self-start'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'start'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'stretch'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'unsafe center stretch'	PASS
 css/css-align/parsing/place-self-computed.html | Property place-self value 'unsafe center'	PASS
-css/css-align/parsing/place-self-computed.html | Property place-self value 'unsafe normal unsafe normal'	FAIL
+css/css-align/parsing/place-self-computed.html | Property place-self value 'unsafe normal unsafe normal'	PASS
 css/css-align/parsing/place-self-invalid.html | e.style['place-self'] = "baseline safe" should not set the property value	PASS
 css/css-align/parsing/place-self-invalid.html | e.style['place-self'] = "normal flex-start baseline" should not set the property value	PASS
 css/css-align/parsing/place-self-invalid.html | e.style['place-self'] = "normal safe" should not set the property value	PASS
@@ -3242,27 +3242,27 @@ css/css-align/parsing/place-self-invalid.html | e.style['place-self'] = "unsafe 
 css/css-align/parsing/place-self-invalid.html | e.style['place-self'] = "unsafe left" should not set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "auto auto" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "auto last baseline" should set the property value	PASS
-css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "auto safe normal" should set the property value	FAIL
+css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "auto safe normal" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "baseline flex-end" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "baseline unsafe left" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "center center" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "first baseline" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "flex-end" should set the property value	PASS
-css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "flow-start flow-end" should set the property value	FAIL
-css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "flow-start" should set the property value	FAIL
+css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "flow-start flow-end" should set the property value	PASS
+css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "flow-start" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "last baseline last baseline" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "normal right" should set the property value	PASS
-css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "normal safe normal" should set the property value	FAIL
+css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "normal safe normal" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "normal" should set the property value	PASS
-css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "safe normal safe normal" should set the property value	FAIL
-css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "safe normal unsafe normal" should set the property value	FAIL
+css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "safe normal safe normal" should set the property value	PASS
+css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "safe normal unsafe normal" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "safe self-end safe self-end" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "self-start" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "start" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "stretch" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "unsafe center stretch" should set the property value	PASS
 css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "unsafe center" should set the property value	PASS
-css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "unsafe normal unsafe normal" should set the property value	FAIL
+css/css-align/parsing/place-self-valid.html | e.style['place-self'] = "unsafe normal unsafe normal" should set the property value	PASS
 css/css-align/parsing/row-gap-computed.html | Property row-gap value '10px'	PASS
 css/css-align/parsing/row-gap-computed.html | Property row-gap value '20%'	PASS
 css/css-align/parsing/row-gap-computed.html | Property row-gap value 'calc(-0.5em + 10px)'	PASS
@@ -5316,7 +5316,7 @@ css/css-display/parsing/display-computed.html | Property display value 'block gr
 css/css-display/parsing/display-computed.html | Property display value 'block list-item flow'	FAIL
 css/css-display/parsing/display-computed.html | Property display value 'block list-item flow-root'	FAIL
 css/css-display/parsing/display-computed.html | Property display value 'block list-item'	FAIL
-css/css-display/parsing/display-computed.html | Property display value 'block ruby'	FAIL
+css/css-display/parsing/display-computed.html | Property display value 'block ruby'	PASS
 css/css-display/parsing/display-computed.html | Property display value 'block table'	PASS
 css/css-display/parsing/display-computed.html | Property display value 'block'	PASS
 css/css-display/parsing/display-computed.html | Property display value 'contents'	PASS
@@ -5359,7 +5359,7 @@ css/css-display/parsing/display-computed.html | Property display value 'inline g
 css/css-display/parsing/display-computed.html | Property display value 'inline list-item flow'	FAIL
 css/css-display/parsing/display-computed.html | Property display value 'inline list-item flow-root'	FAIL
 css/css-display/parsing/display-computed.html | Property display value 'inline list-item'	FAIL
-css/css-display/parsing/display-computed.html | Property display value 'inline ruby'	FAIL
+css/css-display/parsing/display-computed.html | Property display value 'inline ruby'	PASS
 css/css-display/parsing/display-computed.html | Property display value 'inline table'	PASS
 css/css-display/parsing/display-computed.html | Property display value 'inline'	PASS
 css/css-display/parsing/display-computed.html | Property display value 'inline-block'	PASS
@@ -5385,12 +5385,12 @@ css/css-display/parsing/display-computed.html | Property display value 'list-ite
 css/css-display/parsing/display-computed.html | Property display value 'list-item run-in'	FAIL
 css/css-display/parsing/display-computed.html | Property display value 'list-item'	PASS
 css/css-display/parsing/display-computed.html | Property display value 'none'	PASS
-css/css-display/parsing/display-computed.html | Property display value 'ruby block'	FAIL
-css/css-display/parsing/display-computed.html | Property display value 'ruby inline'	FAIL
+css/css-display/parsing/display-computed.html | Property display value 'ruby block'	PASS
+css/css-display/parsing/display-computed.html | Property display value 'ruby inline'	PASS
 css/css-display/parsing/display-computed.html | Property display value 'ruby run-in'	FAIL
-css/css-display/parsing/display-computed.html | Property display value 'ruby'	FAIL
-css/css-display/parsing/display-computed.html | Property display value 'ruby-base'	FAIL
-css/css-display/parsing/display-computed.html | Property display value 'ruby-text'	FAIL
+css/css-display/parsing/display-computed.html | Property display value 'ruby'	PASS
+css/css-display/parsing/display-computed.html | Property display value 'ruby-base'	PASS
+css/css-display/parsing/display-computed.html | Property display value 'ruby-text'	PASS
 css/css-display/parsing/display-computed.html | Property display value 'run-in flex'	FAIL
 css/css-display/parsing/display-computed.html | Property display value 'run-in flow list-item'	FAIL
 css/css-display/parsing/display-computed.html | Property display value 'run-in flow'	FAIL
@@ -5479,7 +5479,7 @@ css/css-display/parsing/display-valid.html | e.style['display'] = "block grid" s
 css/css-display/parsing/display-valid.html | e.style['display'] = "block list-item flow" should set the property value	FAIL
 css/css-display/parsing/display-valid.html | e.style['display'] = "block list-item flow-root" should set the property value	FAIL
 css/css-display/parsing/display-valid.html | e.style['display'] = "block list-item" should set the property value	FAIL
-css/css-display/parsing/display-valid.html | e.style['display'] = "block ruby" should set the property value	FAIL
+css/css-display/parsing/display-valid.html | e.style['display'] = "block ruby" should set the property value	PASS
 css/css-display/parsing/display-valid.html | e.style['display'] = "block table" should set the property value	PASS
 css/css-display/parsing/display-valid.html | e.style['display'] = "block" should set the property value	PASS
 css/css-display/parsing/display-valid.html | e.style['display'] = "contents" should set the property value	PASS
@@ -5522,7 +5522,7 @@ css/css-display/parsing/display-valid.html | e.style['display'] = "inline grid" 
 css/css-display/parsing/display-valid.html | e.style['display'] = "inline list-item flow" should set the property value	FAIL
 css/css-display/parsing/display-valid.html | e.style['display'] = "inline list-item flow-root" should set the property value	FAIL
 css/css-display/parsing/display-valid.html | e.style['display'] = "inline list-item" should set the property value	FAIL
-css/css-display/parsing/display-valid.html | e.style['display'] = "inline ruby" should set the property value	FAIL
+css/css-display/parsing/display-valid.html | e.style['display'] = "inline ruby" should set the property value	PASS
 css/css-display/parsing/display-valid.html | e.style['display'] = "inline table" should set the property value	PASS
 css/css-display/parsing/display-valid.html | e.style['display'] = "inline" should set the property value	PASS
 css/css-display/parsing/display-valid.html | e.style['display'] = "inline-block" should set the property value	PASS
@@ -5548,12 +5548,12 @@ css/css-display/parsing/display-valid.html | e.style['display'] = "list-item run
 css/css-display/parsing/display-valid.html | e.style['display'] = "list-item run-in" should set the property value	FAIL
 css/css-display/parsing/display-valid.html | e.style['display'] = "list-item" should set the property value	PASS
 css/css-display/parsing/display-valid.html | e.style['display'] = "none" should set the property value	PASS
-css/css-display/parsing/display-valid.html | e.style['display'] = "ruby block" should set the property value	FAIL
-css/css-display/parsing/display-valid.html | e.style['display'] = "ruby inline" should set the property value	FAIL
+css/css-display/parsing/display-valid.html | e.style['display'] = "ruby block" should set the property value	PASS
+css/css-display/parsing/display-valid.html | e.style['display'] = "ruby inline" should set the property value	PASS
 css/css-display/parsing/display-valid.html | e.style['display'] = "ruby run-in" should set the property value	FAIL
-css/css-display/parsing/display-valid.html | e.style['display'] = "ruby" should set the property value	FAIL
-css/css-display/parsing/display-valid.html | e.style['display'] = "ruby-base" should set the property value	FAIL
-css/css-display/parsing/display-valid.html | e.style['display'] = "ruby-text" should set the property value	FAIL
+css/css-display/parsing/display-valid.html | e.style['display'] = "ruby" should set the property value	PASS
+css/css-display/parsing/display-valid.html | e.style['display'] = "ruby-base" should set the property value	PASS
+css/css-display/parsing/display-valid.html | e.style['display'] = "ruby-text" should set the property value	PASS
 css/css-display/parsing/display-valid.html | e.style['display'] = "run-in flex" should set the property value	FAIL
 css/css-display/parsing/display-valid.html | e.style['display'] = "run-in flow list-item" should set the property value	FAIL
 css/css-display/parsing/display-valid.html | e.style['display'] = "run-in flow" should set the property value	FAIL
@@ -7705,7 +7705,7 @@ css/css-lists/counter-reset-reversed-list-item-start.html	FAIL
 css/css-lists/counter-reset-reversed-list-item.html	FAIL
 css/css-lists/counter-reset-reversed-multiple.html	FAIL
 css/css-lists/counter-reset-reversed-nested.html	FAIL
-css/css-lists/counter-reset-reversed-not-list-item-start.html	FAIL
+css/css-lists/counter-reset-reversed-not-list-item-start.html	PASS
 css/css-lists/counter-reset-reversed-not-list-item.html	FAIL
 css/css-lists/counter-reset-reversed-pseudo-001.html	FAIL
 css/css-lists/counter-reset-reversed-pseudo-002.html	FAIL
@@ -7917,14 +7917,14 @@ css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "a 1
 css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "a 1 b 2 c 3 d 4 e 5" should set the property value	PASS
 css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "a\\ 8 9" should set the property value	PASS
 css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "chapter chapter 9" should set the property value	PASS
-css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "chapter reversed(chapter)" should set the property value	FAIL
+css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "chapter reversed(chapter)" should set the property value	PASS
 css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "chapter" should set the property value	PASS
 css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "first -1 second third 99" should set the property value	PASS
 css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "none" should set the property value	PASS
-css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "reversed(chapter) 9 chapter" should set the property value	FAIL
-css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "reversed(chapter)" should set the property value	FAIL
-css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "reversed(first) -1 reversed(second) third 99" should set the property value	FAIL
-css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "reversed(section) -1" should set the property value	FAIL
+css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "reversed(chapter) 9 chapter" should set the property value	PASS
+css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "reversed(chapter)" should set the property value	PASS
+css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "reversed(first) -1 reversed(second) third 99" should set the property value	PASS
+css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "reversed(section) -1" should set the property value	PASS
 css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "section -1" should set the property value	PASS
 css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "section calc(-2.5)" should set the property value	PASS
 css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "section calc(1)" should set the property value	PASS
@@ -8011,12 +8011,12 @@ css/css-lists/parsing/list-style-type-computed.html | Property list-style-type v
 css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'lower-roman'	PASS
 css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'none'	PASS
 css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'square'	PASS
-css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols("string")'	FAIL
-css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols(alphabetic "first" "second")'	FAIL
-css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols(cyclic "string")'	FAIL
-css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols(cyclic "○" "●")'	FAIL
-css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols(fixed "1")'	FAIL
-css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols(numeric "first" "second")'	FAIL
+css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols("string")'	PASS
+css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols(alphabetic "first" "second")'	PASS
+css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols(cyclic "string")'	PASS
+css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols(cyclic "○" "●")'	PASS
+css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols(fixed "1")'	PASS
+css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols(numeric "first" "second")'	PASS
 css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'upper-alpha'	PASS
 css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'upper-latin'	PASS
 css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'upper-roman'	PASS
@@ -8048,12 +8048,12 @@ css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = 
 css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "lower-roman" should set the property value	PASS
 css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "none" should set the property value	PASS
 css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "square" should set the property value	PASS
-css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(alphabetic \"first\" \"second\")" should set the property value	FAIL
-css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(cyclic \"string\")" should set the property value	FAIL
-css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(cyclic \"○\" \"●\")" should set the property value	FAIL
-css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(fixed \"1\")" should set the property value	FAIL
-css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(numeric \"first\" \"second\")" should set the property value	FAIL
-css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(symbolic \"string\")" should set the property value	FAIL
+css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(alphabetic \"first\" \"second\")" should set the property value	PASS
+css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(cyclic \"string\")" should set the property value	PASS
+css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(cyclic \"○\" \"●\")" should set the property value	PASS
+css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(fixed \"1\")" should set the property value	PASS
+css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(numeric \"first\" \"second\")" should set the property value	PASS
+css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(symbolic \"string\")" should set the property value	PASS
 css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "upper-alpha" should set the property value	PASS
 css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "upper-latin" should set the property value	PASS
 css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "upper-roman" should set the property value	PASS
@@ -8062,7 +8062,7 @@ css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "disc radi
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "inside disc" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "inside none none" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "inside none" should set the property value	PASS
-css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "inside symbols(\"a\")" should set the property value	FAIL
+css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "inside symbols(\"a\")" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "inside" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "none inside none" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "none inside" should set the property value	PASS
@@ -8073,11 +8073,11 @@ css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "outside o
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "square linear-gradient(red,blue) inside" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "square url(\"https://example.com/\") inside" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "square" should set the property value	PASS
-css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "symbols(\"a\") inside" should set the property value	FAIL
-css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "symbols(\"a\")" should set the property value	FAIL
-css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "symbols(cyclic \"a\")" should set the property value	FAIL
-css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "symbols(numeric \"a\" \"b\")" should set the property value	FAIL
-css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "symbols(symbolic \"a\")" should set the property value	FAIL
+css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "symbols(\"a\") inside" should set the property value	PASS
+css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "symbols(\"a\")" should set the property value	PASS
+css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "symbols(cyclic \"a\")" should set the property value	PASS
+css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "symbols(numeric \"a\" \"b\")" should set the property value	PASS
+css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "symbols(symbolic \"a\")" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "url(\"https://example.com/\") disc outside" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "url(\"https://example.com/\") disc" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "url(\"https://example.com/\")" should set the property value	PASS
@@ -8608,71 +8608,71 @@ css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-
 css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '-10px content-box'	FAIL
 css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '-10px padding-box'	FAIL
 css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '-10px'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '0px'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '10px border-box'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '10px content-box'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '10px padding-box'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '10px'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'border-box 0px'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'border-box 10px'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'border-box calc(0.5em + 100px)'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'border-box'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'calc(0.5em + 100px)'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'calc(100px - 100px)'	FAIL
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '0px'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '10px border-box'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '10px content-box'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '10px padding-box'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '10px'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'border-box 0px'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'border-box 10px'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'border-box calc(0.5em + 100px)'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'border-box'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'calc(0.5em + 100px)'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'calc(100px - 100px)'	PASS
 css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'calc(100px - 150px)'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'calc(100px - 50px)'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'content-box 0px'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'content-box 10px'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'content-box'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'padding-box 0px'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'padding-box 10px'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'padding-box calc(0.5em + 100px)'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'padding-box calc(100px - 100px)'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'padding-box'	FAIL
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'calc(100px - 50px)'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'content-box 0px'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'content-box 10px'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'content-box'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'padding-box 0px'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'padding-box 10px'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'padding-box calc(0.5em + 100px)'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'padding-box calc(100px - 100px)'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'padding-box'	PASS
 css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "-10px border-box" should set the property value	FAIL
 css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "-10px content-box" should set the property value	FAIL
 css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "-10px" should set the property value	FAIL
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "0px content-box" should set the property value	FAIL
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "10px border-box" should set the property value	FAIL
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "10px content-box" should set the property value	FAIL
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "10px padding-box" should set the property value	FAIL
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "10px" should set the property value	FAIL
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "0px content-box" should set the property value	PASS
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "10px border-box" should set the property value	PASS
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "10px content-box" should set the property value	PASS
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "10px padding-box" should set the property value	PASS
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "10px" should set the property value	PASS
 css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "50px 50px" should not set the property value	PASS
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "border-box 0px" should set the property value	FAIL
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "border-box 10px" should set the property value	FAIL
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "border-box 0px" should set the property value	PASS
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "border-box 10px" should set the property value	PASS
 css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "border-box calc(0.5em - 100%)" should not set the property value	PASS
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "border-box calc(0.5em - 100px)" should set the property value	FAIL
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "border-box" should set the property value	FAIL
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "calc(0.5em - 100px)" should set the property value	FAIL
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "border-box calc(0.5em - 100px)" should set the property value	PASS
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "border-box" should set the property value	PASS
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "calc(0.5em - 100px)" should set the property value	PASS
 css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "calc(100% - 0.5em)" should not set the property value	PASS
 css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "calc(100% - 50px)" should not set the property value	PASS
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "calc(100px - 100px)" should set the property value	FAIL
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "calc(100px - 150px)" should set the property value	FAIL
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "calc(100px - 50px)" should set the property value	FAIL
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "content-box 10px" should set the property value	FAIL
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "content-box" should set the property value	FAIL
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "calc(100px - 100px)" should set the property value	PASS
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "calc(100px - 150px)" should set the property value	PASS
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "calc(100px - 50px)" should set the property value	PASS
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "content-box 10px" should set the property value	PASS
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "content-box" should set the property value	PASS
 css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "inset(10px)" should not set the property value	PASS
 css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "margin-box" should not set the property value	PASS
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "padding-box 0px" should set the property value	FAIL
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "padding-box 10px" should set the property value	FAIL
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "padding-box calc(0.5em - 100px)" should set the property value	FAIL
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "padding-box calc(100px - 100px)" should set the property value	FAIL
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "padding-box" should set the property value	FAIL
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "padding-box 0px" should set the property value	PASS
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "padding-box 10px" should set the property value	PASS
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "padding-box calc(0.5em - 100px)" should set the property value	PASS
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "padding-box calc(100px - 100px)" should set the property value	PASS
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "padding-box" should set the property value	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'auto auto'	PASS
-css/css-overflow/parsing/overflow-computed.html | Property overflow value 'auto clip'	FAIL
+css/css-overflow/parsing/overflow-computed.html | Property overflow value 'auto clip'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'auto visible'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'auto'	PASS
-css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip auto'	FAIL
+css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip auto'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip clip'	PASS
-css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip hidden'	FAIL
-css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip scroll'	FAIL
+css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip hidden'	PASS
+css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip scroll'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip visible'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip'	PASS
-css/css-overflow/parsing/overflow-computed.html | Property overflow value 'hidden clip'	FAIL
+css/css-overflow/parsing/overflow-computed.html | Property overflow value 'hidden clip'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'hidden visible'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'hidden'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'scroll auto'	PASS
-css/css-overflow/parsing/overflow-computed.html | Property overflow value 'scroll clip'	FAIL
+css/css-overflow/parsing/overflow-computed.html | Property overflow value 'scroll clip'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'scroll visible'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'scroll'	PASS
 css/css-overflow/parsing/overflow-computed.html | Property overflow value 'visible auto'	PASS
@@ -9590,17 +9590,17 @@ css/css-text/parsing/text-group-align-invalid.html | e.style['text-group-align']
 css/css-text/parsing/text-group-align-invalid.html | e.style['text-group-align'] = "right center" should not set the property value	PASS
 css/css-text/parsing/text-group-align-invalid.html | e.style['text-group-align'] = "start center" should not set the property value	PASS
 css/css-text/parsing/text-group-align-invalid.html | e.style['text-group-align'] = "wrap" should not set the property value	PASS
-css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "center" should set the property value	FAIL
-css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "end" should set the property value	FAIL
-css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "inherit" should set the property value	FAIL
-css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "initial" should set the property value	FAIL
-css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "left" should set the property value	FAIL
-css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "none" should set the property value	FAIL
-css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "revert" should set the property value	FAIL
-css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "revert-layer" should set the property value	FAIL
-css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "right" should set the property value	FAIL
-css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "start" should set the property value	FAIL
-css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "unset" should set the property value	FAIL
+css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "center" should set the property value	PASS
+css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "end" should set the property value	PASS
+css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "inherit" should set the property value	PASS
+css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "initial" should set the property value	PASS
+css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "left" should set the property value	PASS
+css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "none" should set the property value	PASS
+css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "revert" should set the property value	PASS
+css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "revert-layer" should set the property value	PASS
+css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "right" should set the property value	PASS
+css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "start" should set the property value	PASS
+css/css-text/parsing/text-group-align-valid.html | e.style['text-group-align'] = "unset" should set the property value	PASS
 css/css-text/parsing/text-indent-computed.html | Property text-indent value '-30px'	PASS
 css/css-text/parsing/text-indent-computed.html | Property text-indent value '-40%'	PASS
 css/css-text/parsing/text-indent-computed.html | Property text-indent value '10px hanging'	PASS
@@ -9632,18 +9632,18 @@ css/css-text/parsing/text-indent-valid.html | e.style['text-indent'] = "each-lin
 css/css-text/parsing/text-indent-valid.html | e.style['text-indent'] = "each-line hanging calc(2em + 3ex)" should set the property value	PASS
 css/css-text/parsing/text-indent-valid.html | e.style['text-indent'] = "hanging 20% each-line" should set the property value	PASS
 css/css-text/parsing/text-indent-valid.html | e.style['text-indent'] = "hanging calc(50% + 60px)" should set the property value	PASS
-css/css-text/parsing/text-justify-computed-legacy.html | Property text-justify value 'distribute'	FAIL
-css/css-text/parsing/text-justify-computed.html | Property text-justify value 'auto'	FAIL
-css/css-text/parsing/text-justify-computed.html | Property text-justify value 'inter-character'	FAIL
-css/css-text/parsing/text-justify-computed.html | Property text-justify value 'inter-word'	FAIL
-css/css-text/parsing/text-justify-computed.html | Property text-justify value 'none'	FAIL
+css/css-text/parsing/text-justify-computed-legacy.html | Property text-justify value 'distribute'	PASS
+css/css-text/parsing/text-justify-computed.html | Property text-justify value 'auto'	PASS
+css/css-text/parsing/text-justify-computed.html | Property text-justify value 'inter-character'	PASS
+css/css-text/parsing/text-justify-computed.html | Property text-justify value 'inter-word'	PASS
+css/css-text/parsing/text-justify-computed.html | Property text-justify value 'none'	PASS
 css/css-text/parsing/text-justify-invalid.html | e.style['text-justify'] = "auto none" should not set the property value	PASS
 css/css-text/parsing/text-justify-invalid.html | e.style['text-justify'] = "inter-character inter-word" should not set the property value	PASS
 css/css-text/parsing/text-justify-invalid.html | e.style['text-justify'] = "normal" should not set the property value	PASS
-css/css-text/parsing/text-justify-valid.html | e.style['text-justify'] = "auto" should set the property value	FAIL
-css/css-text/parsing/text-justify-valid.html | e.style['text-justify'] = "inter-character" should set the property value	FAIL
-css/css-text/parsing/text-justify-valid.html | e.style['text-justify'] = "inter-word" should set the property value	FAIL
-css/css-text/parsing/text-justify-valid.html | e.style['text-justify'] = "none" should set the property value	FAIL
+css/css-text/parsing/text-justify-valid.html | e.style['text-justify'] = "auto" should set the property value	PASS
+css/css-text/parsing/text-justify-valid.html | e.style['text-justify'] = "inter-character" should set the property value	PASS
+css/css-text/parsing/text-justify-valid.html | e.style['text-justify'] = "inter-word" should set the property value	PASS
+css/css-text/parsing/text-justify-valid.html | e.style['text-justify'] = "none" should set the property value	PASS
 css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'auto'	FAIL
 css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'initial'	FAIL
 css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'no-autospace normal'	FAIL
@@ -9661,11 +9661,11 @@ css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 't
 css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'trim-start normal '	FAIL
 css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'trim-start'	FAIL
 css/css-text/parsing/text-spacing-invalid.html | e.style['text-spacing'] = "normal normal no-autospace" should not set the property value	PASS
-css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'auto'	FAIL
+css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'auto'	PASS
 css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'normal'	FAIL
-css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'space-all'	FAIL
+css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'space-all'	PASS
 css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'space-first'	FAIL
-css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'trim-all'	FAIL
+css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'trim-all'	PASS
 css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'trim-both'	FAIL
 css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'trim-start'	FAIL
 css/css-text/parsing/text-spacing-trim-invalid.html | e.style['text-spacing-trim'] = "allow-end space-first" should not set the property value	PASS
@@ -9677,11 +9677,11 @@ css/css-text/parsing/text-spacing-trim-invalid.html | e.style['text-spacing-trim
 css/css-text/parsing/text-spacing-trim-invalid.html | e.style['text-spacing-trim'] = "normal space-first" should not set the property value	PASS
 css/css-text/parsing/text-spacing-trim-invalid.html | e.style['text-spacing-trim'] = "space-first allow-end" should not set the property value	PASS
 css/css-text/parsing/text-spacing-trim-invalid.html | e.style['text-spacing-trim'] = "trim-auto" should not set the property value	PASS
-css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "auto" should set the property value	FAIL
+css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "auto" should set the property value	PASS
 css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "normal" should set the property value	FAIL
-css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "space-all" should set the property value	FAIL
+css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "space-all" should set the property value	PASS
 css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "space-first" should set the property value	FAIL
-css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "trim-all" should set the property value	FAIL
+css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "trim-all" should set the property value	PASS
 css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "trim-both" should set the property value	FAIL
 css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "trim-start" should set the property value	FAIL
 css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "auto" should set the property value	FAIL
@@ -10724,7 +10724,7 @@ css/selectors/dir-style-03a.html	PASS
 css/selectors/featureless-001.html	PASS
 css/selectors/featureless-002.html	PASS
 css/selectors/featureless-003.html	PASS
-css/selectors/featureless-004.html	FAIL
+css/selectors/featureless-004.html	PASS
 css/selectors/featureless-005.html	PASS
 css/selectors/first-letter-flag-001.html	PASS
 css/selectors/first-line-bidi-001.html	PASS
@@ -10777,10 +10777,10 @@ css/selectors/nth-last-child-of-classname.html	PASS
 css/selectors/nth-last-child-of-complex-selector.html	PASS
 css/selectors/nth-last-child-of-compound-selector.html	PASS
 css/selectors/nth-last-child-of-nesting.html	PASS
-css/selectors/nth-last-child-of-no-space-after-of.html	FAIL
-css/selectors/nth-last-child-of-style-sharing-1.html	FAIL
-css/selectors/nth-last-child-of-style-sharing-2.html	FAIL
-css/selectors/nth-last-child-of-tagname.html	FAIL
+css/selectors/nth-last-child-of-no-space-after-of.html	PASS
+css/selectors/nth-last-child-of-style-sharing-1.html	PASS
+css/selectors/nth-last-child-of-style-sharing-2.html	PASS
+css/selectors/nth-last-child-of-tagname.html	PASS
 css/selectors/nth-last-child-specificity-1.html	PASS
 css/selectors/nth-last-child-specificity-2.html	PASS
 css/selectors/nth-last-child-specificity-3.html	PASS
@@ -10806,22 +10806,22 @@ css/selectors/parsing/parse-attribute.html | "p[title*=\"hello\"]" should be a v
 css/selectors/parsing/parse-attribute.html | "span[class='example']" should be a valid selector	PASS
 css/selectors/parsing/parse-child.html | "body > p" should be a valid selector	PASS
 css/selectors/parsing/parse-child.html | "div ol>li p" should be a valid selector	PASS
-css/selectors/parsing/parse-class-prefix.tentative.html | "*.foo-*" should be a valid selector	FAIL
+css/selectors/parsing/parse-class-prefix.tentative.html | "*.foo-*" should be a valid selector	PASS
 css/selectors/parsing/parse-class-prefix.tentative.html | ".*" should be an invalid selector	PASS
 css/selectors/parsing/parse-class-prefix.tentative.html | ".-*" should be an invalid selector	PASS
 css/selectors/parsing/parse-class-prefix.tentative.html | ".foo*" should be an invalid selector	PASS
 css/selectors/parsing/parse-class-prefix.tentative.html | ".foo- *" should be a valid selector	PASS
-css/selectors/parsing/parse-class-prefix.tentative.html | ".foo-* .bar" should be a valid selector	FAIL
-css/selectors/parsing/parse-class-prefix.tentative.html | ".foo-*" should be a valid selector	FAIL
+css/selectors/parsing/parse-class-prefix.tentative.html | ".foo-* .bar" should be a valid selector	PASS
+css/selectors/parsing/parse-class-prefix.tentative.html | ".foo-*" should be a valid selector	PASS
 css/selectors/parsing/parse-class-prefix.tentative.html | ".foo-**" should be an invalid selector	PASS
-css/selectors/parsing/parse-class-prefix.tentative.html | ".foo-*:hover" should be a valid selector	FAIL
-css/selectors/parsing/parse-class-prefix.tentative.html | ".foo--*" should be a valid selector	FAIL
-css/selectors/parsing/parse-class-prefix.tentative.html | ".foo---*" should be a valid selector	FAIL
-css/selectors/parsing/parse-class-prefix.tentative.html | ".foo-bar-*" should be a valid selector	FAIL
-css/selectors/parsing/parse-class-prefix.tentative.html | ":is(.foo-*)" should be a valid selector	FAIL
-css/selectors/parsing/parse-class-prefix.tentative.html | ":not(.foo-*)" should be a valid selector	FAIL
-css/selectors/parsing/parse-class-prefix.tentative.html | "h1.foo-*" should be a valid selector	FAIL
-css/selectors/parsing/parse-class-prefix.tentative.html | "p.foo-*.bar-*" should be a valid selector	FAIL
+css/selectors/parsing/parse-class-prefix.tentative.html | ".foo-*:hover" should be a valid selector	PASS
+css/selectors/parsing/parse-class-prefix.tentative.html | ".foo--*" should be a valid selector	PASS
+css/selectors/parsing/parse-class-prefix.tentative.html | ".foo---*" should be a valid selector	PASS
+css/selectors/parsing/parse-class-prefix.tentative.html | ".foo-bar-*" should be a valid selector	PASS
+css/selectors/parsing/parse-class-prefix.tentative.html | ":is(.foo-*)" should be a valid selector	PASS
+css/selectors/parsing/parse-class-prefix.tentative.html | ":not(.foo-*)" should be a valid selector	PASS
+css/selectors/parsing/parse-class-prefix.tentative.html | "h1.foo-*" should be a valid selector	PASS
+css/selectors/parsing/parse-class-prefix.tentative.html | "p.foo-*.bar-*" should be a valid selector	PASS
 css/selectors/parsing/parse-class.html | "*.pastoral" should be a valid selector	PASS
 css/selectors/parsing/parse-class.html | ".pastoral" should be a valid selector	PASS
 css/selectors/parsing/parse-class.html | "h1.pastoral" should be a valid selector	PASS
@@ -10832,48 +10832,48 @@ css/selectors/parsing/parse-descendant.html | "h1 em" should be a valid selector
 css/selectors/parsing/parse-focus-visible.html | ":focus-visible" should be a valid selector	PASS
 css/selectors/parsing/parse-focus-visible.html | ":focus:not(:focus-visible)" should be a valid selector	PASS
 css/selectors/parsing/parse-focus-visible.html | "a:focus-visible" should be a valid selector	PASS
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ".a:has(.foo-*)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ".foo-*:has(.a)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(+ .foo-*)" should be a valid selector	FAIL
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ".a:has(.foo-*)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ".foo-*:has(.a)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(+ .foo-*)" should be a valid selector	PASS
 css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(.foo*)" should be an invalid selector	PASS
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(.foo-*) .a" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(.foo-*)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(.foo-*):has(.bar-*)" should be a valid selector	FAIL
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(.foo-*) .a" should be a valid selector	PASS
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(.foo-*)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(.foo-*):has(.bar-*)" should be a valid selector	PASS
 css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(.foo-*, .bar*)" should be an invalid selector	PASS
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(.foo-*, .bar-*)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(> .foo-*) > .a" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(> .foo-*)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(~ .bar .foo-*)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(~ .bar > .foo-*)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(~ .foo-*)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":not(:has(.foo-*))" should be a valid selector	FAIL
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(.foo-*, .bar-*)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(> .foo-*) > .a" should be a valid selector	PASS
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(> .foo-*)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(~ .bar .foo-*)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(~ .bar > .foo-*)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(~ .foo-*)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":not(:has(.foo-*))" should be a valid selector	PASS
 css/selectors/parsing/parse-has-disallow-nesting-has-inside-has.html | ".a:has(.b:has(.c))" should be an invalid selector	PASS
-css/selectors/parsing/parse-has-forgiving-selector.html | ":has(:is(.a, 123))" should be a valid selector	FAIL
+css/selectors/parsing/parse-has-forgiving-selector.html | ":has(:is(.a, 123))" should be a valid selector	PASS
 css/selectors/parsing/parse-has-forgiving-selector.html | ":has(:is(:has(*)))" should be a valid selector	PASS
 css/selectors/parsing/parse-has-forgiving-selector.html | ":has(:where(:has(*)))" should be a valid selector	PASS
 css/selectors/parsing/parse-has-slotted.tentative.html | "::has-slotted(foo)" should be an invalid selector	PASS
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(#id)" should be a valid selector	FAIL
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(#id)" should be a valid selector	PASS
 css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted()" should be an invalid selector	PASS
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(*)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(.class)" should be a valid selector	FAIL
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(*)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(.class)" should be a valid selector	PASS
 css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(0)" should be an invalid selector	PASS
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(:first-child)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(:hover)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(:not(:nth-last-of-type(2)):not([slot=\"foo\"]))" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(:not(foo))" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted([attr=\"foo\"])" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(bar)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(div + div)" should be a valid selector	FAIL
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(:first-child)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(:hover)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(:not(:nth-last-of-type(2)):not([slot=\"foo\"]))" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(:not(foo))" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted([attr=\"foo\"])" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(bar)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(div + div)" should be a valid selector	PASS
 css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(div > span)" should be an invalid selector	PASS
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(div:has(> span))" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo) + :has-slotted(bar)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo):dir(ltr)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo):first-child" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo):focus" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo):hover" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo):lang(en)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":not(:has-slotted(foo))" should be a valid selector	FAIL
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(div:has(> span))" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo) + :has-slotted(bar)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo):dir(ltr)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo):first-child" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo):focus" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo):hover" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo):lang(en)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":not(:has-slotted(foo))" should be a valid selector	PASS
 css/selectors/parsing/parse-has.html | "*:has(.a)" should be a valid selector	PASS
 css/selectors/parsing/parse-has.html | "*|*:has(*)" should be a valid selector	PASS
 css/selectors/parsing/parse-has.html | ".a .b:has(.c .d) .e" should be a valid selector	PASS
@@ -10934,7 +10934,7 @@ css/selectors/parsing/parse-heading.html | "h1:heading(2)" should be a valid sel
 css/selectors/parsing/parse-id.html | "#chapter1" should be a valid selector	PASS
 css/selectors/parsing/parse-id.html | "*#z98y" should be a valid selector	PASS
 css/selectors/parsing/parse-id.html | "h1#chapter1" should be a valid selector	PASS
-css/selectors/parsing/parse-is-where.html | ":is(# C4єанйтж╕/┘ГЁжЮХєа▓┐ЁЭБМєаСеЁЭЖА%=[ямм0)" should be an invalid selector	FAIL
+css/selectors/parsing/parse-is-where.html | ":is(# C4єанйтж╕/┘ГЁжЮХєа▓┐ЁЭБМєаСеЁЭЖА%=[ямм0)" should be an invalid selector	PASS
 css/selectors/parsing/parse-is.html | ".a.b ~ .c.d:is(span.e + .f, .g.h > .i.j .k)" should be a valid selector	PASS
 css/selectors/parsing/parse-is.html | ".a.b ~ :is(.c.d ~ .e.f)" should be a valid selector	PASS
 css/selectors/parsing/parse-is.html | ":is(#a)" should be a valid selector	PASS
@@ -10943,7 +10943,7 @@ css/selectors/parsing/parse-is.html | ":is(ul,ol,.list) > [hidden]" should be a 
 css/selectors/parsing/parse-is.html | "a:is(:not(:hover))" should be a valid selector	PASS
 css/selectors/parsing/parse-not.html | "*:not(foo)" should be a valid selector	PASS
 css/selectors/parsing/parse-not.html | "*|*:not(*)" should be a valid selector	PASS
-css/selectors/parsing/parse-not.html | ":host(:not(.a .b))" should be an invalid selector	FAIL
+css/selectors/parsing/parse-not.html | ":host(:not(.a .b))" should be an invalid selector	PASS
 css/selectors/parsing/parse-not.html | ":host(:not(.a))" should be a valid selector	PASS
 css/selectors/parsing/parse-not.html | ":not()" should be an invalid selector	PASS
 css/selectors/parsing/parse-not.html | ":not(*|*)" should be a valid selector	PASS
@@ -10985,14 +10985,14 @@ css/selectors/parsing/parse-part.html | "::part(foo):dir(ltr)" should be a valid
 css/selectors/parsing/parse-part.html | "::part(foo):disabled" should be a valid selector	PASS
 css/selectors/parsing/parse-part.html | "::part(foo):focus" should be a valid selector	PASS
 css/selectors/parsing/parse-part.html | "::part(foo):focus-within" should be a valid selector	PASS
-css/selectors/parsing/parse-part.html | "::part(foo):has(li)" should be an invalid selector	FAIL
+css/selectors/parsing/parse-part.html | "::part(foo):has(li)" should be an invalid selector	PASS
 css/selectors/parsing/parse-part.html | "::part(foo):hover" should be a valid selector	PASS
 css/selectors/parsing/parse-part.html | "::part(foo):is(:focus)" should be a valid selector	PASS
-css/selectors/parsing/parse-part.html | "::part(foo):is(nav ul)" should be a valid selector	FAIL
-css/selectors/parsing/parse-part.html | "::part(foo):is(ul)" should be a valid selector	FAIL
+css/selectors/parsing/parse-part.html | "::part(foo):is(nav ul)" should be a valid selector	PASS
+css/selectors/parsing/parse-part.html | "::part(foo):is(ul)" should be a valid selector	PASS
 css/selectors/parsing/parse-part.html | "::part(foo):lang(en)" should be a valid selector	PASS
-css/selectors/parsing/parse-part.html | "::part(foo):where(nav ul)" should be a valid selector	FAIL
-css/selectors/parsing/parse-part.html | "::part(foo):where(ul)" should be a valid selector	FAIL
+css/selectors/parsing/parse-part.html | "::part(foo):where(nav ul)" should be a valid selector	PASS
+css/selectors/parsing/parse-part.html | "::part(foo):where(ul)" should be a valid selector	PASS
 css/selectors/parsing/parse-part.html | ":dir(ltr)::part(foo)" should be a valid selector	PASS
 css/selectors/parsing/parse-part.html | ":lang(en)::part(foo)" should be a valid selector	PASS
 css/selectors/parsing/parse-part.html | ":part('foo')" should be an invalid selector	PASS
@@ -13996,12 +13996,12 @@ html/syntax/parsing/resources/webkit02.dat | <table><tr><td><select><optgroup><h
 html/syntax/parsing/resources/webkit02.dat | <table><tr><td><select><optgroup><option><hr>	PASS
 html/syntax/parsing/resources/webkit02.dat | <table><tr><td><select><option><hr>	PASS
 html/syntax/parsing/resources/webkit02.dat | <table><tr><td><select><option><optgroup><hr>	PASS
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-content: "flex-end" onto "flex-start"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-content: "flex-start" onto "flex-end"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-items: "flex-end" onto "flex-start"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-items: "flex-start" onto "flex-end"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-self: "flex-end" onto "flex-start"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-self: "flex-start" onto "flex-end"	FAIL
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-content: "flex-end" onto "flex-start"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-content: "flex-start" onto "flex-end"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-items: "flex-end" onto "flex-start"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-items: "flex-start" onto "flex-end"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-self: "flex-end" onto "flex-start"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | align-self: "flex-start" onto "flex-end"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | alignment-baseline: "baseline" onto "middle"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | alignment-baseline: "middle" onto "baseline"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | anchor-name: "--anchor" onto "none"	PASS
@@ -14030,26 +14030,26 @@ web-animations/animation-model/animation-types/accumulation-per-property-001.htm
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | background-origin: "padding-box" onto "content-box"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | background-repeat: "round" onto "space"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | background-repeat: "space" onto "round"	PASS
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-align: "auto" onto "center"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-align: "center" onto "auto"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-align: "center" onto "start"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-align: "end" onto "start"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-align: "start" onto "center"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-align: "start" onto "end"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-insert: "content-box" onto "margin-box"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-insert: "content-box" onto "padding-box"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-insert: "margin-box" onto "content-box"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-insert: "margin-box" onto "padding-box"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-insert: "padding-box" onto "content-box"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-insert: "padding-box" onto "margin-box"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-round: "down" onto "nearest"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-round: "down" onto "up"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-round: "nearest" onto "down"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-round: "nearest" onto "up"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-round: "up" onto "down"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-round: "up" onto "nearest"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-size: length	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-size: length of rem	FAIL
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-align: "auto" onto "center"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-align: "center" onto "auto"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-align: "center" onto "start"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-align: "end" onto "start"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-align: "start" onto "center"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-align: "start" onto "end"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-insert: "content-box" onto "margin-box"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-insert: "content-box" onto "padding-box"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-insert: "margin-box" onto "content-box"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-insert: "margin-box" onto "padding-box"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-insert: "padding-box" onto "content-box"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-insert: "padding-box" onto "margin-box"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-round: "down" onto "nearest"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-round: "down" onto "up"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-round: "nearest" onto "down"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-round: "nearest" onto "up"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-round: "up" onto "down"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-round: "up" onto "nearest"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-size: length	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | block-step-size: length of rem	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | border-bottom-color supports animating as color of #RGB	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | border-bottom-color supports animating as color of #RGBa	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | border-bottom-color supports animating as color of hsl()	PASS
@@ -14439,12 +14439,12 @@ web-animations/animation-model/animation-types/accumulation-per-property-002.htm
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | scroll-snap-stop: "normal" onto "always"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | scroll-snap-type: "none" onto "x mandatory"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | scroll-snap-type: "x mandatory" onto "none"	PASS
-web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-color supports animating as color pair of #RGB	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-color supports animating as color pair of #RGBa	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-color supports animating as color pair of hsl()	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-color supports animating as color pair of hsla()	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-color supports animating as color pair of rgb() with overflowed  from and to values	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-color supports animating as color pair of rgba()	FAIL
+web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-color supports animating as color pair of #RGB	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-color supports animating as color pair of #RGBa	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-color supports animating as color pair of hsl()	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-color supports animating as color pair of hsla()	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-color supports animating as color pair of rgb() with overflowed  from and to values	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-color supports animating as color pair of rgba()	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-gutter: "auto" onto "stable both-edges"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-gutter: "auto" onto "stable"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | scrollbar-gutter: "stable both-edges" onto "auto"	PASS
@@ -14525,15 +14525,15 @@ web-animations/animation-model/animation-types/accumulation-per-property-002.htm
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-emphasis-position: "under left" onto "over"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-emphasis-style: "circle" onto "open dot"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-emphasis-style: "open dot" onto "circle"	PASS
-web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-group-align: "center" onto "none"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-group-align: "none" onto "center"	FAIL
+web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-group-align: "center" onto "none"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-group-align: "none" onto "center"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-overflow: "clip" onto "ellipsis"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-overflow: "ellipsis" onto "clip"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-rendering: "optimizeLegibility" onto "optimizeSpeed"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-rendering: "optimizeSpeed" onto "optimizeLegibility"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-shadow: shadow	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-spacing-trim: "normal" onto "space-all"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-spacing-trim: "space-all" onto "normal"	FAIL
+web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-spacing-trim: "space-all" onto "normal"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-transform: "capitalize" onto "uppercase"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-transform: "uppercase" onto "capitalize"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-wrap: "nowrap" onto "wrap"	PASS
@@ -14570,12 +14570,12 @@ web-animations/animation-model/animation-types/accumulation-per-property-002.htm
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | word-spacing: units "px" onto "%"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | word-spacing: units "rem" onto "%"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | word-spacing: units "rem" onto "em"	PASS
-web-animations/animation-model/animation-types/addition-per-property-001.html | align-content: "flex-end" onto "flex-start"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | align-content: "flex-start" onto "flex-end"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | align-items: "flex-end" onto "flex-start"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | align-items: "flex-start" onto "flex-end"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | align-self: "flex-end" onto "flex-start"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | align-self: "flex-start" onto "flex-end"	FAIL
+web-animations/animation-model/animation-types/addition-per-property-001.html | align-content: "flex-end" onto "flex-start"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | align-content: "flex-start" onto "flex-end"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | align-items: "flex-end" onto "flex-start"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | align-items: "flex-start" onto "flex-end"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | align-self: "flex-end" onto "flex-start"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | align-self: "flex-start" onto "flex-end"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | alignment-baseline: "baseline" onto "middle"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | alignment-baseline: "middle" onto "baseline"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | anchor-name: "--anchor" onto "none"	PASS
@@ -14604,26 +14604,26 @@ web-animations/animation-model/animation-types/addition-per-property-001.html | 
 web-animations/animation-model/animation-types/addition-per-property-001.html | background-origin: "padding-box" onto "content-box"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | background-repeat: "round" onto "space"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | background-repeat: "space" onto "round"	PASS
-web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-align: "auto" onto "center"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-align: "center" onto "auto"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-align: "center" onto "start"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-align: "end" onto "start"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-align: "start" onto "center"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-align: "start" onto "end"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-insert: "content-box" onto "margin-box"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-insert: "content-box" onto "padding-box"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-insert: "margin-box" onto "content-box"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-insert: "margin-box" onto "padding-box"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-insert: "padding-box" onto "content-box"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-insert: "padding-box" onto "margin-box"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-round: "down" onto "nearest"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-round: "down" onto "up"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-round: "nearest" onto "down"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-round: "nearest" onto "up"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-round: "up" onto "down"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-round: "up" onto "nearest"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-size: length	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-size: length of rem	FAIL
+web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-align: "auto" onto "center"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-align: "center" onto "auto"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-align: "center" onto "start"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-align: "end" onto "start"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-align: "start" onto "center"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-align: "start" onto "end"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-insert: "content-box" onto "margin-box"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-insert: "content-box" onto "padding-box"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-insert: "margin-box" onto "content-box"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-insert: "margin-box" onto "padding-box"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-insert: "padding-box" onto "content-box"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-insert: "padding-box" onto "margin-box"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-round: "down" onto "nearest"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-round: "down" onto "up"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-round: "nearest" onto "down"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-round: "nearest" onto "up"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-round: "up" onto "down"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-round: "up" onto "nearest"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-size: length	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | block-step-size: length of rem	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | border-bottom-color supports animating as color of #RGB	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | border-bottom-color supports animating as color of #RGBa	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | border-bottom-color supports animating as color of hsl()	PASS
@@ -15013,12 +15013,12 @@ web-animations/animation-model/animation-types/addition-per-property-002.html | 
 web-animations/animation-model/animation-types/addition-per-property-002.html | scroll-snap-stop: "normal" onto "always"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | scroll-snap-type: "none" onto "x mandatory"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | scroll-snap-type: "x mandatory" onto "none"	PASS
-web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-color supports animating as color pair of #RGB	FAIL
-web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-color supports animating as color pair of #RGBa	FAIL
-web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-color supports animating as color pair of hsl()	FAIL
-web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-color supports animating as color pair of hsla()	FAIL
-web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-color supports animating as color pair of rgb() with overflowed  from and to values	FAIL
-web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-color supports animating as color pair of rgba()	FAIL
+web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-color supports animating as color pair of #RGB	PASS
+web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-color supports animating as color pair of #RGBa	PASS
+web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-color supports animating as color pair of hsl()	PASS
+web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-color supports animating as color pair of hsla()	PASS
+web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-color supports animating as color pair of rgb() with overflowed  from and to values	PASS
+web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-color supports animating as color pair of rgba()	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-gutter: "auto" onto "stable both-edges"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-gutter: "auto" onto "stable"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | scrollbar-gutter: "stable both-edges" onto "auto"	PASS
@@ -15099,15 +15099,15 @@ web-animations/animation-model/animation-types/addition-per-property-002.html | 
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-emphasis-position: "under left" onto "over"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-emphasis-style: "circle" onto "open dot"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-emphasis-style: "open dot" onto "circle"	PASS
-web-animations/animation-model/animation-types/addition-per-property-002.html | text-group-align: "center" onto "none"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-002.html | text-group-align: "none" onto "center"	FAIL
+web-animations/animation-model/animation-types/addition-per-property-002.html | text-group-align: "center" onto "none"	PASS
+web-animations/animation-model/animation-types/addition-per-property-002.html | text-group-align: "none" onto "center"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-overflow: "clip" onto "ellipsis"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-overflow: "ellipsis" onto "clip"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-rendering: "optimizeLegibility" onto "optimizeSpeed"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-rendering: "optimizeSpeed" onto "optimizeLegibility"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-shadow: shadow	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-spacing-trim: "normal" onto "space-all"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-002.html | text-spacing-trim: "space-all" onto "normal"	FAIL
+web-animations/animation-model/animation-types/addition-per-property-002.html | text-spacing-trim: "space-all" onto "normal"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-transform: "capitalize" onto "uppercase"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-transform: "uppercase" onto "capitalize"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-wrap: "nowrap" onto "wrap"	PASS
@@ -15145,15 +15145,15 @@ web-animations/animation-model/animation-types/addition-per-property-002.html | 
 web-animations/animation-model/animation-types/addition-per-property-002.html | word-spacing: units "px" onto "%"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | word-spacing: units "rem" onto "%"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | word-spacing: units "rem" onto "em"	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-content uses discrete animation when animating between "flex-start" and "flex-end" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-content uses discrete animation when animating between "flex-start" and "flex-end" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-content uses discrete animation when animating between "flex-start" and "flex-end" with linear easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-items uses discrete animation when animating between "flex-start" and "flex-end" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-items uses discrete animation when animating between "flex-start" and "flex-end" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-items uses discrete animation when animating between "flex-start" and "flex-end" with linear easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-self uses discrete animation when animating between "flex-start" and "flex-end" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-self uses discrete animation when animating between "flex-start" and "flex-end" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-self uses discrete animation when animating between "flex-start" and "flex-end" with linear easing	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-content uses discrete animation when animating between "flex-start" and "flex-end" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-content uses discrete animation when animating between "flex-start" and "flex-end" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-content uses discrete animation when animating between "flex-start" and "flex-end" with linear easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-items uses discrete animation when animating between "flex-start" and "flex-end" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-items uses discrete animation when animating between "flex-start" and "flex-end" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-items uses discrete animation when animating between "flex-start" and "flex-end" with linear easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-self uses discrete animation when animating between "flex-start" and "flex-end" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-self uses discrete animation when animating between "flex-start" and "flex-end" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | align-self uses discrete animation when animating between "flex-start" and "flex-end" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | alignment-baseline uses discrete animation when animating between "baseline" and "middle" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | alignment-baseline uses discrete animation when animating between "baseline" and "middle" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | alignment-baseline uses discrete animation when animating between "baseline" and "middle" with linear easing	PASS
@@ -15193,35 +15193,35 @@ web-animations/animation-model/animation-types/interpolation-per-property-001.ht
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-repeat uses discrete animation when animating between "space" and "round" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-repeat uses discrete animation when animating between "space" and "round" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | background-repeat uses discrete animation when animating between "space" and "round" with linear easing	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "auto" and "center" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "auto" and "center" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "auto" and "center" with linear easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "end" and "start" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "end" and "start" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "end" and "start" with linear easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "start" and "center" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "start" and "center" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "start" and "center" with linear easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "margin-box" and "content-box" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "margin-box" and "content-box" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "margin-box" and "content-box" with linear easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "margin-box" and "padding-box" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "margin-box" and "padding-box" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "margin-box" and "padding-box" with linear easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "padding-box" and "content-box" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "padding-box" and "content-box" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "padding-box" and "content-box" with linear easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "down" and "nearest" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "down" and "nearest" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "down" and "nearest" with linear easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "nearest" and "up" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "nearest" and "up" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "nearest" and "up" with linear easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "up" and "down" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "up" and "down" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "up" and "down" with linear easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-size supports animating as a length	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-size supports animating as a length of rem	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "auto" and "center" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "auto" and "center" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "auto" and "center" with linear easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "end" and "start" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "end" and "start" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "end" and "start" with linear easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "start" and "center" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "start" and "center" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-align uses discrete animation when animating between "start" and "center" with linear easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "margin-box" and "content-box" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "margin-box" and "content-box" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "margin-box" and "content-box" with linear easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "margin-box" and "padding-box" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "margin-box" and "padding-box" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "margin-box" and "padding-box" with linear easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "padding-box" and "content-box" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "padding-box" and "content-box" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-insert uses discrete animation when animating between "padding-box" and "content-box" with linear easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "down" and "nearest" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "down" and "nearest" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "down" and "nearest" with linear easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "nearest" and "up" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "nearest" and "up" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "nearest" and "up" with linear easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "up" and "down" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "up" and "down" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-round uses discrete animation when animating between "up" and "down" with linear easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-size supports animating as a length	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | block-step-size supports animating as a length of rem	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-bottom-color supports animating as color of #RGB	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-bottom-color supports animating as color of #RGBa	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-bottom-color supports animating as color of hsl()	PASS
@@ -15739,12 +15739,12 @@ web-animations/animation-model/animation-types/interpolation-per-property-002.ht
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | scroll-snap-type uses discrete animation when animating between "none" and "x mandatory" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | scroll-snap-type uses discrete animation when animating between "none" and "x mandatory" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | scroll-snap-type uses discrete animation when animating between "none" and "x mandatory" with linear easing	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-color supports animating as color pair of #RGB	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-color supports animating as color pair of #RGBa	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-color supports animating as color pair of hsl()	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-color supports animating as color pair of hsla()	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-color supports animating as color pair of rgb()	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-color supports animating as color pair of rgba()	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-color supports animating as color pair of #RGB	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-color supports animating as color pair of #RGBa	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-color supports animating as color pair of hsl()	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-color supports animating as color pair of hsla()	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-color supports animating as color pair of rgb()	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-color supports animating as color pair of rgba()	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-gutter uses discrete animation when animating between "auto" and "stable both-edges" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-gutter uses discrete animation when animating between "auto" and "stable both-edges" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | scrollbar-gutter uses discrete animation when animating between "auto" and "stable both-edges" with linear easing	PASS
@@ -15851,9 +15851,9 @@ web-animations/animation-model/animation-types/interpolation-per-property-002.ht
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-emphasis-style uses discrete animation when animating between "circle" and "open dot" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-emphasis-style uses discrete animation when animating between "circle" and "open dot" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-emphasis-style uses discrete animation when animating between "circle" and "open dot" with linear easing	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-group-align uses discrete animation when animating between "none" and "center" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-group-align uses discrete animation when animating between "none" and "center" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-group-align uses discrete animation when animating between "none" and "center" with linear easing	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-group-align uses discrete animation when animating between "none" and "center" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-group-align uses discrete animation when animating between "none" and "center" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-group-align uses discrete animation when animating between "none" and "center" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-overflow uses discrete animation when animating between "clip" and "ellipsis" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-overflow uses discrete animation when animating between "clip" and "ellipsis" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-overflow uses discrete animation when animating between "clip" and "ellipsis" with linear easing	PASS
@@ -15941,53 +15941,53 @@ web-animations/animation-model/keyframe-effects/effect-value-step-easing-reverse
 web-animations/interfaces/Animatable/animate.html | Element.animate() accepts a duration of 'auto' using a dictionary object	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() calls play on the Animation	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept a keyframe sequence with an invalid easing value	PASS
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept empty property-indexed keyframe with an invalid easing	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept empty property-indexed keyframe with an invalid easings array	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid delay value: -Infinity	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid delay value: Infinity	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid delay value: NaN	FAIL
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept empty property-indexed keyframe with an invalid easing	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept empty property-indexed keyframe with an invalid easings array	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid delay value: -Infinity	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid delay value: Infinity	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid delay value: NaN	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid duration value: "100" using a dictionary object	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid duration value: "abc" using a dictionary object	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid duration value: -1 using a dictionary object	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid duration value: -Infinity using a dictionary object	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid duration value: NaN using a dictionary object	PASS
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: ''	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: '7'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'cubic-bezier(-0.1, 0, 1, 1)'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'cubic-bezier(0, 0, -0.1, 1)'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'cubic-bezier(0, 0, 1.1, 1)'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'cubic-bezier(0.1, 0, 4, 0.4)'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'cubic-bezier(1.1, 0, 1, 1)'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'ease-in-out, ease-out'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'function (a){return a}'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'function (x){return x}'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'function(x, y){return 0.3}'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'inherit'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'initial'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'steps(-1, start)'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'steps(-3, end)'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'steps(0.1, start)'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'steps(3, nowhere)'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'test'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'unrecognized'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'unset'	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'var(--x)'	FAIL
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: ''	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: '7'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'cubic-bezier(-0.1, 0, 1, 1)'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'cubic-bezier(0, 0, -0.1, 1)'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'cubic-bezier(0, 0, 1.1, 1)'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'cubic-bezier(0.1, 0, 4, 0.4)'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'cubic-bezier(1.1, 0, 1, 1)'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'ease-in-out, ease-out'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'function (a){return a}'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'function (x){return x}'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'function(x, y){return 0.3}'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'inherit'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'initial'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'steps(-1, start)'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'steps(-3, end)'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'steps(0.1, start)'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'steps(3, nowhere)'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'test'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'unrecognized'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'unset'	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid easing: 'var(--x)'	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid iterationStart value: -1	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid iterationStart value: -Infinity	PASS
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid iterationStart value: Infinity	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid iterationStart value: NaN	FAIL
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid iterationStart value: Infinity	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid iterationStart value: NaN	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid iterations value: -1	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid iterations value: -Infinity	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept invalid iterations value: NaN	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept keyframes not loosely sorted by offset	PASS
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept keyframes with an invalid composite value	FAIL
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept keyframes with an invalid composite value	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept keyframes with an out-of-bounded negative offset	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept keyframes with an out-of-bounded positive offset	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframe with an invalid easing in the unused part of the array of easings	PASS
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes not loosely sorted by offset	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes not loosely sorted by offset even though not all offsets are specified	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes with an invalid composite value	FAIL
-web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes with an invalid composite value as one of the array values	FAIL
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes not loosely sorted by offset	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes not loosely sorted by offset even though not all offsets are specified	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes with an invalid composite value	PASS
+web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes with an invalid composite value as one of the array values	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes with an invalid easing value	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes with an invalid easing value as one of the array values	PASS
 web-animations/interfaces/Animatable/animate.html | Element.animate() does not accept property-indexed keyframes with offsets out of range	PASS
@@ -16052,9 +16052,9 @@ web-animations/interfaces/AnimationEffect/updateTiming.html | Allows setting the
 web-animations/interfaces/AnimationEffect/updateTiming.html | Allows setting the iterationStart of an animation in progress: backwards-filling	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Allows setting the iterationStart of an animation in progress: forwards-filling	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Allows setting the iterations of an animation in progress	PASS
-web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid delay value: -Infinity	FAIL
-web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid delay value: Infinity	FAIL
-web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid delay value: NaN	FAIL
+web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid delay value: -Infinity	PASS
+web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid delay value: Infinity	PASS
+web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid delay value: NaN	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid duration: "100"	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid duration: "abc"	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid duration: -1	PASS
@@ -16062,13 +16062,13 @@ web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when settin
 web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid duration: NaN	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid iterationStart value: -1	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid iterationStart value: -Infinity	PASS
-web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid iterationStart value: Infinity	FAIL
-web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid iterationStart value: NaN	FAIL
+web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid iterationStart value: Infinity	PASS
+web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid iterationStart value: NaN	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid iterations value: -1	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid iterations value: -Infinity	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting invalid iterations value: NaN	PASS
-web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting the endDelay to infinity	FAIL
-web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting the endDelay to negative infinity	FAIL
+web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting the endDelay to infinity	PASS
+web-animations/interfaces/AnimationEffect/updateTiming.html | Throws when setting the endDelay to negative infinity	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Updates the specified value when setting the easing to 'cubic-bezier(0.1, 5, 0.23, 0)'	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Updates the specified value when setting the easing to 'ease'	PASS
 web-animations/interfaces/AnimationEffect/updateTiming.html | Updates the specified value when setting the easing to 'ease-in'	PASS

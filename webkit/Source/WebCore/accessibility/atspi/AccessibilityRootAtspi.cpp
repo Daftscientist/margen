@@ -220,7 +220,7 @@ AccessibilityObjectAtspi* AccessibilityRootAtspi::child() const
     if (!cache)
         return nullptr;
 
-    AXCoreObject* rootObject = cache->rootObjectForFrame(frame);
+    AXCoreObject* rootObject = cache->rootObjectForDocument(*frame.document());
     return rootObject ? rootObject->wrapper() : nullptr;
 }
 

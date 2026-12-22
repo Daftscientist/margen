@@ -740,6 +740,7 @@ static bool NODELETE canMatchHoverOrActiveInQuirksMode(const SelectorChecker::Lo
         }
         case CSSSelector::Match::Id:
         case CSSSelector::Match::Class:
+        case CSSSelector::Match::ClassPrefix:
         case CSSSelector::Match::Exact:
         case CSSSelector::Match::Set:
         case CSSSelector::Match::List:
@@ -769,6 +770,20 @@ static bool NODELETE canMatchHoverOrActiveInQuirksMode(const SelectorChecker::Lo
     return false;
 }
 
+// ".foo-*": whether one of the element's class names starts with the prefix. In quirks mode both sides are already
+// lowercase (the element's class names are case-folded and so is the selector's matching value).
+static inline bool hasClassNameWithPrefix(const Element& element, const AtomString& prefix)
+{
+    if (!element.hasClass())
+        return false;
+    StringView prefixView { prefix };
+    for (auto& className : element.classNames()) {
+        if (StringView { className }.startsWith(prefixView))
+            return true;
+    }
+    return false;
+}
+
 static inline bool NODELETE tagMatches(const Element& element, const CSSSelector& simpleSelector)
 {
     const QualifiedName& tagQName = simpleSelector.tagQName();
@@ -784,28 +799,79 @@ static inline bool NODELETE tagMatches(const Element& element, const CSSSelector
     return namespaceURI == starAtom() || namespaceURI == element.namespaceURI();
 }
 
+static bool canMatchFeaturelessHost(const CSSSelector&);
+
+// Whether the compound selector that ends at this complex selector (its subject) can match a featureless element.
+static bool subjectCanMatchFeaturelessHost(const CSSSelector& complexSelector)
+{
+    for (auto* simple = &complexSelector; simple; simple = simple->precedingInComplexSelector()) {
+        if (!canMatchFeaturelessHost(*simple))
+            return false;
+        if (simple->relation() != CSSSelector::Relation::Subselector)
+            break;
+    }
+    return true;
+}
+
+static bool anySubjectCanMatchFeaturelessHost(const CSSSelectorList& selectorList)
+{
+    for (auto& complexSelector : selectorList) {
+        if (subjectCanMatchFeaturelessHost(complexSelector))
+            return true;
+    }
+    return false;
+}
+
+// A shadow host seen from the style rules of its own shadow tree is featureless
+// (https://drafts.csswg.org/selectors-4/#featureless): type, class, id and attribute selectors never match it. What can
+// match it is :host and :host(), :scope (when the host is the scoping root), pseudo-elements, and a logical combination
+// such as :is() or :not() whose argument is itself allowed to match it, so ":not(:not(:host))" matches the host and
+// ":not(aside)" does not.
+static bool canMatchFeaturelessHost(const CSSSelector& simpleSelector)
+{
+    if (simpleSelector.isHostPseudoClass() || simpleSelector.isScopePseudoClass())
+        return true;
+    if (simpleSelector.match() == CSSSelector::Match::PseudoElement || simpleSelector.match() == CSSSelector::Match::HasScope)
+        return true;
+    if (simpleSelector.match() != CSSSelector::Match::PseudoClass)
+        return false;
+    auto* selectorList = simpleSelector.selectorList();
+    if (!selectorList)
+        return false;
+    switch (simpleSelector.pseudoClass()) {
+    case CSSSelector::PseudoClass::Is:
+    case CSSSelector::PseudoClass::Where:
+    case CSSSelector::PseudoClass::WebKitAny:
+    case CSSSelector::PseudoClass::Not:
+        return anySubjectCanMatchFeaturelessHost(*selectorList);
+    case CSSSelector::PseudoClass::HasSlotted:
+        // Only a slot matches, and a slot cannot be a shadow host.
+        return false;
+    default:
+        // :has() and :nth-child(... of S) are checked by what they do with the host.
+        return true;
+    }
+}
+
 bool SelectorChecker::checkOne(CheckingContext& checkingContext, LocalContext& context, MatchType& matchType) const
 {
     CheckedRef element = *context.element;
     const CSSSelector& selector = *context.selector;
 
-    if (context.mustMatchHostPseudoClass) {
-        // :host doesn't combine with anything except pseudo elements.
-        bool isPseudoElement = selector.match() == CSSSelector::Match::PseudoElement;
-        // FIXME: We do not support combining :host with :not() functional pseudoclass. Combination with functional pseudoclass has been allowed for the useful :is(:host) ; but combining with :not() doesn't sound useful like :host():not(:not(:host))
-        // https://bugs.webkit.org/show_bug.cgi?id=283062
-        bool isNotPseudoClass = selector.match() == CSSSelector::Match::PseudoClass && selector.pseudoClass() == CSSSelector::PseudoClass::Not;
-
-        // We can early return when we know it's neither :host, :scope (which can match when the scoping root is the shadow host), a compound :is(:host) , a pseudo-element, nor the implicit :has() scope sentinel anchored at the host.
-        if (!selector.isHostPseudoClass() && !isPseudoElement && !selector.isScopePseudoClass() && selector.match() != CSSSelector::Match::HasScope && (!selector.selectorList() || isNotPseudoClass))
-            return false;
-    }
+    // The shadow host is featureless: return early for a selector that cannot match it, which is anything but :host,
+    // :scope (it can match when the scoping root is the shadow host), a pseudo-element, the implicit :has() scope
+    // sentinel anchored at the host, and a logical combination such as :is(:host) or :not(:not(:host)).
+    if (context.mustMatchHostPseudoClass && !canMatchFeaturelessHost(selector))
+        return false;
 
     if (selector.match() == CSSSelector::Match::Tag)
         return tagMatches(element, selector);
 
     if (selector.match() == CSSSelector::Match::Class)
         return element->hasClassName(selector.value());
+
+    if (selector.match() == CSSSelector::Match::ClassPrefix)
+        return hasClassNameWithPrefix(element, selector.value());
 
     if (selector.match() == CSSSelector::Match::Id) {
         ASSERT(!selector.value().isNull());
@@ -869,6 +935,10 @@ bool SelectorChecker::checkOne(CheckingContext& checkingContext, LocalContext& c
                     return false;
                 }
             }
+            // ":not(:not(:host))" is how a featureless host is matched through a negation (its argument passed
+            // canMatchFeaturelessHost above): the negation holding is the host match.
+            if (context.mustMatchHostPseudoClass)
+                context.matchedHostPseudoClass = true;
             return true;
         }
         if (context.hasScrollbarPseudo) {
@@ -1012,6 +1082,25 @@ bool SelectorChecker::checkOne(CheckingContext& checkingContext, LocalContext& c
             }
         case CSSSelector::PseudoClass::Has:
             return matchHasPseudoClass(checkingContext, element, *selector.selectorList(), context.mustMatchHostPseudoClass);
+        case CSSSelector::PseudoClass::HasSlotted: {
+            // A slot with assigned nodes; with an argument, with an assigned element that matches it. The argument is
+            // matched in the tree of the assigned element, not in the shadow tree of the slot.
+            auto* slot = dynamicDowncast<HTMLSlotElement>(element.ptr());
+            if (!slot)
+                return false;
+            auto* assignedNodes = slot->assignedNodes();
+            if (!assignedNodes || assignedNodes->isEmpty())
+                return false;
+            auto* selectorList = selector.selectorList();
+            if (!selectorList)
+                return true;
+            for (auto& weakNode : *assignedNodes) {
+                RefPtr assignedElement = dynamicDowncast<Element>(weakNode.get());
+                if (assignedElement && matchSelectorList(checkingContext, context, *assignedElement, *selectorList))
+                    return true;
+            }
+            return false;
+        }
         case CSSSelector::PseudoClass::PlaceholderShown:
             if (auto* formControl = dynamicDowncast<HTMLTextFormControlElement>(element.get()))
                 return formControl->isPlaceholderVisible();
@@ -1056,13 +1145,17 @@ bool SelectorChecker::checkOne(CheckingContext& checkingContext, LocalContext& c
             break;
         }
         case CSSSelector::PseudoClass::NthLastChild: {
-            if (CheckedPtr parentElement = dynamicDowncast<Element>(element->parentNode())) {
-                if (const CSSSelectorList* selectorList = selector.selectorList()) {
-                    if (!matchSelectorList(checkingContext, context, element, *selectorList))
-                        return false;
+            // The "of S" list applies to the element itself even when it has no parent element (the root element, whose
+            // parent is the document): there the element only counts if it matches S, and it must not match otherwise.
+            if (const CSSSelectorList* selectorList = selector.selectorList()) {
+                if (!matchSelectorList(checkingContext, context, element, *selectorList))
+                    return false;
+            }
 
+            if (CheckedPtr parentElement = dynamicDowncast<Element>(element->parentNode())) {
+                if (selector.selectorList())
                     addStyleRelation(checkingContext, *parentElement, SelectorRelation::ChildrenAffectedByBackwardPositionalRules);
-                } else {
+                else {
                     auto relation = context.isSubjectOrAdjacentElement ? SelectorRelation::ChildrenAffectedByBackwardPositionalRules : SelectorRelation::DescendantsAffectedByBackwardPositionalRules;
                     addStyleRelation(checkingContext, *parentElement, relation);
                 }

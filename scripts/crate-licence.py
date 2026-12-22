@@ -100,6 +100,7 @@ PATH_RULES = [
     # The test data of the webleaf crate, each kind with the licence its PROVENANCE.md names.
     Rule(['crates/support/webleaf/tests/data/wpt/**'], 'BSD-3-Clause', 'web-platform-tests contributors', 'third-party',
          'test data copied from web-platform-tests'),
+    Rule(['crates/rendertree/native/Source/Margen/render-tree-dumps/**'], LGPL, WEBKIT_HOLDER, 'webkit', 'WebKit LayoutTests pages and their expected render tree dumps'),
     Rule(['crates/support/webleaf/tests/data/whatwg/**'], 'CC-BY-4.0', 'WHATWG', 'third-party', 'tables from the WHATWG Encoding Standard'),
     Rule(['crates/support/webleaf/tests/data/unicode/**'], 'Unicode-3.0', 'Unicode, Inc.', 'third-party', 'Unicode conformance files'),
 ]

@@ -91,6 +91,26 @@ using namespace WebCore;
 
 namespace {
 Engine::Impl* liveEngine = nullptr;
+
+// CSS properties WebKit ships behind a Settings flag that defaults to off. Margen turns a flag on when the
+// parser and the computed style are done for what the property accepts, even if layout or painting of it
+// is not (docs/DECISIONS.md, "CSS feature flags"). What each one still lacks is listed in docs/STUBS.md.
+// Set here, after the WebKit defaults, so every host page and every test page gets the same profile.
+void enableCompleteCSSFeatures(Settings& settings)
+{
+    // block-step-size, -insert, -align, -round and the block-step shorthand.
+    settings.setCSSRhythmicSizingEnabled(true);
+    settings.setCSSOverflowClipMarginEnabled(true);
+    // Not CSSLineClampEnabled: line-clamp, max-lines, block-ellipsis and continue follow an older draft
+    // (block-ellipsis: auto, continue: auto, max-lines: none), which the current grammar rejects.
+    settings.setCSSTextSpacingTrimEnabled(true);
+    settings.setCSSTextGroupAlignEnabled(true);
+    // WebKit's default for this one is a runtime expression, so applyWebKitDefaults leaves it alone.
+    settings.setCSSScrollbarColorEnabled(true);
+    settings.setCSSTextJustifyEnabled(true);
+    // display: ruby, ruby-base, ruby-text (and the two-keyword forms) in author style sheets.
+    settings.setCSSRubyDisplayTypesInAuthorStylesEnabled(true);
+}
 } // namespace
 
 // ---------------------------------------------------------------------------------------------------
@@ -163,6 +183,7 @@ bool Page::Impl::createWebCorePage(std::string& error)
     // Trusted profile (PROJECT.md 4.10): one origin, no cross-origin restrictions on bundled resources.
     page->settings().setAllowUniversalAccessFromFileURLs(true);
     page->settings().setAllowFileAccessFromFileURLs(true);
+    enableCompleteCSSFeatures(page->settings());
 
     page->setDeviceScaleFactor(dpr);
     RefPtr localFrame = page->localMainFrame();
@@ -402,7 +423,7 @@ std::string Page::accessibilityTree()
     CheckedPtr cache = ensureAXObjectCache(*frame->document());
     if (!cache)
         return { };
-    auto* root = cache->rootObjectForFrame(*frame);
+    auto* root = cache->rootObjectForDocument(*frame->document());
     if (!root)
         return { };
     return toStdString(accessibilityTreeDump(*root));

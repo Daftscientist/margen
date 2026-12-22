@@ -1010,6 +1010,10 @@ public:
     ResourceRequester& resourceRequester() { return m_resourceRequester ? *m_resourceRequester : ensureResourceRequester(); }
     AXNotificationSink* axSink() const { return hasEverCreatedAnAXSink ? existingAXSinkSlow() : nullptr; }
     WEBCORE_EXPORT AXNotificationSink* ensureAXSink() const;
+    // Installs the accessibility sink of a document that is not in a frame, for which no services provider makes one
+    // (accessibility attaches it to a document without a page). A document in a frame gets its sink from the provider
+    // (ensureAXSink) and must not be given one; neither may a document that already has a sink.
+    WEBCORE_EXPORT void setAXSink(std::unique_ptr<AXNotificationSink>);
     WindowServices* windowServices() const { return m_window.get(); }
     EventTarget* windowEventTarget() const { return m_window ? &m_window->eventTarget() : nullptr; }
     DocumentHost* host() const { return m_host.get(); }

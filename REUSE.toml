@@ -181,6 +181,15 @@ precedence = "closest"
 SPDX-FileCopyrightText = "web-platform-tests contributors"
 SPDX-License-Identifier = "BSD-3-Clause"
 
+# WebKit LayoutTests pages and their expected render tree dumps
+[[annotations]]
+path = [
+    "crates/rendertree/native/Source/Margen/render-tree-dumps/**",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "The WebKit project authors"
+SPDX-License-Identifier = "LGPL-2.1-or-later"
+
 # tables from the WHATWG Encoding Standard
 [[annotations]]
 path = [

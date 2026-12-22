@@ -63,6 +63,10 @@ auto CSSValueConversion<AlignItems>::operator()(BuilderState& state, const CSSVa
             return CSS::Keyword::FlexStart { };
         case CSSValueFlexEnd:
             return CSS::Keyword::FlexEnd { };
+        case CSSValueFlowStart:
+            return CSS::Keyword::FlowStart { };
+        case CSSValueFlowEnd:
+            return CSS::Keyword::FlowEnd { };
         case CSSValueAnchorCenter:
             return CSS::Keyword::AnchorCenter { };
         default:
@@ -87,6 +91,8 @@ auto CSSValueConversion<AlignItems>::operator()(BuilderState& state, const CSSVa
 
     auto consumeAfterOverflowPosition = [&](auto overflowPosition, auto secondValueID) -> AlignItems {
         switch (secondValueID) {
+        case CSSValueNormal:
+            return { CSS::Keyword::Normal { }, overflowPosition };
         case CSSValueStart:
             return { CSS::Keyword::Start { }, overflowPosition };
         case CSSValueEnd:
@@ -101,6 +107,10 @@ auto CSSValueConversion<AlignItems>::operator()(BuilderState& state, const CSSVa
             return { CSS::Keyword::FlexStart { }, overflowPosition };
         case CSSValueFlexEnd:
             return { CSS::Keyword::FlexEnd { }, overflowPosition };
+        case CSSValueFlowStart:
+            return { CSS::Keyword::FlowStart { }, overflowPosition };
+        case CSSValueFlowEnd:
+            return { CSS::Keyword::FlowEnd { }, overflowPosition };
         case CSSValueAnchorCenter:
             return { CSS::Keyword::AnchorCenter { }, overflowPosition };
         default:

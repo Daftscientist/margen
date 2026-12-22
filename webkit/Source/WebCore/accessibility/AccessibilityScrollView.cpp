@@ -343,7 +343,7 @@ void AccessibilityScrollView::addLocalFrameChild()
         if (!frameAXObjectCache)
             return;
 
-        RefPtr frameRoot = frameAXObjectCache->rootObjectForFrame(*localFrame);
+        RefPtr frameRoot = frameAXObjectCache->rootObjectForDocument(*document);
         if (!frameRoot)
             return;
 
@@ -699,8 +699,7 @@ void AccessibilityScrollView::updateHostedFrameInheritedState()
         if (!hostedFrameCache)
             return;
 
-        RefPtr protectedFrame = localFrameView->frame();
-        RefPtr root = protectedFrame ? hostedFrameCache->rootObjectForFrame(*protectedFrame) : nullptr;
+        RefPtr root = hostedFrameCache->rootObjectForDocument(*document);
         RefPtr hostedFrameScrollView = dynamicDowncast<AccessibilityScrollView>(root);
         if (!hostedFrameScrollView)
             return;

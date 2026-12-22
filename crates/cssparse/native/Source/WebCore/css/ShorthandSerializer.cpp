@@ -241,6 +241,7 @@ String ShorthandSerializerBase::serialize()
     case CSSPropertyColumns:
     case CSSPropertyFlexFlow:
     case CSSPropertyListStyle:
+        return serializeListStyle();
     case CSSPropertyOutline:
     case CSSPropertyTextEmphasis:
     case CSSPropertyTextDecoration:
@@ -362,6 +363,27 @@ String ShorthandSerializerBase::serializeLonghandsOmittingInitialValues() const
     for (auto longhand : longhands()) {
         if (!isInitialValue(longhand))
             result.append(std::exchange(prefix, " "_s), serializeValue(longhand));
+    }
+    return result.isEmpty() ? serializeLonghandValue(0) : result.toString();
+}
+
+// list-style omits its initial longhands, but a `list-style-type` that is the identifier `inside` or `outside` would be
+// read back as the position, so the position is kept in front of it ("outside outside").
+String ShorthandSerializerBase::serializeListStyle() const
+{
+    StringBuilder result;
+    auto prefix = ""_s;
+    bool typeLooksLikePosition = false;
+    for (auto longhand : longhands()) {
+        if (longhand.property == CSSPropertyListStyleType) {
+            auto text = serializeValue(longhand);
+            typeLooksLikePosition = equalLettersIgnoringASCIICase(text, "inside"_s) || equalLettersIgnoringASCIICase(text, "outside"_s);
+        }
+    }
+    for (auto longhand : longhands()) {
+        if (isInitialValue(longhand) && !(typeLooksLikePosition && longhand.property == CSSPropertyListStylePosition))
+            continue;
+        result.append(std::exchange(prefix, " "_s), serializeValue(longhand));
     }
     return result.isEmpty() ? serializeLonghandValue(0) : result.toString();
 }
@@ -1441,12 +1463,21 @@ String ShorthandSerializerBase::serializeSingleAnimationRange(const CSSValue& va
         return pair->cssText(m_serializationContext);
     }
     if (RefPtr primitiveValue = dynamicDowncast<CSSPrimitiveValue>(value)) {
-        if (isRangeOffset(*primitiveValue))
+        if (isRangeOffset(*primitiveValue)) {
+            // An end offset that is the default (100%) is omitted, as the start's 0% is not.
+            if (type == Style::SingleAnimationRangeType::End && isDefault(primitiveValue, type))
+                return emptyString();
             return primitiveValue->cssText(m_serializationContext);
+        }
     } else if (RefPtr keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
         bool isNormal = keywordValue->valueID() == CSSValueNormal;
         bool isSameNameAsStart = keywordValue->valueID() == startValueID;
         bool isStartValue = type == Style::SingleAnimationRangeType::Start;
+        // `normal` as the end is the initial value only when the start has no range name; "entry" alone means
+        // "entry entry 100%", so "entry normal" has to keep its end.
+        bool startHasRangeName = startValueID != CSSValueInvalid && startValueID != CSSValueNormal;
+        if (isNormal && !isStartValue && startHasRangeName)
+            return nameLiteral(CSSValueNormal);
         if (isStartValue || (!isNormal && !isSameNameAsStart))
             return nameLiteral(keywordValue->valueID());
     }
