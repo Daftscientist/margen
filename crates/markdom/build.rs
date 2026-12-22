@@ -26,6 +26,14 @@ fn main() {
     }
     println!("cargo:rerun-if-env-changed=MARGEN_NATIVE_ONLY");
     build.file(manifest.join("shim/markdom_ffi.cpp"));
+    // The web API of the HTML elements (docs/BINDINGS.md, the `html` group): the C functions of margen/html.h, generated
+    // by margen-bindgen into webapi/. They build on the DOM core's (domtree's webapi/: margen/dom.h, glue/dom.h and the
+    // runtime every group shares) and on margen-abi's conventions (margen/abi.h, margen/abi_glue.h).
+    let webapi = manifest.join("webapi");
+    let dom_webapi = PathBuf::from(std::env::var("DEP_MARGEN_DOMTREE_WEBAPI").expect("domtree publishes its web API include root"));
+    let abi_include = PathBuf::from(std::env::var("DEP_MARGEN_ABI_INCLUDE").expect("margen-abi publishes its include directory"));
+    build.include(&webapi).include(&dom_webapi).include(&abi_include);
+    build.file(webapi.join("glue/html.cpp"));
     build.compile("margen_markdom");
     ffi.generate();
     // The XML parser is libxml2's (XMLDocumentParserLibxml2.cpp; margen-build already puts its headers on the include path). It links after
@@ -33,6 +41,10 @@ fn main() {
     pkg_config::Config::new().probe("libxml-2.0").unwrap_or_else(|e| panic!("markdom needs the development files of libxml-2.0 (found with pkg-config): {e}"));
 
     println!("cargo:root={}", native.display());
+    // The web API's include root: margen/html.h for C, glue/html.h for the glue of the groups above
+    // (DEP_MARGEN_MARKDOM_WEBAPI).
+    println!("cargo:webapi={}", webapi.display());
+    println!("cargo:rerun-if-changed=webapi");
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=shim");
 }
