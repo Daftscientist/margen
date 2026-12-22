@@ -1,6 +1,6 @@
 # G5 S1A and S2A: modern and legacy SVG geometry and containers
 
-Package g5-svg-geo, branch `agent/g5-svg-geo`, base `main` 186563b47 (after G5 E, M and Q, #145).
+Package g5-svg-geo, branch `agent/g5-svg-geo`, base `main` a8876ee36 (after G5 S1B, S2B and S1C, #149).
 
 **Status: done.** S1A (modern, layer-based SVG geometry and containers: 46 inventory rows) and S2A (legacy: 26 rows) are
 one package. The package definition's done criteria name flex layout; that is a copy of family F's wording, so this
@@ -91,11 +91,10 @@ split files and the stage file; 17 layout; 21 paint):
 
 No tree object references a symbol that a layout or paint object defines. The layout and the paint objects reference 31
 symbols each that the tree objects define (the allowed direction); the paint objects reference no layout symbol except the
-layout family's install function in the registrar. Other objects of the SVG directory that reference a paint half symbol
-(not packages of this one): RenderSVGText.o (S1C) and RenderSVGDOMUpdates.o call `SVGRenderingContext`'s move constructor,
-destructor and `prepareToRenderSVGContent` or `renderSubtreeToContext`; LegacyRenderSVGResourceClipper.o, Masker.o and
-Pattern.o (S2B) call `clipToImageBuffer` and `renderSubtreeToContext`. They are painters or resources that paint; they are
-handoffs (below). No object of any package references a layout symbol of this package outside the layout files and the
+layout family's install function in the registrar. One other object in the SVG directory references a paint half symbol: RenderSVGDOMUpdates.o (owner G3) calls
+`SVGRenderingContext::renderSubtreeToContext`. After the rebase onto the merged resource and text package (g5-svg-res,
+b71c303e5) the resource renderers, RenderSVGText and the legacy clipper, masker and pattern no longer do: their painting
+moved to paint/g5/svg-res/, which calls the helper from the paint side. It is a handoff (below). No object of any package references a layout symbol of this package outside the layout files and the
 tree forwarders.
 
 ## Stage map and wiring
@@ -123,17 +122,18 @@ Per-TU include scan, run on Depot with `scripts/margen-vendor --exec` against th
 `g5-native-includes.py --build /cache/htmlcss --configured --report-only` (package `svg-geo`). The private copy on Depot
 got temporary changes, never committed: the 23 unclassified files classified (owner p0, stage mixed), S1A and S2A renamed
 `svg-geo` in G5-ownership.tsv and p0-stages.tsv, C1 and C2 `c`, U and D `ud`, and SVGContainerLayout.cpp dropped from
-G5-native-rendertree.sources (it is boxlayout now). "Before" is main 186563b47 with its own docs, packages `s1a` and `s2a`.
+G5-native-rendertree.sources (it is boxlayout now). "Before" is main 186563b47 (the base of the first run of this package) with its own docs, packages `s1a` and `s2a`; "after" is this branch on main a8876ee36, with every combined package's inventory names renamed to its fragment.
 
 | | before (s1a + s2a) | after (svg-geo) |
 |---|---|---|
 | files scanned | 46 + 26 = 72 | 92 (the 73 rendertree and 19 boxlayout rows of svg-geo-stages.tsv; paint files are not scanned) |
 | mixed inventory inputs | 72 | 0 |
-| forbidden file/header pairs | 578 (B 476, L 102) | 688 (B 628, L 60) |
+| forbidden file/header pairs | 578 (B 476, L 102) | 701 (B 632, L 69) |
 
 The pairs grow because the scan now counts the halves, which keep the original include lists: each half carries the
 closure of the headers the original file listed (B pairs reach PaintInfo.h, GraphicsContext.h and RegionContext.h through
-RenderLayer.h and RenderView.h). The L pairs fall from 102 to 60: the tree files no longer include the container layout
+RenderLayer.h and RenderView.h). The L pairs fall from 102 to 69 (60 before the rebase onto the merged resource and text
+package, whose header changes added 9 and 4 B pairs): the tree files no longer include the container layout
 and the layout repainter headers. Pairs are counted per file with its whole header closure.
 
 ## Handoffs
@@ -141,6 +141,7 @@ and the layout repainter headers. Pairs are counted per file with its whole head
 | Owner | What |
 |---|---|
 | Gate tooling and the inventory (scripts/, docs/cut/G5-ownership.tsv, p0-stages.tsv) | Accept combined packages: `svg-geo` (and `ud`, `c`), or split this package's outputs by `s1a` and `s2a`. Until then the gate fails on `svg-geo-stages.tsv` and `owned/svg-geo.txt`. This package could not change either file (outside its paths). The 23 files other packages added since the inventory was made still have no owner row. |
-| S1B, S2B (resources), S1C (text) | RenderSVGText, RenderSVGDOMUpdates and the legacy clipper, masker and pattern resources call the painter helpers of SVGRenderingContext (now in paint/g5/svg-geo/) and RenderSVGResourceMasker includes SVGContainerLayout.h; route them through a family or the painter helper's own family. |
+| G3 (RenderSVGDOMUpdates.cpp) | Its subtree buffer calls `SVGRenderingContext::renderSubtreeToContext`, now in paint/g5/svg-geo/; route it through a paint family. |
+| g5-svg-res (RenderSVGResourceMasker.cpp) | Still includes SVGContainerLayout.h without calling the class (it moved to layout/algorithms/g5/svg-geo/). |
 | R (final manifests) | docs/cut/G5-native-rendertree.sources lists the SVG files (rendertree, correct); the new layout and paint files and SVGContainerLayout.cpp's new path are in no manifest, and SVGContainerLayout.h should move next to its definition. |
 | P0 (plumbing) | margen_g5_plumbing has no S1A or S2A check yet. |
