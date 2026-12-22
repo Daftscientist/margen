@@ -14,7 +14,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 ### Cause
 
 - **place-content with one baseline value (6 cases).** `align-content` already takes `baseline`, `first baseline` and `last baseline`. `justify-content` does not and must not: `justify-content-invalid.html` requires `justify-content: baseline` to be rejected, and it is. The shorthand copied its one value to `justify-content`, so the whole declaration was rejected. The specification fills in `start` instead: `place-content: last baseline` is `last baseline start`. Two baseline values (`first baseline first baseline`) stay invalid.
-- **anchor-center (2 cases).** `align-items` and `justify-items` accepted `anchor-center`, which only `align-self` and `justify-self` have.
+- **anchor-center (2 cases).** `align-items` and `justify-items` accepted `anchor-center`, which only `align-self` and `justify-self` have: [css-anchor-position-1](https://drafts.csswg.org/css-anchor-position-1/#valdef-justify-self-anchor-center) adds the value to those two properties and no others (draft and published version read on 2026-12-22). `place-items: anchor-center` is rejected with them.
 
 The first reading said that `justify-content` must accept the baseline values. That would have broken three cases that pass.
 

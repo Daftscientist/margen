@@ -354,7 +354,8 @@ RefPtr<CSSValue> consumeAlignItems(CSSParserTokenRange& range, CSS::PropertyPars
 {
     // <'align-items'> = [ <overflow-position>? normal ] | stretch | <baseline-position> | <overflow-position>? <self-position>
     // https://drafts.csswg.org/css-align/#propdef-align-items
-    // `anchor-center` is left out on purpose: only align-self and justify-self take it.
+    // `anchor-center` is left out on purpose: css-anchor-position-1 adds it to justify-self and align-self only.
+    // https://drafts.csswg.org/css-anchor-position-1/#valdef-justify-self-anchor-center
 
     switch (auto initial = range.peek().id(); initial) {
     // normal
@@ -415,7 +416,8 @@ RefPtr<CSSValue> consumeJustifyItems(CSSParserTokenRange& range, CSS::PropertyPa
 {
     // <'justify-items'> = [ <overflow-position>? normal ] | stretch | <baseline-position> | <overflow-position>? [ <self-position> | left | right ] | legacy | legacy && [ left | right | center ]
     // https://drafts.csswg.org/css-align/#propdef-justify-items
-    // `anchor-center` is left out on purpose: only align-self and justify-self take it.
+    // `anchor-center` is left out on purpose: css-anchor-position-1 adds it to justify-self and align-self only.
+    // https://drafts.csswg.org/css-anchor-position-1/#valdef-justify-self-anchor-center
 
     switch (auto initial = range.peek().id(); initial) {
     // normal
