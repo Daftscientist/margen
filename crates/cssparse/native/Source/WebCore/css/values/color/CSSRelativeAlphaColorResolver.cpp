@@ -30,10 +30,41 @@
 #include "CSSColorConversion+ToColor.h"
 #include "CSSColorConversion+ToTypedColor.h"
 #include "CSSPrimitiveNumericTypes+SymbolReplacement.h"
+#include "ColorConversion.h"
+#include "ColorUtilities.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
+#include <cmath>
+#include <type_traits>
 
 namespace WebCore {
 namespace CSS {
+
+// The origin with its alpha replaced. The result keeps the origin's color space and components, missing ones included, and
+// is written with color() whatever the origin was (alpha(from red / 0.5) is color(srgb 1 0 0 / 0.5)), as the result of a
+// relative color is.
+//
+// A color kept as 8-bit sRGB is first widened to floating point sRGB: 8 bits have no way to say "none" for the alpha, and
+// they would round an alpha such as 0.5 to 128/255.
+static WebCore::Color colorWithReplacedAlpha(const WebCore::Color& origin, float alpha)
+{
+    OptionSet<WebCore::Color::Flags> flags { WebCore::Color::Flags::UseColorFunctionSerialization };
+    if (origin.isSemantic())
+        flags.add(WebCore::Color::Flags::Semantic);
+
+    return origin.callOnUnderlyingType([&]<typename ColorType>(const ColorType& underlyingColor) -> WebCore::Color {
+        if constexpr (std::is_same_v<ColorType, SRGBA<uint8_t>>)
+            return { colorWithOverriddenAlpha(convertColor<SRGBA<float>>(underlyingColor), alpha), flags };
+        else
+            return { colorWithOverriddenAlpha(underlyingColor, alpha), flags };
+    });
+}
+
+// A color whose alpha is "none" keeps it when the new alpha is exactly the `alpha` keyword (alpha(from color(srgb 1 0 0 / none) / alpha)).
+// In any other expression the keyword is the alpha as the channel keywords of relative colors read missing components: as 0.
+static bool isBareAlphaKeyword(const RelativeAlphaColor::Alpha& alpha)
+{
+    return WTF::holdsAlternative<CSS::Symbol>(alpha);
+}
 
 // https://drafts.csswg.org/css-color-5/#relative-alpha
 WebCore::Color resolve(const RelativeAlphaColorResolver& resolver, const CSSToLengthConversionData& conversionData)
@@ -42,6 +73,9 @@ WebCore::Color resolve(const RelativeAlphaColorResolver& resolver, const CSSToLe
 
     if (!resolver.alpha)
         return resolver.origin;
+
+    if (isBareAlphaKeyword(*resolver.alpha))
+        return colorWithReplacedAlpha(resolver.origin, resolver.origin.unresolvedAlphaAsFloat());
 
     auto originAlpha = resolver.origin.alphaAsFloat();
 
@@ -59,7 +93,7 @@ WebCore::Color resolve(const RelativeAlphaColorResolver& resolver, const CSSToLe
     auto alpha = convertToTypeColorComponent<Descriptor, 0>(component);
 
     // Return origin color with alpha replaced.
-    return resolver.origin.colorWithAlpha(alpha);
+    return colorWithReplacedAlpha(resolver.origin, alpha);
 }
 
 WebCore::Color resolveNoConversionDataRequired(const RelativeAlphaColorResolver& resolver)
@@ -70,6 +104,9 @@ WebCore::Color resolveNoConversionDataRequired(const RelativeAlphaColorResolver&
 
     if (!resolver.alpha)
         return resolver.origin;
+
+    if (isBareAlphaKeyword(*resolver.alpha))
+        return colorWithReplacedAlpha(resolver.origin, resolver.origin.unresolvedAlphaAsFloat());
 
     auto originAlpha = resolver.origin.alphaAsFloat();
 
@@ -87,7 +124,7 @@ WebCore::Color resolveNoConversionDataRequired(const RelativeAlphaColorResolver&
     auto alpha = convertToTypeColorComponent<Descriptor, 0>(component);
 
     // Return origin color with alpha replaced.
-    return resolver.origin.colorWithAlpha(alpha);
+    return colorWithReplacedAlpha(resolver.origin, alpha);
 }
 
 } // namespace CSS
