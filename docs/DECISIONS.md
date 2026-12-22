@@ -1723,3 +1723,22 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 **Alternatives.** Working out a mask for each branch of `:is()` before matching: rejected, because the branch that matches depends on the element. A flag in `RuleData` set when the rule is added: rejected, because it repeats in a second place what the matcher already knows.
 
 **What is not done.** The rule collector does not ask for a pass yet, so styles are the same as before. That change needs a field in `MatchedRule`, in a header of `svgdom`, which this package could not edit ([brief](plans/gaps/wpt-ref-shadow-and-visited-selectors.md)).
+
+## 2026-12-22: U+0000 reaches the tree builder, U+FFFD clears frameset-ok, and the animation gaps' real causes (gap-parser-anim)
+
+**Decision.** Four changes to the HTML parser and one to the animation timing, and a correction of two guesses in the briefs.
+
+- **The tokenizer lets U+0000 through in data and CDATA when the adjusted current node is foreign content.** `HTMLTokenizer` takes the NUL-skipping of `InputStreamPreprocessor` as WebKit has it (the data states skip NUL unless `m_forceNullCharacterReplacement`), and in those two states a skipped NUL is now buffered as NUL when the replacement is forced, and dropped when it is not. The tree builder turns the NUL of foreign content into U+FFFD without clearing frameset-ok, and ignores it in HTML content, as the standard has it ("a<\0b" gives "a<b"; svg and MathML text keeps U+FFFD).
+- **A real U+FFFD (written or from a character reference) clears frameset-ok.** `isASCIIWhitespaceOrReplacementCharacter` is `isFramesetOkCharacter`: whitespace and NUL only.
+- **A fragment's context element sets the tokenizer's mode before the first token.** The tree builder used to set the flags after each token, so the first token of `innerHTML` in `style`, `title`, `textarea`, `xmp`, `iframe`, `noembed`, `noframes` (and `noscript` with scripting) was tokenized in the data state's rules; the fragment constructor now calls the same function as `constructTree`.
+- **A form start tag in template contents leaves the form element pointer as it was.** The tree builder inserts such a form with `insertHTMLElement`, and `insertHTMLFormElement`, now only for forms outside template contents, always sets the pointer, so the rule is in one place. `isParsingTemplateContents()` is also true for a fragment parsed with a template context, where no template is on the stack of open elements; `<form><form>` keeps both forms.
+- **`getComputedTiming().startTime` is a member of `ComputedEffectTiming` in the C++ type, the C API and the WPT runner, and always zero** (the zero of the effect's time kind). It is not enabled in the IDL: that regenerates every binding (docs/STUBS.md).
+- **The WPT runner's `element` step makes HTML elements for `rect` and `path`**, as `document.createElement()` does. The brief of group 46 said `stroke-linejoin` was not discrete; it is (`"animation-type": "discrete"` in `CSSProperties.json`). The five tests failed because the runner made SVG-namespace elements outside an `<svg>` root, which do not animate here.
+- **Group 38's cause is in `cssstyle`, not in a `CSSPropertyAnimation.cpp`** (the file does not exist in this tree). With no image loaded, `crossfadeBlend` returned the second image whatever the progress; the fix there flips such a pair at the halfway point.
+
+**Why.** The standard's tokenizer emits U+0000 and leaves it to the tree builder; WebKit moved part of that into the preprocessor, so the smallest change that keeps its code is to pass NUL on where the tree builder needs it. The other changes follow the failing outputs read in the engine job.
+
+**Alternatives.**
+- Making the tokenizer emit U+0000 in every state and drop it in the tree builder's HTML modes. Rejected: it changes every consumer of the tokenizer's character tokens.
+- Enabling `startTime` in the IDL now. Rejected: `margen-bindgen`'s test requires its generated output to be current, so the change would touch every crate's generated files for one member nothing in the package reads through bindings.
+- Making `rect` an SVG element that animates outside an `<svg>` root. Rejected: no page does that, and the cause lies in the style path of another package.

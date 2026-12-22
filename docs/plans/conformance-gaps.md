@@ -63,24 +63,24 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 33 | [CSS Text 4: text-align-all and text-align: justify-all](gaps/css-text-align-all.md) | 8 | 8 |  |  | 1 | 8.0 | style | cssparse, cssstyle | checked |
 | 34 | [Reftest runner: a chain of references that loops back counts as FAIL](gaps/wpt-ref-cyclic-references.md) | 4 |  | 4 |  | 0.5 | 8.0 | harness issue | - | checked |
 | 35 | [Legacy values that are no longer valid: margin-trim keyword pairs and line-break: after-white-space](gaps/css-legacy-value-grammar.md) | 7 | 7 |  |  | 1 | 7.0 | style | cssparse | checked |
-| 36 | [HTML parser: U+0000 and U+FFFD handling and the frameset-ok flag](gaps/html-nul-and-frameset-ok.md) | 13 | 13 |  |  | 2 | 6.5 | document | htmlparse, markdom | probable |
+| 36 | [HTML parser: U+0000 and U+FFFD handling and the frameset-ok flag](gaps/html-nul-and-frameset-ok.md) **(done: 13 pass)** | 13 | 13 |  |  | 2 | 6.5 | document | htmlparse, markdom | checked |
 | 37 | [Selectors: :has-slotted](gaps/sel-has-slotted.md) **(done: 19 pass; needs the pseudo-class entry, see the brief)** | 19 | 19 |  |  | 3 | 6.3 | document | cssparse, domtree | checked |
-| 38 | [Web animations: image values animate discretely, not as cross-fades](gaps/wa-discrete-image.md) | 12 | 12 |  |  | 2 | 6.0 | style | animtimeline, cssstyle | probable |
+| 38 | [Web animations: image values animate discretely, not as cross-fades](gaps/wa-discrete-image.md) **(done)** | 12 | 12 |  |  | 2 | 6.0 | style | cssstyle | checked |
 | 39 | [Computed values that keep a keyword or an angle](gaps/css-computed-value-keywords.md) | 6 | 6 |  |  | 1.5 | 4.0 | style | cssstyle, cssparse, fontcore, boxlayout | checked |
 | 40 | [System font keywords (caption, icon, menu, message-box, small-caption, status-bar) and -webkit-*-control](gaps/lt-system-font-keywords.md) | 9 |  |  | 9 | 1.5 | 6.0 | style | textshape, cssstyle | unconfirmed |
 | 41 | [overflow: clip with a scrolling axis stays clip](gaps/css-overflow-clip-keyword.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssstyle | checked |
 | 42 | [SVG pathLength as a CSS property](gaps/svg-path-length.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssparse, cssstyle, svgdom | checked |
-| 43 | [getComputedTiming().startTime and endTime](gaps/wa-computed-timing-start-time.md) | 6 | 6 |  |  | 1 | 6.0 | style | animtimeline | probable |
+| 43 | [getComputedTiming().startTime and endTime](gaps/wa-computed-timing-start-time.md) **(done: 6 pass)** | 6 | 6 |  |  | 1 | 6.0 | style | animtimeline | checked |
 | 44 | [Text after an inline-block or float is offset by a fraction of a pixel](gaps/wpt-ref-subpixel-text-offset.md) | 14 |  | 14 |  | 2.5 | 5.6 | layout | boxlayout, textshape | probable |
 | 45 | [Selectors: forgiving lists, :is()/:where() edge cases and ::part() followed by pseudo-classes](gaps/sel-grammar-edge-cases.md) **(done: 8 pass)** | 8 | 8 |  |  | 1.5 | 5.3 | document | cssparse | checked |
-| 46 | [stroke-linejoin animates discretely, with miter-clip and arcs](gaps/svg-stroke-linejoin-animation.md) | 5 | 5 |  |  | 1 | 5.0 | style | animtimeline, cssstyle | probable |
+| 46 | [stroke-linejoin animates discretely, with miter-clip and arcs](gaps/svg-stroke-linejoin-animation.md) **(done: 5 pass; the cause was the runner)** | 5 | 5 |  |  | 1 | 5.0 | style | none (WPT runner) | checked |
 | 47 | [background-clip: border-area](gaps/css-background-clip-border-area.md) | 7 | 7 |  |  | 1.5 | 4.7 | style | cssparse, cssstyle, paintlist | checked |
 | 48 | [caret-color with two colours](gaps/css-caret-color-pair.md) | 7 | 7 |  |  | 1.5 | 4.7 | style | cssparse, cssstyle | checked |
 | 49 | [Four small value additions: opacity: auto, outline-color: auto, word-break: auto-phrase and manual, cursor with gradients](gaps/css-value-additions-misc.md) | 9 | 9 |  |  | 2 | 4.5 | style | cssparse, cssstyle | checked |
 | 50 | [Language-dependent font choice and shaping](gaps/lt-locale-fonts.md) | 12 |  |  | 12 | 3 | 4.0 | paint | textshape | unconfirmed |
 | 51 | [cross-fade() images](gaps/css-cross-fade.md) | 8 | 8 |  |  | 2 | 4.0 | style | cssparse, cssstyle, pixpaint | checked |
 | 52 | [Container query units in math functions with sign()](gaps/css-math-container-units.md) | 6 | 6 |  |  | 1.5 | 4.0 | harness issue | - | checked |
-| 53 | [HTML parser: form element pointer inside template contents](gaps/html-template-form-pointer.md) | 2 | 2 |  |  | 0.5 | 4.0 | document | markdom | checked |
+| 53 | [HTML parser: form element pointer inside template contents](gaps/html-template-form-pointer.md) **(done: 2 pass)** | 2 | 2 |  |  | 0.5 | 4.0 | document | markdom | checked |
 | 54 | [Floats: negative margins and image floats](gaps/lt-floats-legacy.md) | 7 |  |  | 7 | 2 | 3.5 | layout | boxlayout | unconfirmed |
 | 55 | [Floats that do not fit beside the line are placed too high or overlap](gaps/wpt-ref-float-does-not-fit.md) | 12 |  | 12 |  | 4 | 3.0 | layout | boxlayout | probable |
 | 56 | [text-overflow with a string value](gaps/css-text-overflow-string.md) | 6 | 6 |  |  | 2 | 3.0 | style | cssparse, cssstyle, boxlayout | checked |
@@ -115,8 +115,8 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 85 | [Auto margins on a block box, and max-height separating margins](gaps/wpt-ref-block-width-margin-edge.md) | 2 |  | 2 |  | 1.5 | 1.3 | layout | boxlayout | unconfirmed |
 | 86 | [Root element: display none on html, and margin collapsing through the root](gaps/wpt-ref-root-element.md) | 2 |  | 2 |  | 1.5 | 1.3 | layout | boxlayout, cssstyle | probable |
 | 87 | [Bidirectional text in lines with inline boxes](gaps/wpt-ref-bidi-lines.md) | 2 |  | 2 |  | 2 | 1.0 | layout | boxlayout | unconfirmed |
-| 88 | [:host inside :is()/:not() in declarative shadow DOM, and :visited inside :is()/:where()](gaps/wpt-ref-shadow-and-visited-selectors.md) **(1 of 2 done: featureless-004 passes; is-where-visited waits for the rule collector patch)** | 2 |  | 2 |  | 2 | 1.0 | document | domtree, cssparse | unconfirmed |
-| 89 | [@keyframes in a tree scope with var() and anchor positioning](gaps/wpt-ref-anchor-positioning.md) | 1 |  | 1 |  | 3 | 0.3 | style | animtimeline, cssstyle | unconfirmed |
+| 88 | [:host inside :is()/:not() in declarative shadow DOM, and :visited inside :is()/:where()](gaps/wpt-ref-shadow-and-visited-selectors.md) **(1 of 2 done: featureless-004 passes; is-where-visited waits for the rule collector change)** | 2 |  | 2 |  | 2 | 1.0 | document | domtree, cssparse | unconfirmed |
+| 89 | [@keyframes in a tree scope with var() and anchor positioning](gaps/wpt-ref-anchor-positioning.md) | 1 |  | 1 |  | 3 | 0.3 | style | animtimeline, cssstyle | checked |
 | 90 | [line-clamp, max-lines, block-ellipsis and continue: the current draft](gaps/css-line-clamp-current-draft.md) (opened 2026-12-22) | 38 | 37 |  | 1 | 2 | 19.0 | style | cssparse, cssstyle, svgdom | checked |
 | 91 | [overflow-clip-margin: negative lengths](gaps/css-overflow-clip-margin-negative.md) (opened 2026-12-22) | 8 | 8 |  |  | 0.5 | 16.0 | style | cssparse, svgdom | checked |
 | 92 | [text-spacing-trim: normal, space-first, trim-start and trim-both](gaps/css-text-spacing-trim-values.md) (opened 2026-12-22) | 13 | 13 |  |  | 1.5 | 8.7 | style | cssparse, cssstyle, textshape | checked |
@@ -142,22 +142,28 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 37. Selectors: :has-slotted | `gap-selectors` (2026-12-22) | Done. 19 of 19 pass. The pseudo-class entry is in `webkit/Source/WebCore/css/CSSPseudoSelectors.json`, outside the package's paths, so the package's patch has to be applied with it. |
 | 45. Selectors: forgiving lists, :is()/:where() edge cases and ::part() | `gap-selectors` (2026-12-22) | Done. 8 of 8 pass. |
 | 61. :nth-last-child(An+B of S) | `gap-selectors` (2026-12-22) | Done. 4 of 4 pass. |
-| 88. :host inside :is()/:not(), and :visited inside :is()/:where() | `gap-selectors`, `gap-visited-is` (2026-12-22) | 1 of 2 pass. `featureless-004` passes; `is-where-visited` does not yet: the matcher in `domtree` can match a selector for one link state, and the rule collector that asks for it is a patch that also needs a header of `svgdom` ([brief](gaps/wpt-ref-shadow-and-visited-selectors.md)). |
+| 88. :host inside :is()/:not(), and :visited inside :is()/:where() | `gap-selectors`, `gap-visited-is` (2026-12-22) | 1 of 2 pass. `featureless-004` passes; `is-where-visited` does not yet: the matcher in `domtree` can match a selector for one link state, but the rule collector does not ask for it yet; that change also edits a header of `svgdom` ([brief](gaps/wpt-ref-shadow-and-visited-selectors.md)). |
 | 4. grid-template-columns and -rows: repeat(auto-fill or auto-fit) with intrinsic track sizes | `gap-css-b` (2026-12-22) | Done. 92 of 106 pass; 14 need the repetitions counted from the items in a grid lanes container and moved to group 94. |
 | 10. display: multi-keyword forms of list-item | `gap-css-b` (2026-12-22) | Done. 64 of 64 pass with the package's patch to files outside its paths (`gap-css-b.needs-outside.patch`). |
 | 12. display: run-in | `gap-css-b` (2026-12-22) | Done. 54 of 54 pass with the same patch. |
 | 14. font-language-override | `gap-css-b` (2026-12-22) | Done. 21 of 21 pass with the same patch. |
 | 15. CSS Sizing 4: size, min-size and max-size | `gap-css-b` (2026-12-22) | Done. 28 of 38 pass; the 10 of `size` moved to group 95. |
 | 16. Inline content sits one pixel low with the default serif font | `gap-font-strut` (2026-12-22) | Done. 38 of 38 pass, with 8 more WPT tests and 31 LayoutTests. No WPT test regressed. Four LayoutTests that depend on the old metrics no longer pass (group 97). |
-
-| 88. :host inside :is()/:not(), and :visited inside :is()/:where() | `gap-selectors`, `gap-visited-is` (2026-12-22) | 1 of 2 pass. `featureless-004` passes; `is-where-visited` does not yet: the matcher in `domtree` can match a selector for one link state, and the rule collector that asks for it is a patch that also needs a header of `svgdom` ([brief](gaps/wpt-ref-shadow-and-visited-selectors.md)). |
 | 96. Reversed counters count down | `gap-counter-reversed` (2026-12-22) | Done for 56 of 62 reftests (WPT 17,567 of 19,302 cases pass, no regression). The 6 that remain are named in the [brief](gaps/css-counter-reversed-count-down.md). `fast/css/counters/counter-list-item.html` of the LayoutTests, which expects two different numbers for one counter, no longer passes and was removed from `tests/layouttests/pass.txt` ([DECISIONS.md](../DECISIONS.md#2026-12-22-the-list-item-number-comes-from-the-counter-tree)). |
+| 36. HTML parser: U+0000 and U+FFFD handling and the frameset-ok flag | `gap-parser-anim` (2026-12-22) | Done. 13 of 13 pass. |
+| 53. HTML parser: form element pointer inside template contents | `gap-parser-anim` (2026-12-22) | Done. 2 of 2 pass. |
+| 43. getComputedTiming().startTime and endTime | `gap-parser-anim` (2026-12-22) | Done. 6 of 6 pass. The IDL member and the Rust field are not enabled (docs/STUBS.md). |
+| 46. stroke-linejoin animates discretely | `gap-parser-anim` (2026-12-22) | Done. 5 of 5 pass. The property was already discrete; the WPT runner made SVG elements outside an `<svg>` root, which do not animate. |
+| 38. Web animations: image values animate discretely | `gap-parser-anim` (2026-12-22) | Done. 12 of 12 pass. The change is one function in `cssstyle` (`crossfadeBlend`). |
+| 89. @keyframes in a tree scope with var() and anchor positioning | `gap-parser-anim` (2026-12-22) | Still fails, cause confirmed: the page needs anchor positioning, which the engine does not do ([brief](gaps/wpt-ref-anchor-positioning.md)). |
 
 Together `gap-css-a` made 313 more tests pass, with no regression in either baseline.
 
 Together `gap-selectors` made 56 more WPT tests pass in the committed state (24 + 19 + 8 + 4 + 1), and 9 more with the patch, with no regression in either baseline.
 
 Together `gap-css-b` made 277 more WPT tests pass with its patch: 259 of its groups, three reftests that use inline list items, and 15 grid lanes reftests of intrinsic auto repeats that were enrolled after the triage (#175). Web-platform-tests 17,229 to 17,511 of 19,302 in the engine job, LayoutTests unchanged at 1,159 of 1,385, no regression. The run also passes 5 cases of group 20 that the baseline still listed as failing; they pass on main since the selectors package's patch was merged (#168), and the baseline now holds them. Without the patch the package does not build: its `CSSProperties.json` names the new value type and parser function.
+
+Together `gap-parser-anim` made 26 more WPT tests pass in the committed state (13 + 2 + 6 + 5), and 12 more with the patch, with no regression in either baseline: web-platform-tests 17,567 to 17,593 of 19,302, LayoutTests unchanged at 1,158 of 1,385.
 
 ## By stage
 
@@ -710,7 +716,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 
 ### 36. HTML parser: U+0000 and U+FFFD handling and the frameset-ok flag
 
-- **Tests:** 13 (13 WPT cases). List: [gaps/tests/html-nul-and-frameset-ok.txt](gaps/tests/html-nul-and-frameset-ok.txt).
+- **Tests:** 13 (13 WPT cases). The list is empty now: all of them pass.
 - **Examples:**
   - WPT case: `html/syntax/parsing/resources/plain-text-unsafe.dat \| <!DOCTYPE html><body>a<\x00b: U+0000 NULL after a less...`
   - WPT case: `html/syntax/parsing/resources/plain-text-unsafe.dat \| \x00filler\x00text (innerHTML in textarea)`
@@ -718,9 +724,10 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** The tokenizer replaces a NUL it meets in the data state with U+FFFD where the standard emits NUL and lets the tree builder drop it ("a&lt;\0b" must give "a&lt;b"), drops NUL where the tests expect U+FFFD to be kept (innerHTML in style, title, textarea, xmp, svg path, MathML), and a character reference to U+0000 or a replacement character does not clear frameset-ok, so a following &lt;frameset> is accepted.
 - **Crates:** `htmlparse`, `markdom`
 - **Files:** `crates/htmlparse/native/Source/WebCore/html/parser/HTMLTokenizer.cpp`; `crates/markdom/native/Source/WebCore/html/parser/HTMLTreeBuilder.cpp`
-- **Stage:** document. **Effort:** 2 days; 6.5 tests per day. **Cause is:** probable.
+- **Stage:** document. **Effort:** 2 days; 6.5 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/html-nul-and-frameset-ok.md](gaps/html-nul-and-frameset-ok.md)
+- **Status:** done (`gap-parser-anim`, 2026-12-22): 13 tests pass, and the list is empty. The tokenizer lets NUL through in the data and CDATA states when the adjusted current node is foreign content, and drops it otherwise; a real U+FFFD clears frameset-ok; a fragment's context element (style, title, textarea, xmp, iframe, noembed, noframes) forces the replacement from the first token. The choice is in [DECISIONS.md](../DECISIONS.md).
 
 ### 37. Selectors: :has-slotted
 
@@ -739,17 +746,18 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 
 ### 38. Web animations: image values animate discretely, not as cross-fades
 
-- **Tests:** 12 (12 WPT cases). List: [gaps/tests/wa-discrete-image.txt](gaps/tests/wa-discrete-image.txt).
+- **Tests:** 12 (12 WPT cases). All pass.
 - **Examples:**
   - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-001.html \| background-image uses d...`
   - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-001.html \| border-image-source use...`
   - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-002.html \| list-style-image uses d...`
-- **Cause:** background-image, border-image-source, list-style-image and list-style with url() values flip at the wrong time or not at all: the tests sample "test-1" and then "test-2" and get "test-2" first, as WebKit blends an image pair as a cross-fade and the computed value of a cross-fade is not either url.
-- **Crates:** `animtimeline`, `cssstyle`
-- **Files:** `crates/animtimeline/native/Source/WebCore/animation/CSSPropertyAnimation.cpp`
-- **Stage:** style. **Effort:** 2 days; 6.0 tests per day. **Cause is:** probable.
+- **Cause:** background-image, border-image-source, list-style-image and list-style with url() values do not flip at the halfway point: the tests sample "test-1" and then "test-2" and get "test-2" first, because `crossfadeBlend` returns the second image whatever the progress when either image has no cached resource (nothing loads in these tests).
+- **Crates:** `cssstyle`
+- **Files:** `crates/cssstyle/native/Source/WebCore/style/values/images/StyleImageWrapper.cpp`
+- **Stage:** style. **Effort:** 2 days; 6.0 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/wa-discrete-image.md](gaps/wa-discrete-image.md)
+- **Status:** done. All 12 pass: `crossfadeBlend` in `cssstyle` flips at the halfway point when either image has no cached resource.
 
 ### 39. Computed values that keep a keyword or an angle
 
@@ -809,7 +817,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 
 ### 43. getComputedTiming().startTime and endTime
 
-- **Tests:** 6 (6 WPT cases). List: [gaps/tests/wa-computed-timing-start-time.txt](gaps/tests/wa-computed-timing-start-time.txt).
+- **Tests:** 6 (6 WPT cases). The list is empty now: all of them pass.
 - **Examples:**
   - WPT case: `web-animations/interfaces/AnimationEffect/getComputedTiming.html \| getComputedTiming().startTime for a negat...`
   - WPT case: `web-animations/interfaces/AnimationEffect/getComputedTiming.html \| getComputedTiming().startTime for an empt...`
@@ -817,9 +825,10 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** The tests read startTime from getComputedTiming(); the computed timing the C API returns has no such member (the harness reports it as undefined).
 - **Crates:** `animtimeline`
 - **Files:** `crates/animtimeline/include/margen/animtimeline.h`; `crates/animtimeline/shim/animtimeline_ffi.cpp`; `webkit/Source/Margen/wpt.cpp`
-- **Stage:** style. **Effort:** 1 days; 6.0 tests per day. **Cause is:** probable.
+- **Stage:** style. **Effort:** 1 days; 6.0 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/wa-computed-timing-start-time.md](gaps/wa-computed-timing-start-time.md)
+- **Status:** done (`gap-parser-anim`, 2026-12-22): 6 tests pass, and the list is empty. `startTime` (always zero) is computed in `AnimationEffect::getComputedTiming`, carried by `margen_effect_timing` and read by the WPT runner. The IDL member and the Rust `ComputedTiming` field are left for later (docs/STUBS.md; the Rust field is in the package's patch).
 
 ### 44. Text after an inline-block or float is offset by a fraction of a pixel
 
@@ -852,17 +861,18 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 
 ### 46. stroke-linejoin animates discretely, with miter-clip and arcs
 
-- **Tests:** 5 (5 WPT cases). List: [gaps/tests/svg-stroke-linejoin-animation.txt](gaps/tests/svg-stroke-linejoin-animation.txt).
+- **Tests:** 5 (5 WPT cases). The list is empty now: all of them pass.
 - **Examples:**
   - WPT case: `web-animations/animation-model/animation-types/accumulation-per-property-002.html \| stroke-linejoin: "round"...`
   - WPT case: `web-animations/animation-model/animation-types/addition-per-property-002.html \| stroke-linejoin: "round" ont...`
   - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-002.html \| stroke-linejoin uses di...`
-- **Cause:** stroke-linejoin stays at miter while the tests expect the other keyword to be reached at 50%: the animation type of the property is not discrete.
-- **Crates:** `animtimeline`, `cssstyle`
-- **Files:** `crates/animtimeline/native/Source/WebCore/animation/CSSPropertyAnimation.cpp`
-- **Stage:** style. **Effort:** 1 days; 5.0 tests per day. **Cause is:** probable.
+- **Cause:** The WPT runner made SVG-namespace elements for the tags `rect` and `path`, where `createElement` in an HTML document makes an HTML element; an SVG element outside an `<svg>` root takes no part in animations here, so `stroke-linejoin` stayed at miter. The property itself is already discrete.
+- **Crates:** none (the change is in the WPT runner)
+- **Files:** `webkit/Source/Margen/wpt.cpp`
+- **Stage:** style. **Effort:** 1 days; 5.0 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/svg-stroke-linejoin-animation.md](gaps/svg-stroke-linejoin-animation.md)
+- **Status:** done (`gap-parser-anim`, 2026-12-22): 5 tests pass, and the list is empty. The runner now makes HTML elements ([DECISIONS.md](../DECISIONS.md)). The first triage's cause (the animation type of the property) was wrong.
 
 ### 47. background-clip: border-area
 
@@ -950,7 +960,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 
 ### 53. HTML parser: form element pointer inside template contents
 
-- **Tests:** 2 (2 WPT cases). List: [gaps/tests/html-template-form-pointer.txt](gaps/tests/html-template-form-pointer.txt).
+- **Tests:** 2 (2 WPT cases). The list is empty now: all of them pass.
 - **Examples:**
   - WPT case: `html/syntax/parsing/resources/template.dat \| <br>BC<form>D<div>E</form>F</div>G (innerHTML in template)`
   - WPT case: `html/syntax/parsing/resources/template.dat \| <form><form> (innerHTML in template)`
@@ -960,6 +970,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Stage:** document. **Effort:** 0.5 days; 4.0 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/html-template-form-pointer.md](gaps/html-template-form-pointer.md)
+- **Status:** done (`gap-parser-anim`, 2026-12-22): 2 tests pass, and the list is empty. The engine's `isParsingTemplateContents()` was false for a fragment parsed with a template context (no template on the stack of open elements); it is true there now, and the form start tag leaves the form element pointer as it was.
 
 ### 54. Floats: negative margins and image floats
 
@@ -1455,9 +1466,10 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** The test animates a custom property that feeds a position-try fallback; the page needs anchor positioning (not built) in addition to keyframe scoping.
 - **Crates:** `animtimeline`, `cssstyle`
 - **Files:** `crates/animtimeline/native/Source/WebCore/animation/`
-- **Stage:** style. **Effort:** 3 days; 0.3 tests per day. **Cause is:** unconfirmed.
+- **Stage:** style. **Effort:** 3 days; 0.3 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** 0 of 1 reftests.
 - **Brief:** [gaps/wpt-ref-anchor-positioning.md](gaps/wpt-ref-anchor-positioning.md)
+- **Status:** still fails (`gap-parser-anim`, 2026-12-22). The page puts `anchor-name`, `position-anchor`, `position-area` (with an `@position-try` fallback taken from a keyframed `var()`) inside a declarative shadow root; the engine does no anchor positioning, so the anchored box is painted over its anchor at the top left (green over red) instead of beside it. Nothing about the keyframe scoping was reached. It passes when anchor positioning exists.
 
 ### 90. line-clamp, max-lines, block-ellipsis and continue: the current draft
 

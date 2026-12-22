@@ -8,7 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | style |
 | Crates | `animtimeline`, `cssstyle` |
 | Effort estimate | 3 days |
-| How sure the cause is | unconfirmed (first guess from the failing output or the pixel difference; confirm before building) |
+| How sure the cause is | checked (test, failure line and engine code read) |
 
 ### Cause
 
@@ -19,6 +19,12 @@ The test animates a custom property that feeds a position-try fallback; the page
 1. Check whether the test passes once anchor positioning exists; it is expected to move there.
 
 Start by running the tests of this group in the engine job (`scripts/margen-engine --steps build,wpt,layouttests`) and reading the first failure line of three of them, to confirm the cause above before you change code.
+
+### Result
+
+Checked 2026-12-22 (`gap-parser-anim`). The test still fails and stays in this group; the cause is confirmed.
+
+Rendered in the engine job, the page shows a green 100px square at the top left, drawn over the red anchor (which shows 8 pixels at its right edge) where the reference has the green square alone. The anchored box is placed as if `position-area: left center` and `position-anchor` were not there, because the engine does no anchor positioning (docs/STUBS.md). The keyframes with `var()` in a shadow tree, which the test is named for, are not reached. Removing the `animation` declaration changes no pixel, so the animation is not what differs. The test is expected to pass when anchor positioning is built; nothing in `animtimeline` would change.
 
 ### Done when
 

@@ -34,6 +34,8 @@
 namespace WebCore {
 
 struct ComputedEffectTiming : EffectTiming {
+    // Zero of the kind the effect measures time in (milliseconds, or a percentage on a scroll or view timeline).
+    WebAnimationTime startTime;
     WebAnimationTime endTime;
     WebAnimationTime activeDuration;
     std::optional<WebAnimationTime> localTime;

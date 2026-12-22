@@ -421,6 +421,7 @@ fn an_effects_timing_is_read_and_updated() {
     update(&doc, 300.0);
     let computed = animation.computed_timing().unwrap();
     assert_eq!(computed.local_time, Some(200.0));
+    assert_eq!(computed.start_time, 0.0);
     assert_eq!(computed.end_time, 2500.0);
     assert_eq!(computed.active_duration, 2000.0);
     assert_eq!(value(&doc, "#a", "opacity"), "0");
