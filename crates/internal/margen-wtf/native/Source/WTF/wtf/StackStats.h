@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include <mutex>
 #include <wtf/ExportMacros.h>
 #include <wtf/FastMalloc.h>
 

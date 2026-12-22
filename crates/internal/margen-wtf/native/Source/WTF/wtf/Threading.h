@@ -31,7 +31,6 @@
 
 #pragma once
 
-#include <mutex>
 #include <optional>
 #include <stdint.h>
 #include <wtf/Atomics.h>
@@ -59,10 +58,6 @@
 
 #if USE(PTHREADS)
 #include <signal.h>
-#endif
-
-#if HAVE(QOS_CLASSES)
-#include <dispatch/dispatch.h>
 #endif
 
 // X11 headers define a bunch of macros with common terms, interfering with WebCore and WTF enum values.
@@ -94,7 +89,7 @@ class WTF_CAPABILITY("is current") Thread : public ThreadSafeRefCountedAndCanMak
 public:
     friend class ThreadGroup;
     friend WTF_EXPORT_PRIVATE void initialize();
-#if OS(LINUX)
+#if OS(LINUX) && !USE(MARGEN_PLATFORM)
     friend class HighPriorityThreads;
 #endif
 
@@ -122,10 +117,6 @@ public:
 
     static constexpr QOS defaultQOS = defaultThreadQOS;
     static constexpr SchedulingPolicy defaultSchedulingPolicy = defaultThreadSchedulingPolicy;
-
-#if HAVE(QOS_CLASSES)
-    static dispatch_qos_class_t dispatchQOSClass(QOS);
-#endif
 
     // Returns nullptr if thread creation failed.
     // The thread name must be a literal since on some platforms it's passed in to the thread.
@@ -178,10 +169,6 @@ public:
     bool isRealtime() const { return m_schedulingPolicy == SchedulingPolicy::Realtime; }
 
     QOS qos() const { return m_qos; }
-
-#if HAVE(QOS_CLASSES)
-    WTF_EXPORT_PRIVATE static void setGlobalMaxQOSClass(qos_class_t);
-#endif
 
 #if HAVE(THREAD_TIME_CONSTRAINTS)
     // Set thread timing constraints, which allows the scheduler to demote
@@ -291,10 +278,6 @@ protected:
 
 #if USE(PTHREADS)
     static void signalHandlerSuspendResume(int, siginfo_t*, void* ucontext);
-#endif
-
-#if HAVE(QOS_CLASSES)
-    static qos_class_t adjustedQOSClass(qos_class_t);
 #endif
 
     static const char* NODELETE normalizeThreadName(const char* threadName);

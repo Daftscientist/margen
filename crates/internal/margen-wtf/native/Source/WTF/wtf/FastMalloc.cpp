@@ -31,6 +31,7 @@
 #include <wtf/Atomics.h>
 #include <wtf/CheckedArithmetic.h>
 #include <wtf/PageBlock.h>
+#include <wtf/Threading.h>
 
 #if HAVE(RESOURCE_H)
 #include <sys/resource.h>
@@ -143,8 +144,8 @@ public:
 
 AvoidRecordingScope::AvoidRecordingScope()
 {
-    static std::once_flag onceKey;
-    std::call_once(onceKey, [] {
+    static OnceFlag onceKey;
+    callOnce(onceKey, [] {
         // The value stored in TLS is initially 0.
         threadSpecificKeyCreate(&avoidRecordingCountKey, [](void*) { });
     });
@@ -621,13 +622,6 @@ void fastDisableScavenger()
 {
     bmalloc::api::disableScavenger();
 }
-
-#if HAVE(QOS_CLASSES)
-void fastSetScavengerThreadQOSClass(unsigned qosClass)
-{
-    bmalloc::api::setScavengerThreadQOSClass(static_cast<qos_class_t>(qosClass));
-}
-#endif
 
 void forceEnablePGM(uint16_t guardMallocRate)
 {

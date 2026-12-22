@@ -27,7 +27,6 @@
 #include "TextCodecCJK.h"
 
 #include "EncodingTables.h"
-#include <mutex>
 #include <ranges>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>

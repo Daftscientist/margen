@@ -37,7 +37,6 @@
 #include "TextCodecUTF8.h"
 #include "TextCodecUserDefined.h"
 #include "TextEncoding.h"
-#include <mutex>
 #include <wtf/ASCIICType.h>
 #include <wtf/CheckedArithmetic.h>
 #include <wtf/HashMap.h>

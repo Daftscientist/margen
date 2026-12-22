@@ -27,6 +27,7 @@
 #include "CommonAtomStrings.h"
 
 #include <wtf/ScopedLeakSanitizerDisabler.h>
+#include <wtf/Threading.h>
 
 namespace WebCore {
 
@@ -42,8 +43,8 @@ void initializeCommonAtomStrings()
     // Initialization is not thread safe, so this function must be called from the main thread first.
     ASSERT(isUIThread());
 
-    static std::once_flag initializeKey;
-    std::call_once(initializeKey, [] {
+    static OnceFlag initializeKey;
+    callOnce(initializeKey, [] {
         RELEASE_ASSERT(isUIThread());
         ScopedLeakSanitizerDisabler disabler;
         WEBCORE_COMMON_ATOM_STRINGS_FOR_EACH_KEYWORD(INITIALIZE_COMMON_ATOM)

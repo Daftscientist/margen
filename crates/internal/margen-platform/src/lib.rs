@@ -128,9 +128,13 @@ pub trait Platform: Sync {
     /// Changes how pages may be accessed, if the host can. Returns `false` when it cannot (no memory
     /// protection), which the engine accepts: protection only turns a bug into a fault sooner.
     ///
+    /// The pages are those of an [`allocate_pages`](Self::allocate_pages) allocation, or page-aligned memory of
+    /// the program itself: WTF makes its configuration page (a page-aligned global) read-only once start-up is
+    /// over.
+    ///
     /// # Safety
-    /// The range is page-aligned and inside one allocation, and nothing accesses it in a way the new access
-    /// forbids.
+    /// The range is page-aligned and inside one allocation or one page-aligned global, and nothing accesses it in
+    /// a way the new access forbids.
     unsafe fn protect_pages(&self, start: NonNull<u8>, size: usize, access: PageAccess) -> bool {
         let _ = (start, size, access);
         false

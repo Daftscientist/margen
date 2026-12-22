@@ -99,6 +99,9 @@ static std::optional<size_t> NODELETE stackSize(ThreadType threadType)
 
 #if defined(DEFAULT_THREAD_STACK_SIZE_IN_KB) && DEFAULT_THREAD_STACK_SIZE_IN_KB > 0
     return DEFAULT_THREAD_STACK_SIZE_IN_KB * 1024;
+#elif USE(MARGEN_PLATFORM)
+    // Margen: the host gives its threads the stack it knows to be enough (margen-host-std: Rust's default, 2 MB).
+    return std::nullopt;
 #elif OS(LINUX) && !defined(__BIONIC__) && !defined(__GLIBC__)
     // on libcs other than glibc and bionic (e.g. musl) we are either unsure how big
     // the default thread stack is, or we know it's too small - pick a robust default
@@ -159,11 +162,11 @@ const char* Thread::normalizeThreadName(const char* threadName)
     if (size != notFound)
         result = result.substring(size + 1);
 
-#if OS(LINUX)
-    constexpr const size_t kLinuxThreadNameLimit = 16 - 1;
-    if (result.length() > kLinuxThreadNameLimit)
-        result = result.right(kLinuxThreadNameLimit);
-#endif
+    // Margen: the limit of the system with the shortest names, Linux (16 with the terminator), applies to every
+    // build: names stay the same whatever the host passes them to.
+    constexpr const size_t kThreadNameLimit = 16 - 1;
+    if (result.length() > kThreadNameLimit)
+        result = result.right(kThreadNameLimit);
     auto characters = result.span8();
     return byteCast<char>(characters.data());
 #endif
@@ -189,7 +192,9 @@ void Thread::initializeInThread()
     }
 #endif
 
-#if OS(LINUX) || USE(MARGEN_PLATFORM)
+#if USE(MARGEN_PLATFORM)
+    m_id = currentID();
+#elif OS(LINUX)
     m_id = currentID();
 #endif
 }
@@ -339,26 +344,14 @@ void Thread::registerJSThread(Thread& thread)
 
 void Thread::setCurrentThreadIsUserInteractive(int relativePriority)
 {
-#if HAVE(QOS_CLASSES)
-    ASSERT(relativePriority <= 0);
-    ASSERT(relativePriority >= QOS_MIN_RELATIVE_PRIORITY);
-    pthread_set_qos_class_self_np(adjustedQOSClass(QOS_CLASS_USER_INTERACTIVE), relativePriority);
-#else
     UNUSED_PARAM(relativePriority);
     setCurrentThreadQOS(QOS::UserInteractive);
-#endif
 }
 
 void Thread::setCurrentThreadIsUserInitiated(int relativePriority)
 {
-#if HAVE(QOS_CLASSES)
-    ASSERT(relativePriority <= 0);
-    ASSERT(relativePriority >= QOS_MIN_RELATIVE_PRIORITY);
-    pthread_set_qos_class_self_np(adjustedQOSClass(QOS_CLASS_USER_INITIATED), relativePriority);
-#else
     UNUSED_PARAM(relativePriority);
     setCurrentThreadQOS(QOS::UserInitiated);
-#endif
 }
 
 void Thread::setCurrentThreadQOS(QOS qos)
@@ -368,59 +361,15 @@ void Thread::setCurrentThreadQOS(QOS qos)
     thread.initializeSchedulingAttributes();
 }
 
-#if HAVE(QOS_CLASSES)
-static Thread::QOS NODELETE toQOS(qos_class_t qosClass)
-{
-    switch (qosClass) {
-    case QOS_CLASS_USER_INTERACTIVE:
-        return Thread::QOS::UserInteractive;
-    case QOS_CLASS_USER_INITIATED:
-        return Thread::QOS::UserInitiated;
-    case QOS_CLASS_UTILITY:
-        return Thread::QOS::Utility;
-    case QOS_CLASS_BACKGROUND:
-        return Thread::QOS::Background;
-    case QOS_CLASS_UNSPECIFIED:
-    case QOS_CLASS_DEFAULT:
-    default:
-        return Thread::QOS::Default;
-    }
-}
-#endif
-
 auto Thread::currentThreadQOS() -> QOS
 {
-#if HAVE(QOS_CLASSES)
-    qos_class_t qos = QOS_CLASS_DEFAULT;
-    int relativePriority;
-    pthread_get_qos_class_np(pthread_self(), &qos, &relativePriority);
-    return toQOS(qos);
-#else
     return currentSingleton().qos();
-#endif
 }
 
 bool Thread::currentThreadIsRealtime()
 {
     return Thread::currentSingleton().isRealtime();
 }
-
-#if HAVE(QOS_CLASSES)
-static qos_class_t globalMaxQOSclass { QOS_CLASS_UNSPECIFIED };
-
-void Thread::setGlobalMaxQOSClass(qos_class_t maxClass)
-{
-    fastSetScavengerThreadQOSClass(maxClass);
-    globalMaxQOSclass = maxClass;
-}
-
-qos_class_t Thread::adjustedQOSClass(qos_class_t originalClass)
-{
-    if (globalMaxQOSclass != QOS_CLASS_UNSPECIFIED)
-        return std::min(originalClass, globalMaxQOSclass);
-    return originalClass;
-}
-#endif
 
 void Thread::dump(PrintStream& out) const
 {

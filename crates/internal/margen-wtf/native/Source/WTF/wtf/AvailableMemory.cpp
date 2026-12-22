@@ -27,10 +27,10 @@
 #include <wtf/AvailableMemory.h>
 
 #include <array>
-#include <mutex>
 #include <wtf/PageBlock.h>
 #include <wtf/text/ParsingUtilities.h>
 #include <wtf/text/StringToIntegerConversion.h>
+#include <wtf/Threading.h>
 
 #if OS(UNIX)
 #if OS(LINUX)
@@ -51,8 +51,8 @@ struct LinuxMemory {
     static const LinuxMemory& singleton()
     {
         static LinuxMemory s_singleton;
-        static std::once_flag s_onceFlag;
-        std::call_once(s_onceFlag,
+        static OnceFlag s_onceFlag;
+        callOnce(s_onceFlag,
             [] {
                 s_singleton.pageSize = sysconf(_SC_PAGE_SIZE);
                 s_singleton.statmFd = open("/proc/self/statm", O_RDONLY | O_CLOEXEC);
@@ -106,8 +106,8 @@ static size_t computeAvailableMemory()
 size_t availableMemory()
 {
     static size_t availableMemory;
-    static std::once_flag onceFlag;
-    std::call_once(onceFlag, [] {
+    static OnceFlag onceFlag;
+    callOnce(onceFlag, [] {
         availableMemory = computeAvailableMemory();
     });
     return availableMemory;

@@ -21,7 +21,6 @@
 
 #pragma once
 
-#include <mutex>
 #include <optional>
 #include <ranges>
 #include <wtf/NeverDestroyed.h>

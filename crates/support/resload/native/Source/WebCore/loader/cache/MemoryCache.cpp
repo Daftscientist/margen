@@ -38,6 +38,7 @@
 #include <wtf/SetForScope.h>
 #include <wtf/URLHash.h>
 #include <wtf/text/CString.h>
+#include <wtf/Threading.h>
 
 namespace WebCore {
 
@@ -61,8 +62,8 @@ MemoryCache::MemoryCache()
 {
     static_assert(sizeof(long long) > sizeof(unsigned), "Numerical overflow can happen when adjusting the size of the cached memory.");
 
-    static std::once_flag onceFlag;
-    std::call_once(onceFlag, [] {
+    static OnceFlag onceFlag;
+    callOnce(onceFlag, [] {
         PAL::registerNotifyCallback("com.apple.WebKit.showMemoryCache"_s, [] {
             MemoryCache::singleton().dumpStats();
             MemoryCache::singleton().dumpLRULists(true);

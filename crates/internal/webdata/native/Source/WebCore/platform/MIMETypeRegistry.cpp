@@ -39,6 +39,7 @@
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/Vector.h>
 #include <wtf/text/MakeString.h>
+#include <wtf/Threading.h>
 
 #if ENABLE(MODEL_ELEMENT)
 #include "DeprecatedGlobalSettings.h"
@@ -384,8 +385,8 @@ bool MIMETypeRegistry::isSupportedImageMIMEType(const String& mimeType)
         return false;
 #if USE(CG) && ASSERT_ENABLED
     // Ensure supportedImageMIMETypeSet matches defaultSupportedImageTypes().
-    static std::once_flag onceFlag;
-    std::call_once(onceFlag, [] {
+    static OnceFlag onceFlag;
+    callOnce(onceFlag, [] {
         for (auto& imageType : supportedImageTypes()) {
             auto mimeType = MIMETypeForImageType(imageType);
             ASSERT_IMPLIES(!mimeType.isEmpty(), supportedImageMIMETypeSet.contains(mimeType));

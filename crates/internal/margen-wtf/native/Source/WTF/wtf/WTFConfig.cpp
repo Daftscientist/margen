@@ -37,7 +37,10 @@
 #endif // __has_include(<libproc.h>)
 #endif // defined(__has_include)
 
-#if OS(LINUX)
+#if USE(MARGEN_PLATFORM)
+// Margen: the configuration page is protected through the program's host (margen/platform.h).
+#include <margen/platform.h>
+#elif OS(LINUX)
 #include <sys/mman.h>
 #endif
 
@@ -90,7 +93,9 @@ void Config::initialize()
     []() -> void {
         uintptr_t onePage = pageSize(); // At least, first one page must be unmapped.
         uintptr_t address = 0;
-#if OS(LINUX)
+#if USE(MARGEN_PLATFORM)
+        // Margen: the host does not say how low the system maps memory; the first page is unmapped everywhere.
+#elif OS(LINUX)
         FILE* file = fopen("/proc/sys/vm/mmap_min_addr", "r");
         if (file) {
             unsigned long value = 0;
@@ -140,7 +145,11 @@ void permanentlyFreezePages(void* base, size_t size, FreezePagePermission permis
     RELEASE_ASSERT(roundUpToMultipleOf(pageSize(), size) == size);
 
     int result = 0;
-#if OS(LINUX)
+#if USE(MARGEN_PLATFORM)
+    // Margen: through the host, which may offer no memory protection (margen-host-std does not). The pages then stay
+    // writable, as on the systems WebKit has no protection for; protection only turns a stray write into a fault.
+    margen_platform_pages_protect(base, size, permission == FreezePagePermission::ReadOnly, false);
+#elif OS(LINUX)
     result = mprotect(base, size, permission == FreezePagePermission::ReadOnly ? PROT_READ : PROT_NONE);
 #else
     // FIXME: Implement equivalent for Windows, maybe with VirtualProtect.

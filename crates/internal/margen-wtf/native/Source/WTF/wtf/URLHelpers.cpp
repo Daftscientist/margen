@@ -30,13 +30,13 @@
 #include "config.h"
 #include <wtf/URLHelpers.h>
 
-#include <mutex>
 #include <ranges>
 #include <unicode/uidna.h>
 #include <unicode/uscript.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/URLParser.h>
 #include <wtf/text/WTFString.h>
+#include <wtf/Threading.h>
 
 namespace WTF {
 namespace URLHelpers {
@@ -59,8 +59,8 @@ static std::array<uint32_t, (scriptCodeLimit + 31) / 32> allowedIDNScriptBits;
 // Cocoa has an implementation that reads this from a file in /Library or ~/Library.
 void loadIDNAllowedScriptList()
 {
-    static std::once_flag flag;
-    std::call_once(flag, initializeDefaultIDNAllowedScriptList);
+    static OnceFlag flag;
+    callOnce(flag, initializeDefaultIDNAllowedScriptList);
 }
 
 

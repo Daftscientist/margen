@@ -28,7 +28,6 @@
 
 #include "EncodingTables.h"
 #include <array>
-#include <mutex>
 #include <wtf/IteratorRange.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
