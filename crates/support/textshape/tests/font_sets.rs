@@ -13,7 +13,7 @@ fn generics_cover_latin_greek_and_cyrillic() {
     textshape::install();
     for (generic, family) in [
         ("sans-serif", "Noto Sans"),
-        ("serif", "Noto Serif"),
+        ("serif", "Liberation Serif"),
         ("monospace", "Noto Sans Mono"),
     ] {
         let font = FontCascade::new(&description(generic));
@@ -22,6 +22,29 @@ fn generics_cover_latin_greek_and_cyrillic() {
             let glyph = font.glyph(c).unwrap();
             assert_ne!(glyph.glyph, 0);
             assert_eq!(glyph.family, family);
+        }
+    }
+}
+
+/// The default font, and `serif`, have the metrics of Times that the CSS tests are made with (and that browsers use
+/// for their default serif): rounded ascent and descent, and a line spacing that adds the rounded line gap. A taller
+/// default font moves every image and inline-block in a default-font line down (WPT `inline-replaced-height-002`), and
+/// a deeper one makes a line box under an inline image taller (`margin-em-inherit-001`, 40px: 100 + 9 + 1 = 110px).
+#[test]
+fn the_default_serif_has_the_metrics_of_times() {
+    textshape::install();
+    for family in [
+        Family::Generic("-webkit-standard".into()),
+        Family::Generic("-webkit-serif".into()),
+        Family::Named("serif".into()),
+    ] {
+        for (size, ascent, descent, line_spacing) in [(16.0, 14.0, 3.0, 18.0), (28.0, 25.0, 6.0, 32.0), (40.0, 36.0, 9.0, 47.0)] {
+            let mut desc = FontDescription::new();
+            desc.set_size(size, size);
+            desc.set_families(&[family.clone()]);
+            let font = FontCascade::new(&desc).primary_font();
+            assert_eq!(font.family, "Liberation Serif", "{family:?}");
+            assert_eq!((font.ascent, font.descent, font.line_spacing), (ascent, descent, line_spacing), "{family:?} at {size}px");
         }
     }
 }
@@ -54,7 +77,7 @@ fn retained_cascades_resolve_new_ranges_after_nested_switches() {
     desc.set_families(&[
         Family::Named("Noto Sans Devanagari".into()),
         Family::Named("Inter".into()),
-        Family::Named("Noto Serif".into()),
+        Family::Named("Noto Sans Mono".into()),
         Family::Named("Noto Sans Hebrew".into()),
     ]);
     let mut list = FontList::default();
@@ -69,7 +92,7 @@ fn retained_cascades_resolve_new_ranges_after_nested_switches() {
         assert_eq!(custom.primary_font().family, "Noto Sans Devanagari");
         // Both cascades have resolved only their first family. The next
         // range tests a cached miss in one set and a hit in the other.
-        assert_eq!(bundled.glyph('a').unwrap().family, "Noto Serif");
+        assert_eq!(bundled.glyph('a').unwrap().family, "Noto Sans Mono");
         assert_eq!(custom.glyph('a').unwrap().family, "Inter");
         custom
     });

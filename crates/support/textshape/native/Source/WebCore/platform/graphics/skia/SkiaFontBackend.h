@@ -70,6 +70,12 @@ WEBCORE_EXPORT bool isSkiaFontBackendInstalled();
 // The key every object of this backend answers to backendKey() with.
 FontBackendKey skiaFontBackendKey();
 
+// The face the default font and the generic family `serif` use: Liberation Serif, which has the metrics of Times (at
+// 16px an ascent of 14px, a descent of 3px and a line gap of 1px, as browsers use for their default serif). The CSS
+// tests are made with those metrics: a taller face moves inline content in a default-font line down by a pixel or
+// more. The bundled fonts include it; with fontconfig it is chosen when it is installed, else fontconfig's `serif`.
+constexpr ASCIILiteral defaultSerifFamily = "Liberation Serif"_s;
+
 class SkiaFontFace final : public FontBackendFace {
 public:
     static Ref<SkiaFontFace> create(sk_sp<SkTypeface>&&, const FontMetadata&, Vector<hb_feature_t>&& features);

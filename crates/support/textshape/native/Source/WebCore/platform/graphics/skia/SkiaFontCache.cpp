@@ -443,7 +443,16 @@ std::optional<FontPlatformData> SkiaFontCache::createFontPlatformData(const Font
         return std::nullopt;
     auto familyName = getFamilyNameStringFromFamily(family);
     auto skFontStyle = skiaFontStyle(fontDescription);
-    auto typeface = fontManager().matchFamilyStyle(familyName.utf8().data(), skFontStyle);
+    sk_sp<SkTypeface> typeface;
+#if !defined(MARGEN_FONT_SET) && !OS(ANDROID) && !PLATFORM(WIN)
+    // The default font and `serif` are the default serif face when fontconfig has it, as in the font set
+    // (SkiaFontSet::match), so both builds lay out a default-font line with the same metrics. Skia's fontconfig
+    // manager answers a named family only with that family, so a machine without it keeps fontconfig's `serif`.
+    if (familyName == "serif"_s)
+        typeface = fontManager().matchFamilyStyle(defaultSerifFamily.characters(), skFontStyle);
+    if (!typeface)
+#endif
+        typeface = fontManager().matchFamilyStyle(familyName.utf8().data(), skFontStyle);
     if (!typeface)
         return std::nullopt;
 
