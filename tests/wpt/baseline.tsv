@@ -2602,7 +2602,7 @@ css/compositing/root-element-background-image-transparency-004.html	PASS
 css/compositing/root-element-background-margin-opacity.html	FAIL
 css/compositing/root-element-background-transparency.html	FAIL
 css/compositing/root-element-blend-mode.html	PASS
-css/compositing/root-element-filter.html	FAIL
+css/compositing/root-element-filter.html	PASS
 css/compositing/root-element-opacity.html	PASS
 css/compositing/svg/mix-blend-mode-in-svg-image.html	FAIL
 css/compositing/svg/mix-blend-mode-svg-rectangle.html	PASS
