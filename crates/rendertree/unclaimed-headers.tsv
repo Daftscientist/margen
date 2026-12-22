@@ -1,0 +1,57 @@
+# Headers the render tree includes that no crate owns yet: they are still in webkit/, which a crate's own build cannot
+# see. They are one of the two reasons `cargo build -p rendertree` compiles only the stage contract (README.md); the
+# other is upper-headers.tsv. Most are the layout, paint and compositing halves the G5 split moved out of the renderers
+# but that the tree files still name in a header (PaintInfo.h, RenderLayerBacking.h, RenderTheme.h), and the scrolling
+# and editing classes that no crate has taken yet.
+# tests/boundary.rs fails when a render tree file includes a header that is in no crate and is not listed here. When a
+# crate takes one of these headers, or the render tree stops including it, delete its row (the test prints the rows it
+# finds stale). Never add a row to make a new include pass: an include of a header from above the render tree is the
+# kind of dependency the split exists to remove.
+#
+# header	where it is (under webkit/)	the render tree files that include it
+BaselineAlignment.h	Source/WebCore/rendering/BaselineAlignment.h	RenderFlexibleBox.h
+BitmapImage.h	Source/WebCore/platform/graphics/BitmapImage.h	RenderSVGImage.cpp
+BoxLayoutShape.h	Source/WebCore/rendering/shapes/BoxLayoutShape.h	RenderLayer.cpp
+CSSFilterRenderer.h	Source/WebCore/rendering/CSSFilterRenderer.h	RenderLayer.cpp, RenderLayerSVGAdditions.cpp
+DebugOverlayRegions.h	Source/WebCore/rendering/DebugOverlayRegions.h	RenderLayer.cpp
+EditingLayout.h	Source/WebCore/rendering/editing/EditingLayout.h	RenderObject.cpp
+G4GridPositionsResolver.h	Source/WebCore/rendering/grid/G4GridPositionsResolver.h	RenderGrid.cpp
+G4InlineTextBoxStyle.h	Source/WebCore/rendering/line/G4InlineTextBoxStyle.h	LegacyInlineTextBox.cpp
+GlyphDisplayListCache.h	Source/WebCore/rendering/GlyphDisplayListCache.h	LegacyInlineTextBox.cpp
+GridMasonryLayout.h	Source/WebCore/rendering/GridMasonryLayout.h	RenderGrid.h
+GridTrackSizingAlgorithm.h	Source/WebCore/rendering/GridTrackSizingAlgorithm.h	RenderGrid.h
+LayoutIntegrationBoxGeometryUpdater.h	Source/WebCore/layout/integration/LayoutIntegrationBoxGeometryUpdater.h	LayoutIntegrationLineLayout.h
+LayoutIntegrationBoxTreeUpdater.h	Source/WebCore/layout/integration/LayoutIntegrationBoxTreeUpdater.h	LayoutIntegrationLineLayout.h
+LegacyInlineIterator.h	Source/WebCore/rendering/LegacyInlineIterator.h	RenderTreeBuilderList.cpp
+LineInlineHeaders.h	Source/WebCore/rendering/line/LineInlineHeaders.h	RenderTreeBuilderList.cpp
+PaintInfo.h	Source/WebCore/rendering/PaintInfo.h	LegacyRenderSVGHiddenContainer.cpp, LegacyRenderSVGImage.h, LegacyRenderSVGPath.cpp, LegacyRenderSVGResourceMarker.cpp, LegacyRenderSVGResourceMarker.h, LegacyRenderSVGViewportContainer.cpp and 10 more
+PaintInfoInlines.h	Source/WebCore/rendering/PaintInfoInlines.h	RenderListMarker.cpp
+PlatformRenderTheme.h	Source/WebCore/rendering/PlatformRenderTheme.h	ElementRendererFactory+FormControls.cpp, RenderDOMServices.cpp
+PositionLayout.h	Source/WebCore/rendering/editing/PositionLayout.h	RenderObject.cpp
+RenderLayerBacking.h	Source/WebCore/rendering/RenderLayerBacking.h	RenderLayer.cpp, RenderLayerSVGAdditions.cpp, RenderLayerScrollableArea.cpp, RenderWidget.cpp
+RenderLayerCompositor.h	Source/WebCore/rendering/RenderLayerCompositor.h	RenderLayer.cpp
+RenderLayerFilters.h	Source/WebCore/rendering/RenderLayerFilters.h	RenderLayer.cpp, RenderLayerSVGAdditions.cpp
+RenderLayoutState.h	Source/WebCore/rendering/RenderLayoutState.h	LegacyRootInlineBox.cpp, LocalFrameViewLayoutContext.cpp, RenderBox.cpp, RenderFragmentedFlow.cpp, RenderView.cpp
+RenderSVGDOMUpdates.h	Source/WebCore/rendering/svg/RenderSVGDOMUpdates.h	ElementRendererFactory+Element.cpp, RenderDOMServices.cpp, RenderSVGResourceClipper.cpp, RenderSVGResourceMasker.cpp
+RenderScrollbarTheme.h	Source/WebCore/rendering/RenderScrollbarTheme.h	RenderScrollbar.cpp
+RenderTheme.h	Source/WebCore/rendering/RenderTheme.h	ElementRendererFactory+FormControls.cpp, ElementRendererFactory+TextControls.cpp, LegacyInlineTextBox.cpp, RenderDOMServices.cpp, RenderElement.cpp, RenderFileUploadControl.cpp and 4 more
+SVGContainerLayout.h	Source/WebCore/rendering/svg/SVGContainerLayout.h	RenderSVGResourceMasker.cpp
+SVGFilterRenderer.h	Source/WebCore/svg/graphics/filters/SVGFilterRenderer.h	LegacyRenderSVGResourceFilter.h
+SVGPaintServerHandlingInlines.h	Source/WebCore/rendering/svg/SVGPaintServerHandlingInlines.h	RenderSVGShape.cpp
+SVGTextBoxPainter.h	Source/WebCore/rendering/svg/SVGTextBoxPainter.h	InlineIteratorSVGTextBox.cpp, RenderSVGInlineText.cpp, RenderSVGText.cpp, SVGTextQuery.cpp
+SVGTextLayoutEngine.h	Source/WebCore/rendering/svg/SVGTextLayoutEngine.h	RenderSVGText.cpp, SVGRootInlineBox.h
+ScrollAnimator.h	Source/WebCore/platform/ScrollAnimator.h	RenderLayer.cpp, RenderLayerScrollableArea.cpp, RenderListBox.cpp
+ScrollbarInlines.h	Source/WebCore/platform/ScrollbarInlines.h	RenderScrollbar.cpp
+ScrollbarsController.h	Source/WebCore/platform/ScrollbarsController.h	LocalFrameViewBase.cpp, RenderBox.cpp, RenderLayerScrollableArea.cpp
+ScrollingConstraints.h	Source/WebCore/platform/ScrollingConstraints.h	RenderBoxModelObject.cpp
+ScrollingCoordinatorTypes.h	Source/WebCore/platform/ScrollingCoordinatorTypes.h	ScrollingNodeRegistry.h
+StyleComputedValueAdapter.h	Source/WebCore/rendering/style-inputs/StyleComputedValueAdapter.h	FloatingObjects.cpp
+StyleImageRenderer.h	Source/WebCore/rendering/StyleImageRenderer.h	RenderElement.cpp, RenderImageResource.cpp, RenderListMarker.cpp
+StyleRenderValueOverloads.h	Source/WebCore/rendering/style-inputs/StyleRenderValueOverloads.h	RenderBox.cpp, RenderDOMServices.cpp, RenderLayerModelObject.cpp, TransformOperationData.cpp
+StyleableRenderAdapter.h	Source/WebCore/rendering/StyleableRenderAdapter.h	RenderElement.cpp, RenderLayer.cpp, RenderTreeTeardown.cpp
+StyledMarkedText.h	Source/WebCore/rendering/StyledMarkedText.h	LegacyInlineTextBox.cpp
+TableLayout.h	Source/WebCore/rendering/TableLayout.h	RenderTable.cpp
+TextBoxPainter.h	Source/WebCore/rendering/TextBoxPainter.h	LegacyInlineTextBox.cpp
+TextIterator.h	Source/WebCore/rendering/editing/TextIterator.h	HitTestResult.cpp, RenderDOMServices.cpp
+VisiblePosition.h	Source/WebCore/rendering/editing/VisiblePosition.h	RenderBlockFlow.cpp, RenderFragmentContainer.h, RenderInline.cpp, RenderLineBreak.cpp, RenderSVGInlineText.cpp, RenderSVGText.cpp and 2 more
+VisibleUnits.h	Source/WebCore/rendering/editing/VisibleUnits.h	HitTestResult.cpp

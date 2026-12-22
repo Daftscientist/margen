@@ -185,3 +185,68 @@ fn property_names_that_are_not_ascii_or_are_too_long_are_rejected() {
     // Property names are ASCII case-insensitive.
     assert_eq!(parse_value("COLOR", "red").as_deref(), Some("red"));
 }
+
+#[test]
+fn symbols_function_is_a_list_style_type() {
+    let list_style_type = |value: &str| parse_value("list-style-type", value);
+    // The type is kept except for symbolic, the default.
+    assert_eq!(list_style_type(r#"symbols(cyclic "a" "b")"#).as_deref(), Some(r#"symbols(cyclic "a" "b")"#));
+    assert_eq!(list_style_type(r#"SYMBOLS(Fixed "1")"#).as_deref(), Some(r#"symbols(fixed "1")"#));
+    assert_eq!(list_style_type(r#"symbols(symbolic "a")"#).as_deref(), Some(r#"symbols("a")"#));
+    assert_eq!(list_style_type(r#"symbols("a" "b")"#).as_deref(), Some(r#"symbols("a" "b")"#));
+    // A symbol may be the empty string.
+    assert_eq!(list_style_type(r#"symbols("")"#).as_deref(), Some(r#"symbols("")"#));
+    // Alphabetic and numeric need two symbols, the others one.
+    assert_eq!(list_style_type(r#"symbols(numeric "a" "b")"#).as_deref(), Some(r#"symbols(numeric "a" "b")"#));
+    assert_eq!(list_style_type(r#"symbols(numeric "a")"#), None);
+    assert_eq!(list_style_type(r#"symbols(alphabetic "a")"#), None);
+    assert_eq!(list_style_type("symbols(cyclic)"), None);
+    assert_eq!(list_style_type("symbols()"), None);
+    // The type comes first and only strings are symbols (images are not supported yet).
+    assert_eq!(list_style_type(r#"symbols("a" cyclic)"#), None);
+    assert_eq!(list_style_type(r#"symbols(fixed url("https://example.test/"))"#), None);
+    assert_eq!(list_style_type(r#"symbols(repeating "a" "b")"#), None);
+    // Nothing may follow it.
+    assert_eq!(list_style_type(r#"symbols("a") disc"#), None);
+}
+
+#[test]
+fn symbols_function_is_a_part_of_the_list_style_shorthand() {
+    let list_style = |value: &str| parse_value("list-style", value);
+    assert_eq!(list_style(r#"symbols("a")"#).as_deref(), Some(r#"symbols("a")"#));
+    assert_eq!(list_style(r#"symbols("a") inside"#).as_deref(), Some(r#"inside symbols("a")"#));
+    assert_eq!(list_style(r#"inside symbols(numeric "a" "b")"#).as_deref(), Some(r#"inside symbols(numeric "a" "b")"#));
+    assert_eq!(list_style(r#"symbols(numeric "a")"#), None);
+    assert_eq!(list_style("symbols(fixed)"), None);
+}
+
+#[test]
+fn counter_reset_takes_reversed_counters() {
+    let counter_reset = |value: &str| parse_value("counter-reset", value);
+    // A counter that is not reversed gets its default value, a reversed one has none.
+    assert_eq!(counter_reset("reversed(chapter)").as_deref(), Some("reversed(chapter)"));
+    assert_eq!(counter_reset("reversed(section) -1").as_deref(), Some("reversed(section) -1"));
+    assert_eq!(counter_reset("chapter reversed(chapter)").as_deref(), Some("chapter 0 reversed(chapter)"));
+    assert_eq!(counter_reset("reversed(chapter) 9 chapter").as_deref(), Some("reversed(chapter) 9 chapter 0"));
+    assert_eq!(
+        counter_reset("reversed(first) -1 reversed(second) third 99").as_deref(),
+        Some("reversed(first) -1 reversed(second) third 99")
+    );
+    assert_eq!(counter_reset("REVERSED(chapter)").as_deref(), Some("reversed(chapter)"));
+    // The name is a counter name: not none, not a number, not another function.
+    assert_eq!(counter_reset("reversed(none)"), None);
+    assert_eq!(counter_reset("reversed(3)"), None);
+    assert_eq!(counter_reset("reversed(a b)"), None);
+    assert_eq!(counter_reset("reversed()"), None);
+    assert_eq!(counter_reset("reversed(chapter) none"), None);
+    assert_eq!(counter_reset("99 reversed(chapter)"), None);
+}
+
+#[test]
+fn only_counter_reset_takes_reversed_counters() {
+    assert_eq!(parse_value("counter-increment", "reversed(chapter)"), None);
+    assert_eq!(parse_value("counter-set", "reversed(chapter) 2"), None);
+    // `none` is not a counter name.
+    assert_eq!(parse_value("counter-increment", "chapter none"), None);
+    assert_eq!(parse_value("counter-reset", "chapter none"), None);
+}

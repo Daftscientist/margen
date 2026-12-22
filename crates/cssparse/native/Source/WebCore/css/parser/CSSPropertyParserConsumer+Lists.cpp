@@ -26,6 +26,7 @@
 #include "config.h"
 #include "CSSPropertyParserConsumer+Lists.h"
 
+#include "CSSFunctionValue.h"
 #include "CSSParserContext.h"
 #include "CSSParserTokenRange.h"
 #include "CSSPrimitiveValue.h"
@@ -33,6 +34,7 @@
 #include "CSSPropertyParserConsumer+CounterStyles.h"
 #include "CSSPropertyParserConsumer+Ident.h"
 #include "CSSPropertyParserConsumer+IntegerDefinitions.h"
+#include "CSSPropertyParserConsumer+Primitives.h"
 #include "CSSPropertyParserConsumer+String.h"
 #include "CSSPropertyParserState.h"
 #include "CSSValueKeywords.h"
@@ -42,18 +44,59 @@
 namespace WebCore {
 namespace CSSPropertyParserHelpers {
 
-static RefPtr<CSSValue> consumeCounter(CSSParserTokenRange& range, CSS::PropertyParserState& state, int defaultValue)
+static RefPtr<CSSValue> consumeCounterName(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+{
+    // <counter-name> = <custom-ident>, but not none.
+    // https://drafts.csswg.org/css-lists/#typedef-counter-name
+
+    return consumeCustomIdentExcluding(range, state, { CSSValueNone });
+}
+
+static RefPtr<CSSValue> consumeReversedCounterName(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+{
+    // <reversed-counter-name> = reversed( <counter-name> )
+    // https://drafts.csswg.org/css-lists/#typedef-reversed-counter-name
+
+    if (range.peek().functionId() != CSSValueReversed)
+        return nullptr;
+
+    auto rangeCopy = range;
+    auto args = consumeFunction(rangeCopy);
+    auto counterName = consumeCounterName(args, state);
+    if (!counterName || !args.atEnd())
+        return nullptr;
+
+    range = rangeCopy;
+    return CSSFunctionValue::create(CSSValueReversed, counterName.releaseNonNull());
+}
+
+enum class ReversedCounters : bool { Disallow, Allow };
+
+// Each item of the resulting list is one of:
+//   - a pair of the counter name and its integer, which is always there for a counter that is not reversed
+//     (the default value is filled in);
+//   - a pair of reversed(<counter-name>) and its integer;
+//   - reversed(<counter-name>) alone: a reversed counter without a value, which gets its starting value
+//     from the elements that increment it when the counter is used.
+static RefPtr<CSSValue> consumeCounter(CSSParserTokenRange& range, CSS::PropertyParserState& state, int defaultValue, ReversedCounters reversedCounters)
 {
     if (range.peek().id() == CSSValueNone)
         return consumeIdent(range);
 
     CSSValueListBuilder list;
     do {
-        auto counterName = consumeCustomIdent(range, state);
+        RefPtr<CSSValue> reversedName;
+        if (reversedCounters == ReversedCounters::Allow)
+            reversedName = consumeReversedCounterName(range, state);
+
+        RefPtr counterName = reversedName ? reversedName : consumeCounterName(range, state);
         if (!counterName)
             return nullptr;
+
         if (auto counterValue = CSSPrimitiveValueResolver<CSS::Integer<>>::consumeAndResolve(range, state))
             list.append(CSSValuePair::create(counterName.releaseNonNull(), counterValue.releaseNonNull()));
+        else if (reversedName)
+            list.append(counterName.releaseNonNull());
         else
             list.append(CSSValuePair::create(counterName.releaseNonNull(), CSSPrimitiveValue::createInteger(defaultValue)));
     } while (!range.atEnd());
@@ -65,9 +108,7 @@ RefPtr<CSSValue> consumeCounterReset(CSSParserTokenRange& range, CSS::PropertyPa
     // <'counter-reset'> = [ <counter-name> <integer>? | <reversed-counter-name> <integer>? ]+ | none
     // https://drafts.csswg.org/css-lists/#propdef-counter-reset
 
-    // FIXME: Implement support for `reversed-counter-name`.
-
-    return consumeCounter(range, state, 0);
+    return consumeCounter(range, state, 0, ReversedCounters::Allow);
 }
 
 RefPtr<CSSValue> consumeCounterIncrement(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -75,7 +116,7 @@ RefPtr<CSSValue> consumeCounterIncrement(CSSParserTokenRange& range, CSS::Proper
     // <'counter-increment'> = [ <counter-name> <integer>? ]+ | none
     // https://drafts.csswg.org/css-lists/#propdef-counter-increment
 
-    return consumeCounter(range, state, 1);
+    return consumeCounter(range, state, 1, ReversedCounters::Disallow);
 }
 
 RefPtr<CSSValue> consumeCounterSet(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -83,7 +124,7 @@ RefPtr<CSSValue> consumeCounterSet(CSSParserTokenRange& range, CSS::PropertyPars
     // <'counter-set'> = [ <counter-name> <integer>? ]+ | none
     // https://drafts.csswg.org/css-lists/#propdef-counter-set
 
-    return consumeCounter(range, state, 0);
+    return consumeCounter(range, state, 0, ReversedCounters::Disallow);
 }
 
 } // namespace CSSPropertyParserHelpers

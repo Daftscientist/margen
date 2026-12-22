@@ -1310,6 +1310,23 @@ Confirmed by the hub (2026-12-22): the stylecompose crate is accepted as a decla
 
 **Result.** All 88 tests of the group pass in the engine job: web-platform-tests 14,345 to 14,433 of 16,146, LayoutTests unchanged at 926 of 1,108, no regression. `margen-build htmlparse markdom domtree` is green.
 
+## 2026-12-22: symbols() and reversed() are CSS functions with their own keywords; a computed counter style may carry its symbols
+
+**Context.** `list-style-type` and the `list-style` shorthand rejected `symbols(<symbols-type>? <string>+)`, and `counter-reset` rejected `reversed(<counter-name>)` with an optional integer. Both are functions of the CSS Counter Styles and CSS Lists specifications. The WPT subset has 23 cases for them (18 and 5).
+
+**Decision.**
+- **Both functions are `CSSFunctionValue`s with new keywords `symbols` and `reversed`** (appended to `CSSValueKeywords.in`; the generated tables are regenerated). The alternative is a CSS value class of their own, which needs a class type in `CSSValue` and a place in every visitor; a function value already serializes, compares, hashes and clones. `symbols()` has one argument, a space separated list of the type keyword and the strings, so it serializes as `symbols(cyclic "a" "b")`.
+- **The type `symbolic`, the default, is not kept**, so `symbols(symbolic "a")` and `symbols("a")` are the same value and serialize as `symbols("a")` (the test expects this).
+- **A computed `Style::CounterStyle` holds either a name or a `SymbolsFunction`**, a shared, immutable object (type and symbols). `ListStyleType` keeps it next to its identifier, so a list marker resolves the anonymous counter style through the same registry call as a named one (`CSSCounterStyleRegistry::resolvedCounterStyle`). The registry builds the counter style from `CSSCounterStyleDescriptors::createForSymbolsFunction`: no name, prefix empty, suffix a space, automatic range, fallback decimal, as the specification says. Nothing is registered, because the style has no name.
+- **`counter-reset` items keep the integer apart from the name.** A counter that is not reversed is always a pair of name and integer (0 when left out, as before). A reversed counter is `reversed(name)` alone, or paired with its integer. The computed `Style::CounterResetValue` has a flag and an optional integer; only a reversed counter has none.
+- **`none` is not a counter name** in `counter-reset`, `counter-increment` and `counter-set` (`reversed(chapter) none` and `chapter none` are invalid, as the specification says). It was accepted as a name before.
+- **A reversed counter without an integer starts at 0 for now** (docs/STUBS.md). The starting value the specification calculates belongs to the counter tree, which this package does not own.
+
+**Alternatives.**
+- Store the symbols function as its text in the identifier of the list style type. Rejected: the identifier would hold something that is not an identifier, and every comparison and serialization would need to know.
+- Register each anonymous counter style in the document's registry under a made-up name. Rejected: the names would leak into `@counter-style` lookups and the registry would grow with every `symbols()` in every style sheet.
+- Read `<image>` symbols now. Rejected: a symbol is text everywhere downstream (`CSSCounterStyleDescriptors::Symbol`, the marker), so it is a change to the marker, not to the parser. Listed in STUBS.
+
 ## 2026-12-21: dependency diet, parsing needs no graphics or font backend (dep-diet)
 
 **Problem.** The owner asked why everything relied on all of the graphics crates. `htmlparse` depended on `cssparse`, `cssparse` on `textshape` (Skia, HarfBuzz, fontconfig) and `paintlist`, so a program that only tokenized HTML linked Skia and the font backend, and fontconfig, an operating system library, was inside the engine core ("the core is fully OS- and architecture-independent", above).
@@ -1480,6 +1497,31 @@ Package bindings-engine; decided by the worker, following docs/BINDINGS.md "The 
 - Make `hasPotentiallyScrollableOverflow` test both axes in this change. Not done: it is in `svgdom`, outside the package; the one-line change is in [STUBS.md](STUBS.md#cssstyle-overflow-clip-next-to-a-scrolling-axis-2026-12-22).
 
 **Result.** 6 more tests pass in the engine job (web-platform-tests 14,789 to 14,795 of 16,112), with no regression in either baseline.
+
+## 2026-12-22: rendertree owns the render tree's tree half; the engine job builds and tests it (rendertree v1)
+
+**Problem.** The package `rendertree-v1` asks for the render tree as a crate: renderer creation, the tree half of every renderer family the G5 packages split, style attachment, and tree edits with no layout engine installed, tested against WebKit's render tree dumps of real pages. The G5 packages finished the split (2026-12-18 to 2026-12-22), but the 416 files they classified as tree code were still in `webkit/`, and the crate held only the stage contract (v0). The renderer files still include headers that no crate owns (`PaintInfo.h`, `RenderTheme.h`, `RenderLayerBacking.h`, the scrolling classes) and headers of `boxlayout` and `paintlist`, so they cannot be compiled by the crate's own build yet.
+
+**Decision.**
+
+- **The crate owns the tree half now.** The 416 files classified `rendertree` in `docs/cut/g5/*-stages.tsv` that were still in `webkit/` moved with `git mv` to `crates/rendertree/native`, at the same `Source/` paths, with 18 files that the G5 tables do not list and that only the tree uses (the renderer factory, generated content and teardown of the tree builder, `RenderDOMServices`, and four small headers) and the crate's engine test (`margen_g5_plumbing`'s three files). The records list them: 200 translation units in `sources.txt`, 241 headers in `forwarding.tsv`, every file in `PROVENANCE.tsv`. The engine job builds exactly what it built before. Files the stage tables give the tree but that a lower crate already holds stay there (97 headers in `svgdom`, which its elements include; a few in `domtree` and `cssparse`), as the one-owner rule says.
+- **Its own build compiles the stage contract only, as before.** `build.rs` compiles the one translation unit named in `CARGO_BUILT`; the rest is built by the engine job. It does not compile a part of the tree against definitions that do not exist and adds no placeholder. What stands between the tree and the crate's own build is recorded in two lists, `unclaimed-headers.tsv` (46 headers still in `webkit/`) and `upper-headers.tsv` (23 headers of `boxlayout` and `paintlist`), which `tests/boundary.rs` holds to the files' includes so that they only shrink.
+- **Its boundary is tested in the crate.** `tests/boundary.rs` fails when a crate below the render tree (the DOM, style and support crates) includes one of its headers, when the tree includes anything but its own headers, a lower crate's, or one of the two lists, and when a file is missing from the records. `stylecompose` and `boxlayout` are above it and may include its headers.
+- **The tree is tested on real pages by the engine job.** `margen_g5_plumbing` loads 93 LayoutTests pages, every page of the fetched directories whose expected result is a render tree dump and that needs no script and no other file, and compares the renderer tree of the dump with the one WebKitGTK expects (`platform/gtk`, then `platform/glib`, then the generic file). Geometry is not compared: it is layout's answer, and the fonts differ. The pages and expected files are copied into the crate, because the plumbing programs run before the suites are fetched; they keep WebKit's licence (a `REUSE.toml` next to them). A second check edits a page through the DOM and shows that the style update rebuilds the tree with layout still pending, and that the tree and dump equal those of a fresh page with the final markup.
+- **The branches of other ports go with the move.** The moved files had iOS, macOS, Cocoa and Windows branches, which the core-portability check counts against a crate; they were removed with `unifdef` (deletions only), so the crate adds no row to the check's baseline.
+
+**Why.** The crates are the source of truth, so code with a settled owner belongs in its crate even before that crate builds it on its own (the same step as `stylecompose`, 2026-12-22). With the files in place, the records, the boundary test and the engine test guard the render tree between engine builds, and the work left before its own build is a list that can only shrink.
+
+**Alternatives.**
+
+- Compile the tree half in the crate's build by stubbing the missing headers or defining what they declare. Rejected: placeholder definitions are not allowed, and the result would be a second, untested render tree.
+- Leave the files in `webkit/` until the headers are resolved. Rejected: as with the composer, the code is claimed, `webkit/` is the wrong place for it, and nothing would hold its boundary.
+- Put the render tree dump comparison into the LayoutTests runner. Not possible in this package (`scripts/verify/` and `tests/layouttests/` belong to the suites); it is the better home and is recorded in STUBS.md.
+- Compare the geometry too. Rejected for this test: the expected dumps were made with WebKit's fonts, and positions and sizes are the layout engine's answer, checked by the reference tests.
+
+**What is not done.** The crate's own build of the tree and a Rust API for it behind the `Window` (it needs the build first), the render tree dumps as a suite in the LayoutTests runner, and the two tree-classified display files still in `boxlayout`. Details in [STUBS.md](STUBS.md), "rendertree v1".
+
+**Result.** `margen-build rendertree stylecompose` is green (23 and 5 tests). The engine job is green with no regression against its baselines: 16 of 16 plumbing programs (`margen_g5_plumbing`: 93 of 93 render tree dumps match), 29 of 29 feature tests, 14,860 of 16,112 web-platform-tests, 926 of 1,108 LayoutTests (after rebasing onto #170). `check-one-owner`, `check-core-portable` (1,176 occurrences, unchanged), `check-ffi`, `check-deps` and `check-doc-links` pass.
 
 ## 2026-12-22: axtree preparation, second pass: a tree without a frame, and what accessibility asks instead of doing
 
