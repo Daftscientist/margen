@@ -72,7 +72,7 @@ Work is done in small work items, each on its own branch with an independent rev
 | resload | Resource cache and fetch callback crate | Merged (#98) |
 | textshape, imgcodec, margen-skia | Font values, then the font backend; image decoding; Skia built once for the crates | Merged (#100, #104; #101; #102) |
 | Stage 1 | The DOM crates' last undefined symbols resolved; `CachedImage` moves into `resload`; the DOM test programs link and pass | Merged (#103, #105, #106) |
-| Render tree split | The renderers split into tree, layout and paint parts: blocks, layers, grid, text and inline, controls, flex, tables | Merged (#118 to #130) |
+| Render tree split | The renderers split into tree, layout and paint parts: blocks, layers, grid, text and inline, controls, flex, tables, the tree builder and hit testing, replaced content, columns and scrollable areas, SVG resources and text, line layout | Merged (#118 to #130, #143, #145, #149, and the line layout families after them) |
 | Bindings in CI | Every language package built and run against one conformance suite; Bun through `bun:ffi` | Merged (#129) |
 | First pixels | `boxpaint`, a box painter in safe Rust, and `examples/html-to-png`: HTML to PNG through every pipeline crate | Merged (#132) |
 | Engine job | The whole engine built, linked and tested on Depot: plumbing programs, feature tests, a web-platform-tests subset, LayoutTests reftests | Merged (#131); the workflow waits for the repository's Depot credentials |

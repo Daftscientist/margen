@@ -29,6 +29,7 @@
 #include "EllipsisBoxPainter.h"
 #include "InlineBoxPainter.h"
 #include "InlineDisplayBoxInlines.h"
+#include <WebCore/LayoutIntegrationLayerPaintScope.h>
 #include "OutlinePainter.h"
 #include "PaintInfo.h"
 #include "PaintInfoInlines.h"
@@ -208,51 +209,6 @@ LayoutPoint InlineContentPainter::flippedContentOffsetIfNeeded(const RenderBox& 
 const RenderBlock& InlineContentPainter::root() const
 {
     return m_root;
-}
-
-LayerPaintScope::LayerPaintScope(const RenderInline* inlineBoxWithLayer)
-    : m_inlineBoxWithLayer(inlineBoxWithLayer ? inlineBoxWithLayer->layoutBox() : nullptr)
-{
-}
-
-bool LayerPaintScope::testIsIncludesAndUpdate(const InlineDisplay::Box& box)
-{
-    auto isInside = [](auto& displayBox, auto& inlineBox)
-    {
-        ASSERT(inlineBox.isInlineBox());
-
-        if (displayBox.isRootInlineBox())
-            return false;
-
-        for (auto* box = &displayBox.layoutBox().parent(); box->isInlineBox(); box = &box->parent()) {
-            if (box == &inlineBox)
-                return true;
-        }
-        return false;
-    };
-
-    if (m_inlineBoxWithLayer == &box.layoutBox())
-        return true;
-    if (m_inlineBoxWithLayer && !isInside(box, *m_inlineBoxWithLayer))
-        return false;
-    if (m_currentExcludedInlineBox && isInside(box, *m_currentExcludedInlineBox))
-        return false;
-
-    if (box.isRootInlineBox())
-        return true;
-
-    m_currentExcludedInlineBox = nullptr;
-
-    if (box.isText() || box.isLineBreak())
-        return true;
-
-    CheckedPtr renderer = dynamicDowncast<RenderLayerModelObject>(box.layoutBox().rendererForIntegration());
-    bool hasSelfPaintingLayer = renderer && renderer->hasSelfPaintingLayer();
-
-    if (hasSelfPaintingLayer && box.isNonRootInlineBox())
-        m_currentExcludedInlineBox = &downcast<Layout::ElementBox>(box.layoutBox());
-
-    return !hasSelfPaintingLayer;
 }
 
 }

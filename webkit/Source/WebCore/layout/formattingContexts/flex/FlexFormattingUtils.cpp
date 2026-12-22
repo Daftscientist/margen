@@ -26,6 +26,7 @@
 #include "config.h"
 #include "FlexFormattingUtils.h"
 
+#include "BaselineAlignment.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderChildIterator.h"

@@ -26,10 +26,8 @@
 #pragma once
 
 #include <WebCore/LegacyInlineFlowBox.h>
-#include <WebCore/LineWidth.h>
 #include <WebCore/RenderLineBoxList.h>
 #include <WebCore/RenderStyleConstants.h>
-#include <WebCore/TrailingObjects.h>
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
@@ -44,10 +42,19 @@ class LocalFrameViewLayoutContext;
 class RenderBlockFlow;
 class RenderObject;
 class LegacyRootInlineBox;
+struct BidiIsolatedRun;
+struct BidiRun;
 struct BidiStatus;
 struct WordMeasurement;
 
 template <class Run> class BidiRunList;
+
+// G5 modern (I2): the bidi resolver of the legacy line layout is only named here, by the members the
+// layout half defines (layout/algorithms/g5/modern/LegacyLineLayoutLayout.cpp). The same declaration is
+// in rendering/line/TrailingObjects.h; this header no longer includes the line breaking headers
+// (LineWidth.h, TrailingObjects.h) to get it.
+template <class Iterator, class Run, class IsolateRun> class BidiResolverWithIsolate;
+typedef BidiResolverWithIsolate<LegacyInlineIterator, BidiRun, BidiIsolatedRun> InlineBidiResolver;
 
 class LegacyLineLayout {
     WTF_MAKE_TZONE_ALLOCATED(LegacyLineLayout);

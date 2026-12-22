@@ -26,6 +26,7 @@
 #include "config.h"
 #include "FlexFormattingContext.h"
 
+#include "BaselineAlignment.h"
 #include "FlexFormattingUtils.h"
 #include "RenderBoxInlines.h"
 #include "RenderFlexibleBox.h"
