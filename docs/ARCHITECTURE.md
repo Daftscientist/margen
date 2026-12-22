@@ -134,7 +134,10 @@ Only normal dependencies count. Build dependencies (`margen-build`, `cc`) run at
 | Crate | May depend on | Never reaches | Not yet cut |
 |---|---|---|---|
 | `margen-build` | — | — | — |
-| `margen-wtf` | — | — | — |
+| `margen-platform` | — | — | — |
+| `margen-host-std` | `margen-platform` | — | — |
+| `margen-host-test` | `margen-platform` | — | — |
+| `margen-wtf` | `margen-platform`, `margen-host-std` | — | — |
 | `margen-abi` | `margen-wtf` | — | — |
 | `margen-bindgen` | — | — | — |
 | `margen-skia` | `fontconfig` | — | — |
@@ -164,7 +167,7 @@ Only normal dependencies count. Build dependencies (`margen-build`, `cc`) run at
 | `leaf-compare` | — | — | — |
 <!-- check-deps: the table ends here -->
 
-`engine-tests` and `leaf-compare` hold tests across crates and depend on them for their tests only; `docshot`, `boxpaint` and `webleaf` are plain Rust. The programs in `examples/` are hosts, which may use any crate, and have no row. A new crate gets a row before it is added to the workspace.
+`engine-tests` and `leaf-compare` hold tests across crates and depend on them for their tests only; `docshot`, `boxpaint` and `webleaf` are plain Rust. `margen-wtf` links the ready-made platform host `margen-host-std` only through its default `std-host` feature (`default-features = false` leaves it out); the platform hosts depend on nothing but `margen-platform`. The programs in `examples/` are hosts, which may use any crate, and have no row. A new crate gets a row before it is added to the workspace.
 
 ## Any renderer
 
