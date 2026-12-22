@@ -53,11 +53,12 @@ FontBackendKey skiaFontBackendKey()
     return &key;
 }
 
-SkiaFontFace::SkiaFontFace(sk_sp<SkTypeface>&& typeface, const FontMetadata& metadata, Vector<hb_feature_t>&& features)
+SkiaFontFace::SkiaFontFace(sk_sp<SkTypeface>&& typeface, const FontMetadata& metadata, Vector<hb_feature_t>&& features, VerticalMetrics verticalMetrics)
     : m_metadata(metadata)
     , m_font(typeface, metadata.pointSize)
     , m_hbFont(SkiaHarfBuzzFont::getOrCreate(*typeface))
     , m_features(WTF::move(features))
+    , m_verticalMetrics(verticalMetrics)
 {
     // FontPlatformData::platformDataInit() of the Skia port.
     m_font.setEmbolden(m_metadata.isSyntheticBold);
@@ -83,10 +84,10 @@ SkiaFontFace::SkiaFontFace(sk_sp<SkTypeface>&& typeface, const FontMetadata& met
     m_font.setLinearMetrics(m_font.getHinting() == SkFontHinting::kNone && m_font.isSubpixel());
 }
 
-Ref<SkiaFontFace> SkiaFontFace::create(sk_sp<SkTypeface>&& typeface, const FontMetadata& metadata, Vector<hb_feature_t>&& features)
+Ref<SkiaFontFace> SkiaFontFace::create(sk_sp<SkTypeface>&& typeface, const FontMetadata& metadata, Vector<hb_feature_t>&& features, VerticalMetrics verticalMetrics)
 {
     RELEASE_ASSERT(typeface);
-    return adoptRef(*new SkiaFontFace(WTF::move(typeface), metadata, WTF::move(features)));
+    return adoptRef(*new SkiaFontFace(WTF::move(typeface), metadata, WTF::move(features), verticalMetrics));
 }
 
 const SkiaFontFace* SkiaFontFace::faceIfSkia(const FontPlatformData& platformData)
@@ -169,7 +170,7 @@ Ref<FontBackendFace> SkiaFontFace::copyWithSize(float size) const
 {
     auto metadata = m_metadata;
     metadata.pointSize = size;
-    return SkiaFontFace::create(m_font.refTypeface(), metadata, Vector<hb_feature_t> { m_features });
+    return SkiaFontFace::create(m_font.refTypeface(), metadata, Vector<hb_feature_t> { m_features }, m_verticalMetrics);
 }
 
 unsigned SkiaFontFace::hash() const
@@ -183,7 +184,8 @@ bool SkiaFontFace::isEqual(const FontBackendFace& other) const
     if (other.backendKey() != skiaFontBackendKey())
         return false;
     auto& otherFace = static_cast<const SkiaFontFace&>(other);
-    return SkTypeface::Equal(m_font.getTypeface(), otherFace.m_font.getTypeface()) && m_features == otherFace.m_features;
+    return SkTypeface::Equal(m_font.getTypeface(), otherFace.m_font.getTypeface()) && m_features == otherFace.m_features
+        && m_verticalMetrics == otherFace.m_verticalMetrics;
 }
 
 String SkiaFontFace::familyName() const
@@ -244,6 +246,17 @@ FontBackendMetrics SkiaFontFace::metrics() const
     result.ascent = SkScalarRoundToScalar(-metrics.fAscent);
     result.descent = SkScalarRoundToScalar(metrics.fDescent);
     result.lineGap = SkScalarToFloat(metrics.fLeading);
+    if (m_verticalMetrics == VerticalMetrics::Times) {
+        // Times has an ascent of 1825, a descent of 443 and a line gap of 87 units in an em of 2048. The line gap is
+        // counted in the descent, so that a line of `line-height: normal` is as tall as the content area of its text,
+        // as with the font's own metrics (Noto Serif has no line gap). The CSS tests compare the two: with a
+        // separate line gap, an inline background is a pixel row shorter than the block of the same line.
+        static constexpr float timesAscent = 1825.f / 2048;
+        static constexpr float timesDescentAndLineGap = (443.f + 87.f) / 2048;
+        result.ascent = SkScalarRoundToScalar(m_font.getSize() * timesAscent);
+        result.descent = SkScalarRoundToScalar(m_font.getSize() * timesDescentAndLineGap);
+        result.lineGap = 0;
+    }
     result.capHeight = metrics.fCapHeight;
 
     float underlinePosition;

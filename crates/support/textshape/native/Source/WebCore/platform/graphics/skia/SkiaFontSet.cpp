@@ -7,6 +7,7 @@
 #if USE(SKIA) && defined(MARGEN_FONT_SET)
 
 #include "FontCascadeDescription.h"
+#include "SkiaFontBackend.h"
 #include <margen/fonts.h>
 #include <wtf/text/CharacterProperties.h>
 
@@ -89,7 +90,7 @@ sk_sp<SkiaFamilyStyles> SkiaFontSet::match(const char* label) const
     if (auto exact = find(name))
         return exact;
     if (equalLettersIgnoringASCIICase(name, "serif"_s))
-        return generic("Noto Serif"_s);
+        return generic(defaultSerifFamily);
     if (equalLettersIgnoringASCIICase(name, "monospace"_s)) {
         for (auto& family : families) {
             if (family->faces.first()->isFixedPitch())

@@ -40,7 +40,7 @@ Measured on 2026-12-22 by the engine job: the web-platform-tests figures are the
 | Plumbing | 16 of 16 programs pass |
 | Feature tests | 29 of 29 pass |
 | Web-platform-tests subset | Conformance 89.3%: 17,229 of 19,302 enrolled tests pass. Coverage 18.0%: 7,398 of 41,030 applicable test files are enrolled |
-| LayoutTests reftests | 1,159 of 1,385 tests pass (83.7%) |
+| LayoutTests reftests | 1,186 of 1,385 tests pass (85.6%) |
 
 ### Web-platform-tests subset, by area
 
@@ -60,18 +60,18 @@ The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than
 
 | Directory | Passed | Total |
 |---|---:|---:|
-| `fast/block` | 109 | 121 |
+| `fast/block` | 110 | 121 |
 | `fast/css` | 296 | 335 |
 | `fast/css-generated-content` | 9 | 17 |
 | `fast/css-grid-layout` | 40 | 41 |
 | `fast/flexbox` | 20 | 21 |
-| `fast/inline` | 184 | 198 |
+| `fast/inline` | 185 | 198 |
 | `fast/lists` | 14 | 17 |
-| `fast/multicol` | 99 | 137 |
+| `fast/multicol` | 122 | 137 |
 | `fast/replaced` | 1 | 3 |
 | `fast/selectors` | 14 | 15 |
 | `fast/table` | 73 | 75 |
-| `fast/text` | 300 | 405 |
+| `fast/text` | 302 | 405 |
 
 Most `fast/text` failures depend on fonts: WebKit's own test runner installs fonts that the CI image does not have. `fast/dynamic` is scanned too, and every reftest in it is left out because it changes the page from a script.
 

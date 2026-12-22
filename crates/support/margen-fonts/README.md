@@ -6,6 +6,12 @@ Margen's [default fonts](../../../docs/FONTS.md) and the ordered list a program 
 
 [Textshape](../textshape/README.md) opens a snapshot for matching and shaping. The [C builder](include/margen/fonts.h) takes the same sources. Neither Cargo nor the engine downloads fonts.
 
+## The default font
+
+The default font and the generic family `serif` are Noto Serif, laid out with the vertical metrics of Times. At 16px the ascent is 14px and the descent 4px, so a line of default text is 18px tall. The file's own metrics would make it 22px. Web pages and the CSS tests expect a default font as tall as Times: with a taller one, images and inline blocks in a line of default text land a pixel or more too low.
+
+[Textshape](../textshape/README.md) applies these metrics; the font file is unchanged. A page that names `Noto Serif` gets the metrics of the file. So does a host's own font that answers `serif` because its list has no Noto Serif.
+
 ## Where the files came from
 
 The eight Noto subsets come from the following OpenType files.

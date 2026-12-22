@@ -22,6 +22,8 @@ Note: 7 tests.
 
 Start by running the tests of this group in the engine job (`scripts/margen-engine --steps build,wpt,layouttests`) and reading the first failure line of three of them, to confirm the cause above before you change code.
 
+Updated 2026-12-22 by the package `gap-font-strut`: `fast/block/float/float-box-with-negative-horizontal-margin.html` passes in the engine job since the default serif has the vertical metrics of Times ([group 16](wpt-ref-default-font-strut.md#result)), and left the list. Tests that remain: 6. The change was in the font, so the cause above still stands for them.
+
 ### Done when
 
 - every test of [tests/lt-floats-legacy.txt](tests/lt-floats-legacy.txt) passes in the engine job, or the ones that still fail are named in this file with the failure line and moved to the group that owns their new cause
