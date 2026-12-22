@@ -1,0 +1,50 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# SPDX-FileCopyrightText: 2026 Margen contributors
+#
+# Builds the trace replayers of Python, Rust, C and C++ and replays every trace through them
+# (docs/TESTING.md, "One test suite, five languages"):
+#
+#   scripts/verify/wpt-bun/replay-all.sh LIBRARY TRACES OUT [PAGES]
+#
+# LIBRARY is libmargen.so (cargo build --release -p margen), TRACES the directory of traces that the Bun part of
+# scripts/verify/wpt.py wrote (--traces), OUT the results (replay.py's replay.tsv, summary.json, mismatches.txt) and
+# the replayers' build. PAGES optionally names a file listing the pages to replay. Run from the repository's root; needs
+# a C and a C++ compiler, Python 3.9 or newer, and cargo. Exit status 1 when a replayer did not build or any language
+# differs from Bun.
+set -eu
+[ $# -ge 3 ] || { echo "usage: replay-all.sh LIBRARY TRACES OUT [PAGES]" >&2; exit 2; }
+root=$(pwd)
+library=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
+traces=$2
+out=$3
+pages=${4:-}
+build=$out/build
+mkdir -p "$build"
+here=$root/scripts/verify/wpt-bun
+python3 "$here/replaygen.py" "$build"
+
+includes="-I$root/crates/margen/include -I$root/crates/margen/webapi -I$root/crates/domtree/webapi \
+  -I$root/crates/markdom/webapi -I$root/crates/cssstyle/webapi -I$root/crates/internal/margen-abi/include \
+  -I$root/bindings/c/test -I$build"
+cc=${CC:-cc}
+cxx=${CXX:-c++}
+# shellcheck disable=SC2086
+$cc -std=c11 -O2 -Wall -Wextra -Wno-unused-function $includes -o "$build/replay-c" \
+  "$root/bindings/c/tests/replay/replay.c" "$library" -lm -Wl,-rpath,"$(dirname "$library")"
+# shellcheck disable=SC2086
+$cxx -std=c++20 -O1 -Wall -Wextra -Wno-unused-function $includes -o "$build/replay-cpp" \
+  "$root/bindings/cpp/tests/replay/replay.cpp" "$library" -Wl,-rpath,"$(dirname "$library")"
+# Rust: its own small workspace on the margen crate, built into the repository's target directory so that the crates
+# already built for libmargen are reused.
+MARGEN_REPLAY_CALLS=$build/rust_calls.rs cargo build --release --quiet \
+  --manifest-path "$root/bindings/rust/tests/replay/Cargo.toml" --target-dir "$root/target"
+cp "$root/target/release/margen-replay" "$build/replay-rust"
+
+set -- --traces "$traces" --out "$out" \
+  --replayer "python=env PYTHONPATH=$root/bindings/python/src MARGEN_LIBRARY=$library python3 $root/bindings/python/tests/replay/replay.py" \
+  --replayer "rust=$build/replay-rust" \
+  --replayer "c=$build/replay-c" \
+  --replayer "cpp=$build/replay-cpp"
+[ -z "$pages" ] || set -- "$@" --pages "$pages"
+python3 "$here/replay.py" "$@"
