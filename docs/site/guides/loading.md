@@ -150,8 +150,9 @@ Some things to know:
   your private network. Only answer what you mean to: serve from one directory, allow a list of hosts, refuse the
   rest. Ready-made hooks for files and HTTP, with allow lists, limits and a recording mode, will come as separate,
   optional packages; none is part of the engine.
-- **The hook runs on the window's thread**, once per request, and answers synchronously for now. Asynchronous hooks
-  come with the promise support described in the bindings design.
+- **The hook runs on the thread whose call caused the request**, once per request, while that call waits, and answers
+  synchronously for now (see [Threads](threads.md)). Asynchronous hooks come with the promise support described in the
+  bindings design.
 - **Wait for the page** with `window.loaded()` before you read styles, geometry or output: it returns once every
   request so far has been answered and applied. Without `Load` it returns at once.
 

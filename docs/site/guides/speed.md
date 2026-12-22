@@ -4,12 +4,16 @@ order: 8
 summary: What a call costs, and how to keep big loops fast: fewer crossings, bulk results, batched work.
 ---
 
-Every call into Margen crosses from your language into native code and back. In Rust, C and C++ that crossing is a
-plain function call. In Python and Bun it costs more: tens of nanoseconds per call as designed, more today with the
-test bindings. A call that does real work (a layout, a selector match over a big page) costs what the work costs,
+Every call into Margen crosses from your language into native code and back, and, from your program's threads, over to
+the engine's thread and back. In Rust, C and C++ the crossing into native code is a plain function call. In Python and
+Bun it costs more: tens of nanoseconds per call as designed, more today with the `ctypes` and `bun:ffi` packages. The
+hand-over to the engine's thread costs a few microseconds in every language (see
+[Batch many small calls](#batch-many-small-calls)). A call that does real work (a layout, a selector match over a big page) costs what the work costs,
 whatever the language. So for speed, the question is how many crossings your loop makes.
 
 ## Targets
+
+What a call should cost on the engine's thread, as inside a batch:
 
 | Language | A call costs | Because |
 |---|---|---|
@@ -17,9 +21,9 @@ whatever the language. So for speed, the question is how many crossings your loo
 | Python | 30 to 40 ns (design target) | a generated CPython extension, the fast calling convention, attributes as type slots |
 | Bun | 10 to 20 ns (design target) | `bun:ffi` compiles each binding to a direct call; handles and numbers pass as plain values |
 
-The bindings that exist today are tested against a stand-in library and are slower than these targets (Python's
-current `ctypes` binding pays a few hundred nanoseconds per call); the targets are what the released packages are built
-to meet.
+Python's current `ctypes` binding is slower than its target (about a microsecond per call inside a batch), and every
+call in Bun is handed over; the targets are what the released packages are built to meet. The measurements are in the
+[bindings README](https://github.com/Daftscientist/margen/blob/main/bindings/README.md#on-and-off-the-document-thread).
 
 ## Ask once for many results
 
@@ -55,11 +59,25 @@ changed. That makes the order of your calls matter.
   once.
 - **Prefer classes to inline styles** when changing many elements the same way: one class rule restyles them all.
 
-## Stay on the window's thread
+## Batch many small calls
 
-In Python and Rust, a call from a thread other than the window's is handed to the window's thread, which costs far
-more than the call. Keep the work on the window's thread, or wrap a loop in `window.batch(fn)` so the whole loop
-crosses in one hop. See [Threads](threads.md).
+A call from one of your program's threads is handed to the engine's thread and waited for. That hand-over costs a few
+microseconds, far more than most calls do by themselves. It hardly shows for a handful of calls and dominates a loop of
+thousands.
+
+::: rust cpp python
+Wrap the loop in `window.batch(fn)`, so the whole loop crosses in one hop.
+:::
+
+::: c
+Put the loop in a function and run it with `margen_run_on_document_thread`, so the whole loop crosses in one hop.
+:::
+
+::: bun
+Bun has no batch, so prefer one call that does a lot, such as setting `innerHTML`, to many that each do a little.
+:::
+
+See [Threads](threads.md).
 
 ## Same object, no new wrapper
 
@@ -70,7 +88,7 @@ look it up again, and no need to cache its attributes yourself either, since rea
 ::: c
 ## In C
 
-C pays nothing to cross, but every string you are given is an allocation you free. In a hot loop, prefer members
+C has no wrapper layer to pay for, but every string you are given is an allocation you free. In a hot loop, prefer members
 that give numbers, booleans or handles (`length`, `childElementCount`, `item`) to ones that give strings, and let the
 engine compare (`classList.contains`, `matches`, `hasAttribute`) instead of reading a string out to compare it
 yourself.

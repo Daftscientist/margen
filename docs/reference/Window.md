@@ -422,58 +422,62 @@ static margen_status press_enter(margen_window* window)
 
 ## batch
 
-Runs a function on the window's thread, in one hop, and waits for it. From another thread, every call is otherwise
-handed to the window's thread one at a time; `batch` hands over the whole function at once, which is much faster for
-many small calls. On the window's own thread it simply calls the function.
+Runs a function on the window's thread, in one hop, and waits for it. Any thread may use a window: the engine runs on a
+thread of its own, and each call from your program's threads is handed to it and waited for. `batch` hands over the
+whole function at once instead, so the calls inside it are direct, which is much faster for many small calls.
 
 Errors: whatever the function raises is raised again by `batch`.
 
-Note: in C and C++ there is no hand-over: every call must be made on the window's thread (see the threads guide), and
-`batch` only calls the function.
+Note: the function runs on the window's thread, not on yours, so your thread's thread-local values are not visible
+inside it. Do not make it wait for another thread that is using the library: the two would wait for each other.
+
+Note: Python and Rust pass the window's document to the function, and Python, Rust and C++ return what it returns.
+
+Note: C has no `margen_window_batch` yet. Use `margen_run_on_document_thread(job, context)`, which does the same.
+
+Note: Bun has no `batch`: a JavaScript function cannot run on the engine's thread.
 
 ```python
-def fill():
+def fill(document):
     for n in range(100):
-        item = window.document.create_element("li")
+        item = document.create_element("li")
         item.text_content = f"Item {n}"
-        window.document.body.append_child(item)
+        document.body.append_child(item)
 
 window.batch(fill)
 ```
 
 ```ts
-window.batch(() => {
-  for (let n = 0; n < 100; n++) {
-    const item = window.document.createElement("li");
-    item.textContent = `Item ${n}`;
-    window.document.body?.appendChild(item);
-  }
-});
+// Bun has no batch: make the calls one after another, or set innerHTML once.
+for (let n = 0; n < 100; n++) {
+  const item = window.document.createElement("li");
+  item.textContent = `Item ${n}`;
+  window.document.body?.appendChild(item);
+}
 ```
 
 ```rust
-window.batch(|| {
+window.batch(|document| {
     // Many calls, one hop to the window's thread.
 })?;
 ```
 
 ```cpp
 window.batch([&] {
-    // Many calls, run as one.
+    // Many calls, one hand-over: every call in here is direct.
 });
 ```
 
 ```c
-static void fill(void* user_data)
+static void fill(void* context)
 {
-    margen_window* window = user_data;
-    (void)window; /* many calls on the window's thread */
+    margen_window* window = context;
+    (void)window; /* many calls, all direct */
 }
 
-static margen_status example(margen_window* window)
+static bool example(margen_window* window)
 {
-    margen_batch_callback callback = { fill, window, NULL };
-    return margen_window_batch(window, callback);
+    return margen_run_on_document_thread(fill, window);
 }
 ```
 
