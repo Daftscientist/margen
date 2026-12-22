@@ -1,6 +1,0 @@
-wpt-case	web-animations/interfaces/AnimationEffect/getComputedTiming.html | getComputedTiming().startTime for a negative delay
-wpt-case	web-animations/interfaces/AnimationEffect/getComputedTiming.html | getComputedTiming().startTime for a non-default iteration count and iterationStart
-wpt-case	web-animations/interfaces/AnimationEffect/getComputedTiming.html | getComputedTiming().startTime for a non-zero duration and delay
-wpt-case	web-animations/interfaces/AnimationEffect/getComputedTiming.html | getComputedTiming().startTime for an empty KeyframeEffectOptions object
-wpt-case	web-animations/interfaces/AnimationEffect/getComputedTiming.html | getComputedTiming().startTime for an infinite duration
-wpt-case	web-animations/interfaces/AnimationEffect/getComputedTiming.html | values of getComputedTiming() when a KeyframeEffect is constructed without any KeyframeEffectOptions object

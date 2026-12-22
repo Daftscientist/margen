@@ -209,6 +209,18 @@ The tests of `css/css-animations`, `css/css-transitions` and `web-animations` ar
 | The page's own clock | The cases set each animation's `currentTime`; they do not step the page with `advance(ms)`, so the stepping of a page's clock is tested by the crate's own tests only. Removed with the `Window` crate that calls `advance`. |
 | The script reader | `scripts/verify/wpt_animation_cases.py` has its own small interpreter for the pages' scripts, because `scripts/verify/jsliteral.py` reads neither negative numbers nor template strings. It could share that file's code if it learned both. |
 
+## HTML parser and animation gaps (2026-12-22)
+
+Six groups of the conformance gap list (36, 53, 38, 46, 43, 89). What they leave:
+
+| What | Status |
+|---|---|
+| `ComputedEffectTiming.idl` has no `startTime` | The engine computes `startTime` (always zero, the start of the effect's own time) and the C API and the WPT runner carry it (`margen_effect_timing.start_time`), but the member is still commented out of the IDL: enabling it changes the generated bindings of every crate that includes the dictionary, and `crates/internal/margen-bindgen/generated` must then be regenerated together. A page's `getComputedTiming().startTime` through the language bindings reads undefined until that is done. Removed with a regeneration that enables the member. |
+| `ComputedTiming::start_time` in the Rust crate | The field and its test are written in `gap-parser-anim.needs-outside.patch` (`crates/animtimeline/src/web_animations.rs` is not in the package's paths). Removed when the patch is applied. |
+| Image values that are animated while no image has loaded | `crossfadeBlend` in `cssstyle` blends two images that have no cached resource to the second image from the first sample on. The 12 `background-image`, `border-image-source`, `list-style-image` and `list-style` tests of group 38 fail until the package's patch is applied (it flips at the halfway point). Removed when the patch is applied. |
+| SVG elements outside an `<svg>` root do not take part in animations | An element made with `createElementNS(svg, "rect")` and put in the body of an HTML page gets no animated style; the same property animates on an HTML element. Real pages never do that, but the WPT runner used to, for the tags `rect` and `path`; it now makes HTML elements as `document.createElement()` does. The cause (probably the style resolution path that skips SVG elements without an SVG root) is not looked for. |
+| `css/css-animations/keyframes-tree-scoped-property-with-var.html` still fails | It needs anchor positioning (`anchor-name`, `position-anchor`, `position-area` and `@position-try`), which the engine does not do: the anchored box is painted over its anchor at the top left. See group 89 of the conformance gap list. Removed with anchor positioning in layout. |
+
 ## stylecompose (2026-12-18)
 
 ~~The `stylecompose` crate does not exist yet: it waits for the render tree's renderers ([DECISIONS.md](DECISIONS.md), "The style composer becomes a crate after the render tree has renderers"; the order is in [plans/stylecompose.md](plans/stylecompose.md)).~~ **Changed** (2026-12-22): the crate exists and owns the composer's code; what still waits for the renderers is its own build ("stylecompose (2026-12-22)" below). Nothing was stubbed.
