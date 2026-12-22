@@ -566,3 +566,9 @@ fn box_decoration_break_has_its_standard_name() {
     assert_rejects("box-decoration-break", &["none", "slice clone"]);
     assert_eq!(parse_declarations("-webkit-box-decoration-break: clone").as_deref(), Some("box-decoration-break: clone;"));
 }
+
+#[test]
+fn initial_letter_has_its_standard_name() {
+    assert_round_trips("initial-letter", &["normal", "1 2", "3"]);
+    assert_eq!(parse_declarations("-webkit-initial-letter: 3 4").as_deref(), Some("initial-letter: 3 4;"));
+}

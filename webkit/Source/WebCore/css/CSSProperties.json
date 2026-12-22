@@ -11454,13 +11454,14 @@
                 "url": "https://drafts.csswg.org/css-text-3/"
             }
         },
-        "-webkit-initial-letter": {
+        "initial-letter": {
             "animation-type": "discrete",
             "initial": "normal",
             "values": [
                 "normal"
             ],
             "codegen-properties": {
+                "aliases": ["-webkit-initial-letter"],
                 "computed-style-initial-constexpr": true,
                 "computed-style-storage-path": ["m_nonInheritedData", "rareData"],
                 "computed-style-storage-kind": "reference",

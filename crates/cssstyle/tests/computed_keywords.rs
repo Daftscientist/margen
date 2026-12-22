@@ -174,3 +174,8 @@ fn palette_mix_computes_its_percentages() {
 fn box_decoration_break_is_one_property_under_two_names() {
     check(&[("box-decoration-break", "clone", "clone"), ("-webkit-box-decoration-break", "clone", "clone")]);
 }
+
+#[test]
+fn initial_letter_is_one_property_under_two_names() {
+    check(&[("initial-letter", "1 2", "1 2"), ("initial-letter", "3", "3"), ("-webkit-initial-letter", "3 4", "3 4")]);
+}
