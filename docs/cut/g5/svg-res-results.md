@@ -152,12 +152,13 @@ branch (this package owns Sources.txt, Headers.cmake and webkit/Source/Margen): 
 - `scripts/margen-vendor --syntax-check` of every touched and new source (the 22 tree files, 24 half sources, the family
   files, SVGStages.cpp and the registrar): all OK.
 - Engine job (`scripts/margen-engine`, on Depot, on this branch rebased onto main 186563b4): the whole engine builds and
-  links (144 steps); plumbing 15 of 15, feature tests 29 of 29, WPT subset 11142 of 12465 and LayoutTests 903 of 1074,
-  both with no regression against their baselines. That is the first link of the new files together with the tree files
+  links (315 steps); plumbing 15 of 15, feature tests 29 of 29, WPT subset 13594 of 15175 and LayoutTests 903 of 1074,
+  both with no regression against their baselines (run before the rebase onto E, M and Q's merge: 11142 of 12465, same
+  result). That is the first link of the new files together with the tree files
   that call the forward-less moved members (RenderLayerPaint.cpp, RenderElementPaint.cpp, SVGResourceImage.cpp,
   LegacyRenderSVGPath.cpp).
 - Whole-engine syntax check (`scripts/margen-vendor --syntax-check-built --bundles webkit/Source/WebCore
-  webkit/Source/Margen`): checked 3,262, failed 0; the same 7 baseline files as before (SnapshotSerialize,
+  webkit/Source/Margen`): checked 3,278, failed 0; the same 7 baseline files as before (SnapshotSerialize,
   InsertListCommand, FrameDestructionObserver, LocalFrame, MarkedText, RenderLayerFilters, RenderView) are the only
   failures, and no bundle's member list differs from main's.
 - `margen-build` of the twelve crates that are packages (animtimeline, boxlayout, boxpaint, cssparse, cssstyle, domtree,
