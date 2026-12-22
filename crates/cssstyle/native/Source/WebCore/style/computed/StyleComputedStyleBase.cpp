@@ -402,7 +402,9 @@ void ComputedStyleBase::updateUsedCounterResetDirectives()
 
     for (auto& counterResetValue : m_nonInheritedData->rareData->counterReset) {
         auto& directives = map.add(counterResetValue.name.value, CounterDirectives { }).iterator->value;
-        directives.resetValue = counterResetValue.value.value;
+        // A reversed counter without a value should start from a value calculated from the elements that
+        // increment it (docs/STUBS.md); until then it starts at 0, like a counter that is not reversed.
+        directives.resetValue = counterResetValue.value ? counterResetValue.value->value : 0;
     }
 }
 

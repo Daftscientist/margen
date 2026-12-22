@@ -603,7 +603,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** list-style-type and the list-style shorthand reject symbols(&lt;symbols-type>? &lt;string>+), the anonymous counter style.
 - **Crates:** `cssparse`, `cssstyle`, `boxlayout`
 - **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Lists.cpp`; `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+CounterStyles.cpp`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
-- **Stage:** style. **Effort:** 2 days; 9.0 tests per day. **Cause is:** checked.
+- **Stage:** style. **Effort:** 2 days; 9.0 tests per day. **Cause is:** checked. **Status:** done (2026-12-22). All 18 tests pass in the engine job: web-platform-tests 14,433 to 14,456 of 16,114 together with group 63 (see there), LayoutTests unchanged at 926 of 1,108, no regression. `symbols()` is read, serialized, computed and rendered as a marker (an anonymous counter style); `<image>` symbols and `symbols()` in `counter()` stay unsupported, see [STUBS.md](../STUBS.md#symbols-and-reversed-counters-2026-12-22). The choice is in [DECISIONS.md](../DECISIONS.md#2026-12-22-symbols-and-reversed-are-css-functions-with-their-own-keywords-a-computed-counter-style-may-carry-its-symbols).
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-symbols-function.md](gaps/css-symbols-function.md)
 
@@ -1082,7 +1082,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** counter-reset does not accept reversed(&lt;name>) with an optional integer.
 - **Crates:** `cssparse`, `cssstyle`, `boxlayout`
 - **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Lists.cpp`; `crates/cssstyle/native/Source/WebCore/style/`
-- **Stage:** style. **Effort:** 2 days; 2.5 tests per day. **Cause is:** checked.
+- **Stage:** style. **Effort:** 2 days; 2.5 tests per day. **Cause is:** checked. **Status:** done for the 5 parsing tests (2026-12-22): `reversed()` is read, serialized and computed, and one more reftest passes (`counter-reset-reversed-not-list-item-start.html`, 24 gained with group 29; no regression). The count-down (the starting value of a reversed counter without an integer) is not done: about 60 reftests of `css/css-lists` (`counter-reset-reversed-*`, `foo-counter-reversed-*`, `li-value-reversed-*`) still fail, and they are in no group list. See [STUBS.md](../STUBS.md#symbols-and-reversed-counters-2026-12-22).
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-counter-reversed.md](gaps/css-counter-reversed.md)
 

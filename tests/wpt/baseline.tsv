@@ -7705,7 +7705,7 @@ css/css-lists/counter-reset-reversed-list-item-start.html	FAIL
 css/css-lists/counter-reset-reversed-list-item.html	FAIL
 css/css-lists/counter-reset-reversed-multiple.html	FAIL
 css/css-lists/counter-reset-reversed-nested.html	FAIL
-css/css-lists/counter-reset-reversed-not-list-item-start.html	FAIL
+css/css-lists/counter-reset-reversed-not-list-item-start.html	PASS
 css/css-lists/counter-reset-reversed-not-list-item.html	FAIL
 css/css-lists/counter-reset-reversed-pseudo-001.html	FAIL
 css/css-lists/counter-reset-reversed-pseudo-002.html	FAIL
@@ -7917,14 +7917,14 @@ css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "a 1
 css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "a 1 b 2 c 3 d 4 e 5" should set the property value	PASS
 css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "a\\ 8 9" should set the property value	PASS
 css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "chapter chapter 9" should set the property value	PASS
-css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "chapter reversed(chapter)" should set the property value	FAIL
+css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "chapter reversed(chapter)" should set the property value	PASS
 css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "chapter" should set the property value	PASS
 css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "first -1 second third 99" should set the property value	PASS
 css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "none" should set the property value	PASS
-css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "reversed(chapter) 9 chapter" should set the property value	FAIL
-css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "reversed(chapter)" should set the property value	FAIL
-css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "reversed(first) -1 reversed(second) third 99" should set the property value	FAIL
-css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "reversed(section) -1" should set the property value	FAIL
+css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "reversed(chapter) 9 chapter" should set the property value	PASS
+css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "reversed(chapter)" should set the property value	PASS
+css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "reversed(first) -1 reversed(second) third 99" should set the property value	PASS
+css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "reversed(section) -1" should set the property value	PASS
 css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "section -1" should set the property value	PASS
 css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "section calc(-2.5)" should set the property value	PASS
 css/css-lists/parsing/counter-reset-valid.html | e.style['counter-reset'] = "section calc(1)" should set the property value	PASS
@@ -8011,12 +8011,12 @@ css/css-lists/parsing/list-style-type-computed.html | Property list-style-type v
 css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'lower-roman'	PASS
 css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'none'	PASS
 css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'square'	PASS
-css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols("string")'	FAIL
-css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols(alphabetic "first" "second")'	FAIL
-css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols(cyclic "string")'	FAIL
-css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols(cyclic "○" "●")'	FAIL
-css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols(fixed "1")'	FAIL
-css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols(numeric "first" "second")'	FAIL
+css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols("string")'	PASS
+css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols(alphabetic "first" "second")'	PASS
+css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols(cyclic "string")'	PASS
+css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols(cyclic "○" "●")'	PASS
+css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols(fixed "1")'	PASS
+css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'symbols(numeric "first" "second")'	PASS
 css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'upper-alpha'	PASS
 css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'upper-latin'	PASS
 css/css-lists/parsing/list-style-type-computed.html | Property list-style-type value 'upper-roman'	PASS
@@ -8048,12 +8048,12 @@ css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = 
 css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "lower-roman" should set the property value	PASS
 css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "none" should set the property value	PASS
 css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "square" should set the property value	PASS
-css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(alphabetic \"first\" \"second\")" should set the property value	FAIL
-css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(cyclic \"string\")" should set the property value	FAIL
-css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(cyclic \"○\" \"●\")" should set the property value	FAIL
-css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(fixed \"1\")" should set the property value	FAIL
-css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(numeric \"first\" \"second\")" should set the property value	FAIL
-css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(symbolic \"string\")" should set the property value	FAIL
+css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(alphabetic \"first\" \"second\")" should set the property value	PASS
+css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(cyclic \"string\")" should set the property value	PASS
+css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(cyclic \"○\" \"●\")" should set the property value	PASS
+css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(fixed \"1\")" should set the property value	PASS
+css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(numeric \"first\" \"second\")" should set the property value	PASS
+css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "symbols(symbolic \"string\")" should set the property value	PASS
 css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "upper-alpha" should set the property value	PASS
 css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "upper-latin" should set the property value	PASS
 css/css-lists/parsing/list-style-type-valid.html | e.style['list-style-type'] = "upper-roman" should set the property value	PASS
@@ -8062,7 +8062,7 @@ css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "disc radi
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "inside disc" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "inside none none" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "inside none" should set the property value	PASS
-css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "inside symbols(\"a\")" should set the property value	FAIL
+css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "inside symbols(\"a\")" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "inside" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "none inside none" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "none inside" should set the property value	PASS
@@ -8073,11 +8073,11 @@ css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "outside o
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "square linear-gradient(red,blue) inside" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "square url(\"https://example.com/\") inside" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "square" should set the property value	PASS
-css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "symbols(\"a\") inside" should set the property value	FAIL
-css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "symbols(\"a\")" should set the property value	FAIL
-css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "symbols(cyclic \"a\")" should set the property value	FAIL
-css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "symbols(numeric \"a\" \"b\")" should set the property value	FAIL
-css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "symbols(symbolic \"a\")" should set the property value	FAIL
+css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "symbols(\"a\") inside" should set the property value	PASS
+css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "symbols(\"a\")" should set the property value	PASS
+css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "symbols(cyclic \"a\")" should set the property value	PASS
+css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "symbols(numeric \"a\" \"b\")" should set the property value	PASS
+css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "symbols(symbolic \"a\")" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "url(\"https://example.com/\") disc outside" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "url(\"https://example.com/\") disc" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "url(\"https://example.com/\")" should set the property value	PASS

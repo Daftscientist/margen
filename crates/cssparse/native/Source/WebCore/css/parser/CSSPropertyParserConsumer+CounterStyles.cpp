@@ -27,7 +27,9 @@
 #include "CSSPropertyParserConsumer+CounterStyles.h"
 
 #include "CSSCounterStyle.h"
+#include "CSSCounterStyleDescriptors.h"
 #include "CSSCustomIdentValue.h"
+#include "CSSFunctionValue.h"
 #include "CSSParserContext.h"
 #include "CSSParserIdioms.h"
 #include "CSSParserTokenRange.h"
@@ -37,8 +39,10 @@
 #include "CSSPropertyParserConsumer+Image.h"
 #include "CSSPropertyParserConsumer+IntegerDefinitions.h"
 #include "CSSPropertyParserConsumer+List.h"
+#include "CSSPropertyParserConsumer+Primitives.h"
 #include "CSSPropertyParserConsumer+String.h"
 #include "CSSPropertyParserState.h"
+#include "CSSStringValue.h"
 #include "CSSPropertyParsing.h"
 #include "CSSValueKeywords.h"
 #include "CSSValueList.h"
@@ -73,12 +77,55 @@ std::optional<CSS::CounterStyle> consumeUnresolvedCounterStyle(CSSParserTokenRan
     return CSS::CounterStyle { WTF::move(*customIdent) };
 }
 
+static RefPtr<CSSValue> consumeSymbolsFunction(CSSParserTokenRange& range)
+{
+    // <symbols()> = symbols( <symbols-type>? [ <string> | <image> ]+ )
+    // <symbols-type> = cyclic | numeric | alphabetic | symbolic | fixed
+    // https://drafts.csswg.org/css-counter-styles-3/#symbols-function
+    //
+    // The value is a function whose single argument is a space separated list: the symbols-type keyword
+    // (left out when it is symbolic, the default, so that both spellings serialize the same) and the strings.
+
+    // FIXME: Support <image> symbols. CSSCounterStyleDescriptors::Symbol only holds text.
+
+    ASSERT(range.peek().functionId() == CSSValueSymbols);
+
+    auto rangeCopy = range;
+    auto args = consumeFunction(rangeCopy);
+
+    auto type = CSSValueSymbolic;
+    if (auto typeKeyword = consumeIdentRaw<CSSValueCyclic, CSSValueNumeric, CSSValueAlphabetic, CSSValueSymbolic, CSSValueFixed>(args))
+        type = *typeKeyword;
+
+    CSSValueListBuilder list;
+    Vector<CSSCounterStyleDescriptors::Symbol> symbols;
+    while (!args.atEnd()) {
+        auto symbol = consumeUnresolvedString(args);
+        if (!symbol)
+            return nullptr;
+        symbols.append({ false, symbol->value });
+        list.append(CSSStringValue::create(WTF::move(*symbol)));
+    }
+
+    // Alphabetic and numeric systems need at least two symbols; the other types need one.
+    if (!CSSCounterStyleDescriptors::areSymbolsValidForSystem(toCounterStyleSystemEnum(type), symbols, { }))
+        return nullptr;
+
+    if (type != CSSValueSymbolic)
+        list.insert(0, CSSKeywordValue::create(type));
+
+    range = rangeCopy;
+    return CSSFunctionValue::create(CSSValueSymbols, CSSValueList::createSpaceSeparated(WTF::move(list)));
+}
+
 RefPtr<CSSValue> consumeCounterStyle(CSSParserTokenRange& range, CSS::PropertyParserState& state)
 {
     // <counter-style> = <counter-style-name excluding=none> | <symbols()>
     // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style
 
-    // FIXME: Implement support for `symbols()`.
+    if (range.peek().functionId() == CSSValueSymbols)
+        return consumeSymbolsFunction(range);
+
     if (isPredefinedCounterStyle(range.peek().id()))
         return CSSKeywordValue::create(range.consumeIncludingWhitespace().id());
 

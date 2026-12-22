@@ -8,6 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | style |
 | Crates | `cssparse`, `cssstyle`, `boxlayout` |
 | Effort estimate | 2 days |
+| Status | done for the 5 parsing tests (2026-12-22); the count-down is not done, see below |
 | How sure the cause is | checked (test, failure line and engine code read) |
 
 ### Cause
@@ -35,3 +36,7 @@ counter-reset does not accept reversed(&lt;name>) with an optional integer.
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight packages `cssom-live`, `boxlayout-2 and g5-modern` own part of the same paths; start after they merge or coordinate the paths
+
+### Result
+
+The 5 tests of `counter-reset-valid.html` pass; `counter-reset-reversed-not-list-item-start.html` (a reftest with an explicit start value) passes too. Not done: the count-down of a reversed counter that has no integer. The specification calculates its starting value from the elements that increment it, inside `planCounter` and `CounterNode` in `rendering/` (outside this package's paths), so the counter starts at 0 for now. About 60 other reftests of `css/css-lists` test exactly that (`counter-reset-reversed-*`, `foo-counter-reversed-*`, `li-value-reversed-*`); they are in no group of the plan and should be one new group with `rendering/RenderCounter.cpp`, `rendering/CounterNode.cpp` and `rendering/RenderListItem.cpp` as its files. Recorded in `docs/STUBS.md`.
