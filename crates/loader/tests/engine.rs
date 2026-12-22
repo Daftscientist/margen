@@ -17,6 +17,8 @@ extern "C" {
     fn margen_loader_engine_test_content_security_policy() -> std::ffi::c_int;
     fn margen_loader_engine_test_redirects() -> std::ffi::c_int;
     fn margen_loader_engine_test_without_hook() -> std::ffi::c_int;
+    fn margen_loader_engine_test_controls_in_a_page() -> std::ffi::c_int;
+    fn margen_loader_engine_test_record_then_replay() -> std::ffi::c_int;
 }
 
 fn run(test: unsafe extern "C" fn() -> std::ffi::c_int) {
@@ -52,4 +54,14 @@ fn redirects_are_followed_and_checked() {
 #[test]
 fn without_a_hook_only_data_urls_load() {
     run(margen_loader_engine_test_without_hook);
+}
+
+#[test]
+fn controls_refuse_private_addresses_apply_rules_and_limits_to_a_page() {
+    run(margen_loader_engine_test_controls_in_a_page);
+}
+
+#[test]
+fn a_page_recorded_then_replayed_gets_the_same_answers() {
+    run(margen_loader_engine_test_record_then_replay);
 }

@@ -44,6 +44,11 @@
 
 extern crate alloc;
 
+// The engine side's C++ (shim/) uses CachedFont, whose code the cssstyle crate compiles; no Rust here names it, so it
+// is linked by name.
+#[cfg(feature = "engine")]
+use cssstyle as _;
+
 pub mod address;
 mod cache;
 mod ffi;

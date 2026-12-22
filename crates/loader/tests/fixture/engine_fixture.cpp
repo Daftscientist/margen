@@ -34,6 +34,8 @@ int margen_loader_engine_test_images_and_data_urls(void);
 int margen_loader_engine_test_content_security_policy(void);
 int margen_loader_engine_test_redirects(void);
 int margen_loader_engine_test_without_hook(void);
+int margen_loader_engine_test_controls_in_a_page(void);
+int margen_loader_engine_test_record_then_replay(void);
 }
 
 namespace {
@@ -128,19 +130,31 @@ struct Page {
     Ref<HostResourceRequester> requester;
 };
 
-Page makePage(Site* site, HostResourceRequester::Policy policy = { })
+// The same page with any hook (controls, a replay); a null hook is a page with no hook. The hook is not taken.
+Page makePageWithHook(margen_load_hook* hook, HostResourceRequester::Policy policy = { })
 {
     Ref settings = Settings::create();
     Ref<Document> document = HTMLDocument::create(HTMLDocument::HostConstruction { }, nullptr, settings.get(), URL { "https://example.com/page.html"_s });
     HostResourceRequester::giveDocumentTheOriginOfItsURL(document);
-    margen_loader* loader = nullptr;
-    if (site) {
-        margen_load_hook* hook = margen_load_hook_new(serve, site, nullptr);
-        loader = margen_loader_new(hook);
-        margen_load_hook_release(hook);
-    }
+    margen_loader* loader = hook ? margen_loader_new(hook) : nullptr;
     Ref requester = HostResourceRequester::create(document, loader, policy);
     return { WTF::move(document), WTF::move(requester) };
+}
+
+// A hook that serves `site` (a new reference).
+margen_load_hook* siteHook(Site& site)
+{
+    return margen_load_hook_new(serve, &site, nullptr);
+}
+
+Page makePage(Site* site, HostResourceRequester::Policy policy = { })
+{
+    if (!site)
+        return makePageWithHook(nullptr, policy);
+    margen_load_hook* hook = siteHook(*site);
+    auto page = makePageWithHook(hook, policy);
+    margen_load_hook_release(hook);
+    return page;
 }
 
 CachedResourceRequest request(const char* url, FetchOptions::Mode mode = FetchOptions::Mode::NoCors)
@@ -424,5 +438,229 @@ int margen_loader_engine_test_without_hook(void)
         auto data = page.requester->requestCSSStyleSheet(request("data:text/css,a%7Bb:c%7D"));
         CHECK(!!data && data.value()->status() == CachedResource::Cached);
     }
+    return failures;
+}
+
+namespace {
+
+// How one load ended, in words: the status, type and size of what loaded, or the error.
+String describe(const CachedResource& resource)
+{
+    if (resource.errorOccurred())
+        return makeString("error: "_s, resource.resourceError().localizedDescription());
+    if (resource.status() != CachedResource::Cached)
+        return "not loaded"_s;
+    auto& response = resource.response();
+    return makeString(response.httpStatusCode(), ' ', response.mimeType(), ' ', resource.encodedSize(), " bytes"_s);
+}
+
+// What a page got from its subresources: a style sheet with an @import, a cross-origin font that allows any origin,
+// and an image. Two loads of the same page compare equal when the engine applied the same answers.
+struct PageResult {
+    String sheet;
+    String imported;
+    String font;
+    String image;
+    bool operator==(const PageResult&) const = default;
+};
+
+PageResult loadPage(Page& page)
+{
+    PageResult result;
+    if (auto sheet = page.requester->requestCSSStyleSheet(request("https://example.com/a.css"))) {
+        Ref resource = sheet.value();
+        settle(page.requester);
+        result.sheet = makeString(describe(resource), ": "_s, resource->errorOccurred() ? String { } : text(resource));
+    } else
+        result.sheet = makeString("refused: "_s, sheet.error().localizedDescription());
+
+    ImportClient client;
+    CSSImportRequest importRequest;
+    if (RefPtr fetch = requestCSSImport(page.requester.get(), URL { "https://example.com/b.css"_s }, importRequest, client)) {
+        fetch->start();
+        settle(page.requester);
+        result.imported = fetch->errorOccurred() ? "error"_s : client.m_text;
+        fetch->stop();
+    }
+
+    if (auto font = page.requester->requestFont(request("https://fonts.example/open.woff2"), false)) {
+        Ref resource = font.value();
+        page.requester->beginLoadFont(resource);
+        settle(page.requester);
+        result.font = makeString(describe(resource), ", Access-Control-Allow-Origin "_s, resource->response().httpHeaderField(HTTPHeaderName::AccessControlAllowOrigin));
+    } else
+        result.font = makeString("refused: "_s, font.error().localizedDescription());
+
+    if (auto image = page.requester->requestImage(request("https://example.com/i.png"), ImageLoading::Immediate); image && image.value()) {
+        RefPtr resource = image.value();
+        settle(page.requester);
+        result.image = describe(*resource);
+    } else
+        result.image = "refused"_s;
+    return result;
+}
+
+// Loads `url` as a style sheet and gives how it ended.
+String loadSheet(Page& page, const char* url)
+{
+    auto result = page.requester->requestCSSStyleSheet(request(url));
+    if (!result)
+        return makeString("refused: "_s, result.error().localizedDescription());
+    Ref sheet = result.value();
+    for (int i = 0; i < 30 && page.requester->pendingCount(); ++i)
+        page.requester->poll();
+    return describe(sheet);
+}
+
+// Controls around the fake site, set up by `configure`, as a hook (a new reference) and the controls themselves.
+struct Controlled {
+    margen_load_controls* controls;
+    margen_load_hook* hook;
+};
+
+template<typename Configure>
+Controlled controlled(Site& site, Configure&& configure)
+{
+    margen_load_hook* inner = siteHook(site);
+    margen_load_controls* controls = margen_load_controls_new(inner);
+    margen_load_hook_release(inner);
+    configure(controls);
+    return { controls, margen_load_controls_hook(controls) };
+}
+
+void release(Controlled& controlled)
+{
+    margen_load_hook_release(controlled.hook);
+    margen_load_controls_release(controlled.controls);
+}
+
+} // namespace
+
+// The controls wrapper between a page and its hook: private addresses, rules and limits act on the engine's requests.
+int margen_loader_engine_test_controls_in_a_page(void)
+{
+    failures = 0;
+    {
+        // Private and local addresses are refused by default, before the site is asked; public ones load.
+        Site site;
+        auto wrapped = controlled(site, [](margen_load_controls*) { });
+        {
+            auto page = makePageWithHook(wrapped.hook);
+            for (const char* url : { "http://127.0.0.1/a.css", "http://localhost:8080/a.css", "http://192.168.1.20/a.css", "http://[::1]/a.css", "http://169.254.169.254/latest/meta-data", "http://0x7f.1/a.css" }) {
+                String outcome = loadSheet(page, url);
+                if (!outcome.contains("private and local addresses are refused"_s)) {
+                    std::fprintf(stderr, "%s: %s\n", url, outcome.utf8().data());
+                    CHECK(false);
+                }
+            }
+            CHECK(site.asked.empty());
+            CHECK(loadSheet(page, "https://example.com/b.css") == "200 text/css 17 bytes"_s);
+            CHECK(site.asked.size() == 1);
+        }
+        CHECK(margen_load_controls_log_count(wrapped.controls) == 7);
+        CHECK(!margen_load_controls_log_loaded(wrapped.controls, 0));
+        CHECK(margen_load_controls_log_error_kind(wrapped.controls, 0) == MARGEN_LOAD_ERROR_REFUSED);
+        CHECK(margen_load_controls_log_loaded(wrapped.controls, 6));
+        release(wrapped);
+    }
+    {
+        // Allowing them lets the request through to the hook (the fake site answers 404 for it).
+        Site site;
+        auto wrapped = controlled(site, [](margen_load_controls* controls) { margen_load_controls_allow_private_addresses(controls, true); });
+        {
+            auto page = makePageWithHook(wrapped.hook);
+            CHECK(loadSheet(page, "http://127.0.0.1/a.css").contains("status 404"_s));
+            CHECK(site.asked.size() == 1);
+        }
+        release(wrapped);
+    }
+    {
+        // Rules: fonts are denied, and only example.com is allowed.
+        Site site;
+        auto wrapped = controlled(site, [](margen_load_controls* controls) {
+            margen_load_controls_allow(controls, margen_str { }, str("example.com"), margen_str { }, -1);
+            margen_load_controls_deny(controls, margen_str { }, margen_str { }, margen_str { }, MARGEN_LOAD_KIND_FONT);
+        });
+        {
+            auto page = makePageWithHook(wrapped.hook);
+            PageResult result = loadPage(page);
+            CHECK(result.sheet.startsWith("200 text/css"_s));
+            CHECK(result.image.startsWith("200 image/png"_s));
+            CHECK(result.font.contains("deny rule 1"_s));
+            CHECK(loadSheet(page, "https://other.example/x.css").contains("no allow rule matches"_s));
+            for (auto& url : site.asked)
+                CHECK(url.find("fonts.example") == std::string::npos && url.find("other.example") == std::string::npos);
+        }
+        release(wrapped);
+    }
+    {
+        // Limits: bytes per response, requests, and redirects, which the engine follows and the controls count.
+        Site site;
+        auto wrapped = controlled(site, [](margen_load_controls* controls) {
+            margen_load_controls_limit(controls, MARGEN_LOAD_LIMIT_RESPONSE_BYTES, 20);
+            margen_load_controls_limit(controls, MARGEN_LOAD_LIMIT_REDIRECTS, 0);
+            margen_load_controls_limit(controls, MARGEN_LOAD_LIMIT_REQUESTS, 5);
+        });
+        {
+            auto page = makePageWithHook(wrapped.hook);
+            // Requests 1 to 6: a.css (38 bytes, too big), b.css, redirect.css and the b.css it redirects to (refused:
+            // a redirect is a request too), b.css (the fifth), b.css (the sixth, over the limit).
+            CHECK(loadSheet(page, "https://example.com/a.css").contains("over the limit of 20 bytes per response"_s));
+            CHECK(loadSheet(page, "https://example.com/b.css") == "200 text/css 17 bytes"_s);
+            CHECK(loadSheet(page, "https://example.com/redirect.css").contains("the limit of 0 redirects"_s));
+            CHECK(loadSheet(page, "https://example.com/b.css") == "200 text/css 17 bytes"_s);
+            CHECK(loadSheet(page, "https://example.com/b.css").contains("the limit of 5 requests"_s));
+        }
+        release(wrapped);
+    }
+    return failures;
+}
+
+// A page loaded through controls that record, then loaded again from the recording alone (saved to bytes and read
+// back), gets the same answers applied, and the site is not asked again.
+int margen_loader_engine_test_record_then_replay(void)
+{
+    failures = 0;
+    Site site;
+    margen_load_recording* recording = margen_load_recording_new();
+    PageResult first;
+    {
+        auto wrapped = controlled(site, [&](margen_load_controls* controls) { margen_load_controls_record(controls, recording); });
+        {
+            auto page = makePageWithHook(wrapped.hook);
+            first = loadPage(page);
+        }
+        release(wrapped);
+    }
+    CHECK(first.sheet == "200 text/css 38 bytes: @import url(b.css); p { color: green }"_s);
+    CHECK(first.imported == "q { color: blue }"_s);
+    CHECK(first.font == "200 font/woff2 9 bytes, Access-Control-Allow-Origin *"_s);
+    CHECK(first.image.startsWith("200 image/png"_s));
+    size_t asked = site.asked.size();
+    CHECK(asked == 4);
+    CHECK(margen_load_recording_count(recording) == 4);
+
+    // Saved and read back, as a host keeps a recording between runs.
+    std::vector<uint8_t> bytes(margen_load_recording_save(recording, nullptr, 0));
+    margen_load_recording_save(recording, bytes.data(), bytes.size());
+    margen_load_recording_release(recording);
+    margen_load_recording* restored = nullptr;
+    CHECK(margen_load_recording_load(bytes.data(), bytes.size(), &restored) == MARGEN_OK);
+    if (!restored)
+        return failures;
+
+    margen_load_hook* replay = margen_load_recording_replay(restored);
+    {
+        auto page = makePageWithHook(replay);
+        PageResult second = loadPage(page);
+        CHECK(second == first);
+        if (!(second == first))
+            std::fprintf(stderr, "replayed: %s | %s | %s | %s\n", second.sheet.utf8().data(), second.imported.utf8().data(), second.font.utf8().data(), second.image.utf8().data());
+        // What the recording does not hold is not found, never fetched.
+        CHECK(loadSheet(page, "https://example.com/redirect.css").startsWith("error: "_s));
+    }
+    CHECK(site.asked.size() == asked);
+    margen_load_hook_release(replay);
+    margen_load_recording_release(restored);
     return failures;
 }
