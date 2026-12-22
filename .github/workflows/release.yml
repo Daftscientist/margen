@@ -1,0 +1,147 @@
+# A release: the SDK for C and C++, the Python wheel, the npm packages for Bun and the Rust crates, built from one commit,
+# tried in clean images, and published.
+#
+#   vX.Y.Z        a release: everything below, then publishing (GitHub release, PyPI, npm, crates.io)
+#   test-vX.Y.Z   a rehearsal: everything but publishing. Run it on any commit to see what a release would do
+#   (manual run)  a rehearsal on the branch you pick, tagged test-v<version of Cargo.toml>
+#
+# X.Y.Z must be the version of the workspace (Cargo.toml). The design is docs/DISTRIBUTION.md; how a user installs the results is
+# docs/INSTALL.md; the credentials and settings this workflow needs are listed at the end of docs/DISTRIBUTION.md.
+#
+# The engine is built on a Depot builder, like the engine and bindings workflows (it needs the secret DEPOT_TOKEN and the variables
+# DEPOT_PROJECT and DEPOT_ORG); the same build is `distribution/dry-run` on a developer's machine.
+
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+', 'test-v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Which release is this
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      version: ${{ steps.plan.outputs.version }}
+      publish: ${{ steps.plan.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$REF_TYPE" = tag ]; then tag=$REF_NAME
+          else tag=test-v$(python3 -c 'import tomllib;print(tomllib.load(open("Cargo.toml","rb"))["workspace"]["package"]["version"])'); fi
+          python3 distribution/package.py plan --tag "$tag" | tee -a "$GITHUB_OUTPUT"
+          # Only a pushed release tag publishes: a rehearsal, or a manual run, never does.
+          if [ "$REF_TYPE" != tag ]; then sed -i 's/^publish=.*/publish=false/' "$GITHUB_OUTPUT"; fi
+      - name: The tools of the release are what the repository says they are
+        run: |
+          python3 distribution/notices.py --check
+          python3 -m unittest discover -s distribution/tests -v
+
+  build:
+    name: Build, pack and try every package
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      DEPOT_TOKEN: ${{ secrets.DEPOT_TOKEN }}
+      DEPOT_PROJECT: ${{ vars.DEPOT_PROJECT }}
+      DEPOT_ORG: ${{ vars.DEPOT_ORG }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the Depot credentials
+        run: |
+          [ -n "$DEPOT_TOKEN" ] && [ -n "$DEPOT_PROJECT" ] && [ -n "$DEPOT_ORG" ] && exit 0
+          echo "::error::The secret DEPOT_TOKEN and the variables DEPOT_PROJECT and DEPOT_ORG must be set: the engine is built on Depot."
+          exit 1
+      - uses: depot/setup-action@v1
+      - name: Build, pack and try
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: distribution/dry-run "$TAG"
+      - name: Summarize
+        if: always()
+        run: |
+          { echo "## Release ${{ needs.plan.outputs.tag }}"; echo; echo '```'
+            cat build/.release/summary.txt build/.release/smoke-*.txt 2>/dev/null
+            echo '```'; echo; echo '```'; cat build/.release/release.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release
+          path: |
+            build/.release/release
+            build/.release/crates
+            build/.release/*.log
+            build/.release/*.txt
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    name: Publish
+    if: needs.plan.outputs.publish == 'true'
+    needs: [plan, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # The environment holds the credentials below and can require a person's approval.
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      TAG: ${{ needs.plan.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: artifacts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: https://registry.npmjs.org
+      - name: Check that what is published is what was tried
+        run: |
+          cd artifacts/release && sha256sum --check SHA256SUMS
+
+      # The release page first: the crates download the SDK from it when they are built.
+      - name: GitHub release (the SDK, the packages and the checksums)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd artifacts/release
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes ./*.tar.gz ./*.tar.gz.sha256 ./*.whl ./*.tgz ./*.crate SHA256SUMS
+
+      - name: PyPI (trusted publishing)
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: artifacts/release
+          skip-existing: true
+
+      # The platform package before the package that depends on it.
+      - name: npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          cd artifacts/release
+          for package in margen-margen-*.tgz; do npm publish --provenance --access public "$package"; done
+          npm publish --provenance --access public margen-[0-9]*.tgz
+
+      # margen-abi first, then margen, which depends on it (cargo orders the workspace). The crates were built and tested against the
+      # release page's archives by the build job; publishing does not build them again.
+      - name: crates.io
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: cargo publish --workspace --no-verify --manifest-path artifacts/crates/Cargo.toml

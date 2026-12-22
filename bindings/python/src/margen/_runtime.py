@@ -19,6 +19,7 @@ import sys
 import threading
 import traceback
 from ctypes import POINTER, byref, c_bool, c_int32, c_size_t, c_uint32, c_void_p
+from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 
 from .errors import exception_for
@@ -78,11 +79,15 @@ _engine_thread: Optional[int] = None
 
 def _candidate_names():
     if sys.platform == "win32":
-        yield "margen.dll"
+        filename = "margen.dll"
     elif sys.platform == "darwin":
-        yield "libmargen.dylib"
+        filename = "libmargen.dylib"
     else:
-        yield "libmargen.so"
+        filename = "libmargen.so"
+    bundled = Path(__file__).with_name(filename)
+    if bundled.is_file():
+        yield str(bundled)
+    yield filename
     found = ctypes.util.find_library("margen")
     if found:
         yield found
@@ -95,8 +100,9 @@ def load(path: Optional[str] = None) -> ctypes.CDLL:
     (docs/BINDINGS.md, section 18), and loading sets the engine up on it (`margen_init`). Dropping a handle on another
     thread is allowed, it is released later.
 
-    `path` names the library file. Without it, the environment variable `MARGEN_LIBRARY` is used, then the platform's
-    usual search for `margen`. Calling `load` again after a successful load returns the same library.
+    `path` names the library file. Without it, the environment variable `MARGEN_LIBRARY` is used, followed by the bundled
+    library and the platform's usual search for `margen`. Calling `load` again after a successful load returns the same
+    library.
     """
     global _library, _engine_thread
     with _load_lock:
