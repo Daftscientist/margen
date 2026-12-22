@@ -1547,6 +1547,7 @@ platform/graphics/Path.cpp
 platform/graphics/PathImpl.cpp
 platform/graphics/PathSegment.cpp
 platform/graphics/PathSegmentData.cpp
+platform/graphics/PathBackend.cpp
 platform/graphics/PathStream.cpp
 platform/graphics/PathTraversalState.cpp
 platform/graphics/PathUtilities.cpp
@@ -1627,6 +1628,7 @@ platform/graphics/filters/FilterFunction.cpp
 platform/graphics/filters/FilterImage.cpp
 platform/graphics/filters/FilterOperation.cpp
 platform/graphics/filters/FilterOperations.cpp
+platform/graphics/filters/FilterOutsets.cpp
 platform/graphics/filters/FilterRenderingMode.cpp
 platform/graphics/filters/FilterResults.cpp
 platform/graphics/filters/PointLightSource.cpp
