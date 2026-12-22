@@ -85,9 +85,10 @@ inline bool RenderElement::isBlockBox() const
 
 inline bool RenderElement::hasPotentiallyScrollableOverflow() const
 {
-    // We only need to test one overflow dimension since 'visible' and 'clip' always get accompanied
-    // with 'clip' or 'visible' in the other dimension (see Style::Adjuster::adjust).
-    return hasNonVisibleOverflow() && style().overflowX() != Overflow::Clip && style().overflowX() != Overflow::Visible;
+    // 'visible' next to a scrolling axis computes to 'auto', but 'clip' stays 'clip' (see Style::Adjuster::adjust), so
+    // "overflow: clip scroll" and "overflow: hidden clip" have one axis that scrolls and one that does not: test both.
+    auto scrolls = [](Overflow overflow) { return overflow != Overflow::Clip && overflow != Overflow::Visible; };
+    return hasNonVisibleOverflow() && (scrolls(style().overflowX()) || scrolls(style().overflowY()));
 }
 
 inline bool RenderElement::isBeforeContent() const
