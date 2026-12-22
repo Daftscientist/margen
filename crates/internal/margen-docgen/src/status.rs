@@ -10,7 +10,8 @@
 use crate::lang::Lang;
 use crate::markdown::{self, escape, Heading};
 use crate::page::{Page, Piece, Section};
-use crate::Docs;
+use crate::{refpages, Docs};
+use std::collections::BTreeMap;
 use std::fmt::Write;
 
 /// What proves that a language can do a job.
@@ -84,6 +85,7 @@ fn table(text: &str) -> impl Iterator<Item = Vec<String>> + '_ {
 pub fn page(docs: &Docs) -> Page {
     let mut pieces = Vec::new();
     pieces.push(jobs(docs));
+    pieces.push(waiting(docs));
     pieces.push(Piece::Markdown(packages(docs)));
     let mut parts = String::from("## The parts of the engine\n\n| Part | Today |\n|---|---|\n");
     for (part, today) in &docs.facts.parts {
@@ -159,9 +161,30 @@ fn jobs(docs: &Docs) -> Piece {
     Piece::Html { html, markdown: md, headings: vec![Heading { level: 2, id: id.into(), text: title.into() }] }
 }
 
-/// How many members a language's reference lists.
+/// How many members of a language work today.
 pub fn calls(docs: &Docs, lang: Lang) -> usize {
-    crate::refpages::interfaces(docs, lang).iter().filter_map(|(_, i, _)| docs.surface.members(lang, i)).map(|m| m.len()).sum()
+    refpages::interfaces(docs, lang).iter().map(|(_, i, _)| refpages::members(docs, lang, i).iter().filter(|m| m.works()).count()).sum()
+}
+
+/// The members that exist and do not do their job yet, by the badge they have in the reference. C has every member, so it
+/// says it for all languages.
+fn waiting(docs: &Docs) -> Piece {
+    let (id, title) = ("calls-that-do-not-work-yet", "Calls that do not work yet");
+    let mut by_badge: BTreeMap<&str, Vec<String>> = BTreeMap::new();
+    for (_, interface, _) in refpages::interfaces(docs, Lang::C) {
+        for m in refpages::members(docs, Lang::C, interface).iter().filter(|m| !m.works()) {
+            by_badge.entry(m.badge.unwrap_or_default()).or_default().push(format!("{interface}.{}", m.web));
+        }
+    }
+    let text = "The reference marks each of them with a badge. The rest ran before these docs were built.";
+    let mut html = format!("<h2 id=\"{id}\">{title}</h2><p>{text}</p>");
+    let mut md = format!("## {title}\n\n{text}\n");
+    for (badge, names) in &by_badge {
+        let list: String = names.iter().map(|n| format!("<code>{}</code> ", refpages::breakable(n))).collect();
+        write!(html, "<details class=\"fold\"><summary>{badge} ({})</summary><p class=\"names\">{list}</p></details>", names.len()).unwrap();
+        writeln!(md, "\n**{badge} ({}):** {}", names.len(), names.join(", ")).unwrap();
+    }
+    Piece::Html { html, markdown: md, headings: vec![Heading { level: 2, id: id.into(), text: title.into() }] }
 }
 
 fn packages(docs: &Docs) -> String {

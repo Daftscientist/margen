@@ -523,7 +523,7 @@ sheets = document.styleSheets
 
 ## createElement
 
-Makes a new element with the given tag name, not yet in the document: add it with `append`, `insertBefore` or similar.
+Makes a new element with the given tag name, not yet in the document. Add it with `appendChild`.
 In an HTML document the name is lower-cased and the element is in the HTML namespace, so `createElement("DIV")` makes
 a `<div>` that is an `HTMLDivElement`.
 
@@ -605,7 +605,7 @@ text = document.createTextNode("Saved at 10:42")
 
 Makes a CDATA section (`<![CDATA[...]]>`), which exists only in XML documents.
 
-Returns: the new `CDATASection`.
+Returns: the new CDATA section.
 
 Errors: `NotSupportedError` in an HTML document; `InvalidCharacterError` if the data contains `]]>`.
 
@@ -693,7 +693,7 @@ attribute = document.createAttributeNS("http://www.w3.org/1999/xlink", "xlink:hr
 ## createEvent
 
 The old way to make an event: pass the name of an event interface (`"Event"`, `"MouseEvent"`, `"CustomEvent"`), then
-call the event's `init...` method before dispatching it. Prefer the event's constructor (`new Event("change")`).
+start it with its own old method before you send it. Prefer the constructor of the event.
 
 Returns: a new, uninitialised event of that interface.
 

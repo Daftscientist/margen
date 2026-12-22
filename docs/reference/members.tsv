@@ -156,7 +156,6 @@ Range.isPointInRange	Says whether a position is in the range.
 Range.comparePoint	Says whether a position is before (-1), in (0) or after (1) the range.
 Range.intersectsNode	Says whether any part of a node is in the range.
 Range.toString	The text in the range.
-Range.expand	Grows the range to whole words, sentences or blocks.
 Range.compareNode	Says where a node is, as one of the `NODE_` constants.
 Range.createContextualFragment	Parses HTML as if it stood where the range starts.
 AbstractRange.startContainer	The node the range starts in.

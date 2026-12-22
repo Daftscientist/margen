@@ -3,9 +3,10 @@
 
 //! What the examples of the reference gave when they last ran.
 //!
-//! The program `reference` of each language, made by [`crate::trials`] or, for Python and Bun, written by hand, prints `== Interface.member`, then the
-//! results, then `done` if the example ran to its end. Only such an example reaches a page. `check.py` makes sure that the
-//! recorded results belong to the programs as they are, and [`Results::check`] that the programs belong to the sources.
+//! The program `reference` of each language (made by [`crate::trials`]; written by hand for Python and Bun) prints
+//! `== Interface.member`, then the results, then `done` if the example ran to its end. Only such an example reaches a
+//! page. `check.py` makes sure that the recorded results belong to the programs as they are, and [`Results::check`] that
+//! the programs belong to the sources.
 
 use crate::lang::Lang;
 use crate::programs::Programs;
@@ -18,6 +19,14 @@ pub struct Results {
     ran: BTreeMap<(Lang, String), (String, String)>,
     /// What did not run to its end, with what it printed.
     failed: Vec<(Lang, String, String)>,
+}
+
+/// Why an example stopped.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Failure {
+    /// The engine has the member, and a setting that nothing can change turns it off.
+    SwitchedOff,
+    Broken,
 }
 
 impl Results {
@@ -52,6 +61,13 @@ impl Results {
     /// The examples of a language that stopped with an error, and the error.
     pub fn failed(&self, lang: Lang) -> impl Iterator<Item = (&str, &str)> {
         self.failed.iter().filter(move |(l, ..)| *l == lang).map(|(_, name, result)| (name.as_str(), result.as_str()))
+    }
+
+    /// Why the example of a member stopped, if it did.
+    pub fn failure(&self, lang: Lang, interface: &str, member: &str) -> Option<Failure> {
+        let name = format!("{interface}.{member}");
+        let (_, error) = self.failed(lang).find(|(n, _)| *n == name)?;
+        Some(if error.contains("disabled by a runtime setting") { Failure::SwitchedOff } else { Failure::Broken })
     }
 
     /// Says when the generated programs are not the ones the sources give now.

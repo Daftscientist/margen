@@ -4,7 +4,7 @@
 // The examples of the Bun reference: one function for each member the package has. The site shows the lines between the
 // marks, and what they gave. Each example starts from a fresh page.
 
-import { Document, Element, Event, Window } from "margen";
+import { Document, Element, Event, EventListener, Window } from "margen";
 
 function show_result(name, value) {
   console.log(name, "=", typeof value === "string" ? JSON.stringify(value) : String(value));
@@ -106,6 +106,13 @@ const examples = {
     const kind = new Event("click").type;
     // [example end]
     show_result("kind", kind);
+  },
+  "EventListener.constructor"({ element }) {
+    // [example EventListener.constructor]
+    const listener = new EventListener((event) => console.log(event.type));
+    element.addEventListener("click", listener);
+    element.dispatchEvent(new Event("click"));
+    // [example end]
   },
   "EventTarget.addEventListener"({ element }) {
     // [example EventTarget.addEventListener]

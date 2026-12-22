@@ -3,6 +3,15 @@
 Document.createProcessingInstruction.target	the name after `<?`
 Document.getElementsByTagName.qualified_name	the name of the element, or `"*"` for all
 Element.getElementsByTagName.qualified_name	the name of the element, or `"*"` for all
+Window.constructor.base_url	the page's own address, which others start from; `about:blank` when left out
+Window.constructor.color_scheme	`"light"` or `"dark"`; `"light"` when left out
+Window.constructor.content_type	`"text/html"` or an XML type; `"text/html"` when left out
+Window.constructor.device_pixel_ratio	how many device pixels make one CSS pixel; 1 when left out
+Window.constructor.engines	what to run on the page, such as `Style`; none when left out
+Window.constructor.height	in CSS pixels; 720 when left out
+Window.constructor.html	the page; empty when left out
+Window.constructor.media_type	`"screen"` or `"print"`; `"screen"` when left out
+Window.constructor.width	in CSS pixels; 1280 when left out
 announcement	what to say
 attr	the attribute to add or take away
 before	what to put it in front of; nothing means at the end

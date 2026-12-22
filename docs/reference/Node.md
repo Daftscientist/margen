@@ -47,7 +47,7 @@ name = node.nodeName
 ## baseURI
 
 The absolute URL relative links in this node's document are resolved against: the document's `<base href>` if it has
-one, otherwise the window's `baseURL`.
+one, otherwise the base URL of the window.
 
 Returns: the URL.
 
@@ -293,7 +293,7 @@ isDefault = node.isDefaultNamespace("http://www.w3.org/1999/xhtml")
 
 ## insertBefore
 
-Inserts a node as a child of this one, just before `child`; with `child` null it goes at the end, like `appendChild`.
+Inserts a node as a child of this one, just before `child`. Without `child` it goes at the end, like `appendChild`.
 If the node is already somewhere in a tree it is moved, not copied. A document fragment inserts all its children
 instead of itself and is left empty.
 

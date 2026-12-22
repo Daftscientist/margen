@@ -186,6 +186,13 @@ fn menu(docs: &Docs, page: &Page) -> String {
         }
         out.push_str("</ul></details>");
     }
+    out.push_str("<p class=\"elsewhere\">");
+    for (section, path, text) in [(Section::Learn, "learn/index", "Learn Margen"), (Section::Site, "status", "Status")] {
+        if page.section != section {
+            write!(out, "<a href=\"{}.html\">{text}</a>", relative(&page.path, path)).unwrap();
+        }
+    }
+    out.push_str("</p>");
     out.replace("<ul></ul>", "")
 }
 

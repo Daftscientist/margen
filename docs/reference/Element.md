@@ -90,8 +90,7 @@ element.className = "card active"
 
 ## classList
 
-The element's classes as a live `DOMTokenList` over the `class` attribute: `add`, `remove`, `toggle` and `contains`
-work on single classes.
+The element's classes as a list. A change to the list changes the `class` attribute, and the other way round.
 
 Returns: the element's class list (always the same object).
 
@@ -835,7 +834,7 @@ names = element.getAttributeNames()
 ## getAttribute
 
 The value of an attribute, by name. In an HTML document, the name is matched in lower case for HTML elements, so
-`getAttribute("HREF")` finds `href`.
+`"HREF"` finds `href`.
 
 Returns: the value as written, or null if the element has no such attribute.
 
@@ -1355,7 +1354,7 @@ element.replaceChildren("Empty")
 
 ## moveBefore
 
-Moves a node to just before `child` inside this element (to the end with `child` null), keeping its state: unlike
+Moves a node to just before `child` inside this element (or to the end without `child`), keeping its state: unlike
 removing and inserting it, it does not reset focus, animations or iframes.
 
 Errors: `HierarchyRequestError` if the move is not allowed, including moving between documents; `NotFoundError` if
@@ -1405,7 +1404,7 @@ element.setHTMLUnsafe("<p>Hello</p>")
 
 ## getHTML
 
-The element's content serialized as HTML, like `innerHTML`, with options to include shadow roots (`serializableShadowRoots`, `shadowRoots`).
+The element's content serialized as HTML, like `innerHTML`, with options to include shadow roots.
 
 Returns: the HTML.
 

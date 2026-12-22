@@ -208,22 +208,18 @@ pub fn error_in(lang: Lang, name: &str) -> Option<String> {
     })
 }
 
-/// The writer's error text with each DOMException name followed by how the language reports it.
+/// The writer's error text, with each DOMException named as the language reports it.
 pub fn errors_text(lang: Lang, text: &str) -> String {
     let mut out = String::new();
-    let mut rest = text;
-    while let Some(start) = rest.find('`') {
-        let Some(len) = rest[start + 1..].find('`') else { break };
-        let name = &rest[start + 1..start + 1 + len];
-        out.push_str(&rest[..start + 2 + len]);
-        if let Some(e) = error_in(lang, name) {
-            if e != format!("`{name}`") {
-                let _ = write!(out, " ({e})");
+    for (n, part) in text.split('`').enumerate() {
+        match error_in(lang, part).filter(|_| n % 2 == 1) {
+            Some(e) => out.push_str(&e),
+            None if n % 2 == 1 => {
+                let _ = write!(out, "`{part}`");
             }
+            None => out.push_str(part),
         }
-        rest = &rest[start + 2 + len..];
     }
-    out.push_str(rest);
     out
 }
 

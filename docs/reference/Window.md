@@ -10,11 +10,11 @@ page (viewport size, pixel ratio, media type, colour scheme) and the engines you
 use the standard DOM and CSSOM through its `document`, exactly as a script in a browser would.
 
 A window with no engines is a DOM-only window: parsing, querying and editing the tree all work, and nothing is styled
-or laid out. Add `Style` for computed styles and `Layout` for geometry; the output functions (`boxes`, `record`,
-`rasterize`) need both.
+or laid out. Add `Style` for computed styles.
 
-Note: designed in docs/BINDINGS.md ("The public API"), not implemented yet. The signatures on this page are the
-design; the bindings do not provide them so far.
+Note: this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet:
+`Layout`, `requestAnimationFrame`, `advance`, `pointer`, `key`, `batch` and `loaded`. The site leaves them out, because
+it lists only what the bindings declare.
 
 ```python
 from margen import Window
@@ -125,30 +125,15 @@ done:
 
 ## constructor
 
-Makes a window from a `WindowInit`: the content (`html`, or `url` with `baseURL`), the settings and the engines. Every
-setting has a default, so the smallest window is just some HTML: 1280 by 720 CSS pixels, a pixel ratio of 1, `screen`
-media and the `light` colour scheme, with no engines.
+Opens a page: your HTML, the size of the window, and the engines to run on it.
 
-`html` is parsed as the document's source, as if it had been loaded from `baseURL` (or `about:blank`), with
-`contentType` deciding how: `text/html` (the default) parses HTML, `application/xhtml+xml` and the XML types parse
-XML. `url` asks the window to load the document itself, through the `Load` engine's hook, so it needs `Load` in the
-engines. Engines are listed in any order; the window checks that every engine has the ones it builds on.
+Every setting has a value when you leave it out, so some HTML is enough. Nothing outside the window is touched: style
+sheets and pictures named by an address are not fetched, and scripts never run.
 
-`fonts` lists where fonts come from, in the order they are tried (see `FontSource`). Left out, the window uses
-Margen's bundled fonts, so the same page lays out the same on every computer; `fonts.system()` adds the machine's
-installed fonts. `userStyleSheets` adds style sheets of your own below the page's, as a browser's user style sheet
-would (a print theme, or defaults for unstyled pages).
+Returns: the new window, with its document parsed.
 
-Nothing outside the window is touched unless you ask: with no `Load` engine, only inline style and `data:` URLs are
-used, and scripts never run (see `Document`).
-
-Returns: the new window, with its document parsed and, if `Style` and `Layout` are in the list, ready to be styled
-and laid out on first use.
-
-Errors: `TypeError` if neither `html` nor `url` is given, or both are; `SyntaxError` if `url` or `baseURL` is not a
-valid URL; `NotSupportedError` if an engine is missing one it needs, with a message that names what to add (for
-example, `Layout` needs `Style`, and `url` needs `Load`); `NotFoundError` or `DataError` if a font source cannot be
-read.
+Errors: `RangeError` for a size or a pixel ratio of zero; `TypeError` for an unknown content type, media type or colour
+scheme; `SyntaxError` for a base URL that is not one; `NotSupportedError` for an engine this version does not have.
 
 Note: `engines` is the only way to choose what runs. Listing an engine twice is allowed and has no extra effect.
 
@@ -235,7 +220,7 @@ height = window.innerHeight
 ## devicePixelRatio
 
 How many device pixels make one CSS pixel. It decides which images `srcset` picks, what the `resolution` media
-feature matches, and the default scale of `rasterize`.
+feature matches.
 
 Returns: the ratio, 1 by default.
 
@@ -254,7 +239,7 @@ to the document.
 Returns: a read-only `CSSStyleDeclaration`. Read single properties with `getPropertyValue`; resolved values are in
 absolute units where the specification says so (`font-size` in `px`, colours as `rgb()`).
 
-Errors: `NotSupportedError` if the window has no `Style` engine.
+Errors: `NotSupportedError` if the window does not run the style engine.
 
 Engine: Style
 

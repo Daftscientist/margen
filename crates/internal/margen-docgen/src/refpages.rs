@@ -13,6 +13,7 @@ use crate::markdown::{self, escape, Heading};
 use crate::page::{self, Page, Piece, Section};
 use crate::pages;
 use crate::reference::{first_sentence, Engine};
+use crate::results::Failure;
 use crate::surface::Declaration;
 use crate::Docs;
 use margen_bindgen::naming;
@@ -26,6 +27,10 @@ pub struct Param {
     /// What it is when left out; empty for an argument that must be given.
     pub default: String,
 }
+
+const NEEDS_LAYOUT: &str = "Not finished: needs layout";
+const SWITCHED_OFF: &str = "Switched off";
+const BROKEN: &str = "Does not work yet";
 
 /// Everything a page shows about one member. All text is Markdown.
 pub struct MemberDoc {
@@ -49,6 +54,15 @@ pub struct MemberDoc {
     pub example: Option<(String, String)>,
     pub spec: String,
     pub mdn: Option<String>,
+    /// Text that names something the language does not have.
+    pub strange: Vec<String>,
+}
+
+impl MemberDoc {
+    /// Whether calling it does its job today.
+    pub fn works(&self) -> bool {
+        !self.badge.is_some_and(|b| [NEEDS_LAYOUT, SWITCHED_OFF, BROKEN].contains(&b))
+    }
 }
 
 /// The members of an interface a language has, in the order the page shows them.
@@ -69,6 +83,7 @@ fn member_doc(docs: &Docs, lang: Lang, interface: &str, web: &str, declarations:
     let description = page.and_then(|p| p.member(web));
     let say = |text: &str| localize(docs, lang, interface, text);
 
+    let strange = description.map(|d| [Some(first_sentence(&d.text)), d.returns.clone(), d.errors.clone()].into_iter().flatten().filter(|t| !say(t).1).collect()).unwrap_or_default();
     let (sentence, mut more) = match description {
         Some(d) => {
             let sentence = first_sentence(&d.text);
@@ -76,13 +91,17 @@ fn member_doc(docs: &Docs, lang: Lang, interface: &str, web: &str, declarations:
             let rest = rest.strip_prefix(sentence.as_str()).unwrap_or("").trim().to_string();
             (say(&sentence).0, [rest].into_iter().chain(d.notes.iter().cloned()).filter(|t| !t.is_empty()).collect())
         }
-        None => (docs.words.member(interface, web).unwrap_or_default().to_string(), Vec::new()),
+        None => (say(docs.words.member(interface, web).unwrap_or_default()).0, Vec::new()),
     };
     // A sentence about something the language does not have would only confuse.
-    more = more.iter().map(|t| sentences(t).iter().map(|s| say(s)).filter(|(_, known)| *known).map(|(s, _)| s).collect::<Vec<_>>().join(" ")).filter(|t| !t.is_empty()).collect();
+    more = more.iter().map(|t| sentences(t).iter().map(|s| say(s)).filter(|(_, known)| *known).map(|(s, _)| s).collect::<Vec<_>>().join(" ")).filter(|t| !t.is_empty()).map(|t| capital(&t)).collect();
 
     let first = &declarations[0];
-    let params = declarations.iter().filter(|d| !d.setter).max_by_key(|d| d.signature.len()).map(|d| params(lang, &d.signature)).unwrap_or_default();
+    let params = if (interface, web) == ("Window", "constructor") {
+        window_settings(lang)
+    } else {
+        declarations.iter().filter(|d| !d.setter).max_by_key(|d| d.signature.len()).map(|d| params(lang, &d.signature)).unwrap_or_default()
+    };
     let params = params
         .into_iter()
         .map(|p| {
@@ -112,14 +131,17 @@ fn member_doc(docs: &Docs, lang: Lang, interface: &str, web: &str, declarations:
         params,
         returns: description.and_then(|d| d.returns.as_ref()).map(|r| say(r).0),
         errors,
-        badge: match engine {
-            Engine::None => None,
-            Engine::Style => Some("Needs the style engine"),
-            Engine::Layout => Some("Not finished: needs layout"),
+        badge: match (engine, docs.examples.failure(lang, interface, web)) {
+            (Engine::Layout, _) => Some(NEEDS_LAYOUT),
+            (_, Some(Failure::SwitchedOff)) => Some(SWITCHED_OFF),
+            (_, Some(Failure::Broken)) => Some(BROKEN),
+            (Engine::Style, None) => Some("Needs the style engine"),
+            (Engine::None, None) => None,
         },
         import: Some(first.home.replace("margen::", "")).filter(|h| !h.is_empty()).map(|h| format!("use margen::{h};")),
         ownership: if lang == Lang::C { member.map(|m| m.functions.iter().flat_map(pages::c_ownership).fold(Vec::new(), |mut all, line| { if !all.contains(&line) { all.push(line) } all })).unwrap_or_default() } else { Vec::new() },
-        example: docs.examples.shown(lang, interface, web),
+        // Without layout a member may answer, but not with the truth.
+        example: docs.examples.shown(lang, interface, web).filter(|_| engine != Engine::Layout),
         spec: match (iface, member) {
             (Some(i), Some(m)) if !i.margen_only => pages::member_spec(i, m, description),
             _ => String::new(),
@@ -128,7 +150,15 @@ fn member_doc(docs: &Docs, lang: Lang, interface: &str, web: &str, declarations:
             (Some(i), Some(m)) if m.kind != MemberKind::Constant => pages::member_mdn(i, m, description),
             _ => None,
         },
+        strange,
     }
+}
+
+/// The settings of a window. Most languages take them as one object, whose signature does not name them.
+fn window_settings(lang: Lang) -> Vec<Param> {
+    ["html", "width", "height", "devicePixelRatio", "engines", "colorScheme", "mediaType", "contentType", "baseUrl"]
+        .map(|name| Param { name: if lang == Lang::Bun { name.into() } else { naming::snake(name) }, ty: String::new(), default: String::new() })
+        .into()
 }
 
 /// The arguments in a signature, without the object itself and without C's place for the result.
@@ -201,13 +231,13 @@ pub fn localize(docs: &Docs, lang: Lang, interface: &str, text: &str) -> (String
     let mut known = true;
     for (n, part) in text.split('`').enumerate() {
         if n % 2 == 0 {
-            out.push_str(&unlink(part));
+            out.push_str(&name_nothing(lang, &unlink(part)));
             continue;
         }
         let call = part.ends_with("()");
         let name = part.trim_end_matches("()");
         let word = !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '.');
-        let said = if !word { Some(part.to_string()) } else { local_name(docs, lang, interface, name).map(|n| if call && n != part { format!("{n}()") } else { n }) };
+        let said = if !word { local_expression(docs, lang, interface, part) } else { local_name(docs, lang, interface, name).map(|n| if call && n != part { format!("{n}()") } else { n }) };
         match said {
             Some(said) => write!(out, "`{said}`").unwrap(),
             None => {
@@ -217,6 +247,37 @@ pub fn localize(docs: &Docs, lang: Lang, interface: &str, text: &str) -> (String
         }
     }
     (out, known)
+}
+
+/// A call or an access in a description, such as `getAttribute("href")` or `link.href`, with the language's names.
+fn local_expression(docs: &Docs, lang: Lang, interface: &str, code: &str) -> Option<String> {
+    let end = code.find(|c: char| !c.is_ascii_alphanumeric()).unwrap_or(code.len());
+    let name = &code[..end];
+    if code[end..].starts_with('(') && name.contains(|c: char| c.is_ascii_uppercase()) {
+        return local_name(docs, lang, interface, name).map(|n| n + &code[end..]);
+    }
+    Some(code.to_string())
+}
+
+/// "the element, or null" with the language's own word for null, and Python's for true and false.
+fn name_nothing(lang: Lang, text: &str) -> String {
+    let words: &[(&str, &str)] = match lang {
+        Lang::Python => &[("null", "`None`"), ("true", "`True`"), ("false", "`False`")],
+        Lang::Rust => &[("null", "`None`")],
+        Lang::Cpp => &[("null", "`std::nullopt`")],
+        Lang::C => &[("null", "`NULL`")],
+        Lang::Bun => &[("null", "`null`")],
+    };
+    let is_word = |c: char| c.is_ascii_alphanumeric() || matches!(c, '_' | '-');
+    let mut out = String::new();
+    for piece in text.split_inclusive(|c| !is_word(c)) {
+        let word = piece.trim_end_matches(|c| !is_word(c));
+        match words.iter().find(|(w, _)| *w == word) {
+            Some((_, said)) => out.push_str(&piece.replacen(word, said, 1)),
+            None => out.push_str(piece),
+        }
+    }
+    out
 }
 
 /// `[Node](Node.md)` as its text: descriptions are shown where such a link may lead nowhere.
@@ -247,16 +308,23 @@ fn local_name(docs: &Docs, lang: Lang, interface: &str, name: &str) -> Option<St
             owners.extend(docs.api.ancestors(owner));
             return find(&owners, member);
         }
-        return Some(name.to_string()).filter(|_| lang == Lang::Bun || !looks_like_member(name));
+        // `link.href`: a variable, and a member that the language must have.
+        return docs.surface.find(lang, member).map(|n| if lang == Lang::C { n } else { format!("{owner}.{n}") });
     }
     if docs.api.interfaces.contains_key(name) {
         return docs.surface.members(lang, name).map(|_| lang::type_name(lang, name));
     }
     match find(&near, name) {
+        None if name != interface && web_only(docs, lang, interface, name) => None,
         Some(n) if looks_like_member(name) || docs.surface.has(lang, interface, name) => Some(n),
         _ if looks_like_member(name) => docs.surface.find(lang, name),
         _ => Some(name.to_string()),
     }
+}
+
+/// Whether a word such as `remove` names a member of this interface or of its parents that the language does not have.
+fn web_only(docs: &Docs, lang: Lang, interface: &str, word: &str) -> bool {
+    std::iter::once(interface.to_string()).chain(docs.api.ancestors(interface)).any(|i| docs.api.interfaces.get(&i).is_some_and(|i| i.members.iter().any(|m| m.name == word)) && !docs.surface.has(lang, &i, word))
 }
 
 /// The page's title: the type's name, or the namespace's.
@@ -439,7 +507,7 @@ pub fn index_page(docs: &Docs, lang: Lang) -> Page {
     let mut headings = Vec::new();
     let mut section = "";
     let list = interfaces(docs, lang);
-    let count: usize = list.iter().filter_map(|(_, name, _)| docs.surface.members(lang, name)).map(|m| m.len()).sum();
+    let count = crate::status::calls(docs, lang);
     for (group, name, sentence) in &list {
         if *group != section {
             if !section.is_empty() {
@@ -481,8 +549,10 @@ pub fn check(docs: &Docs) -> Vec<String> {
                 if m.sentence.is_empty() && !problems.iter().any(|p| p.contains(&key)) {
                     problems.push(format!("docs/reference/members.tsv: no sentence for {key}"));
                 }
+                // The first sentence, the result and the errors are always shown, so they may name only what the language has.
+                problems.extend(m.strange.iter().map(|t| format!("docs/reference/{interface}.md: {} has nothing of this name, in {key}: {t}", lang.title())));
                 for (p, words) in &m.params {
-                    if words.is_empty() && interface != "Window" {
+                    if words.is_empty() {
                         problems.push(format!("docs/reference/params.tsv: no words for `{}` of {key} ({})", p.name, lang.title()));
                     }
                 }
@@ -518,6 +588,13 @@ mod tests {
         assert_eq!(names(Lang::Python, "f(name: str, value: str | None = None) -> None"), ["name|str|", "value|str | None|None"]);
         assert_eq!(names(Lang::Bun, "f(name: string, value?: string): void"), ["name|string|", "value|string|optional"]);
         assert_eq!(names(Lang::Rust, "fn id(&self) -> String"), Vec::<String>::new());
+    }
+
+    #[test]
+    fn null_is_said_as_the_language_says_it() {
+        assert_eq!(name_nothing(Lang::Python, "the element, or null; true if annulled"), "the element, or `None`; `True` if annulled");
+        assert_eq!(name_nothing(Lang::Cpp, "or null."), "or `std::nullopt`.");
+        assert_eq!(name_nothing(Lang::C, "true or null"), "true or `NULL`");
     }
 
     #[test]

@@ -63,7 +63,8 @@ pub fn load(dir: &Path) -> Result<Vec<Guide>, String> {
             let text = std::fs::read_to_string(&path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;
             found.push(parse(lang, &path.file_stem().unwrap_or_default().to_string_lossy(), &text)?);
         }
-        let group_order = |g: &Guide| GROUPS.iter().position(|x| *x == g.group).unwrap_or(GROUPS.len());
+        // The first page of a part has no group and comes first; a language's own group comes last.
+        let group_order = |g: &Guide| if g.group.is_empty() { 0 } else { 1 + GROUPS.iter().position(|x| *x == g.group).unwrap_or(GROUPS.len()) };
         found.sort_by(|a, b| (group_order(a), a.order, &a.slug).cmp(&(group_order(b), b.order, &b.slug)));
         guides.extend(found);
     }

@@ -326,10 +326,16 @@ a.yes:hover::before { scale: 1.18; }
   .dia { padding: 28px; }
   .arrow { display: grid; justify-items: center; gap: 4px; }
   .arrow::before { width: 34px; height: 3px; order: 2; }
-  .steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .steps li { display: block; min-height: 118px; padding: 16px; }
-  .steps span { display: block; margin-top: 5px; text-align: left; }
   .overview li a { display: grid !important; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); gap: 16px; align-items: baseline; }
+}
+
+/* The five steps need more room than the other drawings, whatever stands beside the page */
+.dia { container-type: inline-size; }
+@container (min-width: 560px) {
+  .steps { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .steps li { display: block; min-height: 118px; padding: 14px 12px; }
+  .steps b { letter-spacing: -.02em; }
+  .steps span { display: block; margin-top: 5px; text-align: left; }
 }
 
 /* A desk: the menu stands beside the page */
@@ -343,11 +349,12 @@ a.yes:hover::before { scale: 1.18; }
   .top .find svg { width: 18px; }
   .top .find kbd { display: block; margin-left: auto; font: 600 13px/1.5 "Instrument Sans", system-ui, sans-serif; background: var(--bg); border-radius: 7px; padding: 2px 9px; }
   .theme, .github { margin-inline: -8px; }
-  .columns { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 52px; align-items: start; }
+  .columns { display: grid; grid-template-columns: 276px minmax(0, 1fr); gap: 44px; align-items: start; }
   .js .columns > .menu, .menu { display: block; order: 0; border: 0; position: sticky; top: var(--bar); max-height: calc(100dvh - var(--bar)); overflow-y: auto; overscroll-behavior: contain; padding: 24px 8px 40px 3px; margin-right: -8px; scrollbar-width: thin; scrollbar-color: var(--hair) transparent; }
   .menu > .find, .thumb { display: none; }
-  .languages { gap: 5px; }
-  .languages a { min-height: 58px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+  .languages { gap: 4px; }
+  .languages a { min-height: 58px; border-radius: 12px; font-size: 12px; letter-spacing: -.01em; }
+  .languages [aria-current] { box-shadow: inset 0 0 0 2px var(--ink); }
   .languages img { width: 20px; height: 20px; }
   .pages li a, .pages summary, .elsewhere a { min-height: 36px; padding-block: 6px; font-size: 16px; }
   .doc main { padding: 34px 0 90px; }
@@ -355,7 +362,7 @@ a.yes:hover::before { scale: 1.18; }
   .cols { grid-template-columns: 1fr 1.5fr; gap: 40px; }
 }
 @media (min-width: 1240px) {
-  .columns:has(.toc) { grid-template-columns: 252px minmax(0, 1fr) 190px; }
+  .columns:has(.toc) { grid-template-columns: 276px minmax(0, 1fr) 180px; }
   .toc { display: block; position: sticky; top: calc(var(--bar) + 40px); font-size: 15px; line-height: 1.35; }
   .toc h2 { font-size: 15px; letter-spacing: 0; margin-bottom: 8px; }
   .toc ul { list-style: none; border-left: 2px solid var(--hair); }
