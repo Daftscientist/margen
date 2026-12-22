@@ -377,7 +377,7 @@
                 "computed-style-storage-kind": "reference",
                 "computed-style-type": "Style::CaretColor",
                 "computed-style-visited-link-storage-path": ["m_inheritedRareData"],
-                "parser-grammar": "auto | <color>"
+                "parser-grammar": "auto | [ <color> [ auto | <color> ]? ]"
             },
             "specification": {
                 "category": "css-ui",

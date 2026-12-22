@@ -593,3 +593,13 @@ fn background_clip_takes_border_area_with_text() {
     assert_rejects("background-clip", &["border-area border-area", "text border-area text", "border-area border-box"]);
     assert_serializes("background", &[("text border-area", "border-area text"), ("border-area text", "border-area text")]);
 }
+
+#[test]
+fn caret_color_takes_a_second_color_for_the_text() {
+    // css/css-ui/parsing/caret-color-valid.html and caret-color-invalid.html
+    assert_round_trips(
+        "caret-color",
+        &["auto", "red", "rgba(10, 20, 30, 0.4) auto", "currentcolor currentcolor", "transparent transparent", "red blue"],
+    );
+    assert_rejects("caret-color", &["auto auto", "auto red", "red green blue", "red, green", "red none", "red /"]);
+}

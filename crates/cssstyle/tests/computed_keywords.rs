@@ -199,3 +199,16 @@ fn background_clip_keeps_border_area_with_text() {
         ("background-clip", "border-area text, content-box", "border-area text, content-box"),
     ]);
 }
+
+#[test]
+fn caret_color_drops_a_second_auto() {
+    // css/css-ui/parsing/caret-color-computed.html
+    check(&[
+        ("caret-color", "red", "rgb(255, 0, 0)"),
+        ("caret-color", "red auto", "rgb(255, 0, 0)"),
+        ("caret-color", "red rgb(0, 255, 0)", "rgb(255, 0, 0) rgb(0, 255, 0)"),
+        ("caret-color", "currentcolor currentcolor", "rgb(0, 0, 0) rgb(0, 0, 0)"),
+        ("caret-color", "red transparent", "rgb(255, 0, 0) rgba(0, 0, 0, 0)"),
+    ]);
+    assert_eq!(computed_in_child("caret-color: red blue", "", "caret-color"), "rgb(255, 0, 0) rgb(0, 0, 255)");
+}
