@@ -44,8 +44,6 @@ private:
     float calcWidthArray();
 
     Vector<Style::PreferredSize> m_width;
-    // The border and padding that a percentage width of a content-box cell leaves out, for each effective column.
-    Vector<float> m_columnBorderPadding;
 };
 
 } // namespace WebCore
