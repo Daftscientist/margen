@@ -444,7 +444,6 @@ fast/css/table-text-align-quirk.html
 fast/css/table-text-align-strict.html
 fast/css/text-align.html
 fast/css/text-input-with-webkit-border-radius.html
-fast/css/text-overflow-ellipsis-bidi.html
 fast/css/text-overflow-ellipsis-strict.html
 fast/css/text-overflow-ellipsis-text-align-center.html
 fast/css/text-overflow-ellipsis-text-align-justify.html
@@ -1001,7 +1000,6 @@ fast/text/whitespace/014.html
 fast/text/whitespace/015.html
 fast/text/whitespace/016.html
 fast/text/whitespace/017.html
-fast/text/whitespace/018.html
 fast/text/whitespace/019.html
 fast/text/whitespace/020.html
 fast/text/whitespace/021.html

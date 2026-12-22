@@ -10,16 +10,17 @@ Measured on 2026-12-22 by the engine job. These numbers are separate from those 
 
 | Result | Tests | Meaning |
 |---|---:|---|
-| Exact | 1,029 of 1,060 | The dump is WebKit's, character for character. Only this is a pass |
-| Same tree | 28 | The same boxes with the same nesting, but a position, a size, a run of text or another attribute after the geometry (a colour, a border, a cell's span) differs. Not a pass |
+| Exact | 1,027 of 1,060 | The dump is WebKit's, character for character. Only this is a pass |
+| Same tree | 30 | The same boxes with the same nesting, but a position, a size, a run of text or another attribute after the geometry (a colour, a border, a cell's span) differs. Not a pass |
 | Failed | 3 | The boxes or layers differ |
 
-Why the other 31 tests do not pass:
+Why the other 33 tests do not pass:
 
 | Tests | Cause | What would fix it |
 |---:|---|---|
 | 18 | WebKitGTK does not pass them either: its `TestExpectations` files mark them as failures. All 3 failed tests are here | Nothing in Margen, unless the page itself shows a fault |
-| 7 | The port has no hyphenation library | The [hyphenation package](../../../docs/plans/gaps/lt-hyphenation.md) |
+| 7 | The page is not hyphenated, although the engine hyphenates English since 2026-12-22. Not explained yet | Somebody has to look; see the [hyphenation brief](../../../docs/plans/gaps/lt-hyphenation.md) |
+| 2 | White space follows CSS Text and the web-platform-tests, a [deliberate difference](../../../docs/DECISIONS.md) ("white space where a dump disagrees with the web-platform-tests") | Nothing: the change is wanted |
 | 2 | List numbers come from the CSS `list-item` counter, a [deliberate change](../../../docs/DECISIONS.md) ("the list item number comes from the counter tree") | Nothing: the change is wanted |
 | 2 | A `<textarea>` without a width is 15 pixels narrower, because the stand-in for the test scrollbars (below) does not count in its automatic width | A test scrollbar theme in the engine |
 | 2 | One pixel of difference: the text above a `<ruby>` (`fast/css/bidi-override-in-anonymous-block.html`) and an old flexible box (`fast/flexbox/flex-hang.html`). Not explained yet | Somebody has to look |

@@ -1141,6 +1141,13 @@ Owner: the five stages were too coarse (fetch should not be HTTP; navigate is ma
 **Why.** The first goal needs a render tree that a host can build and inspect without pulling in layout or painting; moving only what is really layout or paint keeps the bodies byte-identical and the review small, and a one-line classification per file records why the rest stays.
 
 
+## 2026-12-22: white space where a dump disagrees with the web-platform-tests
+
+Two of WebKit's render tree dumps stopped matching when the inline layout work (#189) landed. Both differences are kept:
+
+- `fast/text/whitespace/018.html`: a line does not break in front of a preserved space that may not wrap, not even at collapsible spaces before it (Unicode line breaking rule LB7). The page is an early copy of `css/CSS2/text/white-space-mixed-001.xht` by the same author. The web-platform-tests keep the reviewed version, with a reference page, and it passes only with this rule.
+- `fast/css/text-overflow-ellipsis-bidi.html`: a collapsible space after a bidi formatting character collapses into the space before that character, because CSS Text ignores those characters when it collapses white space. `css/CSS2/text/white-space-collapsing-bidi-001.xht` tests this.
+
 ## 2026-12-22: scrollable-area updates that need layout do nothing without it; configured-out renderers are not split (G5 E, M and Q)
 
 **Context.** Splitting RenderLayerScrollableArea left four operations that the style change path and scrolling queries reach on any tree: working out the scroll dimensions, whether the overflow is composited, the scrollbars after a style change, and the scrollbar steps. The families of B1 to B4 stop with a capability assertion when their service is missing, which is right for operations only layout calls, but a tree built with no layout engine must still take a style change without stopping (docs/cut/G5-design.md). RenderVTTCue, a replaced renderer, is compiled only with video, which is off here, so a split of it cannot be compiled or checked.
