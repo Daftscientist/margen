@@ -34,8 +34,13 @@
 //! engines a window runs are the ones you list: [`Engine::Style`] for computed styles. [`Engine::Layout`] is not part
 //! of this crate yet and is refused.
 
-use std::panic::{self, AssertUnwindSafe};
-use std::ptr::NonNull;
+#![no_std]
+
+extern crate alloc;
+
+use alloc::string::String;
+use alloc::vec::Vec;
+use core::ptr::NonNull;
 
 use margen_abi::Str;
 
@@ -64,7 +69,7 @@ pub fn init() -> bool {
 /// `margen_init` (margen/margen.h): [`init`] for C. A panic is reported as `false`, never unwound into the caller.
 #[no_mangle]
 pub extern "C" fn margen_init() -> bool {
-    panic::catch_unwind(AssertUnwindSafe(init)).unwrap_or(false)
+    margen_platform::thread::catch_panic(init).unwrap_or(false)
 }
 
 /// An engine a [`Window`] runs, named by the highest stage it adds.
@@ -140,7 +145,7 @@ impl Window {
         }
         let engines: Vec<sys::margen_engine> = init.engines.iter().map(|e| e.raw()).collect();
         let raw = sys::margen_window_init {
-            struct_size: std::mem::size_of::<sys::margen_window_init>(),
+            struct_size: core::mem::size_of::<sys::margen_window_init>(),
             html: Str::from_option(init.html.as_deref()),
             content_type: Str::from_option(init.content_type.as_deref()),
             base_url: Str::from_option(init.base_url.as_deref()),
@@ -152,7 +157,7 @@ impl Window {
             engines: engines.as_ptr(),
             engine_count: engines.len(),
         };
-        let mut window = std::ptr::null_mut();
+        let mut window = core::ptr::null_mut();
         // SAFETY: every string and the engine list outlive the call; on the document thread.
         runtime::check(unsafe { sys::margen_window_new(&raw, &mut window) })?;
         Ok(Window(NonNull::new(window).expect("margen_window_new gives a window when it succeeds")))
@@ -187,7 +192,7 @@ impl Window {
     /// `window.getComputedStyle(element, pseudoElement)`: the live computed style of an element of this window's
     /// document. Needs [`Engine::Style`].
     pub fn get_computed_style(&self, element: &dom::Element, pseudo_element: Option<&str>) -> Result<cssom::CssStyleDeclaration, DomException> {
-        let mut result = std::ptr::null_mut();
+        let mut result = core::ptr::null_mut();
         let pseudo = Str::from_option(pseudo_element);
         // SAFETY: the element is a live handle; on the document thread.
         runtime::check(unsafe { sys::margen_window_get_computed_style(self.0.as_ptr(), element.as_raw().cast(), pseudo, &mut result) })?;

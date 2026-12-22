@@ -12,17 +12,28 @@ build = "build.rs"
 # rlib for Rust programs; cdylib is libmargen, the C library that C, C++, Python and Bun load.
 crate-type = ["rlib", "cdylib"]
 
+[features]
+default = ["std-host"]
+# Links margen-host-std, the ready-made platform host on Rust's std (Linux, macOS, Windows), through margen-wtf.
+# Turn default features off to build with no operating-system host and install one of your own
+# (margen_platform::install); every Margen crate passes the feature on to the crates it uses. libmargen (the cdylib)
+# needs it, or a program of your own that supplies a panic handler and a global allocator.
+std-host = ["margen-wtf/std-host", "margen-abi/std-host", "domtree/std-host", "markdom/std-host", "cssstyle/std-host", "svgdom/std-host"]
+
 [dependencies]
-margen-wtf = { path = "../internal/margen-wtf" }
+margen-wtf = { path = "../internal/margen-wtf", default-features = false }
+# Catching a panic before it reaches a C caller (margen_init).
+margen-platform = { path = "../internal/margen-platform" }
 # The C ABI conventions (strings, handles, errors, the document thread) and its test counters.
-margen-abi = { path = "../internal/margen-abi" }
+margen-abi = { path = "../internal/margen-abi", default-features = false }
 # The DOM core and its generated web API (margen/dom.h).
-domtree = { path = "../domtree" }
+domtree = { path = "../domtree", default-features = false }
 # The HTML and XML parsers and the HTML elements' web API (margen/html.h).
-markdom = { path = "../markdom" }
+markdom = { path = "../markdom", default-features = false }
 # Computed styles (the Style engine) and the CSS object model's web API (margen/cssom.h).
-cssstyle = { path = "../cssstyle" }
-svgdom = { path = "../svgdom" }
+cssstyle = { path = "../cssstyle", default-features = false }
+# The SVG namespace, which the style layer styles (the window's native code includes its headers).
+svgdom = { path = "../svgdom", default-features = false }
 
 [dev-dependencies]
 serde_json = "1"

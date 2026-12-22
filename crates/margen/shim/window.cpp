@@ -43,7 +43,7 @@ struct margen_window {
     unsigned references { 1 };
     Ref<Document> document;
     bool style { false };
-    margen_style_environment_values environment { };
+    margen_cssstyle_environment_values environment { };
 };
 
 namespace {
@@ -151,8 +151,8 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
     if (!document)
         return notSupported("content_type must be \"text/html\", \"application/xhtml+xml\" or \"application/xml\""_s);
 
-    margen_style_environment_values environment { values.width, values.height, 1, static_cast<float>(values.device_pixel_ratio), colorScheme, mediaType };
-    margen_style_set_environment(document.get(), &environment);
+    margen_cssstyle_environment_values environment { values.width, values.height, 1, static_cast<float>(values.device_pixel_ratio), colorScheme, mediaType };
+    margen_cssstyle_set_environment(document.get(), &environment);
 
     // Parsed as a browser parses a page, with no script engine: <script> elements and event handler attributes stay in
     // the tree, inert, for the program to read. Without content the document stays empty, to be built with the DOM.
