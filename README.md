@@ -96,7 +96,7 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 | Document | Works on its own: parse, search, change and write HTML |
 | Style | Works: selectors, the cascade and computed styles. Animations have a first part |
 | Layout | Blocks, text, floats, positioning and tables work on their own. Flexbox and grid work in the whole engine, not yet as a separate crate |
-| Paint | Simple pages. Images, gradients, shadows and rounded corners are next |
+| Paint | Simple pages work on their own. Images, gradients, shadows, rounded corners, transforms and filters work in the whole engine, not yet in a crate that builds on its own |
 | Languages | The DOM and styles from Rust, C and C++, and a first part of the DOM from Python and Bun. Layout and drawing from a `Window` are next |
 | Packages | Ready and rehearsed, not published |
 
@@ -137,9 +137,9 @@ Measured on 2026-12-22 at commit [`ca509a15`](https://github.com/Daftscientist/m
 
 <p align="center">
   <!-- readme-stats:begin -->
-  <img alt="37 crates" src="https://img.shields.io/badge/crates-37-536F0A?labelColor=181B17">
-  <img alt="831 test functions in the crates" src="https://img.shields.io/badge/tests-831-536F0A?labelColor=181B17">
-  <img alt="1,124,294 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C124%2C294-536F0A?labelColor=181B17">
+  <img alt="38 crates" src="https://img.shields.io/badge/crates-38-536F0A?labelColor=181B17">
+  <img alt="843 test functions in the crates" src="https://img.shields.io/badge/tests-843-536F0A?labelColor=181B17">
+  <img alt="1,149,101 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C149%2C101-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-22" src="https://img.shields.io/badge/counted-2026--12--22-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>
