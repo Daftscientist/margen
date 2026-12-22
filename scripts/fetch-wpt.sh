@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # Recreate the sparse web-platform-tests checkout at the pinned revision (third_party/wpt, untracked).
-# Directories: support dirs, CSS modules from PHASE1-GOAL.md, html/rendering, svg, web-animations. About 290 MB.
+# Directories: support dirs, CSS modules from PHASE1-GOAL.md, html/rendering, svg, web-animations (about 290 MB), then
+# every directory tests/wpt/scope.tsv marks "in" (some GB), whose testharness.js pages the WPT subset runs under Bun.
 # images/ is the top-level support directory behind /images/... URLs (about 270 KB; KI-3: the list-style-image
 # test names /images/green-16x16.png, and without the directory both test and reference rendered a broken image).
 set -euo pipefail
@@ -16,7 +17,9 @@ css-writing-modes css-multicol css-images css-animations css-transitions css-con
 css-logical css-pseudo css-shapes css-ui css-contain css-cascade css-masking css-conditional mediaqueries cssom
 selectors"
 
-DIRS=(fonts common resources images html/rendering svg css/reference css/support css/filter-effects web-animations)
+# html/resources and wai-aria/scripts hold helper scripts that in-scope testharness.js pages load.
+DIRS=(fonts common resources images html/rendering svg css/reference css/support css/filter-effects web-animations
+  html/resources wai-aria/scripts)
 for m in $CSS_MODULES; do DIRS+=("css/$m"); done
 
 mkdir -p "$ROOT/third_party"
@@ -27,4 +30,5 @@ cd "$DEST"
 git fetch -q --depth=1 --filter=blob:none origin "$REV"
 git sparse-checkout set "${DIRS[@]}"
 git checkout -q --detach "$REV"
+python3 "$ROOT/scripts/verify/wpt-scope.py" --fetch --wpt "$DEST"
 echo "wpt at $(git rev-parse HEAD)  ($(du -sh --exclude=.git . | cut -f1) checked out)"

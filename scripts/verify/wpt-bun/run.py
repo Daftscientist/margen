@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# SPDX-FileCopyrightText: 2026 Margen contributors
+"""Runs the web-platform-tests testharness.js pages of the in-scope directories under Bun, on Margen's real engine.
+
+Which pages: every testharness.js test file (WPT's rule, scripts/verify/wpt-scope.py) in a directory that
+tests/wpt/scope.tsv marks "in", except the pages the rest of the subset already reads (scripts/verify/wpt_cases.py), so
+that no test is enrolled twice, and pages that cannot run without WPT's server (`.sub.` files, which the server fills in).
+
+How: gen.py writes the thunks and the API description from the C headers, the thunks are compiled and linked to
+libmargen.so, and each page runs in its own Bun process (page.js), several at a time.
+
+Each test of a page is one result, `<page> | <test name>`, with testharness.js's status (PASS, FAIL, TIMEOUT, NOTRUN,
+PRECONDITION_FAILED). A page whose harness does not finish cleanly also gets a result of its own, `<page>`, with status
+ERROR, TIMEOUT or CRASH, so that the failure is counted. A page that runs no test at all gives no result.
+
+Used by scripts/verify/wpt.py (`--bun`); on its own:
+  run.py --library target/release/libmargen.so --wpt third_party/wpt --out DIR [--traces DIR] [--pages FILE] [--workers N]
+writes DIR/bun-results.tsv (id, status), DIR/bun-pages.jsonl (one line per page) and DIR/bun-summary.txt.
+"""
+import argparse
+import collections
+import concurrent.futures
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "scripts", "verify"))
+sys.path.insert(0, HERE)
+
+PAGE_TIMEOUT = 90.0   # seconds of real time for one page, the Bun process included
+INCLUDES = ["crates/internal/margen-abi/include", "crates/domtree/webapi", "crates/markdom/webapi",
+            "crates/cssstyle/webapi", "crates/margen/include"]
+
+
+def _scope_module():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("wpt_scope", os.path.join(ROOT, "scripts", "verify", "wpt-scope.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def is_testharness(relpath, text):
+    return relpath.endswith((".any.js", ".window.js")) or (
+        relpath.endswith((".html", ".htm", ".xhtml", ".xht", ".svg")) and re.search(r"testharness\.js", text, re.I)
+        and not re.search(r"<link\b[^>]*\brel\s*=\s*[\"']?(?:match|mismatch)\b", text, re.I))
+
+
+def select_pages(wpt, already_read):
+    """The testharness.js pages of the "in" directories, sorted, minus `already_read` and the server-filled ones."""
+    scope = _scope_module()
+    entries = scope.read_scope()
+    by_path = {e["path"]: e for e in entries}
+    pages = []
+    for entry in entries:
+        if entry["status"] != "in":
+            continue
+        top = os.path.join(wpt, entry["path"])
+        if not os.path.isdir(top):
+            continue
+        for directory, subdirs, files in os.walk(top):
+            rel_dir = os.path.relpath(directory, wpt).replace(os.sep, "/")
+            subdirs[:] = sorted(d for d in subdirs if d != ".git" and "%s/%s" % (rel_dir, d) not in by_path)
+            for name in sorted(files):
+                relpath = "%s/%s" % (rel_dir, name)
+                if relpath in already_read or ".sub." in name or not name.endswith((".html", ".htm", ".xhtml", ".xht", ".svg", ".js")):
+                    continue
+                with open(os.path.join(directory, name), encoding="utf-8", errors="replace") as f:
+                    text = f.read()
+                if scope.is_test(relpath, text) and is_testharness(relpath, text):
+                    pages.append(relpath)
+    return sorted(pages)
+
+
+def build(library, out):
+    """Generates and compiles the thunks; returns (thunks library, api.json)."""
+    gen_dir = os.path.join(out, "gen")
+    subprocess.run([sys.executable, os.path.join(HERE, "gen.py"), gen_dir], check=True, cwd=ROOT)
+    lib_dir = os.path.dirname(os.path.abspath(library))
+    thunks = os.path.join(gen_dir, "libwptthunks.so")
+    cc = os.environ.get("CC") or shutil.which("clang-20") or shutil.which("clang") or "cc"
+    cmd = [cc, "-std=c11", "-O1", "-shared", "-fPIC", "-o", thunks, os.path.join(gen_dir, "thunks.c")]
+    cmd += ["-I" + os.path.join(ROOT, i) for i in INCLUDES]
+    cmd += [os.path.abspath(library), "-Wl,-rpath," + lib_dir]
+    subprocess.run(cmd, check=True)
+    return thunks, os.path.join(gen_dir, "api.json")
+
+
+def trace_name(page):
+    return page.replace("/", "__") + ".jsonl"
+
+
+def run_page(page, thunks, api, wpt, traces, bun, out):
+    result_file = os.path.join(out, "pages", page.replace("/", "__") + ".json")
+    os.makedirs(os.path.dirname(result_file), exist_ok=True)
+    cmd = [bun, os.path.join(HERE, "page.js"), "--thunks", thunks, "--api", api, "--wpt", wpt, "--page", page,
+           "--timeout-ms", str(int(PAGE_TIMEOUT * 1000 * 0.8)), "--result", result_file]
+    if traces:
+        cmd += ["--trace", os.path.join(traces, trace_name(page))]
+    env = dict(os.environ, LC_ALL="C.UTF-8", GSETTINGS_BACKEND="memory")
+    try:
+        proc = subprocess.run(cmd, capture_output=True, timeout=PAGE_TIMEOUT, env=env)
+    except subprocess.TimeoutExpired:
+        return {"page": page, "harness": "TIMEOUT", "message": "killed after %d s" % PAGE_TIMEOUT, "tests": []}
+    if not os.path.exists(result_file):
+        tail = proc.stderr.decode("utf-8", "replace")[-400:]
+        return {"page": page, "harness": "CRASH", "message": "exit %s: %s" % (proc.returncode, tail), "tests": []}
+    try:
+        with open(result_file, encoding="utf-8") as f:
+            result = json.load(f)
+    except ValueError as e:
+        return {"page": page, "harness": "CRASH", "message": "unreadable result: %s" % e, "tests": []}
+    finally:
+        os.remove(result_file)
+    result["stderr"] = proc.stderr.decode("utf-8", "replace")[-2000:]
+    return result
+
+
+def clean_name(name):
+    """A test name as one line of a TSV file: tabs and line breaks become spaces."""
+    return re.sub(r"[\t\r\n]+", " ", name or "").strip() or "(unnamed)"
+
+
+def rows_of(result):
+    """{id: status} for one page's result (see the module comment)."""
+    page = result["page"]
+    rows = collections.OrderedDict()
+    for test in result.get("tests", []):
+        base = "%s | %s" % (page, clean_name(test["name"]))
+        key, n = base, 1
+        while key in rows:
+            n += 1
+            key = "%s (%d)" % (base, n)
+        rows[key] = test["status"]
+    if result.get("harness") not in ("OK", None):
+        harness = result["harness"]
+        rows[page] = harness if harness in ("ERROR", "TIMEOUT", "CRASH") else "ERROR"
+    return rows
+
+
+def run_all(pages, library, wpt, out, traces=None, workers=None, bun=None):
+    """Runs the pages; returns ({id: status}, [page results])."""
+    bun = bun or shutil.which("bun") or os.path.expanduser("~/.bun/bin/bun")
+    os.makedirs(out, exist_ok=True)
+    if traces:
+        os.makedirs(traces, exist_ok=True)
+    thunks, api = build(library, out)
+    workers = workers or max(1, os.cpu_count() or 2)
+    results = []
+    start = time.time()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = {pool.submit(run_page, p, thunks, api, wpt, traces, bun, out): p for p in pages}
+        for i, future in enumerate(concurrent.futures.as_completed(futures), 1):
+            results.append(future.result())
+            if i % 500 == 0:
+                print("  bun: %d of %d pages (%.0f s)" % (i, len(pages), time.time() - start), flush=True)
+    results.sort(key=lambda r: r["page"])
+    rows = collections.OrderedDict()
+    for result in results:
+        rows.update(rows_of(result))
+    with open(os.path.join(out, "bun-pages.jsonl"), "w", encoding="utf-8") as f:
+        for result in results:
+            f.write(json.dumps(result, ensure_ascii=False) + "\n")
+    with open(os.path.join(out, "bun-results.tsv"), "w", encoding="utf-8") as f:
+        for test in sorted(rows):
+            f.write("%s\t%s\n" % (test, rows[test]))
+    harness = collections.Counter(r.get("harness") for r in results)
+    statuses = collections.Counter(rows.values())
+    with open(os.path.join(out, "bun-summary.txt"), "w") as f:
+        f.write("pages: %d (%s)\n" % (len(results), ", ".join("%s %d" % kv for kv in sorted(harness.items()))))
+        f.write("tests: %d (%s)\n" % (len(rows), ", ".join("%s %d" % kv for kv in sorted(statuses.items()))))
+        f.write("files enrolled: %d\n" % len({k.split(" | ", 1)[0] for k in rows}))
+        f.write("time: %.0f s with %d workers\n" % (time.time() - start, workers))
+    return rows, results
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--library", required=True, help="libmargen.so")
+    ap.add_argument("--wpt", default=os.path.join(ROOT, "third_party", "wpt"))
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--traces", help="write one trace per page here")
+    ap.add_argument("--pages", help="a file of pages to run (one per line) instead of the selection")
+    ap.add_argument("--workers", type=int)
+    ap.add_argument("--list", action="store_true", help="print the selected pages and exit")
+    args = ap.parse_args()
+    if args.pages:
+        with open(args.pages) as f:
+            pages = [line.strip() for line in f if line.strip() and not line.startswith("#")]
+    else:
+        import wpt  # noqa: E402  (scripts/verify/wpt.py: the pages the rest of the subset reads)
+        pages = select_pages(args.wpt, wpt.pages_read_without_bun(args.wpt))
+    if args.list:
+        print("\n".join(pages))
+        return 0
+    rows, _ = run_all(pages, args.library, args.wpt, args.out, args.traces, args.workers)
+    with open(os.path.join(args.out, "bun-summary.txt")) as f:
+        print(f.read(), end="")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
