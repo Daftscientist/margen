@@ -38,6 +38,8 @@
 #include "RenderObjectInlines.h"
 #include "RenderView.h"
 #include "StyleComputedStyle.h"
+#include "StyleCounterReset.h"
+#include <wtf/SaturatingArithmetic.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -150,38 +152,75 @@ static RenderElement* nextInPreOrder(const RenderElement& renderer, const Render
     return nullptr;
 }
 
-static CounterDirectives listItemCounterDirectives(RenderElement& renderer)
+// The generation of the counter scopes: it changes whenever a renderer that can take part in a counter's scope was
+// added, removed or restyled, and a reversed counter that has to calculate its start calculates it again for
+// a new generation. 0 is the generation of no calculation.
+static unsigned s_scopeGeneration = 1;
+
+void RenderCounter::noteScopeChanged()
 {
-    if (auto* item = dynamicDowncast<RenderListItem>(renderer)) {
-        return {
-            .resetValue = std::nullopt,
-            .incrementValue = item->isInReversedOrderedList() ? -1 : 1,
-            .setValue = std::nullopt
-        };
-    }
-    if (RefPtr element = renderer.element()) {
-        if (RefPtr list = dynamicDowncast<HTMLOListElement>(*element)) {
-            auto resetValue = (list->isReversed() && !list->hasExplicitStart()) ? RenderListItem::startForReversedOrderedList(*list) : list->start();
-            return {
-                .resetValue = resetValue,
-                .incrementValue = list->isReversed() ? 1 : -1,
-                .setValue = std::nullopt
-            };
-        }
-        if (isHTMLListElement(*element))
-            return {
-                .resetValue = 0,
-                .incrementValue = std::nullopt,
-                .setValue = std::nullopt
-            };
-    }
-    return { };
+    ++s_scopeGeneration;
 }
 
-struct CounterPlan {
-    OptionSet<CounterNode::Type> type;
-    int value;
+unsigned RenderCounter::scopeGeneration()
+{
+    return s_scopeGeneration;
+}
+
+// What a list element (ol, ul) does to the list-item counter when the style sheets do not: the user agent style
+// sheet and the start and reversed attributes of ol. Author style replaces it with a counter-reset of its own.
+static bool isListContainer(const RenderElement& renderer)
+{
+    RefPtr element = renderer.element();
+    return element && isHTMLListElement(*element);
+}
+
+// A list written directly inside another list (not inside one of its items), as in <ol><ol>...</ol><li>...</ol>:
+// the items that follow it belong to the outer list, and the inner list counts only its own items.
+static bool isListDirectlyInList(const RenderElement& renderer, const AtomString& identifier)
+{
+    if (identifier != "list-item"_s || !isListContainer(renderer))
+        return false;
+    auto* parent = renderer.firstNonAnonymousAncestor();
+    return parent && isListContainer(*parent);
+}
+
+struct ListElementReset {
+    std::optional<int> value;
+    bool isReversed { false };
 };
+
+static std::optional<ListElementReset> listElementReset(const RenderElement& renderer)
+{
+    RefPtr element = renderer.element();
+    if (!element)
+        return std::nullopt;
+    if (RefPtr list = dynamicDowncast<HTMLOListElement>(*element)) {
+        if (!list->isReversed())
+            return ListElementReset { saturatingSum<int>(list->start(), -1), false };
+        // The first item of a reversed list that has a start shows it: its automatic increment is -1.
+        // Without a start, the start is calculated from the items.
+        if (list->hasExplicitStart())
+            return ListElementReset { saturatingSum<int>(list->start(), 1), true };
+        return ListElementReset { std::nullopt, true };
+    }
+    if (isHTMLListElement(*element))
+        return ListElementReset { 0, false };
+    return std::nullopt;
+}
+
+// How the used counter-reset treats a counter on a style: 0 not at all, or as not reversed, 1 reversed with an integer,
+// 2 reversed without one (its start is calculated). The directives hold the integer, and do not tell these apart.
+static unsigned reversalOfCounterReset(const Style::ComputedStyle& style, const AtomString& identifier)
+{
+    unsigned result = 0;
+    for (auto& item : style.counterReset()) {
+        if (item.name.value != identifier)
+            continue;
+        result = !item.isReversed ? 0 : (item.value ? 1 : 2);
+    }
+    return result;
+}
 
 static std::optional<CounterPlan> planCounter(RenderElement& renderer, const AtomString& identifier)
 {
@@ -200,32 +239,55 @@ static std::optional<CounterPlan> planCounter(RenderElement& renderer, const Ato
 
     auto directives = style.usedCounterDirectives().map.get(identifier);
 
-    if (identifier == "list-item"_s) {
-        auto itemDirectives = listItemCounterDirectives(renderer);
-        if (!directives.resetValue)
-            directives.resetValue = itemDirectives.resetValue;
-        if (!directives.incrementValue)
-            directives.incrementValue = itemDirectives.incrementValue;
-        if (!directives.setValue)
-            directives.setValue = itemDirectives.setValue;
+    CounterPlan plan;
+    bool hasReset = directives.resetValue.has_value();
+    int resetValue = directives.resetValue.value_or(0);
+    if (hasReset) {
+        auto reversal = reversalOfCounterReset(style, identifier);
+        plan.isReversed = reversal != 0;
+        plan.startIsCalculated = reversal == 2;
     }
 
-    OptionSet<CounterNode::Type> type;
+    std::optional<int> incrementValue = directives.incrementValue;
+    if (identifier == "list-item"_s) {
+        if (!hasReset && style.counterReset().isNone()) {
+            if (auto listReset = listElementReset(renderer)) {
+                hasReset = true;
+                resetValue = listReset->value.value_or(0);
+                plan.isReversed = listReset->isReversed;
+                plan.startIsCalculated = !listReset->value;
+            }
+        }
+        if (!incrementValue && is<RenderListItem>(renderer)) {
+            // A list item adds 1 to list-item, or -1 when the counter is reversed, unless counter-increment names it
+            // (CSS Lists 3, "The Implicit list-item Counter"). A counter that the item itself resets is known to be
+            // reversed or not; otherwise the counter the item is in the scope of decides, when the node is placed.
+            if (hasReset)
+                incrementValue = plan.isReversed ? -1 : 1;
+            else {
+                incrementValue = 1;
+                plan.incrementIsAutomatic = true;
+            }
+        }
+    }
 
+    // The type of a node that only increments is the empty set of flags: Increment is the first, zero valued enumerator.
+    if (!directives.setValue && !hasReset && !incrementValue)
+        return std::nullopt;
     if (directives.setValue)
-        type.add(CounterNode::Type::Set);
-    if (directives.resetValue)
-        type.add(CounterNode::Type::Reset);
-    if (directives.incrementValue)
-        type.add(CounterNode::Type::Increment);
+        plan.type.add(CounterNode::Type::Set);
+    if (hasReset)
+        plan.type.add(CounterNode::Type::Reset);
 
+    plan.increment = incrementValue.value_or(0);
+    plan.set = directives.setValue;
     if (directives.setValue)
-        return CounterPlan { type, *directives.setValue };
-    if (directives.resetValue)
-        return CounterPlan { type, saturatingSum<int>(*directives.resetValue, directives.incrementValue.value_or(0)) };
-    if (directives.incrementValue)
-        return CounterPlan { type, *directives.incrementValue };
-    return std::nullopt;
+        plan.value = *directives.setValue;
+    else if (hasReset)
+        plan.value = saturatingSum<int>(resetValue, plan.increment);
+    else
+        plan.value = plan.increment;
+    return plan;
 }
 
 // - Finds the insertion point for the counter described by counterOwner, isReset and
@@ -362,6 +424,76 @@ static CounterInsertionPoint findPlaceForCounter(RenderElement& counterOwner, co
     return { };
 }
 
+// The starting value of a reversed counter that counter-reset gives no integer, which the specification calculates
+// when the counter is used (CSS Lists 3, "Instantiating Counters"): the counter counts down by what the elements
+// in its scope increment it by, so it has to start at the sum of those, plus the last non-zero one, which makes the
+// last element show the size of its own step (a list of three items shows 3, 2, 1). A counter-set in the scope
+// ends the sum, as the value is known from there on.
+//
+// The scope is what follows the counter's owner: the owner, its descendants, and its following siblings with their
+// descendants, up to a sibling that resets the counter again, and leaving out what a counter nested in the scope
+// takes over. The calculation reads the used styles of the renderers, not the counter tree, whose nodes are made
+// one at a time as counters are used and so do not all exist yet.
+static int calculatedStartOfReversedCounter(RenderElement& owner, const AtomString& identifier)
+{
+    int total = 0;
+    int lastNonZeroDecrement = 0;
+    bool valueIsKnown = false;
+
+    auto add = [&](const CounterPlan& plan) {
+        // The counter is reversed, so the list item's automatic increment is -1.
+        int decrement = plan.incrementIsAutomatic ? 1 : saturatingDifference<int>(0, plan.increment);
+        if (decrement)
+            lastNonZeroDecrement = decrement;
+        if (plan.set) {
+            total = saturatingSum<int>(total, *plan.set);
+            valueIsKnown = true;
+            return;
+        }
+        total = saturatingSum<int>(total, decrement);
+    };
+
+    if (auto ownPlan = planCounter(owner, identifier))
+        add(*ownPlan);
+
+    const RenderElement* stayWithin = isListDirectlyInList(owner, identifier) ? &owner : owner.firstNonAnonymousAncestor();
+    RenderElement* current = &owner;
+    bool skipDescendants = owner.shouldApplyStyleContainment();
+    while (!valueIsKnown && (current = nextInPreOrder(*current, stayWithin, skipDescendants))) {
+        skipDescendants = current->shouldApplyStyleContainment();
+        auto plan = planCounter(*current, identifier);
+        if (!plan)
+            continue;
+        if (plan->type.contains(CounterNode::Type::Reset)) {
+            // A sibling that resets the counter again replaces it, and takes over from there.
+            if (areRenderersElementsSiblings(*current, owner))
+                break;
+            // A counter nested in the scope has the element, its siblings and their descendants in its own scope,
+            // that is, everything up to the end of its parent. Continue after that. A nested list element only
+            // takes its own items: what follows it in the parent still counts for the list around it.
+            if (isListDirectlyInList(*current, identifier)) {
+                skipDescendants = true;
+                continue;
+            }
+            current = current->firstNonAnonymousAncestor();
+            skipDescendants = true;
+            continue;
+        }
+        add(*plan);
+    }
+    return saturatingSum<int>(total, lastNonZeroDecrement);
+}
+
+// Gives every reversed counter that the node is in the scope of, and that has no start yet, its start.
+static void calculateStartsOfReversedCounters(CounterNode& node, const AtomString& identifier)
+{
+    for (RefPtr current = &node; current; current = current->parent()) {
+        if (!current->startIsCalculated() || current->calculatedStartGeneration() == s_scopeGeneration)
+            continue;
+        current->setCalculatedStart(calculatedStartOfReversedCounter(current->owner(), identifier), s_scopeGeneration);
+    }
+}
+
 static CounterNode* makeCounterNode(RenderElement& renderer, const AtomString& identifier, bool alwaysCreateCounter)
 {
     if (renderer.hasCounterNodeMap()) {
@@ -377,7 +509,7 @@ static CounterNode* makeCounterNode(RenderElement& renderer, const AtomString& i
     auto& maps = counterMaps();
 
     auto type = plan ? plan->type : OptionSet<CounterNode::Type> { };
-    auto newNode = CounterNode::create(renderer, type, plan ? plan->value : 0);
+    auto newNode = CounterNode::create(renderer, plan ? *plan : CounterPlan { });
 
     auto place = findPlaceForCounter(renderer, identifier, type);
     if (place.parent)
@@ -475,10 +607,20 @@ void RenderCounter::updateCounter()
                 break;
             container = container->parent();
         }
-        makeCounterNode(*container, m_counter.identifier.value, true)->addRenderer(const_cast<RenderCounter&>(*this));
+        auto& counterNode = *makeCounterNode(*container, m_counter.identifier.value, true);
+        calculateStartsOfReversedCounters(counterNode, m_counter.identifier.value);
+        counterNode.addRenderer(const_cast<RenderCounter&>(*this));
     }
 
     setText(originalText(), true);
+}
+
+int RenderCounter::valueOfListItemCounter(RenderListItem& listItem)
+{
+    static NeverDestroyed<AtomString> identifier { "list-item"_s };
+    auto& counterNode = *makeCounterNode(listItem, identifier.get(), true);
+    calculateStartsOfReversedCounters(counterNode, identifier.get());
+    return counterNode.actsAsReset() ? counterNode.value() : counterNode.countInParent();
 }
 
 static void destroyCounterNodeWithoutMapRemoval(const AtomString& identifier, CounterNode& node)
@@ -498,6 +640,7 @@ static void destroyCounterNodeWithoutMapRemoval(const AtomString& identifier, Co
 void RenderCounter::destroyCounterNodes(RenderElement& owner)
 {
     ASSERT(owner.hasCounterNodeMap());
+    noteScopeChanged();
     auto& maps = counterMaps();
     ASSERT(maps.contains(owner));
     auto counterMap = maps.take(owner);
@@ -528,13 +671,16 @@ void RenderCounter::rendererStyleChangedSlowCase(RenderElement& renderer, const 
     if (!element || !element->renderer())
         return; // cannot have generated content or if it can have, it will be handled during attaching
 
+    noteScopeChanged();
+
     if (oldStyle && !oldStyle->usedCounterDirectives().map.isEmpty()) {
         auto& oldCounterDirectives = oldStyle->usedCounterDirectives();
         if (auto& newCounterDirectives = newStyle.usedCounterDirectives().map; !newCounterDirectives.isEmpty()) {
             for (auto& keyValue : newCounterDirectives) {
                 auto existingEntry = oldCounterDirectives.map.find(keyValue.key);
                 if (existingEntry != oldCounterDirectives.map.end()) {
-                    if (existingEntry->value == keyValue.value)
+                    // The directives hold the integer of a reversed counter, but not that it is reversed, or that it has none.
+                    if (existingEntry->value == keyValue.value && reversalOfCounterReset(*oldStyle, keyValue.key) == reversalOfCounterReset(newStyle, keyValue.key))
                         continue;
                     RenderCounter::destroyCounterNode(renderer, keyValue.key);
                 }
