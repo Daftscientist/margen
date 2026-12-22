@@ -561,11 +561,18 @@ static BorderShape clipPathReferenceShape(const RenderBoxModelObject& renderer, 
     CheckedRef style = renderer.style();
     switch (boxType) {
     case CSSBoxType::MarginBox: {
-        auto marginBox = borderBox;
-        marginBox.expand(LayoutBoxExtent { renderer.marginTop(), renderer.marginRight(), renderer.marginBottom(), renderer.marginLeft() });
+        CheckedPtr box = dynamicDowncast<RenderBox>(renderer);
+        LayoutRect marginBox;
+        if (box) {
+            marginBox = box->marginBoxRect();
+            marginBox.moveBy(borderBox.location());
+        } else {
+            marginBox = borderBox;
+            marginBox.expand(LayoutBoxExtent { renderer.marginTop(), renderer.marginRight(), renderer.marginBottom(), renderer.marginLeft() });
+        }
         auto shape = BorderShape::shapeForOffsetRect(style, borderBox, marginBox, { });
         // The corners of a margin box grow less than the box, the smaller their radius is (CSS Shapes 1, 3.2).
-        if (CheckedPtr box = dynamicDowncast<RenderBox>(renderer))
+        if (box)
             shape.setRadii(computeRoundedRectForBoxShape(CSSBoxType::MarginBox, *box).radii());
         return shape.shapeWithBorderWidths({ });
     }
@@ -583,11 +590,16 @@ static BorderShape clipPathReferenceShape(const RenderBoxModelObject& renderer, 
     return BorderShape::shapeForBorderRect(style, borderBox).shapeWithBorderWidths({ });
 }
 
-// An inline that is broken over several lines is measured by its first box.
-static LayoutRect firstBoxOfInline(const RenderInline& renderer)
+// An inline on one line is measured by its box. For one that is broken over several lines, WebKit takes the rectangle around
+// all its boxes; the specification does not say which box to take.
+static LayoutRect boxOfInline(const RenderInline& renderer)
 {
     auto box = InlineIterator::lineLeftmostInlineBoxFor(renderer);
-    return box ? LayoutRect { box->visualRect() } : LayoutRect { };
+    if (!box)
+        return { };
+    if (box->nextInlineBoxLineRightward())
+        return renderer.linesBoundingBox();
+    return LayoutRect { box->visualRect() };
 }
 
 void RenderLayer::setupClipPath(GraphicsContext& context, GraphicsContextStateSaver& stateSaver, RegionContextStateSaver& regionContextStateSaver, const LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag>& paintFlags, const LayoutSize& offsetFromRoot)
@@ -609,7 +621,7 @@ void RenderLayer::setupClipPath(GraphicsContext& context, GraphicsContextStateSa
         auto [path, windRule] = [&] -> std::pair<Path, WindRule> {
             CheckedPtr boxModelRenderer = dynamicDowncast<RenderBoxModelObject>(renderer());
             float deviceScaleFactor = renderer().document().deviceScaleFactor();
-            auto borderBox = inlineRenderer ? firstBoxOfInline(*inlineRenderer) : rendererBorderBoxRect();
+            auto borderBox = inlineRenderer ? boxOfInline(*inlineRenderer) : rendererBorderBoxRect();
             borderBox.move(paintingOffsetFromRoot);
             return WTF::switchOn(style.clipPath(),
                 [&](const Style::BoxPath& boxPath) -> std::pair<Path, WindRule> {
@@ -671,7 +683,7 @@ void RenderLayer::setupClipPath(GraphicsContext& context, GraphicsContextStateSa
         // Use the border box as the reference box, even though this is not clearly specified: https://github.com/w3c/csswg-drafts/issues/5786.
         auto referenceBox = referenceBoxRectForClipPath(CSSBoxType::BorderBox, offsetFromRoot, clippedContentBounds);
         if (inlineRenderer) {
-            auto borderBox = firstBoxOfInline(*inlineRenderer);
+            auto borderBox = boxOfInline(*inlineRenderer);
             borderBox.move(offsetFromRoot);
             referenceBox = borderBox;
         }
