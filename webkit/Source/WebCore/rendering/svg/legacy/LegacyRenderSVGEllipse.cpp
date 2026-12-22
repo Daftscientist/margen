@@ -33,6 +33,8 @@
 #include "SVGElementTypeHelpers.h"
 #include "SVGEllipseElement.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include <WebCore/SvgGeometryStageClients.h>
+#include <WebCore/SvgGeometryStageState.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -110,22 +112,12 @@ void LegacyRenderSVGEllipse::calculateRadiiAndCenter()
 
 void LegacyRenderSVGEllipse::fillShape(GraphicsContext& context) const
 {
-    if (hasPath()) {
-        LegacyRenderSVGShape::fillShape(context);
-        return;
-    }
-    context.fillEllipse(m_fillBoundingBox);
+    svgGeometryPaintClient(*this).fillShape(*this, context);
 }
 
 void LegacyRenderSVGEllipse::strokeShape(GraphicsContext& context) const
 {
-    if (style().stroke().isNone() || !style().strokeWidth().isPossiblyPositive())
-        return;
-    if (hasPath()) {
-        LegacyRenderSVGShape::strokeShape(context);
-        return;
-    }
-    context.strokeEllipse(m_fillBoundingBox);
+    svgGeometryPaintClient(*this).strokeShape(*this, context);
 }
 
 bool LegacyRenderSVGEllipse::canUseStrokeHitTestFastPath() const

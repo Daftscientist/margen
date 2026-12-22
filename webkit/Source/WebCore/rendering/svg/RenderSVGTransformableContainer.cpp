@@ -24,7 +24,6 @@
 #include "RenderSVGTransformableContainer.h"
 
 #include "RenderSVGModelObjectInlines.h"
-#include "SVGContainerLayout.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGGElement.h"
 #include "SVGGraphicsElement.h"

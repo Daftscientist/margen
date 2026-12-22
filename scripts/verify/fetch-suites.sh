@@ -17,6 +17,7 @@ git -C third_party/wpt sparse-checkout add "${WPT_EXTRA[@]}"
 
 # The LayoutTests directories the reftests come from, and the shared resources they load.
 LT_DIRS=(LayoutTests/fast/block LayoutTests/fast/inline LayoutTests/fast/css LayoutTests/fast/selectors LayoutTests/fast/text
+  LayoutTests/fast/css-generated-content LayoutTests/fast/lists LayoutTests/fast/dynamic
   LayoutTests/resources LayoutTests/fast/images/resources)
 REV="$(grep -vE '^\s*(#|$)' tests/layouttests/WEBKIT_REV | head -1)"
 DEST=third_party/webkit-layouttests

@@ -70,6 +70,16 @@ private:
     mutable AffineTransform m_localToParentTransform;
     FloatRect m_viewport;
     bool m_needsTransformUpdate { true };
+
+    // G5 S1A and S2A. The original bodies of the layout and paint members above. LegacyRenderSVGForeignObject runs them through the typed
+    // families of rendering/stage/svg-geo/SvgGeometryStageClients.h: the members above keep their signatures and forward to
+    // the family, and the family calls these, which are defined in layout/algorithms/g5/svg-geo/LegacyRenderSVGForeignObjectLayout.cpp and paint/g5/svg-geo/LegacyRenderSVGForeignObjectPaint.cpp.
+    friend class IntegratedSvgGeometryLayout;
+    friend class IntegratedSvgGeometryPaint;
+    void paintImplementation(PaintInfo& paintInfo, const LayoutPoint&);
+    void updateLogicalWidthImplementation();
+    RenderBox::LogicalExtentComputedValues computeLogicalHeightImplementation(LayoutUnit, LayoutUnit logicalTop) const;
+    void layoutImplementation();
 };
 
 } // namespace WebCore

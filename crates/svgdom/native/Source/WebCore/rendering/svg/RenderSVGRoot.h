@@ -136,6 +136,17 @@ private:
     FloatRect m_objectBoundingBoxWithoutTransformations;
     mutable Markable<FloatRect> m_strokeBoundingBox;
     mutable std::optional<LayoutRect> m_cachedVisualOverflowRect;
+
+    // G5 S1A and S2A. The original bodies of the layout and paint members above. RenderSVGRoot runs them through the typed
+    // families of rendering/stage/svg-geo/SvgGeometryStageClients.h: the members above keep their signatures and forward to
+    // the family, and the family calls these, which are defined in layout/algorithms/g5/svg-geo/RenderSVGRootLayout.cpp and paint/g5/svg-geo/RenderSVGRootPaint.cpp.
+    friend class IntegratedSvgGeometryLayout;
+    friend class IntegratedSvgGeometryPaint;
+    LayoutUnit computeReplacedLogicalWidthImplementation(IsComputingIntrinsicSize isComputingIntrinsicSize) const;
+    LayoutUnit computeReplacedLogicalHeightImplementation(std::optional<LayoutUnit> estimatedUsedWidth) const;
+    void layoutImplementation();
+    void paintImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
+    void paintObjectImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
 };
 
 } // namespace WebCore

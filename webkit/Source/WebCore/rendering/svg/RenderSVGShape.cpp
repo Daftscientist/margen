@@ -37,7 +37,6 @@
 #include "HitTestRequest.h"
 #include "HitTestRequestStyle.h"
 #include "HitTestResult.h"
-#include "LayoutRepainter.h"
 #include "LegacyRenderSVGResourceMarker.h"
 #include "PaintInfo.h"
 #include "PointerEventsHitRules.h"
@@ -50,6 +49,8 @@
 #include "SVGURIReference.h"
 #include "SVGVisitedRendererTracking.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include <WebCore/SvgGeometryStageClients.h>
+#include <WebCore/SvgGeometryStageState.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -75,18 +76,12 @@ bool RenderSVGShape::isEmpty() const
 
 void RenderSVGShape::fillShape(GraphicsContext& context) const
 {
-    context.fillPath(path());
+    svgGeometryPaintClient(*this).fillShape(*this, context);
 }
 
 void RenderSVGShape::strokeShape(GraphicsContext& context) const
 {
-    ASSERT(m_path);
-    Path* usePath = m_path.get();
-
-    if (hasNonScalingStroke())
-        usePath = nonScalingStrokePath(usePath, nonScalingStrokeTransform());
-
-    context.strokePath(*usePath);
+    svgGeometryPaintClient(*this).strokeShape(*this, context);
 }
 
 bool RenderSVGShape::shapeDependentStrokeContains(const FloatPoint& point, PointCoordinateSpace pointCoordinateSpace)
@@ -141,22 +136,7 @@ bool RenderSVGShape::strokeContains(const FloatPoint& point, bool requiresStroke
 
 void RenderSVGShape::layout()
 {
-    StackStats::LayoutCheckPoint layoutCheckPoint;
-
-    LayoutRepainter repainter(*this);
-    if (m_needsShapeUpdate) {
-        updateShapeFromElement();
-
-        m_needsShapeUpdate = false;
-        setCurrentSVGLayoutRect(enclosingLayoutRect(m_fillBoundingBox));
-        m_cachedVisualOverflowRect = std::nullopt;
-    }
-
-    updateLayerTransform();
-    updateCachedVisualOverflowRect();
-
-    repainter.repaintAfterLayout();
-    clearNeedsLayout();
+    svgGeometryLayoutClient(*this).layout(*this);
 }
 
 Path* RenderSVGShape::nonScalingStrokePath(const Path* path, const AffineTransform& strokeTransform) const
@@ -169,105 +149,14 @@ Path* RenderSVGShape::nonScalingStrokePath(const Path* path, const AffineTransfo
     return &tempPath.get();
 }
 
-bool RenderSVGShape::setupNonScalingStrokeContext(AffineTransform& strokeTransform, GraphicsContextStateSaver& stateSaver)
-{
-    std::optional<AffineTransform> inverse = strokeTransform.inverse();
-    if (!inverse)
-        return false;
-
-    stateSaver.save();
-    stateSaver.context()->concatCTM(inverse.value());
-    return true;
-}
-
 AffineTransform RenderSVGShape::nonScalingStrokeTransform() const
 {
     return protect(graphicsElement())->getScreenCTM(StyleUpdateStrategy::Disallow);
 }
 
-void RenderSVGShape::fillShape(const Style::ComputedStyle& style, GraphicsContext& context)
-{
-    SVGPaintServerHandling paintServerHandling { context };
-    if (paintServerHandling.preparePaintOperation<SVGPaintServerHandling::Operation::Fill>(*this, style))
-        fillShape(context);
-}
-
-void RenderSVGShape::strokeShape(const Style::ComputedStyle& style, GraphicsContext& context)
-{
-    if (style.stroke().isNone() || !style.strokeWidth().isPossiblyPositive())
-        return;
-
-    GraphicsContextStateSaver stateSaver(context, false);
-    if (hasNonScalingStroke()) {
-        AffineTransform nonScalingTransform = nonScalingStrokeTransform();
-        if (!setupNonScalingStrokeContext(nonScalingTransform, stateSaver))
-            return;
-    }
-
-    SVGPaintServerHandling paintServerHandling { context };
-    if (paintServerHandling.preparePaintOperation<SVGPaintServerHandling::Operation::Stroke>(*this, style))
-        strokeShape(context);
-}
-
-void RenderSVGShape::fillStrokeMarkers(PaintInfo& childPaintInfo)
-{
-    for (auto type : style().paintOrder()) {
-        switch (type) {
-        case Style::PaintType::Fill:
-            fillShape(style(), childPaintInfo.context());
-            break;
-        case Style::PaintType::Stroke:
-            strokeShape(style(), childPaintInfo.context());
-            break;
-        case Style::PaintType::Markers:
-            drawMarkers(childPaintInfo);
-            break;
-        }
-    }
-}
-
 void RenderSVGShape::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
-    if (paintInfo.phase == PaintPhase::EventRegion) {
-        paintSVGEventRegion(paintInfo, paintOffset);
-        return;
-    }
-
-    OptionSet<PaintPhase> relevantPaintPhases { PaintPhase::Foreground, PaintPhase::ClippingMask, PaintPhase::Mask, PaintPhase::Outline, PaintPhase::SelfOutline };
-    if (!shouldPaintSVGRenderer(paintInfo, relevantPaintPhases) || isEmpty())
-        return;
-
-    if (paintInfo.phase == PaintPhase::ClippingMask) {
-        paintSVGClippingMask(paintInfo, objectBoundingBox());
-        return;
-    }
-
-    auto adjustedPaintOffset = paintOffset + currentSVGLayoutLocation();
-    if (paintInfo.phase == PaintPhase::Mask) {
-        paintSVGMask(paintInfo, adjustedPaintOffset);
-        return;
-    }
-
-    auto visualOverflowRect = visualOverflowRectEquivalent();
-    visualOverflowRect.moveBy(adjustedPaintOffset);
-    if (!visualOverflowRect.intersects(paintInfo.rect))
-        return;
-
-    if (paintInfo.phase == PaintPhase::Outline || paintInfo.phase == PaintPhase::SelfOutline) {
-        paintSVGOutline(paintInfo, adjustedPaintOffset);
-        return;
-    }
-
-    ASSERT(paintInfo.phase == PaintPhase::Foreground);
-    GraphicsContextStateSaver stateSaver(paintInfo.context());
-
-    auto coordinateSystemOriginTranslation = adjustedPaintOffset - nominalSVGLayoutLocation();
-    paintInfo.context().translate(coordinateSystemOriginTranslation.width(), coordinateSystemOriginTranslation.height());
-
-    if (style().shapeRendering() == ShapeRendering::CrispEdges)
-        paintInfo.context().setShouldAntialias(false);
-
-    fillStrokeMarkers(paintInfo);
+    svgGeometryPaintClient(*this).paint(*this, paintInfo, paintOffset);
 }
 
 bool RenderSVGShape::isPointInFill(const FloatPoint& point)

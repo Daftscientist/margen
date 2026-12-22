@@ -25,12 +25,9 @@
 #include "config.h"
 #include "RenderSVGRoot.h"
 
-#include "BorderShape.h"
 #include "DocumentHost.h"
 #include "FrameViewHost.h"
-#include "GraphicsContext.h"
 #include "HitTestResult.h"
-#include "LayoutRepainter.h"
 #include "LocalFrameViewBase.h"
 #include "RenderBoxInlines.h"
 #include "RenderChildIterator.h"
@@ -39,19 +36,18 @@
 #include "RenderInline.h"
 #include "RenderIterator.h"
 #include "RenderLayerScrollableArea.h"
-#include "RenderLayoutState.h"
 #include "RenderObjectInlines.h"
 #include "RenderSVGText.h"
 #include "RenderSVGViewportContainer.h"
 #include "RenderTreeBuilder.h"
-#include "RenderView.h"
-#include "SVGContainerLayout.h"
 #include "SVGElementTypeHelpers.h"
-#include "SVGLayerTransformUpdater.h"
 #include "SVGSVGElement.h"
 #include "SVGViewSpec.h"
 #include "TransformState.h"
 #include "VisibleRectContext.h"
+#include <WebCore/SvgGeometryShared.h>
+#include <WebCore/SvgGeometryStageClients.h>
+#include <WebCore/SvgGeometryStageState.h>
 #include <wtf/SetForScope.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -60,18 +56,15 @@ namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderSVGRoot);
 
-const int defaultWidth = 300;
-const int defaultHeight = 150;
-
 RenderSVGRoot::RenderSVGRoot(SVGSVGElement& element, Style::ComputedStyle&& style)
     : RenderReplaced(Type::SVGRoot, element, WTF::move(style))
 {
     ASSERT(isRenderSVGRoot());
     LayoutSize intrinsicSize(computeIntrinsicSize());
     if (!svgSVGElement().hasIntrinsicWidth())
-        intrinsicSize.setWidth(defaultWidth);
+        intrinsicSize.setWidth(svgRootDefaultWidth);
     if (!svgSVGElement().hasIntrinsicHeight())
-        intrinsicSize.setHeight(defaultHeight);
+        intrinsicSize.setHeight(svgRootDefaultHeight);
     setIntrinsicSize(intrinsicSize);
 }
 
@@ -162,147 +155,17 @@ bool RenderSVGRoot::isEmbeddedThroughFrameContainingSVGDocument() const
 
 LayoutUnit RenderSVGRoot::computeReplacedLogicalWidth(IsComputingIntrinsicSize isComputingIntrinsicSize) const
 {
-    // When we're embedded through SVGImage (border-image/background-image/<html:img>/...) we're forced to resize to a specific size.
-    if (!m_containerSize.isEmpty())
-        return m_containerSize.width();
-
-    if (isEmbeddedThroughFrameContainingSVGDocument())
-        return containingBlock()->contentBoxLogicalWidth();
-
-    // For intrinsic sizing keywords (e.g. max-content), when the SVG has no intrinsic width
-    // but has an intrinsic ratio (from viewBox), compute the width using the default height
-    // and the aspect ratio.
-    if (style().logicalWidth().isIntrinsic()) {
-        Ref element = svgSVGElement();
-        if (!element->hasIntrinsicWidth()) {
-            FloatSize viewBoxSize = element->currentViewBoxRect().size();
-            if (!viewBoxSize.isEmpty()) {
-                float height = element->hasIntrinsicHeight() ? element->intrinsicHeight() : defaultHeight;
-                double ratio = viewBoxSize.width() / viewBoxSize.height();
-                return computeReplacedLogicalWidthRespectingMinMaxWidth(LayoutUnit(height * ratio), isComputingIntrinsicSize);
-            }
-        }
-    }
-
-    // Standalone SVG / SVG embedded via SVGImage (background-image/border-image/etc) / Inline SVG.
-    auto result = RenderReplaced::computeReplacedLogicalWidth(isComputingIntrinsicSize);
-    if (protect(svgSVGElement())->hasIntrinsicWidth())
-        return result;
-
-    // Percentage units are not scaled, Length(100, %) resolves to 100% of the unzoomed RenderView content size.
-    // However for SVGs purposes we need to always include zoom in the RenderSVGRoot boundaries.
-    if (isDocumentElementRenderer())
-        result *= style().usedZoom();
-    return result;
+    return svgGeometryLayoutClient(*this).computeReplacedLogicalWidth(*this, isComputingIntrinsicSize);
 }
 
 LayoutUnit RenderSVGRoot::computeReplacedLogicalHeight(std::optional<LayoutUnit> estimatedUsedWidth) const
 {
-    // When we're embedded through SVGImage (border-image/background-image/<html:img>/...) we're forced to resize to a specific size.
-    if (!m_containerSize.isEmpty())
-        return m_containerSize.height();
-
-    if (isEmbeddedThroughFrameContainingSVGDocument())
-        return containingBlock()->availableLogicalHeight(AvailableLogicalHeightType::IncludeMarginBorderPadding);
-
-    // For intrinsic sizing keywords (e.g. max-content), when the SVG has no intrinsic height
-    // but has an intrinsic ratio (from viewBox), compute the height from the used width and the
-    // aspect ratio.
-    if (style().logicalHeight().isIntrinsic()) {
-        Ref element = svgSVGElement();
-        if (!element->hasIntrinsicHeight()) {
-            FloatSize viewBoxSize = element->currentViewBoxRect().size();
-            if (!viewBoxSize.isEmpty()) {
-                float width = element->hasIntrinsicWidth() ? element->intrinsicWidth() : (estimatedUsedWidth ? estimatedUsedWidth.value() : contentBoxLogicalWidth()).toFloat();
-                double ratio = viewBoxSize.height() / viewBoxSize.width();
-                return computeReplacedLogicalHeightRespectingMinMaxHeight(LayoutUnit(width * ratio));
-            }
-        }
-    }
-
-    // Standalone SVG / SVG embedded via SVGImage (background-image/border-image/etc) / Inline SVG.
-    auto result = RenderReplaced::computeReplacedLogicalHeight(estimatedUsedWidth);
-    if (protect(svgSVGElement())->hasIntrinsicHeight())
-        return result;
-
-    // Percentage units are not scaled, Length(100, %) resolves to 100% of the unzoomed RenderView content size.
-    // However for SVGs purposes we need to always include zoom in the RenderSVGRoot boundaries.
-    if (isDocumentElementRenderer())
-        result *= style().usedZoom();
-    return result;
-}
-
-bool RenderSVGRoot::updateLayoutSizeIfNeeded()
-{
-    auto previousSize = borderBoxSize();
-    updateLogicalWidth();
-    updateLogicalHeight();
-    return selfNeedsLayout() || previousSize != borderBoxSize();
+    return svgGeometryLayoutClient(*this).computeReplacedLogicalHeight(*this, estimatedUsedWidth);
 }
 
 void RenderSVGRoot::layout()
 {
-    SetForScope change(m_inLayout, true);
-    StackStats::LayoutCheckPoint layoutCheckPoint;
-    ASSERT(needsLayout());
-
-    // Drop the cached viewport size before any in-layout length/transform resolution reads it, so a
-    // resize-triggered relayout recomputes against the new content box rather than a stale value.
-    svgSVGElement().invalidateCachedViewportSizeExcludingZoom();
-
-    // Arbitrary affine transforms are incompatible with RenderLayoutState.
-    LayoutStateDisabler layoutStateDisabler(view().frameView().layoutContext());
-
-    LayoutRepainter repainter(*this);
-
-    // Update layer transform before laying out children (SVG needs access to the transform matrices during layout for on-screen text font-size calculations).
-    // Eventually re-update if the transform reference box, relevant for transform-origin, has changed during layout.
-    //
-    // FIXME: LBSE should not repeat the same mistake -- remove the on-screen text font-size hacks that predate the modern solutions to this.
-    {
-        ASSERT(!m_isLayoutSizeChanged);
-        SetForScope trackLayoutSizeChanges(m_isLayoutSizeChanged, updateLayoutSizeIfNeeded());
-
-        ASSERT(!m_didTransformToRootUpdate);
-        SVGLayerTransformUpdater transformUpdater(*this);
-        SetForScope trackTransformChanges(m_didTransformToRootUpdate, transformUpdater.layerTransformChanged());
-        layoutChildren();
-    }
-
-    clearOverflow();
-    if (!shouldApplyViewportClip())
-        addVisualOverflow(visualOverflowRectEquivalent());
-    addVisualEffectOverflow();
-
-    invalidateBackgroundObscurationStatus();
-
-    // The viewport size (content box) is finalized - flush the cached value now so post-layout
-    // transform/length resolution recomputes it once instead of repeating the same computation
-    // whenver the view port size is queried.
-    svgSVGElement().invalidateCachedViewportSizeExcludingZoom();
-
-    repainter.repaintAfterLayout();
-    clearNeedsLayout();
-}
-
-void RenderSVGRoot::layoutChildren()
-{
-    SVGContainerLayout containerLayout(*this);
-    containerLayout.layoutChildren(selfNeedsLayout());
-
-    SVGBoundingBoxComputation boundingBoxComputation(*this);
-    // The transform-dependent bounding boxes (objectBoundingBox / strokeBoundingBox) are
-    // recomputed lazily on demand in updateSVGTransformDependentBoundingBoxesIfNeeded(); layout
-    // only needs the without-transform box below for currentSVGLayoutRect, so just mark them
-    // dirty instead of paying a full subtree walk that is usually never read before the next layout.
-    m_transformDependentBoundingBoxesDirty = true;
-    m_strokeBoundingBox = std::nullopt;
-    m_cachedVisualOverflowRect = std::nullopt;
-
-    constexpr auto objectBoundingBoxDecorationWithoutTransformations = SVGBoundingBoxComputation::objectBoundingBoxDecoration | SVGBoundingBoxComputation::DecorationOption::IgnoreTransformations;
-    m_objectBoundingBoxWithoutTransformations = boundingBoxComputation.computeDecoratedBoundingBox(objectBoundingBoxDecorationWithoutTransformations);
-
-    containerLayout.positionChildrenRelativeToContainer();
+    svgGeometryLayoutClient(*this).layout(*this);
 }
 
 void RenderSVGRoot::updateSVGTransformDependentBoundingBoxesIfNeeded() const
@@ -335,125 +198,12 @@ bool RenderSVGRoot::shouldApplyViewportClip() const
 // on LFC/SVG integration once the LBSE is upstreamed.
 void RenderSVGRoot::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
-    // Don't paint, if the context explicitly disabled it. The event region phase still needs to
-    // run so the SVG root contributes its bounds even when descendants don't cover the area.
-    if (paintInfo.phase != PaintPhase::EventRegion && paintInfo.context().paintingDisabled() && !paintInfo.context().detectingContentfulPaint())
-        return;
-
-    // An empty viewport disables rendering.
-    if (borderBoxSize().isEmpty())
-        return;
-
-    auto adjustedPaintOffset = paintOffset + location();
-
-    // Check if we need to do anything at all.
-    // FIXME: Could eliminate the isDocumentElementRenderer() check if we fix background painting so that the RenderView
-    // paints the root's background.
-    if (!isDocumentElementRenderer() && !paintInfo.paintBehavior.contains(PaintBehavior::CompositedOverflowScrollContent)) {
-        auto overflowBox = visualOverflowRect();
-        flipForWritingMode(overflowBox);
-        overflowBox.moveBy(adjustedPaintOffset);
-        if (!overflowBox.intersects(paintInfo.rect))
-            return;
-    }
-
-    bool pushedClip = pushContentsClip(paintInfo, adjustedPaintOffset);
-    paintObject(paintInfo, adjustedPaintOffset);
-    if (pushedClip)
-        popContentsClip(paintInfo, paintInfo.phase, adjustedPaintOffset);
-
-    // Our scrollbar widgets paint exactly when we tell them to, so that they work properly with
-    // z-index. We paint after we painted the background/border, so that the scrollbars will
-    // sit above the background/border.
-    if ((paintInfo.phase == PaintPhase::BlockBackground || paintInfo.phase == PaintPhase::ChildBlockBackground) && hasNonVisibleOverflow() && layer() && layer()->scrollableArea()
-        && style().usedVisibility() == Visibility::Visible && paintInfo.shouldPaintWithinRoot(*this) && !paintInfo.paintRootBackgroundOnly())
-        layer()->scrollableArea()->paintOverflowControls(paintInfo.context(), paintInfo.paintBehavior, roundedIntPoint(adjustedPaintOffset), snappedIntRect(paintInfo.rect));
+    svgGeometryPaintClient(*this).paint(*this, paintInfo, paintOffset);
 }
 
 void RenderSVGRoot::paintObject(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
-    if ((paintInfo.phase == PaintPhase::BlockBackground || paintInfo.phase == PaintPhase::ChildBlockBackground) && style().usedVisibility() == Visibility::Visible) {
-        if (hasVisibleBoxDecorations())
-            paintBoxDecorations(paintInfo, paintOffset);
-    }
-
-    auto adjustedPaintOffset = paintOffset + location();
-    if (paintInfo.phase == PaintPhase::Mask && style().usedVisibility() == Visibility::Visible) {
-        paintSVGMask(paintInfo, adjustedPaintOffset);
-        return;
-    }
-
-    if (paintInfo.phase == PaintPhase::ClippingMask && style().usedVisibility() == Visibility::Visible) {
-        paintSVGClippingMask(paintInfo, objectBoundingBox());
-        return;
-    }
-
-    if (paintInfo.phase == PaintPhase::EventRegion && visibleToHitTesting() && !isSkippedContentRoot(*this)) {
-        // Add the SVG root's own border rect so events targeting the <svg> element dispatch
-        // even where descendants don't cover its area. Children still register their precise
-        // bounds via paintContents below. Skip the interaction-region contribution so the
-        // SVG root's border rect doesn't change the interaction-region shape — only the
-        // children should contribute to interaction regions.
-        auto borderRect = LayoutRect(adjustedPaintOffset, borderBoxSize());
-        auto borderShape = BorderShape::shapeForBorderRect(style(), borderRect);
-        paintInfo.eventRegionContext()->unite(borderShape.deprecatedPixelSnappedRoundedRect(document().deviceScaleFactor()), *this, style(), false, EventRegionContext::ContributeToInteractionRegions::No);
-    }
-
-    if (paintInfo.paintRootBackgroundOnly())
-        return;
-
-    GraphicsContext& context = paintInfo.context();
-    if (context.detectingContentfulPaint()) {
-        for (auto& current : childrenOfType<RenderObject>(*this)) {
-            if (!current.isRenderSVGHiddenContainer()) {
-                context.setContentfulPaintDetected();
-                return;
-            }
-        }
-        return;
-    }
-
-    // Don't paint if we don't have kids, except if we have filters we should paint those.
-    if (!firstChild()) {
-        // FIXME: We should only call addRelevantUnpaintedObject() if there is no filter. Revisit this if we add filter support to LBSE.
-        if (paintInfo.phase == PaintPhase::Foreground)
-            viewHost().addRelevantUnpaintedObject(*this, visualOverflowRect());
-        return;
-    }
-
-    if (paintInfo.phase == PaintPhase::BlockBackground)
-        return;
-
-    auto scrolledOffset = paintOffset;
-    scrolledOffset.moveBy(-scrollPosition());
-
-    if (paintInfo.phase != PaintPhase::SelfOutline)
-        paintContents(paintInfo, scrolledOffset);
-
-    if ((paintInfo.phase == PaintPhase::Outline || paintInfo.phase == PaintPhase::SelfOutline) && hasOutline() && style().usedVisibility() == Visibility::Visible)
-        paintOutline(paintInfo, LayoutRect(adjustedPaintOffset, borderBoxSize()));
-}
-
-void RenderSVGRoot::paintContents(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
-{
-    // We don't paint our own background, but we do let the kids paint their backgrounds.
-    auto paintInfoForChild(paintInfo);
-    if (paintInfo.phase == PaintPhase::ChildOutlines)
-        paintInfoForChild.phase = PaintPhase::Outline;
-    else if (paintInfo.phase == PaintPhase::ChildBlockBackgrounds)
-        paintInfoForChild.phase = PaintPhase::ChildBlockBackground;
-
-    // When the SVG root has a self-painting layer, children are painted by
-    // paintChildrenInDOMOrderForSVG() to ensure correct DOM-order interleaving
-    // of layer and non-layer children.
-    if (hasSelfPaintingLayer())
-        return;
-
-    paintInfoForChild.updateSubtreePaintRootForChildren(this);
-    for (auto& child : childrenOfType<RenderElement>(*this)) {
-        if (!child.hasSelfPaintingLayer())
-            child.paint(paintInfoForChild, paintOffset);
-    }
+    svgGeometryPaintClient(*this).paintObject(*this, paintInfo, paintOffset);
 }
 
 void RenderSVGRoot::willBeDestroyed()

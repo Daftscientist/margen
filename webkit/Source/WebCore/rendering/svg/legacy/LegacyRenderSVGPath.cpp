@@ -40,6 +40,9 @@
 #include "SVGResourcesCache.h"
 #include "SVGSubpathData.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include <WebCore/SvgGeometryShared.h>
+#include <WebCore/SvgGeometryStageClients.h>
+#include <WebCore/SvgGeometryStageState.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -112,27 +115,9 @@ FloatRect LegacyRenderSVGPath::adjustStrokeBoundingBoxForMarkersAndZeroLengthLin
     return strokeBoundingBox;
 }
 
-static void legacyUseStrokeStyleToFill(GraphicsContext& context)
-{
-    if (RefPtr gradient = context.strokeGradient())
-        context.setFillGradient(*gradient, context.strokeGradientSpaceTransform());
-    else if (RefPtr pattern = context.strokePattern())
-        context.setFillPattern(*pattern);
-    else
-        context.setFillColor(context.strokeColor());
-}
-
 void LegacyRenderSVGPath::strokeShape(GraphicsContext& context) const
 {
-    if (style().stroke().isNone() || !style().strokeWidth().isPossiblyPositive())
-        return;
-
-    // This happens only if the layout was never been called for this element.
-    if (!hasPath())
-        return;
-
-    LegacyRenderSVGShape::strokeShape(context);
-    strokeZeroLengthSubpaths(context);
+    svgGeometryPaintClient(*this).strokeShape(*this, context);
 }
 
 bool LegacyRenderSVGPath::shapeDependentStrokeContains(const FloatPoint& point, PointCoordinateSpace pointCoordinateSpace)
@@ -183,49 +168,6 @@ void LegacyRenderSVGPath::updateZeroLengthSubpaths()
     subpathData.pathIsDone();
 }
 
-void LegacyRenderSVGPath::strokeZeroLengthSubpaths(GraphicsContext& context) const
-{
-    if (m_zeroLengthLinecapLocations.isEmpty())
-        return;
-
-    AffineTransform nonScalingTransform;
-    if (hasNonScalingStroke())
-        nonScalingTransform = nonScalingStrokeTransform();
-
-    GraphicsContextStateSaver stateSaver(context, true);
-    legacyUseStrokeStyleToFill(context);
-
-    float strokeWidth = this->strokeWidth();
-    bool isSquareCap = style().capStyle() == LineCap::Square;
-    for (auto& linecapLocation : m_zeroLengthLinecapLocations) {
-        // The linecap location is path geometry, not stroke geometry. So when
-        // vector-effect: non-scaling-stroke is in effect, the transform must be
-        // applied to the position where the cap is drawn -- not to the generated
-        // cap shape, which would otherwise be distorted by the transform.
-        auto position = hasNonScalingStroke() ? nonScalingTransform.mapPoint(linecapLocation) : linecapLocation;
-        auto subpathRect = zeroLengthSubpathRect(position, strokeWidth);
-        if (isSquareCap)
-            context.fillRect(subpathRect);
-        else
-            context.fillEllipse(subpathRect);
-    }
-}
-
-static inline LegacyRenderSVGResourceMarker* NODELETE markerForType(SVGMarkerType type, LegacyRenderSVGResourceMarker* markerStart, LegacyRenderSVGResourceMarker* markerMid, LegacyRenderSVGResourceMarker* markerEnd)
-{
-    switch (type) {
-    case SVGMarkerType::Start:
-        return markerStart;
-    case SVGMarkerType::Middle:
-        return markerMid;
-    case SVGMarkerType::End:
-        return markerEnd;
-    }
-
-    ASSERT_NOT_REACHED();
-    return nullptr;
-}
-
 bool LegacyRenderSVGPath::shouldGenerateMarkerPositions() const
 {
     if (!style().hasMarkers())
@@ -243,30 +185,7 @@ bool LegacyRenderSVGPath::shouldGenerateMarkerPositions() const
 
 void LegacyRenderSVGPath::drawMarkers(PaintInfo& paintInfo)
 {
-    if (m_markerPositions.isEmpty())
-        return;
-
-    auto* resources = SVGResourcesCache::cachedResourcesForRenderer(*this);
-    if (!resources)
-        return;
-
-    LegacyRenderSVGResourceMarker* markerStart = resources->markerStart();
-    LegacyRenderSVGResourceMarker* markerMid = resources->markerMid();
-    LegacyRenderSVGResourceMarker* markerEnd = resources->markerEnd();
-    if (!markerStart && !markerMid && !markerEnd)
-        return;
-
-    float strokeWidth = this->strokeWidthForMarkerUnits();
-    unsigned size = m_markerPositions.size();
-    for (unsigned i = 0; i < size; ++i) {
-        if (auto* marker = markerForType(m_markerPositions[i].type, markerStart, markerMid, markerEnd)) {
-            auto& context = paintInfo.context();
-            GraphicsContextStateSaver stateSaver(context);
-
-            context.setLineDash(DashArray(), 0);
-            marker->draw(paintInfo, marker->markerTransformation(m_markerPositions[i].origin, m_markerPositions[i].angle, strokeWidth));
-        }
-    }
+    svgGeometryPaintClient(*this).drawMarkers(*this, paintInfo);
 }
 
 FloatRect LegacyRenderSVGPath::markerRect(RepaintRectCalculation repaintRectCalculation, float strokeWidth) const

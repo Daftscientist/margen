@@ -67,6 +67,16 @@ private:
 
     FloatRect m_viewport;
     mutable AffineTransform m_localToParentTransform;
+
+    // G5 S1A and S2A. The original bodies of the layout and paint members above. LegacyRenderSVGViewportContainer runs them through the typed
+    // families of rendering/stage/svg-geo/SvgGeometryStageClients.h: the members above keep their signatures and forward to
+    // the family, and the family calls these, which are defined in layout/algorithms/g5/svg-geo/LegacyRenderSVGViewportContainerLayout.cpp and paint/g5/svg-geo/LegacyRenderSVGViewportContainerPaint.cpp.
+    friend class IntegratedSvgGeometryLayout;
+    friend class IntegratedSvgGeometryPaint;
+    void determineIfLayoutSizeChangedImplementation();
+    void calcViewportImplementation();
+    void applyViewportClipImplementation(PaintInfo& paintInfo);
+    void paintImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
 };
 
 } // namespace WebCore

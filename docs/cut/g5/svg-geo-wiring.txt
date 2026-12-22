@@ -1,0 +1,53 @@
+Applied in this package's branch (g5-svg-geo owns Sources.txt, Headers.cmake and webkit/Source/Margen).
+
+WebCore/Sources.txt, alphabetical blocks. Additions, plus one move: the line
+  rendering/svg/SVGContainerLayout.cpp @header:RenderStyleGetters
+is removed and the same file is listed at its new place, with @no-unify (below).
+layout/algorithms/g5/svg-geo/LegacyRenderSVGContainerLayout.cpp @no-unify
+layout/algorithms/g5/svg-geo/LegacyRenderSVGForeignObjectLayout.cpp @no-unify
+layout/algorithms/g5/svg-geo/LegacyRenderSVGHiddenContainerLayout.cpp @no-unify
+layout/algorithms/g5/svg-geo/LegacyRenderSVGImageLayout.cpp @no-unify
+layout/algorithms/g5/svg-geo/LegacyRenderSVGRootLayout.cpp @no-unify
+layout/algorithms/g5/svg-geo/LegacyRenderSVGShapeLayout.cpp @no-unify
+layout/algorithms/g5/svg-geo/LegacyRenderSVGViewportContainerLayout.cpp @no-unify
+layout/algorithms/g5/svg-geo/RenderSVGContainerLayout.cpp @no-unify
+layout/algorithms/g5/svg-geo/RenderSVGForeignObjectLayout.cpp @no-unify
+layout/algorithms/g5/svg-geo/RenderSVGHiddenContainerLayout.cpp @no-unify
+layout/algorithms/g5/svg-geo/RenderSVGImageLayout.cpp @no-unify
+layout/algorithms/g5/svg-geo/RenderSVGRootLayout.cpp @no-unify
+layout/algorithms/g5/svg-geo/RenderSVGShapeLayout.cpp @no-unify
+layout/algorithms/g5/svg-geo/RenderSVGViewportContainerLayout.cpp @no-unify
+layout/algorithms/g5/svg-geo/SVGContainerLayout.cpp @no-unify
+layout/algorithms/g5/svg-geo/SVGRenderSupportLayout.cpp @no-unify
+layout/algorithms/g5/svg-geo/SvgGeometryLayoutFamily.cpp @no-unify
+paint/g5/svg-geo/LegacyRenderSVGContainerPaint.cpp @no-unify
+paint/g5/svg-geo/LegacyRenderSVGEllipsePaint.cpp @no-unify
+paint/g5/svg-geo/LegacyRenderSVGForeignObjectPaint.cpp @no-unify
+paint/g5/svg-geo/LegacyRenderSVGImagePaint.cpp @no-unify
+paint/g5/svg-geo/LegacyRenderSVGPathPaint.cpp @no-unify
+paint/g5/svg-geo/LegacyRenderSVGRectPaint.cpp @no-unify
+paint/g5/svg-geo/LegacyRenderSVGRootPaint.cpp @no-unify
+paint/g5/svg-geo/LegacyRenderSVGShapePaint.cpp @no-unify
+paint/g5/svg-geo/LegacyRenderSVGViewportContainerPaint.cpp @no-unify
+paint/g5/svg-geo/RenderSVGContainerPaint.cpp @no-unify
+paint/g5/svg-geo/RenderSVGEllipsePaint.cpp @no-unify
+paint/g5/svg-geo/RenderSVGForeignObjectPaint.cpp @no-unify
+paint/g5/svg-geo/RenderSVGImagePaint.cpp @no-unify
+paint/g5/svg-geo/RenderSVGModelObjectPaint.cpp @no-unify
+paint/g5/svg-geo/RenderSVGPathPaint.cpp @no-unify
+paint/g5/svg-geo/RenderSVGRectPaint.cpp @no-unify
+paint/g5/svg-geo/RenderSVGRootPaint.cpp @no-unify
+paint/g5/svg-geo/RenderSVGShapePaint.cpp @no-unify
+paint/g5/svg-geo/SVGRenderingContextPaint.cpp @no-unify
+paint/g5/svg-geo/SvgGeometryPaintFamily.cpp @no-unify
+rendering/stage/svg-geo/SvgGeometryStages.cpp @no-unify
+
+WebCore/Headers.cmake:
+    rendering/stage/svg-geo/SvgGeometryShared.h
+    rendering/stage/svg-geo/SvgGeometryStageClients.h
+    rendering/stage/svg-geo/SvgGeometryStageState.h
+
+Margen/CMakeLists.txt, margen_COMMON_SOURCES:
+    ../WebCore/paint/g5/svg-geo/SvgGeometryStageRegistration.cpp
+
+No plumbing check yet (docs/STUBS.md "G5 S1A and S2A").

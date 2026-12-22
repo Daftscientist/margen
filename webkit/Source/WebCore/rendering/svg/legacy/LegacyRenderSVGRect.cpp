@@ -33,6 +33,8 @@
 #include "LegacyRenderSVGShapeInlines.h"
 #include "SVGElementTypeHelpers.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include <WebCore/SvgGeometryStageClients.h>
+#include <WebCore/SvgGeometryStageState.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -102,38 +104,12 @@ void LegacyRenderSVGRect::updateShapeFromElement()
 
 void LegacyRenderSVGRect::fillShape(GraphicsContext& context) const
 {
-    if (hasPath()) {
-        LegacyRenderSVGShape::fillShape(context);
-        return;
-    }
-
-#if USE(CG)
-    // FIXME: CG implementation of GraphicsContextCG::fillRect has an own
-    // shadow drawing method, which draws an extra shadow.
-    // This is a workaround for switching off the extra shadow.
-    // https://bugs.webkit.org/show_bug.cgi?id=68899
-    if (context.hasDropShadow()) {
-        GraphicsContextStateSaver stateSaver(context);
-        context.clearDropShadow();
-        context.fillRect(m_fillBoundingBox);
-        return;
-    }
-#endif
-
-    context.fillRect(m_fillBoundingBox, fillRequiresClip() ? GraphicsContext::RequiresClipToRect::Yes : GraphicsContext::RequiresClipToRect::No);
+    svgGeometryPaintClient(*this).fillShape(*this, context);
 }
 
 void LegacyRenderSVGRect::strokeShape(GraphicsContext& context) const
 {
-    if (style().stroke().isNone() || !style().strokeWidth().isPossiblyPositive())
-        return;
-
-    if (hasPath()) {
-        LegacyRenderSVGShape::strokeShape(context);
-        return;
-    }
-
-    context.strokeRect(m_fillBoundingBox, strokeWidth());
+    svgGeometryPaintClient(*this).strokeShape(*this, context);
 }
 
 bool LegacyRenderSVGRect::canUseStrokeHitTestFastPath() const

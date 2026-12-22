@@ -29,11 +29,12 @@
 #include "RenderObjectDocument.h"
 #include "RenderSVGModelObjectInlines.h"
 #include "RenderSVGRoot.h"
-#include "SVGContainerLayout.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGSVGElement.h"
 #include "SVGViewSpec.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include <WebCore/SvgGeometryStageClients.h>
+#include <WebCore/SvgGeometryStageState.h>
 #include <wtf/TZoneMallocInlines.h>
 #include "RenderObjectNode.h"
 
@@ -87,13 +88,7 @@ FloatSize RenderSVGViewportContainer::computeViewportSize() const
 
 bool RenderSVGViewportContainer::updateLayoutSizeIfNeeded()
 {
-    auto previousViewportSize = viewportSize();
-    m_viewport = { computeViewportLocation(), computeViewportSize() };
-    if (previousViewportSize != viewportSize()) {
-        svgSVGElement().invalidateCachedViewportSizeExcludingZoom();
-        return true;
-    }
-    return selfNeedsLayout();
+    return svgGeometryLayoutClient(*this).updateLayoutSizeIfNeeded(*this);
 }
 
 bool RenderSVGViewportContainer::needsHasSVGTransformFlags() const

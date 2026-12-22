@@ -22,6 +22,8 @@
 
 #include "PaintInfo.h"
 #include "VisibleRectContext.h"
+#include <WebCore/SvgGeometryStageClients.h>
+#include <WebCore/SvgGeometryStageState.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -36,10 +38,7 @@ LegacyRenderSVGHiddenContainer::LegacyRenderSVGHiddenContainer(Type type, SVGEle
 
 void LegacyRenderSVGHiddenContainer::layout()
 {
-    StackStats::LayoutCheckPoint layoutCheckPoint;
-    ASSERT(needsLayout());
-    SVGRenderSupport::layoutChildren(*this, selfNeedsLayout());
-    clearNeedsLayout();
+    svgGeometryLayoutClient(*this).layout(*this);
 }
 
 void LegacyRenderSVGHiddenContainer::paint(PaintInfo&, const LayoutPoint&)

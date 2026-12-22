@@ -16,6 +16,7 @@ leaf-compare	21030
 margen-abi	362433
 margen-bindgen	4717732
 margen-build	588584
+margen-docgen	3979265
 margen-host-std	334906
 margen-host-test	63646
 margen-platform	277172
@@ -27,6 +28,7 @@ paintlist	3473209
 pixpaint	1498674
 rendertree	1375202
 resload	4288585
+stylecompose	21934
 svgdom	15630160
 textshape	3061341
 webdata	1961224
