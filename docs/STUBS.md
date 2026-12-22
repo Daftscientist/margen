@@ -471,3 +471,12 @@ The CSS object model on the crate's own engine ([DECISIONS.md](DECISIONS.md), "c
 | Shadow roots | `adoptedStyleSheets` and the style sheets of a shadow root work in the C functions (any tree scope), but the Rust API cannot attach a shadow root, so this is not tested. Removed when `domtree` offers `attach_shadow`. |
 | `matchMedia()` listeners | A listener is held by its `MediaQueryList`, and the list lives as long as a handle to it: when the last `MediaQueryList` handle is dropped, its listeners go with it. On the web the script engine keeps a list with listeners alive; here no script engine does, so keep the list. Removed if the style layer keeps lists that have listeners. Events fire when the program gives a new environment (`set_environment`, `set_viewport`); nothing else in a document without a host changes the answer. |
 | Typed values | `computed_typed_value` gives keywords and numbers with a unit (`CSSKeywordValue`, `CSSUnitValue`); other types (colours, transforms, lists, `calc()` results) come as their serialization. Removed when the typed OM types are wrapped. |
+
+## API documentation
+
+| What | Status |
+|---|---|
+| The `Window` API (`Window`, `engines`, `boxes`, `record`, `rasterize`) | Documented as designed in `docs/BINDINGS.md`, not built yet; its pages say so. Removed when the public API exists. |
+| Examples on the reference pages | Compiled (Rust, C, C++) or parsed (Python, Bun) in CI, not run, because the bindings do not run on the engine yet. Removed when they run (package bindings-engine). |
+| Descriptions | 399 of 1,460 members have a written description; the others show their signature and an MDN link, and are listed on the site's coverage page. |
+
