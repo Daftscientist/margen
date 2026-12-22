@@ -5,7 +5,7 @@
  * margen/textshape.h: the C functions of the . crate.
  *
  * WebKit's font layer: font face matching (the CSS Fonts font matching algorithm), scripts and locales,
- * generic family settings, font descriptions, font cascades over the installed fonts (fontconfig) with their
+ * generic family settings, font descriptions, font cascades over the font set (the bundled fonts by default, or the system fonts when the program asks for them) with their
  * metrics, glyphs, widths and shaped runs, and the small text value types around them
  * (shim/textshape_ffi.cpp, shim/fonts_ffi.cpp).
  *
@@ -210,7 +210,7 @@ bool margen_textshape_feature_settings_equal(const char (*a_tags)[4], const int3
 
 /*
  * A font cascade over a copy of `description`: its families resolved to fonts through the font cache, which asks
- * fontconfig, with no web fonts (no font selector).
+ * the font set, with no web fonts (no font selector).
  */
 margen_textshape_cascade* margen_textshape_cascade_new(const margen_textshape_description* description);
 
@@ -230,7 +230,7 @@ const margen_paintlist_font* margen_textshape_cascade_primary_paint_font(const m
 
 /*
  * The glyph the cascade draws `character` with: the first font of the family list that has it, else a system
- * fallback font from fontconfig. Returns the font's family name, or null when no installed font has the character.
+ * fallback font from the font set. Returns the font's family name, or null when no font in the set has the character.
  */
 char* margen_textshape_cascade_glyph(const margen_textshape_cascade* cascade, uint32_t character, uint16_t* glyph, size_t* family_length);
 
@@ -268,7 +268,7 @@ char* margen_textshape_shaped_run_glyph(const margen_textshape_shaped_run* run, 
 void margen_textshape_shaped_run_free(margen_textshape_shaped_run* run);
 
 /*
- * The family fontconfig gives for a family name, when the font cache finds an installed font of that family: the
+ * The family the font set gives for a family name, when the font cache finds a font of that family: the
  * name as the font spells it ("ahem" finds "Ahem"), or null when no installed font has the family.
  */
 char* margen_textshape_installed_family(const char* family, size_t length, size_t* family_length);

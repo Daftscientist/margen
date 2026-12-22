@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Margen contributors
 //
 // C ABI over WebCore's font backend: a FontCascade (a font description turned into fonts, through the FontCache and
-// fontconfig), its primary font, glyph lookup with fallback, text widths, and shaped runs from the two shapers,
+// the font set), its primary font, glyph lookup with fallback, text widths, and shaped runs from the two shapers,
 // WidthIterator (the simple path: one glyph per character from the font's character map) and ComplexTextController
 // (the complex path: HarfBuzz through SkiaHarfBuzzFont). Every answer comes from the engine's own code; the Rust side
 // (src/fonts.rs) only carries values.
@@ -62,7 +62,7 @@ char* copyOut(const String& string, size_t* length)
     return out;
 }
 
-// The family of a loaded font, as its typeface names it (fontconfig's family name, not the name that was asked for).
+// The family of a loaded font, as its typeface names it (the font's own family name, not the name that was asked for).
 String familyOf(const Font& font)
 {
     return font.platformData().familyName();
@@ -86,7 +86,7 @@ struct margen_textshape_shaped_run {
 extern "C" {
 
 // A font cascade over a copy of `description`: its families resolved to fonts through the font cache, which asks
-// fontconfig, with no web fonts (no font selector).
+// the font set, with no web fonts (no font selector).
 FontCascade* margen_textshape_cascade_new(const FontCascadeDescription* description)
 {
     auto* cascade = new FontCascade(FontCascadeDescription { *description });
@@ -128,7 +128,7 @@ const margen_paintlist_font* margen_textshape_cascade_primary_paint_font(const F
 }
 
 // The glyph the cascade draws `character` with: the first font of the family list that has it, else a system
-// fallback font from fontconfig. Returns the font's family name, or null when no installed font has the character.
+// fallback font from the font set. Returns the font's family name, or null when no font in the set has the character.
 char* margen_textshape_cascade_glyph(const FontCascade* cascade, uint32_t character, uint16_t* glyph, size_t* familyLength)
 {
     auto data = cascade->glyphDataForCharacter(character, false);
@@ -212,7 +212,7 @@ void margen_textshape_shaped_run_free(margen_textshape_shaped_run* run)
     delete run;
 }
 
-// The family fontconfig gives for a family name, when the font cache finds an installed font of that family: the
+// The family the font set gives for a family name, when the font cache finds a font of that family: the
 // name as the font spells it ("ahem" finds "Ahem"), or null when no installed font has the family.
 char* margen_textshape_installed_family(const char* family, size_t length, size_t* familyLength)
 {

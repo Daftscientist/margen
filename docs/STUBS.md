@@ -71,7 +71,6 @@ The Cargo font backend now uses the [bundled set](FONTS.md) for named fonts and 
 | What | Status |
 |---|---|
 | Font coverage | The Noto subsets omit many CJK characters, regional variants and emoji sequences. Emoji is monochrome. Supply more faces for wider coverage. An explicit empty list has no usable metrics. |
-| Stale font wording outside this package | Comments that still say fonts come from fontconfig or the installed fonts: `crates/support/textshape/include/margen/textshape.h`, `crates/support/textshape/shim/fonts_ffi.cpp`, the "Skia's fonts" line of `docs/ARCHITECTURE.md` (the platform section) and the README of `margen-skia`. They describe the old lookup; fonts now come from `margen-fonts` (`docs/FONTS.md`). Removed when their owners reword them. |
 | Host files and directories | The host lists faces and loads their bytes. Paths select entries in that catalogue. For other files, supply a private catalogue or pass bytes. System opt-in takes a snapshot of all readable faces and can use substantial memory. |
 | WOFF2 web fonts | `USE_WOFF2` is off in the build configuration the crates use and no crate links libwoff2, so WOFF2 data is not decoded (`WOFFFileFormat.cpp` handles WOFF 1 only). Removed when the configuration turns it on. |
 | `FontTaggedSettings::hash()` | Declared in `FontTaggedSettings.h` and defined nowhere in WebKit; nothing calls it. The crate's Rust API does not offer a hash of feature settings. Removed if WebKit defines it or drops the declaration. |
