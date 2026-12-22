@@ -10,7 +10,8 @@
 #   runner.sh image KIND     the toolchain image of .depot/KIND.Dockerfile (cargo or engine), exported as IMAGE: pulled
 #                            from ghcr.io when this version of the Dockerfile was built before, else built here and pushed
 #   runner.sh crates         build and test $CRATES (scripts/gha-build/crates.sh) in the cargo image; results in $WORK/out
-#   runner.sh engine         the engine stage of scripts/margen-engine in the engine image; results in $WORK/out
+#   runner.sh engine         the engine stage of scripts/margen-engine in the engine image; results in $WORK/out. Exports
+#                            SUITES_OK=1 when the test-suite checkouts are complete, and so fit to be cached
 #   runner.sh summary DIR    a Markdown summary of the engine results in DIR, for the job summary
 #
 # The images are tagged with a hash of their Dockerfile, so a change to the Dockerfile builds a new one, as Depot's layer
@@ -104,6 +105,11 @@ engine() {
   [ -f "$WORK/out/status" ] || { mkdir -p "$WORK/out"; echo "fail: engine stage" > "$WORK/out/status"; }
   # The files are root's (written in the container); let the cache and artifact steps read and later remove them.
   sudo chown -R "$(id -u):$(id -g)" "$WORK/out" "$WORK/cache/ccache" "$WORK/cache/suites"
+  # A cache entry is never replaced, so an empty or half-fetched checkout must not become one: the stage leaves suites.ok
+  # only after a fetch that ran to its end (not without a step that reads the suites, or after a failed build).
+  if [ -f "$WORK/cache/suites.ok" ] && [ -d "$WORK/cache/suites/wpt/.git" ] && [ -d "$WORK/cache/suites/webkit-layouttests/.git" ]; then
+    export_env SUITES_OK 1
+  fi
 }
 
 summary() {
@@ -122,5 +128,5 @@ case "${1:-}" in
   crates) crates ;;
   engine) engine ;;
   summary) summary "${2:?results directory}" ;;
-  *) sed -n '4,17p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '4,16p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

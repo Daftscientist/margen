@@ -17,7 +17,7 @@ Set `MARGEN_BUILDER`:
 |---|---|
 | `depot` | A [Depot](https://depot.dev) builder |
 | `gha` | A GitHub-hosted runner, through the [remote build workflow](../.github/workflows/remote-build.yml) |
-| unset (the default) | Depot when a Depot login is set up (the Depot CLI, a project and a token), otherwise GitHub Actions. If Depot was chosen this way and the build ends without any result (a login that no longer works, an account or builder problem), the tool says so and runs it once more on GitHub Actions, provided the GitHub CLI is logged in. |
+| unset (the default) | Depot when a Depot login is set up (the Depot CLI, a project and a token), otherwise GitHub Actions, and the tool says what Depot lacks. If Depot was chosen this way and the build ends without any result (a login that no longer works, an account or builder problem), the tool says so and runs it once more on GitHub Actions, provided the GitHub CLI is logged in. |
 
 ```bash
 scripts/margen-build cssparse htmlparse                    # whichever backend is available
@@ -35,7 +35,7 @@ The tools run `depot build` on [`.depot/cargo.Dockerfile`](../.depot/cargo.Docke
 
 | Setting | Default |
 |---|---|
-| `DEPOT_PROJECT` | `id` in `depot.json` (`margen-engine` also asks `~/bin/margen-depot-project` first) |
+| `DEPOT_PROJECT` | what `~/bin/margen-depot-project` prints, if you have such a script (it can spread checkouts over several projects), else `id` in `depot.json` |
 | `DEPOT_TOKEN`, `DEPOT_ORG` | `api_token` and `org_id` in `~/.config/depot/depot.yaml`, written by `depot login` |
 | `DEPOT_BIN` | `depot` on the `PATH`, else `~/.depot/bin/depot`. A wrapper set here (such as [`scripts/size-report.py`](../scripts/size-report.py)) always means Depot. |
 | `MARGEN_ENGINE_CACHE_NS` | none: a suffix for the engine's cache mounts, to try a change to the engine stage on a separate build tree |
@@ -51,7 +51,7 @@ A run goes like this ([`scripts/gha-build/client.sh`](../scripts/gha-build/clien
 1. Your changes are written as one commit on top of your `HEAD`, through a temporary index. Your branch, index and `HEAD` are not touched. Uncommitted and untracked files are included where the build reads them ([below](#what-becomes-public)); files that git ignores are not.
 2. The commit is pushed to a throwaway ref, `refs/margen-build/<mode>-<checkout>-<hash>-<time>-<random>`. It is not a branch, so the push starts none of the repository's other workflows (GitHub runs push workflows for branches and tags only).
 3. The [remote build workflow](../.github/workflows/remote-build.yml) is started on `main` with that commit and the request. It runs on `main` whichever branch asked, so that every run uses the same caches.
-4. The tool waits for the run, cancelling it if it takes longer than the time limit, downloads its results and deletes the throwaway ref. The ref is also deleted when the build fails or the tool is interrupted (which cancels the run too), and a ref left behind by a run that was killed is deleted at the start of the next run from the same checkout. If the ref cannot be deleted, the tool prints the command that does it.
+4. The tool waits for the run, cancelling it only if it takes longer than the time limit (after a network or API error it goes back to waiting), downloads its results and deletes the throwaway ref. The ref is also deleted when the build fails or the tool is interrupted (which cancels the run too), and a ref left behind by a run that was killed is deleted at the start of the next run from the same checkout. If the ref cannot be deleted, the tool prints the command that does it.
 
 The tool prints the run's address on standard error when the run starts, so you can follow it while you wait.
 
@@ -100,7 +100,7 @@ Exit codes are the same on both. `margen-build`: 0 when every crate built and pa
 | Crates' `target/` | none: each run starts empty and the compiler cache fills it | none, for the same results and because a fresh checkout's file times make Cargo rebuild the workspace crates anyway |
 | Engine build tree | kept on the builder | none: each run configures afresh |
 | Engine compiler cache (ccache) | kept on the builder | GitHub Actions cache: restored at the start, saved at the end, older entries deleted |
-| Test-suite checkouts (WPT, LayoutTests) | kept on the builder | GitHub Actions cache, keyed by the pinned revisions |
+| Test-suite checkouts (WPT, LayoutTests) | kept on the builder | GitHub Actions cache, keyed by the pinned revisions and saved only once completely fetched |
 | Toolchain images | Depot's layer cache | `ghcr.io/<owner>/<repository>-<cargo or engine>-toolchain:<hash of the Dockerfile>` |
 
 A GitHub Actions cache entry written on one branch can be read only on that branch, and entries written on `main` everywhere. That is why the tools start the workflow on `main`. A pull request's engine run reads `main`'s caches. The repository's cache space is limited (10 GB) and the oldest entries go first, so the engine job keeps only the two newest of its compiler caches.

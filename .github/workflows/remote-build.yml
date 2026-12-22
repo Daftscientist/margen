@@ -208,7 +208,8 @@ jobs:
           key: engine-ccache-${{ inputs.cache }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Save the test-suite checkouts
-        if: always() && steps.suites.outputs.cache-hit != 'true'
+        # Only complete checkouts (runner.sh engine sets SUITES_OK): a run that has this key's entry never replaces it.
+        if: ${{ !cancelled() && env.SUITES_OK == '1' && steps.suites.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v4
         with:
           path: ${{ env.WORK }}/cache/suites

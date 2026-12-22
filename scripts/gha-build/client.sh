@@ -17,7 +17,8 @@
 #      on main so that every run reads and writes the same compiler caches: a GitHub Actions cache written by a run on
 #      another ref is visible to that ref only.
 #   4. The run is found by its name, which is the request's unique name, and watched (gh run watch) until it ends or the
-#      time limit passes, when it is cancelled.
+#      time limit passes, when it is cancelled. When watching fails (a network or API error), the run goes on and is
+#      watched again.
 #   5. Its artifact is downloaded (gh run download) into the output directory, and the ref is deleted, also when the run
 #      fails or this script is interrupted.
 # gha_run's stdout is the caller's log. The few lines a person waiting should see (what is pushed where, the run's address, a
@@ -37,20 +38,43 @@
 #                             empty caches and keeps its own: for measuring a cold build, or trying a change to the build
 #                             without filling the shared caches with its objects. Letters, digits, dots and dashes.
 
-# margen_choose_builder TOOL DEPOT_READY
-# Prints depot or gha. DEPOT_READY is 1 when the caller found a Depot CLI, a project and a token: Depot is then the
-# choice, without asking Depot's API first (a project token cannot list projects, so such a probe would turn working
-# project tokens away). A login that turns out not to work makes the Depot build end without a result, and the caller
-# then runs the build once more on GitHub Actions. Exits 2 on a bad MARGEN_BUILDER. A DEPOT_BIN set by the caller (a
-# wrapper such as scripts/size-report.py) always means Depot.
+# margen_depot_project: prints the Depot project to build in, or nothing: DEPOT_PROJECT, else what a local
+# ~/bin/margen-depot-project prints (it can spread checkouts over several projects), else the id in ./depot.json.
+margen_depot_project() {
+  local project=${DEPOT_PROJECT:-}
+  [ -n "$project" ] || { [ -x "$HOME/bin/margen-depot-project" ] && project=$("$HOME/bin/margen-depot-project"); }
+  [ -n "$project" ] || project=$(python3 -c 'import json;print(json.load(open("depot.json"))["id"])' 2>/dev/null)
+  echo "$project"
+}
+
+# margen_depot_missing CLI PROJECT TOKEN [ORG]: prints what is missing to build on Depot, or nothing when it is all there.
+# ORG is given only by the tool that needs it.
+margen_depot_missing() {
+  local missing=""
+  [ -x "$1" ] || missing+=", the Depot CLI (https://depot.dev/docs/cli/installation)"
+  [ -n "$2" ] || missing+=", a project (run 'depot init' here or set DEPOT_PROJECT)"
+  [ -n "$3" ] || missing+=", a token (run 'depot login' or set DEPOT_TOKEN)"
+  [ $# -lt 4 ] || [ -n "$4" ] || missing+=", an organization (run 'depot login' or set DEPOT_ORG)"
+  echo "${missing#, }"
+}
+
+# margen_choose_builder TOOL DEPOT_MISSING
+# Prints depot or gha. DEPOT_MISSING is what margen_depot_missing printed. When it is empty, Depot is the choice, without
+# asking Depot's API first (a project token cannot list projects, so such a probe would turn working project tokens
+# away). A login that turns out not to work makes the Depot build end without a result, and the caller then runs the
+# build once more on GitHub Actions. When something is missing, says what on stderr, since building on GitHub Actions
+# publishes the changes. Exits 2 on a bad MARGEN_BUILDER. A DEPOT_BIN set by the caller (a wrapper such as
+# scripts/size-report.py) always means Depot.
 margen_choose_builder() {
-  local tool=$1 ready=$2
+  local tool=$1 missing=$2
   case "${MARGEN_BUILDER:-}" in
     depot|gha) echo "$MARGEN_BUILDER"; return ;;
     "") ;;
     *) echo "$tool: MARGEN_BUILDER must be depot or gha, not '$MARGEN_BUILDER'" >&2; exit 2 ;;
   esac
-  if [ -n "${DEPOT_BIN:-}" ] || [ "$ready" = 1 ]; then echo depot; else echo gha; fi
+  if [ -n "${DEPOT_BIN:-}" ] || [ -z "$missing" ]; then echo depot; return; fi
+  echo "$tool: not building on Depot, which needs $missing. Set MARGEN_BUILDER=depot to never use GitHub Actions." >&2
+  echo gha
 }
 
 # gha_ready: whether a logged-in GitHub CLI is available.
@@ -62,9 +86,11 @@ gha_check() {
   gh auth status > /dev/null 2>&1 || { echo "$1: the GitHub CLI is not logged in; run 'gh auth login'" >&2; exit 2; }
 }
 
-# gha_repo REMOTE: owner/name from the remote's URL (https://github.com/o/n(.git) or git@github.com:o/n(.git)).
+# gha_repo REMOTE: owner/name from the remote's URL (https://github.com/o/n(.git) or git@github.com:o/n(.git)), or nothing
+# when it is not a GitHub URL. A user name and token in the URL are dropped: the result is printed and logged.
 gha_repo() {
-  git remote get-url "$1" 2>/dev/null | sed -E 's#^(https://|ssh://git@|git@)github\.com[:/]##; s#\.git$##; s#/$##'
+  git remote get-url "$1" 2>/dev/null |
+    sed -nE 's#/$##; s#\.git$##; s#^(https://([^@/]*@)?|ssh://git@|git@)github\.com[:/]([^/@]+/[^/@]+)$#\3#p'
 }
 
 # _gha_find_run REQUEST: the id of the run started for the request, or nothing while GitHub does not list it yet. The run
@@ -102,7 +128,64 @@ _gha_tree() {
   git write-tree
 }
 
+# _gha_wait COMMAND...: runs the command in the background and waits for it, so that an interrupt or a TERM is handled at
+# once: bash runs a trap only after the foreground command ends, and `wait` is the exception. Its status is the command's;
+# its output is dropped and its errors go to $_gha_tmp/error.
+_gha_wait() {
+  local rc
+  "$@" > /dev/null 2> "$_gha_tmp/error" 3>&- &
+  _gha_child=$!
+  wait "$_gha_child"; rc=$?
+  _gha_child=""
+  return "$rc"
+}
+
+# _gha_completed RUN: whether GitHub says that the run has ended. Not when it cannot be asked.
+_gha_completed() { [ "$(gh run view "$1" -R "$_gha_repo" --json status -q .status 2>/dev/null)" = completed ]; }
+
+# _gha_watch TOOL RUN MINUTES POLL: waits until the run has ended, or cancels it after MINUTES. Nothing but the time limit
+# cancels it: when `gh run watch` fails (it gives up at the first network or API error), or GitHub cannot say how the run
+# stands, the run counts as still going and is watched again, after a pause that grows to five minutes.
+_gha_watch() {
+  local tool=$1 run=$2 minutes=$3 poll=$4 pause=$4 left rc
+  local deadline=$((SECONDS + minutes * 60))
+  while left=$((deadline - SECONDS)); [ "$left" -gt 0 ]; do
+    _gha_wait timeout "$left" gh run watch "$run" -R "$_gha_repo" -i "$poll"; rc=$?
+    [ "$rc" = 0 ] && return
+    [ "$rc" = 124 ] && break
+    _gha_completed "$run" && return
+    echo "watching the run failed (exit $rc: $(grep . "$_gha_tmp/error" | tail -1)); it goes on, watching again in $pause s"
+    _gha_wait sleep "$pause"
+    pause=$((pause * 2)); [ "$pause" -le 300 ] || pause=300
+  done
+  _gha_completed "$run" && return
+  _gha_tell "$tool: the run did not finish within $minutes minutes; cancelling it"
+  gh run cancel "$run" -R "$_gha_repo" 2>&1
+  # A cancelled run still uploads the results it had, which takes it a moment.
+  _gha_wait timeout 300 gh run watch "$run" -R "$_gha_repo" -i "$poll"
+}
+
+# _gha_download RUN ARTIFACT DEST: the artifact's files into DEST. Tried again after a network or API error, so that one
+# does not lose a finished run's results; by way of a scratch directory, so that DEST never gets half of them.
+_gha_download() {
+  local try error
+  for try in 1 2 3 4 5; do
+    rm -rf "$_gha_tmp/results"
+    if error=$(gh run download "$1" -R "$_gha_repo" -n "$2" -D "$_gha_tmp/results" 2>&1); then
+      mkdir -p "$3" && cp -R "$_gha_tmp/results/." "$3/"
+      return
+    fi
+    echo "downloading $2 failed: $error"
+    # gh's words for a run that has no such artifact: asking again does not help.
+    [[ "$error" == *"no artifact matches"* || "$error" == *"no valid artifacts"* ]] && return 1
+    [ "$try" = 5 ] || _gha_wait sleep $((try * 15))
+  done
+  return 1
+}
+
 _gha_cleanup() {
+  [ -z "${_gha_tmp:-}" ] || rm -rf "$_gha_tmp"
+  _gha_tmp=""
   [ -n "${_gha_ref:-}" ] || return 0
   local ref=$_gha_ref left
   _gha_ref=""
@@ -119,7 +202,7 @@ _gha_cleanup() {
 _gha_interrupted() {
   # A second interrupt must not stop the clean-up half way.
   trap '' INT TERM
-  [ -n "${_gha_watch:-}" ] && kill "$_gha_watch" 2>/dev/null
+  [ -n "${_gha_child:-}" ] && kill "$_gha_child" 2>/dev/null
   # Interrupted between the dispatch and the run's appearance: give GitHub a moment to list it, so that it can be cancelled.
   if [ -z "${_gha_run:-}" ] && [ -n "${_gha_dispatched:-}" ]; then
     local i
@@ -144,7 +227,7 @@ gha_run() {
   local workflow_ref=${MARGEN_GHA_WORKFLOW_REF:-main}
   local poll=${MARGEN_GHA_POLL:-30}
   local limit=${MARGEN_GHA_TIMEOUT:-$([ "$mode" = engine ] && echo 400 || echo 360)}
-  local name id request tmp tree commit f run="" i
+  local name id request tree commit f run="" i
   name=$(basename "$root" | tr -c 'A-Za-z0-9._\n-' '-' | cut -c1-40)
   id="$mode-$name-$(printf '%s' "$(hostname)$root" | sha256sum | cut -c1-6)"
   request="$id-$(date +%Y%m%d%H%M%S)-$(od -An -N3 -tx1 /dev/urandom | tr -d ' \n')"
@@ -155,17 +238,16 @@ gha_run() {
   done
 
   # 1. The working tree as a commit.
-  tmp=$(mktemp -d) || return 1
-  if ! tree=$(_gha_tree "$mode" "$tmp/index"); then
-    rm -rf "$tmp"; echo "$tool: could not record the working tree"; return 1
-  fi
-  rm -rf "$tmp"
-  commit=$(git commit-tree "$tree" -p HEAD -m "$tool request $request (throwaway; deleted after the run)") || return 1
-
-  # 2. The throwaway ref, deleted on every way out from here.
-  _gha_ref="refs/margen-build/$request" _gha_run="" _gha_watch="" _gha_dispatched=""
+  # The scratch directory, and from step 2 the throwaway ref, are deleted on every way out from here.
+  _gha_ref="" _gha_run="" _gha_child="" _gha_dispatched=""
+  _gha_tmp=$(mktemp -d) || return 1
   trap _gha_cleanup EXIT
   trap _gha_interrupted INT TERM
+  tree=$(_gha_tree "$mode" "$_gha_tmp/index") || { echo "$tool: could not record the working tree"; _gha_cleanup; return 1; }
+  commit=$(git commit-tree "$tree" -p HEAD -m "$tool request $request (throwaway; deleted after the run)") || { _gha_cleanup; return 1; }
+
+  # 2. The throwaway ref.
+  _gha_ref="refs/margen-build/$request"
   _gha_tell "$tool: building on GitHub Actions. This pushes your commits and changes to github.com/$_gha_repo, where anyone who can read the repository can see them, possibly also after the build (docs/BUILDING.md)."
   echo "pushing $commit to $_gha_ref"
   git push -q "$_gha_remote" "$commit:$_gha_ref" || { echo "$tool: git push to $_gha_remote failed"; _gha_cleanup; return 1; }
@@ -189,22 +271,11 @@ gha_run() {
   [ -n "$run" ] || { echo "$tool: the dispatched run did not appear"; _gha_cleanup; return 1; }
   _gha_run=$run
   _gha_tell "$tool: run https://github.com/$_gha_repo/actions/runs/$run"
-  # In the background, so that an interrupt or a TERM is handled at once: bash runs a trap only after the foreground
-  # command ends, and `wait` is the exception.
-  timeout "$((limit * 60))" gh run watch "$run" -R "$_gha_repo" -i "$poll" > /dev/null 2>&1 3>&- &
-  _gha_watch=$!
-  if ! wait "$_gha_watch"; then
-    # gh run watch ends with the run; a time-out (or an API error) leaves it going.
-    if [ "$(gh run view "$run" -R "$_gha_repo" --json status -q .status 2>/dev/null)" != completed ]; then
-      gh run cancel "$run" -R "$_gha_repo" > /dev/null 2>&1
-      echo "$tool: the run did not finish within $limit minutes and was cancelled"
-    fi
-  fi
-  _gha_watch=""
+  _gha_watch "$tool" "$run" "$limit" "$poll"
   gh run view "$run" -R "$_gha_repo" 2>&1 | sed -n '1,40p'
 
   # 5. The results.
-  if ! gh run download "$run" -R "$_gha_repo" -n "$artifact" -D "$dest"; then
+  if ! _gha_download "$run" "$artifact" "$dest"; then
     echo "$tool: the run left no $artifact artifact"; _gha_cleanup; return 1
   fi
   _gha_cleanup

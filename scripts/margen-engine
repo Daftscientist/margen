@@ -145,9 +145,12 @@ step_features() {
 }
 
 # The suites: WPT at the revision of tests/reftests/WPT_REV and LayoutTests at tests/layouttests/WEBKIT_REV, in /cache/suites.
+# /cache/suites.ok exists only while the last fetch ran to its end: scripts/gha-build/runner.sh keeps no other checkouts.
 suites() {
+  rm -f /cache/suites.ok
   [ -L /cache/src/third_party ] || { rm -rf /cache/src/third_party; ln -s /cache/suites /cache/src/third_party; }
   (cd /cache/src && scripts/verify/fetch-suites.sh) >> /out/suites.log 2>&1 || { say "suites: fetch failed (see suites.log)"; return 1; }
+  touch /cache/suites.ok
 }
 
 step_wpt() {
@@ -220,16 +223,12 @@ mkdir -p build && exec 9> build/.margen-engine.lock && flock 9
 . scripts/gha-build/client.sh
 
 # The Depot settings, looked up without failing: they also decide the default backend.
-PROJECT=${DEPOT_PROJECT:-}
-[ -n "$PROJECT" ] || { [ -x "$HOME/bin/margen-depot-project" ] && PROJECT=$("$HOME/bin/margen-depot-project"); }
-[ -n "$PROJECT" ] || PROJECT=$(python3 -c 'import json;print(json.load(open("depot.json"))["id"])' 2>/dev/null)
+PROJECT=$(margen_depot_project)
 cfg=${DEPOT_CONFIG:-$HOME/.config/depot/depot.yaml}
 DEPOT_TOKEN=${DEPOT_TOKEN:-$(awk '/^api_token:/{print $2}' "$cfg" 2>/dev/null)}
 export DEPOT_TOKEN
 DEPOT=${DEPOT_BIN:-$(command -v depot || echo "$HOME/.depot/bin/depot")}
-depot_ready=0
-[ -x "$DEPOT" ] && [ -n "$PROJECT" ] && [ -n "$DEPOT_TOKEN" ] && depot_ready=1
-builder=$(margen_choose_builder margen-engine "$depot_ready") || exit 2
+builder=$(margen_choose_builder margen-engine "$(margen_depot_missing "$DEPOT" "$PROJECT" "$DEPOT_TOKEN")") || exit 2
 
 out="$root/build/.margen-engine"
 rm -rf "$out" && mkdir -p "$out"

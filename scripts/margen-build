@@ -16,7 +16,8 @@
 #   gha     a GitHub-hosted runner, through .github/workflows/remote-build.yml, with the GitHub Actions cache. Pushes the
 #           working tree as a throwaway commit and deletes it afterwards (scripts/gha-build/client.sh). Needs the GitHub
 #           CLI, logged in (`gh auth login`); no Depot account and no repository secret.
-#   unset   depot when a Depot login is set up, else gha; gha also when Depot was chosen that way and gave no result.
+#   unset   depot when a Depot login is set up, else gha, saying what Depot lacks; gha also when Depot was chosen that way
+#           and gave no result.
 #
 # Output: full logs in ./.margen-build/<crate>.{build,test}.log, the remote run's log in ./.margen-build/depot.log or
 # gha.log; on failure the end of the failing log is printed. Exit status 0 only if every crate built and passed its
@@ -31,13 +32,11 @@ mkdir -p .margen-build.lock.d && exec 9>.margen-build.lock.d/lock && flock 9
 
 # The Depot settings, looked up without failing: they also decide the default backend.
 DEPOT=${DEPOT_BIN:-$(command -v depot || echo "$HOME/.depot/bin/depot")}
-project=${DEPOT_PROJECT:-$(python3 -c 'import json;print(json.load(open("depot.json"))["id"])' 2>/dev/null)}
+project=$(margen_depot_project)
 cfg=${DEPOT_CONFIG:-$HOME/.config/depot/depot.yaml}
 export DEPOT_TOKEN=${DEPOT_TOKEN:-$(awk '/^api_token:/{print $2}' "$cfg" 2>/dev/null)}
 org=${DEPOT_ORG:-$(awk '/^org_id:/{print $2}' "$cfg" 2>/dev/null)}
-depot_ready=0
-[ -x "$DEPOT" ] && [ -n "$project" ] && [ -n "$DEPOT_TOKEN" ] && [ -n "$org" ] && depot_ready=1
-builder=$(margen_choose_builder margen-build "$depot_ready") || exit 2
+builder=$(margen_choose_builder margen-build "$(margen_depot_missing "$DEPOT" "$project" "$DEPOT_TOKEN" "$org")") || exit 2
 
 out="$root/.margen-build"; rm -rf "$out"; mkdir -p "$out"
 
