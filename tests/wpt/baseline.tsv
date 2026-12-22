@@ -5721,11 +5721,11 @@ css/css-flexbox/align-self-016.html	FAIL
 css/css-flexbox/alignment/flex-align-baseline-column-rtl-direction.html	PASS
 css/css-flexbox/alignment/flex-align-baseline-column-vert-lr-rtl-wrap-reverse.html	PASS
 css/css-flexbox/alignment/flex-align-baseline-column-vert-rl-rtl-wrap-reverse.html	PASS
-css/css-flexbox/alignment/flow-start-flow-end-align-properties.html	FAIL
-css/css-flexbox/alignment/flow-start-flow-end-justify-content.html	FAIL
-css/css-flexbox/alignment/flow-start-flow-end-reverse-abspos.html	FAIL
-css/css-flexbox/alignment/flow-start-flow-end-reverse.html	FAIL
-css/css-flexbox/alignment/flow-start-flow-end-wrap-reverse.html	FAIL
+css/css-flexbox/alignment/flow-start-flow-end-align-properties.html	PASS
+css/css-flexbox/alignment/flow-start-flow-end-justify-content.html	PASS
+css/css-flexbox/alignment/flow-start-flow-end-reverse-abspos.html	PASS
+css/css-flexbox/alignment/flow-start-flow-end-reverse.html	PASS
+css/css-flexbox/alignment/flow-start-flow-end-wrap-reverse.html	PASS
 css/css-flexbox/anonymous-block.html	PASS
 css/css-flexbox/anonymous-flex-item-002.html	PASS
 css/css-flexbox/anonymous-flex-item-004.html	PASS
@@ -8193,8 +8193,8 @@ css/css-grid/grid-lanes/alignment/grid-lanes-align-content-004.html	PASS
 css/css-grid/grid-lanes/alignment/grid-lanes-align-content-refinalize-row-geometry-001.html	PASS
 css/css-grid/grid-lanes/alignment/grid-lanes-align-content-refinalize-row-geometry-002.html	PASS
 css/css-grid/grid-lanes/alignment/grid-lanes-content-distribution-001.html	FAIL
-css/css-grid/grid-lanes/alignment/grid-lanes-flow-start-flow-end-align-properties.html	FAIL
-css/css-grid/grid-lanes/alignment/grid-lanes-flow-start-flow-end-justify-properties.html	FAIL
+css/css-grid/grid-lanes/alignment/grid-lanes-flow-start-flow-end-align-properties.html	PASS
+css/css-grid/grid-lanes/alignment/grid-lanes-flow-start-flow-end-justify-properties.html	PASS
 css/css-grid/grid-lanes/alignment/grid-lanes-justify-content-001.html	FAIL
 css/css-grid/grid-lanes/alignment/grid-lanes-justify-content-002.html	PASS
 css/css-grid/grid-lanes/alignment/grid-lanes-justify-content-003.html	FAIL
@@ -8382,7 +8382,7 @@ css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-004-mi
 css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-004-mix2.html	FAIL
 css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-005.html	PASS
 css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-006.html	PASS
-css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-007.html	FAIL
+css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-007.html	PASS
 css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-quirks-fill-viewport.html	PASS
 css/css-grid/grid-lanes/intrinsic-sizing/row-defined-height.html	PASS
 css/css-grid/grid-lanes/intrinsic-sizing/row-intrinsic-inline-container-size.html	FAIL
@@ -9277,9 +9277,9 @@ css/css-grid/parsing/grid-auto-flow-invalid.html | e.style['grid-auto-flow'] = "
 css/css-grid/parsing/grid-auto-flow-valid.html | e.style['grid-auto-flow'] = "column dense" should set the property value	PASS
 css/css-grid/parsing/grid-auto-flow-valid.html | e.style['grid-auto-flow'] = "column" should set the property value	PASS
 css/css-grid/parsing/grid-auto-flow-valid.html | e.style['grid-auto-flow'] = "dense column" should set the property value	PASS
-css/css-grid/parsing/grid-auto-flow-valid.html | e.style['grid-auto-flow'] = "dense row" should set the property value	FAIL
+css/css-grid/parsing/grid-auto-flow-valid.html | e.style['grid-auto-flow'] = "dense row" should set the property value	PASS
 css/css-grid/parsing/grid-auto-flow-valid.html | e.style['grid-auto-flow'] = "dense" should set the property value	PASS
-css/css-grid/parsing/grid-auto-flow-valid.html | e.style['grid-auto-flow'] = "row dense" should set the property value	FAIL
+css/css-grid/parsing/grid-auto-flow-valid.html | e.style['grid-auto-flow'] = "row dense" should set the property value	PASS
 css/css-grid/parsing/grid-auto-flow-valid.html | e.style['grid-auto-flow'] = "row" should set the property value	PASS
 css/css-grid/parsing/grid-auto-rows-computed.html | Property grid-auto-rows value '0%'	PASS
 css/css-grid/parsing/grid-auto-rows-computed.html | Property grid-auto-rows value '0fr'	PASS
@@ -10059,8 +10059,8 @@ css/css-grid/parsing/grid-template-shorthand-valid.html | e.style['grid-template
 css/css-grid/parsing/grid-template-shorthand-valid.html | e.style['grid-template'] = "\"a\" / 20%" should set the property value	PASS
 css/css-grid/parsing/grid-template-shorthand-valid.html | e.style['grid-template'] = "\"a\" / 5fr" should set the property value	PASS
 css/css-grid/parsing/grid-template-shorthand-valid.html | e.style['grid-template'] = "\"a\" 10px / 10px" should set the property value	PASS
-css/css-grid/parsing/grid-template-shorthand-valid.html | e.style['grid-template'] = "\"a\" 10px [] [b] \"b\" 20px / 30px" should set the property value	FAIL
-css/css-grid/parsing/grid-template-shorthand-valid.html | e.style['grid-template'] = "\"a\" 10px [] [b] \"b\" 20px" should set the property value	FAIL
+css/css-grid/parsing/grid-template-shorthand-valid.html | e.style['grid-template'] = "\"a\" 10px [] [b] \"b\" 20px / 30px" should set the property value	PASS
+css/css-grid/parsing/grid-template-shorthand-valid.html | e.style['grid-template'] = "\"a\" 10px [] [b] \"b\" 20px" should set the property value	PASS
 css/css-grid/parsing/grid-template-shorthand-valid.html | e.style['grid-template'] = "\"a\" 10px [a] \"b\" [a]" should set the property value	PASS
 css/css-grid/parsing/grid-template-shorthand-valid.html | e.style['grid-template'] = "\"a\" 10px" should set the property value	PASS
 css/css-grid/parsing/grid-template-shorthand-valid.html | e.style['grid-template'] = "\"a\" [] [] \"b\"" should set the property value	PASS
