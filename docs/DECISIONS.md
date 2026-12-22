@@ -1860,3 +1860,24 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 **What is not done.** The package's goal, painting on the real engine through the `Window` with `boxpaint` retired, is not reached. The crate has no build of its own and no Rust API, `record` is not on the `margen` crate's `Window`, and `examples/html-to-png` still paints with `boxpaint`. Each needs files outside this package (`rendertree`'s own build of the renderers, the `margen` crate, a render tree in the example) and is a package of its own ([STUBS.md](STUBS.md), "paintcompose (2026-12-22)"; [plans/paintcompose.md](plans/paintcompose.md), "Order from here").
 
 **Result.** Measured on the branch rebased onto `main` at #187, with the files the package does not own applied (below). `margen-build rendertree paintcompose paintlist pixpaint stylecompose boxlayout boxpaint html-to-png` is green (23, 7, 27, 21, 5, 68, 52 and 30 tests). The engine job is green with no regression against its baselines: 17 of 17 plumbing programs, 29 of 29 feature tests, 19,697 of 21,756 web-platform-tests (2,454 of them new, the area "Painting and effects", 2,046 passing), 1,425 of 1,682 LayoutTests (297 new, 239 passing). `check-one-owner` passes with 2,429 translation units in 22 crates (2,342 on `main`: the painters' 86 and `PagePainter.cpp` in `paintlist` are new). Branches of ports Margen does not build were removed from five painter files, so the crate adds no row to the core-portability ratchet's baseline. Prepared with it in files the package does not own, to be applied at the merge: the two new translation units in the engine's source list, the engine test's build target, the `installPageRecorder()` line in `Margen::composeEngine()`, the workspace member, `paintcompose` in the render tree's list of crates above it, the area's reference tests in the engine job's lists with their baselines, the licence records, the crate's row in the size budget, the layer table in [ARCHITECTURE.md](ARCHITECTURE.md), and the crate's rows on the status and crate pages ([STATUS.md](STATUS.md), [CRATES.md](CRATES.md)).
+
+## 2026-12-22: drawing SVG: WebKit's default SVG engine, SMIL stays off, and what counts as the SVG tests
+
+**Problem.** The package `svg-render` asks for SVG layout and painting on the real engine. WebKit 2.54 holds two SVG engines (the older one, "legacy", and the layer-based one), a full implementation of SMIL that did not run in Margen, and switches for unfinished features. SVG had no tests of its own in the engine job.
+
+**Decision.**
+
+- **The legacy SVG engine**, because WebKit 2.54 uses it by default (`LayerBasedSVGEngineEnabled` is off). Fixes go to it. The layer-based one stays compiled, and fixes in shared code (markers, text on a path) reach both.
+- **SMIL stays off.** The owner's scope says "SMIL: no" ([PROJECT.md](PROJECT.md)). This package first turned it on, because the tests asked for it, and took it out again: a better test result does not change the scope. [`tests/wpt/scope.tsv`](../tests/wpt/scope.tsv) names `svg/animations` as a goal, which contradicts the scope; the owner decides, with the measurements in [plans/svgdom.md](plans/svgdom.md).
+- **Settings stay at WebKit's defaults.** The CSS property `d` is off there, so its tests fail and stay listed as failures.
+- **Marker positions come from the path data as written**, not from the drawing path. The drawing path has arcs turned into curves and empty segments dropped, so it has other points than the author wrote.
+- **A half change is not merged.** `transform` on an inner `<svg>` needs a tree half, which this package owns, and a paint half, which it does not. With the tree half alone the content is clipped in the wrong place, so both are in the patch.
+- **The SVG area of the web-platform-tests** is every reference test under `svg/` and every parsing and computed-value test in `svg/*/parsing/`, by the rules of the other areas. SVG files count as reference tests, as in WPT.
+
+**Alternatives.**
+
+- The layer-based engine. Rejected: WebKit does not ship it as the default, and it is the way SVG would drift from the WebKit release Margen is made from.
+- Turning the `d` property on. Rejected for the same reason.
+- Leaving out the tests of features that are off. Rejected: a list chosen by result hides what is missing.
+
+**Result.** The SVG area went from 845 to 906 of 1,064 (911 with the patch), all enrolled tests from 20,829 to 20,890 of 22,820, with no regression in any suite.

@@ -153,7 +153,7 @@ void LegacyRenderSVGShape::fillStrokeMarkers(PaintInfo& childPaintInfo)
 
 void LegacyRenderSVGShape::paintImplementation(PaintInfo& paintInfo, const LayoutPoint&)
 {
-    if (style().usedVisibility() == Visibility::Hidden || isEmpty())
+    if (style().usedVisibility() != Visibility::Visible || isEmpty())
         return;
 
     if (paintInfo.phase == PaintPhase::EventRegion) {

@@ -20229,7 +20229,7 @@ svg/painting/reftests/markers-orient-001.svg	PASS
 svg/painting/reftests/markers-orient-002.svg	PASS
 svg/painting/reftests/mask-percentage.html	PASS
 svg/painting/reftests/non-scaling-stroke-001.html	PASS
-svg/painting/reftests/non-scaling-stroke-003.html	FAIL
+svg/painting/reftests/non-scaling-stroke-003.html	PASS
 svg/painting/reftests/non-scaling-stroke-004.html	PASS
 svg/painting/reftests/non-scaling-stroke-005.html	PASS
 svg/painting/reftests/non-scaling-stroke-006.html	FAIL
@@ -20303,7 +20303,7 @@ svg/painting/reftests/symbol-in-mask.html	PASS
 svg/painting/reftests/text-shadow-01.html	FAIL
 svg/painting/reftests/text-shadow-02.html	FAIL
 svg/painting/reftests/text-shadow-03.html	FAIL
-svg/painting/reftests/visibility-collapse-001.html	FAIL
+svg/painting/reftests/visibility-collapse-001.html	PASS
 svg/painting/subpixel-clip-path-transform.html	PASS
 svg/painting/text-clip-path-transform.html	PASS
 svg/painting/text-mask-transform.html	PASS
@@ -20480,10 +20480,10 @@ svg/shapes/reftests/polygon-with-filtered-marker.html	PASS
 svg/struct/reftests/conditional-processing-never-rendered-resources.svg	PASS
 svg/struct/reftests/gradient-in-symbol.svg	PASS
 svg/struct/reftests/image-symbol.svg	PASS
-svg/struct/reftests/inner-svg-css-transform.svg	FAIL
+svg/struct/reftests/inner-svg-css-transform.svg	PASS
 svg/struct/reftests/inner-svg-rotate-transform.svg	FAIL
-svg/struct/reftests/inner-svg-transform-and-viewbox.svg	FAIL
-svg/struct/reftests/inner-svg-transform.svg	FAIL
+svg/struct/reftests/inner-svg-transform-and-viewbox.svg	PASS
+svg/struct/reftests/inner-svg-transform.svg	PASS
 svg/struct/reftests/nested-svg-through-display-contents.svg	PASS
 svg/struct/reftests/outer-svg-css-transform-in-html-scale.html	PASS
 svg/struct/reftests/outer-svg-transform-in-html-scale.html	PASS
