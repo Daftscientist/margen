@@ -40,18 +40,28 @@ namespace WebCore {
 
 class RenderCounter;
 class RenderElement;
+struct CounterPlan;
 
 class CounterNode : public RefCounted<CounterNode>, public CanMakeSingleThreadWeakPtr<CounterNode> {
 public:
     enum class Type : uint8_t { Increment, Reset, Set };
 
-    static Ref<CounterNode> create(RenderElement&, OptionSet<Type>, int value);
+    static Ref<CounterNode> create(RenderElement&, const CounterPlan&);
     ~CounterNode();
     bool actsAsReset() const { return hasResetType() || !m_parent; }
     bool hasResetType() const { return m_type.contains(Type::Reset); }
     bool hasSetType() const { return m_type.contains(Type::Set); }
     int value() const { return m_value; }
     int countInParent() const { return m_countInParent; }
+
+    // A reversed counter that counter-reset gives no integer (reversed(name)) starts at a value that depends on the
+    // elements in its scope, which only the render tree knows: RenderCounter calculates it and hands it over here
+    // (CSS Lists 3, "Instantiating Counters"). Until then value() holds the counter's value as if the start were 0.
+    bool startIsCalculated() const { return m_startIsCalculated; }
+    // The generation of the render tree's counter scopes (RenderCounter::noteScopeChanged) the start was calculated
+    // for; 0 when it has not been calculated.
+    unsigned calculatedStartGeneration() const { return m_calculatedStartGeneration; }
+    void setCalculatedStart(int start, unsigned generation);
     RenderElement& NODELETE owner() const;
     void NODELETE addRenderer(RenderCounter&);
     void NODELETE removeRenderer(RenderCounter&);
@@ -74,8 +84,11 @@ public:
     void removeChild(CounterNode&);
 
 private:
-    CounterNode(RenderElement&, OptionSet<Type>, int value);
+    CounterNode(RenderElement&, const CounterPlan&);
     int NODELETE computeCountInParent() const;
+    // What this node adds to the counter it is in the scope of: the increment, which for a list item's automatic
+    // increment is 1, or -1 in a reversed counter.
+    int NODELETE incrementInParent() const;
     // Invalidates the text in the renderer of this counter, if any,
     // and in the renderers of all descendants of this counter, if any.
     void resetThisAndDescendantsRenderers();
@@ -83,6 +96,16 @@ private:
 
     OptionSet<Type> m_type { };
     int m_value;
+    // What the owner's counter-increment and counter-set say, kept apart from m_value (the value after both) for the
+    // calculation of a reversed counter's start.
+    int m_increment { 0 };
+    std::optional<int> m_set;
+    unsigned m_calculatedStartGeneration { 0 };
+    // The increment is the one a list item has when counter-increment does not name list-item: 1, or -1 in a reversed counter.
+    bool m_incrementIsAutomatic { false };
+    // The counter this node starts (or, with no reset type, the counter it is the root of) counts down.
+    bool m_isReversed { false };
+    bool m_startIsCalculated { false };
     int m_countInParent { 0 };
     SingleThreadWeakRef<RenderElement> m_owner;
     SingleThreadWeakPtr<RenderCounter> m_rootRenderer;
@@ -92,6 +115,22 @@ private:
     SingleThreadWeakPtr<CounterNode> m_nextSibling;
     SingleThreadWeakPtr<CounterNode> m_firstChild;
     SingleThreadWeakPtr<CounterNode> m_lastChild;
+};
+
+// What one element does to one counter, worked out from the used values of counter-reset, counter-increment and
+// counter-set (and from the list item's own increment) before the element's node is placed in the counter tree.
+struct CounterPlan {
+    OptionSet<CounterNode::Type> type;
+    // The counter's value on the element, after the reset, the increment and the set. For a counter whose start is
+    // calculated the reset counts as 0: the start is added when it is known.
+    int value { 0 };
+    int increment { 0 };
+    // A list item that counter-increment does not name list-item for: `increment` is the placeholder 1, and
+    // the real one follows from the counter the item is in the scope of.
+    bool incrementIsAutomatic { false };
+    std::optional<int> set;
+    bool isReversed { false };
+    bool startIsCalculated { false };
 };
 
 } // namespace WebCore

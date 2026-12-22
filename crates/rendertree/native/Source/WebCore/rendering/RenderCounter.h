@@ -29,6 +29,7 @@ namespace WebCore {
 
 class CSSRegisteredCounterStyle;
 class CounterNode;
+class RenderListItem;
 
 class RenderCounter final : public RenderText {
     WTF_MAKE_TZONE_ALLOCATED(RenderCounter);
@@ -40,6 +41,13 @@ public:
     static void destroyCounterNodes(RenderElement&);
     static void destroyCounterNode(RenderElement&, const AtomString& identifier);
     static void rendererStyleChanged(RenderElement&, const Style::ComputedStyle* oldStyle, const Style::ComputedStyle& newStyle);
+
+    // The value of the list-item counter on a list item, which is the number its marker shows.
+    static int valueOfListItemCounter(RenderListItem&);
+    // Something that can change what a counter's scope holds happened: a renderer was added, removed or restyled.
+    // A reversed counter that has to calculate its start (counter-reset: reversed(name)) does so again when it is next used.
+    static void noteScopeChanged();
+    static unsigned scopeGeneration();
 
     void updateCounter();
     bool canBeSelectionLeaf() const final { return false; }

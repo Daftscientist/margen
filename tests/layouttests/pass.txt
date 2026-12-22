@@ -216,7 +216,6 @@ fast/css/column-rule-width-keywords-non-eval-zoom.html
 fast/css/computed-image-width-with-percent-height.html
 fast/css/container-query-style-sharing.html
 fast/css/content-counter-010.htm
-fast/css/counters/counter-list-item.html
 fast/css/counters/counter-reset-inherit-bug-94642.html
 fast/css/currentColor-on-before-after-pseudo-elements.html
 fast/css/currentcolor-strict-mode.html

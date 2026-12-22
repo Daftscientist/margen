@@ -46,14 +46,11 @@ public:
 
     static void updateItemValuesForOrderedList(const HTMLOListElement&);
     static unsigned itemCountForOrderedList(const HTMLOListElement&);
-    static int startForReversedOrderedList(const HTMLOListElement&);
 
     Style::ComputedStyle computeMarkerStyle() const;
 
     RenderListMarker* markerRenderer() const { return m_marker.get(); }
     void setMarkerRenderer(RenderListMarker& marker) { m_marker = marker; }
-
-    bool isInReversedOrderedList() const;
 
 private:
     ASCIILiteral renderName() const final { return "RenderListItem"_s; }
@@ -64,11 +61,11 @@ private:
 
     void computeIntrinsicLogicalWidthContributions() final;
 
-    void updateValueNow() const;
     void usedCounterDirectivesChanged();
 
     SingleThreadWeakPtr<RenderListMarker> m_marker;
     mutable std::optional<int> m_value;
+    mutable unsigned m_valueGeneration { 0 };
 
     // G5 C1. The original bodies of the layout and paint members above, which RenderListItem executes through
     // its typed layout and paint families (rendering/stage/c/NativeControlStageClients.h). The members keep
@@ -83,13 +80,6 @@ private:
 };
 
 bool NODELETE isHTMLListElement(const Node&);
-
-inline int RenderListItem::value() const
-{
-    if (!m_value)
-        updateValueNow();
-    return m_value.value();
-}
 
 } // namespace WebCore
 
