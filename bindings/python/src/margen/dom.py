@@ -15,8 +15,8 @@ from typing import Callable, Optional, Sequence, Union
 
 from ._runtime import (
     T_BOOL, T_POINTER, T_STATUS, T_STR, T_STR_SLICE, T_STRING, T_U32,
-    Function, Handle, OwnedString, Str, StrSlice, call_callback, check, free_user_data, pointer_to, register_callback, str_arg,
-    str_slice_arg, take_string,
+    Function, Handle, OwnedString, Str, StrSlice, call_callback, check, free_user_data, pointer_to, register_callback, run_async,
+    str_arg, str_slice_arg, take_string,
 )
 
 
@@ -207,11 +207,21 @@ class EventTarget(Handle):
         options_c = _union_to_c_add_event_listener_options_or_bool(options)
         check(_margen_event_target_add_event_listener(self._ptr, type__c, (listener._ptr if listener is not None else None), pointer_to(options_c)))
 
+    async def add_event_listener_async(self, type_: str, listener: Optional["EventListener"], options: Optional[AddEventListenerOptionsOrBool] = None) -> None:
+        """`add_event_listener` for asyncio: it runs on a thread of the library's own while the event loop goes on (`margen.run_async`).
+        Calls started this way run in the order they were started."""
+        return await run_async(self.add_event_listener, type_, listener, options)
+
     def dispatch_event(self, event: "Event") -> bool:
         """`boolean dispatchEvent(Event event)`"""
         result = c_bool()
         check(_margen_event_target_dispatch_event(self._ptr, event._ptr, byref(result)))
         return result.value
+
+    async def dispatch_event_async(self, event: "Event") -> bool:
+        """`dispatch_event` for asyncio: it runs on a thread of the library's own while the event loop goes on (`margen.run_async`).
+        Calls started this way run in the order they were started."""
+        return await run_async(self.dispatch_event, event)
 
 
 _margen_node_downcast = Function("margen_node_downcast", [T_POINTER], T_POINTER)
@@ -247,11 +257,21 @@ class Node(EventTarget):
         check(_margen_node_append_child(self._ptr, node._ptr, byref(result)))
         return Node._wrap(result.value)
 
+    async def append_child_async(self, node: "Node") -> "Node":
+        """`append_child` for asyncio: it runs on a thread of the library's own while the event loop goes on (`margen.run_async`).
+        Calls started this way run in the order they were started."""
+        return await run_async(self.append_child, node)
+
     def has_child_nodes(self) -> bool:
         """`boolean hasChildNodes()`"""
         result = c_bool()
         check(_margen_node_has_child_nodes(self._ptr, byref(result)))
         return result.value
+
+    async def has_child_nodes_async(self) -> bool:
+        """`has_child_nodes` for asyncio: it runs on a thread of the library's own while the event loop goes on (`margen.run_async`).
+        Calls started this way run in the order they were started."""
+        return await run_async(self.has_child_nodes)
 
 
 _margen_element_downcast = Function("margen_element_downcast", [T_POINTER], T_POINTER)
@@ -296,11 +316,21 @@ class Element(Node):
         check(_margen_element_get_attribute(self._ptr, qualified_name_c, byref(result)))
         return take_string(result, nullable=True)
 
+    async def get_attribute_async(self, qualified_name: str) -> Optional[str]:
+        """`get_attribute` for asyncio: it runs on a thread of the library's own while the event loop goes on (`margen.run_async`).
+        Calls started this way run in the order they were started."""
+        return await run_async(self.get_attribute, qualified_name)
+
     def set_attribute(self, qualified_name: str, value: str) -> None:
         """`[CEReactions] undefined setAttribute(DOMString qualifiedName, DOMString value)`"""
         qualified_name_c = str_arg(qualified_name)
         value_c = str_arg(value)
         check(_margen_element_set_attribute(self._ptr, qualified_name_c, value_c))
+
+    async def set_attribute_async(self, qualified_name: str, value: str) -> None:
+        """`set_attribute` for asyncio: it runs on a thread of the library's own while the event loop goes on (`margen.run_async`).
+        Calls started this way run in the order they were started."""
+        return await run_async(self.set_attribute, qualified_name, value)
 
     @property
     def class_list(self) -> "DOMTokenList":
@@ -336,6 +366,11 @@ class Document(Node):
         result = c_void_p()
         check(_margen_document_create_element(self._ptr, local_name_c, pointer_to(options_c), byref(result)))
         return Element._wrap(result.value)
+
+    async def create_element_async(self, local_name: str, options: Optional[StringOrElementCreationOptions] = None) -> "Element":
+        """`create_element` for asyncio: it runs on a thread of the library's own while the event loop goes on (`margen.run_async`).
+        Calls started this way run in the order they were started."""
+        return await run_async(self.create_element, local_name, options)
 
 
 _margen_event_retain = Function("margen_event_retain", [T_POINTER], T_POINTER)
@@ -398,7 +433,7 @@ class EventListener(Handle):
     def __init__(self, callback: Callable[["Event"], None]) -> None:
         """`callback interface EventListener { undefined handleEvent(Event event); }`
 
-        `callback` is called on the document thread each time the engine calls this listener. An exception it raises
+        `callback` is called, on the thread whose call caused the event, each time the engine calls this listener. An exception it raises
         is printed and does not stop the engine. The listener stays alive while it is attached to a target; do not
         let the callback hold a reference to that target, or the pair is never freed (docs/BINDINGS.md, section 2).
         """
@@ -433,6 +468,11 @@ class DOMTokenList(Handle):
         """`[CEReactions] undefined add(DOMString... tokens)`"""
         tokens_c = str_slice_arg(tokens)
         check(_margen_dom_token_list_add(self._ptr, tokens_c))
+
+    async def add_async(self, *tokens: str) -> None:
+        """`add` for asyncio: it runs on a thread of the library's own while the event loop goes on (`margen.run_async`).
+        Calls started this way run in the order they were started."""
+        return await run_async(self.add, *tokens)
 
 
 __all__ = [

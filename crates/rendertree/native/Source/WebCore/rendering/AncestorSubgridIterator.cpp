@@ -26,6 +26,7 @@
 #include "config.h"
 #include "AncestorSubgridIterator.h"
 
+#include "GridLayoutFunctions.h"
 #include "RenderIterator.h"
 
 namespace WebCore {

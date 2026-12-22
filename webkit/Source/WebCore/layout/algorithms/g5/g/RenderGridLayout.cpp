@@ -38,6 +38,7 @@
 #include "BaselineAlignmentInlines.h"
 #include "GridArea.h"
 #include "GridLayoutFunctions.h"
+#include "GridLayoutWork.h"
 #include "GridMasonryLayout.h"
 #include "GridTrackSizingAlgorithm.h"
 #include "HitTestLocation.h"
@@ -64,6 +65,29 @@
 
 namespace WebCore {
 
+static GridLayoutWork& ensureLayoutWork(const RenderGrid& grid, StageOwnedPtr<GridLayoutWork>& work, Grid& layoutGrid)
+{
+    if (!work)
+        work = makeUnique<GridLayoutWork>(const_cast<RenderGrid&>(grid), layoutGrid);
+    return *work;
+}
+
+// The track sizing algorithm always works on the layout grid, also while an intrinsic size is computed on another one.
+GridTrackSizingAlgorithm& RenderGrid::trackSizingAlgorithm() const
+{
+    return ensureLayoutWork(*this, m_layoutWork, const_cast<Grid&>(m_grid.layoutGrid())).trackSizingAlgorithm;
+}
+
+GridMasonryLayout& RenderGrid::masonryLayout() const
+{
+    return ensureLayoutWork(*this, m_layoutWork, const_cast<Grid&>(m_grid.layoutGrid())).masonryLayout;
+}
+
+const GridTrackSizingAlgorithm& RenderGrid::trackSizingAlgorithmForSubgrids() const
+{
+    return m_intrinsicSizingAlgorithm ? *m_intrinsicSizingAlgorithm : trackSizingAlgorithm();
+}
+
 // This method optimizes the gutters computation by skipping the available size
 // call if gaps are fixed size (it's only needed for percentages).
 std::optional<LayoutUnit> RenderGrid::availableSpaceForGutters(Style::GridTrackSizingDirection direction) const
@@ -77,8 +101,8 @@ std::optional<LayoutUnit> RenderGrid::availableSpaceForGutters(Style::GridTrackS
 void RenderGrid::computeTrackSizesForDefiniteSize(Style::GridTrackSizingDirection direction, LayoutUnit availableSpace, RenderGridLayoutState& gridLayoutState)
 {
     auto autoMarginResolutionScope = SetForScope(m_isComputingTrackSizes, true);
-    m_trackSizingAlgorithm.run(direction, numTracks(direction), SizingOperation::TrackSizing, availableSpace, gridLayoutState);
-    ASSERT(m_trackSizingAlgorithm.tracksAreWiderThanMinTrackBreadth());
+    trackSizingAlgorithm().run(direction, numTracks(direction), SizingOperation::TrackSizing, availableSpace, gridLayoutState);
+    ASSERT(trackSizingAlgorithm().tracksAreWiderThanMinTrackBreadth());
 }
 
 void RenderGrid::repeatTracksSizingIfNeeded(LayoutUnit availableSpaceForColumns, LayoutUnit availableSpaceForRows, RenderGridLayoutState& gridLayoutState)
@@ -98,14 +122,14 @@ void RenderGrid::repeatTracksSizingIfNeeded(LayoutUnit availableSpaceForColumns,
     // FIXME: we are avoiding repeating the track sizing algorithm for grid item with baseline alignment
     // here in the case of using flex max-sizing functions. We probably also need to investigate whether
     // it is applicable for the case of percent-sized rows with indefinite height as well.
-    if (gridLayoutState.needsSecondTrackSizingPass() || m_trackSizingAlgorithm.hasAnyPercentSizedRowsIndefiniteHeight() || (m_trackSizingAlgorithm.hasAnyFlexibleMaxTrackBreadth() && !m_trackSizingAlgorithm.hasAnyBaselineAlignmentItem()) || gridLayoutState.hasAspectRatioBlockSizeDependentItem()) {
+    if (gridLayoutState.needsSecondTrackSizingPass() || trackSizingAlgorithm().hasAnyPercentSizedRowsIndefiniteHeight() || (trackSizingAlgorithm().hasAnyFlexibleMaxTrackBreadth() && !trackSizingAlgorithm().hasAnyBaselineAlignmentItem()) || gridLayoutState.hasAspectRatioBlockSizeDependentItem()) {
 
-        populateGridPositionsForDirection(m_trackSizingAlgorithm, Style::GridTrackSizingDirection::Rows);
+        populateGridPositionsForDirection(trackSizingAlgorithm(), Style::GridTrackSizingDirection::Rows);
         computeTrackSizesForDefiniteSize(Style::GridTrackSizingDirection::Columns, availableSpaceForColumns, gridLayoutState);
-        m_offsetBetweenColumns = computeContentPositionAndDistributionOffset(Style::GridTrackSizingDirection::Columns, m_trackSizingAlgorithm.freeSpace(Style::GridTrackSizingDirection::Columns).value(), nonCollapsedTracks(Style::GridTrackSizingDirection::Columns));
+        m_offsetBetweenColumns = computeContentPositionAndDistributionOffset(Style::GridTrackSizingDirection::Columns, trackSizingAlgorithm().freeSpace(Style::GridTrackSizingDirection::Columns).value(), nonCollapsedTracks(Style::GridTrackSizingDirection::Columns));
 
         computeTrackSizesForDefiniteSize(Style::GridTrackSizingDirection::Rows, availableSpaceForRows, gridLayoutState);
-        m_offsetBetweenRows = computeContentPositionAndDistributionOffset(Style::GridTrackSizingDirection::Rows, m_trackSizingAlgorithm.freeSpace(Style::GridTrackSizingDirection::Rows).value(), nonCollapsedTracks(Style::GridTrackSizingDirection::Rows));
+        m_offsetBetweenRows = computeContentPositionAndDistributionOffset(Style::GridTrackSizingDirection::Rows, trackSizingAlgorithm().freeSpace(Style::GridTrackSizingDirection::Rows).value(), nonCollapsedTracks(Style::GridTrackSizingDirection::Rows));
     }
 }
 
@@ -178,7 +202,7 @@ Vector<RenderBox*> RenderGrid::computeAspectRatioDependentAndBaselineItems(Rende
         }
     };
 
-    cacheBaselineAlignedGridItems(*this, m_trackSizingAlgorithm, { AlignmentContextTypes::Columns, AlignmentContextTypes::Rows }, computeOrthogonalAndDependentItems, !isSubgridRows());
+    cacheBaselineAlignedGridItems(*this, trackSizingAlgorithm(), { AlignmentContextTypes::Columns, AlignmentContextTypes::Rows }, computeOrthogonalAndDependentItems, !isSubgridRows());
     return dependentGridItems;
 }
 
@@ -301,8 +325,8 @@ void RenderGrid::layoutGrid(RelayoutChildren relayoutChildren)
         LayoutUnit availableSpaceForColumns = contentBoxLogicalWidth();
         placeItemsOnGrid(availableSpaceForColumns);
 
-        m_trackSizingAlgorithm.setAvailableSpace(Style::GridTrackSizingDirection::Columns, availableSpaceForColumns);
-        performPreLayoutForGridItems(m_trackSizingAlgorithm, ShouldUpdateGridAreaLogicalSize::Yes);
+        trackSizingAlgorithm().setAvailableSpace(Style::GridTrackSizingDirection::Columns, availableSpaceForColumns);
+        performPreLayoutForGridItems(trackSizingAlgorithm(), ShouldUpdateGridAreaLogicalSize::Yes);
 
         // 1. First, the track sizing algorithm is used to resolve the sizes of the grid columns. At this point the
         // logical width is always definite as the above call to updateLogicalWidth() properly resolves intrinsic
@@ -311,14 +335,14 @@ void RenderGrid::layoutGrid(RelayoutChildren relayoutChildren)
         computeTrackSizesForDefiniteSize(Style::GridTrackSizingDirection::Columns, availableSpaceForColumns, gridLayoutState);
 
         // 1.5. Compute Content Distribution offsets for column tracks
-        m_offsetBetweenColumns = computeContentPositionAndDistributionOffset(Style::GridTrackSizingDirection::Columns, m_trackSizingAlgorithm.freeSpace(Style::GridTrackSizingDirection::Columns).value(), nonCollapsedTracks(Style::GridTrackSizingDirection::Columns));
+        m_offsetBetweenColumns = computeContentPositionAndDistributionOffset(Style::GridTrackSizingDirection::Columns, trackSizingAlgorithm().freeSpace(Style::GridTrackSizingDirection::Columns).value(), nonCollapsedTracks(Style::GridTrackSizingDirection::Columns));
 
         // 2. Next, the track sizing algorithm resolves the sizes of the grid rows,
         // using the grid column sizes calculated in the previous step.
         auto availableLogicalHeightForContentBox = this->availableLogicalHeightForContentBox();
         bool shouldRecomputeHeight = false;
         if (!availableLogicalHeightForContentBox) {
-            computeTrackSizesForIndefiniteSize(m_trackSizingAlgorithm, Style::GridTrackSizingDirection::Rows, gridLayoutState);
+            computeTrackSizesForIndefiniteSize(trackSizingAlgorithm(), Style::GridTrackSizingDirection::Rows, gridLayoutState);
             if (shouldApplySizeContainment())
                 shouldRecomputeHeight = true;
         } else
@@ -328,7 +352,7 @@ void RenderGrid::layoutGrid(RelayoutChildren relayoutChildren)
         if (auto size = explicitIntrinsicInnerLogicalSize(Style::GridTrackSizingDirection::Rows))
             trackBasedLogicalHeight += size.value();
         else
-            trackBasedLogicalHeight += m_trackSizingAlgorithm.computeTrackBasedSize();
+            trackBasedLogicalHeight += trackSizingAlgorithm().computeTrackBasedSize();
 
         if (shouldRecomputeHeight)
             computeTrackSizesForDefiniteSize(Style::GridTrackSizingDirection::Rows, trackBasedLogicalHeight, gridLayoutState);
@@ -340,12 +364,12 @@ void RenderGrid::layoutGrid(RelayoutChildren relayoutChildren)
         // Once grid's indefinite height is resolved, we can compute the
         // available free space for Content Alignment.
         if (!availableLogicalHeightForContentBox)
-            m_trackSizingAlgorithm.setFreeSpace(Style::GridTrackSizingDirection::Rows, logicalHeight() - trackBasedLogicalHeight);
+            trackSizingAlgorithm().setFreeSpace(Style::GridTrackSizingDirection::Rows, logicalHeight() - trackBasedLogicalHeight);
         else
-            updateFreeRowSpaceForAutomaticMinimumHeight(*this, m_trackSizingAlgorithm, *availableLogicalHeightForContentBox);
+            updateFreeRowSpaceForAutomaticMinimumHeight(*this, trackSizingAlgorithm(), *availableLogicalHeightForContentBox);
 
         // 2.5. Compute Content Distribution offsets for rows tracks
-        m_offsetBetweenRows = computeContentPositionAndDistributionOffset(Style::GridTrackSizingDirection::Rows, m_trackSizingAlgorithm.freeSpace(Style::GridTrackSizingDirection::Rows).value(), nonCollapsedTracks(Style::GridTrackSizingDirection::Rows));
+        m_offsetBetweenRows = computeContentPositionAndDistributionOffset(Style::GridTrackSizingDirection::Rows, trackSizingAlgorithm().freeSpace(Style::GridTrackSizingDirection::Rows).value(), nonCollapsedTracks(Style::GridTrackSizingDirection::Rows));
 
         if (!aspectRatioBlockSizeDependentGridItems.isEmpty()) {
             updateGridAreaForAspectRatioItems(aspectRatioBlockSizeDependentGridItems, gridLayoutState);
@@ -381,14 +405,14 @@ void RenderGrid::layoutGrid(RelayoutChildren relayoutChildren)
         updateOutOfFlowDescendantTransformsAfterLayout();
         addOverflowFromOutOfFlowBoxes();
 
-        m_trackSizingAlgorithm.reset();
+        trackSizingAlgorithm().reset();
     }
 
     updateLayerTransform();
 
     repainter.repaintAfterLayout();
 
-    m_trackSizingAlgorithm.clearBaselineItemsCache();
+    trackSizingAlgorithm().clearBaselineItemsCache();
 }
 
 bool RenderGrid::layoutUsingGridFormattingContext()
@@ -419,7 +443,7 @@ void RenderGrid::layoutMasonry(RelayoutChildren relayoutChildren)
         LayoutStateMaintainer statePusher(*this, locationOffset(), isTransformed() || hasReflection() || writingMode().isBlockFlipped());
         RenderGridLayoutState gridLayoutState;
 
-        m_masonryLayout.clearPlacement();
+        masonryLayout().clearPlacement();
         clearGridItemOverridingSizesBeforeLayout(*this);
 
         // We are committed to a full masonry layout; invalidate the resolved track list now so that a
@@ -446,8 +470,8 @@ void RenderGrid::layoutMasonry(RelayoutChildren relayoutChildren)
         LayoutUnit availableSpaceForColumns = contentBoxLogicalWidth();
         placeItemsOnGrid(availableSpaceForColumns);
 
-        m_trackSizingAlgorithm.setAvailableSpace(Style::GridTrackSizingDirection::Columns, availableSpaceForColumns);
-        performPreLayoutForGridItems(m_trackSizingAlgorithm, ShouldUpdateGridAreaLogicalSize::Yes);
+        trackSizingAlgorithm().setAvailableSpace(Style::GridTrackSizingDirection::Columns, availableSpaceForColumns);
+        performPreLayoutForGridItems(trackSizingAlgorithm(), ShouldUpdateGridAreaLogicalSize::Yes);
 
         // 1. First, the track sizing algorithm is used to resolve the sizes of the grid columns. At this point the
         // logical width is always definite as the above call to updateLogicalWidth() properly resolves intrinsic
@@ -456,7 +480,7 @@ void RenderGrid::layoutMasonry(RelayoutChildren relayoutChildren)
         computeTrackSizesForDefiniteSize(Style::GridTrackSizingDirection::Columns, availableSpaceForColumns, gridLayoutState);
 
         // 1.5. Compute Content Distribution offsets for column tracks
-        m_offsetBetweenColumns = computeContentPositionAndDistributionOffset(Style::GridTrackSizingDirection::Columns, m_trackSizingAlgorithm.freeSpace(Style::GridTrackSizingDirection::Columns).value(), nonCollapsedTracks(Style::GridTrackSizingDirection::Columns));
+        m_offsetBetweenColumns = computeContentPositionAndDistributionOffset(Style::GridTrackSizingDirection::Columns, trackSizingAlgorithm().freeSpace(Style::GridTrackSizingDirection::Columns).value(), nonCollapsedTracks(Style::GridTrackSizingDirection::Columns));
 
         // 2. Next, the track sizing algorithm resolves the sizes of the grid rows,
         // using the grid column sizes calculated in the previous step.
@@ -464,7 +488,7 @@ void RenderGrid::layoutMasonry(RelayoutChildren relayoutChildren)
         bool hasDefiniteLogicalHeight = availableLogicalHeightForContentBox.has_value();
         bool shouldRecomputeHeight = false;
         if (!hasDefiniteLogicalHeight) {
-            computeTrackSizesForIndefiniteSize(m_trackSizingAlgorithm, Style::GridTrackSizingDirection::Rows, gridLayoutState);
+            computeTrackSizesForIndefiniteSize(trackSizingAlgorithm(), Style::GridTrackSizingDirection::Rows, gridLayoutState);
             if (shouldApplySizeContainment())
                 shouldRecomputeHeight = true;
         } else
@@ -474,16 +498,16 @@ void RenderGrid::layoutMasonry(RelayoutChildren relayoutChildren)
             auto gridAxisDirection = masonryAxisDirection == Style::GridTrackSizingDirection::Rows ? Style::GridTrackSizingDirection::Columns : Style::GridTrackSizingDirection::Rows;
             unsigned gridAxisTracksBeforeAutoPlacement = currentGrid().numTracks(gridAxisDirection);
 
-            m_masonryLayout.performMasonryPlacement(m_trackSizingAlgorithm, gridAxisTracksBeforeAutoPlacement, masonryAxisDirection, GridMasonryLayout::MasonryLayoutPhase::LayoutPhase);
-            m_trackSizingAlgorithm.computeBaselineAlignmentContext(gridAxisDirection);
+            masonryLayout().performMasonryPlacement(trackSizingAlgorithm(), gridAxisTracksBeforeAutoPlacement, masonryAxisDirection, GridMasonryLayout::MasonryLayoutPhase::LayoutPhase);
+            trackSizingAlgorithm().computeBaselineAlignmentContext(gridAxisDirection);
         };
 
         if (areMasonryRows()) {
             performMasonryPlacement(Style::GridTrackSizingDirection::Rows);
             // The baselines of items in subgrids are only known after a layout, and they can widen the columns.
-            if (m_trackSizingAlgorithm.hasBaselineAlignedItemInSubgrid(Style::GridTrackSizingDirection::Columns)) {
+            if (trackSizingAlgorithm().hasBaselineAlignedItemInSubgrid(Style::GridTrackSizingDirection::Columns)) {
                 computeTrackSizesForDefiniteSize(Style::GridTrackSizingDirection::Columns, availableSpaceForColumns, gridLayoutState);
-                m_offsetBetweenColumns = computeContentPositionAndDistributionOffset(Style::GridTrackSizingDirection::Columns, m_trackSizingAlgorithm.freeSpace(Style::GridTrackSizingDirection::Columns).value(), nonCollapsedTracks(Style::GridTrackSizingDirection::Columns));
+                m_offsetBetweenColumns = computeContentPositionAndDistributionOffset(Style::GridTrackSizingDirection::Columns, trackSizingAlgorithm().freeSpace(Style::GridTrackSizingDirection::Columns).value(), nonCollapsedTracks(Style::GridTrackSizingDirection::Columns));
                 performMasonryPlacement(Style::GridTrackSizingDirection::Rows);
             }
         }
@@ -495,9 +519,9 @@ void RenderGrid::layoutMasonry(RelayoutChildren relayoutChildren)
             trackBasedLogicalHeight += size.value();
         else {
             if (areMasonryRows())
-                trackBasedLogicalHeight += shouldApplySizeContainment() ? 0_lu : m_masonryLayout.gridContentSize();
+                trackBasedLogicalHeight += shouldApplySizeContainment() ? 0_lu : masonryLayout().gridContentSize();
             else
-                trackBasedLogicalHeight += m_trackSizingAlgorithm.computeTrackBasedSize();
+                trackBasedLogicalHeight += trackSizingAlgorithm().computeTrackBasedSize();
         }
         if (shouldRecomputeHeight)
             computeTrackSizesForDefiniteSize(Style::GridTrackSizingDirection::Rows, trackBasedLogicalHeight, gridLayoutState);
@@ -510,21 +534,21 @@ void RenderGrid::layoutMasonry(RelayoutChildren relayoutChildren)
         // available free space for Content Alignment.
         if (!areMasonryRows()) {
             if (!hasDefiniteLogicalHeight)
-                m_trackSizingAlgorithm.setFreeSpace(Style::GridTrackSizingDirection::Rows, logicalHeight() - trackBasedLogicalHeight);
+                trackSizingAlgorithm().setFreeSpace(Style::GridTrackSizingDirection::Rows, logicalHeight() - trackBasedLogicalHeight);
             else
-                updateFreeRowSpaceForAutomaticMinimumHeight(*this, m_trackSizingAlgorithm, *availableLogicalHeightForContentBox);
+                updateFreeRowSpaceForAutomaticMinimumHeight(*this, trackSizingAlgorithm(), *availableLogicalHeightForContentBox);
         }
 
         // Rows sized against the height of the container can only get their final size now that it is known.
         // Items can get another size and another place in the changed rows.
-        if (areMasonryColumns() && !hasDefiniteLogicalHeight && (m_trackSizingAlgorithm.hasAnyPercentSizedRowsIndefiniteHeight() || m_trackSizingAlgorithm.hasAnyFlexibleMaxTrackBreadth())) {
+        if (areMasonryColumns() && !hasDefiniteLogicalHeight && (trackSizingAlgorithm().hasAnyPercentSizedRowsIndefiniteHeight() || trackSizingAlgorithm().hasAnyFlexibleMaxTrackBreadth())) {
             computeTrackSizesForDefiniteSize(Style::GridTrackSizingDirection::Rows, contentBoxLogicalHeight(), gridLayoutState);
             performMasonryPlacement(Style::GridTrackSizingDirection::Columns);
         }
 
         // 2.5. Compute Content Distribution offsets for rows tracks
         if (!areMasonryRows())
-            m_offsetBetweenRows = computeContentPositionAndDistributionOffset(Style::GridTrackSizingDirection::Rows, m_trackSizingAlgorithm.freeSpace(Style::GridTrackSizingDirection::Rows).value(), nonCollapsedTracks(Style::GridTrackSizingDirection::Rows));
+            m_offsetBetweenRows = computeContentPositionAndDistributionOffset(Style::GridTrackSizingDirection::Rows, trackSizingAlgorithm().freeSpace(Style::GridTrackSizingDirection::Rows).value(), nonCollapsedTracks(Style::GridTrackSizingDirection::Rows));
 
         // 3. The final size of the container is known, so the items can be aligned in the stacking axis.
         alignMasonryItemsInStackingAxis();
@@ -558,14 +582,14 @@ void RenderGrid::layoutMasonry(RelayoutChildren relayoutChildren)
         updateOutOfFlowDescendantTransformsAfterLayout();
         addOverflowFromOutOfFlowBoxes();
 
-        m_trackSizingAlgorithm.reset();
+        trackSizingAlgorithm().reset();
     }
 
     updateLayerTransform();
 
     repainter.repaintAfterLayout();
 
-    m_trackSizingAlgorithm.clearBaselineItemsCache();
+    trackSizingAlgorithm().clearBaselineItemsCache();
 }
 
 LayoutUnit RenderGrid::gridGap(Style::GridTrackSizingDirection direction, std::optional<LayoutUnit> availableSize) const
@@ -702,11 +726,11 @@ std::pair<LayoutUnit, LayoutUnit> RenderGrid::computeIntrinsicLogicalWidthsImple
 
         // To determine the width of the grid when we have a masonry layout in the column direction we need to perform a layout with the min and max
         // content sizes. We will override the grid items widths to accomplish this and then calculate the final grid content size after placement.
-        m_masonryLayout.performMasonryPlacement(algorithm, gridAxisTracksCountBeforeAutoPlacement, Style::GridTrackSizingDirection::Columns, GridMasonryLayout::MasonryLayoutPhase::MinContentPhase);
-        minLogicalWidth = m_masonryLayout.gridContentSize();
+        masonryLayout().performMasonryPlacement(algorithm, gridAxisTracksCountBeforeAutoPlacement, Style::GridTrackSizingDirection::Columns, GridMasonryLayout::MasonryLayoutPhase::MinContentPhase);
+        minLogicalWidth = masonryLayout().gridContentSize();
 
-        m_masonryLayout.performMasonryPlacement(algorithm, gridAxisTracksCountBeforeAutoPlacement, Style::GridTrackSizingDirection::Columns, GridMasonryLayout::MasonryLayoutPhase::MaxContentPhase);
-        maxLogicalWidth = m_masonryLayout.gridContentSize();
+        masonryLayout().performMasonryPlacement(algorithm, gridAxisTracksCountBeforeAutoPlacement, Style::GridTrackSizingDirection::Columns, GridMasonryLayout::MasonryLayoutPhase::MaxContentPhase);
+        maxLogicalWidth = masonryLayout().gridContentSize();
 
         // The size of a contained box does not depend on its items.
         if (shouldCheckExplicitIntrinsicInnerLogicalSize(Style::GridTrackSizingDirection::Columns))
@@ -1212,7 +1236,7 @@ void RenderGrid::placeItemsOnGrid(std::optional<LayoutUnit> availableLogicalWidt
 
 LayoutUnit RenderGrid::masonryContentSize() const
 {
-    return m_masonryLayout.gridContentSize();
+    return masonryLayout().gridContentSize();
 }
 
 void RenderGrid::performPreLayoutForGridItems(const GridTrackSizingAlgorithm& algorithm, const ShouldUpdateGridAreaLogicalSize shouldUpdateGridAreaLogicalSize) const
@@ -1526,8 +1550,8 @@ void RenderGrid::updateGridAreaLogicalSize(RenderBox& gridItem, std::optional<La
 
 void RenderGrid::updateGridAreaForAspectRatioItems(const Vector<RenderBox*>& autoGridItems, RenderGridLayoutState& gridLayoutState)
 {
-    populateGridPositionsForDirection(m_trackSizingAlgorithm, Style::GridTrackSizingDirection::Columns);
-    populateGridPositionsForDirection(m_trackSizingAlgorithm, Style::GridTrackSizingDirection::Rows);
+    populateGridPositionsForDirection(trackSizingAlgorithm(), Style::GridTrackSizingDirection::Columns);
+    populateGridPositionsForDirection(trackSizingAlgorithm(), Style::GridTrackSizingDirection::Rows);
 
     for (auto& autoGridItem : autoGridItems) {
         updateGridAreaIncludingAlignment(*autoGridItem);
@@ -1539,8 +1563,8 @@ void RenderGrid::updateGridAreaForAspectRatioItems(const Vector<RenderBox*>& aut
 
 void RenderGrid::layoutGridItems(RenderGridLayoutState& gridLayoutState)
 {
-    populateGridPositionsForDirection(m_trackSizingAlgorithm, Style::GridTrackSizingDirection::Columns);
-    populateGridPositionsForDirection(m_trackSizingAlgorithm, Style::GridTrackSizingDirection::Rows);
+    populateGridPositionsForDirection(trackSizingAlgorithm(), Style::GridTrackSizingDirection::Columns);
+    populateGridPositionsForDirection(trackSizingAlgorithm(), Style::GridTrackSizingDirection::Rows);
 
     for (auto& gridItem : childrenOfType<RenderBox>(*this)) {
         if (currentGrid().orderIterator().shouldSkipChild(gridItem)) {
@@ -1588,17 +1612,17 @@ void RenderGrid::alignMasonryItemsInStackingAxis()
 {
     auto stackingAxis = areMasonryRows() ? Style::GridTrackSizingDirection::Rows : Style::GridTrackSizingDirection::Columns;
     auto contentBoxSize = stackingAxis == Style::GridTrackSizingDirection::Rows ? contentBoxLogicalHeight() : contentBoxLogicalWidth();
-    auto freeSpace = contentBoxSize - m_masonryLayout.gridContentSize();
+    auto freeSpace = contentBoxSize - masonryLayout().gridContentSize();
 
-    m_trackSizingAlgorithm.setFreeSpace(stackingAxis, freeSpace);
+    trackSizingAlgorithm().setFreeSpace(stackingAxis, freeSpace);
     offsetBetweenTracks(stackingAxis) = computeContentPositionAndDistributionOffset(stackingAxis, freeSpace, 1);
 
     // The initial value of the content alignment gives the free space of the container to the last items.
     // The other values move all the items as one block, and leave no free space after the last items.
-    auto stackingRangeEnd = m_masonryLayout.gridContentSize();
+    auto stackingRangeEnd = masonryLayout().gridContentSize();
     if (contentAlignment(stackingAxis).distribution() == ContentDistribution::Stretch)
         stackingRangeEnd = std::max(stackingRangeEnd, contentBoxSize);
-    m_masonryLayout.computeAlignmentAreas(stackingRangeEnd);
+    masonryLayout().computeAlignmentAreas(stackingRangeEnd);
 }
 
 void RenderGrid::layoutMasonryItems(RenderGridLayoutState& gridLayoutState)
@@ -1646,7 +1670,7 @@ LayoutUnit RenderGrid::gridAreaBreadthForGridItemIncludingAlignmentOffsets(const
 {
     // We need the cached value when available because Content Distribution alignment properties
     // may have some influence in the final grid area breadth.
-    const auto& tracks = m_trackSizingAlgorithm.tracks(direction);
+    const auto& tracks = trackSizingAlgorithm().tracks(direction);
     const auto& span = gridSpanForGridItem(gridItem, direction);
     const auto& positions = this->positions(direction);
 
@@ -1691,7 +1715,7 @@ void RenderGrid::populateGridPositionsForDirection(const GridTrackSizingAlgorith
         positions[lastLine] = positions[nextToLastLine] + tracks[nextToLastLine]->unclampedBaseSize();
 
         if (isMasonry(direction))
-            positions[lastLine] = m_masonryLayout.gridContentSize() + positions[0];
+            positions[lastLine] = masonryLayout().gridContentSize() + positions[0];
 
         // Adjust collapsed gaps. Collapsed tracks cause the surrounding gutters to collapse (they
         // coincide exactly) except on the edges of the grid where they become 0.
@@ -1908,7 +1932,7 @@ std::optional<LayoutUnit> RenderGrid::firstLineBaselineImplementation() const
         return { };
 
     if (areMasonryRows()) {
-        if (auto baseline = m_masonryLayout.firstLineBaseline())
+        if (auto baseline = masonryLayout().firstLineBaseline())
             return baseline;
     }
 
@@ -1940,7 +1964,7 @@ std::optional<LayoutUnit> RenderGrid::lastLineBaselineImplementation() const
         return { };
 
     if (areMasonryRows()) {
-        if (auto baseline = m_masonryLayout.lastLineBaseline())
+        if (auto baseline = masonryLayout().lastLineBaseline())
             return baseline;
     }
 
@@ -1999,7 +2023,7 @@ LayoutUnit RenderGrid::columnAxisBaselineOffsetForGridItem(const RenderBox& grid
             return outer->rowAxisBaselineOffsetForGridItem(gridItem);
         return outer->columnAxisBaselineOffsetForGridItem(gridItem);
     }
-    return m_trackSizingAlgorithm.baselineOffsetForGridItem(gridItem, Style::GridTrackSizingDirection::Rows);
+    return trackSizingAlgorithm().baselineOffsetForGridItem(gridItem, Style::GridTrackSizingDirection::Rows);
 }
 
 LayoutUnit RenderGrid::rowAxisBaselineOffsetForGridItem(const RenderBox& gridItem) const
@@ -2013,7 +2037,7 @@ LayoutUnit RenderGrid::rowAxisBaselineOffsetForGridItem(const RenderBox& gridIte
             return outer->columnAxisBaselineOffsetForGridItem(gridItem);
         return outer->rowAxisBaselineOffsetForGridItem(gridItem);
     }
-    return m_trackSizingAlgorithm.baselineOffsetForGridItem(gridItem, Style::GridTrackSizingDirection::Columns);
+    return trackSizingAlgorithm().baselineOffsetForGridItem(gridItem, Style::GridTrackSizingDirection::Columns);
 }
 
 GridAxisPosition RenderGrid::columnAxisPositionForGridItem(const RenderBox& gridItem) const
@@ -2163,7 +2187,12 @@ LayoutUnit RenderGrid::rowAxisOffsetForGridItem(const RenderBox& gridItem) const
     return 0;
 }
 
-LayoutRange RenderGrid::gridAreaRangeForOutOfFlow(const RenderBox& gridItem, Style::GridTrackSizingDirection direction) const
+bool RenderGrid::isPlacedInStackingAxisImplementation(const RenderBox& gridItem) const
+{
+    return masonryLayout().alignmentAreaForGridItem(gridItem).has_value();
+}
+
+LayoutRange RenderGrid::gridAreaRangeForOutOfFlowImplementation(const RenderBox& gridItem, Style::GridTrackSizingDirection direction) const
 {
     ASSERT(gridItem.isOutOfFlowPositioned());
     bool isRowAxis = direction == Style::GridTrackSizingDirection::Columns;
@@ -2230,7 +2259,7 @@ std::pair<LayoutUnit, LayoutUnit> RenderGrid::gridAreaPositionForInFlowGridItem(
     ASSERT(!gridItem.isOutOfFlowPositioned());
     const auto& positions = this->positions(direction);
     if (isMasonry(direction)) {
-        auto area = m_masonryLayout.alignmentAreaForGridItem(gridItem).value_or(GridMasonryLayout::AlignmentArea { });
+        auto area = masonryLayout().alignmentAreaForGridItem(gridItem).value_or(GridMasonryLayout::AlignmentArea { });
         return { positions[0] + area.start, positions[0] + area.end };
     }
 
@@ -2432,7 +2461,7 @@ LayoutUnit RenderGrid::logicalOffsetForGridItem(const RenderBox& gridItem, Style
 
 unsigned RenderGrid::nonCollapsedTracks(Style::GridTrackSizingDirection direction) const
 {
-    auto& tracks = m_trackSizingAlgorithm.tracks(direction);
+    auto& tracks = trackSizingAlgorithm().tracks(direction);
     size_t numberOfTracks = tracks.size();
     bool hasCollapsedTracks = currentGrid().hasAutoRepeatEmptyTracks(direction);
     size_t numberOfCollapsedTracks = hasCollapsedTracks ? currentGrid().autoRepeatEmptyTracks(direction)->size() : 0;
@@ -2514,6 +2543,8 @@ public:
     std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidths(const RenderGrid& renderer) final { return renderer.computeIntrinsicLogicalWidthsImplementation(); }
     void layoutOutOfFlowBox(RenderGrid& renderer, RenderBox& gridItem, RelayoutChildren relayoutChildren, bool fixedPositionObjectsOnly) final { renderer.layoutOutOfFlowBoxImplementation(gridItem, relayoutChildren, fixedPositionObjectsOnly); }
     bool willStretchItem(const RenderGrid& renderer, const RenderBox& item, LogicalBoxAxis containingAxis, StretchingMode mode) final { return renderer.willStretchItemImplementation(item, containingAxis, mode); }
+    LayoutRange gridAreaRangeForOutOfFlow(const RenderGrid& renderer, const RenderBox& gridItem, Style::GridTrackSizingDirection direction) final { return renderer.gridAreaRangeForOutOfFlowImplementation(gridItem, direction); }
+    bool isPlacedInStackingAxis(const RenderGrid& renderer, const RenderBox& gridItem) final { return renderer.isPlacedInStackingAxisImplementation(gridItem); }
     bool isChildEligibleForMarginTrim(const RenderGrid& renderer, Style::MarginTrimSide marginTrimSide, const RenderBox& gridItem) final { return renderer.isChildEligibleForMarginTrimImplementation(marginTrimSide, gridItem); }
     std::optional<LayoutUnit> firstLineBaseline(const RenderGrid& renderer) final { return renderer.firstLineBaselineImplementation(); }
     std::optional<LayoutUnit> lastLineBaseline(const RenderGrid& renderer) final { return renderer.lastLineBaselineImplementation(); }

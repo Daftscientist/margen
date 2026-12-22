@@ -27,11 +27,14 @@
 #pragma once
 
 #include "Grid.h"
-#include "GridMasonryLayout.h"
-#include "GridTrackSizingAlgorithm.h"
+#include "GridArea.h"
 #include "RenderBlock.h"
+#include "StageOwnedPtr.h"
+#include "StyleContentAlignmentData.h"
 #include "StyleGridTrackSizingDirection.h"
+#include "StyleSelfAlignmentData.h"
 #include <wtf/TZoneMalloc.h>
+#include <wtf/WeakHashMap.h>
 
 namespace WTF {
 template<typename T>
@@ -44,7 +47,9 @@ namespace LayoutIntegration {
 class GridLayout;
 }
 
-class GridArea;
+class GridMasonryLayout;
+class GridTrackSizingAlgorithm;
+struct GridLayoutWork;
 class RenderGridLayoutState;
 class GridSpan;
 class LayoutRange;
@@ -75,7 +80,7 @@ public:
     RenderGrid(Element&, Style::ComputedStyle&&);
     virtual ~RenderGrid();
 
-    Element& element() const { return downcast<Element>(nodeForNonAnonymous()); }
+    Element& element() const;
 
     void styleDidChange(Style::Difference, const Style::ComputedStyle* oldStyle) override;
     void layoutBlock(RelayoutChildren, LayoutUnit pageLogicalHeight = 0_lu) override;
@@ -85,7 +90,7 @@ public:
     bool isComputingTrackSizes() const { return m_isComputingTrackSizes; }
     // The sizes of the tracks that subgrids of this grid use. They are those of a temporary algorithm while the
     // intrinsic width of this grid is computed.
-    const GridTrackSizingAlgorithm& trackSizingAlgorithmForSubgrids() const LIFETIME_BOUND { return m_intrinsicSizingAlgorithm ? *m_intrinsicSizingAlgorithm : m_trackSizingAlgorithm; }
+    const GridTrackSizingAlgorithm& trackSizingAlgorithmForSubgrids() const LIFETIME_BOUND;
     // The width of a subgrid can depend on the rows of its parent, and nothing tells it when these change.
     bool shouldInvalidateContentWidths() const final { return isSubgridRows() || RenderBlock::shouldInvalidateContentWidths(); }
 
@@ -325,13 +330,19 @@ private:
         Grid m_layoutGrid;
     public:
         GridWrapper(RenderGrid&);
+        Grid& layoutGrid() LIFETIME_BOUND { return m_layoutGrid; }
+        const Grid& layoutGrid() const LIFETIME_BOUND { return m_layoutGrid; }
         void NODELETE resetCurrentGrid() const;
         mutable std::reference_wrapper<Grid> m_currentGrid { std::ref(m_layoutGrid) };
     } m_grid;
 
-    // FIXME: Refactor m_trackSizingAlgorithm to be inside of layoutGrid and layoutMasonry.
+    // FIXME: Refactor the track sizing algorithm to be inside of layoutGrid and layoutMasonry.
     // https://bugs.webkit.org/show_bug.cgi?id=277496
-    GridTrackSizingAlgorithm m_trackSizingAlgorithm;
+    // The layout stage's working state for this grid (track sizing and masonry placement). The layout half creates it
+    // on first use (layout/algorithms/g5/g/GridLayoutWork.h); the tree only owns it.
+    mutable StageOwnedPtr<GridLayoutWork> m_layoutWork;
+    GridTrackSizingAlgorithm& trackSizingAlgorithm() const;
+    GridMasonryLayout& masonryLayout() const;
 
     Vector<LayoutUnit> m_columnPositions;
     Vector<LayoutUnit> m_rowPositions;
@@ -357,7 +368,6 @@ private:
         Vector<LayoutUnit>& sizes(Style::GridTrackSizingDirection direction) LIFETIME_BOUND { return direction == Style::GridTrackSizingDirection::Columns ? columnSizes : rowSizes; }
     } m_resolvedTrackList;
 
-    mutable GridMasonryLayout m_masonryLayout;
 
     mutable std::optional<GridItemSizeCache> m_intrinsicLogicalHeightsForRowSizingFirstPass;
 
@@ -379,6 +389,8 @@ private:
     std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidthsImplementation() const;
     void layoutOutOfFlowBoxImplementation(RenderBox&, RelayoutChildren, bool fixedPositionObjectsOnly);
     bool willStretchItemImplementation(const RenderBox& item, LogicalBoxAxis containingAxis, StretchingMode) const;
+    bool isPlacedInStackingAxisImplementation(const RenderBox& gridItem) const;
+    LayoutRange gridAreaRangeForOutOfFlowImplementation(const RenderBox&, Style::GridTrackSizingDirection) const;
     bool isChildEligibleForMarginTrimImplementation(Style::MarginTrimSide, const RenderBox&) const;
     std::optional<LayoutUnit> firstLineBaselineImplementation() const;
     std::optional<LayoutUnit> lastLineBaselineImplementation() const;

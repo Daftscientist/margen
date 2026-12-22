@@ -183,6 +183,12 @@ constexpr Style::TextAutospace ComputedStyleProperties::initialTextAutospace()
     return CSS::Keyword::NoAutospace { };
 }
 
+constexpr Style::TextAutospaceSize ComputedStyleProperties::initialTextAutospaceSize()
+{
+    using namespace CSS::Literals;
+    return 0.125_css_number;
+}
+
 constexpr Style::TextSpacingTrim ComputedStyleProperties::initialTextSpacingTrim()
 {
     return CSS::Keyword::SpaceAll { };

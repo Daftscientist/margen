@@ -22,6 +22,7 @@ WebCore/CompositeOperation.h	Source/WebCore/platform/graphics/CompositeOperation
 WebCore/ContentsFormat.h	Source/WebCore/platform/graphics/ContentsFormat.h
 WebCore/CopyImageOptions.h	Source/WebCore/platform/graphics/CopyImageOptions.h
 WebCore/CornerRadii.h	Source/WebCore/platform/graphics/CornerRadii.h
+WebCore/CornerShapeUtilities.h	Source/WebCore/platform/graphics/CornerShapeUtilities.h
 WebCore/DashArray.h	Source/WebCore/platform/graphics/DashArray.h
 WebCore/DecodingOptions.h	Source/WebCore/platform/graphics/DecodingOptions.h
 WebCore/DestinationColorSpace.h	Source/WebCore/platform/graphics/DestinationColorSpace.h
@@ -45,6 +46,7 @@ WebCore/FourCC.h	Source/WebCore/platform/graphics/FourCC.h
 WebCore/GainMap.h	Source/WebCore/platform/graphics/GainMap.h
 WebCore/Glyph.h	Source/WebCore/platform/graphics/Glyph.h
 WebCore/GlyphBufferMembers.h	Source/WebCore/platform/graphics/GlyphBufferMembers.h
+WebCore/GraphicsClient.h	Source/WebCore/platform/GraphicsClient.h
 WebCore/GraphicsLayerEnums.h	Source/WebCore/platform/graphics/GraphicsLayerEnums.h
 WebCore/GraphicsTypes.h	Source/WebCore/platform/graphics/GraphicsTypes.h
 WebCore/ImageBufferFormat.h	Source/WebCore/platform/graphics/ImageBufferFormat.h

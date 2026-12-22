@@ -1,7 +1,6 @@
 native/Source/WebCore/platform/graphics/BifurcatedGraphicsContext.cpp
 native/Source/WebCore/platform/graphics/ByteArrayPixelBuffer.cpp
 native/Source/WebCore/platform/graphics/ColorImageGeneratedImage.cpp
-native/Source/WebCore/platform/graphics/CornerShapeUtilities.cpp
 native/Source/WebCore/platform/graphics/CrossfadeGeneratedImage.cpp
 native/Source/WebCore/platform/graphics/FontCascadePaint.cpp
 native/Source/WebCore/platform/graphics/GeneratedImage.cpp
@@ -21,6 +20,7 @@ native/Source/WebCore/platform/graphics/NamedImageGeneratedImage.cpp
 native/Source/WebCore/platform/graphics/NativeImage.cpp
 native/Source/WebCore/platform/graphics/NullImageBufferBackend.cpp
 native/Source/WebCore/platform/graphics/NullPaintBackend.cpp
+native/Source/WebCore/platform/graphics/PagePainter.cpp
 native/Source/WebCore/platform/graphics/PaintBackend.cpp
 native/Source/WebCore/platform/graphics/PathUtilities.cpp
 native/Source/WebCore/platform/graphics/Pattern.cpp

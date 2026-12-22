@@ -46,7 +46,6 @@
 #include "RenderView.h"
 #include "Settings.h"
 #include "TransformState.h"
-#include "VisiblePosition.h"
 #include <WebCore/InlineRendererStageClients.h>
 #include <WebCore/InlineRendererStageState.h>
 #include <wtf/NeverDestroyed.h>
@@ -92,12 +91,6 @@ InlineRendererLayoutClient& inlineRendererLayoutClient(const RenderObject& rende
     auto* client = services ? inlineRendererStageBundle(*services).layout.get() : nullptr;
     RELEASE_ASSERT_WITH_MESSAGE(client, "InlineRenderer layout capability is unavailable");
     return *client;
-}
-
-bool layoutServiceNeverInstalled(const RenderObject& renderer)
-{
-    auto* services = renderStageServices(renderer);
-    return !services || (services->require(RenderStageKind::Layout) == RenderStageStatus::MissingLayout && !services->wasDetached(RenderStageKind::Layout));
 }
 
 InlineRendererPaintClient& inlineRendererPaintClient(const RenderObject& renderer)

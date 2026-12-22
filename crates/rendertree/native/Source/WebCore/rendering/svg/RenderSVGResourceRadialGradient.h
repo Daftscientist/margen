@@ -22,7 +22,6 @@
 
 #include "AffineTransform.h"
 #include "RadialGradientAttributes.h"
-#include "Gradient.h"
 #include "RenderSVGResourceGradient.h"
 #include "SVGGradientElement.h"
 #include "SVGUnitTypes.h"
@@ -52,7 +51,7 @@ public:
 
 private:
     void collectGradientAttributesIfNeeded() final;
-    RefPtr<Gradient> createGradient(const Style::ComputedStyle&) final;
+    StageOwnedPtr<Gradient> createGradient(const Style::ComputedStyle&) final;
 
     void element() const = delete;
     ASCIILiteral renderName() const final { return "RenderSVGResourceRadialGradient"_s; }

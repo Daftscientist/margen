@@ -36,6 +36,7 @@
 #include "StyleComputedStyle.h"
 #include "StyleForVisitedLink.h"
 #include "StyleSubstitutionContext.h"
+#include "StyleTextAutospace.h"
 #include "TextFlags.h"
 #include "StyleResolutionSession.h"
 #include <wtf/BitSet.h>
@@ -72,7 +73,6 @@ struct FontVariantNumeric;
 struct FontVariationSettings;
 struct FontWeight;
 struct FontWidth;
-struct TextAutospace;
 struct TextSpacingTrim;
 struct WebkitLocale;
 struct Zoom;
@@ -221,6 +221,7 @@ public:
     void setFontDescriptionOpticalSizing(FontOpticalSizing);
     void setFontDescriptionSpecifiedLocale(WebkitLocale&&);
     void setFontDescriptionTextAutospace(TextAutospace);
+    void setFontDescriptionTextAutospaceSize(TextAutospaceSize);
     void setFontDescriptionTextRenderingMode(TextRenderingMode);
     void setFontDescriptionTextSpacingTrim(TextSpacingTrim);
     void setFontDescriptionVariantCaps(FontVariantCaps);

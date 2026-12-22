@@ -125,6 +125,13 @@ inline void ComputedStyleProperties::setTextAutospace(TextAutospace value)
     setFontDescription(WTF::move(description));
 }
 
+inline void ComputedStyleProperties::setTextAutospaceSize(TextAutospaceSize value)
+{
+    auto description = fontDescription();
+    description.setTextAutospaceSize(value.value);
+    setFontDescription(WTF::move(description));
+}
+
 inline void ComputedStyleProperties::setFontSize(float size)
 {
     // size must be specifiedSize if Text Autosizing is enabled, but computedSize if text
@@ -206,7 +213,7 @@ inline void ComputedStyleProperties::setFontWidth(FontWidth value)
 inline void ComputedStyleProperties::setFontStyle(FontStyle style)
 {
     auto description = fontDescription();
-    description.setFontStyleSlope(style.platformSlope());
+    description.setFontStyleSlope(style.platformSlope(), style.isDefaultAngleExplicit());
     description.setFontStyleAxis(style.platformAxis());
     setFontDescription(WTF::move(description));
 }

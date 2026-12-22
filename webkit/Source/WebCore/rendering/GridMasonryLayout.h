@@ -25,6 +25,7 @@
 #pragma once
 
 #include "GridArea.h"
+#include "Grid.h"
 #include "GridTrackSizingAlgorithm.h"
 #include "LayoutUnit.h"
 #include "RenderBox.h"
@@ -38,16 +39,6 @@ enum class GridTrackSizingDirection : bool;
 }
 
 class RenderGrid;
-
-// How a grid lanes container (display: grid-lanes) fills its tracks.
-struct GridLanesFlow {
-    // Backfill the openings that items spanning several tracks leave before them.
-    bool isDense { false };
-    // Fill from the end edge of the stacking axis towards its start edge.
-    bool isFillReversed { false };
-    // Prefer the tracks at the end edge of the grid axis to those at its start edge.
-    bool isTrackReversed { false };
-};
 
 class GridMasonryLayout {
 public:

@@ -26,9 +26,7 @@
 #include "LegacyRenderSVGResourceFilter.h"
 #include "LegacyRenderSVGModelObjectInlines.h"
 
-#include "FilterEffect.h"
 #include "FloatPoint.h"
-#include "GraphicsContext.h"
 #include "IntRect.h"
 #include "LegacyRenderSVGResourceFilterInlines.h"
 #include "Logging.h"
@@ -53,11 +51,6 @@ LegacyRenderSVGResourceFilter::LegacyRenderSVGResourceFilter(SVGFilterElement& e
 }
 
 LegacyRenderSVGResourceFilter::~LegacyRenderSVGResourceFilter() = default;
-
-bool LegacyRenderSVGResourceFilter::isIdentity() const
-{
-    return SVGFilterRenderer::isIdentity(protect(filterElement()));
-}
 
 void LegacyRenderSVGResourceFilter::removeAllClientsFromCache()
 {
@@ -115,7 +108,7 @@ void LegacyRenderSVGResourceFilter::markFilterForRepaint(FilterEffect& effect)
         // Repaint the image on the screen.
         markClientForInvalidation(objectFilterDataPair.key, RepaintInvalidation);
 
-        protect(filterData->filter)->clearEffectResult(effect);
+        svgResourcePaintClient(*this).clearEffectResult(*filterData->filter, effect);
     }
 }
 

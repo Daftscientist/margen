@@ -1,4 +1,7 @@
 native/Source/WebCore/animation/WebAnimationTime.cpp
+native/Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayContentLines.cpp
+native/Source/WebCore/layout/formattingContexts/inline/text/TextUtilSimplifiedMeasuring.cpp
+native/Source/WebCore/layout/layouttree/LayoutBoxQueries.cpp
 native/generated/WebCore/DerivedSources/SVGElementFactory.cpp
 native/Source/WebCore/svg/DocumentSVG.cpp
 native/Source/WebCore/svg/IsolatedSVGDocumentContext.cpp

@@ -7,7 +7,6 @@ WebCore/ColorWellPart.h	Source/WebCore/platform/graphics/controls/ColorWellPart.
 WebCore/ControlFactory.h	Source/WebCore/platform/graphics/controls/ControlFactory.h
 WebCore/ControlPart.h	Source/WebCore/platform/graphics/controls/ControlPart.h
 WebCore/ControlStyle.h	Source/WebCore/platform/graphics/controls/ControlStyle.h
-WebCore/CornerShapeUtilities.h	Source/WebCore/platform/graphics/CornerShapeUtilities.h
 WebCore/CrossfadeGeneratedImage.h	Source/WebCore/platform/graphics/CrossfadeGeneratedImage.h
 WebCore/DisplayList.h	Source/WebCore/platform/graphics/displaylists/DisplayList.h
 WebCore/DisplayListItem.h	Source/WebCore/platform/graphics/displaylists/DisplayListItem.h
@@ -34,7 +33,6 @@ WebCore/GeneratedImage.h	Source/WebCore/platform/graphics/GeneratedImage.h
 WebCore/Gradient.h	Source/WebCore/platform/graphics/Gradient.h
 WebCore/GradientImage.h	Source/WebCore/platform/graphics/GradientImage.h
 WebCore/GradientRendererCache.h	Source/WebCore/platform/graphics/GradientRendererCache.h
-WebCore/GraphicsClient.h	Source/WebCore/platform/GraphicsClient.h
 WebCore/GraphicsContext.h	Source/WebCore/platform/graphics/GraphicsContext.h
 WebCore/GraphicsContextState.h	Source/WebCore/platform/graphics/GraphicsContextState.h
 WebCore/GraphicsContextStateSaver.h	Source/WebCore/platform/graphics/GraphicsContextStateSaver.h
@@ -64,6 +62,7 @@ WebCore/NativeImageBackend.h	Source/WebCore/platform/graphics/NativeImageBackend
 WebCore/NullGraphicsContext.h	Source/WebCore/platform/graphics/NullGraphicsContext.h
 WebCore/NullImageBufferBackend.h	Source/WebCore/platform/graphics/NullImageBufferBackend.h
 WebCore/NullPaintBackend.h	Source/WebCore/platform/graphics/NullPaintBackend.h
+WebCore/PagePainter.h	Source/WebCore/platform/graphics/PagePainter.h
 WebCore/PaintBackend.h	Source/WebCore/platform/graphics/PaintBackend.h
 WebCore/PathUtilities.h	Source/WebCore/platform/graphics/PathUtilities.h
 WebCore/Pattern.h	Source/WebCore/platform/graphics/Pattern.h

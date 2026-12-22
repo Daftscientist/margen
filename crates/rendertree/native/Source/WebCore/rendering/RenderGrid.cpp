@@ -47,12 +47,15 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderGrid);
 RenderGrid::RenderGrid(Element& element, Style::ComputedStyle&& style)
     : RenderBlock(Type::Grid, element, WTF::move(style), { })
     , m_grid(*this)
-    , m_trackSizingAlgorithm(this, currentGrid())
-    , m_masonryLayout(*this)
 {
     ASSERT(isRenderGrid());
     // All of our children must be block level.
     setChildrenInline(false);
+}
+
+Element& RenderGrid::element() const
+{
+    return downcast<Element>(nodeForNonAnonymous());
 }
 
 RenderGrid::~RenderGrid() = default;
@@ -149,6 +152,11 @@ bool RenderGrid::willStretchItem(const RenderBox& item, LogicalBoxAxis containin
     return renderGridLayoutClient(*this).willStretchItem(*this, item, containingAxis, mode);
 }
 
+LayoutRange RenderGrid::gridAreaRangeForOutOfFlow(const RenderBox& gridItem, Style::GridTrackSizingDirection direction) const
+{
+    return renderGridLayoutClient(*this).gridAreaRangeForOutOfFlow(*this, gridItem, direction);
+}
+
 bool RenderGrid::isChildEligibleForMarginTrim(Style::MarginTrimSide marginTrimSide, const RenderBox& gridItem) const
 {
     return renderGridLayoutClient(*this).isChildEligibleForMarginTrim(*this, marginTrimSide, gridItem);
@@ -219,8 +227,12 @@ StyleSelfAlignmentData RenderGrid::selfAlignmentForGridItem(const RenderBox& gri
 {
     // The items of a grid lanes container are aligned in the space that placement left after them.
     bool isStackingAxis = isMasonry(containingAxis);
-    if (isStackingAxis && !m_masonryLayout.alignmentAreaForGridItem(gridItem))
-        return { ItemPosition::Start };
+    if (isStackingAxis) {
+        // Without a layout service no item was ever placed.
+        auto* layoutClient = renderGridLayoutClientIfAvailable(*this);
+        if (!layoutClient || !layoutClient->isPlacedInStackingAxis(*this, gridItem))
+            return { ItemPosition::Start };
+    }
 
     if (CheckedPtr renderGrid = dynamicDowncast<RenderGrid>(gridItem); renderGrid && renderGrid->isSubgridInParentDirection(Style::gridTrackSizingDirection(containingAxis)))
         return { ItemPosition::Stretch, OverflowAlignment::Default };

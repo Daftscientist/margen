@@ -8,9 +8,9 @@ How Margen is tested, what runs on a pull request, and where the results stand. 
 |---|---|---|
 | [Checks workflow](../.github/workflows/checks.yml) | Every push and pull request, on GitHub's runners | Every file has one owner, Markdown links resolve, the Cargo workspace matches its lock file, the checking tools pass their self-tests, the README's web-platform-tests numbers match the result files |
 | Crate tests, [`scripts/margen-build`](../scripts/margen-build) | By hand, on Depot | Each crate builds on its own and passes its Rust tests |
-| [Engine workflow](../.github/workflows/engine.yml), [`scripts/margen-engine`](../scripts/margen-engine) | Every pull request to `main`, every push to `main`, on Depot | The whole engine: built, linked and tested end to end, as described below |
+| [Engine workflow](../.github/workflows/engine.yml), [`scripts/margen-engine`](../scripts/margen-engine) | Every pull request to `main`, every push to `main`, on GitHub's runners | The whole engine: built, linked and tested end to end, as described below |
 
-The engine workflow, like the size and security workflows, builds C++ on Depot, so it needs the repository's `DEPOT_TOKEN` secret and `DEPOT_PROJECT` variable (`DEPOT_ORG` for the compiler cache and the fuzzers). They are not set yet. Until they are, the engine and size workflows fail for lack of them, the fuzz and sanitizer jobs skip themselves, and the results below come from running the same scripts by hand.
+The engine workflow and the bindings workflow's engine job build C++ on GitHub's own runners, because the repository has no Depot credentials ([BUILDING.md](BUILDING.md#the-engine-workflow)). The size, security and examples workflows build on Depot only, so on GitHub the fuzz, sanitizer and examples jobs skip themselves and the size measurements do not run; the same scripts run them by hand.
 
 ## The engine job
 
@@ -32,22 +32,22 @@ The job is fast enough for every pull request. On the 64-core builder, compiling
 
 ## Results
 
-Measured on 2026-12-22 by the engine job: the web-platform-tests figures are the README's, which the workflow rewrites after every merge; the build, plumbing and feature-test rows were measured on the stylecompose branch the same day, with the fonts of the CI image.
+Measured on 2026-12-22 by the engine job: the web-platform-tests figures are the README's, which the workflow rewrites after every merge; the build, plumbing, feature-test and LayoutTests rows were measured on the paintcompose branch the same day, with the fonts of the CI image.
 
 | Step | Result |
 |---|---|
 | Build | The whole engine and its 23 programs build and link |
-| Plumbing | 16 of 16 programs pass |
+| Plumbing | 17 of 17 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests subset | Conformance 95.5%: 18,443 of 19,302 enrolled tests pass. Coverage 18.0%: 7,398 of 41,030 applicable test files are enrolled |
-| LayoutTests reftests | 1,201 of 1,385 tests pass (86.7%) |
+| Web-platform-tests subset | Conformance 92.7%: 20,162 of 21,756 enrolled tests pass. Coverage 24.0%: 9,852 of 41,030 applicable test files are enrolled |
+| LayoutTests reftests | 1,440 of 1,682 tests pass (85.6%) |
 | LayoutTests render tree dumps | 1,031 of 1,060 tests are exact (97.3%). 26 more have the same tree with a different position, size or line of text, which is not a pass, and 3 fail |
 
 ### Web-platform-tests subset, by area
 
 The [README's table](../README.md#web-platform-tests-results) is the current one, rewritten after every merge: it groups the subset's tests by the directory of web-platform-tests they are in, so that conformance and coverage describe the same part of the suite. This section says what the subset's areas contain, and why some tests fail. (The areas below are those of [tests/wpt/README.md](../tests/wpt/README.md); the README's rows regroup them by directory.)
 
-The animations area covers `css/css-animations/`, `css/css-transitions/` and `web-animations/`: the parsing and computed-value tests and the reftests of the two CSS modules, and the web-animations tests that are plain `test()` calls (the interpolation, addition and accumulation of every property, the timing and effect interfaces, the timing model). Of its 2,710 tests, 1,923 are the animation-types tests, 194 other web-animations tests and 593 the two CSS modules. The animation-types failures are properties or values the engine does not support yet or supports only in part (for example `column-height`, `text-autospace`). The argument checks that WebKit's script bindings make (an infinite delay, an invalid easing string, keyframe offsets out of order) are done in the engine, so the timing tests pass. The tests that need promises, events, frames or a script engine's objects (`promise_test`, `animation.finished`, `getAnimations()`) are left out and counted in `left_out_not_literal`.
+The animations area covers `css/css-animations/`, `css/css-transitions/` and `web-animations/`: the parsing and computed-value tests and the reftests of the two CSS modules, and the web-animations tests that are plain `test()` calls (the interpolation, addition and accumulation of every property, the timing and effect interfaces, the timing model). Of its 2,710 tests, 1,923 are the animation-types tests, 194 other web-animations tests and 593 the two CSS modules. The animation-types failures are properties or values the engine does not support yet or supports only in part (for example `mask`, `initial-letter`). The argument checks that WebKit's script bindings make (an infinite delay, an invalid easing string, keyframe offsets out of order) are done in the engine, so the timing tests pass. The tests that need promises, events, frames or a script engine's objects (`promise_test`, `animation.finished`, `getAnimations()`) are left out and counted in `left_out_not_literal`.
 
 The conditional rules and media queries area is the reftests of `css/css-conditional/` and `css/mediaqueries/` (the `css-conditional` and `mediaqueries` parsing tests are read like the other modules', and none of them is a literal helper call yet). `css/cssom/` is part of the CSSOM area and has no reftest in the selection. `css/css-variables/` is part of the cascade area.
 
@@ -55,26 +55,45 @@ The generated content area (added 2026-12-22 with the `stylecompose` crate) hold
 
 The flex, grid, tables, columns and positioning area (added 2026-12-22 with the second part of `boxlayout`) holds the tests of `css/css-flexbox/`, `css/css-grid/`, `css/css-tables/`, `css/css-multicol/` and `css/css-position/`: the reftests of each layout mode and their parsing and computed-value tests. 2,317 of its 3,190 tests pass in the baseline (flexbox 832 of 931, grid 1,056 of 1,590, columns 245 of 400, positioning 71 of 129, tables 113 of 140). The README's table counts `css/css-position/` under block and inline layout, where its directory falls.
 
+The painting area (added 2026-12-22 with the `paintcompose` crate) holds the reftests of `css/css-backgrounds/`, `css/css-borders/`, `css/css-color/`, `css/css-images/`, `css/css-transforms/`, `css/compositing/` and `css/css-masking/`: backgrounds, borders and their images, shadows, colours, gradients, transforms, blending and masks, as WebKit's own painters draw them. Of its 2,454 tests, 2,046 pass: `css-backgrounds` 423 of 486, `css-borders` 137 of 238, `css-color` 282 of 309, `css-images` 221 of 278, `css-transforms` 620 of 706, `compositing` 35 of 48, `css-masking` 328 of 389. The plumbing program `margen_paintcompose_plumbing` checks the display list the painters record against the engine's own picture.
+
 The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than the tests at the pinned WPT revision. The rest of the HTML parsing failures are mostly NULL characters in foreign content (the group of processing instructions, 88 tests, was fixed on 2026-12-22). What is left, grouped by cause and with a brief for each, is in [plans/conformance-gaps.md](plans/conformance-gaps.md).
 
 ### LayoutTests, by directory
 
 | Directory | Passed | Total |
 |---|---:|---:|
+| `css3/background` | 5 | 5 |
+| `css3/blending` | 31 | 34 |
+| `css3/color` | 5 | 5 |
+| `css3/filters` | 51 | 58 |
+| `css3/images` | 2 | 4 |
+| `css3/masking` | 49 | 52 |
+| `css3/text-decoration` | 2 | 2 |
+| `fast/backgrounds` | 18 | 24 |
 | `fast/block` | 115 | 121 |
+| `fast/borders` | 14 | 18 |
+| `fast/box-decoration-break` | 3 | 3 |
+| `fast/box-shadow` | 17 | 18 |
+| `fast/clip` | 3 | 4 |
 | `fast/css` | 299 | 335 |
 | `fast/css-generated-content` | 9 | 17 |
 | `fast/css-grid-layout` | 40 | 41 |
 | `fast/flexbox` | 20 | 21 |
+| `fast/gradients` | 14 | 27 |
+| `fast/images` | 17 | 33 |
 | `fast/inline` | 190 | 198 |
+| `fast/layers` | 4 | 4 |
 | `fast/lists` | 16 | 17 |
+| `fast/masking` | 2 | 2 |
 | `fast/multicol` | 122 | 137 |
 | `fast/replaced` | 1 | 3 |
 | `fast/selectors` | 14 | 15 |
 | `fast/table` | 73 | 75 |
 | `fast/text` | 302 | 405 |
+| `fast/transforms` | 2 | 4 |
 
-Most `fast/text` failures depend on fonts: WebKit's own test runner installs fonts that the CI image does not have. `fast/dynamic` is scanned too, and every reftest in it is left out because it changes the page from a script.
+Most `fast/text` failures depend on fonts: WebKit's own test runner installs fonts that the CI image does not have. `fast/dynamic` is scanned too, and every reftest in it is left out because it changes the page from a script. The painting directories (`fast/backgrounds` to `fast/transforms` in the list of [tests/layouttests/README.md](../tests/layouttests/README.md), and those under `css3/`, added 2026-12-22 with the `paintcompose` crate) are 297 tests, of which 239 pass; `fast/reflections` is scanned and has no reftest that runs without a script.
 
 ## Reftests: which are run and how one is judged
 

@@ -2,8 +2,8 @@
 // Copyright (c) 2026 Margen contributors
 
 //! Runs every example program. Each one checks what it prints and stops with an error if the engine disagrees, so a
-//! program that exits normally has passed. They run as programs of their own, not as tests in this process, because
-//! the first window a process makes fixes its document thread for good.
+//! program that exits normally has passed. They run as programs of their own, not as tests in this process, which is
+//! how a reader runs them.
 
 use std::process::Command;
 
@@ -32,7 +32,7 @@ fn change_document() {
 
 #[test]
 fn threads() {
-    assert!(run(env!("CARGO_BIN_EXE_threads")).contains("InvalidStateError\n"));
+    assert!(run(env!("CARGO_BIN_EXE_threads")).contains("a window made on another thread: allowed\n"));
 }
 
 #[test]

@@ -21,11 +21,11 @@
 
 #include "LegacyRenderSVGResourceContainer.h"
 #include "AffineTransform.h"
-#include "GraphicsContext.h"
-#include "PaintInfo.h"
 
 namespace WebCore {
 
+class GraphicsContext;
+struct PaintInfo;
 class AffineTransform;
 class RenderObject;
 class SVGMarkerElement;

@@ -45,6 +45,7 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyWebkitTextZoom,
         CSSPropertyID::CSSPropertyLetterSpacing,
         CSSPropertyID::CSSPropertyTextAutospace,
+        CSSPropertyID::CSSPropertyTextAutospaceSize,
         CSSPropertyID::CSSPropertyTextSpacingTrim,
         CSSPropertyID::CSSPropertyWordSpacing,
         CSSPropertyID::CSSPropertyBackgroundImage,
@@ -1460,6 +1461,15 @@ StylePropertyShorthand textEmphasisShorthand()
     return StylePropertyShorthand(CSSPropertyID::CSSPropertyTextEmphasis, std::span { textEmphasisProperties });
 }
 
+StylePropertyShorthand textSpacingShorthand()
+{
+    static const CSSPropertyID textSpacingProperties[] = {
+        CSSPropertyID::CSSPropertyTextSpacingTrim,
+        CSSPropertyID::CSSPropertyTextAutospace,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyTextSpacing, std::span { textSpacingProperties });
+}
+
 StylePropertyShorthand textWrapShorthand()
 {
     static const CSSPropertyID textWrapProperties[] = {
@@ -1835,6 +1845,8 @@ StylePropertyShorthand shorthandForProperty(CSSPropertyID id)
         return textDecorationSkipShorthand();
     case CSSPropertyID::CSSPropertyTextEmphasis:
         return textEmphasisShorthand();
+    case CSSPropertyID::CSSPropertyTextSpacing:
+        return textSpacingShorthand();
     case CSSPropertyID::CSSPropertyTextWrap:
         return textWrapShorthand();
     case CSSPropertyID::CSSPropertyTimelineTriggerActivationRange:
@@ -2197,6 +2209,9 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyTextEmphasisColor:
     case CSSPropertyID::CSSPropertyTextEmphasisStyle:
         return StylePropertyShorthandVector{allShorthand(), textEmphasisShorthand()};
+    case CSSPropertyID::CSSPropertyTextAutospace:
+    case CSSPropertyID::CSSPropertyTextSpacingTrim:
+        return StylePropertyShorthandVector{allShorthand(), textSpacingShorthand()};
     case CSSPropertyID::CSSPropertyTextWrapMode:
         return StylePropertyShorthandVector{allShorthand(), textWrapShorthand(), whiteSpaceShorthand()};
     case CSSPropertyID::CSSPropertyTextWrapStyle:
@@ -2433,7 +2448,7 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyTableLayout:
     case CSSPropertyID::CSSPropertyTextAlignLast:
     case CSSPropertyID::CSSPropertyTextAnchor:
-    case CSSPropertyID::CSSPropertyTextAutospace:
+    case CSSPropertyID::CSSPropertyTextAutospaceSize:
     case CSSPropertyID::CSSPropertyTextCombineUpright:
     case CSSPropertyID::CSSPropertyTextDecorationInset:
     case CSSPropertyID::CSSPropertyTextEmphasisPosition:
@@ -2444,7 +2459,6 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyTextOverflow:
     case CSSPropertyID::CSSPropertyTextRendering:
     case CSSPropertyID::CSSPropertyTextShadow:
-    case CSSPropertyID::CSSPropertyTextSpacingTrim:
     case CSSPropertyID::CSSPropertyTextTransform:
     case CSSPropertyID::CSSPropertyTextUnderlineOffset:
     case CSSPropertyID::CSSPropertyTextUnderlinePosition:

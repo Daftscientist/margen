@@ -25,8 +25,10 @@
  * small integer rather than as a double (see ADDRESS), which a string's address read out of memory can be. So an owned
  * string is not read from JavaScript: `margen_string_copy_and_free` copies its bytes into a buffer of ours and frees it.
  *
- * Wrappers own one reference to an engine object. Bun runs finalizers on the thread that owns the object, which is the
- * document thread, so a collected wrapper releases its reference directly (no `margen_release_later`).
+ * Wrappers own one reference to an engine object. Bun runs finalizers on the JavaScript thread, and the library hands the
+ * release to the engine's thread, so a collected wrapper releases its reference directly (no `margen_release_later`).
+ * `JSCallback`s are only ever called on the JavaScript thread (the library runs a callback on the thread whose call caused
+ * it), because `bun:ffi` cannot take a call from a foreign thread.
  */
 
 const { prebuilt } = require('./prebuilt');
@@ -496,7 +498,7 @@ function load(file) {
   );
   state.keepAlive.push(state.freeUserData, opened);
   if (!state.symbols.margen_init()) {
-    throw new Error('Margen can be used from one thread only (docs/BINDINGS.md, section 18)');
+    throw new Error('the Margen engine could not start: another thread of the process is its document thread (docs/BINDINGS.md, section 18)');
   }
 
   /**

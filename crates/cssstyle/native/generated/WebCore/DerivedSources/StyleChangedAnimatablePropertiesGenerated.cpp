@@ -845,6 +845,7 @@ public:
         changingProperties.m_properties.set(CSSPropertyFontWeight);
         changingProperties.m_properties.set(CSSPropertyFontWidth);
         changingProperties.m_properties.set(CSSPropertyTextAutospace);
+        changingProperties.m_properties.set(CSSPropertyTextAutospaceSize);
         changingProperties.m_properties.set(CSSPropertyTextRendering);
         changingProperties.m_properties.set(CSSPropertyTextSpacingTrim);
 

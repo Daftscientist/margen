@@ -255,7 +255,7 @@ You add and remove the same handle; adding it twice to the same target and type 
 
 ### Rules for every callback
 
-- **Thread.** A callback runs on the document's thread ([section 18](#18-threading)), synchronously, from inside an engine call: `dispatchEvent`, an input event the host delivered, or the host's "run pending work" call that delivers mutation records, resize and intersection observations and animation frames.
+- **Thread.** A callback runs on the thread whose call caused it ([section 18](#18-threading)), synchronously, from inside an engine call: `dispatchEvent`, an input event the host delivered, or the host's "run pending work" call that delivers mutation records, resize and intersection observations and animation frames.
 - **Arguments are borrowed** for the duration of the call. Retain a handle to keep it.
 - **The engine owns the user data from the call on.** `free_user_data` is called exactly once: when the engine drops the callback, or before the call that was given it returns if that call fails (for example on a `NULL` document).
 - **Re-entrancy is allowed.** A callback may call any DOM function, including ones that dispatch further events or mutate the tree; this is exactly what scripts do.
@@ -351,7 +351,7 @@ margen_status margen_css_style_sheet_replace(margen_css_style_sheet* self, marge
                                              margen_css_style_sheet_replace_done done);
 ```
 
-A promise-returning member takes a **completion** struct. The returned status reports only immediate failures (the synchronous part of the algorithm). Later, on the document thread, the engine calls `settle` exactly once: with `MARGEN_OK` and the value when the promise would resolve, or with the error status when it would reject (the message is the last error during the call). Then `free_user_data` runs. Languages map this onto their own futures (`async` in Rust, C#, Swift, Python; a channel in Go; a `Promise` in Node).
+A promise-returning member takes a **completion** struct. The returned status reports only immediate failures (the synchronous part of the algorithm). Later, on the document thread, the engine calls `settle` exactly once: with `MARGEN_OK` and the value when the promise would resolve, or with the error status when it would reject (the message is the last error during the call). Then `free_user_data` runs. (Not bound yet: [section 18](#18-threading) says why.) Languages map this onto their own futures (`async` in Rust, C#, Swift, Python; a channel in Go; a `Promise` in Node).
 
 Until WebCore regains promise-shaped C++ for these members, the generator skips them and says so in COVERAGE.md.
 
@@ -422,13 +422,29 @@ WebKit's IDL carries about 130 extended attributes. Most exist for the JavaScrip
 
 ## 18. Threading
 
-The DOM is single-threaded. Each document belongs to the thread that created it (WebKit's main thread, which the host designates when it initialises the engine), and:
+The engine is single-threaded: WebCore and WebKit's WTF belong to one thread, the **document thread**. The library hides that. **Any thread may call any function**, and the result is the same as a call from the document thread.
 
-- **Every function must be called on the document's thread**, including `release`. Debug builds assert this.
-- **Callbacks run on that thread**, from inside engine calls ([section 8](#8-callbacks-and-callback-interfaces)).
-- **Which thread.** The host makes a thread the document thread with `margen_init_document_thread()` (it runs WTF's main-thread initialisation; the first caller wins); `margen_is_document_thread()` tells whether the calling thread is it.
-- **Releasing from another thread.** Languages whose garbage collector finalises objects on another thread (C#, Java, Go, Python with threads) call `margen_<interface>_release_later(handle)` (or the untyped `margen_release_later(handle, release_function)`), which is thread-safe and queues the release. The queue is drained on the document thread by `margen_drain_release_queue()` (it returns how many releases ran), which the host calls from its loop (the page runtime calls it as part of running pending work).
-- A server that wants to use the DOM from many threads runs one engine thread and sends work to it (an actor or a message queue); the engine does not lock.
+- **Which thread is the document thread.** By default the library starts a thread of its own on first use (`margen_init()`, which a `Window` calls for you; the host never has to). So every thread of your program, its main thread and the one that made the window included, is "another thread": its calls are handed over. A program that uses Margen from one thread only can make that thread the document thread with `margen_init_document_thread()`, called before anything else (C and C++; first caller wins): its calls are then direct, and calls from other threads fail with `InvalidStateError`, because there is no thread for them to be handed to. `margen_is_document_thread()` tells whether the calling thread is it.
+- **Every function is the same on every thread.** Each exported function starts with a check (`MARGEN_ON_DOCUMENT_THREAD`, written into the glue by margen-bindgen). On the document thread it falls through and the call is direct: 4 ns of overhead. On another thread the whole call is handed to the document thread, the caller waits, and the result, the status and the last error come back to the caller as if it had made the call. The last error stays per calling thread. The same holds for `retain`, `release`, the `*_clear` and `*_free` functions that release handles, and the test counters. If the library cannot run the call (no document thread, or the program is shutting down) a function returns `MARGEN_INVALID_STATE_ERR`, zero, `false` or `NULL`, as its type allows, and never crashes or touches a document from the wrong thread.
+- **Callbacks run on the thread whose call caused them,** while that call waits. `dispatchEvent` on a goroutine, a Python thread or a Tokio task runs the listener on that goroutine, thread or task, and the listener may call the library again (a nested call is handed over the same way). This is why a language runtime never sees a callback arrive on a thread it did not call from: bun:ffi's `JSCallback`, CPython's ctypes callbacks and Go's exported functions all keep working. The user data of a callback is freed by the same rule, on the thread whose call dropped the last reference.
+- **What not to wait for.** While a listener or a batch function runs, the engine is busy with the call that started it. Do not make it wait for another thread that is calling the library, or for a lock such a thread holds: the two would wait for each other. That includes blocking on an async variant from inside a listener (`element.GetAttributeAsync("id").Result` in C#), because the variant makes its call on another thread. Calling the library directly from a listener or a batch is always fine.
+- **Many calls, one hop.** A hand-over costs microseconds (see [Cost of a call](#cost-of-a-call)), so a program that makes thousands of calls runs them as a batch: `margen_run_on_document_thread(job, context)` runs `job` on the document thread, waits for it, and every call the job makes is direct; callbacks the job causes run on the document thread too. `window.batch(fn)` is this in Rust and C++ (`Window::batch`) and Python (`window.batch`). A JavaScript function cannot run on the engine's thread, so Node and Bun have no `batch`. `margen_post_to_document_thread(job, context)` queues a job without waiting (on a document thread the program chose itself there is no queue, and the job runs at once).
+- **Releasing from any thread.** A wrapper dropped on a finaliser thread releases through the same hand-over, so garbage-collected languages need no queue of their own. The exception is Python: its cycle collector runs finalisers on whichever thread happens to allocate, which may hold a lock that a listener is waiting for, so what the collector finds is queued by the package and released by the next call. In the other languages, do not make a listener or a batch wait for finalisers to finish (`GC.WaitForPendingFinalizers()` in C#). `margen_release_later(handle, release_function)` and `margen_drain_release_queue()` remain for a host that must not wait, such as a finaliser that cannot block: the release is queued without waiting and runs when anything drains the queue (on the document thread, from any thread's call to the drain).
+- **Order.** The document thread runs one call at a time, so concurrent callers are serialised in the order their calls arrive; two threads that change the same element see each other's changes whole, never half. The library does not make a sequence of calls atomic: for that, use a batch.
+- **In each language.** What "any thread" and "async" mean is the language's own:
+
+  | Language | Calls from any thread | Async variant |
+  |---|---|---|
+  | Rust | handles are `Send` and `Sync`; `window.batch` | none (no `async fn` wrappers yet) |
+  | C, C++ | plain calls from any thread; `margen_run_on_document_thread`, `Window::batch` | none (`margen_post_to_document_thread` queues a job) |
+  | Python | the GIL is released while a call waits, so threads and asyncio work as with any blocking call; `window.batch` | `await element.append_child_async(child)`, `await window.batch_async(f)` and `await margen.run_async(f)` run on one worker thread, in the order started |
+  | Go | an ordinary call from any goroutine; a call that reports an error keeps its goroutine on one OS thread until it has read the error, so the error is its own | none (a goroutine blocks without cost) |
+  | C# | plain calls from any thread, and across an `await`; `Dispose` and the finaliser release at once | `<Name>Async` returns a `Task`; `Library.RunAsync` runs several calls in one task. One worker thread runs them in the order started, and the caller's continuation never runs on it |
+  | Swift | plain calls from any thread or task; every wrapper is `Sendable` | an `async` overload of every operation runs on the `Engine` actor; `Engine.shared.run { ... }` runs several |
+  | Node, Bun | plain calls from any JavaScript thread (each Node worker loads the addon on its own) | `<name>Async` returns a promise and `runAsync(fn)` runs several calls in one turn. The call runs in a later turn of the event loop, in the order started, and still blocks the thread while the engine works: it gives the event loop turns, not parallelism |
+
+  Go has no async variant on purpose: a goroutine that waits costs almost nothing, and a call is an ordinary blocking call.
+- **Not done.** A promise returned by an engine call that settles later, on no caller's thread (the `settle` completions of [section 8](#8-callbacks-and-callback-interfaces)), has no waiting thread to run on; those members are not bound yet. The async variants above wait for the hand-over on a worker thread; a future that the engine thread completes by itself (`margen_post_to_document_thread` and a callback on a foreign thread) is not bound, nor are Rust `async` wrappers. What is left is in [STUBS.md](STUBS.md#threads-and-concurrency-2026-12-22).
 
 ## 19. ABI stability and versioning
 
@@ -527,7 +543,11 @@ let png = margen_pixpaint::rasterize(&margen_paintlist::record(&card)?, 2.0)?.to
 - **Margen-only additions on `Window` are few:** `advance(ms)` (time) and `pointer(...)`, `key(...)` (input). Style and layout are not replaceable: their interfaces are large and change with the engine. What you can replace is at the edges: the loader's hook (the `Load` engine), fonts and the clock in; the display list or box tree out.
 - **The engines talk to each other inside native code.** Passing them to `Window` crosses into native once each; after that, a call such as `get_bounding_client_rect()` crosses once in and once out, whatever style and layout work it causes.
 - **Errors** are the web's `DOMException` (a subclass per name in Python, with the DOM's `SyntaxError` as `DOMSyntaxError`; `Result<T, DomException>` in Rust). Null is `None`, `null`, `Option`.
-- **Threads:** any thread can use any object. Calls on the window's thread (the thread that created it) go straight in; others are handed to it. `window.batch(fn)` runs many calls in one hop. Rust handles are `Send + Sync`.
+- **Threads:** any thread may call anything, on any window and any object from it ([section 18](#18-threading)).
+  - There is one engine thread per process. Margen starts it, and all windows share it, so windows used from different threads do not run in parallel: the engine runs one call at a time.
+  - A call from any of your program's threads, the one that made the window included, is handed to the engine thread and waits for its result (a few microseconds, plus the calls ahead of it). `window.batch(fn)` (Rust, C++, Python) runs many calls in one hop.
+  - A callback runs on the thread whose call caused it, and may call the library. It must not wait for another thread that is calling the library, for a lock such a thread holds, or for an async variant to finish: the engine is busy until the callback returns, so the two would wait for each other. The same holds inside a batch.
+  - Rust handles are `Send + Sync`, and the closures given to the engine must be `Send`. In JavaScript every thread, the main one or a worker, has windows of its own; a document cannot be passed between workers.
 - **Callbacks** (event listeners, the `Load` engine's hook) are plain functions; an exception inside one is reported (`sys.unraisablehook`, `reportError`) and never reaches the engine.
 - **Typed:** `.pyi` stubs and TypeScript declarations are generated from the same WebIDL (the TypeScript shapes match `lib.dom.d.ts`).
 - **Packages mirror the crates** in every language (`margen-boxlayout` on crates.io and PyPI, `@margen/boxlayout` on npm); `margen` holds `Window` and the DOM, and `margen-all` installs everything. Each ships only its crate's native library, linked to the one below it, so the DOM exists once.
@@ -545,7 +565,7 @@ The same four techniques apply in every language with wrappers:
 - **One wrapper per node:** the native node keeps its wrapper, so the same node is always the same object (`is` and `===` work) and nothing is allocated on repeat access.
 - **Strings without re-encoding:** WebKit keeps Latin-1 or UTF-16, as do CPython and JavaScript engines, so strings are copied straight across; common names (tags, CSS properties) are interned.
 - **Bulk data in one crossing:** `boxes()`, node lists, `displayList()` and pixels cross once as a buffer (the buffer protocol in Python, an `ArrayBuffer` in JavaScript), readable from numpy or typed arrays.
-- **No thread hop on the window's thread.**
+- **No thread hop on the engine's thread.** Calls inside `window.batch` are direct. A call from any other thread costs a hand-over of a few microseconds, far above the targets in this table ([section 18](#18-threading)).
 
 ### Documentation
 
@@ -566,14 +586,14 @@ Every other language binds the C ABI. The headers are designed so that each lang
 
 | Language | Mechanism | Notes |
 |---|---|---|
-| Python | `cffi` (API mode) reading the headers, or `ctypes` | A class per interface with `__del__` (or `weakref.finalize`) calling `margen_release_later`; properties for attributes; `DomException` subclasses per code; callbacks through `ffi.callback`, user data is a handle into a table that keeps the Python callable alive until `free_user_data`. |
-| Go | `cgo` | All engine calls on one goroutine locked to its OS thread (`runtime.LockOSThread`); `runtime.SetFinalizer` queues `margen_release_later`; callbacks through exported Go functions and `cgo.Handle` as user data. |
-| C# | P/Invoke (`LibraryImport` source generator) | `SafeHandle` subclasses per root interface, `ReleaseHandle` calls `margen_release_later` (finalizers run on another thread); callbacks through `UnmanagedCallersOnly` functions and `GCHandle` user data. |
-| Swift | The headers as a Clang module (`module.modulemap`) | Final classes wrapping the handle, `deinit` releases; `throws` for status-returning functions; closures boxed with `Unmanaged` as user data. Swift's C++ interop is not needed. |
+| Python | `cffi` (API mode) reading the headers, or `ctypes` | A class per interface with `__del__` (or `weakref.finalize`) releasing the handle; properties for attributes; `DomException` subclasses per code; callbacks through `ffi.callback`, user data is a handle into a table that keeps the Python callable alive until `free_user_data`. |
+| Go | `cgo` | Ordinary calls from any goroutine (a call that reports an error keeps its goroutine on one OS thread until it has read the error); `runtime.SetFinalizer` releases the handle; callbacks through exported Go functions and `cgo.Handle` as user data. |
+| C# | P/Invoke (`LibraryImport` source generator) | One wrapper class per interface with `Dispose` and a finaliser that release the handle (the finaliser runs on its own thread; the hand-over makes that safe), and a `Task` variant of every operation; callbacks through `UnmanagedCallersOnly` functions and `GCHandle` user data. |
+| Swift | The headers as a Clang module (`module.modulemap`) | Final `Sendable` classes wrapping the handle, `deinit` releases; `throws` for status-returning functions, and an `async` overload of each on an `Engine` actor; closures boxed with `Unmanaged` as user data. Swift's C++ interop is not needed. |
 | JavaScript on Bun | `bun:ffi` (`dlopen`) | Nothing to compile, and it works in a `bun build --compile` executable. `bun:ffi` has no structs by value, so a `margen_str` argument is passed as its two words, which is how the platform conventions pass such a struct (registers on x86-64 System V and AArch64, a pointer to a copy on Windows), and a `margen_string` result is read as its address plus `margen_last_string_length()`; its bytes are copied into a JavaScript buffer and the string freed by `margen_string_copy_and_free`, because Bun misreads some addresses it did not produce itself. Bun finalises objects on the thread that owns them, so a collected wrapper releases directly. Callbacks are `JSCallback`s through one shared function and an id as user data. Dictionaries and unions are byte buffers laid out as the headers say. |
-| JavaScript on Node | N-API addon (or `koffi`) | Wrappers created with `napi_wrap`, release in the finalizer (N-API finalizers run on the main JS thread, which must be the document thread); callbacks through `napi_threadsafe_function` only if the engine runs on another thread. |
+| JavaScript on Node | N-API addon (or `koffi`) | Wrappers created with `napi_wrap`, released in the finalizer on whichever thread runs it; the addon keeps its state per Node environment, so every worker thread can load it; callbacks run on the calling thread, so no `napi_threadsafe_function` is needed. |
 
-Common rules for all of them: keep one engine thread; free every owned string and array with its free function; never let an exception or panic unwind through a callback; treat unknown enumeration values as unknown; check `margen_abi_version()` at load.
+Common rules for all of them: leave the engine thread to the library; free every owned string and array with its free function; never let an exception or panic unwind through a callback; treat unknown enumeration values as unknown; check `margen_abi_version()` at load.
 
 One JavaScript package, `margen`, serves both runtimes. The classes are generated once (`templates/node`, which both use) and run on either backend: the Bun backend is a generated table of the C functions (`templates/bun`) read by a small hand-written runtime, and the Node backend is the addon. The backend is chosen when the library loads: Bun uses `bun:ffi`, Node the addon, and `MARGEN_BACKEND` overrides it.
 
@@ -582,7 +602,7 @@ One JavaScript package, `margen`, serves both runtimes. The classes are generate
 A call from a binding into the library costs the foreign call itself plus the work the binding does around it. Every binding is built so that most of that work happens once, and so that a program can keep the number of crossings small:
 
 - **One crossing per call.** A web API call is one C function call, with no second call to read a result: values come back as the return value or through a pointer argument, and an owned string comes back with its length. (The two exceptions are errors, which read the last error only after a call failed, and Bun, which reads the length of a returned string with a second, trivial call because `bun:ffi` cannot read a struct.)
-- **No thread hop.** The binding runs on the document thread and calls the library from it: there is no queue, message or lock between the caller and the engine. The only cross-thread work is releasing a wrapper that a garbage collector finalises elsewhere, which is queued and runs when the document thread drains it.
+- **One hop when the caller is not on the document thread.** A call made on the document thread (inside a batch, or in a program that gave the engine its main thread) is direct, with no queue, message or lock. A call from any other thread is handed over: it costs microseconds, not nanoseconds (the table below has the measurements), so a program that makes many calls puts them in a `batch`. Releasing a wrapper that a garbage collector finalises elsewhere is the same hand-over (what Python's cycle collector finds waits for the next call instead).
 - **Strings are converted once.** A string is encoded to UTF-8 on the way in and decoded on the way out, once each, with its length, never scanned for a terminator. A result that is only handed back (a node's `id` passed to `setAttribute`) is still converted twice; keep a value in the language if it is used often.
 - **Batch coarse-grained calls.** What a binding cannot remove is the crossing, so prefer one call that does a lot (`element.innerHTML = markup`, `setAttribute` once with the whole value, `classList.add("a", "b")`) to many calls that each do a little, and read a value once instead of in a loop.
 
@@ -677,7 +697,7 @@ margen_event_target_add_event_listener(margen_element_as_event_target(button),
 margen_event_listener_release(listener);   /* the target keeps it alive while attached */
 ```
 
-`options` is an optional union, so it is passed by pointer and `NULL` means the default (`false`). The listener runs on the document thread when the host delivers a click (through `pagerun`) or when code calls `dispatchEvent`.
+`options` is an optional union, so it is passed by pointer and `NULL` means the default (`false`). The listener runs when the host delivers a click (through `pagerun`) or when code calls `dispatchEvent`, on the thread that made that call.
 
 ```rust
 let listener = EventListener::new(|event: &Event| println!("{} on button", event.type_()));

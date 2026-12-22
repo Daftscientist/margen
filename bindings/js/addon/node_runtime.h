@@ -75,9 +75,10 @@ napi_value margen_js_u32(napi_env env, uint32_t value);
 /* Converts and frees an owned string. A null string becomes null when `nullable`, else the empty string. */
 napi_value margen_js_take_string(napi_env env, margen_string value, bool nullable);
 /* Wraps a handle that carries one reference (the new reference is the caller's to give away): a NULL handle becomes
- * null. `release` is called when the JavaScript object is collected: now if on the document thread, later if not. */
+ * null. `release` is called when the JavaScript object is collected, on whichever thread collects it (the library hands
+ * the release to the engine's thread). */
 napi_value margen_js_wrap_handle(napi_env env, void* handle, void (*release)(void*));
-/* Drops one reference: now when called on the document thread, queued for margen_drain_release_queue otherwise. */
+/* Drops one reference now, on any thread: the library hands the release to the engine's thread. */
 void margen_js_release_handle(void* handle, void (*release)(void*));
 /* Turns a failing status into a thrown JavaScript error (built by the function given to setErrorFactory). Returns
  * true when status is MARGEN_OK. Call it straight after the failing call: the message is that thread's last error. */
@@ -98,8 +99,9 @@ void margen_js_callback_end(margen_js_callback* callback, napi_handle_scope scop
 /* Registers a native function as a property of exports. */
 bool margen_js_export(napi_env env, napi_value exports, const char* name, napi_callback function);
 
-/* The thread that calls this first is the document thread; a call from another thread throws. */
-bool margen_js_claim_document_thread(napi_env env);
+/* Sets up this JavaScript thread's copy of the addon (the main thread, or a worker thread: each has an environment of
+ * its own). The library is shared and takes calls from every one of them. */
+bool margen_js_begin_thread(napi_env env);
 /* Registers setErrorFactory, drainReleaseQueue, abiVersion and sameObject. */
 bool margen_js_register_runtime(napi_env env, napi_value exports);
 

@@ -34,8 +34,8 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 4 | [grid-template-columns and -rows: repeat(auto-fill or auto-fit) with intrinsic track sizes](gaps/css-grid-repeat-intrinsic.md) **(done: 92 pass, 14 moved to group 94)** | 106 | 106 |  |  | 2 | 53.0 | style | cssparse, cssstyle, boxlayout | probable |
 | 5 | [CSS Align 3: flow-start and flow-end replace flex-start and flex-end in the spec text](gaps/css-align-flow-keywords.md) **(done: 103 pass)** | 103 | 103 |  |  | 2.5 | 41.2 | style | cssparse, cssstyle, boxlayout | probable |
 | 6 | [Apple Pay buttons and -webkit-named-image](gaps/lt-apple-pay.md) | 20 |  |  | 20 | 0.5 | 40.0 | harness issue (scope: removed, not fixed) | - | checked |
-| 7 | [CSS Text 4: text-autospace values, text-spacing and text-autospace-size](gaps/css-text-autospace-spacing.md) **(not built: needs paths in textshape, svgdom and cssstyle; see the brief)** | 79 | 79 |  |  | 2 | 39.5 | style | cssparse, cssstyle | checked |
-| 8 | [font-palette: palette-mix()](gaps/css-palette-mix.md) | 78 | 78 |  |  | 2 | 39.0 | style | cssparse, cssstyle, textshape | checked |
+| 7 | [CSS Text 4: text-autospace values, text-spacing and text-autospace-size](gaps/css-text-autospace-spacing.md) **(done: 77 pass, 2 moved to group 102)** | 79 | 79 |  |  | 2 | 39.5 | style | cssparse, cssstyle | checked |
+| 8 | [font-palette: palette-mix()](gaps/css-palette-mix.md) **(done: 78 pass)** | 78 | 78 |  |  | 2 | 39.0 | style | cssparse, cssstyle, textshape | checked |
 | 9 | [Align: overflow-position keywords before normal](gaps/css-align-overflow-position-normal.md) **(done: 34 pass)** | 34 | 34 |  |  | 1 | 34.0 | style | cssparse, cssstyle | checked |
 | 10 | [display: multi-keyword forms of list-item](gaps/display-list-item-keywords.md) **(done: 64 pass)** | 64 | 64 |  |  | 2 | 32.0 | style | cssparse, cssstyle, boxlayout | checked |
 | 11 | [HTML parser: &lt;?...> makes a processing instruction, not a comment](gaps/html-processing-instructions.md) | 88 | 88 |  |  | 3 | 29.3 | document | htmlparse, markdom, domtree | checked |
@@ -53,20 +53,20 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 23 | [ime-mode](gaps/css-ime-mode.md) | 7 | 7 |  |  | 0.5 | 14.0 | style | cssparse, cssstyle | checked |
 | 24 | [Unprefixed initial-letter](gaps/css-initial-letter-unprefixed.md) | 7 | 7 |  |  | 0.5 | 14.0 | style | cssparse, cssstyle | checked |
 | 25 | [CSS Fonts 5: text-fit](gaps/css-text-fit.md) **(done: 20 pass)** | 20 | 20 |  |  | 1.5 | 13.3 | style | cssparse, cssstyle | checked |
-| 26 | [Relative colour syntax: the alpha() function](gaps/css-color-alpha-function.md) | 25 | 25 |  |  | 2 | 12.5 | style | cssparse, cssstyle | checked |
+| 26 | [Relative colour syntax: the alpha() function](gaps/css-color-alpha-function.md) **(done: 25 pass)** | 25 | 25 |  |  | 2 | 12.5 | style | cssparse, cssstyle | checked |
 | 27 | [CSS Text 4: word-space-transform](gaps/css-word-space-transform.md) **(done: 12 pass)** | 12 | 12 |  |  | 1 | 12.0 | style | cssparse, cssstyle | checked |
 | 28 | [CSS Multicol 2: column-height and column-wrap](gaps/css-multicol-height-wrap.md) **(done: 20 pass)** | 20 | 20 |  |  | 2 | 10.0 | style | cssparse, cssstyle | checked |
-| 29 | [symbols() as list-style-type](gaps/css-symbols-function.md) | 18 | 18 |  |  | 2 | 9.0 | style | cssparse, cssstyle, boxlayout | checked |
+| 29 | [symbols() as list-style-type](gaps/css-symbols-function.md) **(done: 18 pass)** | 18 | 18 |  |  | 2 | 9.0 | style | cssparse, cssstyle, boxlayout | checked |
 | 30 | [user-select (unprefixed) and interactivity](gaps/css-ui-user-select-interactivity.md) **(done: 18 pass)** | 18 | 18 |  |  | 2 | 9.0 | style | cssparse, cssstyle, domtree | checked |
 | 31 | [Selectors: class-name prefix selectors (.foo-*)](gaps/sel-class-prefix.md) **(done: 24 pass)** | 24 | 24 |  |  | 3 | 8.0 | document | cssparse, domtree | checked |
-| 32 | [Align: baseline for content alignment, and anchor-center only for self-alignment](gaps/css-align-baseline-and-anchor-center.md) | 8 | 8 |  |  | 1 | 8.0 | style | cssparse | checked |
+| 32 | [Align: baseline for content alignment, and anchor-center only for self-alignment](gaps/css-align-baseline-and-anchor-center.md) **(done: 8 pass)** | 8 | 8 |  |  | 1 | 8.0 | style | cssparse | checked |
 | 33 | [CSS Text 4: text-align-all and text-align: justify-all](gaps/css-text-align-all.md) **(done: 8 pass)** | 8 | 8 |  |  | 1 | 8.0 | style | cssparse, cssstyle | checked |
 | 34 | [Reftest runner: a chain of references that loops back counts as FAIL](gaps/wpt-ref-cyclic-references.md) | 4 |  | 4 |  | 0.5 | 8.0 | harness issue | - | checked |
 | 35 | [Legacy values that are no longer valid: margin-trim keyword pairs and line-break: after-white-space](gaps/css-legacy-value-grammar.md) | 7 | 7 |  |  | 1 | 7.0 | style | cssparse | checked |
 | 36 | [HTML parser: U+0000 and U+FFFD handling and the frameset-ok flag](gaps/html-nul-and-frameset-ok.md) **(done: 13 pass)** | 13 | 13 |  |  | 2 | 6.5 | document | htmlparse, markdom | checked |
 | 37 | [Selectors: :has-slotted](gaps/sel-has-slotted.md) **(done: 19 pass; needs the pseudo-class entry, see the brief)** | 19 | 19 |  |  | 3 | 6.3 | document | cssparse, domtree | checked |
 | 38 | [Web animations: image values animate discretely, not as cross-fades](gaps/wa-discrete-image.md) **(done)** | 12 | 12 |  |  | 2 | 6.0 | style | cssstyle | checked |
-| 39 | [Computed values that keep a keyword or an angle](gaps/css-computed-value-keywords.md) | 6 | 6 |  |  | 1.5 | 4.0 | style | cssstyle, cssparse, fontcore, boxlayout | checked |
+| 39 | [Computed values that keep a keyword or an angle](gaps/css-computed-value-keywords.md) **(done: 2 pass; 4 contradict their own test file and stay failing)** | 6 | 6 |  |  | 1.5 | 4.0 | style | cssstyle, cssparse, fontvalues, boxlayout | checked |
 | 40 | [System font keywords (caption, icon, menu, message-box, small-caption, status-bar) and -webkit-*-control](gaps/lt-system-font-keywords.md) | 9 |  |  | 9 | 1.5 | 6.0 | style | textshape, cssstyle | unconfirmed |
 | 41 | [overflow: clip with a scrolling axis stays clip](gaps/css-overflow-clip-keyword.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssstyle | checked |
 | 42 | [SVG pathLength as a CSS property](gaps/svg-path-length.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssparse, cssstyle, svgdom | checked |
@@ -78,7 +78,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 48 | [caret-color with two colours](gaps/css-caret-color-pair.md) | 7 | 7 |  |  | 1.5 | 4.7 | style | cssparse, cssstyle | checked |
 | 49 | [Four small value additions: opacity: auto, outline-color: auto, word-break: auto-phrase and manual, cursor with gradients](gaps/css-value-additions-misc.md) **(done: 4 pass, 5 moved to group 101)** | 9 | 9 |  |  | 2 | 4.5 | style | cssparse, cssstyle | checked |
 | 50 | [Language-dependent font choice and shaping](gaps/lt-locale-fonts.md) | 12 |  |  | 12 | 3 | 4.0 | paint | textshape | unconfirmed |
-| 51 | [cross-fade() images](gaps/css-cross-fade.md) | 8 | 8 |  |  | 2 | 4.0 | style | cssparse, cssstyle, pixpaint | checked |
+| 51 | [cross-fade() images](gaps/css-cross-fade.md) **(done: 8 pass)** | 8 | 8 |  |  | 2 | 4.0 | style | cssparse, cssstyle, pixpaint | checked |
 | 52 | [Container query units in math functions with sign()](gaps/css-math-container-units.md) | 6 | 6 |  |  | 1.5 | 4.0 | harness issue | - | checked |
 | 53 | [HTML parser: form element pointer inside template contents](gaps/html-template-form-pointer.md) **(done: 2 pass)** | 2 | 2 |  |  | 0.5 | 4.0 | document | markdom | checked |
 | 54 | [Floats: negative margins and image floats](gaps/lt-floats-legacy.md) **(5 of 7 pass)** | 7 |  |  | 7 | 2 | 3.5 | layout | boxlayout | checked |
@@ -120,7 +120,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 90 | [line-clamp, max-lines, block-ellipsis and continue: the current draft](gaps/css-line-clamp-current-draft.md) **(done: 38 pass)** (opened 2026-12-22) | 38 | 37 |  | 1 | 2 | 19.0 | style | cssparse, cssstyle, svgdom | checked |
 | 91 | [overflow-clip-margin: negative lengths](gaps/css-overflow-clip-margin-negative.md) **(done: 8 pass)** (opened 2026-12-22) | 8 | 8 |  |  | 0.5 | 16.0 | style | cssparse, svgdom | checked |
 
-| 92 | [text-spacing-trim: normal, space-first, trim-start and trim-both](gaps/css-text-spacing-trim-values.md) (opened 2026-12-22) | 13 | 13 |  |  | 1.5 | 8.7 | style | cssparse, cssstyle, textshape | checked |
+| 92 | [text-spacing-trim: normal, space-first, trim-start and trim-both](gaps/css-text-spacing-trim-values.md) **(done: 13 pass)** (opened 2026-12-22) | 13 | 13 |  |  | 1.5 | 8.7 | style | cssparse, cssstyle, textshape | checked |
 | 93 | [font-size-adjust: from-font reads the fallback font in the WPT runner](gaps/wpt-web-font-in-runner.md) (opened 2026-12-22) | 3 | 3 |  |  | 1.5 | 2.0 | harness issue | - | probable |
 | 94 | [Grid lanes: how many times an intrinsic auto repeat repeats](gaps/grid-lanes-intrinsic-auto-repeat-count.md) **(done: 12 pass, 2 moved to group 114)** (opened 2026-12-22) | 14 | 14 |  |  | 3 | 4.7 | layout | boxlayout | checked |
 | 95 | [size as a shorthand of width and height: the name is the @page descriptor](gaps/css-size-shorthand-name.md) (opened 2026-12-22) | 10 | 10 |  |  | 2 | 5.0 | style | cssparse, cssstyle | checked |
@@ -128,6 +128,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 97 | [Pages that need the default font to match another font](gaps/lt-default-font-metrics.md) (opened 2026-12-22) | 4 |  |  | 4 | 1 | 4.0 | layout | textshape | checked |
 | 100 | [fit-content() and stretch(): the argument in layout](gaps/fit-content-function-layout.md) (opened 2026-12-22) | 2 |  | 2 |  | 2 | 1.0 | layout | boxlayout, svgdom | checked |
 | 101 | [Values one WPT test requires and another forbids: cursor with gradients, opacity: auto](gaps/wpt-contradicting-value-tests.md) (opened 2026-12-22) | 5 | 5 |  |  | 0.5 | 10.0 | harness issue | - | checked |
+| 102 | [text-autospace and text-spacing-trim: the initial value normal](gaps/css-text-spacing-initial-values.md) (opened 2026-12-22) | 2 | 2 |  |  | 3 | 0.7 | layout | cssparse, fontvalues, fontcore, boxlayout | checked |
 | 110 | [Baseline content alignment in grid items: align-content: baseline](gaps/grid-baseline-content-alignment.md) (opened 2026-12-22) | 12 |  | 12 |  | 4 | 3.0 | layout | rendertree, boxlayout | checked |
 | 111 | [The baselines and heights of multi-column containers](gaps/multicol-container-baselines.md) (opened 2026-12-22) | 9 |  | 9 |  | 2 | 4.5 | layout | boxlayout | checked |
 | 112 | [Form controls as grid items: fixed theme sizes, button text colour, overflow of text fields](gaps/grid-form-control-items.md) (opened 2026-12-22) | 6 |  | 6 |  | 2 | 3.0 | style | cssstyle | checked |
@@ -135,7 +136,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 114 | [Grid tests whose reference does not follow the specification or needs another font](gaps/grid-tests-against-reference.md) (opened 2026-12-22) | 25 | 2 | 23 |  | 1 | 25.0 | harness issue | - | checked |
 | | **All 89 groups** | **1752** | **1461** | **120** | **171** | **170.5** | | | | |
 
-The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either. Group 97 holds four LayoutTests that passed before group 16 was done; they are not in the totals either. Group 100 holds two reftests that failed in the baseline but were in no group, and group 101 five tests of group 49; neither is added to the totals. Groups 110 to 114 hold the 61 tests of `css/css-grid` that fail after `gap-grid-lanes`: 59 reftests that were in no group, because grid tests were enrolled after the triage (#175), and two cases of group 94. They are not added to the totals.
+The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either. Group 97 holds four LayoutTests that passed before group 16 was done; they are not in the totals either. Group 100 holds two reftests that failed in the baseline but were in no group, group 101 five tests of group 49, and group 102 two tests of group 7; none is added to the totals. Groups 110 to 114 hold the 61 tests of `css/css-grid` that fail after `gap-grid-lanes`: 59 reftests that were in no group, because grid tests were enrolled after the triage (#175), and two cases of group 94. They are not added to the totals.
 
 ## Progress
 
@@ -143,7 +144,8 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 |---|---|---|
 | 1. Turn on the CSS properties WebKit ships switched off | `gap-css-a` (2026-12-22) | Done. 176 of 235 tests pass; 59 still fail and moved to groups 90 (38), 91 (8) and 92 (13). |
 | 5. CSS Align 3: flow-start and flow-end | `gap-css-a` (2026-12-22) | Done. 103 of 103 pass. |
-| 7. CSS Text 4: text-autospace values, text-spacing and text-autospace-size | `gap-css-a` (2026-12-22) | Not built: the cause is confirmed, but the change needs `textshape`, `svgdom` and `cssstyle` files outside the group's paths ([brief](gaps/css-text-autospace-spacing.md)). 79 tests still fail. |
+| 7. CSS Text 4: text-autospace values, text-spacing and text-autospace-size | `gap-text-spacing` (2026-12-22) | Done. 77 of 79 pass; the 2 of the initial value `normal` moved to group 102 ([brief](gaps/css-text-autospace-spacing.md)). |
+| 92. text-spacing-trim: normal, space-first, trim-start and trim-both | `gap-text-spacing` (2026-12-22) | Done. 13 of 13 pass (parsing, computed values and animation; shaping treats the four values as `space-all`). |
 | 9. Align: overflow-position keywords before normal | `gap-css-a` (2026-12-22) | Done. 34 of 34 pass. |
 | 20. Serialization details of five properties | `gap-selectors` (2026-12-22) | Partly done. 9 of 29 pass with the package's patch to files outside its paths (`gap-selectors.needs-outside.patch`); without it none changes. The 20 that remain have causes in the computed-value path and the interpolation code ([brief](gaps/css-serialization-details.md)). |
 | 31. Selectors: class-name prefix selectors | `gap-selectors` (2026-12-22) | Done. 24 of 24 pass. |
@@ -190,6 +192,12 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 49. Four small value additions: opacity: auto, outline-color: auto, word-break: auto-phrase and manual, cursor with gradients | `gap-css-c` (2026-12-22) | Done. 4 of 9 pass; the 5 that other WPT tests contradict moved to group 101. |
 | 90. line-clamp, max-lines, block-ellipsis and continue: the current draft | `gap-css-c` (2026-12-22) | Done. 38 of 38 pass, the LayoutTest included. |
 | 91. overflow-clip-margin: negative lengths | `gap-css-c` (2026-12-22) | Done. 8 of 8 pass. |
+| 26. Relative colour syntax: the alpha() function | `gap-css-values` (2026-12-22) | Done. 25 of 25 pass. |
+| 29. symbols() as list-style-type | `gap-css-lists` (2026-12-22) | Done. 18 of 18 pass. |
+| 51. cross-fade() images | `gap-css-values` (2026-12-22) | Done. 8 of 8 pass. |
+| 8. font-palette: palette-mix() | `gap-css-d` (2026-12-22) | Done. 78 of 78 pass (parsing and computed values). The mixed colours are not painted. |
+| 32. Align: baseline for content alignment, and anchor-center only for self-alignment | `gap-css-d` (2026-12-22) | Done. 8 of 8 pass. |
+| 39. Computed values that keep a keyword or an angle | `gap-css-d` (2026-12-22) | Done. 2 of 6 pass. The 4 background-position cases contradict their own test file and stay failing ([brief](gaps/css-computed-value-keywords.md)). |
 | 94. Grid lanes: how many times an intrinsic auto repeat repeats | `gap-grid-lanes` (2026-12-22) | Done. 12 of 14 pass; the other two contradict the rest of their files and moved to group 114. |
 
 Together `gap-css-a` made 313 more tests pass, with no regression in either baseline.
@@ -354,7 +362,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Stage:** style. **Effort:** 2 days; 39.5 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-text-autospace-spacing.md](gaps/css-text-autospace-spacing.md)
-- **Status:** not built (`gap-css-a`, 2026-12-22): cause confirmed; the change needs paths in `textshape`, `svgdom` and `cssstyle` (listed in the brief) and depends on group 92.
+- **Status:** done (`gap-text-spacing`, 2026-12-22): 77 of 79 pass. `text-autospace-size` reaches shaping and inline layout; `punctuation` and `replace` are kept for the computed value. The other 2 need the initial value `normal` and moved to group 102.
 
 ### 8. font-palette: palette-mix()
 
@@ -365,8 +373,8 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT case: `css/css-fonts/parsing/palette-mix-valid.html \| e.style['font-palette'] = "palette-mix(palette-mix(in srgb, l...`
 - **Cause:** font-palette does not accept palette-mix(in &lt;color-space>, &lt;palette> &lt;percentage>?, &lt;palette> &lt;percentage>?), so every value with it is rejected, both when set and when asked for as a computed value.
 - **Crates:** `cssparse`, `cssstyle`, `textshape`
-- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Font.cpp`; `crates/support/textshape/native/Source/WebCore/platform/graphics/FontPalette.h`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
-- **Stage:** style. **Effort:** 2 days; 39.0 tests per day. **Cause is:** checked.
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Font.cpp`; `crates/internal/fontvalues/native/Source/WebCore/platform/graphics/FontPalette.h`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
+- **Stage:** style. **Effort:** 2 days; 39.0 tests per day. **Cause is:** checked. **Status:** done (2026-12-22): 78 of 78 pass in the engine job. The mixed colours are not painted. The choices are in [DECISIONS.md](../DECISIONS.md#2026-12-22-palette-mix-is-a-function-value-a-computed-match-parent-carries-its-used-value-gap-css-d).
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-palette-mix.md](gaps/css-palette-mix.md)
 
@@ -714,10 +722,10 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT case: `css/css-align/parsing/align-items-invalid.html \| e.style['align-items'] = "anchor-center" should not set the...`
   - WPT case: `css/css-align/parsing/place-content-computed.html \| Property place-content value 'baseline'`
   - WPT case: `css/css-align/parsing/place-content-valid.html \| e.style['place-content'] = "baseline" should set the proper...`
-- **Cause:** justify-content, place-content and align-content must accept baseline, first baseline and last baseline (a content alignment baseline), and align-items and justify-items must reject anchor-center (it is valid only for align-self and justify-self).
+- **Cause:** place-content rejects a single baseline value, because it copies the value to justify-content, which has no baseline values; it must fill in `start`. align-items and justify-items accept anchor-center, which only align-self and justify-self have.
 - **Crates:** `cssparse`
 - **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Align.cpp`
-- **Stage:** style. **Effort:** 1 days; 8.0 tests per day. **Cause is:** checked.
+- **Stage:** style. **Effort:** 1 days; 8.0 tests per day. **Cause is:** checked. **Status:** done (2026-12-22): 8 of 8 pass in the engine job, the two anchor-center cases and the six place-content cases.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-align-baseline-and-anchor-center.md](gaps/css-align-baseline-and-anchor-center.md)
 
@@ -817,9 +825,9 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT case: `css/css-fonts/parsing/font-style-computed.html \| Property font-style value 'oblique 14deg'`
   - WPT case: `css/css-text/parsing/text-align-last-computed.html \| Property text-align-last value 'match-parent'`
 - **Cause:** The first reading (the extractor resolves four properties to the wrong form) was wrong for every case. The three `font-size-adjust: from-font` cases read the fallback font because the runner loads no web font (moved to group 93). The four `background-position-x` and `-y` cases with a lone logical keyword contradict the same file, which expects the same keyword in a list to resolve; the engine resolves it, so they stay failing. `font-style: oblique 14deg` computes to "oblique" because the value type does not remember that an angle was written, and `text-align-last: match-parent` is resolved against the parent when the style is built, where the test expects the keyword.
-- **Crates:** `cssstyle`, `cssparse`, `fontcore`, `boxlayout`
+- **Crates:** `cssstyle`, `cssparse`, `fontvalues`, `boxlayout`
 - **Files:** `crates/cssparse/native/Source/WebCore/style/values/fonts/StyleFontStyle.h`; `crates/cssstyle/native/Source/WebCore/style/conversion/StyleFontStyle+Conversion.cpp`; `crates/cssparse/native/Source/WebCore/style/values/text/StyleTextAlignLast.h`; `crates/cssstyle/native/Source/WebCore/style/values/text/StyleTextAlignLast.cpp`; `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
-- **Stage:** style. **Effort:** 1.5 days; 4.0 tests per day. **Cause is:** checked. **Status:** not done; the changes are outside the files of the package that read the group (`gap-style-builder`) and are written out in the brief. Nothing passes that did not; the list lost the three `from-font` cases (group 93) and keeps the six that still fail. The choice for background-position is in [DECISIONS.md](../DECISIONS.md#2026-12-22-overflow-clip-stays-clip-next-to-a-scrolling-axis-and-what-three-computed-value-groups-turned-out-to-be-gap-style-builder).
+- **Stage:** style. **Effort:** 1.5 days; 4.0 tests per day. **Cause is:** checked. **Status:** `font-style: oblique 14deg` and `text-align-last: match-parent` are done (`gap-css-d`, 2026-12-22): 2 of 6 pass in the engine job. The package that read the group first (`gap-style-builder`) did not change the engine. It moved the three `from-font` cases to group 93. The four background-position cases still fail. The choice for background-position is in [DECISIONS.md](../DECISIONS.md#2026-12-22-overflow-clip-stays-clip-next-to-a-scrolling-axis-and-what-three-computed-value-groups-turned-out-to-be-gap-style-builder).
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-computed-value-keywords.md](gaps/css-computed-value-keywords.md)
 
@@ -1572,6 +1580,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Crates:** `cssparse`, `cssstyle`, `textshape`
 - **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/support/textshape/native/Source/WebCore/platform/text/TextSpacing.h`
 - **Stage:** style. **Effort:** 1.5 days; 8.7 tests per day. **Cause is:** checked.
+- **Status:** done (`gap-text-spacing`, 2026-12-22): 13 of 13 pass. Shaping treats the four values as `space-all`.
 - **Brief:** [gaps/css-text-spacing-trim-values.md](gaps/css-text-spacing-trim-values.md)
 
 ### 93. font-size-adjust: from-font reads the fallback font in the WPT runner
@@ -1659,6 +1668,18 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `tests/wpt/`; `scripts/verify/wpt_cases.py`
 - **Stage:** harness issue. **Effort:** 0.5 days; 10.0 tests per day. **Cause is:** checked.
 - **Brief:** [gaps/wpt-contradicting-value-tests.md](gaps/wpt-contradicting-value-tests.md)
+
+### 102. text-autospace and text-spacing-trim: the initial value normal
+
+- **Tests:** 2 (2 WPT cases). List: [gaps/tests/css-text-spacing-initial-values.txt](gaps/tests/css-text-spacing-initial-values.txt). Opened 2026-12-22 from group 7.
+- **Examples:**
+  - WPT case: `css/css-text/parsing/text-autospace-computed.html \| Property text-autospace value 'initial'`
+  - WPT case: `css/css-text/parsing/text-spacing-computed.html \| Property text-spacing value 'initial'`
+- **Cause:** Margen keeps WebKit's initial values `no-autospace` and `space-all`. The draft's `normal` breaks a LayoutTest for the first and needs punctuation trimming in shaping and inline layout for the second.
+- **Crates:** `cssparse`, `fontvalues`, `fontcore`, `boxlayout`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/internal/fontvalues/native/Source/WebCore/platform/text/TextSpacing.cpp`; `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
+- **Stage:** layout. **Effort:** 3 days; 0.7 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-text-spacing-initial-values.md](gaps/css-text-spacing-initial-values.md)
 
 ### 110. Baseline content alignment in grid items: align-content: baseline
 

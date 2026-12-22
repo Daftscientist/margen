@@ -33,6 +33,10 @@ public:
     virtual void layoutOutOfFlowBox(RenderGrid& renderer, RenderBox& gridItem, RelayoutChildren relayoutChildren, bool fixedPositionObjectsOnly) = 0;
     virtual bool willStretchItem(const RenderGrid& renderer, const RenderBox& item, LogicalBoxAxis containingAxis, StretchingMode mode) = 0;
     virtual bool isChildEligibleForMarginTrim(const RenderGrid& renderer, Style::MarginTrimSide marginTrimSide, const RenderBox& gridItem) = 0;
+    // The grid area an out-of-flow item is positioned against, along one axis.
+    virtual LayoutRange gridAreaRangeForOutOfFlow(const RenderGrid& renderer, const RenderBox& gridItem, Style::GridTrackSizingDirection direction) = 0;
+    // Whether the last layout of a grid lanes container left the item a part of the stacking axis to be aligned in.
+    virtual bool isPlacedInStackingAxis(const RenderGrid& renderer, const RenderBox& gridItem) = 0;
     virtual std::optional<LayoutUnit> firstLineBaseline(const RenderGrid& renderer) = 0;
     virtual std::optional<LayoutUnit> lastLineBaseline(const RenderGrid& renderer) = 0;
 };

@@ -221,7 +221,7 @@ InlineLayoutUnit InlineFormattingUtils::horizontalAlignmentOffset(const Style::C
         if (!isLastLineOrLineEndsWithForcedLineBreak)
             return textAlign;
         // The last line before a forced break or the end of the block is aligned according to text-align-last.
-        switch (rootStyle.textAlignLast()) {
+        switch (Style::usedTextAlignLast(rootStyle.textAlignLast())) {
         case Style::TextAlignLast::Auto:
             if (textAlign == Style::TextAlign::Justify)
                 return Style::TextAlign::Start;

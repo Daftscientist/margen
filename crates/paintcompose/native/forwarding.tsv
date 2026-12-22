@@ -1,0 +1,16 @@
+WebCore/BackgroundPainter.h	Source/WebCore/rendering/BackgroundPainter.h
+WebCore/BorderPainter.h	Source/WebCore/rendering/BorderPainter.h
+WebCore/EllipsisBoxPainter.h	Source/WebCore/rendering/EllipsisBoxPainter.h
+WebCore/ImageQualityController.h	Source/WebCore/rendering/ImageQualityController.h
+WebCore/InlineBoxPainter.h	Source/WebCore/rendering/InlineBoxPainter.h
+WebCore/IntegratedCompositing.h	Source/WebCore/paint/compose/IntegratedCompositing.h
+WebCore/LayoutIntegrationInlineContentPainter.h	Source/WebCore/layout/integration/inline/LayoutIntegrationInlineContentPainter.h
+WebCore/NinePieceImagePainter.h	Source/WebCore/rendering/NinePieceImagePainter.h
+WebCore/OutlinePainter.h	Source/WebCore/rendering/OutlinePainter.h
+WebCore/PageRecorder.h	Source/WebCore/paint/compose/PageRecorder.h
+WebCore/PaintCompositingClient.h	Source/WebCore/paint/compose/PaintCompositingClient.h
+WebCore/SVGPaintServerHandlingPaint.h	Source/WebCore/rendering/svg/SVGPaintServerHandlingPaint.h
+WebCore/TextDecorationPainter.h	Source/WebCore/rendering/TextDecorationPainter.h
+WebCore/TextPaintStyle.h	Source/WebCore/rendering/TextPaintStyle.h
+WebCore/TextPainter.h	Source/WebCore/rendering/TextPainter.h
+WebCore/TransformPaintScope.h	Source/WebCore/rendering/TransformPaintScope.h

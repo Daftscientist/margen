@@ -41,11 +41,11 @@
 #include "SVGInlineTextBoxInlines.h"
 #include "SVGRenderingContext.h"
 #include "SVGRootInlineBox.h"
-#include "SVGTextBoxPainter.h"
+#include "SVGTextFragment.h"
+#include "SVGTextFragmentGeometry.h"
 #include "SVGTransformComputation.h"
 #include "StyleFontSizeFunctions.h"
 #include "StyleResolver.h"
-#include "VisiblePosition.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

@@ -26,7 +26,7 @@
 #include "config.h"
 #include "LayoutIntegrationLayerPaintScope.h"
 
-#include "InlineDisplayBoxInlines.h"
+#include "InlineDisplayBox.h"
 #include "LayoutElementBox.h"
 #include "RenderInline.h"
 #include "RenderLayerModelObject.h"

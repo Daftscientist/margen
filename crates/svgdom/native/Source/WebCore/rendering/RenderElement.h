@@ -379,6 +379,7 @@ protected:
     // layout/algorithms/g5/a2 (layout), paint/g5/a2 (paint, style).
     RenderElementLayoutClient& elementLayoutClient() const;
     RenderElementPaintClient& elementPaintClient() const;
+    RenderElementStyleClient* elementStyleClientIfAvailable() const;
     RenderElementStyleClient& elementStyleClient() const;
     // Null when no paint service is attached (queries that have a truthful answer without one).
     RenderElementPaintClient* elementPaintClientIfAvailable() const;

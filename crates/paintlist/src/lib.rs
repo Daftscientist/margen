@@ -769,3 +769,69 @@ impl Drop for DisplayList {
         run(move || unsafe { margen_paintlist_display_list_free(native.get()) });
     }
 }
+
+/// A window or an element painted into a display list by [`record`], with the size of the picture.
+#[derive(Debug)]
+pub struct Recording {
+    /// What the target draws, in painting order.
+    pub list: DisplayList,
+    /// The width of the picture in CSS pixels: the viewport's for a window, the painted box's for an element.
+    pub width: f32,
+    /// The height of the picture in CSS pixels.
+    pub height: f32,
+}
+
+/// Why [`record`] gave no display list.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RecordError {
+    /// No page painter is installed. This crate holds the display list; walking a laid-out page and drawing it is the
+    /// painters' work, in the crate above (`paintcompose`), which installs itself when a program links and sets it up.
+    NoPagePainter,
+    /// The target is not a window or an element, or it has nothing to paint (no view, or `display: none`).
+    NotPaintable,
+}
+
+impl core::fmt::Display for RecordError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str(match self {
+            RecordError::NoPagePainter => "record needs a page painter: add the paint engine (paintcompose) to the program",
+            RecordError::NotPaintable => "the target is not a window or an element with something to paint",
+        })
+    }
+}
+
+impl core::error::Error for RecordError {}
+
+/// Whether a page painter is installed, so that [`record`] can paint. None of this crate's own code installs one.
+pub fn has_page_painter() -> bool {
+    // SAFETY: no arguments.
+    run(|| unsafe { margen_paintlist_has_page_painter() })
+}
+
+/// Paints a window or an element into a display list: `record(window_or_element)` of the public API. A window gives
+/// its viewport at the current scroll position. An element gives the element alone, without the page behind it: its
+/// box and what its descendants draw inside the rectangle of that box joined with the boxes of its positioned
+/// descendants. What is drawn outside that rectangle (a shadow, an outline) is cut off. Style and layout are brought
+/// up to date first.
+///
+/// The target is the engine's `EventTarget`, which the DOM crates above hand out; this crate is below the DOM and
+/// only passes it to the installed page painter.
+///
+/// # Safety
+///
+/// When a page painter is installed, `target` must be null or point to a live window or node of the engine. Without
+/// a page painter it is not read, and the call answers [`RecordError::NoPagePainter`]; a null `target` answers
+/// [`RecordError::NotPaintable`].
+pub unsafe fn record(target: *mut margen_paintlist_target) -> Result<Recording, RecordError> {
+    let target = NativePtr::new(target);
+    run(move || {
+        let mut list = core::ptr::null();
+        let (mut width, mut height) = (0.0, 0.0);
+        // SAFETY: the caller's contract for `target`; the out-parameters are locals that outlive the call.
+        match unsafe { margen_paintlist_record(target.get(), &mut list, &mut width, &mut height) } as u32 {
+            MARGEN_PAINTLIST_RECORD_OK => Ok(Recording { list: DisplayList { native: NativePtr::from_const(list) }, width, height }),
+            MARGEN_PAINTLIST_RECORD_NO_PAGE_PAINTER => Err(RecordError::NoPagePainter),
+            _ => Err(RecordError::NotPaintable),
+        }
+    })
+}

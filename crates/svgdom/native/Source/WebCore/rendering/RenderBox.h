@@ -755,6 +755,8 @@ private:
     void computeIntrinsicLogicalWidthContributionsImplementation();
     LayoutUnit offsetFromLogicalTopOfFirstPageImplementation() const;
     void removeFloatingOrOutOfFlowChildFromBlockListsImplementation();
+    bool percentageLogicalHeightIsResolvableImplementation() const;
+    bool shouldComputeLogicalHeightFromAspectRatioImplementation() const;
     void updateFloatPainterAfterSelfPaintingLayerChangeImplementation();
     void paintBoxDecorationsImplementation(PaintInfo&, const LayoutPoint&);
     void paintMaskImplementation(PaintInfo&, const LayoutPoint&);

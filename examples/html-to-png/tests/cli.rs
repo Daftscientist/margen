@@ -78,7 +78,8 @@ fn a_page_that_cannot_be_rendered_fails_with_the_reason() {
     let directory = scratch_directory("failure");
     let page = directory.join("page.html");
     let picture = directory.join("page.png");
-    std::fs::write(&page, "<!DOCTYPE html><table><tr><td>cell</td></tr></table>").expect("the page");
+    // Flex layout is not built in `boxlayout` yet (tables were the example here until it laid them out).
+    std::fs::write(&page, "<!DOCTYPE html><div style='display: flex'><p>item</p></div>").expect("the page");
     let output = run(&[&page, &picture]);
     assert_eq!(output.status.code(), Some(1));
     assert!(standard_error(&output).starts_with("html-to-png: the page could not be laid out: "), "{}", standard_error(&output));

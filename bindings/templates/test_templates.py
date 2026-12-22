@@ -93,6 +93,38 @@ class CNames(unittest.TestCase):
             self.assertFalse(unknown, f"{template.relative_to(HERE)} uses C names the headers do not declare: {sorted(unknown)}")
 
 
+class WrappersOutliveTheirCalls(unittest.TestCase):
+    """A native call gets the raw handle, so nothing else need refer to the wrapper. Go and C# release from another thread
+    as soon as they find a wrapper unused, so every one must be kept alive until its call has returned."""
+
+    # language: (generated file, a native call, the handles it passes and their wrappers, the statement that keeps one)
+    CASES = {
+        "csharp": ("csharp/src/Margen/Dom.cs", r"Native\.margen_\w+\(", r"\b(?:(\w+)\??\.)?Handle\b", "GC.KeepAlive({})"),
+        "go": ("go/margen/dom.go", r"C\.margen_\w+\(", r"\b(self)\.obj\.ptr|handleOf\w+\((\w+)\)", "runtime.KeepAlive({})"),
+    }
+
+    def test_each_call_is_followed_by_a_keep_alive_for_each_wrapper(self):
+        for language, (path, call, handle, keep) in self.CASES.items():
+            lines = (BINDINGS / path).read_text().splitlines()
+            calls = 0
+            for number, line in enumerate(lines):
+                match = re.search(call, line)
+                if not match or "extern" in line:
+                    continue
+                wrappers = {next((g for g in found.groups() if g), "this") for found in re.finditer(handle, line[match.end():])}
+                if not wrappers:
+                    continue
+                calls += 1
+                rest = []
+                for following in lines[number + 1:]:
+                    if following.strip().startswith(("return", "}")):
+                        break
+                    rest.append(following)
+                for wrapper in wrappers:
+                    self.assertIn(keep.format(wrapper), "\n".join(rest), f"{path}:{number + 1}: {line.strip()}")
+            self.assertGreater(calls, 10, f"{language}: the check found too few calls to mean anything")
+
+
 class SpecChecks(unittest.TestCase):
     def setUp(self):
         self.spec = json.loads((HERE / "sample-dom.json").read_text())

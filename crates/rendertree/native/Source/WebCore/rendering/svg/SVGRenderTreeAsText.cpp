@@ -31,6 +31,8 @@
 #include "SVGRenderTreeAsText.h"
 
 #include "ColorSerialization.h"
+#include "DashArray.h"
+#include "FilterPainter.h"
 #include "InlineIteratorBoxInlines.h"
 #include "InlineIteratorInlineBox.h"
 #include "InlineIteratorSVGTextBox.h"
@@ -47,7 +49,6 @@
 #include "LegacyRenderSVGRoot.h"
 #include "LegacyRenderSVGShapeInlines.h"
 #include "NodeRenderStyle.h"
-#include "NullGraphicsContext.h"
 #include "PathOperation.h"
 #include "RenderElementInlines.h"
 #include "RenderImage.h"
@@ -70,6 +71,7 @@
 #include "SVGRectElement.h"
 #include "SVGRootInlineBox.h"
 #include "SVGStopElement.h"
+#include "SVGTextFragment.h"
 #include "Settings.h"
 #include "StyleCachedImage.h"
 #include "StyleComputedStyle+GettersInlines.h"
@@ -457,17 +459,8 @@ void writeSVGResourceContainer(TextStream& ts, const LegacyRenderSVGResourceCont
         writeNameValuePair(ts, "filterUnits"_s, filter->filterUnits());
         writeNameValuePair(ts, "primitiveUnits"_s, filter->primitiveUnits());
         ts << '\n';
-        // Creating a placeholder filter which is passed to the builder.
-        Ref filterElement = filter->filterElement();
-        auto placeholderFilter = SVGFilterRenderer::create(filterElement.ptr(), filterElement, {
-                .referenceBox = { },
-                .filterRegion = { },
-                .scale = { 1, 1},
-            }, FilterRenderingMode::Software, { }, NullGraphicsContext());
-        if (placeholderFilter) {
-            TextStream::IndentScope indentScope(ts);
-            placeholderFilter->externalRepresentation(ts, FilterRepresentation::TestOutput);
-        }
+        if (auto* painter = FilterPainter::installed())
+            painter->dumpFilterEffects(ts, protect(filter->filterElement()));
     } else if (auto* clipper = dynamicDowncast<LegacyRenderSVGResourceClipper>(resource)) {
         writeNameValuePair(ts, "clipPathUnits"_s, clipper->clipPathUnits());
         ts << '\n';

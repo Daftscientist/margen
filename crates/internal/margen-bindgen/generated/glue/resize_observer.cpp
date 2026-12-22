@@ -14,11 +14,13 @@ extern "C" {
 
 MARGEN_API void margen_resize_observer_release(margen_resize_observer* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_resize_observer_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_resize_observer* margen_resize_observer_retain(margen_resize_observer* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_resize_observer_retain, self);
     return retainHandle(self);
 }
 
@@ -29,11 +31,13 @@ MARGEN_API void margen_resize_observer_release_later(margen_resize_observer* sel
 
 MARGEN_API void margen_resize_observer_entry_release(margen_resize_observer_entry* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_resize_observer_entry_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_resize_observer_entry* margen_resize_observer_entry_retain(margen_resize_observer_entry* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_resize_observer_entry_retain, self);
     return retainHandle(self);
 }
 
@@ -44,11 +48,13 @@ MARGEN_API void margen_resize_observer_entry_release_later(margen_resize_observe
 
 MARGEN_API void margen_resize_observer_size_release(margen_resize_observer_size* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_resize_observer_size_release, self);
     releaseHandle(self);
 }
 
 MARGEN_API margen_resize_observer_size* margen_resize_observer_size_retain(margen_resize_observer_size* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_resize_observer_size_retain, self);
     return retainHandle(self);
 }
 
@@ -59,6 +65,7 @@ MARGEN_API void margen_resize_observer_size_release_later(margen_resize_observer
 
 MARGEN_API void margen_resize_observer_size_array_free(margen_resize_observer_size_array array)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_resize_observer_size_array_free, array);
     for (size_t i = 0; i < array.len; ++i)
         margen_resize_observer_size_release(array.items[i]);
     std::free(array.items);
@@ -75,10 +82,11 @@ MARGEN_API void margen_resize_observer_options_default(margen_resize_observer_op
 
 MARGEN_API margen_status margen_resize_observer_new(margen_document* document, margen_resize_observer_callback callback, margen_resize_observer** result)
 {
-    if (!document) { if (callback.free_user_data) callback.free_user_data(callback.user_data); return nullArgument("document"); }
+    MARGEN_ON_DOCUMENT_THREAD(margen_resize_observer_new, document, callback, result);
+    if (!document) { margen::abi::freeUserData(callback.free_user_data, callback.user_data); return nullArgument("document"); }
     auto& documentImpl = fromHandle<margen_document>(document);
     WebCore::ScriptExecutionContext* context = &documentImpl;
-    if (!callback.invoke) { if (callback.free_user_data) callback.free_user_data(callback.user_data); return nullArgument("callback"); }
+    if (!callback.invoke) { margen::abi::freeUserData(callback.free_user_data, callback.user_data); return nullArgument("callback"); }
     WTF::Ref<WebCore::ResizeObserverCallback> v_1 = MargenResizeObserverCallback::create(context, callback);
     if (!result)
         return nullArgument("result");
@@ -87,6 +95,7 @@ MARGEN_API margen_status margen_resize_observer_new(margen_document* document, m
 
 MARGEN_API margen_status margen_resize_observer_observe(margen_resize_observer* self, margen_element* target, const margen_resize_observer_options* options)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_resize_observer_observe, self, target, options);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_resize_observer>(self);
     if (!target) return nullArgument("target");
@@ -98,6 +107,7 @@ MARGEN_API margen_status margen_resize_observer_observe(margen_resize_observer* 
 
 MARGEN_API margen_status margen_resize_observer_unobserve(margen_resize_observer* self, margen_element* target)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_resize_observer_unobserve, self, target);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_resize_observer>(self);
     if (!target) return nullArgument("target");
@@ -107,6 +117,7 @@ MARGEN_API margen_status margen_resize_observer_unobserve(margen_resize_observer
 
 MARGEN_API margen_status margen_resize_observer_disconnect(margen_resize_observer* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_resize_observer_disconnect, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_resize_observer>(self);
     return call([&]() -> decltype(auto) { return impl.disconnect(); });
@@ -114,36 +125,42 @@ MARGEN_API margen_status margen_resize_observer_disconnect(margen_resize_observe
 
 MARGEN_API margen_element* margen_resize_observer_entry_target(margen_resize_observer_entry* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_resize_observer_entry_target, self);
     auto& impl = fromHandle<margen_resize_observer_entry>(self);
     return callDirect<margen_element*>([&]() -> decltype(auto) { return impl.target(); });
 }
 
 MARGEN_API margen_dom_rect_read_only* margen_resize_observer_entry_content_rect(margen_resize_observer_entry* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_resize_observer_entry_content_rect, self);
     auto& impl = fromHandle<margen_resize_observer_entry>(self);
     return callDirect<margen_dom_rect_read_only*>([&]() -> decltype(auto) { return impl.contentRect(); });
 }
 
 MARGEN_API margen_resize_observer_size_array margen_resize_observer_entry_border_box_size(margen_resize_observer_entry* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_resize_observer_entry_border_box_size, self);
     auto& impl = fromHandle<margen_resize_observer_entry>(self);
     return callDirect<margen_resize_observer_size_array>([&]() -> decltype(auto) { return impl.borderBoxSize(); });
 }
 
 MARGEN_API margen_resize_observer_size_array margen_resize_observer_entry_content_box_size(margen_resize_observer_entry* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_resize_observer_entry_content_box_size, self);
     auto& impl = fromHandle<margen_resize_observer_entry>(self);
     return callDirect<margen_resize_observer_size_array>([&]() -> decltype(auto) { return impl.contentBoxSize(); });
 }
 
 MARGEN_API double margen_resize_observer_size_inline_size(margen_resize_observer_size* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_resize_observer_size_inline_size, self);
     auto& impl = fromHandle<margen_resize_observer_size>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.inlineSize(); });
 }
 
 MARGEN_API double margen_resize_observer_size_block_size(margen_resize_observer_size* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_resize_observer_size_block_size, self);
     auto& impl = fromHandle<margen_resize_observer_size>(self);
     return callDirect<double>([&]() -> decltype(auto) { return impl.blockSize(); });
 }

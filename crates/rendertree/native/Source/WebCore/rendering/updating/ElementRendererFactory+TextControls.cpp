@@ -24,7 +24,8 @@
 #include "RenderTextControl.h"
 #include "RenderTextControlMultiLine.h"
 #include "RenderTextControlSingleLine.h"
-#include "RenderTheme.h"
+#include "FormControlTheme.h"
+#include "RenderTreeTheme.h"
 #include "RenderTreePosition.h"
 #include "SliderThumbElement.h"
 #include "StepRange.h"
@@ -84,12 +85,12 @@ RenderBox::LogicalExtentComputedValues RenderSliderContainer::computeLogicalHeig
     bool isVertical = hasVerticalAppearance(input);
 
     if (input->renderer()->isRenderSlider() && !isVertical && input->hasDataList()) {
-        int offsetFromCenter = theme().sliderTickOffsetFromTrackCenter();
+        int offsetFromCenter = RenderTreeTheme::singleton().formControlTheme().sliderTickOffsetFromTrackCenter();
         LayoutUnit trackHeight;
         if (offsetFromCenter < 0)
             trackHeight = -2 * offsetFromCenter;
         else {
-            int tickLength = theme().sliderTickSize().height();
+            int tickLength = RenderTreeTheme::singleton().formControlTheme().sliderTickSize().height();
             trackHeight = 2 * (offsetFromCenter + tickLength);
         }
         float zoomFactor = style().usedZoom();

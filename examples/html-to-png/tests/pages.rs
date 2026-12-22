@@ -665,14 +665,31 @@ fn what_is_not_painted_is_said() {
     );
 }
 
+/// A replaced element is laid out from its attributes or style without loading anything, so it has a box, and its
+/// background and border are painted like any box's. What it shows is not drawn, and the picture says so.
+#[test]
+fn a_replaced_element_is_a_box_and_its_content_is_noted() {
+    use_test_fonts();
+    let html = "<!DOCTYPE html><body style='margin: 0'>\
+        <img src=missing.png style='display: block; width: 50px; height: 10px; background: #008080'>\
+        <canvas width=40 height=10 style='display: block'></canvas>\
+        <iframe style='display: block; border: 0; width: 40px; height: 10px'></iframe>";
+    let picture = html_to_png::render(html, &Options { width: 100, height: 50, ..Options::default() }).expect("renders");
+    assert_eq!(picture.not_painted, ["the image on <img>", "the drawing on <canvas>", "the document on <iframe>"]);
+    assert_area(&picture, (0, 0, 50, 10), rgb(0, 128, 128), "the image's box has its background");
+    assert_area(&picture, (50, 0, 100, 10), WHITE, "the page beside the image");
+    assert_area(&picture, (0, 10, 100, 50), WHITE, "the canvas and the frame draw nothing");
+}
+
 #[test]
 fn what_cannot_be_rendered_is_an_error() {
     use_test_fonts();
     let options = Options { width: 100, height: 100, ..Options::default() };
 
-    // Layout names what it cannot lay out yet.
-    let error = html_to_png::render("<!DOCTYPE html><table><tr><td>cell</td></tr></table>", &options).expect_err("tables are not laid out yet");
+    // Layout names what it cannot lay out yet: flex, grid and columns, among others.
+    let error = html_to_png::render("<!DOCTYPE html><div style='display: flex'><p>item</p></div>", &options).expect_err("flex is not laid out yet");
     assert!(matches!(error, html_to_png::Error::Layout(_)), "{error}");
+    assert!(error.to_string().contains("<div>"), "the error names the element: {error}");
 
     // Opacity needs a transparency layer, which cannot be recorded yet: an error, not a wrong picture.
     let error = html_to_png::render("<!DOCTYPE html><div style='opacity: 0.5'>faint</div>", &options).expect_err("opacity is not painted yet");

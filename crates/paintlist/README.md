@@ -40,6 +40,7 @@ cargo test -p paintlist
 | A display list and another context | The list replayed into it, item by item, or drawn as the engine draws a nested list |
 | Path elements | The path's elements as the engine walks them, its bounds, its text form |
 | Pixels (blue, green, red, alpha) | A drawable image with its size, alpha and single colour |
+| A window or an element, with the painters of [`paintcompose`](../paintcompose/README.md) installed | The display list of what it shows, and the size of the picture: `record(window_or_element)` of the [public API](../../docs/BINDINGS.md#the-public-api-decided-2026-12-21) |
 
 ## What works today, and what is planned
 
@@ -51,10 +52,11 @@ cargo test -p paintlist
 - Drawing text: a string shaped with a font of `fontcore` (the `textshape` backend installed) is recorded as glyphs and replayed after the font's handles are gone.
 - Images: a PNG decoded by `imgcodec` becomes a drawable image, recorded by reference.
 - Pixels: replay into [`pixpaint`](../pixpaint/README.md)'s Skia surface draws the list.
+- `record(window_or_element)`, as far as this crate goes: the interface a page painter implements (`PagePainter`), the C function and the Rust wrapper. Painting a page is the work of the crate above, [`paintcompose`](../paintcompose/README.md), which installs itself as the page painter. In the whole engine it is installed, and a recorded window is the engine's own picture pixel for pixel. In a program built from the crates nothing installs one yet, and `record` answers `RecordError::NoPagePainter`.
 
 **Planned:**
 
-- Painting every kind of page into a display list: that is the planned `paintcompose` crate, the step missing between layout and `pixpaint`. Simple pages (blocks, text, floats, borders, positioned boxes) go through [`boxpaint`](../boxpaint/README.md) today: [`examples/html-to-png`](../../examples/html-to-png/README.md) records its drawing commands into a display list.
+- Recording a page in a program built from the crates. It waits for [`paintcompose`](../paintcompose/README.md) to build on its own, and for the `Window` of the [`margen`](../margen/README.md) crate to get its `Layout` engine, which is where `record` becomes a call in Rust, C, C++, Python and Bun. Simple pages (blocks, text, floats, borders, positioned boxes) go through [`boxpaint`](../boxpaint/README.md) today: [`examples/html-to-png`](../../examples/html-to-png/README.md) records its drawing commands into a display list.
 - The Rust API for form controls, filters and image buffers. The models and the filter graph are here and image buffers record lists, but the Rust API does not offer them yet. Their painting is `pixpaint`'s.
 - Drawable images straight from decoded frames, and colour spaces read from image profiles, which need a backend.
 - Paths made of rectangles, rounded rectangles, ellipses and arcs, which need a backend to be walked, transformed or hit-tested.
@@ -76,6 +78,7 @@ Everything is in [src/lib.rs](src/lib.rs).
 | `Image` | A drawable image from pixels (`from_bgra`), with `size`, `has_alpha`, `single_color` |
 | `PaintFont` | A font to draw glyphs of, of a font cascade (`TextPainting::primary_paint_font`, on `fontcore::FontCascade`) |
 | `install_null_backend`, `has_backend` | The engine's null paint backend, which replay needs when no rasteriser is installed |
+| `record`, `Recording`, `RecordError`, `has_page_painter` | A window or an element painted into a display list by the installed page painter, with the size of the picture in CSS pixels. `record` is `unsafe`: it takes the engine's handle of the window or element (`sys::margen_paintlist_target`, the pointer every handle of the web API holds), which this crate cannot check. Without a page painter the handle is not read and the answer is `RecordError::NoPagePainter`; something that has no picture (a null handle, a text node, an element with `display: none`) gives `RecordError::NotPaintable` |
 
 **Threading.** Every native call runs on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)), which every Margen crate shares. The handles can move between threads.
 
@@ -105,6 +108,7 @@ No Skia, font, decoder, DOM, style or rendering header is on the include path.
 | Filters | The `FilterEffect` graph (`FEBlend` to `FETurbulence`, the light sources, `SourceGraphic`, `SourceAlpha`); appliers come from the backend. The filter operation list a CSS `filter` value becomes (`FilterOperation`, `FilterOperations`) and the blur outset arithmetic are `gfxtypes`' |
 | Form controls | The `ControlPart` models and `ControlFactory`, which asks the backend for the platform's controls |
 | The backend registry | `PaintBackend`, `NullPaintBackend`, `PreparedGlyphRun`, `NativeImageBackend` |
+| The page painter | `PagePainter`: the interface through which a crate above paints a window or an element into a context, `installPagePainter` and `recordPage`. The target is the engine's `EventTarget`, declared and never included, so no DOM header comes in |
 
 
 The C functions that Rust calls in the C++ are declared once, in [include/margen/paintlist.h](include/margen/paintlist.h). The C++ shim includes that header, so the compiler rejects a definition that does not match, and the Rust declarations in the `sys` module are generated from it when the crate builds ([architecture](../../docs/ARCHITECTURE.md#the-c-header)).
@@ -122,6 +126,7 @@ Setup is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To b
 - `tests/image.rs`: a PNG decoded by `imgcodec` becomes a drawable image; drawing it records it by reference.
 - `tests/replay.rs`: a replayed list records the same items; a nested list stays one item; a bifurcated context records into both contexts.
 - `tests/backend.rs` and `tests/no_backend.rs`: paths answer without a rasteriser, the null backend installs once, and replay without a backend is refused with a message.
+- `tests/no_page_painter.rs`: without the painters, `record` says that a page painter is missing and names the crate to add.
 - `tests/boundary.rs`: every file is recorded once, includes stay in this crate and the crates below it, and the linked test program holds no Skia, font, decoder, DOM, style or rendering code.
 
 The example above runs as a documentation test. Turning the lists into pixels (a Skia raster surface, checked pixel by pixel) is tested with the Skia backend, in [`pixpaint`](../pixpaint/README.md).

@@ -239,7 +239,7 @@ Reading guide: milestones M1 to M9 in the entries are Phase 1's milestones, not 
 ## 2026-12-16: language packages over the C ABI
 
 - **Decided:** each language (Python, Node, Go, C#, Swift) has a small hand-written runtime layer in `bindings/<lang>/`; the per-interface code is generated from shared templates in `bindings/templates/`.
-- Releasing a handle from a thread other than the document's thread is queued (`margen_release_later`) and runs when the document thread drains the queue.
+- Releasing a handle from a thread other than the document's thread is queued (`margen_release_later`) and runs when the document thread drains the queue. (Changed 2026-12-22, "any thread can call anything": every binding now releases at once, from any thread.)
 - An exception or panic inside a callback is reported and never unwinds into the engine.
 - Attributes map to each language's idiomatic properties (getters and setters).
 - Bindings never hold an event listener's target strongly; the READMEs explain the reference-cycle problem this avoids.
@@ -1534,6 +1534,32 @@ Package bindings-engine; decided by the worker, following docs/BINDINGS.md "The 
 
 **Result.** `margen-build rendertree stylecompose` is green (23 and 5 tests). The engine job is green with no regression against its baselines: 16 of 16 plumbing programs (`margen_g5_plumbing`: 93 of 93 render tree dumps match), 29 of 29 feature tests, 14,860 of 16,112 web-platform-tests, 926 of 1,108 LayoutTests (after rebasing onto #170). `check-one-owner`, `check-core-portable` (1,176 occurrences, unchanged), `check-ffi`, `check-deps` and `check-doc-links` pass.
 
+## 2026-12-22: the render tree builds, links and runs on its own (rendertree v2)
+
+**Problem.** `rendertree` owned the renderers, but its own build compiled one file of them. The tree still included 46 headers from `webkit/` and 23 of `boxlayout` and `paintlist`, and its code called the compositor, painters, layout algorithms and the editor directly. So nothing above it (`stylecompose`) could link, and there was no Rust API for a render tree.
+
+**Decision.**
+
+- **The tree takes what is tree code.** The scroll model of `platform/` (scroll views and areas, scrollbars, their controller, animation and snapping), the adapters between computed style and renderers, the view transition renderers, layout state, anchor geometry and intersection observation move from `webkit/` into the crate. Three files that `rendertree` and `paintlist` share move down to `gfxtypes`; the display box accessors and line queries move from `boxlayout` down to `svgdom`, next to their header.
+- **The rest goes behind the stages.** Painting, compositing, theme drawing, layout algorithms and editing are called through the typed stage families, as the G5 split did for the renderers' own layout and paint functions. The moved bodies are in `paintcompose` and, where they need a header no crate owns, in `webkit/` (`paint/g5/`, `layout/algorithms/g5/`, `rendering/editing/`). State that belongs to a stage but lives in a renderer is held through a pointer whose destructor the stage supplies (`StageOwnedPtr`).
+- **A stage that was never installed is not told anything.** A tree that is only built, read and edited schedules no layout and repaints nothing. A detached stage, or an operation that needs an answer, still stops the program.
+- **The Rust API takes a document.** `RenderTree::build(&Document)`, `update()`, and `Renderer` handles to walk it. Handles stay safe after their renderer is gone. The stage contract's API moved to the module `rendertree::stage`.
+- **The crate has its own small updater.** It resolves each element's style through `cssstyle`, asks the engine's renderer factory and `RenderTreeBuilder` for every change, and compares the whole document on each update.
+
+**Why.** The crate below has to work without the one above, and a tree one can build and read is what makes the crate useful on its own and testable in seconds. The renderers it makes are the engine's; only the walk over the document is new.
+
+**Alternatives.**
+
+- Moving `RenderTreeUpdater` from `stylecompose` into `rendertree`. Rejected: it works on the changes a style recalculation reports, runs animations and interleaves with layout, which is composing.
+- An API over the stage contract with fake renderers, or a tree linked with placeholder definitions. Rejected: it would not be the render tree, and placeholders are not allowed.
+- Installing do-nothing layout and paint stages in a tree without them. Rejected: a stage that says it is there and does nothing would hide a missing one.
+- A tree from a `Window` now. Not possible yet: a window has no `Layout` engine, and output functions take a laid-out window.
+
+**What is not done.** STUBS.md, "rendertree v1": a tree from a `Window`, and the parts of an update that only `stylecompose` does.
+
+**Result.** `margen-build rendertree` is green (39 tests; before, the crate built one file of the tree), and so are 12 other crates it touches or that build on it. The engine job is green with no regression: 17 of 17 plumbing programs (`margen_g5_plumbing`: 93 of 93 render tree dumps match), 29 of 29 feature tests, 19,984 of 21,756 web-platform-tests, 1,440 of 1,682 LayoutTests and 1,031 of 1,060 render tree dump tests exact. `check-one-owner`, `check-deps`, `check-ffi`, `check-core-portable` (1,176 occurrences, unchanged) and `check-doc-links` pass.
+
+
 ## 2026-12-22: axtree preparation, second pass: a tree without a frame, and what accessibility asks instead of doing
 
 Work done in `webkit/` and `crates/domtree` ahead of the `axtree` crate, after the first pass (2026-12-17, above). The crate is still not created; [plans/axtree.md](plans/axtree.md) has the status note.
@@ -1829,6 +1855,149 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 - Ignoring text widths and positions. Rejected as a pass: it hides most layout faults. It is kept as the "same tree" result.
 - Making our own expected files. Rejected: they would record what the engine does today, not what is right.
 - Restoring WebKit's mock scrollbar theme in the engine. Not done: it is test code in the product, for two tests.
+
+## 2026-12-22: paintcompose is a crate now: it owns WebKit's painters, and record(window_or_element) goes through a page painter that the painters install
+
+**Problem.** The package `paintcompose` asks for the crate made from WebKit's own paint code (the paint halves the G5 packages split out, `RenderLayer` painting, backgrounds, borders, shadows, gradients, images, transforms, clipping, opacity, filters, text decoration), recording into `paintlist`, with `pixpaint` as the rasteriser; `paintlist.record(window_or_element)` of the public API is to use it, and it is to replace `boxpaint`. The painters are the paint half of the renderer classes. `rendertree` owns those since the same day ("rendertree owns the render tree's tree half", above), but its own build compiles the stage contract only, so the painters cannot be linked on their own, exactly as the style composer cannot ("stylecompose is a crate now", above). And `record` has a layering question of its own: the public API puts it in `paintlist`, which is below the DOM, the render tree and the painters.
+
+**Decision.**
+
+- **The crate exists now, as the owner of the painters.** 99 files moved with `git mv` to `crates/paintcompose/native` at the same `Source/` paths, with their records: the paint halves under `paint/g5/` (not the stage registrations, the style adapters and the plumbing test), the painters and paint helpers under `rendering/` (`BackgroundPainter`, `BorderPainter`, `OutlinePainter`, `NinePieceImagePainter`, `TextPainter`, `TextDecorationPainter`, `TextPaintStyle`, `InlineBoxPainter`, `EllipsisBoxPainter`, `ImageQualityController`, `TransformPaintScope`), the painter of a block's lines (`layout/integration/inline/LayoutIntegrationInlineContentPainter`) and `paint/compose/`. The rules of the stylecompose decision apply unchanged: no build script and no Rust API until `rendertree` builds the renderers on its own; the boundary is tested in the crate; the behaviour is tested by the engine job from a file the crate owns.
+- **Six painter files stay in `webkit/` until the render tree stops including them.** `TextBoxPainter`, `StyledMarkedText`, `GlyphDisplayListCache`, `RenderLayerFilters`, `CSSFilterRenderer` and `svg/SVGTextBoxPainter` were moved with the others at first. rendertree v1 merged while this package was in review, and seven of its files include those six headers (its `unclaimed-headers.tsv` lists them as headers in `webkit/`). With the files in this crate the render tree would have depended on the crate above it, and both crates' boundary tests failed. The includes are the render tree's to cut, and two of them are real uses (a `RenderLayer` holds a `RenderLayerFilters` and asks `CSSFilterRenderer` whether a filter is the identity), so the six files went back to `webkit/` exactly as they were. The painters in the crate include five of their headers as unclaimed ones. `rendertree`'s boundary test names `paintcompose` as a crate above the render tree, next to `stylecompose` and `boxlayout`.
+- **`record(window_or_element)` is `paintlist`'s function and the painters' work, joined by an interface that `paintlist` declares.** `PagePainter` (in `paintlist`: `pictureSize(target)` and `paint(target, context)`) is implemented by `paintcompose` and installed with `installPageRecorder()`, the way a rasteriser installs a `PaintBackend`. `recordPage()` makes the recorder and answers "no page painter" or "not paintable", never an empty list. So the dependency points down (the painters know `paintlist`), `paintlist` includes no DOM header (the target is `EventTarget`, forward declared), and a program without the painters is told which crate to add.
+- **The target is the engine's `EventTarget`.** Every handle of the web API is the address of its object's `EventTarget` part ([BINDINGS.md](BINDINGS.md)), so the C function takes a window or element handle as it is, with a typed opaque pointer and no `void*`. A window is recognised by its interface (`DOMWindow`) and gives the picture of its document's view; an element gives its own picture. Anything else, including a document and a text node, is refused: the API says window or element.
+- **Both are painted the way WebKit paints a snapshot.** The entry calls the view's `paintContents` in document coordinates with `PaintBehavior::FlattenCompositingLayers` and `Snapshotting`, as `LocalFrameView::paintContentsForSnapshot` does, after `updateLayoutAndStyleIfNeededRecursive()`, and restores the view's paint behaviour. A window's picture is its visible content rectangle at the current scroll position. An element's picture is WebKit's element image: the subtree painted alone, in the rectangle `subtreePaintRootRect` gives (the border box with positioned descendants), so nothing of the page behind it is in the list.
+- **The window's own scrollbars are not recorded.** They are the view's (`ScrollView::paint`), not the document's, and overlay scrollbars change with time, so a list that held them could not be compared or cached. The first version of the entry called the view's `paint` and failed for that reason: two recordings of one window differed.
+- **`boxpaint` stays until the painters can be linked into a program.** The condition the package sets is met on the whole engine: the painters pass `boxpaint`'s six Ahem reference pages (two checks adjusted to WebKit's choices, listed in STUBS) and the painting reference tests have a baseline. But `examples/html-to-png` lays out with `boxlayout` and no render tree, and only `boxpaint` paints that. Retiring it now would take away the one path from HTML to a PNG in a program built from the crates. It is retired, with its tests kept, when the example paints through this crate.
+- **The checks compare the list with the engine, and the picture with the CSS.** `margen_paintcompose_plumbing` draws each recorded list into a bitmap and requires the pixels the engine paints directly; it checks pixels that follow from the CSS by arithmetic (text in Ahem) for each family and for `boxpaint`'s pages; and it reads the item names for painting order. Display-list dumps as golden files (the plan's first idea) are not used: the dump changes with every WebKit version and says less than the pixels.
+- **New files' licences.** `PagePainter.h/.cpp` and the engine test are `MIT OR Apache-2.0` (written from scratch). `PageRecorder.h/.cpp` is `LGPL-2.1-or-later`: it follows the body of `LocalFrameView::paintContentsForSnapshot`.
+
+**Alternatives.**
+
+- `record` in `paintcompose`, and `paintlist` only the list. Rejected: the public API (2026-12-21) names the function by its output, the display list, and a host that draws lists itself should not need to name the painters' crate.
+- `paintlist` depending on `paintcompose` to implement `record` directly. Rejected: it turns the layer table upside down; every user of display lists (`pixpaint`, `boxpaint`'s example) would link the DOM and the render tree.
+- Recording with `LocalFrameView::paint` (content and scrollbars). Rejected for the reason above.
+- Painting an element as a crop of the window's picture. Rejected: the page behind and in front of the element would be in it. WebKit already has the right operation for an element's image.
+- Rewriting `examples/html-to-png` on the whole engine so that `boxpaint` can be retired today. Rejected: the example exists to show the crates working together; the whole engine is not a crate.
+- Keeping the six painter files in the crate and listing the render tree's includes of them as allowed, in either boundary test. Rejected: that is the wrong-direction dependency the tests exist to catch, written down as permitted.
+- Cutting the six includes out of the render tree's files in this package. Rejected: they are another crate's files, and what a layer does about its filters is that crate's design decision.
+- Taking the compositor (`RenderLayerBacking`, `RenderLayerCompositor`) into the crate now. Rejected: they include the page, and a display list needs none of them (recording flattens layers). They are the `compositing` feature of the plan.
+
+**What is not done.** The package's goal, painting on the real engine through the `Window` with `boxpaint` retired, is not reached. The crate has no build of its own and no Rust API, `record` is not on the `margen` crate's `Window`, and `examples/html-to-png` still paints with `boxpaint`. Each needs files outside this package (`rendertree`'s own build of the renderers, the `margen` crate, a render tree in the example) and is a package of its own ([STUBS.md](STUBS.md), "paintcompose (2026-12-22)"; [plans/paintcompose.md](plans/paintcompose.md), "Order from here").
+
+**Result.** Measured on the branch rebased onto `main` at #187, with the files the package does not own applied (below). `margen-build rendertree paintcompose paintlist pixpaint stylecompose boxlayout boxpaint html-to-png` is green (23, 7, 27, 21, 5, 68, 52 and 30 tests). The engine job is green with no regression against its baselines: 17 of 17 plumbing programs, 29 of 29 feature tests, 19,697 of 21,756 web-platform-tests (2,454 of them new, the area "Painting and effects", 2,046 passing), 1,425 of 1,682 LayoutTests (297 new, 239 passing). `check-one-owner` passes with 2,429 translation units in 22 crates (2,342 on `main`: the painters' 86 and `PagePainter.cpp` in `paintlist` are new). Branches of ports Margen does not build were removed from five painter files, so the crate adds no row to the core-portability ratchet's baseline. Prepared with it in files the package does not own, to be applied at the merge: the two new translation units in the engine's source list, the engine test's build target, the `installPageRecorder()` line in `Margen::composeEngine()`, the workspace member, `paintcompose` in the render tree's list of crates above it, the area's reference tests in the engine job's lists with their baselines, the licence records, the crate's row in the size budget, the layer table in [ARCHITECTURE.md](ARCHITECTURE.md), and the crate's rows on the status and crate pages ([STATUS.md](STATUS.md), [CRATES.md](CRATES.md)).
+
+## 2026-12-22: text-autospace and text-spacing-trim keep WebKit's initial values
+
+**Problem.** CSS Text 4 gives `text-autospace` and `text-spacing-trim` the initial value `normal`: a page that says nothing gets a space between ideographs and Latin letters or digits, and full-width punctuation loses the space around it. WebKit ships `no-autospace` and `space-all`. Two web-platform-tests ask for the draft's values.
+
+**Decision.** Both properties take every value of the draft, and the initial values stay WebKit's.
+
+- **`text-autospace: normal` as the initial value was built and measured.** One more web-platform-test passed (`text-autospace-computed.html`, `initial`) and `fast/text/font-fallback.html` of the LayoutTests failed: a run that mixes ideographs and Latin letters no longer matches its reference, which has the same characters in separate elements. The list of passing LayoutTests only grows.
+- **`text-spacing-trim: normal` would be an empty promise.** Text shaping does not collapse or trim the space around punctuation, so the computed value would say what no page shows.
+- **`text-autospace-size` is a plain number, stored beside `text-autospace` in the font description,** because the shapers read the spacing there. It is a factor of the ideographic advance of the font of each glyph, as WebKit's fixed 1/8 was.
+- **Text set upright in one em (`text-combine-upright`) gets no space.** Its characters are not letters or digits to their neighbours; WebKit added the space beside them, which two LayoutTests showed when `normal` was the initial value.
+
+**Alternatives.**
+- `normal` for `text-autospace` only, with the LayoutTest taken off its list. Rejected for now: it changes the width of every mixed line for one test, and the shorthand's test would still fail. The work it needs is in the brief of group 102.
+- Rejecting the values that layout does not act on. Rejected, as in "new CSS values are accepted before layout acts on them" of the same day; [STUBS.md](STUBS.md) lists them.
+
+**Result.** 90 of the 92 tests of groups 7 and 92 pass in the engine job, with no regression in the web-platform-tests or the LayoutTests. The two that remain are [group 102](plans/gaps/css-text-spacing-initial-values.md).
+
+## 2026-12-22: any thread can call anything; the engine has its own thread
+
+Package thread-safety-bindings; decided by the worker, following docs/BINDINGS.md "The public API" ("any thread can use any object") and section 18.
+
+- **The library starts the engine's thread, and every call from another thread is handed to it.** `margen_init()` no longer makes the caller's thread the document thread (`engine::adopt`); it runs the setup on the engine thread `margen-wtf` already starts on first use (`engine::run`). Each exported function begins with `MARGEN_ON_DOCUMENT_THREAD(...)`, which falls through on the document thread (a direct call, 4 ns of overhead) and otherwise hands the whole call to it and waits. The generator writes the line into every function, `retain`, `release`, `downcast` and the clear functions that release handles; the hand-written functions of `margen-abi` and the `Window` have it too. A failure to hand over gives `MARGEN_INVALID_STATE_ERR`, zero, `false` or `NULL`, never a crash and never a call on the wrong thread.
+- **A callback runs on the thread whose call caused it.** While a caller waits, the engine can send it work: a listener, an observer callback, a node filter and the `free_user_data` of a callback are run by the waiting thread, and a call a callback makes goes back to the engine the same way. The alternative, running callbacks on the engine thread, would put every host language's callback (Python's ctypes trampolines, bun:ffi's `JSCallback`, Go's exported functions) on a thread it does not own, and bun:ffi cannot take that call at all. The price is that a `batch` function that runs on the engine thread has its callbacks there; JavaScript has no `batch` for that reason.
+- **Calls are serialised on the engine thread, and the last error stays with the caller.** The engine snapshots the call's error and last string length and the caller's thread takes them over when it wakes, so `check(status)` after a handed-over call reads that call's error, as it does after a direct one.
+- **The hand-over is a short spin, then a wait.** A caller and the engine thread each look for the other's answer for a few microseconds before sleeping on a condition variable. That took the hand-over from 8.6 microseconds to 2.9 on the Depot builder; the cost stays three orders of magnitude over a direct call, which is why `batch` exists (`margen_run_on_document_thread`, `Window::batch`, `window.batch`) and why the documentation says to put many calls in one.
+- **Handles are `Send` and `Sync`, closures are `Send`.** `Handle<I>` in `margen-abi`, every generated Rust handle and the `Window` can be moved and shared; the closures a callback takes must be `Send` because they may run on any thread that dispatches. The `Rc` and `RefCell` in the shared suite's Rust runner became `Arc` and `Mutex`.
+- **`margen_init_document_thread()` stays as the way for a program to give the engine its own thread** (its WebKit main thread). Calls from other threads then fail with `InvalidStateError` instead of being handed over, because there is no thread to hand them to.
+- **The test double lets one thread at a time in** (a recursive lock), runs jobs on a thread of its own, and counts no wrong-thread calls, so that the suite's threading cases and each language's own thread tests mean the same against the double as against the engine.
+- **Release stays two ways.** Every binding releases at once, through the hand-over, because that is correct on any thread (Python's cycle collector is the exception, below). `margen_release_later` and `margen_drain_release_queue` remain for a host that must not wait, and the shared suite's queue case stays in C and C++ and is not applicable in Rust and Python, with the reason in the case file.
+
+**Alternatives.**
+
+- A lock around the engine, with the caller running the call itself. Rejected: WebKit's atom strings and per-thread state belong to one thread, so a call made on another thread corrupts them however it is locked.
+- Running callbacks on the engine thread. Rejected, above.
+- Per-language message queues (an actor in Swift, a channel in Go, a task in C#) in front of the single-threaded library. Rejected for the native layer: one hand-over in the library serves every language, and an async variant is a thin wrapper over it.
+- Spinning for longer, or forever. Rejected: a caller that waits tens of microseconds is not helped by burning a core, and a library that spins in a program with many threads costs the others.
+
+**Result.** `margen-abi` passes 49 tests, nine of them new (direct and handed-over calls, 16 threads on shared objects, errors per thread, callbacks on the calling thread, re-entrant callbacks, user data freed by the freeing thread, jobs and posts, releases from finaliser threads, the cost). `margen`'s thread tests cover eight threads building one document, a window made, used and dropped on three threads, listeners on the dispatching thread, batches, concurrent re-entrant listeners, and the cost. The five supported languages run the shared suite against the engine on Depot, and each has its own thread tests and semantics suite (the sanitizers where the language has native code). What is left is in [STUBS.md](STUBS.md#threads-and-concurrency-2026-12-22).
+
+## 2026-12-22: Go, C#, Swift and Node take calls from any thread; async variants are thin layers
+
+Package thread-safety-bindings, second part; decided by the worker, following the entry above. The native layer already took calls from any thread; this part removes the thread rules the four unsupported languages kept from before, and adds the async variants of the languages that have them.
+
+- **No language pins its calls to one thread any more.** Go dropped `runtime.LockOSThread` for the whole program; the one thing a goroutine needs is that the call and the read of its error happen on the same OS thread (the last error is kept per thread), so a call that returns a status pins its goroutine for its own length (`arena.pin`). C# and Swift dropped their document-thread checks, and Node keeps its error factory and thread record in the instance data of each Node environment (`napi_set_instance_data`) instead of in the process, so a worker thread can load the addon and use documents of its own.
+- **Every wrapper releases at once, on the thread that drops it.** A finaliser on the Go runtime's, .NET's or Node's own thread calls the release function directly: the library hands the call to the engine thread. The queued release (`margen_release_later`) stays for C and C++; the shared case that tests it is not applicable in Rust, Python, Bun, Node, Go, C# and Swift, each with the reason in the case file.
+- **Async variants are layers over the blocking call, not a second implementation.** Python has `<name>_async` coroutines and `run_async`, C# has `<Name>Async` returning `Task` and `Library.RunAsync`, Swift has an `async` overload of each operation on a public `Engine` actor, and Node and Bun have `<name>Async` promises and `runAsync`. Each runs its call on one ordered executor (a worker thread in Python and C#, the actor in Swift, a later turn of the event loop in JavaScript), so calls start in the order they were made and the caller does not wait for the engine. The order is a promise: a program that awaits one call, then another, sees them applied in that order.
+- **A JavaScript promise variant is not parallel.** JavaScript has one thread, and the call it makes waits for the hand-over; the variant gives the event loop its turns between calls (timers, other promises and I/O run), not parallelism. A program that wants the engine to work while its own JavaScript runs needs the engine in a worker, which is the `Bun: a worker that owns the engine` row of STUBS.md.
+- **The Swift wrappers are `@unchecked Sendable`.** A wrapper holds one pointer to a thread-safe library object, and nothing else it holds changes after it is made, so sharing it across tasks is safe; the compiler cannot see that, so the checked form is not available.
+- **Go gets no async variant.** A goroutine that waits for a call costs almost nothing, and a channel API would be a second way to do what `go` already does.
+- **These packages run against the real library too.** Go, C# and Swift run their whole suites against `libmargen`, and Node the shared suite with its thread, promise and cost tests (the rest of its tests count objects in a way that holds only for the test double). That shows the real hand-over, not only the test double's lock, is safe from these runtimes. They are still compiled against the test double's headers, whose dictionary layouts are checked against the engine's. A hand-written `Window` (empty, default settings) makes a document in Go, C# and Swift.
+- **Finalisers and locks.** Python's table of live callbacks takes a reentrant lock: a garbage collection that starts while it is held can release the last wrapper of a listener, and the engine then frees the listener on the same thread.
+- **Rust is checked with AddressSanitizer on the C++ side**, where the memory the Rust tests exercise is allocated and freed; the Rust code is not instrumented, which would need the nightly compiler. `libmargen` is linked without `-z defs` in a sanitizer build, because a sanitized shared library leaves the runtime's symbols to the program that loads it.
+- **The free-threaded Python build is tested** (3.13t), where the threads tests run at once and not taking turns on the interpreter lock.
+
+**Alternatives.**
+
+- Keeping `LockOSThread` for Go and routing every call through one goroutine. Rejected: it would make a goroutine wait for a goroutine that waits for the engine thread, two hand-overs for one call.
+- A single C# `TaskScheduler` for every continuation. Rejected: the caller's continuation then runs on the engine worker, and a callback that blocks would block the next call; continuations run asynchronously on the thread pool.
+- Promises that run on a real worker thread in Node. Rejected for now: it needs the engine in a worker, which the Node addon does not do; the variant is honest about being event-loop turns.
+
+**Result.** Node 39 tests, Go, C# (40 tests) and Swift (28) each have a thread test file (many threads on one document, a failure reads its own error, a listener runs on the calling thread, finalisers release without a queue) and a cost measurement; Python has four asyncio tests. Numbers are in [bindings/README.md](../bindings/README.md#on-and-off-the-document-thread). What is left is in [STUBS.md](STUBS.md#threads-and-concurrency-2026-12-22).
+
+## 2026-12-22: the thread that makes a window is not the document thread
+
+Package thread-safety-bindings; decided by the worker, for the owner to confirm. [BINDINGS.md](BINDINGS.md#the-public-api-decided-2026-12-21) said calls on the thread that created the window go straight in. That cannot hold together with "any thread can use any object": WebKit's per-thread tables tie the engine to one thread for good, and a call from a second thread can only reach it if that thread is waiting for work, which the program's own thread is not (it is running the program, or blocked joining its workers).
+
+- **The library starts the engine's thread.** Every thread of the program is handed over, the one that made the window included. The sentence in "The public API" now says so.
+- **The price** is a few microseconds on each call made outside `batch`, where the same call on the engine's thread costs tens of nanoseconds. The per-call targets in "The public API" hold only for direct calls.
+- **A program with one thread can have direct calls** by giving Margen that thread first: `margen_init_document_thread()` (C and C++). Other threads' calls then fail with `InvalidStateError`. It now records the choice with `margen-wtf`, so that a `Window` can be made on that thread (it could not before this fix, and a call from another thread arriving first never returned).
+- **A panic inside `batch` is resumed on the calling thread** in Rust, as C++ rethrows an exception and Python raises it.
+
+**Alternatives.** Making the creating thread the document thread and running other threads' calls when it next calls into the library: rejected, a program that waits for its workers would deadlock. A lock around the engine, run on whichever thread calls: rejected above (atom strings belong to one thread).
+
+## 2026-12-22: what review of the any-thread work changed
+
+Package thread-safety-bindings; decided by the worker.
+
+- **`engine::run` reaches a waiting engine thread.** While the engine thread waits for a callback it reads only the queue of the call that caused it, so a Rust job asked for inside the callback (a new `Window`, `margen::init`, any crate's Rust API) waited for ever in the engine's own queue. `margen-abi` tells `margen-wtf` how to reach the engine thread then (`engine::set_waiting_route`).
+- **`engine::post` queues on the engine thread too,** as `margen_post_to_document_thread` says, except on a thread the program adopted, which has no queue. A job of `margen_run_on_document_thread` started inside a callback has its callbacks on the engine thread, like any other such job.
+- **A copy that takes no reference must not release one.** On a thread the engine cannot be reached from, `retain` returns null: Rust's `clone` panics, and a C++ copy is empty, like a moved-from handle.
+- **Go and C# keep every wrapper alive until its call returns** (`runtime.KeepAlive`, `GC.KeepAlive`): their finalisers run on another thread, which would otherwise release an object a call is using.
+- **Python queues what its cycle collector finds.** A release waits for the engine, and a collection runs on whichever thread happens to allocate, perhaps holding a lock a listener wants. The package queues those releases and the next call makes them. A wrapper whose last name goes away is still released at once. Using `margen_release_later` instead was rejected: its queue needs a call that drains it, and the package's own queue keeps `free_user_data` on a Python thread. Posting the release to the engine thread was rejected: it would call Python from that thread, at interpreter exit too.
+
+## 2026-12-22: the bindings' engine run is on GitHub's own runners
+
+The repository will have no Depot credentials (the owner's decision), so the bindings workflow's engine job, which skipped itself without them and showed green, tested nothing.
+
+- **The job builds on a GitHub-hosted runner,** the way the engine workflow does since #186: the toolchain stage of `.depot/bindings.Dockerfile` as an image on ghcr.io, sccache on the GitHub Actions cache, and one script with the steps, `scripts/gha-build/bindings.sh`, which `scripts/margen-bindings` runs on Depot too. The Rust semantics suite and the AddressSanitizer pass therefore run in CI, for pull requests from forks as well.
+- **It runs for pull requests, on `main` and by hand,** not for each push to a branch: from an empty compiler cache it takes hours, and the pull request runs it anyway.
+- **Closures given to `margen_abi::callback::into_user_data` must be `Send`.** The generated bindings asked for it already; now a hand-written one cannot leave it out.
+
+**Not changed:** the examples, size, fuzz, sanitizer and release workflows still build on Depot only, so they do not run on GitHub ([STATUS.md](STATUS.md)).
+
+## 2026-12-22: palette-mix() is a function value; a computed match-parent carries its used value (gap-css-d)
+
+**Context.** Three groups of the conformance gap list need values that say more than the engine stored: `font-palette: palette-mix()`, `font-style: oblique 14deg` (which computed to `oblique`) and `text-align-last: match-parent` (which computed to the parent's alignment).
+
+**Decision.**
+- **`palette-mix()` is a `CSSFunctionValue`**, as `symbols()` is. Each argument is a list: the interpolation method, then each palette with its percentage. The percentages are normalized when the value is read, with the rules of `color-mix()`; a value with `calc()` stays as written, because its number is not known yet.
+- **The font description points to a shared mix.** `FontPalette` gets one pointer, which is null for every other palette. Two mixes are equal when their contents are, so equal styles share cached fonts.
+- **A mix nests up to 64 deep.** The value is read, converted, written and freed by functions that call themselves, so a style sheet could otherwise overflow the stack.
+- **`oblique 14deg` differs from `oblique` by one bit** in `FontStyle` and in the font description. It is not part of the font selection request: both select the same font. An animation keeps the written form at its two ends; between them the value is an angle.
+- **A computed `match-parent` carries the alignment it stands for.** `TextAlignLast` has the values `MatchParentAuto`, `MatchParentLeft`, `MatchParentRight`, `MatchParentCenter` and `MatchParentJustify`. All serialize as `match-parent`. A child that inherits the value gets the same alignment, which is what resolving it again would give.
+- **`place-content` with one baseline value fills in `start` in the shorthand**, and `justify-content` keeps rejecting baseline values.
+
+**Alternatives.**
+- A CSS value class for `palette-mix()`. Rejected: it needs a class type and a place in every visitor of `CSSValue`, and a function value already serializes, compares and hashes.
+- One `MatchParent` value that line layout resolves by walking up the boxes. Rejected: three readers would need the walk, and the main one is handed only the style of the root box.
+- Mixing the colours now. Not done: it needs the palette of the font file when the style is resolved, which `CSSFontSelector` does not have. A font with a mixed palette is painted with its default palette.
+
+**Result.** Measured with `main` at #194 merged. `margen-build cssparse cssstyle svgdom boxlayout animtimeline fontvalues textshape fontcore` is green (48, 78, 5, 70, 29, 28, 18 and 8 tests). The engine job is green with no regression: 17 of 17 plumbing programs, 29 of 29 feature tests, 20,162 of 21,756 web-platform-tests (88 more than `main`: 78 of 78 in the `palette-mix()` group, 8 of 8 in the alignment group, 2 of 6 in the computed-keyword group), 1,440 of 1,682 LayoutTests, and the 1,060 render tree dumps as before. The four that still fail are the `background-position-x` and `-y` cases that contradict their own test file.
 
 ## 2026-12-22: grid lanes follow the CSS Grid 3 draft, not WebKit's masonry code
 

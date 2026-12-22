@@ -1,0 +1,18 @@
+[package]
+name = "paintcompose"
+description = "WebKit's painters: they walk a laid-out page (layers, backgrounds, borders, shadows, gradients, images, transforms, clips, opacity, filters, text and its decorations, SVG) and draw it into paintlist's graphics context, so a page becomes a display list. Built and tested with the whole engine; it builds on its own once the render tree crate builds its renderers on its own"
+version.workspace = true
+edition.workspace = true
+license = "LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)"
+repository.workspace = true
+
+# No build script and no dependencies yet. The painters' C++ (native/) is the paint half of the renderers. The
+# renderer classes are `rendertree`'s, which builds them on its own since rendertree v2, but the painters still
+# include 31 headers no crate owns yet (unclaimed-headers.tsv). So `cargo build` compiles none of it: the
+# engine job (scripts/margen-engine) builds and tests it with the rest of the engine. When those
+# headers have owners, this crate gets the build script the other C++ crates have and depends on `rendertree`,
+# `boxlayout`, `cssstyle`, `paintlist`, `textshape`, `imgcodec` and the crates below them (README.md, "What works
+# today, and what is planned"). tests/boundary.rs keeps that step small: it fails when the painters start to include
+# anything but those crates' headers and the recorded headers no crate owns yet, and when they include a rasteriser
+# (Skia, `pixpaint`) at all.
+[dependencies]

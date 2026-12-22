@@ -67,6 +67,7 @@ WrapperMap::WrapperMap()
         nullptr, // CSSPropertyID::CSSPropertyWebkitTextZoom - not animatable
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyLetterSpacing, &ComputedStyle::computedLetterSpacing, &ComputedStyle::setLetterSpacingFromAnimation), // CSSPropertyID::CSSPropertyLetterSpacing
         new DiscreteWrapper(CSSPropertyID::CSSPropertyTextAutospace, &ComputedStyle::textAutospace, &ComputedStyle::setTextAutospace), // CSSPropertyID::CSSPropertyTextAutospace
+        new StyleTypeWrapper(CSSPropertyID::CSSPropertyTextAutospaceSize, &ComputedStyle::textAutospaceSize, &ComputedStyle::setTextAutospaceSize), // CSSPropertyID::CSSPropertyTextAutospaceSize
         new DiscreteWrapper(CSSPropertyID::CSSPropertyTextSpacingTrim, &ComputedStyle::textSpacingTrim, &ComputedStyle::setTextSpacingTrim), // CSSPropertyID::CSSPropertyTextSpacingTrim
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyWordSpacing, &ComputedStyle::computedWordSpacing, &ComputedStyle::setWordSpacingFromAnimation), // CSSPropertyID::CSSPropertyWordSpacing
         new CoordinatedValueListPropertyWrapper(PropertyNameConstant<CSSPropertyID::CSSPropertyBackgroundImage> { }, &ComputedStyle::backgroundLayers, &ComputedStyle::ensureBackgroundLayers, &ComputedStyle::setBackgroundLayers, CoordinatedValueListPropertyStyleTypeWrapper(CSSPropertyID::CSSPropertyBackgroundImage, &BackgroundLayers::value_type::image, &BackgroundLayers::value_type::setImage)), // CSSPropertyID::CSSPropertyBackgroundImage
@@ -638,6 +639,7 @@ WrapperMap::WrapperMap()
         nullptr, // CSSPropertyID::CSSPropertyTextDecoration - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyTextDecorationSkip - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyTextEmphasis - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyTextSpacing - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyTextWrap - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyTimelineTriggerActivationRange - not animatable (shorthand, has no animatable longhands)
         nullptr, // CSSPropertyID::CSSPropertyTimelineTriggerActiveRange - not animatable (shorthand, has no animatable longhands)
@@ -744,6 +746,7 @@ WrapperMap::WrapperMap()
     m_wrappers[CSSPropertyID::CSSPropertyTextDecoration] = makeShorthandWrapper(CSSPropertyID::CSSPropertyTextDecoration, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyTextDecorationSkip] = makeShorthandWrapper(CSSPropertyID::CSSPropertyTextDecorationSkip, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyTextEmphasis] = makeShorthandWrapper(CSSPropertyID::CSSPropertyTextEmphasis, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyTextSpacing] = makeShorthandWrapper(CSSPropertyID::CSSPropertyTextSpacing, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyTextWrap] = makeShorthandWrapper(CSSPropertyID::CSSPropertyTextWrap, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyTransformOrigin] = makeShorthandWrapper(CSSPropertyID::CSSPropertyTransformOrigin, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyWhiteSpace] = makeShorthandWrapper(CSSPropertyID::CSSPropertyWhiteSpace, m_wrappers);

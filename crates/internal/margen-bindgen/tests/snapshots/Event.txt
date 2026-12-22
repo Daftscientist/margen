@@ -117,6 +117,7 @@ MARGEN_API margen_status margen_event_set_return_value(margen_event* self, bool 
 
 MARGEN_API margen_status margen_event_new(margen_str type, const margen_event_init* event_init_dict, margen_event** result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_new, type, event_init_dict, result);
     auto v_1 = WTF::AtomString { fromC(type) };
     WebCore::EventInit v_2;
     if (auto s = dictFromC(event_init_dict, v_2)) return s;
@@ -127,30 +128,35 @@ MARGEN_API margen_status margen_event_new(margen_str type, const margen_event_in
 
 MARGEN_API margen_string margen_event_type(margen_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_type, self);
     auto& impl = fromHandle<margen_event>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.type(); }));
 }
 
 MARGEN_API margen_event_target* margen_event_get_target(margen_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_get_target, self);
     auto& impl = fromHandle<margen_event>(self);
     return callDirect<margen_event_target*>([&]() -> decltype(auto) { return impl.target(); });
 }
 
 MARGEN_API margen_event_target* margen_event_current_target(margen_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_current_target, self);
     auto& impl = fromHandle<margen_event>(self);
     return callDirect<margen_event_target*>([&]() -> decltype(auto) { return impl.currentTarget(); });
 }
 
 MARGEN_API uint16_t margen_event_event_phase(margen_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_event_phase, self);
     auto& impl = fromHandle<margen_event>(self);
     return callDirect<uint16_t>([&]() -> decltype(auto) { return impl.eventPhase(); });
 }
 
 MARGEN_API margen_status margen_event_stop_propagation(margen_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_stop_propagation, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_event>(self);
     return call([&]() -> decltype(auto) { return impl.stopPropagation(); });
@@ -158,12 +164,14 @@ MARGEN_API margen_status margen_event_stop_propagation(margen_event* self)
 
 MARGEN_API bool margen_event_cancel_bubble(margen_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_cancel_bubble, self);
     auto& impl = fromHandle<margen_event>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.cancelBubble(); });
 }
 
 MARGEN_API margen_status margen_event_set_cancel_bubble(margen_event* self, bool value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_set_cancel_bubble, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_event>(self);
     auto v_1 = value;
@@ -172,6 +180,7 @@ MARGEN_API margen_status margen_event_set_cancel_bubble(margen_event* self, bool
 
 MARGEN_API margen_status margen_event_stop_immediate_propagation(margen_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_stop_immediate_propagation, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_event>(self);
     return call([&]() -> decltype(auto) { return impl.stopImmediatePropagation(); });
@@ -179,18 +188,21 @@ MARGEN_API margen_status margen_event_stop_immediate_propagation(margen_event* s
 
 MARGEN_API bool margen_event_bubbles(margen_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_bubbles, self);
     auto& impl = fromHandle<margen_event>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.bubbles(); });
 }
 
 MARGEN_API bool margen_event_cancelable(margen_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_cancelable, self);
     auto& impl = fromHandle<margen_event>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.cancelable(); });
 }
 
 MARGEN_API margen_status margen_event_prevent_default(margen_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_prevent_default, self);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_event>(self);
     return call([&]() -> decltype(auto) { return impl.preventDefault(); });
@@ -198,24 +210,28 @@ MARGEN_API margen_status margen_event_prevent_default(margen_event* self)
 
 MARGEN_API bool margen_event_default_prevented(margen_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_default_prevented, self);
     auto& impl = fromHandle<margen_event>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.defaultPrevented(); });
 }
 
 MARGEN_API bool margen_event_composed(margen_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_composed, self);
     auto& impl = fromHandle<margen_event>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.composed(); });
 }
 
 MARGEN_API bool margen_event_is_trusted(margen_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_is_trusted, self);
     auto& impl = fromHandle<margen_event>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.isTrustedForBindings(); });
 }
 
 MARGEN_API margen_status margen_event_time_stamp(margen_document* document, margen_event* self, double* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_time_stamp, document, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_event>(self);
     if (!document) return nullArgument("document");
@@ -227,6 +243,7 @@ MARGEN_API margen_status margen_event_time_stamp(margen_document* document, marg
 
 MARGEN_API margen_status margen_event_init_event(margen_event* self, margen_str type, bool bubbles, bool cancelable)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_init_event, self, type, bubbles, cancelable);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_event>(self);
     auto v_1 = WTF::AtomString { fromC(type) };
@@ -237,18 +254,21 @@ MARGEN_API margen_status margen_event_init_event(margen_event* self, margen_str 
 
 MARGEN_API margen_event_target* margen_event_src_element(margen_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_src_element, self);
     auto& impl = fromHandle<margen_event>(self);
     return callDirect<margen_event_target*>([&]() -> decltype(auto) { return impl.target(); });
 }
 
 MARGEN_API bool margen_event_return_value(margen_event* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_return_value, self);
     auto& impl = fromHandle<margen_event>(self);
     return callDirect<bool>([&]() -> decltype(auto) { return impl.legacyReturnValue(); });
 }
 
 MARGEN_API margen_status margen_event_set_return_value(margen_event* self, bool value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_set_return_value, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_event>(self);
     auto v_1 = value;

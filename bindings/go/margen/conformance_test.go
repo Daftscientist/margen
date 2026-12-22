@@ -186,12 +186,10 @@ func isA(value any, name string) bool {
 	panic("unknown type " + name)
 }
 
-// collect makes unreachable wrappers release their engine objects: Go's finalizers queue the releases, and the
-// document thread runs them.
+// collect makes unreachable wrappers release their engine objects: Go's finalizers release them, through the hand-over.
 func collect() {
 	runtime.GC()
 	time.Sleep(5 * time.Millisecond)
-	margen.DrainReleaseQueue()
 }
 
 func unionArgument(args []any, index int) margen.AddEventListenerOptionsOrBool {
@@ -211,7 +209,7 @@ var operations map[string]operation
 
 func init() {
 	operations = map[string]operation{
-		"Document.new": func(s *scenario, on any, a []any, step map[string]any) (any, error) { return margen.NewDocument(nil) },
+		"Document.new": func(s *scenario, on any, a []any, step map[string]any) (any, error) { return newDocument() },
 		"Document.createElement": func(s *scenario, on any, a []any, step map[string]any) (any, error) {
 			return on.(*margen.Document).CreateElement(str(a[0]), nil)
 		},
@@ -368,16 +366,6 @@ func runStep(s *scenario, step map[string]any) error {
 	case "release":
 		delete(s.vars, step["var"].(string))
 		collect()
-		return nil
-	case "dropOnOtherThread":
-		// The finalizer of the dropped wrapper runs on a goroutine of the runtime's, not on the document thread: it
-		// must queue the release. Wait until it has.
-		delete(s.vars, step["var"].(string))
-		deadline := time.Now().Add(5 * time.Second)
-		for testdouble.PendingReleases() == 0 && time.Now().Before(deadline) {
-			runtime.GC()
-			time.Sleep(5 * time.Millisecond)
-		}
 		return nil
 	}
 	function := operations[op]

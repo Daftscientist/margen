@@ -68,6 +68,7 @@ FontDescription::FontDescription()
     , m_shouldAllowUserInstalledFonts(std::to_underlying(AllowUserInstalledFonts::No))
     , m_shouldDisableLigaturesForSpacing(false)
     , m_evaluationTimeZoomEnabled(false)
+    , m_isObliqueAngleExplicit(false)
 {
 }
 

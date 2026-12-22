@@ -64,7 +64,7 @@ The functions a crate's Rust calls in its C++ are declared once, in C, in the cr
 
 ### Layers
 
-The table lists the layers from lowest to highest. Dependencies point toward lower layers. The [README pipeline graphic](../README.md) shows the steps from document to pixels, with each step using earlier steps as needed. "Exists" means the crate is in `crates/` today; 35 do (33 in `crates/`, `crates/support/` and `crates/internal/`, and the 2 platform hosts). The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen`, `margen-abi`, `margen-bindgen`, `margen-docgen`, `webleaf`, `leaf-compare`, `engine-tests` and the platform hosts) are listed after the table.
+The table lists the layers from lowest to highest. Dependencies point toward lower layers. The [README pipeline graphic](../README.md) shows the steps from document to pixels, with each step using earlier steps as needed. "Exists" means the crate is in `crates/` today; 38 do (36 in `crates/`, `crates/support/` and `crates/internal/`, and the 2 platform hosts). The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen`, `margen-abi`, `margen-bindgen`, `margen-docgen`, `webleaf`, `leaf-compare`, `engine-tests` and the platform hosts) are listed after the table.
 
 | Layer | Crate | Contents | Exists |
 |---|---|---|---|
@@ -89,11 +89,11 @@ The table lists the layers from lowest to highest. Dependencies point toward low
 | | `svgdom` | SVG elements | yes |
 | Style | `cssstyle` | Selector matching, the cascade, computed style, media query evaluation and the DOM's style layer. Without the style composer above it, it drives documents itself and resolves style on demand, measuring a viewport the program gives | yes |
 | | `animtimeline` | CSS animations, transitions and the Web Animations timeline (optional). Runs on the time the host gives, with no clock or timer; asks the render tree through an interface whose defaults answer as for an element without a box, so without a render tree it animates style alone (first part) | yes |
-| Render | `rendertree` | The tree of boxes built from DOM and style; scroll positions. So far only the contract between the render stages (v0) | yes |
+| Render | `rendertree` | The tree of boxes built from DOM and style; scroll positions. Builds, walks and updates the tree of a document on its own, without layout | yes |
 | | `boxlayout` | Layout: block, inline, flex, grid, tables, text lines. So far the layout formatting contexts (block and inline layout, floats, line breaking), laying out documents that have no render tree from the DOM and computed style (first part) | yes |
 | | `boxpaint` | Paints boxes that were laid out without a render tree: from boxes with their geometry and the style painting reads to drawing commands in CSS painting order (backgrounds, borders, text runs, floats, `z-index`, clips). New code in safe Rust on `core` and `alloc`, with no dependencies: its input and output are plain data, so it uses no other crate and the program joins it to `boxlayout` below and `paintlist` above ([`examples/html-to-png`](../examples/html-to-png/README.md)). First part | yes |
-| | `stylecompose` | Keeps style and the box tree in step as the document changes: WebKit's tree resolver, render tree updater and the document's update driver. So far the crate owns this code and tests its boundary; the code is built and tested with the whole engine, and builds on its own once `rendertree` holds the renderers | yes |
-| | `paintcompose` | Paints a laid-out document into a display list, including scrollbars | |
+| | `stylecompose` | Keeps style and the box tree in step as the document changes: WebKit's tree resolver, render tree updater and the document's update driver. So far the crate owns this code and tests its boundary; the code is built and tested with the whole engine, and builds on its own once 5 headers it includes have a crate | yes |
+| | `paintcompose` | Paints a laid-out document into a display list: WebKit's own painters (layer painting, the paint halves of the renderers, backgrounds, borders, shadows, images, text and its decorations, SVG) and the entry that records a window or one element, which `paintlist`'s `record` asks. Draws into `paintlist`'s graphics context and never names a rasteriser. So far the crate owns this code and tests its boundary; the code is built and tested with the whole engine, and builds on its own once the headers it includes that no crate owns yet have one | yes |
 | Extras | `axtree` | The accessibility tree. Platform bridges (AT-SPI, UI Automation, NSAccessibility) are host adapters | |
 | | `docshot` | Structured snapshot of a laid-out document. So far the format and codec, in pure Rust; capturing a live document comes later | yes |
 | | `pagerun` | Live interaction: events, focus, selection, editing, forms, scrolling, drag and drop, observers. Knows nothing about windows or the operating system | |
@@ -117,7 +117,7 @@ Outside the layers:
 Two areas cross layers and are split along them:
 
 - **Animation.** Parsing `@keyframes` and `transition` is in `cssparse`; the maths of blending one value into another is in `cssstyle`. The running part (clocks, timelines, play and pause, events, the Web Animations API) is its own optional crate, `animtimeline`. Time moves only when the host drives it. It asks the box tree for what it needs (whether an element has a box, compositing, scroll containers) through an interface, `AnimationRenderServices`, whose defaults answer as for an element with no box, so it also runs on documents without a render tree. A program that renders still pages can leave it out.
-- **Scrolling.** Scroll offsets and limits are state of the box tree (`rendertree`), drawing scrollbars is painting (`paintcompose`), and responding to wheel and keyboard input is interaction (`pagerun`).
+- **Scrolling.** Scroll offsets and limits are state of the box tree (`rendertree`), drawing scrollbars is painting (`paintcompose`), and responding to wheel and keyboard input is interaction (`pagerun`). Today the code that turns wheel and keyboard input into a scroll (`KeyboardScroll*`, `ScrollAnimator`, `ScrollingEffectsController`) is in `rendertree` too, because WebKit's `ScrollableArea` owns its animator; `pagerun` takes it when the two are split.
 
 ## Crate dependencies
 
@@ -165,12 +165,13 @@ The DOM keeps what the paint layer draws as handles it only passes on. A loaded 
 | `svgdom` | `margen-wtf`, `cssparse`, `domtree`, `markdom` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `cssstyle` | `margen-wtf`, `margen-abi`, `resload`, `cssparse`, `domtree`, `markdom`, `svgdom`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `animtimeline` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
-| `rendertree` | `margen-wtf`, `cssparse`, `svgdom` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `rendertree` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `animtimeline`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `boxlayout` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `margen` | `margen-platform`, `margen-wtf`, `margen-abi`, `domtree`, `markdom`, `svgdom`, `cssstyle` | — | — |
 | `loader` | `margen-platform`, `margen-abi`, `domtree`, `cssparse`, `cssstyle`, `margen-wtf` | — | — |
 | `load-files` | `loader` | — | — |
 | `stylecompose` | — | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `paintcompose` | — | `margen-skia`, `pixpaint`, `fontconfig` | — |
 | `boxpaint` | — | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `docshot` | — | — | — |
 | `engine-tests` | — | — | — |
@@ -187,7 +188,7 @@ Margen does not decide how a document reaches the screen. It offers three levels
 | Level | What you get | Crates |
 |---|---|---|
 | Geometry | The position and size of every box and line of text | `boxlayout` |
-| Display list | A recorded list of drawing commands (rectangles, paths, text runs, images, clips, transforms), with no graphics backend | `boxpaint` (today, for pages `boxlayout` lays out) or `paintcompose` (planned) into `paintlist` |
+| Display list | A recorded list of drawing commands (rectangles, paths, text runs, images, clips, transforms), with no graphics backend | `boxpaint` (for pages `boxlayout` lays out, in a program built from the crates) or `paintcompose` (every page, in the whole engine today) into `paintlist` |
 | Pixels | A bitmap, drawn by Skia on the CPU | `pixpaint` |
 
 The display list is the main contract: a GPU renderer, a terminal renderer, a remote viewer or a game engine can replay it with its own backend, the same way `pixpaint` replays it with Skia. `paintlist` never depends on `pixpaint` or Skia.
@@ -242,6 +243,7 @@ WebKit's engine belongs to one thread, its main thread. Atom strings, and with t
 - What a crate needs once before its native code runs is an *initializer* that the crate declares and runs its calls through: `webnames` builds the name tables, `domtree` needs them, `markdom` and `svgdom` register their DOM layers. Each runs once, on the engine thread, and ensures the ones below it first, so the order follows the layer table.
 - The engine thread has no event loop. It runs jobs only; WebKit's timers and the work dispatched to its main thread run when the host runs the loop there (`margen_wtf::engine::run_pending`, the host-driven loop above). No crate owns a thread that waits on the operating system.
 - Calls that touch no thread-bound state (tokenizers, the graphics value types) run on the caller's thread.
+- The C API and the language bindings use the same thread, which they call the document thread: any thread may call any function, the call is handed over and waited for, and a callback runs on the thread whose call caused it. All windows of a process share the thread, so windows on different threads do not run in parallel ([BINDINGS.md](BINDINGS.md#18-threading)).
 
 The [engine-tests](../crates/internal/engine-tests/README.md) crate checks this with several crates in one program. The design and what was left out are in [DECISIONS.md](DECISIONS.md) ("One engine thread") and [STUBS.md](STUBS.md).
 
