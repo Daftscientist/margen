@@ -116,6 +116,7 @@ Each crate's `Cargo.toml` has a `license` field with the SPDX expression of **al
 | `margen-bindgen` (`crates/internal/margen-bindgen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 347 | 0 | 44 |
 | `margen-build` (`crates/internal/margen-build`) | `MIT OR Apache-2.0` | 6 | 0 | 0 |
 | `margen-docgen` (`crates/internal/margen-docgen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 34 | 0 | 42 |
+| `margen-examples` (`examples/rust`) | `MIT OR Apache-2.0` | 9 | 0 | 0 |
 | `margen-fonts` (`crates/support/margen-fonts`) | `CC0-1.0 AND OFL-1.1 AND (MIT OR Apache-2.0)` | 8 | 11 | 0 |
 | `margen-fuzz` (`fuzz`) | `MIT OR Apache-2.0` | 533 | 0 | 0 |
 | `margen-host-std` (`crates/hosts/margen-host-std`) | `MIT OR Apache-2.0` | 12 | 0 | 0 |
@@ -135,7 +136,7 @@ Each crate's `Cargo.toml` has a `license` field with the SPDX expression of **al
 | `webleaf` (`crates/support/webleaf`) | `BSD-3-Clause AND CC-BY-4.0 AND CC0-1.0 AND OFL-1.1 AND Unicode-3.0 AND (MIT OR Apache-2.0)` | 35 | 34 | 0 |
 | `webnames` (`crates/internal/webnames`) | `LGPL-2.0-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)` | 11 | 22 | 4 |
 
-**Crates with no copyleft file today:** `boxpaint`, `docshot`, `engine-tests`, `html-to-png`, `leaf-compare`, `load-files`, `margen-build`, `margen-fonts`, `margen-fuzz`, `margen-host-std`, `margen-host-test`, `margen-platform`, `margen-skia`, `webleaf`.
+**Crates with no copyleft file today:** `boxpaint`, `docshot`, `engine-tests`, `html-to-png`, `leaf-compare`, `load-files`, `margen-build`, `margen-examples`, `margen-fonts`, `margen-fuzz`, `margen-host-std`, `margen-host-test`, `margen-platform`, `margen-skia`, `webleaf`.
 
 <!-- crate-table:end -->
 

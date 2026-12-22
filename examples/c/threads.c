@@ -63,7 +63,7 @@ static void* count_words(void* argument)
     return NULL;
 }
 
-/* A worker drops a reference it was given. Releasing is the one call any thread may make: margen_<interface>_release_later
+/* A worker drops a reference it was given. Releasing is the one thing it may do with that object: margen_<interface>_release_later
    queues the release, and the document thread runs the queue. */
 static void* drop_a_reference(void* handle)
 {

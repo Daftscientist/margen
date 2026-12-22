@@ -58,7 +58,7 @@ new paragraph font-weight: 700
 children after removing the link: H1, P, P
 ```
 
-**Threads**: one thread owns the document, listeners run on it from inside the call that dispatches the event, another thread cannot make a window, and a worker is given plain values instead of objects. (C also shows the one call any thread may make, `release_later`.)
+**Threads**: one thread owns the document, listeners run on it from inside the call that dispatches the event, another thread cannot make a window, and a worker is given plain values instead of objects. (C also shows the one thing a worker may do with an object it was given: `release_later`.)
 
 <!-- output: rust cpp / threads -->
 ```text

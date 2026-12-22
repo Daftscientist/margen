@@ -15,6 +15,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 library=$(absolute_path "$1")
 out=${2:-$here/build/output}
 export MARGEN_LIBRARY=$library PYTHONPATH=$here/../../bindings/python/src PYTHONDONTWRITEBYTECODE=1
+mkdir -p "$out" && out=$(cd "$out" && pwd) || exit 2
 cd "$here" || exit 2
 failed=0
 for source in "$here"/*.py; do

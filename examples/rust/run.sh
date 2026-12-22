@@ -11,6 +11,7 @@ set -u
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/../lib.sh"
 out=${1:-$here/build/output}
+mkdir -p "$out" && out=$(cd "$out" && pwd) || exit 2
 cd "$here" || exit 2
 cargo build --release -p margen-examples || exit 1
 failed=0

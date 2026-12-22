@@ -174,7 +174,7 @@ The web's DOM is single-threaded, and so is Margen. The thread that makes the fi
 1. A listener is added, the event is dispatched, and when `dispatch_event` returns the listener has already run, on the same thread.
 2. Another thread tries to make a window and is refused with `InvalidStateError` (Bun's package refuses earlier, when a worker tries to load the library at all).
 3. A worker thread gets a plain value (a string), works on it and hands back a number. The document thread reads the text out beforehand and writes the result in afterwards. Nothing that belongs to the document crosses to the worker.
-4. In C, the one call any thread may make: `margen_<interface>_release_later` queues a release, and the document thread runs the queue with `margen_drain_release_queue()`.
+4. In C, the one thing a worker may do with an object it was given: `margen_<interface>_release_later` queues a release, and the document thread runs the queue with `margen_drain_release_queue()`.
 
 How each language keeps you on the rule: Rust's handles are not `Send`, so the compiler rejects `thread::spawn(move || element.tag_name())`. In C and C++ nothing stops you, so keep every call on the thread that made the window, and drop handles there (a C++ object releases its reference when destroyed, so do not let one be destroyed on another thread). Python queues the release of a handle that is collected on another thread and runs it on the document thread (`margen.drain_release_queue()`); Bun's package refuses to load the library on a worker thread.
 

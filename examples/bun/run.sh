@@ -18,6 +18,7 @@ out=${2:-$here/build/output}
 export MARGEN_LIBRARY=$library
 mkdir -p "$here/node_modules"
 ln -sfn ../../../bindings/js "$here/node_modules/margen"
+mkdir -p "$out" && out=$(cd "$out" && pwd) || exit 2
 cd "$here" || exit 2
 failed=0
 for source in "$here"/*.mjs; do
