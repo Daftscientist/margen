@@ -12,9 +12,13 @@
 //! assert_eq!(body.serialize_children(), "<p class=\"a\">Hi</p><p>there</p>");
 //! ```
 
+#![no_std]
+
+extern crate alloc;
+
 use domtree::{DomError, Document, Node};
 use margen_wtf::engine::{Initializer, NativePtr};
-use std::os::raw::{c_char, c_int};
+use core::ffi::{c_char, c_int};
 
 extern crate cssparse;
 extern crate htmlparse;

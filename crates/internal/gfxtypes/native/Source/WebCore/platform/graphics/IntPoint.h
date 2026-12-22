@@ -33,17 +33,6 @@
 typedef struct CGPoint CGPoint;
 #endif
 
-#if !PLATFORM(IOS_FAMILY)
-#if OS(DARWIN)
-typedef struct CGPoint NSPoint;
-#endif
-#endif // !PLATFORM(IOS_FAMILY)
-
-#if PLATFORM(WIN)
-typedef struct tagPOINT POINT;
-typedef struct tagPOINTS POINTS;
-#endif
-
 namespace WTF {
 class TextStream;
 }
@@ -130,13 +119,6 @@ public:
 #if USE(CG)
     WEBCORE_EXPORT explicit IntPoint(const CGPoint&); // don't do this implicitly since it's lossy
     WEBCORE_EXPORT operator CGPoint() const;
-#endif
-
-#if PLATFORM(WIN)
-    WEBCORE_EXPORT IntPoint(const POINT&);
-    WEBCORE_EXPORT operator POINT() const;
-    WEBCORE_EXPORT IntPoint(const POINTS&);
-    operator POINTS() const;
 #endif
 
 private:

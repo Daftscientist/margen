@@ -32,11 +32,7 @@
 #include <wtf/CompletionHandler.h>
 #include <wtf/OptionSet.h>
 
-#if PLATFORM(COCOA)
-#define POPUP_MENU_PULLS_DOWN 0
-#else
 #define POPUP_MENU_PULLS_DOWN 1
-#endif
 
 namespace WebCore {
 
@@ -44,9 +40,7 @@ class HTMLOptionsCollection;
 class SelectPopoverElement;
 class ShadowRoot;
 
-#if !PLATFORM(IOS_FAMILY)
 class PopupMenu;
-#endif
 
 class HTMLSelectElement final : public HTMLFormControlElement, public PopupMenuClient, private TypeAheadDataSource {
     WTF_MAKE_TZONE_ALLOCATED(HTMLSelectElement);
@@ -121,9 +115,7 @@ public:
     ExceptionOr<void> showPicker();
 
     void showPopup();
-#if !PLATFORM(IOS_FAMILY)
     void hidePopup();
-#endif
 
     bool popupIsVisible() const { return m_popupIsVisible; }
     WEBCORE_EXPORT void setPopupIsVisible(bool);
@@ -143,24 +135,11 @@ public:
     PopupMenuStyle menuStyle() const override;
     int listSize() const override;
     void popupDidHide() override;
-#if PLATFORM(WPE)
-    void showFallbackPopupMenu() override;
-#endif
     bool itemIsSeparator(unsigned listIndex) const override;
     bool itemIsLabel(unsigned listIndex) const override;
     bool itemIsSelected(unsigned listIndex) const override;
     bool shouldPopOver() const override { return !POPUP_MENU_PULLS_DOWN; }
-#if !PLATFORM(COCOA)
     void setTextFromItem(unsigned listIndex) override;
-#endif
-#if PLATFORM(WIN)
-    int clientInsetLeft() const override;
-    int clientInsetRight() const override;
-    LayoutUnit clientPaddingLeft() const override;
-    LayoutUnit clientPaddingRight() const override;
-    FontSelector* fontSelector() const override;
-    HostWindow* hostWindow() const override;
-#endif
 
     WEBCORE_EXPORT HTMLOptionElement* namedItem(const AtomString& name);
     WEBCORE_EXPORT HTMLOptionElement* item(unsigned index);
@@ -329,9 +308,7 @@ private:
     WeakPtr<HTMLSlotElement, WeakPtrImplWithEventTargetData> m_buttonSlot;
     WeakPtr<SelectPopoverElement, WeakPtrImplWithEventTargetData> m_popover;
 
-#if !PLATFORM(IOS_FAMILY)
     RefPtr<PopupMenu> m_popup;
-#endif
     std::optional<FloatPoint> m_lastPopupLocationForTesting;
     bool m_popupIsVisible { false };
     bool m_wasBaseAppearance { false };

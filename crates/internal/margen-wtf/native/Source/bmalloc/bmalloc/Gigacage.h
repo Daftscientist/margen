@@ -36,10 +36,6 @@
 #include "Sizes.h"
 #include <cstddef>
 
-#if BOS(DARWIN)
-#include <mach/vm_param.h>
-#endif
-
 namespace Gigacage {
 
 BINLINE const char* name(Kind kind)
@@ -54,7 +50,7 @@ BINLINE const char* name(Kind kind)
     return nullptr;
 }
 
-#if BPLATFORM(IOS_FAMILY) || BCPU(ADDRESS32)
+#if BCPU(ADDRESS32)
 constexpr bool hasCapacityToUseLargeGigacage = false;
 #else
 constexpr bool hasCapacityToUseLargeGigacage = true;

@@ -77,10 +77,6 @@
 #include "AnimationDataTypes.h"
 #include <wtf/RobinHoodHashSet.h>
 
-#if PLATFORM(COCOA)
-#include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
-#endif
-
 #if ENABLE(FULLSCREEN_API)
 #include "DocumentFullscreen.h"
 #endif
@@ -104,30 +100,6 @@ Adjuster::Adjuster(const Document& document, const Style::ComputedStyle& parentS
     , m_session(session)
 {
 }
-
-#if PLATFORM(COCOA)
-static void addIntrinsicMargins(Style::ComputedStyle& style)
-{
-    // Intrinsic margin value.
-    const auto intrinsicMargin = MarginEdge::Fixed { static_cast<float>(clampTo<int>(2 * style.usedZoom())) };
-
-    // FIXME: Using width/height alone and not also dealing with min-width/max-width is flawed.
-    // FIXME: Using "hasQuirk" to decide the margin wasn't set is kind of lame.
-    if (style.width().isSizingKeywordOrAuto()) {
-        if (style.marginLeft().hasQuirk())
-            style.setMarginLeft(intrinsicMargin);
-        if (style.marginRight().hasQuirk())
-            style.setMarginRight(intrinsicMargin);
-    }
-
-    if (style.height().isAuto()) {
-        if (style.marginTop().hasQuirk())
-            style.setMarginTop(intrinsicMargin);
-        if (style.marginBottom().hasQuirk())
-            style.setMarginBottom(intrinsicMargin);
-    }
-}
-#endif
 
 static bool shouldInheritTextDecorationsInEffect(const Style::ComputedStyle& style, const Element* element)
 {
@@ -674,20 +646,6 @@ void Adjuster::adjust(Style::ComputedStyle& style) const
         style.setUsedZIndex(0);
 #endif
 
-#if PLATFORM(COCOA)
-    static const bool shouldAddIntrinsicMarginToFormControls = !linkedOnOrAfterSDKWithBehavior(SDKAlignedBehavior::DoesNotAddIntrinsicMarginsToFormControls);
-    if (shouldAddIntrinsicMarginToFormControls) {
-        // Important: Intrinsic margins get added to controls before the theme has adjusted the style, since the theme will
-        // alter fonts and heights/widths.
-        if (is<HTMLFormControlElement>(m_element) && style.computedFontSize() >= 11) {
-            // Don't apply intrinsic margins to image buttons. The designer knows how big the images are,
-            // so we have to treat all image buttons as though they were explicitly sized.
-            if (RefPtr input = dynamicDowncast<HTMLInputElement>(*m_element); !input || !input->isImageButton())
-                addIntrinsicMargins(style);
-        }
-    }
-#endif
-
     // Let the theme also have a crack at adjusting the style.
     if (style.appearance() != StyleAppearance::None && style.appearance() != StyleAppearance::Base)
         adjustThemeStyle(style, m_parentStyle);
@@ -1004,26 +962,6 @@ void Adjuster::adjustForSiteSpecificQuirks(Style::ComputedStyle& style) const
         }
     }
 
-#if PLATFORM(IOS_FAMILY)
-    if (documentQuirks.needsGoogleMapsScrollingQuirk()) {
-        static MainThreadNeverDestroyed<const AtomString> className("PUtLdf"_s);
-        if (is<HTMLBodyElement>(*m_element) && m_element->hasClassName(className))
-            style.setUsedTouchAction(CSS::Keyword::Auto { });
-    }
-    // netflix.com rdar://178545839
-    if (documentQuirks.needsNetflixVolumeSliderQuirk()) {
-        static MainThreadNeverDestroyed<const QualifiedName> dataUiaAttr(nullAtom(), "data-uia"_s, nullAtom());
-        static MainThreadNeverDestroyed<const AtomString> scrubberValue("scrubber"_s);
-        static MainThreadNeverDestroyed<const AtomString> verticalValue("vertical"_s);
-        if (is<HTMLDivElement>(*m_element)
-            && m_element->attributeWithoutSynchronization(dataUiaAttr) == scrubberValue
-            && m_element->attributeWithoutSynchronization(HTMLNames::aria_orientationAttr) == verticalValue)
-            style.setUsedTouchAction(CSS::Keyword::None { });
-    }
-    if (documentQuirks.needsFacebookStoriesCreationFormQuirk(*m_element, style))
-        style.setDisplayMaintainingOriginalDisplay(DisplayType::BlockFlex);
-#endif // PLATFORM(IOS_FAMILY)
-
     if (documentQuirks.needsFacebookRemoveNotSupportedQuirk()) {
         static MainThreadNeverDestroyed<const AtomString> className("xnw9j1v"_s);
         if (is<HTMLDivElement>(*m_element) && m_element->hasClassName(className))
@@ -1096,31 +1034,6 @@ void Adjuster::adjustForSiteSpecificQuirks(Style::ComputedStyle& style) const
         animations = Style::Animations { WTF::move(menuGrowLeftAnimation), WTF::move(menuFadeInAnimation) };
         animations.prepareForUse();
     }
-
-#if PLATFORM(IOS_FAMILY)
-    if (documentQuirks.needsClaudeSidebarViewportUnitQuirk(protect(*m_element), style))
-        style.setHeight(PreferredSize::Fixed { viewportInputsFor(m_document, m_session).dynamicViewportSize->height() });
-
-    if (documentQuirks.needsAmazonDesignMenuViewportUnitQuirk(style, m_parentStyle)) {
-        if (auto fixedHeight = style.height().tryFixed()) {
-            auto resolvedHeight = fixedHeight->resolveZoom(ZoomFactor::none());
-            auto viewport = viewportInputsFor(m_document, m_session);
-            auto defaultViewportHeight = viewport.defaultViewportSize->height();
-            auto dynamicViewportHeight = viewport.dynamicViewportSize->height();
-            style.setHeight(PreferredSize::Fixed { resolvedHeight - (defaultViewportHeight - dynamicViewportHeight) });
-        }
-    }
-#endif
-
-#if PLATFORM(MAC)
-    if (documentQuirks.needsZomatoEmailLoginLabelQuirk()) {
-        static MainThreadNeverDestroyed<const AtomString> class1("eNjKGZ"_s);
-        if (is<HTMLLabelElement>(*m_element)
-            && m_element->hasClassName(class1)
-            && style.backgroundColor() == Color { WebCore::Color::white })
-            style.setBackgroundColor({ WebCore::Color::transparentBlack });
-    }
-#endif
 
     if (documentQuirks.needsInstagramResizingReelsQuirk(protect(*m_element), style, m_parentStyle))
         style.setFlexGrow(1);

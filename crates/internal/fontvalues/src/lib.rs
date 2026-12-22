@@ -17,6 +17,10 @@
 //! assert_eq!(select_face(bold, &faces), Some(1));
 //! ```
 
+#![no_std]
+
+extern crate alloc;
+
 // The native code needs WTF, the graphics value types and the generic family names; naming the crates makes their
 // static libraries part of the link.
 extern crate gfxtypes;

@@ -1,9 +1,10 @@
 //! Strings across the ABI: UTF-8 with an explicit length, borrowed going in ([`Str`], [`StrSlice`]) and owned
 //! coming out ([`OwnedString`], [`StringArray`]).
 
-use std::ffi::c_char;
-use std::fmt;
-use std::marker::PhantomData;
+use alloc::{borrow::ToOwned, string::String, vec::Vec};
+use core::ffi::c_char;
+use core::fmt;
+use core::marker::PhantomData;
 
 use crate::sys;
 
@@ -20,7 +21,7 @@ pub struct Str<'a> {
 
 impl<'a> Str<'a> {
     /// The null string.
-    pub const NULL: Str<'static> = Str { data: std::ptr::null(), len: 0, _borrow: PhantomData };
+    pub const NULL: Str<'static> = Str { data: core::ptr::null(), len: 0, _borrow: PhantomData };
 
     /// Borrow `text`.
     pub const fn new(text: &'a str) -> Self {
@@ -44,7 +45,7 @@ impl<'a> Str<'a> {
     /// The bytes, or `None` for the null string.
     pub fn as_bytes(&self) -> Option<&'a [u8]> {
         // SAFETY: a non-null Str always borrows `len` bytes for 'a (its constructors guarantee it).
-        (!self.data.is_null()).then(|| unsafe { std::slice::from_raw_parts(self.data.cast(), self.len) })
+        (!self.data.is_null()).then(|| unsafe { core::slice::from_raw_parts(self.data.cast(), self.len) })
     }
 }
 
@@ -80,7 +81,7 @@ pub struct StrSlice<'a> {
 
 impl<'a> StrSlice<'a> {
     /// The null list (an absent `sequence<DOMString>?`).
-    pub const NULL: StrSlice<'static> = StrSlice { items: std::ptr::null(), len: 0, _borrow: PhantomData };
+    pub const NULL: StrSlice<'static> = StrSlice { items: core::ptr::null(), len: 0, _borrow: PhantomData };
 
     pub fn new(items: &'a [Str<'a>]) -> Self {
         StrSlice { items: items.as_ptr(), len: items.len(), _borrow: PhantomData }
@@ -114,9 +115,9 @@ impl OwnedString {
             return None;
         }
         // SAFETY: a non-null margen_string owns `len` bytes until it is freed.
-        let bytes = unsafe { std::slice::from_raw_parts(self.data.cast::<u8>(), self.len) };
+        let bytes = unsafe { core::slice::from_raw_parts(self.data.cast::<u8>(), self.len) };
         // The engine only produces valid UTF-8; fall back to an empty string rather than trust a broken library.
-        Some(std::str::from_utf8(bytes).unwrap_or_else(|_| {
+        Some(core::str::from_utf8(bytes).unwrap_or_else(|_| {
             debug_assert!(false, "the engine returned invalid UTF-8");
             ""
         }))

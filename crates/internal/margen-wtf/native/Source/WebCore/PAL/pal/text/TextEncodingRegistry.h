@@ -28,10 +28,6 @@
 #include <memory>
 #include <wtf/Forward.h>
 
-#if PLATFORM(COCOA)
-#include <CoreFoundation/CoreFoundation.h>
-#endif
-
 namespace PAL {
 
 class TextCodec;
@@ -49,9 +45,5 @@ bool isJapaneseEncoding(ASCIILiteral canonicalEncodingName);
 bool shouldShowBackslashAsCurrencySymbolIn(ASCIILiteral canonicalEncodingName);
 
 PAL_EXPORT String defaultTextEncodingNameForSystemLanguage();
-
-#if PLATFORM(COCOA)
-PAL_EXPORT CFStringEncoding webDefaultCFStringEncoding();
-#endif
 
 } // namespace PAL

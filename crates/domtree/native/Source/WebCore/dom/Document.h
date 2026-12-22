@@ -1107,13 +1107,6 @@ public:
     // specified in an HTML file.
     void processMetaHttpEquiv(const String& equiv, const AtomString& content, bool isInDocumentHead);
 
-#if PLATFORM(IOS_FAMILY)
-    void processFormatDetection(const String&);
-
-    // Called when <meta name="apple-mobile-web-app-orientations"> changes.
-    void processWebAppOrientations();
-#endif
-
 #if ENABLE(CONTENT_CHANGE_OBSERVER)
     ContentChangeObserver* contentChangeObserverIfExists() { return m_contentChangeObserver.get(); }
     WEBCORE_EXPORT ContentChangeObserver& contentChangeObserver();
@@ -1432,14 +1425,6 @@ public:
 #pragma clang diagnostic pop
 #endif
 
-#if ENABLE(DEVICE_ORIENTATION) && PLATFORM(IOS_FAMILY)
-    DeviceMotionController& NODELETE deviceMotionController() const;
-    WEBCORE_EXPORT void simulateDeviceMotionChange(double xAcceleration, double yAcceleration, double zAcceleration, double xAccelerationIncludingGravity, double yAccelerationIncludingGravity, double zAccelerationIncludingGravity, double xRotationRate, double yRotationRate, double zRotationRate);
-
-    DeviceOrientationController& NODELETE deviceOrientationController() const;
-    WEBCORE_EXPORT void simulateDeviceOrientationChange(double alpha, double beta, double gamma);
-#endif
-
     WEBCORE_EXPORT double monotonicTimestamp() const;
     const DocumentEventTiming& eventTiming() const LIFETIME_BOUND { return m_eventTiming; }
 
@@ -1623,9 +1608,6 @@ public:
 #endif
     void pageMutedStateDidChange();
     void visibilityAdjustmentStateDidChange();
-#if PLATFORM(IOS_FAMILY)
-    void sceneIdentifierDidChange();
-#endif
 
     bool hasEverHadSelectionInsideTextFormControl() const { return m_hasEverHadSelectionInsideTextFormControl; }
     void setHasEverHadSelectionInsideTextFormControl() { m_hasEverHadSelectionInsideTextFormControl = true; }
@@ -2332,13 +2314,6 @@ private:
 
     MonotonicTime m_lastHandledUserGestureTimestamp;
     MonotonicTime m_userActivatedMediaFinishedPlayingTimestamp;
-
-#if ENABLE(DEVICE_ORIENTATION) && PLATFORM(IOS_FAMILY)
-    std::unique_ptr<DeviceMotionClient> m_deviceMotionClient;
-    std::unique_ptr<DeviceMotionController> m_deviceMotionController;
-    std::unique_ptr<DeviceOrientationClient> m_deviceOrientationClient;
-    std::unique_ptr<DeviceOrientationController> m_deviceOrientationController;
-#endif
 
     Timer m_pendingTasksTimer;
     Vector<Task> m_pendingTasks;

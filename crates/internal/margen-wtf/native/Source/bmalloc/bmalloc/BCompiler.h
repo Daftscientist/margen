@@ -64,13 +64,6 @@
 #define BCOMPILER_GCC_COMPATIBLE 1
 #endif
 
-#if defined(_MSC_VER)
-#define BCOMPILER_MSVC 1
-#if _MSC_VER < 1910
-#error "Please use a newer version of Visual Studio. WebKit requires VS2017 or newer to compile."
-#endif
-#endif
-
 /* BNO_RETURN */
 
 #if !defined(BNO_RETURN)
@@ -155,7 +148,7 @@
 #if BCOMPILER(CLANG)
 #if __SIZEOF_POINTER__ == 8
 #if !defined(BMUST_TAIL_CALL) && defined(__cplusplus) && defined(__has_cpp_attribute)
-#if __has_cpp_attribute(clang::musttail) && !defined(__powerpc__) && !defined(_WIN32)
+#if __has_cpp_attribute(clang::musttail) && !defined(__powerpc__)
 #define BMUST_TAIL_CALL [[clang::musttail]]
 #endif
 #endif

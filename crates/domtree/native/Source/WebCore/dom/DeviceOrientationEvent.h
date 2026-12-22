@@ -51,16 +51,9 @@ public:
     std::optional<double> NODELETE beta() const;
     std::optional<double> NODELETE gamma() const;
 
-#if PLATFORM(IOS_FAMILY)
-    std::optional<double> compassHeading() const;
-    std::optional<double> compassAccuracy() const;
-
-    void initDeviceOrientationEvent(const AtomString& type, bool bubbles, bool cancelable, std::optional<double> alpha, std::optional<double> beta, std::optional<double> gamma, std::optional<double> compassHeading, std::optional<double> compassAccuracy);
-#else
     std::optional<bool> NODELETE absolute() const;
 
     void initDeviceOrientationEvent(const AtomString& type, bool bubbles, bool cancelable, std::optional<double> alpha, std::optional<double> beta, std::optional<double> gamma, std::optional<bool> absolute);
-#endif
 
 private:
     DeviceOrientationEvent();

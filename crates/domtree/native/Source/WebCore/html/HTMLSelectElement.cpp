@@ -86,9 +86,7 @@
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringBuilder.h>
 
-#if !PLATFORM(IOS_FAMILY)
 #include <WebCore/PopupMenu.h>
-#endif
 
 namespace WebCore {
 
@@ -171,12 +169,10 @@ HTMLSelectElement::~HTMLSelectElement() = default;
 
 void HTMLSelectElement::didDetachRenderers()
 {
-#if !PLATFORM(IOS_FAMILY)
     if (RefPtr popup = m_popup)
         popup->hide();
     m_popup = nullptr;
     setPopupIsVisible(false);
-#endif
     HTMLFormControlElement::didDetachRenderers();
 }
 
@@ -336,20 +332,12 @@ bool HTMLSelectElement::valueMissing() const
 
 bool HTMLSelectElement::usesMenuList() const
 {
-#if !PLATFORM(IOS_FAMILY)
     return !m_multiple && m_size <= 1;
-#else
-    return true;
-#endif
 }
 
 bool HTMLSelectElement::usesMenuListDeprecated() const
 {
-#if !PLATFORM(IOS_FAMILY)
     return !m_multiple && m_size <= 1;
-#else
-    return !m_multiple;
-#endif
 }
 
 bool HTMLSelectElement::usesBaseAppearancePicker() const
@@ -936,12 +924,7 @@ bool HTMLSelectElement::isRequiredFormControl() const
 
 bool HTMLSelectElement::willRespondToMouseClickEventsWithEditability(Editability editability) const
 {
-#if PLATFORM(IOS_FAMILY)
-    UNUSED_PARAM(editability);
-    return !isDisabledFormControl();
-#else
     return HTMLFormControlElement::willRespondToMouseClickEventsWithEditability(editability);
-#endif
 }
 
 // Returns the 1st valid item |skip| items from |listIndex| in direction |direction| if there is one.
@@ -1114,11 +1097,7 @@ void HTMLSelectElement::updateListBoxSelection(bool deselectOtherOptions)
 {
     ASSERT(renderer());
 
-#if !PLATFORM(IOS_FAMILY)
     ASSERT(rendererOperations().hasRendererOfClass(*this, FormControlRendererClass::ListBox) || m_multiple);
-#else
-    ASSERT(rendererOperations().hasRendererOfClass(*this, FormControlRendererClass::MenuList) || m_multiple);
-#endif
 
     ASSERT(!listItems().size() || m_activeSelectionAnchorIndex >= 0);
 
@@ -1190,16 +1169,11 @@ void HTMLSelectElement::dispatchChangeEventForMenuList()
 
 void HTMLSelectElement::scrollToSelection()
 {
-#if !PLATFORM(IOS_FAMILY)
     if (usesMenuList())
         return;
 
     if (auto* renderer = rendererHandle())
         renderer->elementStateDidChange(ElementRendererUpdate::SelectionChanged);
-#else
-    if (auto* renderer = rendererHandle())
-        renderer->repaint();
-#endif
 }
 
 void HTMLSelectElement::setOptionsChangedOnRenderer()
@@ -1207,13 +1181,11 @@ void HTMLSelectElement::setOptionsChangedOnRenderer()
     if (auto* renderer = rendererHandle())
         renderer->elementStateDidChange(ElementRendererUpdate::OptionsChanged);
 
-#if !PLATFORM(IOS_FAMILY)
     if (!m_popupIsVisible)
         return;
 
     if (RefPtr popup = m_popup)
         popup->updateFromElement();
-#endif
 }
 
 const Vector<WeakPtr<HTMLElement, WeakPtrImplWithEventTargetData>>& HTMLSelectElement::listItems() const
@@ -1621,7 +1593,6 @@ void HTMLSelectElement::reset()
     invalidateButtonText();
 }
 
-#if !PLATFORM(WIN)
 
 bool HTMLSelectElement::platformHandleKeydownEvent(KeyboardEvent* event)
 {
@@ -1648,7 +1619,6 @@ bool HTMLSelectElement::platformHandleKeydownEvent(KeyboardEvent* event)
     return false;
 }
 
-#endif
 
 static bool isClickInsidePopover(SelectPopoverElement* popover, Event& event)
 {
@@ -1785,19 +1755,13 @@ void HTMLSelectElement::menuListDefaultEventHandler(Event& event)
     if (RefPtr mouseEvent = dynamicDowncast<MouseEvent>(event); event.type() == eventNames.mousedownEvent && mouseEvent && mouseEvent->button() == MouseButton::Left) {
         focus();
         protect(document())->updateStyleIfNeeded();
-#if !PLATFORM(IOS_FAMILY)
         if (!renderer() || !usesMenuList()) {
-#else
-        if (!usesBaseAppearancePicker()) {
-#endif
             event.setDefaultHandled();
             return;
         }
         if (m_popupIsVisible) {
             if (!usesBaseAppearancePicker()) {
-#if !PLATFORM(IOS_FAMILY)
                 hidePopup();
-#endif
                 hidePickerPopoverElement();
             } else if (!isClickInsidePopover(protect(m_popover), event))
                 hidePickerPopoverElement();
@@ -1808,12 +1772,10 @@ void HTMLSelectElement::menuListDefaultEventHandler(Event& event)
         return;
     }
 
-#if !PLATFORM(IOS_FAMILY)
     if (event.type() == eventNames.blurEvent && !focused()) {
         if (m_popupIsVisible)
             hidePopup();
     }
-#endif
 }
 
 void HTMLSelectElement::updateSelectedState(int listIndex, bool multi, bool shift)
@@ -1892,11 +1854,7 @@ void HTMLSelectElement::listBoxDefaultEventHandler(Event& event)
         int listIndex = rendererOperations().listBoxIndexAtOffset(*this, toIntSize(localOffset));
         if (listIndex >= 0) {
             if (!isDisabledFormControl()) {
-#if PLATFORM(COCOA)
-                updateSelectedState(listIndex, mouseEvent->metaKey(), mouseEvent->shiftKey());
-#else
                 updateSelectedState(listIndex, mouseEvent->ctrlKey(), mouseEvent->shiftKey());
-#endif
             }
             if (host)
                 host->interaction().setMouseDownMayStartAutoscroll();
@@ -2018,11 +1976,7 @@ void HTMLSelectElement::listBoxDefaultEventHandler(Event& event)
             ASSERT_UNUSED(listItems, !listItems.size() || static_cast<size_t>(endIndex) < listItems.size());
             setActiveSelectionEndIndex(endIndex);
 
-#if PLATFORM(COCOA)
-            m_allowsNonContiguousSelection = m_multiple && document().settings().spatialNavigationEnabled();
-#else
             m_allowsNonContiguousSelection = m_multiple && (document().settings().spatialNavigationEnabled() || keyboardEvent->ctrlKey());
-#endif
             bool selectNewItem = keyboardEvent->shiftKey() || !m_allowsNonContiguousSelection;
 
             if (selectNewItem)
@@ -2181,13 +2135,6 @@ unsigned HTMLSelectElement::length() const
     return options;
 }
 
-#if PLATFORM(IOS_FAMILY)
-NO_RETURN_DUE_TO_ASSERT
-void HTMLSelectElement::showPopup()
-{
-    ASSERT_NOT_REACHED();
-}
-#else
 void HTMLSelectElement::showPopup()
 {
     if (m_popupIsVisible)
@@ -2227,7 +2174,6 @@ void HTMLSelectElement::hidePopup()
     if (RefPtr popup = m_popup)
         popup->hide();
 }
-#endif
 
 void HTMLSelectElement::setPopupIsVisible(bool visible)
 {
@@ -2243,9 +2189,7 @@ bool HTMLSelectElement::isOpen() const
 void HTMLSelectElement::showPickerInternal()
 {
     if (!usesBaseAppearancePicker()) {
-#if !PLATFORM(IOS_FAMILY)
         showPopup();
-#endif
         return;
     }
     if (RefPtr popover = m_popover) {
@@ -2538,33 +2482,8 @@ int HTMLSelectElement::listSize() const
 
 void HTMLSelectElement::popupDidHide()
 {
-#if !PLATFORM(IOS_FAMILY)
     setPopupIsVisible(false);
-#endif
 }
-
-#if PLATFORM(WPE)
-void HTMLSelectElement::showFallbackPopupMenu()
-{
-    if (!rendererHandle())
-        return;
-
-    RefPtr host = document().boundHost();
-    if (!host)
-        return;
-
-    FrameViewRetention frameView { document().boundHost() };
-    if (!frameView)
-        return;
-
-    m_popup = FallbackPopupMenu::create(*this);
-
-    FloatPoint absTopLeft = DOMLayerRegistry::render().layoutQueries(document()).localToAbsolute(*this, FloatPoint(), CoordinateTransforms::Use);
-    IntRect absBounds = rendererOperations().absoluteBoundingBoxRectIgnoringTransforms(*this);
-    absBounds.setLocation(roundedIntPoint(absTopLeft));
-    protect(m_popup)->show(absBounds, *frameView.get(), optionToListIndex(selectedIndex()));
-}
-#endif
 
 bool HTMLSelectElement::itemIsSeparator(unsigned listIndex) const
 {
@@ -2587,46 +2506,10 @@ bool HTMLSelectElement::itemIsSelected(unsigned listIndex) const
     return option && option->selected();
 }
 
-#if !PLATFORM(COCOA)
 void HTMLSelectElement::setTextFromItem(unsigned listIndex)
 {
     updateButtonText(nullptr, listToOptionIndex(listIndex));
 }
-#endif
-
-#if PLATFORM(WIN)
-int HTMLSelectElement::clientInsetLeft() const
-{
-    return 0;
-}
-
-int HTMLSelectElement::clientInsetRight() const
-{
-    return 0;
-}
-
-LayoutUnit HTMLSelectElement::clientPaddingLeft() const
-{
-    return rendererOperations().menuListClientPaddingLeft(*this);
-}
-
-LayoutUnit HTMLSelectElement::clientPaddingRight() const
-{
-    return rendererOperations().menuListClientPaddingRight(*this);
-}
-
-FontSelector* HTMLSelectElement::fontSelector() const
-{
-    return protect(document())->fontSelector();
-}
-
-HostWindow* HTMLSelectElement::hostWindow() const
-{
-    if (rendererHandle() && usesMenuList())
-        return rendererOperations().hostWindow(*this);
-    return nullptr;
-}
-#endif
 
 void HTMLSelectElement::didUpdateActiveOption(int optionIndex)
 {

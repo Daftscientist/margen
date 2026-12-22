@@ -2,6 +2,7 @@
 //! created them, so every call into the native code runs on the process's one engine thread
 //! ([`margen_wtf::engine`]), once `webnames` has built the generic family names there.
 
+use alloc::string::String;
 use crate::sys::margen_fontcore_string_free;
 
 /// Run `job` on the engine thread and return its result.
@@ -35,11 +36,11 @@ impl<T> Native<T> {
 }
 
 /// A string the native side allocated with malloc, copied into Rust and freed.
-pub(crate) unsafe fn take_string(ptr: *mut std::os::raw::c_char, len: usize) -> Option<String> {
+pub(crate) unsafe fn take_string(ptr: *mut core::ffi::c_char, len: usize) -> Option<String> {
     if ptr.is_null() {
         return None;
     }
-    let bytes = std::slice::from_raw_parts(ptr.cast::<u8>(), len);
+    let bytes = core::slice::from_raw_parts(ptr.cast::<u8>(), len);
     let string = String::from_utf8_lossy(bytes).into_owned();
     margen_fontcore_string_free(ptr);
     Some(string)

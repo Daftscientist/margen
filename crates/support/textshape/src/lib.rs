@@ -20,6 +20,10 @@
 //! assert_eq!(select_face(bold, &faces), Some(1));
 //! ```
 
+#![no_std]
+
+extern crate alloc;
+
 // The native code needs WTF, the font classes (fontcore), the font values, the generic family names, SharedBuffer
 // (resload) and Skia's fonts; naming the crates makes their static libraries, and the system libraries Skia links,
 // part of the link.

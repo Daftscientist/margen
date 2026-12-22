@@ -39,10 +39,6 @@
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringToIntegerConversion.h>
 
-#if OS(DARWIN)
-#include <sys/sysctl.h>
-#endif
-
 namespace WTF {
 
 static ALWAYS_INLINE UInt128 NODELETE convertRandomUInt128ToUUIDVersion4(UInt128 buffer)
@@ -188,19 +184,7 @@ String createVersion4UUIDStringWeak()
 
 String bootSessionUUIDString()
 {
-#if OS(DARWIN)
-    static NeverDestroyed<String> bootSessionUUID = []() -> String {
-        constexpr size_t maxUUIDLength = 37;
-        std::array<char, maxUUIDLength> uuid;
-        size_t uuidLength = maxUUIDLength;
-        if (sysctlbyname("kern.bootsessionuuid", uuid.data(), &uuidLength, nullptr, 0))
-            return { };
-        return std::span<const char> { uuid }.first(uuidLength - 1);
-    }();
-    return bootSessionUUID;
-#else
     return String();
-#endif
 }
 
 bool isVersion4UUID(StringView value)

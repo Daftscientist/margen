@@ -25,7 +25,7 @@
 
 #pragma once
 
-#if OS(LINUX) || OS(HAIKU)
+#if OS(LINUX)
 
 #include <wtf/ForbidHeapAllocation.h>
 
@@ -47,4 +47,4 @@ public:
 
 using WTF::ProcessMemoryStatus;
 
-#endif // OS(LINUX) || OS(HAIKU)
+#endif

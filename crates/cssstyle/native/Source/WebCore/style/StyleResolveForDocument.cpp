@@ -64,10 +64,6 @@ Style::ComputedStyle resolveDocumentStyle(const Document& document)
 
     // This overrides any -webkit-user-modify inherited from the parent iframe.
     documentStyle.setUserModify(document.inDesignMode() ? UserModify::ReadWrite : UserModify::ReadOnly);
-#if PLATFORM(IOS_FAMILY)
-    if (document.inDesignMode())
-        documentStyle.setTextSizeAdjust(CSS::Keyword::None { });
-#endif
 
     Adjuster::adjustEventListenerRegionTypesForRootStyle(documentStyle, document);
     

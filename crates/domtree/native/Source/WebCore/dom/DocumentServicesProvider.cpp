@@ -61,9 +61,6 @@ public:
     RenderBlock* dragCaretRenderer() const final { return { }; }
     void paintDragCaret(GraphicsContext& arg0, const LayoutPoint& arg1) const final {  }
     bool dragCaretIsContentEditable() const final { return false; }
-#if PLATFORM(IOS_FAMILY)
-    bool shouldDrawVisuallyContiguousBidiSelection() const final { return false; }
-#endif
     bool defaultParagraphSeparatorIsDiv() const final { return true; }
     EditingBehavior behavior() const final { return EditingBehavior { EditingBehaviorType::Unix }; }
     bool markedTextMatchesAreHighlighted() const final { return false; }

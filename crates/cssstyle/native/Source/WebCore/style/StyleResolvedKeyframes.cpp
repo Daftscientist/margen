@@ -42,6 +42,7 @@
 #include "TranslateTransformOperation.h"
 #include <wtf/CryptographicallyRandomNumber.h>
 #include <wtf/ZippedRange.h>
+#include <wtf/Threading.h>
 
 namespace WebCore {
 
@@ -134,8 +135,8 @@ static const StyleRuleKeyframe& zeroPercentKeyframe()
     using namespace CSS::Literals;
 
     static LazyNeverDestroyed<Ref<StyleRuleKeyframe>> rule;
-    static std::once_flag onceFlag;
-    std::call_once(onceFlag, [] {
+    static OnceFlag onceFlag;
+    callOnce(onceFlag, [] {
         rule.construct(StyleRuleKeyframe::create(MutableStyleProperties::create()));
         rule.get()->setKey({ CSSValueNormal, 0_css_percentage });
     });
@@ -147,8 +148,8 @@ static const StyleRuleKeyframe& hundredPercentKeyframe()
     using namespace CSS::Literals;
 
     static LazyNeverDestroyed<Ref<StyleRuleKeyframe>> rule;
-    static std::once_flag onceFlag;
-    std::call_once(onceFlag, [] {
+    static OnceFlag onceFlag;
+    callOnce(onceFlag, [] {
         rule.construct(StyleRuleKeyframe::create(MutableStyleProperties::create()));
         rule.get()->setKey({ CSSValueNormal, 100_css_percentage });
     });

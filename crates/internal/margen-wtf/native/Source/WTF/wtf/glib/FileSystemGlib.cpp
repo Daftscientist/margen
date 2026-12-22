@@ -28,10 +28,8 @@
 #include <wtf/text/MakeString.h>
 #include <wtf/text/WTFString.h>
 
-#if !OS(WINDOWS)
 #include <limits.h>
 #include <unistd.h>
-#endif
 
 namespace WTF {
 
@@ -46,9 +44,6 @@ bool validRepresentation(const CString& representation)
 // Converts a string to something suitable to be displayed to the user.
 String filenameForDisplay(const String& string)
 {
-#if OS(WINDOWS)
-    return string;
-#else
     auto filename = fileSystemRepresentation(string);
     if (!validRepresentation(filename))
         return string;
@@ -57,7 +52,6 @@ String filenameForDisplay(const String& string)
     if (!display)
         return string;
     return String::fromUTF8(display.get());
-#endif
 }
 
 #if OS(LINUX)
@@ -69,30 +63,8 @@ CString currentExecutablePath()
         return { };
     return CString(unsafeMakeSpan(readLinkBuffer.data(), static_cast<size_t>(result)));
 }
-#elif OS(HURD)
-CString currentExecutablePath()
-{
-    return { };
-}
-#elif OS(QNX)
-#include <fcntl.h>
-
-CString currentExecutablePath()
-{
-    static char readBuffer[PATH_MAX];
-    int selfFd = open("/proc/self/exefile", O_RDONLY);
-    ssize_t result = read(selfFd, readBuffer, sizeof(readBuffer));
-    close(selfFd);
-    if (result <= 0)
-        return { };
-    return CString(unsafeMakeSpan(readBuffer, static_cast<size_t>(result)));
-}
 #elif OS(UNIX)
-#if OS(NETBSD)
-#define _PROC_CURPROC_PATH "/proc/curproc/exe"
-#else
 #define _PROC_CURPROC_PATH "/proc/curproc/file"
-#endif
 CString currentExecutablePath()
 {
     static char readLinkBuffer[PATH_MAX];
@@ -100,17 +72,6 @@ CString currentExecutablePath()
     if (result <= 0)
         return { };
     return CString(unsafeMakeSpan(readLinkBuffer, static_cast<size_t>(result)));
-}
-#elif OS(WINDOWS)
-CString currentExecutablePath()
-{
-    static WCHAR buffer[MAX_PATH];
-    DWORD length = GetModuleFileNameW(0, buffer, MAX_PATH);
-    if (!length || (length == MAX_PATH && GetLastError() == ERROR_INSUFFICIENT_BUFFER))
-        return { };
-
-    String path(buffer, length);
-    return path.utf8();
 }
 #endif
 

@@ -28,16 +28,6 @@
 #include <wtf/FastMalloc.h>
 #include <wtf/Platform.h>
 
-#if USE(APPLE_INTERNAL_SDK)
-#include <sys/kdebug_private.h>
-#define HAVE_KDEBUG_H 1
-#endif
-
-#if OS(DARWIN)
-#include <cinttypes>
-#include <sys/types.h>
-#endif
-
 // No namespaces because this file has to be includable from C and Objective-C.
 
 // Reserved kdebug codes. Do not change these.
@@ -187,7 +177,7 @@ enum TracePointCode {
     WakeUpAndApplyDisplayListStart,
     WakeUpAndApplyDisplayListEnd,
 
-#if PLATFORM(GTK) || PLATFORM(WPE)
+#if PLATFORM(GTK)
     GTKWPEPortRange = 20000,
 
     LayerTreeHostRenderingUpdateStart,
@@ -257,168 +247,7 @@ using WTF::tracePoint;
 
 #endif // __cplusplus
 
-#if HAVE(OS_SIGNPOST)
-
-#include <os/signpost.h>
-#include <wtf/Seconds.h>
-
-WTF_EXTERN_C_BEGIN
-
-WTF_EXPORT_PRIVATE extern bool WTFSignpostIndirectLoggingEnabled;
-
-WTF_EXPORT_PRIVATE os_log_t WTFSignpostLogHandle();
-WTF_EXPORT_PRIVATE bool WTFSignpostHandleIndirectLog(os_log_t, pid_t, std::span<const char> nullTerminatedLogString);
-
-WTF_EXPORT_PRIVATE uint64_t WTFCurrentContinuousTime(Seconds deltaFromNow);
-
-WTF_EXTERN_C_END
-
-#define FOR_EACH_WTF_SIGNPOST_NAME(M) \
-    M(AccessibilityIsolatedTreeApplyPendingChanges) \
-    M(InitialAccessibilityIsolatedTreeBuild) \
-    M(DataTask) \
-    M(NavigationAndPaintTiming) \
-    M(ExecuteScriptElement) \
-    M(RegisterImportMap) \
-    M(JSCGarbageCollector) \
-    M(JSCJITCompiler) \
-    M(JSCJITPlanQueued) \
-    M(JSCJITPlanReady) \
-    M(JSCJSGlobalObject) \
-    M(IPCConnection) \
-    M(StreamClientConnection) \
-    M(ScrollingPerformanceTestFingerDownInterval) \
-    M(ScrollingPerformanceTestMomentumInterval) \
-    M(UpdateAccessibilityIsolatedTree) \
-    M(WebKitPerformance) \
-    M(UserScript) \
-    M(ProcessPrewarming) \
-    M(JSScriptRef) \
-    M(NetworkCacheHit) \
-    M(NetworkCacheMiss) \
-    M(PLTSubresourceLoading) \
-    M(EvaluateJavaScript) \
-    M(EvaluateJavaScriptFromBuffer) \
-
-#define DECLARE_WTF_SIGNPOST_NAME_ENUM(name) WTFOSSignpostName ## name,
-
-enum WTFOSSignpostName {
-    FOR_EACH_WTF_SIGNPOST_NAME(DECLARE_WTF_SIGNPOST_NAME_ENUM)
-    WTFOSSignpostNameCount,
-};
-
-enum WTFOSSignpostType {
-    WTFOSSignpostTypeEmitEvent,
-    WTFOSSignpostTypeBeginInterval,
-    WTFOSSignpostTypeEndInterval,
-    WTFOSSignpostTypeCount,
-};
-
-#endif
-
-#if HAVE(OS_SIGNPOST)
-
-#if HAVE(KDEBUG_H)
-// By default, os_signpost always emits signpost data to logd. We want to avoid that for WebKit
-// signposts. Instead, we use kdebug_is_enabled to make WebKit's os_signposts behave like kdebug
-// trace points (i.e. we only enable them if a tracing tool is active).
-#define WTFSignpostsEnabled() kdebug_is_enabled(KDBG_EVENTID(DBG_APPS, DBG_APPS_WEBKIT_MISC, 0))
-#else
-#define WTFSignpostsEnabled() true
-#endif
-
-// The first argument to WTF{Emit,Begin,End}Signpost is a pointer or uintptr_t that can be used to
-// disambiguate nested intervals with the same name (i.e. used to create an os_signpost_id). If you
-// don't care about handling nested intervals, then pass `nullptr` as the pointer argument.
-//
-// The second argument to these signpost APIs is a signpost name that must be listed in the
-// FOR_EACH_WTF_SIGNPOST_NAME macro above.
-//
-// The third (or more) arguments are an optional os_log-compatible format string followed by
-// arguments for the format string.
-//
-// These macros will emit signposts into logd's buffer only when the DBG_APPS kdebug class is
-// enabled. The DBG_APPS kdebug class is enabled automatically by certain internal profiling tools,
-// but is not enabled by tailspin. This means we generally emit signposts only if a developer is
-// actively profiling their system.
-#define WTFEmitSignpost(pointer, name, ...) WTFEmitSignpostWithTimeDelta((pointer), name, Seconds(), ##__VA_ARGS__)
-#define WTFBeginSignpost(pointer, name, ...) WTFBeginSignpostWithTimeDelta((pointer), name, Seconds(), ##__VA_ARGS__)
-#define WTFEndSignpost(pointer, name, ...) WTFEndSignpostWithTimeDelta((pointer), name, Seconds(), ##__VA_ARGS__)
-
-#define WTFEmitSignpostAlways(pointer, name, ...) WTFEmitSignpostAlwaysWithTimeDelta((pointer), name, Seconds(), ##__VA_ARGS__)
-#define WTFBeginSignpostAlways(pointer, name, ...) WTFBeginSignpostAlwaysWithTimeDelta((pointer), name, Seconds(), ##__VA_ARGS__)
-#define WTFEndSignpostAlways(pointer, name, ...) WTFEndSignpostAlwaysWithTimeDelta((pointer), name, Seconds(), ##__VA_ARGS__)
-
-// These work like WTF{Emit,Begin,End}Signpost, but offset the timestamp associated with the event
-// by timeDelta (which should of type WTF::Seconds).
-#define WTFEmitSignpostWithTimeDelta(pointer, name, timeDelta, ...) \
-    WTFEmitSignpostWithType(WTFOSSignpostTypeEmitEvent, os_signpost_event_emit, (pointer), name, WTFCurrentContinuousTime(timeDelta), " %{signpost.description:event_time}llu", "" __VA_ARGS__)
-
-#define WTFBeginSignpostWithTimeDelta(pointer, name, timeDelta, ...) \
-    WTFEmitSignpostWithType(WTFOSSignpostTypeBeginInterval, os_signpost_interval_begin, (pointer), name, WTFCurrentContinuousTime(timeDelta), " %{signpost.description:begin_time}llu", "" __VA_ARGS__)
-
-#define WTFEndSignpostWithTimeDelta(pointer, name, timeDelta, ...) \
-    WTFEmitSignpostWithType(WTFOSSignpostTypeEndInterval, os_signpost_interval_end, (pointer), name, WTFCurrentContinuousTime(timeDelta), " %{signpost.description:end_time}llu", "" __VA_ARGS__)
-
-#define WTFEmitSignpostAlwaysWithTimeDelta(pointer, name, timeDelta, ...) \
-    WTFEmitSignpostAlwaysWithType(WTFOSSignpostTypeEmitEvent, os_signpost_event_emit, (pointer), name, WTFCurrentContinuousTime(timeDelta), " %{signpost.description:event_time}llu", "" __VA_ARGS__)
-
-#define WTFBeginSignpostAlwaysWithTimeDelta(pointer, name, timeDelta, ...) \
-    WTFEmitSignpostAlwaysWithType(WTFOSSignpostTypeBeginInterval, os_signpost_interval_begin, (pointer), name, WTFCurrentContinuousTime(timeDelta), " %{signpost.description:begin_time}llu", "" __VA_ARGS__)
-
-#define WTFEndSignpostAlwaysWithTimeDelta(pointer, name, timeDelta, ...) \
-    WTFEmitSignpostAlwaysWithType(WTFOSSignpostTypeEndInterval, os_signpost_interval_end, (pointer), name, WTFCurrentContinuousTime(timeDelta), " %{signpost.description:end_time}llu", "" __VA_ARGS__)
-
-
-// These work like WTF{Emit,Begin,End}Signpost, but specific platform timestamp associated with the event.
-#define WTFEmitSignpostWithSpecificTime(pointer, name, specificTime, ...) \
-    WTFEmitSignpostWithType(WTFOSSignpostTypeEmitEvent, os_signpost_event_emit, (pointer), name, (specificTime), " %{signpost.description:event_time}llu", "" __VA_ARGS__)
-
-#define WTFBeginSignpostWithSpecificTime(pointer, name, specificTime, ...) \
-    WTFEmitSignpostWithType(WTFOSSignpostTypeBeginInterval, os_signpost_interval_begin, (pointer), name, (specificTime), " %{signpost.description:begin_time}llu", "" __VA_ARGS__)
-
-#define WTFEndSignpostWithSpecificTime(pointer, name, specificTime, ...) \
-    WTFEmitSignpostWithType(WTFOSSignpostTypeEndInterval, os_signpost_interval_end, (pointer), name, (specificTime), " %{signpost.description:end_time}llu", "" __VA_ARGS__)
-
-#define WTFEmitSignpostAlwaysWithSpecificTime(pointer, name, specificTime, ...) \
-    WTFEmitSignpostAlwaysWithType(WTFOSSignpostTypeEmitEvent, os_signpost_event_emit, (pointer), name, (specificTime), " %{signpost.description:event_time}llu", "" __VA_ARGS__)
-
-#define WTFBeginSignpostAlwaysWithSpecificTime(pointer, name, specificTime, ...) \
-    WTFEmitSignpostAlwaysWithType(WTFOSSignpostTypeBeginInterval, os_signpost_interval_begin, (pointer), name, (specificTime), " %{signpost.description:begin_time}llu", "" __VA_ARGS__)
-
-#define WTFEndSignpostAlwaysWithSpecificTime(pointer, name, specificTime, ...) \
-    WTFEmitSignpostAlwaysWithType(WTFOSSignpostTypeEndInterval, os_signpost_interval_end, (pointer), name, (specificTime), " %{signpost.description:end_time}llu", "" __VA_ARGS__)
-
-#define WTFEmitSignpostWithType(type, emitMacro, pointer, name, specificTime, timeFormat, format, ...) \
-    do { \
-        if (WTFSignpostsEnabled()) [[unlikely]] \
-            WTFEmitSignpostAlwaysWithType(type, emitMacro, pointer, name, specificTime, timeFormat, format, ##__VA_ARGS__); \
-    } while (0)
-
-#define WTFEmitSignpostAlwaysWithType(type, emitMacro, pointer, name, specificTime, timeFormat, format, ...) \
-    do { \
-        if (WTFSignpostIndirectLoggingEnabled) \
-            WTFEmitSignpostIndirectlyWithType(type, pointer, name, specificTime, format, ##__VA_ARGS__); \
-        else \
-            WTFEmitSignpostDirectlyWithType(emitMacro, pointer, name, format timeFormat, ##__VA_ARGS__, specificTime); \
-    } while (0)
-
-#define WTFEmitSignpostDirectlyWithType(emitMacro, pointer, name, format, ...) \
-    do { \
-        RetainPtr<os_log_t> wtfHandle = WTFSignpostLogHandle(); \
-        const void* wtfPointer = (const void *)(pointer); \
-        os_signpost_id_t wtfSignpostID = wtfPointer ? os_signpost_id_make_with_pointer(wtfHandle.get(), wtfPointer) : OS_SIGNPOST_ID_EXCLUSIVE; \
-WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN \
-        emitMacro(wtfHandle.get(), wtfSignpostID, #name, format, ##__VA_ARGS__); \
-WTF_ALLOW_UNSAFE_BUFFER_USAGE_END \
-    } while (0)
-
-#define WTFEmitSignpostIndirectlyWithType(type, pointer, name, specificTime, format, ...) \
-    WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN SUPPRESS_UNCOUNTED_LOCAL os_log(WTFSignpostLogHandle(), "type=%d name=%d p=%" PRIuPTR " ts=%llu " format, type, WTFOSSignpostName ## name, reinterpret_cast<uintptr_t>(pointer), specificTime, ##__VA_ARGS__) WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
-
-#define WTFSetCounter(name, value) do { } while (0)
-
-#elif USE(SYSPROF_CAPTURE)
+#if USE(SYSPROF_CAPTURE)
 
 #define WTFEmitSignpost(pointer, name, ...) \
     do { \

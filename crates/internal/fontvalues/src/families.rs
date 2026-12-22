@@ -1,6 +1,7 @@
 //! The generic font families (`serif`, `sans-serif`, `monospace`, ...) as an application configures them: one family
 //! name per generic family and script, with WebKit's fallbacks between scripts.
 
+use alloc::{borrow::ToOwned, string::String};
 use crate::engine::{on_engine_thread, take_string, Native};
 use crate::script::Script;
 use crate::sys::*;

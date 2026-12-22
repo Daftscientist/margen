@@ -36,11 +36,6 @@
 #include "ResourceResponse.h"
 #include <wtf/persistence/PersistentCoders.h>
 
-#if PLATFORM(COCOA)
-#include <wtf/cf/VectorCF.h>
-#include <wtf/spi/cocoa/SecuritySPI.h>
-#endif
-
 #if USE(GLIB)
 #include <wtf/glib/GSpanExtras.h>
 #endif
@@ -150,82 +145,7 @@ std::optional<WebCore::ResourceRequest> Coder<WebCore::ResourceRequest>::decodeF
     return { request };
 }
 
-#if PLATFORM(COCOA)
-
-} // namespace WTF::Persistence
-
-namespace WTF::Persistence {
-
-static void encodeCFData(Encoder& encoder, CFDataRef data)
-{
-    auto dataSpan = span(data);
-    encoder << static_cast<uint64_t>(dataSpan.size());
-    encoder.encodeFixedLengthData(dataSpan);
-}
-
-static std::optional<RetainPtr<CFDataRef>> decodeCFData(Decoder& decoder)
-{
-    std::optional<uint64_t> size;
-    decoder >> size;
-
-    if (!isInBounds<size_t>(*size)) [[unlikely]]
-        return std::nullopt;
-
-    auto buffer = decoder.bufferPointerForDirectRead(static_cast<size_t>(*size));
-    if (!buffer.data())
-        return std::nullopt;
-
-    return toCFData(buffer);
-}
-
-static void encodeSecTrustRef(Encoder& encoder, SecTrustRef trust)
-{
-    auto data = adoptCF(SecTrustSerialize(trust, nullptr));
-    if (!data) {
-        encoder << false;
-        return;
-    }
-
-    encoder << true;
-    encodeCFData(encoder, data.get());
-}
-
-static std::optional<RetainPtr<SecTrustRef>> decodeSecTrustRef(Decoder& decoder)
-{
-    std::optional<bool> hasTrust;
-    decoder >> hasTrust;
-    if (!hasTrust)
-        return std::nullopt;
-
-    if (!*hasTrust)
-        return { nullptr };
-
-    auto trustData = decodeCFData(decoder);
-    if (!trustData)
-        return std::nullopt;
-
-    auto trust = adoptCF(SecTrustDeserialize(trustData->get(), nullptr));
-    if (!trust)
-        return std::nullopt;
-
-    return trust;
-}
-
-void Coder<WebCore::CertificateInfo>::encodeForPersistence(Encoder& encoder, const WebCore::CertificateInfo& certificateInfo)
-{
-    encodeSecTrustRef(encoder, certificateInfo.trust().get());
-}
-
-std::optional<WebCore::CertificateInfo> Coder<WebCore::CertificateInfo>::decodeForPersistence(Decoder& decoder)
-{
-    auto trust = decodeSecTrustRef(decoder);
-    if (!trust)
-        return std::nullopt;
-
-    return WebCore::CertificateInfo(WTF::move(*trust));
-}
-
-#elif USE(CURL)
+#if USE(CURL)
 
 void Coder<WebCore::CertificateInfo>::encodeForPersistence(Encoder& encoder, const WebCore::CertificateInfo& certificateInfo)
 {
@@ -360,17 +280,6 @@ std::optional<WebCore::CertificateInfo> Coder<WebCore::CertificateInfo>::decodeF
     certificateInfo.setTLSErrors(static_cast<GTlsCertificateFlags>(*tlsErrors));
 
     return certificateInfo;
-}
-
-#elif PLATFORM(WIN)
-
-void Coder<WebCore::CertificateInfo>::encodeForPersistence(Encoder&, const WebCore::CertificateInfo&)
-{
-}
-
-std::optional<WebCore::CertificateInfo> Coder<WebCore::CertificateInfo>::decodeForPersistence(Decoder&)
-{
-    return WebCore::CertificateInfo();
 }
 
 #endif

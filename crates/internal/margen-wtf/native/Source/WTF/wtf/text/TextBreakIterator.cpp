@@ -36,7 +36,6 @@ TextBreakIteratorCache& TextBreakIteratorCache::singleton()
     return cache.get();
 }
 
-#if !PLATFORM(COCOA)
 
 TextBreakIterator::Backing TextBreakIterator::mapModeToBackingIterator(StringView string, std::span<const char16_t> priorContext, Mode mode, ContentAnalysis, const AtomString& locale)
 {
@@ -58,7 +57,6 @@ TextBreakIterator::TextBreakIterator(StringView string, std::span<const char16_t
 {
 }
 
-#endif
 
 // Iterator initialization
 

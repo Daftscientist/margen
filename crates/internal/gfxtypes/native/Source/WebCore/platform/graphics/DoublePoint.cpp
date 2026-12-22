@@ -52,15 +52,6 @@ DoublePoint::operator CGPoint() const
 
 #endif
 
-#if PLATFORM(WIN)
-
-DoublePoint::DoublePoint(const POINT& p)
-    : m_x(p.x), m_y(p.y)
-{
-}
-
-#endif
-
 Ref<JSON::Object> DoublePoint::toJSONObject() const
 {
     auto object = JSON::Object::create();

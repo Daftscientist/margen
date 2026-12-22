@@ -257,7 +257,7 @@ namespace std {
 #define MPARK_CONFIG_HPP
 
 // MSVC 2015 Update 3.
-#if __cplusplus < 201103L && (!defined(_MSC_VER) || _MSC_FULL_VER < 190024210)
+#if __cplusplus < 201103L
 #error "MPark.Variant requires C++11 support."
 #endif
 
@@ -279,21 +279,16 @@ namespace std {
 
 #if __has_attribute(always_inline) || defined(__GNUC__)
 #define MPARK_ALWAYS_INLINE __attribute__((__always_inline__)) inline
-#elif defined(_MSC_VER)
-#define MPARK_ALWAYS_INLINE __forceinline
 #else
 #define MPARK_ALWAYS_INLINE inline
 #endif
 
-#if __has_builtin(__builtin_addressof) || \
-    (defined(__GNUC__) && __GNUC__ >= 7) || defined(_MSC_VER)
+#if __has_builtin(__builtin_addressof) || defined(__GNUC__) && __GNUC__ >= 7
 #define MPARK_BUILTIN_ADDRESSOF
 #endif
 
 #if __has_builtin(__builtin_unreachable) || defined(__GNUC__)
 #define MPARK_BUILTIN_UNREACHABLE __builtin_unreachable()
-#elif defined(_MSC_VER)
-#define MPARK_BUILTIN_UNREACHABLE __assume(false)
 #else
 #define MPARK_BUILTIN_UNREACHABLE
 #endif
@@ -315,7 +310,7 @@ namespace std {
 #define MPARK_EXCEPTIONS
 #endif
 
-#if defined(__cpp_generic_lambdas) || defined(_MSC_VER)
+#if defined(__cpp_generic_lambdas)
 #define MPARK_GENERIC_LAMBDAS
 #endif
 
@@ -323,15 +318,15 @@ namespace std {
 #define MPARK_INTEGER_SEQUENCE
 #endif
 
-#if (defined(__cpp_decltype_auto) && defined(__cpp_return_type_deduction)) || defined(_MSC_VER)
+#if defined(__cpp_decltype_auto) && defined(__cpp_return_type_deduction)
 #define MPARK_RETURN_TYPE_DEDUCTION
 #endif
 
-#if defined(__cpp_lib_transparent_operators) || defined(_MSC_VER)
+#if defined(__cpp_lib_transparent_operators)
 #define MPARK_TRANSPARENT_OPERATORS
 #endif
 
-#if defined(__cpp_variable_templates) || defined(_MSC_VER)
+#if defined(__cpp_variable_templates)
 #define MPARK_VARIABLE_TEMPLATES
 #endif
 
@@ -687,16 +682,9 @@ namespace mpark {
                                               lib::forward<Arg>(arg),
                                               lib::forward<Args>(args)...))
 
-#ifdef _MSC_VER
-#pragma warning(push)
-#pragma warning(disable : 4100)
-#endif
         template <typename F, typename... Args>
         inline constexpr auto invoke(F &&f, Args &&... args)
           MPARK_RETURN(lib::forward<F>(f)(lib::forward<Args>(args)...))
-#ifdef _MSC_VER
-#pragma warning(pop)
-#endif
       }  // namespace detail
 
       template <typename F, typename... Args>
@@ -1059,7 +1047,7 @@ namespace mpark {
 
     namespace visitation {
 
-#if defined(MPARK_CPP14_CONSTEXPR) && !defined(_MSC_VER)
+#if defined(MPARK_CPP14_CONSTEXPR)
 #define MPARK_VARIANT_SWITCH_VISIT
 #endif
 
@@ -1261,8 +1249,7 @@ namespace mpark {
 #endif
       };
 
-#if !defined(MPARK_VARIANT_SWITCH_VISIT) && \
-    (!defined(_MSC_VER) || _MSC_VER >= 1910)
+#if !defined(MPARK_VARIANT_SWITCH_VISIT)
       template <typename F, typename... Vs>
       using fmatrix_t = decltype(base::make_fmatrix<F, Vs...>());
 
@@ -1303,16 +1290,10 @@ namespace mpark {
                                               lib::forward<Vs>(vs)))...>>::
                   template dispatch<0>(lib::forward<Visitor>(visitor),
                                        as_base(lib::forward<Vs>(vs))...))
-#elif !defined(_MSC_VER) || _MSC_VER >= 1910
+#else
           DECLTYPE_AUTO_RETURN(base::at(
               fmatrix<Visitor &&,
                       decltype(as_base(lib::forward<Vs>(vs)))...>::value,
-              vs.index()...)(lib::forward<Visitor>(visitor),
-                             as_base(lib::forward<Vs>(vs))...))
-#else
-          DECLTYPE_AUTO_RETURN(base::at(
-              base::make_fmatrix<Visitor &&,
-                      decltype(as_base(lib::forward<Vs>(vs)))...>(),
               vs.index()...)(lib::forward<Visitor>(visitor),
                              as_base(lib::forward<Vs>(vs))...))
 #endif
@@ -1478,16 +1459,9 @@ namespace mpark {
     struct alt {
       using value_type = T;
 
-#ifdef _MSC_VER
-#pragma warning(push)
-#pragma warning(disable : 4244)
-#endif
       template <typename... Args>
       inline explicit constexpr alt(in_place_t, Args &&... args)
           : value(lib::forward<Args>(args)...) {}
-#ifdef _MSC_VER
-#pragma warning(pop)
-#endif
 
       T value;
     };

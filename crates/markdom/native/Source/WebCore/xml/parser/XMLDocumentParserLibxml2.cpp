@@ -332,8 +332,8 @@ xmlParserInputPtr externalEntityLoader(const char* url, const char* id, xmlParse
 
 void initializeXMLParser()
 {
-    static std::once_flag flag;
-    std::call_once(flag, [&] {
+    static OnceFlag flag;
+    callOnce(flag, [&] {
         xmlInitParser();
         xmlRegisterInputCallbacks(matchFunc, openFunc, readFunc, closeFunc);
         xmlRegisterOutputCallbacks(matchFunc, openFunc, writeFunc, closeFunc);

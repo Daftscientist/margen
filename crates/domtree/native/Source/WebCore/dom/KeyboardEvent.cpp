@@ -87,12 +87,6 @@ static inline KeyboardEvent::KeyLocationCode NODELETE keyLocationCode(const Plat
     case VK_RSHIFT:
     case VK_RMENU: // Right Option/Alt
     case VK_RWIN: // Right Windows key (Natural keyboard)
-#if PLATFORM(COCOA)
-    // FIXME: WebCore maps the right command key to VK_APPS even though the USB HID spec.,
-    // <https://www.usb.org/sites/default/files/documents/hut1_12v2.pdf>, states that it
-    // should map to the same key as the right Windows key (VK_RWIN).
-    case VK_APPS: // Right Command
-#endif
         return KeyboardEvent::DOM_KEY_LOCATION_RIGHT;
     default:
         return KeyboardEvent::DOM_KEY_LOCATION_STANDARD;
@@ -120,7 +114,7 @@ inline KeyboardEvent::KeyboardEvent(const PlatformKeyboardEvent& key, RefPtr<Eve
     , m_location(keyLocationCode(key))
     , m_repeat(key.isAutoRepeat())
     , m_isComposing(viewIsCompositing(view.get()))
-#if USE(APPKIT) || PLATFORM(IOS_FAMILY)
+#if USE(APPKIT)
     , m_handledByInputMethod(key.handledByInputMethod())
 #endif
 #if USE(APPKIT)
@@ -182,10 +176,6 @@ void KeyboardEvent::initKeyboardEvent(const AtomString& type, bool canBubble, bo
     m_code = { };
     m_key = { };
 
-#if PLATFORM(COCOA)
-    m_handledByInputMethod = false;
-    m_keypressCommands = { };
-#endif
 }
 
 int KeyboardEvent::keyCode() const

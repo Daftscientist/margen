@@ -32,10 +32,6 @@
 #include <wtf/PrintStream.h>
 #include <wtf/WallTime.h>
 
-#if OS(DARWIN)
-#include <mach/mach_time.h>
-#endif
-
 namespace WTF {
 
 #if USE(HARDWARE_UNBARRIERED_MONOTONIC_TIME)

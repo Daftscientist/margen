@@ -27,84 +27,32 @@
 #include <wtf/AvailableMemory.h>
 
 #include <array>
-#include <mutex>
 #include <wtf/PageBlock.h>
 #include <wtf/text/ParsingUtilities.h>
 #include <wtf/text/StringToIntegerConversion.h>
+#include <wtf/Threading.h>
 
-#if PLATFORM(IOS_FAMILY)
-#include <wtf/spi/darwin/MemoryStatusSPI.h>
-#endif
-
-#if OS(DARWIN)
-#import <mach/host_info.h>
-#import <mach/mach.h>
-#import <math.h>
-#elif OS(UNIX)
-#if OS(FREEBSD) || OS(LINUX)
+#if OS(UNIX)
+#if OS(LINUX)
 #include <sys/sysinfo.h>
 #endif
 #if OS(LINUX)
 #include <fcntl.h>
-#elif OS(FREEBSD)
-#include <sys/sysctl.h>
-#include <sys/types.h>
-#include <sys/user.h>
 #endif
 #include <unistd.h>
-#elif OS(WINDOWS)
-#include <windows.h>
 #endif
 
 namespace WTF {
 
 static constexpr size_t availableMemoryGuess = 512 * MB;
 
-#if OS(DARWIN)
-static size_t memorySizeAccordingToKernel()
-{
-#if PLATFORM(IOS_FAMILY_SIMULATOR)
-    UNUSED_PARAM(availableMemoryGuess);
-    // Pretend we have 1024MB of memory to make cache sizes behave like on device.
-    return 1024 * MB;
-#else
-    host_basic_info_data_t hostInfo;
-
-    mach_port_t host = mach_host_self();
-    mach_msg_type_number_t count = HOST_BASIC_INFO_COUNT;
-    kern_return_t r = host_info(host, HOST_BASIC_INFO, (host_info_t)&hostInfo, &count);
-    mach_port_deallocate(mach_task_self(), host);
-    if (r != KERN_SUCCESS)
-        return availableMemoryGuess;
-
-    if (hostInfo.max_mem > std::numeric_limits<size_t>::max())
-        return std::numeric_limits<size_t>::max();
-
-    return static_cast<size_t>(hostInfo.max_mem);
-#endif
-}
-#endif
-
-#if PLATFORM(IOS_FAMILY)
-static size_t jetsamLimit()
-{
-    memorystatus_memlimit_properties_t properties;
-    pid_t pid = getpid();
-    if (memorystatus_control(MEMORYSTATUS_CMD_GET_MEMLIMIT_PROPERTIES, pid, 0, &properties, sizeof(properties)))
-        return 840 * MB;
-    if (properties.memlimit_active < 0)
-        return std::numeric_limits<size_t>::max();
-    return static_cast<size_t>(properties.memlimit_active) * MB;
-}
-#endif
-
 #if OS(LINUX)
 struct LinuxMemory {
     static const LinuxMemory& singleton()
     {
         static LinuxMemory s_singleton;
-        static std::once_flag s_onceFlag;
-        std::call_once(s_onceFlag,
+        static OnceFlag s_onceFlag;
+        callOnce(s_onceFlag,
             [] {
                 s_singleton.pageSize = sysconf(_SC_PAGE_SIZE);
                 s_singleton.statmFd = open("/proc/self/statm", O_RDONLY | O_CLOEXEC);
@@ -139,34 +87,17 @@ struct LinuxMemory {
 
 static size_t computeAvailableMemory()
 {
-#if OS(DARWIN)
-    size_t sizeAccordingToKernel = memorySizeAccordingToKernel();
-#if PLATFORM(IOS_FAMILY)
-    sizeAccordingToKernel = std::min(sizeAccordingToKernel, jetsamLimit());
-#endif
-    size_t multiple = 128 * MB;
-
-    // Round up the memory size to a multiple of 128MB because max_mem may not be exactly 512MB
-    // (for example) and we have code that depends on those boundaries.
-    return ((sizeAccordingToKernel + multiple - 1) / multiple) * multiple;
-#elif OS(FREEBSD) || OS(LINUX)
+#if OS(LINUX)
     struct sysinfo info;
     if (!sysinfo(&info))
         return info.totalram * info.mem_unit;
     return availableMemoryGuess;
-#elif OS(UNIX) || OS(HAIKU)
+#elif OS(UNIX)
     long pages = sysconf(_SC_PHYS_PAGES);
     long pageSize = sysconf(_SC_PAGE_SIZE);
     if (pages == -1 || pageSize == -1)
         return availableMemoryGuess;
     return pages * pageSize;
-#elif OS(WINDOWS)
-    MEMORYSTATUSEX status;
-    status.dwLength = sizeof(status);
-    bool result = GlobalMemoryStatusEx(&status);
-    if (!result)
-        return availableMemoryGuess;
-    return status.ullTotalPhys;
 #else
     return availableMemoryGuess;
 #endif
@@ -175,35 +106,19 @@ static size_t computeAvailableMemory()
 size_t availableMemory()
 {
     static size_t availableMemory;
-    static std::once_flag onceFlag;
-    std::call_once(onceFlag, [] {
+    static OnceFlag onceFlag;
+    callOnce(onceFlag, [] {
         availableMemory = computeAvailableMemory();
     });
     return availableMemory;
 }
 
-#if PLATFORM(IOS_FAMILY) || OS(LINUX) || OS(FREEBSD)
+#if OS(LINUX)
 MemoryStatus memoryStatus()
 {
-#if PLATFORM(IOS_FAMILY)
-    task_vm_info_data_t vmInfo;
-    mach_msg_type_number_t vmSize = TASK_VM_INFO_COUNT;
-
-    size_t memoryFootprint = 0;
-    if (KERN_SUCCESS == task_info(mach_task_self(), TASK_VM_INFO, (task_info_t)(&vmInfo), &vmSize))
-        memoryFootprint = static_cast<size_t>(vmInfo.phys_footprint);
-#elif OS(LINUX)
+#if OS(LINUX)
     auto& memory = LinuxMemory::singleton();
     size_t memoryFootprint = memory.footprint();
-#elif OS(FREEBSD)
-    struct kinfo_proc info;
-    size_t infolen = sizeof(info);
-
-    std::array<int, 4> mib { CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid() };
-
-    size_t memoryFootprint = 0;
-    if (!sysctl(mib.data(), mib.size(), &info, &infolen, nullptr, 0))
-        memoryFootprint = static_cast<size_t>(info.ki_rssize) * pageSize();
 #endif
 
     double percentInUse = static_cast<double>(memoryFootprint) / static_cast<double>(availableMemory());

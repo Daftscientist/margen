@@ -28,10 +28,6 @@
 #include <wtf/Platform.h>
 #include <wtf/RuntimeApplicationChecks.h>
 
-#if PLATFORM(IOS_FAMILY)
-#include <WebCore/WebCoreThread.h>
-#endif
-
 namespace WebCore {
 
 class ScriptDisallowedScope {
@@ -104,11 +100,7 @@ public:
         static bool isScriptAllowed()
         {
             ASSERT(isMainThread());
-#if PLATFORM(IOS_FAMILY)
-            return !s_count || !isInWebProcess() || webThreadDelegateMessageScopeCount;
-#else
             return !s_count || !isInWebProcess();
-#endif
         }
     };
 

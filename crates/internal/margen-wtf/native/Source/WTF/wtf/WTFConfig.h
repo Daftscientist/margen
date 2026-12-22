@@ -101,9 +101,6 @@ struct Config {
     bool isPermanentlyFrozen;
     bool disabledFreezingForTesting;
     bool useSpecialAbortForExtraSecurityImplications;
-#if PLATFORM(COCOA) || OS(ANDROID)
-    bool disableForwardingVPrintfStdErrToOSLog;
-#endif
 
 #if USE(PTHREADS)
     bool isUserSpecifiedThreadSuspendResumeSignalConfigured;

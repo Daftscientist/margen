@@ -522,6 +522,21 @@ The CSS object model on the crate's own engine ([DECISIONS.md](DECISIONS.md), "c
 | The update driver still holds view work | `DocumentUpdateDriver.cpp` (the composer's largest file) also answers hit tests, the caret position from a point, event regions, scroll animations and page boxes, as it did in `webkit/`. That half belongs to `pagerun`, and it is why the composer includes `ScrollAnimator.h` and `AppHighlightStorage.h`. Not split here: its callers are in `webkit/` files (`page/`, `rendering/`). Removed with the cut "DocumentUpdateDriver is a fat interface" in the plan. |
 | Removed on purpose: four branches of other ports | The iOS device motion and orientation includes and the Mac-only accessibility call after render tree creation (`DocumentUpdateDriver.cpp`), the Cocoa include and the lower render tree depth for the iOS Mail application (`StyleTreeResolver.cpp`; `TreeResolver::maximumRenderTreeDepth()` now returns the setting's default, 512, as it always did in this port). None was compiled in Margen's build. Removed so that the crate has no condition on an operating system or port. |
 
+## platforms, part 2 (2026-12-22)
+
+The ratchet is at 1175 occurrences in 348 files (from 2910 in 599). Every remaining group, with why it stays and what removes it, is in [DECISIONS.md](DECISIONS.md), 2026-12-22 "OS-agnostic core, part 2". These rows update the "platforms" rows above; nothing was stubbed.
+
+| What | Status |
+|---|---|
+| Rust `std` in the crates' own Rust | **Done**, except `resload`: every core crate is `#![no_std]` on `core` and `alloc`, and the engine thread uses `margen_platform`'s threads and locks. `resload` keeps `std` for `FormEntry::File`, which holds a `std::path::Path`; removed when that field takes a string path, with its tests (`tests/values.rs`). Supersedes the row above |
+| The default host in a no-OS build | **Done**: every crate above margen-wtf has a `std-host` default feature that passes the host on, so `default-features = false` on the crates a program uses leaves margen-host-std out of the whole chain |
+| OS conditions in shared headers | Branches for other systems and ports are **removed** (every build is the GTK port on Linux); conditions that hold on Linux stay and are counted. Supersedes the row above |
+| `std::call_once` and the C++ library's locks elsewhere | **Done** in the WebCore and PAL files of the core crates and WTF's compiled files. Left: the macros of `Assertions.h`, `DebugHeap.h`, `RefTrackerMixin.h` and `StackShotProfiler.h` (compiled out here, and they cannot include `wtf/Threading.h`), `<mutex>` in `Lock.h` and `Locker.h` for `std::unique_lock`, bmalloc's `Mutex.h`, and the shims `rendertree_ffi.cpp` and `gfxtypes_ffi.cpp`, which belong to their crates' owners. Supersedes the row above |
+| Memory protection under margen-host-std | Not offered, as above. Only crate builds with `USE_MARGEN_PLATFORM` (margen-host-std) leave WTF's configuration page writable; the integrated engine is not built that way and still uses `mprotect` to make it read-only after start-up |
+| WTF's lowest accessible address | One page under margen-platform: the kernel's `mmap_min_addr` is a file the core may not read. Nothing in this configuration reads the value (only 36-bit `CompactPtr`, an Apple configuration) |
+| Generated settings | `Settings.cpp` (domtree) and `Settings.h` (cssparse) keep every port's defaults, because they are generated from `Settings.yaml`. Removed when the generator runs for this one configuration |
+| Skia's port files and textshape's font files | Not edited: Skia is kept as upstream has it, and the font files are being reworked by the dep-diet package. Same removal as the Skia and textshape rows above |
+
 ## dep-diet (2026-12-21)
 
 Moving the font values and the drawing values below the CSS parser, and the fonts behind a font backend interface, and cutting the DOM off the paint crates, removed no engine behaviour from a program that has the font and paint backends installed and a host, except the IPC form below. Without them ([DECISIONS.md](DECISIONS.md), "dependency diet, parsing needs no graphics or font backend"):

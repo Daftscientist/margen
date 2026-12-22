@@ -8,11 +8,18 @@ repository.workspace = true
 links = "margen_htmlparse"
 build = "build.rs"
 
+[features]
+default = ["std-host"]
+# Links margen-host-std, the ready-made platform host on Rust's std (Linux, macOS, Windows), through margen-wtf.
+# Turn default features off to build with no operating-system host and install one of your own
+# (margen_platform::install); every Margen crate passes the feature on to the crates it uses.
+std-host = ["margen-wtf/std-host", "webnames/std-host"]
+
 [dependencies]
-margen-wtf = { path = "../internal/margen-wtf" }
+margen-wtf = { path = "../internal/margen-wtf", default-features = false }
 # Headers only: QualifiedName and the HTML name table, which the token's attribute header and the tokenizer name. The
 # tokenizer calls none of their code, so webnames' library is not linked.
-webnames = { path = "../internal/webnames" }
+webnames = { path = "../internal/webnames", default-features = false }
 
 [build-dependencies]
 margen-build = { path = "../internal/margen-build" }

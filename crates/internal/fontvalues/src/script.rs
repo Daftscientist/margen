@@ -1,7 +1,8 @@
 //! Scripts: which writing system a locale uses, as WebKit decides it for choosing fonts.
 
+use alloc::{borrow::ToOwned, string::String};
 use crate::engine::{on_engine_thread, take_string};
-use std::fmt;
+use core::fmt;
 use crate::sys::*;
 
 /// A script, by its ICU number (`UScriptCode`). Per-script font settings are keyed by it.

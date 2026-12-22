@@ -1,6 +1,7 @@
 //! Text values the font layer computes with: font-size-adjust, font-feature-settings and the character classes of
 //! CSS text spacing.
 
+use alloc::{vec, vec::Vec};
 use crate::engine::on_engine_thread;
 use crate::sys::*;
 

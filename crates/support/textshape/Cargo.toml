@@ -8,20 +8,27 @@ repository.workspace = true
 links = "margen_textshape"
 build = "build.rs"
 
+[features]
+default = ["std-host"]
+# Links margen-host-std, the ready-made platform host on Rust's std (Linux, macOS, Windows), through margen-wtf.
+# Turn default features off to build with no operating-system host and install one of your own
+# (margen_platform::install); every Margen crate passes the feature on to the crates it uses.
+std-host = ["margen-wtf/std-host", "fontvalues/std-host", "gfxtypes/std-host", "webnames/std-host", "fontcore/std-host", "resload/std-host"]
+
 [dependencies]
-margen-wtf = { path = "../../internal/margen-wtf" }
+margen-wtf = { path = "../../internal/margen-wtf", default-features = false }
 # The font values the backend resolves: font descriptions, face selection, generic families, feature settings.
-fontvalues = { path = "../../internal/fontvalues" }
+fontvalues = { path = "../../internal/fontvalues", default-features = false }
 # Geometry (glyph bounds, glyph positions).
-gfxtypes = { path = "../../internal/gfxtypes" }
+gfxtypes = { path = "../../internal/gfxtypes", default-features = false }
 # The generic font family names (WebKitFontFamilyNames: -webkit-serif, -webkit-monospace, ...), turned into fontconfig's.
-webnames = { path = "../../internal/webnames" }
+webnames = { path = "../../internal/webnames", default-features = false }
 # The font classes this crate is the backend of: it implements their FontBackend interface (FontBackend.h).
-fontcore = { path = "../fontcore" }
+fontcore = { path = "../fontcore", default-features = false }
 # Skia's fonts: typefaces found through fontconfig and loaded with FreeType, which the font backend measures and shapes.
 margen-skia = { path = "../../internal/margen-skia" }
 # SharedBuffer: font files and font tables are bytes in a SharedBuffer (web fonts, OpenType tables).
-resload = { path = "../resload" }
+resload = { path = "../resload", default-features = false }
 
 [dev-dependencies]
 # The text drawing test draws a run of text into a recorder (paintlist's FontCascade::drawText, over this backend's fonts).

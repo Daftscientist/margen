@@ -1,6 +1,7 @@
 //! Path segments (WebCore's `PathSegment` and its data types): the geometry a path is made of, measured by the
 //! engine. Building a drawable path, filling and stroking belong to the paint layer; this is the value side.
 
+use alloc::{string::String, vec::Vec};
 use crate::ffi;
 use crate::geometry::{Point, Rect};
 

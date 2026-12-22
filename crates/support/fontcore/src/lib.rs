@@ -18,6 +18,10 @@
 //! assert_eq!(FontCascade::new(&description).width("Hello"), 0.0);
 //! ```
 
+#![no_std]
+
+extern crate alloc;
+
 // The native code needs WTF, the graphics value types, the font values, the generic family names and SharedBuffer
 // (resload); naming the crates makes their static libraries part of the link.
 extern crate fontvalues;

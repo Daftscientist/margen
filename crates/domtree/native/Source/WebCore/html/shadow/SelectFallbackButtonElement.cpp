@@ -36,25 +36,9 @@
 #include "Text.h"
 #include <wtf/TZoneMallocInlines.h>
 
-#if PLATFORM(IOS_FAMILY)
-#include "LocalizedStrings.h"
-#endif
-
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(SelectFallbackButtonElement);
-
-#if PLATFORM(IOS_FAMILY)
-static size_t selectedOptionCount(const HTMLSelectElement& selectElement)
-{
-    size_t count = 0;
-    for (auto& item : selectElement.listItems()) {
-        if (RefPtr option = dynamicDowncast<HTMLOptionElement>(item.get()); option && option->selected())
-            ++count;
-    }
-    return count;
-}
-#endif
 
 Ref<SelectFallbackButtonElement> SelectFallbackButtonElement::create(Document& document)
 {
@@ -86,16 +70,6 @@ void SelectFallbackButtonElement::updateText(HTMLOptionElement* selectedOption, 
         invalidateStyle();
         selectElement->didUpdateActiveOption(optionIndex);
     };
-
-#if PLATFORM(IOS_FAMILY)
-    if (selectElement->multiple()) {
-        size_t count = selectedOptionCount(selectElement);
-        if (count != 1) {
-            applyText(htmlSelectMultipleItems(count));
-            return;
-        }
-    }
-#endif
 
     RefPtr option = selectedOption;
     if (!option) {

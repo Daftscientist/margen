@@ -269,31 +269,6 @@ static void adjustInnerTextStyle(const HTMLTextFormControlElement& element, cons
     if (parentStyle.fieldSizing() == FieldSizing::Content)
         textBlockStyle.setLogicalMinWidth(MinimumSize::Fixed { static_cast<float>(textCaretWidth) });
 
-#if PLATFORM(IOS_FAMILY)
-    if (textBlockStyle.textSecurity() != TextSecurity::None && textBlockStyle.writingMode().isBidiRTL()) {
-        // Preserve the alignment but force the direction to LTR so that the last-typed, unmasked character
-        // (which cannot have RTL directionality) will appear to the right of the masked characters. See <rdar://problem/7024375>.
-
-        switch (textBlockStyle.textAlign()) {
-        case TextAlign::Start:
-        case TextAlign::Justify:
-            textBlockStyle.setTextAlign(TextAlign::Right);
-            break;
-        case TextAlign::End:
-            textBlockStyle.setTextAlign(TextAlign::Left);
-            break;
-        case TextAlign::Left:
-        case TextAlign::Right:
-        case TextAlign::Center:
-        case TextAlign::WebKitLeft:
-        case TextAlign::WebKitRight:
-        case TextAlign::WebKitCenter:
-            break;
-        }
-
-        textBlockStyle.setDirection(TextDirection::LTR);
-    }
-#endif
 }
 
 static Ref<GradientImage> autoFillStrongPasswordMaskImage()

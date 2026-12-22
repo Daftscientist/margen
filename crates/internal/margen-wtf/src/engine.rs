@@ -50,19 +50,25 @@
 //! # The platform
 //!
 //! The engine thread is started through margen-platform, like every thread WTF starts, so the platform host knows its
-//! stack. With the default feature `std-host`, margen-host-std is that host.
+//! stack, and the engine's queue and locks are the host's too: this module uses no `std`. With the default feature
+//! `std-host`, margen-host-std is that host.
 //!
 //! A host may have no threads (margen_platform::Platform::threads): the program then has one thread, and that thread
 //! is the engine thread. The first [`run`] makes it WebKit's main thread, and every job runs where it is called,
-//! directly; a panic in a job goes straight to the caller.
+//! directly; a panic in a job goes straight to the caller. Such a host promises that the engine is used from that
+//! one thread only.
 
-use std::cell::Cell;
-use std::ffi::c_void;
-use std::fmt;
-use std::panic::{self, AssertUnwindSafe};
-use std::sync::{mpsc, Mutex, Once, OnceLock};
-use std::time::Instant;
+use alloc::boxed::Box;
+use alloc::collections::VecDeque;
+use alloc::sync::Arc;
+use core::ffi::c_void;
+use core::fmt;
+use core::sync::atomic::{AtomicU64, Ordering};
 
+use margen_platform::sync::{Condvar, Mutex, Once, OnceLock};
+use margen_platform::thread::{self as platform_thread, PanicPayload, SpawnError};
+
+use crate::host_loop::LoopTime;
 use crate::HostLoop;
 
 use crate::sys::margen_engine_thread_start;
@@ -78,9 +84,8 @@ type Job = Box<dyn FnOnce() + Send + 'static>;
 /// The stack of the engine thread. The HTML parser and the tree algorithms recurse with the depth of the document.
 const STACK_SIZE: usize = 64 << 20;
 
-thread_local! {
-    static ON_ENGINE_THREAD: Cell<bool> = const { Cell::new(false) };
-}
+/// The platform's number for the engine thread ([`margen_platform::thread::current_id`]), or 0 before it starts.
+static ENGINE_THREAD: AtomicU64 = AtomicU64::new(0);
 
 /// Why the engine thread stopped, when it could not become WebKit's main thread.
 const NOT_MAIN_THREAD: &str = "another thread is already WebKit's main thread, so the margen engine thread cannot be: \
@@ -89,39 +94,96 @@ const NOT_MAIN_THREAD: &str = "another thread is already WebKit's main thread, s
 /// Why the engine thread is not running, when the platform host could not start it.
 const NO_THREADS: &str = "the platform host refused to start the margen engine thread: it has no threads";
 const SPAWN_FAILED: &str = "the platform host could not start the margen engine thread";
+/// Why the engine thread stopped, when a job panicked and the platform host could not catch the panic.
+const UNCAUGHT_PANIC: &str = "a job panicked on the engine thread, and the platform host does not catch panics \
+                              (margen_platform::Threads::catch_panic)";
 
-fn jobs() -> &'static Mutex<mpsc::Sender<Job>> {
-    static JOBS: OnceLock<Mutex<mpsc::Sender<Job>>> = OnceLock::new();
-    JOBS.get_or_init(|| {
-        let (sender, receiver) = mpsc::channel::<Job>();
-        let engine = margen_platform::thread::spawn(
+/// The jobs waiting for the engine thread, in the order they arrived.
+struct Queue {
+    state: Mutex<QueueState>,
+    ready: Condvar,
+}
+
+struct QueueState {
+    jobs: VecDeque<Job>,
+    /// False once the engine thread has stopped (or never started): nothing would run a job sent now.
+    open: bool,
+}
+
+static QUEUE: Queue = Queue { state: Mutex::new(QueueState { jobs: VecDeque::new(), open: true }), ready: Condvar::new() };
+
+impl Queue {
+    /// Queues a job for the engine thread; gives it back when the engine thread has stopped.
+    fn send(&self, job: Job) -> Result<(), Job> {
+        let mut state = self.state.lock();
+        if !state.open {
+            return Err(job);
+        }
+        state.jobs.push_back(job);
+        drop(state);
+        self.ready.notify_one();
+        Ok(())
+    }
+
+    /// The next job, waiting for one.
+    fn receive(&self) -> Job {
+        let mut state = self.state.lock();
+        loop {
+            if let Some(job) = state.jobs.pop_front() {
+                return job;
+            }
+            state = self.ready.wait(state);
+        }
+    }
+
+    /// Stops taking jobs, with the reason, and drops the ones waiting: each of their callers then wakes up and fails
+    /// with that reason.
+    fn close(&self, reason: &'static str) {
+        let _ = STOPPED.set(reason);
+        let waiting = {
+            let mut state = self.state.lock();
+            state.open = false;
+            core::mem::take(&mut state.jobs)
+        };
+        drop(waiting);
+    }
+}
+
+/// Starts the engine thread the first time it is called.
+fn start_engine_thread() {
+    static STARTED: Once = Once::new();
+    STARTED.call_once(|| {
+        let engine = platform_thread::spawn(
             STACK_SIZE,
-            Box::new(move || {
+            Box::new(|| {
                 // SAFETY: no preconditions; it runs once, on this thread, before any job.
                 if !unsafe { margen_engine_thread_start() } {
                     // Every job would run on a thread that is not WebKit's main thread and trip its assertions, or
                     // mix two atom tables. Stop instead: the jobs waiting and every later `run` fail with the reason.
-                    let _ = STOPPED.set(NOT_MAIN_THREAD);
+                    QUEUE.close(NOT_MAIN_THREAD);
                     return;
                 }
-                ON_ENGINE_THREAD.with(|on| on.set(true));
-                for job in receiver {
+                ENGINE_THREAD.store(platform_thread::current_id(), Ordering::Release);
+                // If a job's panic gets past it (a host that does not catch panics), the thread ends: say why.
+                struct Stopping;
+                impl Drop for Stopping {
+                    fn drop(&mut self) {
+                        QUEUE.close(UNCAUGHT_PANIC);
+                    }
+                }
+                let _stopping = Stopping;
+                loop {
+                    let job = QUEUE.receive();
                     job();
                 }
             }),
         );
         match engine {
-            Ok(thread) => margen_platform::thread::detach(thread),
-            // The receiver went with the closure, so every `run` fails with this reason.
-            Err(error) => {
-                let _ = STOPPED.set(match error {
-                    margen_platform::thread::SpawnError::Unsupported => NO_THREADS,
-                    margen_platform::thread::SpawnError::Failed => SPAWN_FAILED,
-                });
-            }
+            Ok(thread) => platform_thread::detach(thread),
+            Err(SpawnError::Unsupported) => QUEUE.close(NO_THREADS),
+            Err(SpawnError::Failed) => QUEUE.close(SPAWN_FAILED),
         }
-        Mutex::new(sender)
-    })
+    });
 }
 
 /// [`run`] when the platform host has no threads: the program's one thread is the engine thread.
@@ -130,16 +192,13 @@ fn run_without_threads<T>(job: impl FnOnce() -> T) -> T {
     STARTED.call_once(|| {
         // SAFETY: no preconditions; it runs once, on the only thread, before any job.
         if unsafe { margen_engine_thread_start() } {
-            ON_ENGINE_THREAD.with(|on| on.set(true));
+            ENGINE_THREAD.store(platform_thread::SINGLE_THREAD_ID, Ordering::Release);
         } else {
             let _ = STOPPED.set(NOT_MAIN_THREAD);
         }
     });
-    if !is_engine_thread() {
-        if STOPPED.get().is_some() {
-            stopped();
-        }
-        panic!("the platform host has no threads, yet the margen engine was used from a second thread");
+    if STOPPED.get().is_some() {
+        stopped();
     }
     job()
 }
@@ -153,7 +212,12 @@ fn stopped() -> ! {
 
 /// Whether the calling thread is the engine thread (inside a [`run`] job).
 pub fn is_engine_thread() -> bool {
-    ON_ENGINE_THREAD.with(Cell::get)
+    // Before the engine thread exists no thread is it, and the platform host need not be asked (asking would fix
+    // the default host before the program had a chance to install its own).
+    match ENGINE_THREAD.load(Ordering::Acquire) {
+        0 => false,
+        engine => engine == platform_thread::current_id(),
+    }
 }
 
 /// Starts the engine thread if it is not running yet, and waits until it is WebKit's main thread. Every [`run`] does
@@ -162,41 +226,97 @@ pub fn start() {
     run(|| ());
 }
 
+/// Where a job's result goes: the caller of [`run`] waits on it.
+struct Reply<T> {
+    outcome: Mutex<Outcome<T>>,
+    ready: Condvar,
+}
+
+enum Outcome<T> {
+    Waiting,
+    Returned(T),
+    Panicked(PanicPayload),
+    /// The job was dropped without running: the engine thread stopped.
+    Dropped,
+}
+
+/// The job's end of a [`Reply`]: it answers once, and answers [`Outcome::Dropped`] if dropped without answering.
+struct Replier<T> {
+    reply: Arc<Reply<T>>,
+    answered: bool,
+}
+
+impl<T> Replier<T> {
+    fn answer(mut self, outcome: Outcome<T>) {
+        self.set(outcome);
+    }
+
+    fn set(&mut self, outcome: Outcome<T>) {
+        self.answered = true;
+        *self.reply.outcome.lock() = outcome;
+        self.reply.ready.notify_one();
+    }
+}
+
+impl<T> Drop for Replier<T> {
+    fn drop(&mut self) {
+        if !self.answered {
+            self.set(Outcome::Dropped);
+        }
+    }
+}
+
 /// Runs `job` on the engine thread and returns its result. Called on the engine thread itself (from inside another
 /// job, or from a callback the native code makes during one), it runs `job` there directly.
 ///
 /// The calling thread waits until the job has run. Jobs from different threads run one at a time, in the order they
-/// arrive. A panic in `job` is caught on the engine thread, which keeps running, and resumed on the calling thread.
+/// arrive. A panic in `job` is caught on the engine thread, which keeps running, and resumed on the calling thread
+/// (when the platform host catches panics: [`margen_platform::Threads::catch_panic`]; margen-host-std does).
 pub fn run<T: Send>(job: impl FnOnce() -> T + Send) -> T {
     if is_engine_thread() {
         return job();
     }
-    if !margen_platform::thread::available() {
+    if !platform_thread::available() {
         return run_without_threads(job);
     }
-    let (done_sender, done) = mpsc::sync_channel(1);
+    start_engine_thread();
+    let reply = Arc::new(Reply { outcome: Mutex::new(Outcome::Waiting), ready: Condvar::new() });
+    let replier = Replier { reply: reply.clone(), answered: false };
     let task: Box<dyn FnOnce() + Send + '_> = Box::new(move || {
-        let _ = done_sender.send(panic::catch_unwind(AssertUnwindSafe(job)));
+        let outcome = match platform_thread::catch_panic(job) {
+            Ok(value) => Outcome::Returned(value),
+            Err(payload) => Outcome::Panicked(payload),
+        };
+        replier.answer(outcome);
     });
-    // SAFETY: the task may borrow from the caller's frame, so its lifetime is erased only to cross the channel. This
-    // function does not return before the task is gone: `done` yields once the task has run, and disconnects only
-    // when the task (which owns `done_sender`) has been dropped, run or not. A task the channel refuses is dropped
-    // here, inside `send`'s error value, before `recv` returns.
-    let task: Job = unsafe { std::mem::transmute::<Box<dyn FnOnce() + Send + '_>, Job>(task) };
-    let sent = jobs().lock().unwrap_or_else(|poisoned| poisoned.into_inner()).send(task);
-    if sent.is_err() {
+    // SAFETY: the task may borrow from the caller's frame, so its lifetime is erased only to cross the queue. This
+    // function does not return before the task is gone: the reply is set once the task has run, or when the task
+    // (which owns the replier) has been dropped, run or not. A task the queue refuses comes back and is dropped here.
+    let task: Job = unsafe { core::mem::transmute::<Box<dyn FnOnce() + Send + '_>, Job>(task) };
+    if let Err(refused) = QUEUE.send(task) {
+        drop(refused);
         stopped();
     }
-    match done.recv() {
-        Ok(Ok(value)) => value,
-        Ok(Err(payload)) => panic::resume_unwind(payload),
-        Err(_) => stopped(),
+    let mut outcome = reply.outcome.lock();
+    loop {
+        match core::mem::replace(&mut *outcome, Outcome::Waiting) {
+            Outcome::Waiting => outcome = reply.ready.wait(outcome),
+            Outcome::Returned(value) => return value,
+            Outcome::Panicked(payload) => {
+                drop(outcome);
+                platform_thread::resume_panic(payload)
+            }
+            Outcome::Dropped => {
+                drop(outcome);
+                stopped()
+            }
+        }
     }
 }
 
 /// Runs one pass of WebKit's run loop on the engine thread: [`HostLoop::run_pending`] there. Returns when to call it
 /// next, as that does. Attaching the loop is part of the call, so a host needs nothing else to drive it.
-pub fn run_pending(now: Instant) -> Option<Instant> {
+pub fn run_pending<T: LoopTime>(now: T) -> Option<T> {
     run(move || HostLoop::attach().expect("the engine thread is WebKit's main thread").run_pending(now))
 }
 

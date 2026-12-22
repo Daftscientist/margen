@@ -1,9 +1,9 @@
 //! [`Handle`]: an owned reference to an engine object, released when dropped.
 
-use std::fmt;
-use std::hash::{Hash, Hasher};
-use std::marker::PhantomData;
-use std::ptr::NonNull;
+use core::fmt;
+use core::hash::{Hash, Hasher};
+use core::marker::PhantomData;
+use core::ptr::NonNull;
 
 /// A WebIDL interface as the C ABI exposes it: an opaque handle type with its retain and release functions.
 ///
@@ -70,7 +70,7 @@ impl<I: Interface> Handle<I> {
     /// Give up ownership without releasing: the caller now owns the reference.
     pub fn into_raw(self) -> *mut I::Raw {
         let raw = self.raw.as_ptr();
-        std::mem::forget(self);
+        core::mem::forget(self);
         raw
     }
 
@@ -85,7 +85,7 @@ impl<I: Interface> Handle<I> {
 
     fn into_raw_nonnull(self) -> NonNull<I::Raw> {
         let raw = self.raw;
-        std::mem::forget(self);
+        core::mem::forget(self);
         raw
     }
 }

@@ -45,45 +45,11 @@
 #include <emmintrin.h>
 #endif
 
-#if OS(OPENBSD)
-#include <sys/types.h>
-#include <machine/ieee.h>
-#endif
-
 constexpr double piOverTwoDouble = std::numbers::pi / 2;
 constexpr float piOverTwoFloat = static_cast<float>(piOverTwoDouble);
 
 constexpr double piOverFourDouble = std::numbers::pi / 4;
 constexpr float piOverFourFloat = static_cast<float>(piOverFourDouble);
-
-#if OS(WINDOWS)
-
-// Work around a bug in Win, where atan2(+-infinity, +-infinity) yields NaN instead of specific values.
-extern "C" inline double wtf_atan2(double x, double y)
-{
-    constexpr double posInf = std::numeric_limits<double>::infinity();
-    constexpr double negInf = -std::numeric_limits<double>::infinity();
-    constexpr double nan = std::numeric_limits<double>::quiet_NaN();
-
-    double result = nan;
-
-    if (x == posInf && y == posInf)
-        result = piOverFourDouble;
-    else if (x == posInf && y == negInf)
-        result = 3 * piOverFourDouble;
-    else if (x == negInf && y == posInf)
-        result = -piOverFourDouble;
-    else if (x == negInf && y == negInf)
-        result = -3 * piOverFourDouble;
-    else
-        result = ::atan2(x, y);
-
-    return result;
-}
-
-#define atan2(x, y) wtf_atan2(x, y)
-
-#endif // OS(WINDOWS)
 
 constexpr double radiansPerDegreeDouble = std::numbers::pi / 180.0;
 constexpr double degreesPerRadianDouble = 180.0 / std::numbers::pi;

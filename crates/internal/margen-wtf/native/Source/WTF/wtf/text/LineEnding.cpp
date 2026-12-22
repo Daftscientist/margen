@@ -105,11 +105,7 @@ Vector<uint8_t> normalizeLineEndingsToCRLF(Vector<uint8_t>&& source)
 
 Vector<uint8_t> normalizeLineEndingsToNative(Vector<uint8_t>&& from)
 {
-#if OS(WINDOWS)
-    return normalizeLineEndingsToCRLF(WTF::move(from));
-#else
     return normalizeLineEndingsToLF(WTF::move(from));
-#endif
 }
 
 } // namespace WTF

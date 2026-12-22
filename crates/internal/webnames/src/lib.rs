@@ -16,7 +16,12 @@
 //! assert_eq!(href.qualified_name().namespace_uri.as_deref(), Some("http://www.w3.org/1999/xlink"));
 //! ```
 
-use std::os::raw::c_char;
+#![no_std]
+
+extern crate alloc;
+
+use alloc::{borrow::ToOwned, string::String, vec::Vec};
+use core::ffi::c_char;
 
 use margen_wtf::engine::Initializer;
 
@@ -130,9 +135,9 @@ pub struct QualifiedName {
     pub namespace_uri: Option<String>,
 }
 
-impl std::fmt::Display for QualifiedName {
+impl core::fmt::Display for QualifiedName {
     /// `prefix:local` or `local`, as the DOM writes a qualified name.
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match &self.prefix {
             Some(prefix) => write!(f, "{prefix}:{}", self.local_name),
             None => f.write_str(&self.local_name),
@@ -251,7 +256,7 @@ fn nonzero(raw: u16) -> Option<u16> {
 
 /// Copy a malloc'ed UTF-8 buffer of `len` bytes from the shim into a `String` and free it.
 unsafe fn take_string(ptr: *mut c_char, len: usize) -> String {
-    let bytes = std::slice::from_raw_parts(ptr.cast::<u8>(), len);
+    let bytes = core::slice::from_raw_parts(ptr.cast::<u8>(), len);
     let out = String::from_utf8_lossy(bytes).into_owned();
     margen_names_string_free(ptr);
     out

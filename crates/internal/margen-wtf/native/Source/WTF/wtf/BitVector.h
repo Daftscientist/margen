@@ -33,10 +33,6 @@
 #include <wtf/PrintStream.h>
 #include <wtf/StdLibExtras.h>
 
-#if USE(CF)
-#include <CoreFoundation/CoreFoundation.h>
-#endif
-
 namespace JSC {
 class CachedBitVector;
 }
@@ -93,18 +89,6 @@ public:
     {
     }
 
-#if USE(CF)
-    BitVector(CFBitVectorRef bitVector)
-        : BitVector(CFBitVectorGetCount(bitVector))
-    {
-        auto count = CFBitVectorGetCount(bitVector);
-        for (CFIndex i = 0; i < count; ++i) {
-            if (CFBitVectorGetBitAtIndex(bitVector, i))
-                quickSet(i);
-        }
-    }
-#endif
-    
     ~BitVector()
     {
         if (isInline())

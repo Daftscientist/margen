@@ -28,7 +28,6 @@
 
 // Margen: this is also the GTK implementation; see Icon.h.
 
-#if !PLATFORM(IOS_FAMILY) && !PLATFORM(MAC) && !PLATFORM(WIN)
 
 namespace WebCore {
 
@@ -45,4 +44,3 @@ RefPtr<Icon> Icon::createIconForFiles(const Vector<String>&)
 
 } // namespace WebCore
 
-#endif // !PLATFORM(IOS_FAMILY) && !PLATFORM(MAC) && !PLATFORM(WIN)

@@ -31,25 +31,13 @@
 #include <unistd.h>
 #endif
 
-#if OS(WINDOWS)
-#include <windows.h>
-#endif
-
 namespace WTF {
 
-#if OS(WINDOWS)
-using ProcessID = int;
-#else
 using ProcessID = pid_t;
-#endif
 
 inline ProcessID getCurrentProcessID()
 {
-#if OS(WINDOWS)
-    return GetCurrentProcessId();
-#else
     return getpid();
-#endif
 }
 
 } // namespace WTF

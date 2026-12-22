@@ -299,17 +299,11 @@ public:
 #if ENABLE(ORIENTATION_EVENTS)
     virtual IntDegrees orientation() const = 0;
 #endif
-#if PLATFORM(IOS_FAMILY) && ENABLE(DEVICE_ORIENTATION)
-    virtual DeviceOrientationUpdateProvider* deviceOrientationUpdateProvider() const = 0;
-#endif
 #if ENABLE(FULLSCREEN_API)
     virtual Document* outermostFullscreenDocument() const = 0;
 #endif
 #if ENABLE(APP_HIGHLIGHTS)
     virtual HighlightVisibility appHighlightsVisibility() const = 0;
-#endif
-#if ENABLE(MEDIA_STREAM) && PLATFORM(IOS_FAMILY)
-    virtual bool shouldUpdateCaptureAfterVisibilityChange() const = 0;
 #endif
 #if ENABLE(MEDIA_STREAM)
     virtual void checkDocumentForVoiceActivity(Document& document) = 0;

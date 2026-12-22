@@ -365,11 +365,6 @@ void BaseDateAndTimeInputType::showPicker()
         return;
 
 
-#if PLATFORM(IOS_FAMILY)
-    if (CheckedPtr cache = document->axSink())
-        cache->setWillPresentDatePopover(true);
-#endif
-
     if (auto* chrome = this->uiClient()) {
         m_dateTimeChooser = chrome->createDateTimeChooser(*this);
         showDateTimeChooser(parameters);

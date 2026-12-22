@@ -35,10 +35,6 @@
 #include <wtf/text/TextBreakIterator.h>
 #include <wtf/unicode/CharacterNames.h>
 
-#if PLATFORM(COCOA)
-#include <wtf/RetainPtr.h>
-#endif
-
 // Margen: WebKitGTK's own build (the whole-engine host) translates with gettext: the WEB_UI_STRING macros call _(), and
 // platform/gtk/LocalizedStringsGtk.cpp defines the strings that need GTK mnemonics or ngettext plurals. Every other
 // build, including every crate, uses the generic definitions in this file and asks the host's user-strings provider
@@ -52,33 +48,6 @@
 
 namespace WebCore {
 
-#if PLATFORM(COCOA)
-String formatLocalizedString(CFStringRef format, ...)
-{
-    va_list arguments;
-    va_start(arguments, format);
-
-    auto localizedFormat = copyLocalizedString(format);
-ALLOW_NONLITERAL_FORMAT_BEGIN
-    // The 'format' parameter is already checked for correct placeholders and parameters.
-    auto result = adoptCF(CFStringCreateWithFormatAndArguments(0, 0, localizedFormat.get(), arguments));
-ALLOW_NONLITERAL_FORMAT_END
-
-    va_end(arguments);
-    return result.get();
-}
-#elif PLATFORM(WIN)
-String formatLocalizedString(const wchar_t* format, ...)
-{
-    va_list arguments;
-    va_start(arguments, format);
-    int len = _vscwprintf(format, arguments);
-    Vector<wchar_t> buffer(len + 1);
-    _vsnwprintf(buffer.mutableSpan().data(), len + 1, format, arguments);
-    va_end(arguments);
-    return { buffer.span().data() };
-}
-#else
 // Because |format| is used as the second parameter to va_start, it cannot be a reference
 // type according to section 18.7/3 of the C++ N1905 standard.
 String formatLocalizedString(const char* format, ...)
@@ -109,45 +78,7 @@ ALLOW_NONLITERAL_FORMAT_END
     va_end(arguments);
     return String::fromUTF8(buffer.span().data());
 }
-#endif
 
-#if PLATFORM(COCOA)
-static CFBundleRef webCoreBundleSingleton()
-{
-    static NeverDestroyed<RetainPtr<CFBundleRef>> bundle = CFBundleGetBundleWithIdentifier(CFSTR("com.apple.WebCore"));
-    ASSERT(bundle.get());
-    return bundle.get().get();
-}
-
-RetainPtr<CFStringRef> copyLocalizedString(CFStringRef key)
-{
-    static CFStringRef notFound = CFSTR("localized string not found");
-
-    auto result = adoptCF(CFBundleCopyLocalizedString(webCoreBundleSingleton(), key, notFound, nullptr));
-
-#if ASSERT_ENABLED
-    if (result.get() == notFound) {
-        char keyCString[256];
-        CFStringGetCString(key, keyCString, sizeof(keyCString), kCFStringEncodingUTF8);
-        ASSERT_WITH_MESSAGE(result.get() != notFound, "Could not find localizable string '%s' in bundle", keyCString);
-    }
-#endif
-
-    return result;
-}
-#endif
-
-#if PLATFORM(COCOA)
-String localizedString(CFStringRef key)
-{
-    return copyLocalizedString(key).get();
-}
-#elif PLATFORM(WIN)
-String localizedString(const wchar_t* key)
-{
-    return key;
-}
-#else
 String localizedString(const char* key)
 {
 #if MARGEN_LOCALIZED_STRINGS_FROM_GETTEXT
@@ -167,21 +98,6 @@ String localizedString(const char* english, const char* context)
     return HostLocalization::userString(english, context);
 #endif
 }
-#endif
-
-#if PLATFORM(COCOA)
-
-String truncatedStringForMenuItem(const String& original)
-{
-    // Truncate the string if it's too long. This number is roughly the same as the one used by AppKit.
-    unsigned maxNumberOfGraphemeClustersInLookupMenuItem = 24;
-
-    auto trimmed = original.trim(deprecatedIsSpaceOrNewline);
-    unsigned numberOfCharacters = numCodeUnitsInGraphemeClusters(trimmed, maxNumberOfGraphemeClustersInLookupMenuItem);
-    return numberOfCharacters == trimmed.length() ? trimmed : makeString(trimmed.left(numberOfCharacters), horizontalEllipsis);
-}
-
-#endif
 
 String inputElementAltText()
 {
@@ -320,20 +236,10 @@ String contextMenuItemTagLearnSpelling()
     return WEB_UI_STRING_WITH_MNEMONIC("Learn Spelling", "_Learn Spelling", "Learn Spelling context menu item");
 }
 
-#if !PLATFORM(COCOA)
 String contextMenuItemTagSearchWeb()
 {
     return WEB_UI_STRING_WITH_MNEMONIC("Search the Web", "_Search the Web", "Search the Web context menu item");
 }
-#endif
-
-#if PLATFORM(COCOA)
-String contextMenuItemTagLookUpInDictionary(const String& selectedString)
-{
-    auto selectedCFString = truncatedStringForMenuItem(selectedString).createCFString();
-    return WEB_UI_FORMAT_CFSTRING("Look Up “%@”", "Look Up context menu item with selected word", selectedCFString.get());
-}
-#endif
 
 String contextMenuItemTagOpenLink()
 {
@@ -625,15 +531,12 @@ String contextMenuItemPDFTwoPages()
 }
 #endif
 
-#if !PLATFORM(COCOA)
 String pdfDocumentTypeDescription()
 {
     // Also exposed to DOM.
     return WEB_UI_STRING("Portable Document Format", "Description of the primary type supported by the PDF pseudo plug-in.");
 }
-#endif // !PLATFORM(COCOA)
 
-#if !PLATFORM(IOS_FAMILY)
 
 String searchMenuNoRecentSearchesText()
 {
@@ -650,7 +553,6 @@ String searchMenuClearRecentSearchesText()
     return WEB_UI_STRING("Clear Recent Searches", "menu item in Recent Searches menu that empties menu's contents");
 }
 
-#endif // !PLATFORM(IOS_FAMILY)
 
 #if ENABLE(MEDIA_STREAM)
 String defaultSystemSpeakerLabel()
@@ -1104,22 +1006,7 @@ String unknownFileSizeText()
 
 String imageTitle(const String& filename, const IntSize& size)
 {
-#if PLATFORM(COCOA)
-    auto locale = adoptCF(CFLocaleCopyCurrent());
-    auto formatter = adoptCF(CFNumberFormatterCreate(0, locale.get(), kCFNumberFormatterDecimalStyle));
-
-    int widthInt = size.width();
-    auto width = adoptCF(CFNumberCreate(0, kCFNumberIntType, &widthInt));
-    auto widthString = adoptCF(CFNumberFormatterCreateStringWithNumber(0, formatter.get(), width.get()));
-
-    int heightInt = size.height();
-    auto height = adoptCF(CFNumberCreate(0, kCFNumberIntType, &heightInt));
-    auto heightString = adoptCF(CFNumberFormatterCreateStringWithNumber(0, formatter.get(), height.get()));
-
-    return WEB_UI_FORMAT_CFSTRING("%@ %@×%@ pixels", "window title for a standalone image (uses multiplication symbol, not x)", filename.createCFString().get(), widthString.get(), heightString.get());
-#elif PLATFORM(WIN)
-    return WEB_UI_FORMAT_STRING("%s %d×%d pixels", "window title for a standalone image (uses multiplication symbol, not x)", filename.wideCharacters().span().data(), size.width(), size.height());
-#elif USE(GLIB)
+#if USE(GLIB)
     return WEB_UI_FORMAT_STRING("%s %d×%d pixels", "window title for a standalone image (uses multiplication symbol, not x)", filename.utf8().data(), size.width(), size.height());
 #else
     return makeStringByReplacingAll(WEB_UI_FORMAT_STRING("<filename> %d×%d pixels", "window title for a standalone image (uses multiplication symbol, not x)", size.width(), size.height()), "<filename>"_s, filename);
@@ -1314,9 +1201,7 @@ String validationMessagePatternMismatchText()
 
 String validationMessagePatternMismatchText(const String& title)
 {
-#if PLATFORM(COCOA)
-    return WEB_UI_FORMAT_CFSTRING("Match the requested format: %@", "Validation message for input form controls requiring a constrained value according to pattern followed by a website-provided description of the pattern", title.createCFString().get());
-#elif USE(GLIB)
+#if USE(GLIB)
     return WEB_UI_FORMAT_STRING("Match the requested format: %s", "Validation message for input form controls requiring a constrained value according to pattern followed by a website-provided description of the pattern", title.utf8().data());
 #else
     UNUSED_PARAM(title);
@@ -1330,12 +1215,10 @@ String validationMessageTooShortText(int, int minLength)
     return WEB_UI_FORMAT_STRING("Use at least %d characters", "Validation message for form control elements with a value shorter than minimum allowed length", minLength);
 }
 
-#if !PLATFORM(COCOA)
 String validationMessageTooLongText(int, int maxLength)
 {
     return WEB_UI_FORMAT_STRING("Use no more than %d characters", "Validation message for form control elements with a value shorter than maximum allowed length", maxLength);
 }
-#endif
 #elif !MARGEN_LOCALIZED_STRINGS_FROM_GETTEXT
 // Margen: the GTK port's English, which has a singular form (LocalizedStringsGtk.cpp asks ngettext); the host's
 // provider gives the forms of other languages.
@@ -1352,9 +1235,7 @@ String validationMessageTooLongText(int, int maxLength)
 
 String validationMessageRangeUnderflowText(const String& minimum)
 {
-#if PLATFORM(COCOA)
-    return WEB_UI_FORMAT_CFSTRING("Value must be greater than or equal to %@", "Validation message for input form controls with value lower than allowed minimum", minimum.createCFString().get());
-#elif USE(GLIB)
+#if USE(GLIB)
     return WEB_UI_FORMAT_STRING("Value must be greater than or equal to %s", "Validation message for input form controls with value lower than allowed minimum", minimum.utf8().data());
 #else
     UNUSED_PARAM(minimum);
@@ -1364,9 +1245,7 @@ String validationMessageRangeUnderflowText(const String& minimum)
 
 String validationMessageRangeOverflowText(const String& maximum)
 {
-#if PLATFORM(COCOA)
-    return WEB_UI_FORMAT_CFSTRING("Value must be less than or equal to %@", "Validation message for input form controls with value higher than allowed maximum", maximum.createCFString().get());
-#elif USE(GLIB)
+#if USE(GLIB)
     return WEB_UI_FORMAT_STRING("Value must be less than or equal to %s", "Validation message for input form controls with value higher than allowed maximum", maximum.utf8().data());
 #else
     UNUSED_PARAM(maximum);
@@ -1421,216 +1300,12 @@ String captionStylePreview()
     return WEB_UI_STRING_KEY("This is a preview style", "This is a preview style (Caption User Preferences)", "Caption Style Preview String");
 }
 
-#if PLATFORM(COCOA)
-
-String addTrackLabelAsSuffix(const String& text, const String& label)
-{
-    return WEB_UI_FORMAT_CFSTRING_KEY("%@ (%@)", "%@ (%@) (audio/text track)", "Audio/Text track display name format that includes the label and language of the track, in the form of 'Language (Label)'.", text.createCFString().get(), label.createCFString().get());
-}
-
-String textTrackKindClosedCaptionsDisplayName()
-{
-    return WEB_UI_CFSTRING_KEY("CC", "CC (text track)", "Display name for closed captions text tracks.");
-}
-
-String addTextTrackKindClosedCaptionsSuffix(const String& text)
-{
-    if (text.isEmpty())
-        return textTrackKindClosedCaptionsDisplayName();
-    return WEB_UI_FORMAT_CFSTRING_KEY("%@ CC", "%@ CC (text track)", "Closed captions text track display name format that includes the language and/or locale (e.g. 'English CC').", text.createCFString().get());
-}
-
-String textTrackKindCaptionsDisplayName()
-{
-    return WEB_UI_CFSTRING_KEY("Captions", "Captions (text track)", "Display name for text track kind 'captions'.");
-}
-
-String addTextTrackKindCaptionsSuffix(const String& text)
-{
-    if (text.isEmpty())
-        return textTrackKindCaptionsDisplayName();
-    return WEB_UI_FORMAT_CFSTRING_KEY("%@ Captions", "%@ Captions (text track)", "Captions text track display name format that includes the language and/or locale (e.g. 'English Captions').", text.createCFString().get());
-}
-
-String textTrackKindDescriptionsDisplayName()
-{
-    return WEB_UI_CFSTRING_KEY("Descriptions", "Descriptions (text track)", "Display name for text track kind 'descriptions'.");
-}
-
-String addTextTrackKindDescriptionsSuffix(const String& text)
-{
-    if (text.isEmpty())
-        return textTrackKindDescriptionsDisplayName();
-    return WEB_UI_FORMAT_CFSTRING_KEY("%@ Descriptions", "%@ Descriptions (text track)", "Descriptions text track display name format that includes the language and/or locale (e.g. 'English Descriptions').", text.createCFString().get());
-}
-
-String textTrackKindChaptersDisplayName()
-{
-    return WEB_UI_CFSTRING_KEY("Chapters", "Chapters (text track)", "Display name for text track kind 'chapters'.");
-}
-
-String addTextTrackKindChaptersSuffix(const String& text)
-{
-    if (text.isEmpty())
-        return textTrackKindChaptersDisplayName();
-    return WEB_UI_FORMAT_CFSTRING_KEY("%@ Chapters", "%@ Chapters (text track)", "Chapters text track display name format that includes the language and/or locale (e.g. 'English Chapters').", text.createCFString().get());
-}
-
-String textTrackKindMetadataDisplayName()
-{
-    return WEB_UI_CFSTRING_KEY("Metadata", "Metadata (text track)", "Display name for text track kind 'metadata'.");
-}
-
-String addTextTrackKindMetadataSuffix(const String& text)
-{
-    if (text.isEmpty())
-        return textTrackKindMetadataDisplayName();
-    return WEB_UI_FORMAT_CFSTRING_KEY("%@ Metadata", "%@ Metadata (text track)", "Metadata text track display name format that includes the language and/or locale (e.g. 'English Metadata').", text.createCFString().get());
-}
-
-String textTrackKindSDHDisplayName()
-{
-    return WEB_UI_CFSTRING_KEY("SDH", "SDH (text track)", "Display name for SDH (i.e. deaf and/or hard of hearing) text tracks.");
-}
-
-String addTextTrackKindSDHSuffix(const String& text)
-{
-    if (text.isEmpty())
-        return textTrackKindSDHDisplayName();
-    return WEB_UI_FORMAT_CFSTRING_KEY("%@ SDH", "%@ SDH (text track)", "SDH (i.e. deaf and/or hard of hearing) text track display name format that includes the language and/or locale (e.g. 'English SDH').", text.createCFString().get());
-}
-
-String textTrackKindEasyReaderDisplayName()
-{
-    return WEB_UI_CFSTRING_KEY("Easy Reader", "Easy Reader (text track)", "Display name for easy reader (i.e. 3rd-grade level) text tracks.");
-}
-
-String addTextTrackKindEasyReaderSuffix(const String& text)
-{
-    if (text.isEmpty())
-        return textTrackKindEasyReaderDisplayName();
-    return WEB_UI_FORMAT_CFSTRING_KEY("%@ Easy Reader", "%@ Easy Reader (text track)", "Easy Reader (i.e. 3rd-grade level) text track display name format that includes the language and/or locale (e.g. 'English Easy Reader').", text.createCFString().get());
-}
-
-String textTrackKindForcedDisplayName()
-{
-    return WEB_UI_CFSTRING_KEY("Forced", "Forced (text track)", "Display name for text track kind 'forced'.");
-}
-
-String addTextTrackKindForcedSuffix(const String& text)
-{
-    if (text.isEmpty())
-        return textTrackKindForcedDisplayName();
-    return WEB_UI_FORMAT_CFSTRING_KEY("%@ Forced", "%@ Forced (text track)", "Forced text track display name format that includes the language and/or locale (e.g. 'English Forced').", text.createCFString().get());
-}
-
-String textTrackKindGeneratedDisplayName()
-{
-    return WEB_UI_CFSTRING_KEY("Generated", "Generated (text track)", "Display name for text track kind 'generated'.");
-}
-
-String addTextTrackKindGeneratedSuffix(const String& text)
-{
-    if (text.isEmpty())
-        return textTrackKindGeneratedDisplayName();
-    return WEB_UI_FORMAT_CFSTRING_KEY("%@ Generated", "%@ Generated (text track)", "Generated text track display name format that includes the language and/or locale (e.g. 'English Generated').", text.createCFString().get());
-}
-
-String audioTrackKindDescriptionsDisplayName()
-{
-    return WEB_UI_CFSTRING_KEY("Descriptions", "Descriptions (audio track)", "Display name for audio track kind 'descriptions'.");
-}
-
-String addAudioTrackKindDescriptionsSuffix(const String& text)
-{
-    if (text.isEmpty())
-        return audioTrackKindDescriptionsDisplayName();
-    return WEB_UI_FORMAT_CFSTRING_KEY("%@ Descriptions", "%@ Descriptions (audio track)", "Descriptions audio track display name format that includes the language and/or locale (e.g. 'English Descriptions').", text.createCFString().get());
-}
-
-String audioTrackKindCommentaryDisplayName()
-{
-    return WEB_UI_CFSTRING_KEY("Commentary", "Commentary (audio track)", "Display name for audio track kind 'commentary'.");
-}
-
-String addAudioTrackKindCommentarySuffix(const String& text)
-{
-    if (text.isEmpty())
-        return audioTrackKindCommentaryDisplayName();
-    return WEB_UI_FORMAT_CFSTRING_KEY("%@ Commentary", "%@ Commentary (audio track)", "Commentary audio track display name format that includes the language and/or locale (e.g. 'English Commentary').", text.createCFString().get());
-}
-
-#endif // PLATFORM(COCOA)
-
 String contextMenuItemTagShowMediaStats()
 {
     return WEB_UI_STRING("Show Media Statistics", "Media statistics context menu item");
 }
 
 #endif // ENABLE(VIDEO)
-
-#if PLATFORM(COCOA)
-
-String webCryptoMasterKeyKeychainLabel(const String& localizedApplicationName)
-{
-    return WEB_UI_FORMAT_CFSTRING("%@ WebCrypto Master Key", "Name of application's single WebCrypto master key in Keychain", localizedApplicationName.createCFString().get());
-}
-
-String webCryptoMasterKeyKeychainComment()
-{
-    return WEB_UI_STRING("Used to encrypt WebCrypto keys in persistent storage, such as IndexedDB", "Description of WebCrypto master keys in Keychain");
-}
-
-#endif
-
-#if PLATFORM(WATCHOS)
-
-String numberPadOKButtonTitle()
-{
-    return WEB_UI_STRING_KEY("OK", "OK (OK button title in extra zoomed number pad)", "Title of the OK button for the number pad in zoomed form controls.");
-}
-
-String formControlCancelButtonTitle()
-{
-    return WEB_UI_STRING("Cancel", "Cancel");
-}
-
-String formControlHideButtonTitle()
-{
-    return WEB_UI_STRING("Hide", "Title of the Hide button for zoomed form controls.");
-}
-
-String formControlGoButtonTitle()
-{
-    return WEB_UI_STRING("Go", "Title of the Go button for zoomed form controls.");
-}
-
-String formControlSearchButtonTitle()
-{
-    return WEB_UI_STRING("Search", "Title of the Search button for zoomed form controls.");
-}
-
-String datePickerSetButtonTitle()
-{
-    return WEB_UI_STRING_KEY("Set", "Set (Button below date picker for extra zoom mode)", "Set button below date picker");
-}
-
-String datePickerDayLabelTitle()
-{
-    return WEB_UI_STRING_KEY("DAY", "DAY (Date picker for extra zoom mode)", "Day label in date picker");
-}
-
-String datePickerMonthLabelTitle()
-{
-    return WEB_UI_STRING_KEY("MONTH", "MONTH (Date picker for extra zoom mode)", "Month label in date picker");
-}
-
-String datePickerYearLabelTitle()
-{
-    return WEB_UI_STRING_KEY("YEAR", "YEAR (Date picker for extra zoom mode)", "Year label in date picker");
-}
-
-#endif
 
 #if ENABLE(INPUT_TYPE_WEEK_PICKER)
 

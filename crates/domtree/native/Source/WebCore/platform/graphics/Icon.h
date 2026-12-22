@@ -27,23 +27,6 @@
 #include <wtf/RefPtr.h>
 #include <wtf/RetainPtr.h>
 
-#if PLATFORM(COCOA)
-#include <CoreGraphics/CoreGraphics.h>
-#include <WebCore/NativeImage.h>
-#include <WebCore/PlatformImage.h>
-
-#if USE(APPKIT)
-OBJC_CLASS NSImage;
-using CocoaImage = NSImage;
-#else
-OBJC_CLASS UIImage;
-using CocoaImage = UIImage;
-#endif
-
-#elif PLATFORM(WIN)
-typedef struct HICON__* HICON;
-#endif
-
 // Margen: WebKitGTK's Icon wraps a GIO GIcon (glib/IconGLib.cpp), which is platform code; in the crates an Icon is
 // WebKit's icon for ports without platform icons (Icon.cpp), which holds no image and draws nothing. It is the DOM's: a
 // file input holds the icon of its chosen files, and the DOM does not depend on the drawing vocabulary.
@@ -62,30 +45,7 @@ public:
 
     void paint(GraphicsContext&, const FloatRect&);
 
-#if PLATFORM(WIN)
-    static Ref<Icon> create(HICON hIcon) { return adoptRef(*new Icon(hIcon)); }
-#endif
-
-#if PLATFORM(COCOA)
-    WEBCORE_EXPORT static RefPtr<Icon> create(CocoaImage *);
-    WEBCORE_EXPORT static RefPtr<Icon> create(PlatformImagePtr&&);
-
-    CocoaImage* image() const { return m_image.get(); };
-#endif
-
-#if PLATFORM(MAC)
-    static RefPtr<Icon> createIconForUTI(const String&);
-    static RefPtr<Icon> createIconForFileExtension(const String&);
-#endif
-
 private:
-#if PLATFORM(COCOA)
-    Icon(CocoaImage *);
-    RetainPtr<CocoaImage> m_image;
-#elif PLATFORM(WIN)
-    Icon(HICON);
-    HICON m_hIcon;
-#endif
 };
 
 }

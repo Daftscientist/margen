@@ -34,10 +34,6 @@
 typedef struct CGPoint CGPoint;
 #endif
 
-#if PLATFORM(MAC)
-typedef struct CGPoint NSPoint;
-#endif // PLATFORM(MAC)
-
 namespace WTF {
 class TextStream;
 }
@@ -100,10 +96,6 @@ public:
     WEBCORE_EXPORT DoublePoint(const CGPoint&);
     WEBCORE_EXPORT operator CGPoint() const;
     CGPoint toCG() const { return static_cast<CGPoint>(*this); }
-#endif
-
-#if PLATFORM(WIN)
-    WEBCORE_EXPORT DoublePoint(const POINT&);
 #endif
 
     WEBCORE_EXPORT Ref<JSON::Object> toJSONObject() const;

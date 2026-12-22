@@ -38,10 +38,6 @@
 #include <wtf/Vector.h>
 #include <wtf/WeakPtr.h>
 
-#if PLATFORM(IOS_FAMILY)
-#include <WebCore/WebCoreThread.h>
-#endif
-
 namespace WebCore {
 
 class TimerAlignment : public CanMakeWeakPtr<TimerAlignment>, public AbstractCanMakeCheckedPtr {

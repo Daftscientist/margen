@@ -32,10 +32,6 @@
 #include <wtf/RefPtr.h>
 #include <wtf/TZoneMalloc.h>
 
-#if PLATFORM(IOS_FAMILY)
-#include "WebCoreThread.h"
-#endif
-
 namespace WebCore {
 
 class Document;
@@ -71,10 +67,6 @@ public:
 
     bool shouldYieldBeforeToken(PumpSession& session)
     {
-#if PLATFORM(IOS_FAMILY)
-        if (WebThreadShouldYield())
-            return true;
-#endif
         if (m_documentHasActiveParserYieldTokens) [[unlikely]]
             return true;
 

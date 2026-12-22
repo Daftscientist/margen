@@ -252,9 +252,7 @@ bool DataTransfer::shouldSuppressGetAndSetDataToAvoidExposingFilePaths() const
 
 bool DataTransfer::allowsFileAccess() const
 {
-#if PLATFORM(COCOA)
-    return !forDrag() || forFileDrag();
-#elif PLATFORM(GTK) || PLATFORM(WPE)
+#if PLATFORM(GTK)
     // File drag access is disabled until https://webkit.org/b/271957 is resolved for GTK/WPE ports.
     // In-memory image paste does not access files on disk, so it is safe to allow.
     return !forDrag() && m_pasteboard && m_pasteboard->fileContentState() == Pasteboard::FileContentState::InMemoryImage;
@@ -605,7 +603,6 @@ RefPtr<Element> DataTransfer::dragImageElement() const
     return m_dragImageElement;
 }
 
-#if !PLATFORM(MAC)
 
 DragImage DataTransfer::createDragImage(const Document* document, IntPoint& location) const
 {
@@ -628,7 +625,6 @@ DragImage DataTransfer::createDragImage(const Document* document, IntPoint& loca
     return { };
 }
 
-#endif
 
 Ref<DragImageLoader> DragImageLoader::create(DataTransfer& dataTransfer, const Document& document)
 {

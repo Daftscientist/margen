@@ -37,10 +37,6 @@
 typedef struct CGPoint CGPoint;
 #endif
 
-#if PLATFORM(MAC)
-typedef struct CGPoint NSPoint;
-#endif // PLATFORM(MAC)
-
 namespace WTF {
 class TextStream;
 }
@@ -179,10 +175,6 @@ public:
 #if USE(CG)
     WEBCORE_EXPORT FloatPoint(const CGPoint&);
     WEBCORE_EXPORT operator CGPoint() const;
-#endif
-
-#if PLATFORM(WIN)
-    WEBCORE_EXPORT FloatPoint(const POINT&);
 #endif
 
     WEBCORE_EXPORT FloatPoint NODELETE matrixTransform(const TransformationMatrix&) const;

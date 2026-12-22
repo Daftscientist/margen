@@ -29,6 +29,13 @@
 //! Every function runs after [`STYLE_LAYER`]. Ensure it (or call [`set_viewport`] or [`set_environment`]) before inserting
 //! style sheets into a document: a style sheet inserted while no style layer is registered is not seen later.
 
+#![no_std]
+
+extern crate alloc;
+
+use alloc::boxed::Box;
+use alloc::string::String;
+use alloc::vec::Vec;
 use domtree::{Document, Node};
 use margen_wtf::engine::{Initializer, NativePtr};
 use core::ffi::{c_char, c_int, c_uint};
@@ -883,16 +890,10 @@ pub mod cssom {
     type ChangeCallback = Box<dyn FnMut(&MediaQueryListChange) + Send>;
 
     unsafe extern "C" fn call_change(context: *mut c_void, media: *const c_char, media_length: usize, matches: bool) {
-        // A panic must not unwind into C++.
-        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            let callback = unsafe { &mut *(context as *mut ChangeCallback) };
-            let media = unsafe { String::from_utf8_lossy(core::slice::from_raw_parts(media as *const u8, media_length)).into_owned() };
-            callback(&MediaQueryListChange { media, matches });
-        }));
-        if result.is_err() {
-            eprintln!("cssstyle: a media query list change listener panicked; aborting");
-            std::process::abort();
-        }
+        // A panic cannot unwind into C++: in an `extern "C"` function it aborts.
+        let callback = unsafe { &mut *(context as *mut ChangeCallback) };
+        let media = unsafe { String::from_utf8_lossy(core::slice::from_raw_parts(media as *const u8, media_length)).into_owned() };
+        callback(&MediaQueryListChange { media, matches });
     }
 
     unsafe extern "C" fn free_change(context: *mut c_void) {

@@ -5,9 +5,10 @@
 //! face, with zero metrics and no glyphs, and every text is zero pixels wide. `textshape::install()` installs the
 //! Skia backend, whose fonts are fontconfig's.
 
+use alloc::{borrow::ToOwned, string::String, vec::Vec};
 use fontvalues::FontDescription;
 use crate::engine::{on_engine_thread, take_string, Native};
-use std::os::raw::c_char;
+use core::ffi::c_char;
 use crate::sys::*;
 
 type RawFontInfo = margen_fontcore_font_info;

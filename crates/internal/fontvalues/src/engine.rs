@@ -2,6 +2,7 @@
 //! created them, so every call into the native code runs on the process's one engine thread
 //! ([`margen_wtf::engine`]), once `webnames` has built the generic family names there.
 
+use alloc::string::String;
 use crate::sys::margen_fontvalues_string_free;
 
 /// Run `job` on the engine thread and return its result.

@@ -29,11 +29,6 @@
 
 #include <wtf/Forward.h>
 
-#if PLATFORM(COCOA)
-#include <CoreFoundation/CFString.h>
-#include <wtf/RetainPtr.h>
-#endif
-
 #ifdef __OBJC__
 #include <wtf/Platform.h>
 #include <wtf/cocoa/TypeCastsCocoa.h>
@@ -48,10 +43,6 @@ namespace WebCore {
     class IntSize;
     class DateComponents;
 
-#if PLATFORM(COCOA)
-    WEBCORE_EXPORT String truncatedStringForMenuItem(const String&);
-#endif
-
     String inputElementAltText();
     String resetButtonDefaultLabel();
     String searchableIndexIntroduction();
@@ -62,9 +53,6 @@ namespace WebCore {
     String fileButtonNoFilesSelectedLabel();
     String defaultDetailsSummaryText();
 
-#if PLATFORM(COCOA)
-    String copyImageUnknownFileLabel();
-#endif
 #if ENABLE(APP_HIGHLIGHTS)
     WEBCORE_EXPORT String contextMenuItemTagAddHighlightToCurrentQuickNote();
     WEBCORE_EXPORT String contextMenuItemTagAddHighlightToNewQuickNote();
@@ -111,9 +99,6 @@ namespace WebCore {
     String contextMenuItemTagIgnoreSpelling();
     String contextMenuItemTagLearnSpelling();
     WEBCORE_EXPORT String contextMenuItemTagSearchWeb();
-#if PLATFORM(COCOA)
-    WEBCORE_EXPORT String contextMenuItemTagLookUpInDictionary(const String& selectedString);
-#endif
     WEBCORE_EXPORT String contextMenuItemTagOpenLink();
     WEBCORE_EXPORT String contextMenuItemTagIgnoreGrammar();
     WEBCORE_EXPORT String contextMenuItemTagSpellingMenu();
@@ -131,30 +116,6 @@ namespace WebCore {
     WEBCORE_EXPORT String contextMenuItemTagDefaultDirection();
     WEBCORE_EXPORT String contextMenuItemTagLeftToRight();
     WEBCORE_EXPORT String contextMenuItemTagRightToLeft();
-#if PLATFORM(COCOA)
-    WEBCORE_EXPORT String contextMenuItemTagShowFonts();
-    WEBCORE_EXPORT String contextMenuItemTagStyles();
-    WEBCORE_EXPORT String contextMenuItemTagShowColors();
-    WEBCORE_EXPORT String contextMenuItemTagSpeechMenu();
-    WEBCORE_EXPORT String contextMenuItemTagStartSpeaking();
-    WEBCORE_EXPORT String contextMenuItemTagStopSpeaking();
-    WEBCORE_EXPORT String contextMenuItemTagCorrectSpellingAutomatically();
-    WEBCORE_EXPORT String contextMenuItemTagSubstitutionsMenu();
-    WEBCORE_EXPORT String contextMenuItemTagShowSubstitutions(bool show);
-    WEBCORE_EXPORT String contextMenuItemTagSmartCopyPaste();
-    WEBCORE_EXPORT String contextMenuItemTagSmartQuotes();
-    WEBCORE_EXPORT String contextMenuItemTagSmartDashes();
-    WEBCORE_EXPORT String contextMenuItemTagSmartLinks();
-    WEBCORE_EXPORT String contextMenuItemTagSmartLists();
-    WEBCORE_EXPORT String contextMenuItemTagTextReplacement();
-    WEBCORE_EXPORT String contextMenuItemTagTransformationsMenu();
-    WEBCORE_EXPORT String contextMenuItemTagMakeUpperCase();
-    WEBCORE_EXPORT String contextMenuItemTagMakeLowerCase();
-    WEBCORE_EXPORT String contextMenuItemTagCapitalize();
-    WEBCORE_EXPORT String contextMenuItemTagConvertToTraditionalChinese();
-    WEBCORE_EXPORT String contextMenuItemTagConvertToSimplifiedChinese();
-    String NODELETE contextMenuItemTagChangeBack(const String& replacedString);
-#endif
     String contextMenuItemTagOpenVideoInNewWindow();
     String contextMenuItemTagOpenAudioInNewWindow();
     String contextMenuItemTagDownloadVideoToDisk();
@@ -167,12 +128,6 @@ namespace WebCore {
     String contextMenuItemTagToggleMediaLoop();
     String contextMenuItemTagEnterVideoFullscreen();
     WEBCORE_EXPORT String contextMenuItemTagExitVideoFullscreen();
-#if PLATFORM(MAC) && ENABLE(VIDEO_PRESENTATION_MODE)
-    String contextMenuItemTagEnterPictureInPicture();
-    WEBCORE_EXPORT String contextMenuItemTagExitPictureInPicture();
-    String contextMenuItemTagEnterVideoViewer();
-    WEBCORE_EXPORT String contextMenuItemTagExitVideoViewer();
-#endif
     String contextMenuItemTagMediaPlay();
     WEBCORE_EXPORT String contextMenuItemTagMediaPause();
     String contextMenuItemTagMediaMute();
@@ -214,11 +169,9 @@ namespace WebCore {
 
     WEBCORE_EXPORT String pdfDocumentTypeDescription();
 
-#if !PLATFORM(IOS_FAMILY)
     String searchMenuNoRecentSearchesText();
     String searchMenuRecentSearchesText();
     String searchMenuClearRecentSearchesText();
-#endif
 
 #if ENABLE(MEDIA_STREAM)
     String defaultSystemSpeakerLabel();
@@ -276,11 +229,6 @@ namespace WebCore {
     String AXLinkActionVerb();
     String AXListItemActionVerb();
 
-#if PLATFORM(COCOA)
-    String AXMeterGaugeRegionOptimumText();
-    String AXMeterGaugeRegionSuboptimalText();
-    String AXMeterGaugeRegionLessGoodText();
-#endif
 #if ENABLE(APPLE_PAY)
     String AXApplePayPlainLabel();
     String AXApplePayBuyLabel();
@@ -319,16 +267,6 @@ namespace WebCore {
 
     WEBCORE_EXPORT String multipleFileUploadText(unsigned numberOfFiles);
     String unknownFileSizeText();
-
-#if PLATFORM(IOS_FAMILY)
-    String htmlSelectMultipleItems(size_t num);
-    String fileButtonChooseMediaFileLabel();
-    String fileButtonChooseMultipleMediaFilesLabel();
-    String fileButtonNoMediaFileSelectedLabel();
-    String fileButtonNoMediaFilesSelectedLabel();
-
-    WEBCORE_EXPORT String formControlDoneButtonTitle();
-#endif
 
     String imageTitle(const String& filename, const IntSize& size);
 
@@ -370,59 +308,8 @@ namespace WebCore {
     String textTrackAutomaticMenuItemText();
     String captionStylePreview();
     String captionStylePreviewWithProfileName(const String&);
-#if PLATFORM(COCOA)
-    String addTrackLabelAsSuffix(const String&, const String&);
-    String textTrackKindClosedCaptionsDisplayName();
-    String addTextTrackKindClosedCaptionsSuffix(const String&);
-    String textTrackKindCaptionsDisplayName();
-    String addTextTrackKindCaptionsSuffix(const String&);
-    String textTrackKindDescriptionsDisplayName();
-    String addTextTrackKindDescriptionsSuffix(const String&);
-    String textTrackKindChaptersDisplayName();
-    String addTextTrackKindChaptersSuffix(const String&);
-    String textTrackKindMetadataDisplayName();
-    String addTextTrackKindMetadataSuffix(const String&);
-    String textTrackKindSDHDisplayName();
-    String addTextTrackKindSDHSuffix(const String&);
-    String textTrackKindEasyReaderDisplayName();
-    String addTextTrackKindEasyReaderSuffix(const String&);
-    String textTrackKindForcedDisplayName();
-    String addTextTrackKindForcedSuffix(const String&);
-    String textTrackKindGeneratedDisplayName();
-    String addTextTrackKindGeneratedSuffix(const String&);
-    String audioTrackKindDescriptionsDisplayName();
-    String addAudioTrackKindDescriptionsSuffix(const String&);
-    String audioTrackKindCommentaryDisplayName();
-    String addAudioTrackKindCommentarySuffix(const String&);
-#endif // PLATFORM(COCOA)
     String contextMenuItemTagShowMediaStats();
 #endif // ENABLE(VIDEO)
-
-#if PLATFORM(COCOA)
-    String webCryptoMasterKeyKeychainLabel(const String& localizedApplicationName);
-    String webCryptoMasterKeyKeychainComment();
-#endif
-
-#if PLATFORM(MAC)
-    WEBCORE_EXPORT String insertListTypeNone();
-    WEBCORE_EXPORT String insertListTypeBulleted();
-    WEBCORE_EXPORT String insertListTypeBulletedAccessibilityTitle();
-    WEBCORE_EXPORT String insertListTypeNumbered();
-    WEBCORE_EXPORT String insertListTypeNumberedAccessibilityTitle();
-    WEBCORE_EXPORT String exitFullScreenButtonAccessibilityTitle();
-#endif
-
-#if PLATFORM(WATCHOS)
-    WEBCORE_EXPORT String numberPadOKButtonTitle();
-    WEBCORE_EXPORT String formControlCancelButtonTitle();
-    WEBCORE_EXPORT String formControlHideButtonTitle();
-    WEBCORE_EXPORT String formControlGoButtonTitle();
-    WEBCORE_EXPORT String formControlSearchButtonTitle();
-    WEBCORE_EXPORT String datePickerSetButtonTitle();
-    WEBCORE_EXPORT String datePickerDayLabelTitle();
-    WEBCORE_EXPORT String datePickerMonthLabelTitle();
-    WEBCORE_EXPORT String datePickerYearLabelTitle();
-#endif
 
 #if ENABLE(INPUT_TYPE_WEEK_PICKER)
     WEBCORE_EXPORT String inputWeekLabel(const DateComponents&);
@@ -457,15 +344,7 @@ namespace WebCore {
     WEBCORE_EXPORT String imageControlsLabelPanorama();
 #endif
 
-#if PLATFORM(COCOA)
-#define WEB_UI_STRING(string, description) WebCore::localizedString(CFSTR(string))
-#define WEB_UI_STRING_KEY(string, key, description) WebCore::localizedString(CFSTR(key))
-#define WEB_UI_STRING_WITH_MNEMONIC(string, mnemonic, description) WebCore::localizedString(CFSTR(string))
-#elif PLATFORM(WIN)
-#define WEB_UI_STRING(string, description) WebCore::localizedString(L##string)
-#define WEB_UI_STRING_KEY(string, key, description) WebCore::localizedString(L##string)
-#define WEB_UI_STRING_WITH_MNEMONIC(string, mnemonic, description) WebCore::localizedString(L##string)
-#elif USE(GLIB) && defined(GETTEXT_PACKAGE)
+#if USE(GLIB) && defined(GETTEXT_PACKAGE)
 #define WEB_UI_STRING(string, description) WebCore::localizedString(_(string))
 #define WEB_UI_STRING_KEY(string, key, description) WebCore::localizedString(C_(key, string))
 #define WEB_UI_STRING_WITH_MNEMONIC(string, mnemonic, description) WebCore::localizedString(_(mnemonic))
@@ -478,43 +357,17 @@ namespace WebCore {
 #define WEB_UI_STRING_WITH_MNEMONIC(string, mnemonic, description) WebCore::localizedString(string)
 #endif
 
-#if PLATFORM(COCOA)
-// This is exactly as WEB_UI_STRING, but renamed to ensure the string is not scanned by non-CF ports.
-#define WEB_UI_CFSTRING(string, description) WebCore::localizedString(CFSTR(string))
-#define WEB_UI_CFSTRING_KEY(string, key, description) WebCore::localizedString(CFSTR(key))
-
-    WEBCORE_EXPORT RetainPtr<CFStringRef> copyLocalizedString(CFStringRef key);
-#endif
-
-#if PLATFORM(COCOA)
-    WEBCORE_EXPORT String localizedString(CFStringRef key);
-#elif PLATFORM(WIN)
-    WEBCORE_EXPORT String localizedString(const wchar_t* key);
-#else
     WEBCORE_EXPORT String localizedString(const char* key);
     // Margen: the text for `english`, told apart from other strings with the same English by `context`.
     WEBCORE_EXPORT String localizedString(const char* english, const char* context);
-#endif
 
-#if PLATFORM(COCOA)
-#define WEB_UI_FORMAT_CFSTRING(string, description, ...) WebCore::formatLocalizedString(CFSTR(string), __VA_ARGS__)
-#define WEB_UI_FORMAT_CFSTRING_KEY(string, key, description, ...) WebCore::formatLocalizedString(CFSTR(key), __VA_ARGS__)
-#define WEB_UI_FORMAT_STRING(string, description, ...) WebCore::formatLocalizedString(CFSTR(string), __VA_ARGS__)
-#elif PLATFORM(WIN)
-#define WEB_UI_FORMAT_STRING(string, description, ...) WebCore::formatLocalizedString(L##string, __VA_ARGS__)
-#elif USE(GLIB) && defined(GETTEXT_PACKAGE)
+#if USE(GLIB) && defined(GETTEXT_PACKAGE)
 #define WEB_UI_FORMAT_STRING(string, description, ...) WebCore::formatLocalizedString(_(string), __VA_ARGS__)
 #else
 #define WEB_UI_FORMAT_STRING(string, description, ...) WebCore::formatLocalizedString(string, __VA_ARGS__)
 #endif
 
-#if PLATFORM(COCOA)
-    WEBCORE_EXPORT String formatLocalizedString(CFStringRef format, ...) CF_FORMAT_FUNCTION(1, 2);
-#elif PLATFORM(WIN)
-    WEBCORE_EXPORT String formatLocalizedString(const wchar_t* format, ...);
-#else
     WEBCORE_EXPORT String formatLocalizedString(const char* format, ...) WTF_ATTRIBUTE_PRINTF(1, 2);
-#endif
 
 #ifdef __OBJC__
 #define WEB_UI_NSSTRING(string, description) WebCore::localizedNSString(string)

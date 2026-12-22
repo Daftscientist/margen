@@ -8,16 +8,23 @@ repository.workspace = true
 links = "margen_fontcore"
 build = "build.rs"
 
+[features]
+default = ["std-host"]
+# Links margen-host-std, the ready-made platform host on Rust's std (Linux, macOS, Windows), through margen-wtf.
+# Turn default features off to build with no operating-system host and install one of your own
+# (margen_platform::install); every Margen crate passes the feature on to the crates it uses.
+std-host = ["margen-wtf/std-host", "fontvalues/std-host", "gfxtypes/std-host", "webnames/std-host", "resload/std-host"]
+
 [dependencies]
-margen-wtf = { path = "../../internal/margen-wtf" }
+margen-wtf = { path = "../../internal/margen-wtf", default-features = false }
 # The font values fonts are made for: font descriptions, face selection, generic families, feature settings, text flags.
-fontvalues = { path = "../../internal/fontvalues" }
+fontvalues = { path = "../../internal/fontvalues", default-features = false }
 # Geometry, colours and paths (glyph bounds, glyph positions, glyph outlines; Font is the PaintFont a context draws).
-gfxtypes = { path = "../../internal/gfxtypes" }
+gfxtypes = { path = "../../internal/gfxtypes", default-features = false }
 # The generic font family names (WebKitFontFamilyNames: -webkit-serif, -webkit-monospace, ...).
-webnames = { path = "../../internal/webnames" }
+webnames = { path = "../../internal/webnames", default-features = false }
 # SharedBuffer: web font files and OpenType tables are bytes in a SharedBuffer.
-resload = { path = "../resload" }
+resload = { path = "../resload", default-features = false }
 
 [build-dependencies]
 margen-build = { path = "../../internal/margen-build" }
