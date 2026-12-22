@@ -8,6 +8,7 @@
 #include <WebCore/AccessibilityRuntimeHostImpl.h>
 #include <WebCore/EngineDOMLayers.h>
 #include <WebCore/IntegratedCompositing.h>
+#include <WebCore/PageRecorder.h>
 #include <WebCore/RenderStageServices.h>
 #include <WebCore/G4StyleServices.h>
 
@@ -33,6 +34,8 @@ void composeEngine()
     // paintcompose: the compositing client of every render tree (layer compositor, backings, tiled backing). The
     //      paint bodies reach compositing only through it; a tree without it paints as with accelerated compositing off.
     WebCore::registerIntegratedRenderStageInstaller(WebCore::installIntegratedCompositing);
+    // paintcompose: the page painter of paintlist, so recordPage(window_or_element) gives a display list.
+    WebCore::installPageRecorder();
     // P0A  accessibility: the layer, and pagerun's page-free operations (never null: AXR must not need a page for them)
     WebCore::registerAccessibilityLayer(WebCore::axtreeLayer());
     WebCore::registerAccessibilityPageFreeOperations(WebCore::pagerunAccessibilityPageFreeOperations());

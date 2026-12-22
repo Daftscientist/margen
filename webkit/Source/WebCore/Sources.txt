@@ -1311,6 +1311,7 @@ page/scrolling/ThreadedScrollingCoordinator.cpp
 page/scrolling/ThreadedScrollingTree.cpp
 page/scrolling/ThreadedScrollingTreeScrollingNodeDelegate.cpp
 paint/compose/IntegratedCompositing.cpp @no-unify
+paint/compose/PageRecorder.cpp @no-unify
 paint/g5/a1/RenderObjectPaint.cpp @no-unify
 paint/g5/a2/RenderElementPaint.cpp @no-unify
 paint/g5/a2/RenderElementStyle.cpp @no-unify
@@ -1611,6 +1612,7 @@ platform/graphics/NativeImage.cpp
 platform/graphics/NativeImageSource.cpp
 platform/graphics/NullImageBufferBackend.cpp
 platform/graphics/NullPaintBackend.cpp
+platform/graphics/PagePainter.cpp
 platform/graphics/PaintBackend.cpp
 platform/graphics/Path.cpp
 platform/graphics/PathImpl.cpp

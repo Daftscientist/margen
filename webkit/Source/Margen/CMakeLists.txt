@@ -239,6 +239,15 @@ WEBKIT_EXECUTABLE(margen_stylecompose_plumbing)
 set_target_properties(margen_stylecompose_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
 target_compile_options(margen_stylecompose_plumbing PRIVATE -Wall -Wextra -Werror)
 
+# The painters' check (crates/paintcompose): a window or one element recorded into a display list is the picture the engine paints.
+set(margen_paintcompose_plumbing_SOURCES paintcompose_plumbing.cpp ${margen_COMMON_SOURCES})
+set(margen_paintcompose_plumbing_FRAMEWORKS ${margen_FRAMEWORKS})
+set(margen_paintcompose_plumbing_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+WEBKIT_EXECUTABLE_DECLARE(margen_paintcompose_plumbing)
+WEBKIT_EXECUTABLE(margen_paintcompose_plumbing)
+set_target_properties(margen_paintcompose_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
+target_compile_options(margen_paintcompose_plumbing PRIVATE -Wall -Wextra -Werror)
+
 if (NOT MARGEN_PROFILE_CORE)
     # Scriptable driver for poking at a page (development tool).
     set(margen_drive_SOURCES drive.cpp ${margen_COMMON_SOURCES})

@@ -53,6 +53,8 @@ AREAS = [
                                             "css/CSS2/generate/", "css/CSS2/lists/"]),
     ("Flex, grid, tables, columns and positioning", ["css/css-flexbox/", "css/css-grid/", "css/css-tables/",
                                                      "css/css-multicol/", "css/css-position/"]),
+    ("Painting and effects", ["css/css-backgrounds/", "css/css-borders/", "css/css-color/", "css/css-images/",
+                              "css/css-transforms/", "css/compositing/", "css/css-masking/"]),
 ]
 
 
@@ -60,7 +62,9 @@ def reftests():
     """{test path: area} for the selected reftests (scripts/reftest-manifest.py's selection) in the areas' directories."""
     manifest = os.path.join(ROOT, "build", "reftests", "manifest.jsonl")
     generator = os.path.join(ROOT, "scripts", "reftest-manifest.py")
-    if not os.path.exists(manifest) or os.path.getmtime(manifest) < os.path.getmtime(generator):
+    # The manifest lists what is checked out, so it is as old as the scripts that choose the directories at the latest.
+    inputs = [generator, os.path.join(ROOT, "scripts", "fetch-wpt.sh"), os.path.join(HERE, "fetch-suites.sh")]
+    if not os.path.exists(manifest) or os.path.getmtime(manifest) < max(os.path.getmtime(p) for p in inputs):
         subprocess.run([sys.executable, "-I", generator], check=True, cwd=ROOT, stdout=subprocess.DEVNULL)
     with open(os.path.join(ROOT, "build", "reftests", "selected.txt")) as f:
         selected = [line.strip() for line in f if line.strip()]

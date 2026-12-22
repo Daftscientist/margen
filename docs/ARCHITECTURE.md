@@ -64,7 +64,7 @@ The functions a crate's Rust calls in its C++ are declared once, in C, in the cr
 
 ### Layers
 
-The table lists the layers from lowest to highest. Dependencies point toward lower layers. The [README pipeline graphic](../README.md) shows the steps from document to pixels, with each step using earlier steps as needed. "Exists" means the crate is in `crates/` today; 35 do (33 in `crates/`, `crates/support/` and `crates/internal/`, and the 2 platform hosts). The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen`, `margen-abi`, `margen-bindgen`, `margen-docgen`, `webleaf`, `leaf-compare`, `engine-tests` and the platform hosts) are listed after the table.
+The table lists the layers from lowest to highest. Dependencies point toward lower layers. The [README pipeline graphic](../README.md) shows the steps from document to pixels, with each step using earlier steps as needed. "Exists" means the crate is in `crates/` today; 38 do (36 in `crates/`, `crates/support/` and `crates/internal/`, and the 2 platform hosts). The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen`, `margen-abi`, `margen-bindgen`, `margen-docgen`, `webleaf`, `leaf-compare`, `engine-tests` and the platform hosts) are listed after the table.
 
 | Layer | Crate | Contents | Exists |
 |---|---|---|---|
@@ -93,7 +93,7 @@ The table lists the layers from lowest to highest. Dependencies point toward low
 | | `boxlayout` | Layout: block, inline, flex, grid, tables, text lines. So far the layout formatting contexts (block and inline layout, floats, line breaking), laying out documents that have no render tree from the DOM and computed style (first part) | yes |
 | | `boxpaint` | Paints boxes that were laid out without a render tree: from boxes with their geometry and the style painting reads to drawing commands in CSS painting order (backgrounds, borders, text runs, floats, `z-index`, clips). New code in safe Rust on `core` and `alloc`, with no dependencies: its input and output are plain data, so it uses no other crate and the program joins it to `boxlayout` below and `paintlist` above ([`examples/html-to-png`](../examples/html-to-png/README.md)). First part | yes |
 | | `stylecompose` | Keeps style and the box tree in step as the document changes: WebKit's tree resolver, render tree updater and the document's update driver. So far the crate owns this code and tests its boundary; the code is built and tested with the whole engine, and builds on its own once `rendertree` holds the renderers | yes |
-| | `paintcompose` | Paints a laid-out document into a display list, including scrollbars | |
+| | `paintcompose` | Paints a laid-out document into a display list: WebKit's own painters (layer painting, the paint halves of the renderers, backgrounds, borders, shadows, images, text and its decorations, SVG) and the entry that records a window or one element, which `paintlist`'s `record` asks. Draws into `paintlist`'s graphics context and never names a rasteriser. So far the crate owns this code and tests its boundary; the code is built and tested with the whole engine, and builds on its own once `rendertree` builds the renderers on its own | yes |
 | Extras | `axtree` | The accessibility tree. Platform bridges (AT-SPI, UI Automation, NSAccessibility) are host adapters | |
 | | `docshot` | Structured snapshot of a laid-out document. So far the format and codec, in pure Rust; capturing a live document comes later | yes |
 | | `pagerun` | Live interaction: events, focus, selection, editing, forms, scrolling, drag and drop, observers. Knows nothing about windows or the operating system | |
@@ -171,6 +171,7 @@ The DOM keeps what the paint layer draws as handles it only passes on. A loaded 
 | `loader` | `margen-platform`, `margen-abi`, `domtree`, `cssparse`, `cssstyle`, `margen-wtf` | — | — |
 | `load-files` | `loader` | — | — |
 | `stylecompose` | — | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `paintcompose` | — | `margen-skia`, `pixpaint`, `fontconfig` | — |
 | `boxpaint` | — | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `docshot` | — | — | — |
 | `engine-tests` | — | — | — |
@@ -187,7 +188,7 @@ Margen does not decide how a document reaches the screen. It offers three levels
 | Level | What you get | Crates |
 |---|---|---|
 | Geometry | The position and size of every box and line of text | `boxlayout` |
-| Display list | A recorded list of drawing commands (rectangles, paths, text runs, images, clips, transforms), with no graphics backend | `boxpaint` (today, for pages `boxlayout` lays out) or `paintcompose` (planned) into `paintlist` |
+| Display list | A recorded list of drawing commands (rectangles, paths, text runs, images, clips, transforms), with no graphics backend | `boxpaint` (for pages `boxlayout` lays out, in a program built from the crates) or `paintcompose` (every page, in the whole engine today) into `paintlist` |
 | Pixels | A bitmap, drawn by Skia on the CPU | `pixpaint` |
 
 The display list is the main contract: a GPU renderer, a terminal renderer, a remote viewer or a game engine can replay it with its own backend, the same way `pixpaint` replays it with Skia. `paintlist` never depends on `pixpaint` or Skia.

@@ -51,7 +51,7 @@ cargo test -p pixpaint
 
 **Planned:**
 
-- Painting every kind of page: the planned `paintcompose` crate turns a laid-out document into the display list this crate draws. Simple pages (blocks, text, floats, borders, positioned boxes) already reach it through [`boxpaint`](../boxpaint/README.md) and `paintlist` in [`examples/html-to-png`](../../examples/html-to-png/README.md).
+- Painting every kind of page in a program built from the crates: [`paintcompose`](../paintcompose/README.md), WebKit's own painters, turns a laid-out document into the display list this crate draws. It runs in the whole engine today and builds on its own once `rendertree` builds the renderers on its own. Simple pages (blocks, text, floats, borders, positioned boxes) already reach it through [`boxpaint`](../boxpaint/README.md) and `paintlist` in [`examples/html-to-png`](../../examples/html-to-png/README.md).
 - GPU drawing and compositing, which stay outside this crate. An optional `gpu` feature is designed in [docs/plans/pixpaint.md](../../docs/plans/pixpaint.md); an accelerated buffer request gives an unaccelerated one for now.
 - Filters, patterns, shadows and form controls: they are compiled and linked, but the Rust API does not offer them and no test checks them yet.
 - Radial and conic gradients and colour spaces other than sRGB are drawn by the same code but not yet checked by a pixel test.

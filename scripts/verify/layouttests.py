@@ -40,7 +40,12 @@ EXCLUDED = os.path.join(ROOT, "tests", "layouttests", "excluded.tsv")
 BASELINE = os.path.join(ROOT, "tests", "layouttests", "pass.txt")
 DIRECTORIES = ["fast/block", "fast/inline", "fast/css", "fast/selectors", "fast/text", "fast/css-generated-content",
                "fast/lists", "fast/dynamic", "fast/flexbox", "fast/css-grid-layout", "fast/table", "fast/multicol",
-               "fast/replaced"]
+               "fast/replaced",
+               # Painting (crates/paintcompose).
+               "fast/backgrounds", "fast/borders", "fast/box-decoration-break", "fast/box-shadow", "fast/clip",
+               "fast/gradients", "fast/images", "fast/layers", "fast/masking", "fast/reflections", "fast/transforms",
+               "css3/background", "css3/blending", "css3/color", "css3/filters", "css3/images", "css3/masking",
+               "css3/text-decoration"]
 EXTENSIONS = (".html", ".htm", ".xhtml", ".xht", ".svg")
 CHUNK = 200
 EDGE_TIMEOUT = 40.0
