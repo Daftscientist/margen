@@ -140,10 +140,10 @@ const Vector<Ref<const StyleRule>>& ElementRuleCollector::matchedRuleList() cons
     return m_matchedRuleList;
 }
 
-inline void ElementRuleCollector::addMatchedRule(const RuleData& ruleData, unsigned specificity, unsigned scopingRootDistance, const MatchRequest& matchRequest, unsigned linkMatchType)
+inline void ElementRuleCollector::addMatchedRule(const RuleData& ruleData, unsigned specificity, unsigned scopingRootDistance, const MatchRequest& matchRequest)
 {
     auto cascadeLayerPriority = matchRequest.ruleSet.cascadeLayerPriorityFor(ruleData);
-    m_matchedRules.append({ &ruleData, specificity, scopingRootDistance, matchRequest.styleScopeOrdinal, cascadeLayerPriority, static_cast<uint8_t>(linkMatchType) });
+    m_matchedRules.append({ &ruleData, specificity, scopingRootDistance, matchRequest.styleScopeOrdinal, cascadeLayerPriority });
 }
 
 void ElementRuleCollector::clearMatchedRules()
@@ -322,7 +322,7 @@ void ElementRuleCollector::transferMatchedRules(DeclarationOrigin declarationOri
 
         addMatchedProperties({
             matchedRule.ruleData->styleRule().properties(),
-            matchedRule.linkMatchType,
+            static_cast<uint8_t>(matchedRule.ruleData->linkMatchType()),
             matchedRule.ruleData->propertyAllowlist(),
             matchedRule.styleScopeOrdinal,
             FromStyleAttribute::No,
@@ -551,17 +551,12 @@ static Vector<AtomString> classListForNamedViewTransitionPseudoElement(const Doc
     return Vector<AtomString>(capturedElement->classList);
 }
 
-inline bool ElementRuleCollector::ruleMatches(const RuleData& ruleData, unsigned& specificity, ScopeOrdinal styleScopeOrdinal, const ScopingRootWithDistance* scopingRoot, SelectorChecker::LinkMatchPass linkMatchPass, bool* linkStateUsedInFunctionalPseudoClass)
+inline bool ElementRuleCollector::ruleMatches(const RuleData& ruleData, unsigned& specificity, ScopeOrdinal styleScopeOrdinal, const ScopingRootWithDistance* scopingRoot)
 {
-    // The rule hash and the selector compiler match in the unrestricted pass only; a pass for one link state is always
-    // checked by SelectorChecker. (The compiled selectors do not report linkStateUsedInFunctionalPseudoClass; the selector
-    // compiler is not built in Margen.)
-    bool isUnrestrictedPass = linkMatchPass == SelectorChecker::LinkMatchPass::Unrestricted;
-
     // We know a sufficiently simple single part selector matches simply because we found it from the rule hash when filtering the RuleSet.
     // This is limited to HTML only so we don't need to check the namespace (because of tag name match).
     auto matchBasedOnRuleHash = ruleData.matchBasedOnRuleHash();
-    if (isUnrestrictedPass && matchBasedOnRuleHash != MatchBasedOnRuleHash::None && element().isHTMLElement()) {
+    if (matchBasedOnRuleHash != MatchBasedOnRuleHash::None && element().isHTMLElement()) {
         ASSERT_WITH_MESSAGE(!m_pseudoElementRequest, "If we match based on the rule hash while collecting for a particular pseudo element ID, we would add incorrect rules for that pseudo element ID. We should never end in ruleMatches() with a pseudo element if the ruleData cannot match any pseudo element.");
 
         switch (matchBasedOnRuleHash) {
@@ -586,7 +581,7 @@ inline bool ElementRuleCollector::ruleMatches(const RuleData& ruleData, unsigned
 
 #if ENABLE(CSS_SELECTOR_JIT)
     auto& compiledSelector = ruleData.compiledSelector();
-    const bool compilerEnabled = isUnrestrictedPass && element().document().settings().cssSelectorJITCompilerEnabled();
+    const bool compilerEnabled = element().document().settings().cssSelectorJITCompilerEnabled();
 
     if (compilerEnabled) {
         if (compiledSelector.status == SelectorCompilationStatus::NotCompiled)
@@ -615,7 +610,6 @@ inline bool ElementRuleCollector::ruleMatches(const RuleData& ruleData, unsigned
             context.classList = classListForNamedViewTransitionPseudoElement(element().document(), pseudoElementIdentifier.nameOrPart);
     }
     context.styleScopeOrdinal = styleScopeOrdinal;
-    context.linkMatchPass = linkMatchPass;
     context.selectorMatchingState = m_selectorMatchingState;
     if (scopingRoot) {
         context.scope = scopingRoot->scopingRoot;
@@ -640,44 +634,8 @@ inline bool ElementRuleCollector::ruleMatches(const RuleData& ruleData, unsigned
 
     m_matchedPseudoElements.add(context.publicPseudoElements);
     m_styleRelations.appendVector(context.styleRelations);
-    if (linkStateUsedInFunctionalPseudoClass)
-        *linkStateUsedInFunctionalPseudoClass = context.linkStateUsedInFunctionalPseudoClass;
 
     return selectorMatches;
-}
-
-void ElementRuleCollector::addRuleIfMatches(const RuleData& ruleData, const MatchRequest& matchRequest, const ScopingRootWithDistance* scopingRoot)
-{
-    unsigned specificity;
-    auto distance = scopingRoot ? scopingRoot->distance : std::numeric_limits<unsigned>::max();
-    bool linkStateUsed = false;
-    bool matches = ruleMatches(ruleData, specificity, matchRequest.styleScopeOrdinal, scopingRoot, SelectorChecker::LinkMatchPass::Unrestricted, &linkStateUsed);
-    if (!linkStateUsed) {
-        if (matches)
-            addMatchedRule(ruleData, specificity, distance, matchRequest, ruleData.linkMatchType());
-        return;
-    }
-
-    // The selector has :link or :visited inside a functional pseudo-class, and the match depended on it (for example
-    // ":is(:visited)" or "a:not(:link) span"). The rule's link match mask only describes the selector's own compounds, so
-    // match the rule once per link state: what matches as an unvisited link goes to the unvisited style, what matches as
-    // a visited link only to the visited style. Script reads the unvisited style only (the visited style is for painting),
-    // and neither pass reads the history, so this reveals nothing about which links are visited.
-    unsigned unvisitedSpecificity;
-    bool matchesUnvisited = ruleMatches(ruleData, unvisitedSpecificity, matchRequest.styleScopeOrdinal, scopingRoot, SelectorChecker::LinkMatchPass::Unvisited);
-    unsigned visitedSpecificity;
-    bool matchesVisited = ruleMatches(ruleData, visitedSpecificity, matchRequest.styleScopeOrdinal, scopingRoot, SelectorChecker::LinkMatchPass::Visited);
-
-    if (m_mode == SelectorChecker::Mode::CollectingRules) {
-        // A list of matched rules, not styles: name the rule once.
-        if (matchesUnvisited || matchesVisited)
-            addMatchedRule(ruleData, matchesUnvisited ? unvisitedSpecificity : visitedSpecificity, distance, matchRequest, ruleData.linkMatchType());
-        return;
-    }
-    if (matchesUnvisited)
-        addMatchedRule(ruleData, unvisitedSpecificity, distance, matchRequest, SelectorChecker::MatchLink);
-    if (matchesVisited && !isFirstMatchModeAndHasMatchedAnyRules())
-        addMatchedRule(ruleData, visitedSpecificity, distance, matchRequest, SelectorChecker::MatchVisited);
 }
 
 void ElementRuleCollector::collectMatchingRulesForListSlow(const RuleSet::RuleDataVector& rules, const MatchRequest& matchRequest)
@@ -709,16 +667,23 @@ void ElementRuleCollector::collectMatchingRulesForListSlow(const RuleSet::RuleDa
         if (rule.properties().isEmpty() && !m_shouldIncludeEmptyRules)
             continue;
 
+        auto addRuleIfMatches = [&] (const ScopingRootWithDistance* scopingRootWithDistance = nullptr) {
+            unsigned specificity;
+            auto distance = scopingRootWithDistance ? scopingRootWithDistance->distance : std::numeric_limits<unsigned>::max();
+            if (ruleMatches(ruleData, specificity, matchRequest.styleScopeOrdinal, scopingRootWithDistance))
+                addMatchedRule(ruleData, specificity, distance, matchRequest);
+        };
+
         if (scopingRoots) {
             for (auto& scopingRoot : *scopingRoots) {
-                addRuleIfMatches(ruleData, matchRequest, &scopingRoot);
+                addRuleIfMatches(&scopingRoot);
                 if (isFirstMatchModeAndHasMatchedAnyRules())
                     return;
             }
             continue;
         }
 
-        addRuleIfMatches(ruleData, matchRequest);
+        addRuleIfMatches();
         if (isFirstMatchModeAndHasMatchedAnyRules())
             return;
     }

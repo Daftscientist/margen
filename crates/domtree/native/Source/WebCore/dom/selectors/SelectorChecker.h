@@ -95,11 +95,14 @@ public:
     // pseudo-class (:is(), :where(), :not(), :host() ...). There, :visited never matches and :link matches any link, and
     // when either is evaluated on the relevant link the match reports it in linkStateUsedInFunctionalPseudoClass.
     //
-    // The rule collector then matches that rule again, once per link state: in the Unvisited pass :visited never matches;
+    // To style such a rule, the caller matches it again, once per link state: in the Unvisited pass :visited never matches;
     // in the Visited pass :link does not match the relevant link and :visited does, inside functional pseudo-classes too.
     // A match in the Unvisited pass styles the element as an unvisited link, one in the Visited pass only its visited
     // style, which is used for painting and never seen by script. Neither pass reads whether the link is visited, so what
     // matches never depends on the history.
+    //
+    // An element other than the relevant link (a sibling counted by :nth-child(... of S), an element assigned to a
+    // :has-slotted(S) slot, anything inside :has()) is matched as an unvisited link in every pass.
     enum class LinkMatchPass : uint8_t { Unrestricted, Unvisited, Visited };
 
     struct CheckingContext {

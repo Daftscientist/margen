@@ -1220,7 +1220,7 @@ bool SelectorChecker::checkOne(CheckingContext& checkingContext, LocalContext& c
             switch (checkingContext.linkMatchPass) {
             case LinkMatchPass::Unrestricted:
                 // Inside a functional pseudo-class the rule's link match mask cannot keep a :visited match out of the
-                // unvisited style, so it does not match here; the rule collector matches the rule once per link state.
+                // unvisited style, so it does not match here. The caller can match again in one pass per link state.
                 if (context.inFunctionalPseudoClass) {
                     checkingContext.linkStateUsedInFunctionalPseudoClass = true;
                     return false;
@@ -1550,6 +1550,10 @@ bool SelectorChecker::matchSelectorList(CheckingContext& checkingContext, const 
 {
     for (auto& subselector : selectorList) {
         LocalContext subcontext(context);
+        // A sibling counted by :nth-child(... of S) or an element assigned to a :has-slotted(S) slot is not the relevant
+        // link, so :visited never matches it and :link always does, whichever link state the pass assumes.
+        if (&element != context.element)
+            subcontext.visitedMatchType = VisitedMatchType::Disabled;
         subcontext.element = &element;
         subcontext.selector = &subselector;
         subcontext.inFunctionalPseudoClass = true;
