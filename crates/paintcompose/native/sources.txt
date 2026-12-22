@@ -76,17 +76,11 @@ native/Source/WebCore/paint/g5/ud/RenderTreeAsTextPaint.cpp
 native/Source/WebCore/paint/g5/v/FrameViewPaint.cpp
 native/Source/WebCore/rendering/BackgroundPainter.cpp
 native/Source/WebCore/rendering/BorderPainter.cpp
-native/Source/WebCore/rendering/CSSFilterRenderer.cpp
 native/Source/WebCore/rendering/EllipsisBoxPainter.cpp
-native/Source/WebCore/rendering/GlyphDisplayListCache.cpp
 native/Source/WebCore/rendering/ImageQualityController.cpp
 native/Source/WebCore/rendering/InlineBoxPainter.cpp
 native/Source/WebCore/rendering/NinePieceImagePainter.cpp
 native/Source/WebCore/rendering/OutlinePainter.cpp
-native/Source/WebCore/rendering/RenderLayerFilters.cpp
-native/Source/WebCore/rendering/StyledMarkedText.cpp
-native/Source/WebCore/rendering/TextBoxPainter.cpp
 native/Source/WebCore/rendering/TextDecorationPainter.cpp
 native/Source/WebCore/rendering/TextPaintStyle.cpp
 native/Source/WebCore/rendering/TextPainter.cpp
-native/Source/WebCore/rendering/svg/SVGTextBoxPainter.cpp

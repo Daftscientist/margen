@@ -260,7 +260,10 @@ enum {
     MARGEN_PAINTLIST_RECORD_OK = 0,
     /* No page painter is installed: the program links the display list but not the painters (paintcompose). */
     MARGEN_PAINTLIST_RECORD_NO_PAGE_PAINTER = 1,
-    /* The target is not a window or an element, or it has nothing to paint (no view, or display: none). */
+    /*
+     * The target is not a window or an element, or it has nothing to paint (no view, or display: none). Also the
+     * answer for a null `target` and for a null `list`.
+     */
     MARGEN_PAINTLIST_RECORD_NOT_PAINTABLE = 2
 };
 
@@ -276,6 +279,8 @@ bool margen_paintlist_has_page_painter(void);
  * descendants draw. Style and layout are brought up to date first. On MARGEN_PAINTLIST_RECORD_OK, `*list` holds the
  * list (with one reference; free it with margen_paintlist_display_list_free()) and `*width` and `*height` the size of
  * the picture in CSS pixels. Otherwise nothing is written, and with no page painter installed `target` is not read.
+ * No pointer is followed when it is null: a null `target` or `list` answers MARGEN_PAINTLIST_RECORD_NOT_PAINTABLE, and
+ * `width` and `height` may be null when the size is not wanted.
  */
 int32_t margen_paintlist_record(margen_paintlist_target* target, const margen_paintlist_display_list** list, float* width, float* height);
 

@@ -540,16 +540,21 @@ bool margen_paintlist_has_page_painter()
 }
 
 // Records a window or an element with the installed page painter (PagePainter.h). Without a painter the target is
-// not read, so a caller can ask what is missing before it has a page.
+// not read, so a caller can ask what is missing before it has a page. This is the bindings' public surface, so a
+// null pointer is answered, never followed: no target, or nowhere to put the list, is nothing to paint.
 int32_t margen_paintlist_record(EventTarget* target, const DisplayList::DisplayList** list, float* width, float* height)
 {
     if (!hasPagePainter())
         return MARGEN_PAINTLIST_RECORD_NO_PAGE_PAINTER;
+    if (!target || !list)
+        return MARGEN_PAINTLIST_RECORD_NOT_PAINTABLE;
     auto recording = recordPage(*target);
     if (!recording)
         return recording.error() == PageRecordingError::NoPagePainter ? MARGEN_PAINTLIST_RECORD_NO_PAGE_PAINTER : MARGEN_PAINTLIST_RECORD_NOT_PAINTABLE;
-    *width = recording->size.width();
-    *height = recording->size.height();
+    if (width)
+        *width = recording->size.width();
+    if (height)
+        *height = recording->size.height();
     *list = &recording->list.leakRef();
     return MARGEN_PAINTLIST_RECORD_OK;
 }

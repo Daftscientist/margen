@@ -85,6 +85,10 @@ static StyledMarkedText resolveStyleForMarkedText(const MarkedText& markedText, 
     switch (markedText.type) {
     case MarkedText::Type::Correction:
     case MarkedText::Type::DictationAlternatives:
+#if PLATFORM(IOS_FAMILY)
+    // FIXME: See <rdar://problem/8933352>. Also, remove the PLATFORM(IOS_FAMILY)-guard.
+    case MarkedText::Type::DictationPhraseWithAlternatives:
+#endif
 #if ENABLE(WRITING_TOOLS)
     case MarkedText::Type::WritingToolsTextSuggestion:
 #endif
@@ -153,6 +157,9 @@ static StyledMarkedText resolveStyleForMarkedText(const MarkedText& markedText, 
     case MarkedText::Type::ActiveTextMatch:
     case MarkedText::Type::TextMatch: {
         // Text matches always use the light system appearance.
+#if PLATFORM(MAC)
+        style.textStyles.fillColor = renderer.theme().systemColor(CSSValueAppleSystemLabel, systemAppearanceOptions);
+#endif
         style.backgroundColor = renderer.theme().textSearchHighlightColor(systemAppearanceOptions);
         break;
     }

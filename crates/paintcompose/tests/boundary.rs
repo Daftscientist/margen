@@ -2,13 +2,14 @@
 //!
 //! The painters are the layer above the render tree, layout and the drawing vocabulary: they may use them, and none
 //! of them may use the painters. Their C++ is not compiled by this crate's own build yet (they are the paint half of
-//! the renderer classes, which are not in a crate), so nothing else would notice a wrong-direction include until the
-//! whole engine is linked. These tests notice it at once:
+//! the renderer classes, which `rendertree` owns but does not compile in its own build yet), so nothing else would
+//! notice a wrong-direction include until the whole engine is linked. These tests notice it at once:
 //!
 //! - every file of the crate is recorded once (`native/PROVENANCE.tsv`, `native/sources.txt`, `native/forwarding.tsv`);
 //! - no other crate includes one of the painters' headers or names their namespace;
 //! - the painters include only their own headers, headers of the crates they will depend on, and the headers listed
-//!   in `unclaimed-headers.tsv`, which are still in `webkit/` and which a crate below the painters has yet to take;
+//!   in `unclaimed-headers.tsv`, which are still in `webkit/`: a crate below the painters has yet to take them, or
+//!   they are painter code that a render tree file still includes and that therefore cannot move here yet;
 //! - the painters include no rasteriser: they draw through `paintlist`'s graphics context, never into Skia;
 //! - the reference pages that the engine test paints are the pages of the first painter, `boxpaint`, unchanged.
 
@@ -266,7 +267,7 @@ fn unclaimed_headers() -> BTreeSet<String> {
 #[test]
 fn every_file_is_recorded_once() {
     let files: BTreeSet<String> = native_files().into_iter().collect();
-    assert!(files.len() >= 114, "the crate holds the painters: {} files", files.len());
+    assert!(files.len() >= 102, "the crate holds the painters: {} files", files.len());
     for file in &files {
         assert!(is_painter(file) || file == ENGINE_TEST, "{file} is not painter code");
     }
@@ -420,7 +421,7 @@ fn the_painters_include_no_rasteriser() {
             }
         }
     }
-    assert!(scanned >= 113, "scanned only {scanned} painter files");
+    assert!(scanned >= 101, "scanned only {scanned} painter files");
     assert!(failures.is_empty(), "the painters reach a rasteriser:\n{}", failures.join("\n"));
 
     for name in ["skia/GraphicsContextSkia.h", "include/core/SkCanvas.h", "SkPaint.h", "cairo.h", "PlatformContextCairo.h"] {

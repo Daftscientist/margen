@@ -1257,7 +1257,11 @@ void TextBoxPainter::fillCompositionUnderline(float start, float width, const Co
         lineThickness = 2;
 
     auto underlineColor = [this] {
+#if PLATFORM(MAC)
+        auto cssColorValue = CSSValueAppleSystemControlAccent;
+#else
         auto cssColorValue = CSSValueAppleSystemBlue;
+#endif
         auto styleColorOptions = m_renderer->styleColorOptions();
         return RenderTheme::singleton().systemColor(cssColorValue, styleColorOptions | StyleColorOptions::UseSystemAppearance);
     }();
@@ -1552,6 +1556,11 @@ void TextBoxPainter::paintPlatformDocumentMarker(const MarkedText& markedText)
             return DocumentMarkerLineStyleMode::AutocorrectionReplacement;
         case MarkedText::Type::DictationAlternatives:
             return DocumentMarkerLineStyleMode::DictationAlternatives;
+#if PLATFORM(IOS_FAMILY)
+        case MarkedText::Type::DictationPhraseWithAlternatives:
+            // FIXME: Rename DocumentMarkerLineStyle::TextCheckingDictationPhraseWithAlternatives and remove the PLATFORM(IOS_FAMILY)-guard.
+            return DocumentMarkerLineStyleMode::TextCheckingDictationPhraseWithAlternatives;
+#endif
         default:
             ASSERT_NOT_REACHED();
             return DocumentMarkerLineStyleMode::Spelling;

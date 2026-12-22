@@ -817,8 +817,9 @@ pub fn has_page_painter() -> bool {
 ///
 /// # Safety
 ///
-/// When a page painter is installed, `target` must point to a live window or node of the engine. Without a page
-/// painter it is not read, and the call answers [`RecordError::NoPagePainter`].
+/// When a page painter is installed, `target` must be null or point to a live window or node of the engine. Without
+/// a page painter it is not read, and the call answers [`RecordError::NoPagePainter`]; a null `target` answers
+/// [`RecordError::NotPaintable`].
 pub unsafe fn record(target: *mut margen_paintlist_target) -> Result<Recording, RecordError> {
     let target = NativePtr::new(target);
     run(move || {
