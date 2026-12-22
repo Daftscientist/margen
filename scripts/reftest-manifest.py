@@ -24,7 +24,7 @@ from collections import Counter
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 WPT = os.path.join(ROOT, "third_party", "wpt")
-SCAN_DIRS = ["css", "html/rendering", "svg"]
+SCAN_DIRS = ["css", "html/rendering", "svg", "web-animations"]
 EXTS = (".html", ".htm", ".xht", ".xhtml", ".svg")
 SKIP_DIRS = {"support", "resources", "reference", "references", "tools", "work-in-progress", "tests-support"}
 SKIP_NAME = re.compile(r"(-|_)(ref|notref|manual)\d*\.[a-z]+$|^ref-", re.I)
