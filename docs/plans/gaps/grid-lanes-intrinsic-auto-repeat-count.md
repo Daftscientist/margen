@@ -10,6 +10,8 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | Effort estimate | 3 days |
 | How sure the cause is | checked (test, failure line and engine code read) |
 
+**Done** (`gap-grid-lanes`, 2026-12-22): 12 of the 14 cases pass, and so do the reftests in `intrinsic-auto-repeat/`. The two that remain ask for three open tracks for one item, where the other cases of the same files collapse them; they moved to [group 114](grid-tests-against-reference.md). The text below is the brief as it was given.
+
 ### Cause
 
 Since `gap-css-b`, `repeat(auto-fill | auto-fit, ...)` takes intrinsic track sizes (`auto`, `min-content`, `max-content`, `fit-content()`) and keeps them in a grid lanes container. Layout then repeats them once: `RenderGrid::computeAutoRepeatTracksCount` (`webkit/Source/WebCore/layout/algorithms/g5/g/RenderGridLayout.cpp`) counts repetitions from fixed track sizes, as CSS Grid 1 has it, and does not size an intrinsic track from the items. CSS Grid 3 has a grid lanes container size intrinsic repeated tracks from its items to find the count ([repeat notation](https://drafts.csswg.org/css-grid-3/#repeat-notation)).

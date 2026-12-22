@@ -768,6 +768,10 @@ row
 row-reverse
 column
 column-reverse
+
+// grid-lanes-direction
+fill-reverse
+track-reverse
 // nowrap
 // wrap
 wrap-reverse
@@ -2027,3 +2031,6 @@ ideographic-space
 
 // CSS UI Level 4: interactivity
 inert
+
+// CSS Fonts Level 4: font-palette, the palette-mix() function
+palette-mix

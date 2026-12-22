@@ -39,6 +39,8 @@ DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(GridData);
 
 GridData::GridData()
     : gridAutoFlow(ComputedStyle::initialGridAutoFlow())
+    , gridLanesDirection(ComputedStyle::initialGridLanesDirection())
+    , gridLanesPack(static_cast<unsigned>(ComputedStyle::initialGridLanesPack()))
     , gridAutoColumns(ComputedStyle::initialGridAutoColumns())
     , gridAutoRows(ComputedStyle::initialGridAutoRows())
     , gridTemplateAreas(ComputedStyle::initialGridTemplateAreas())
@@ -51,6 +53,8 @@ GridData::GridData()
 inline GridData::GridData(const GridData& o)
     : RefCounted<GridData>()
     , gridAutoFlow(o.gridAutoFlow)
+    , gridLanesDirection(o.gridLanesDirection)
+    , gridLanesPack(o.gridLanesPack)
     , gridAutoColumns(o.gridAutoColumns)
     , gridAutoRows(o.gridAutoRows)
     , gridTemplateAreas(o.gridTemplateAreas)
@@ -63,6 +67,8 @@ inline GridData::GridData(const GridData& o)
 bool GridData::operator==(const GridData& o) const
 {
     return gridAutoFlow == o.gridAutoFlow
+        && gridLanesDirection == o.gridLanesDirection
+        && gridLanesPack == o.gridLanesPack
         && gridAutoColumns == o.gridAutoColumns
         && gridAutoRows == o.gridAutoRows
         && gridTemplateAreas == o.gridTemplateAreas
@@ -80,6 +86,8 @@ Ref<GridData> GridData::copy() const
 void GridData::dumpDifferences(TextStream& ts, const GridData& other) const
 {
     LOG_IF_DIFFERENT(gridAutoFlow);
+    LOG_IF_DIFFERENT(gridLanesDirection);
+    LOG_IF_DIFFERENT_WITH_CAST(GridLanesPack, gridLanesPack);
     LOG_IF_DIFFERENT(gridAutoColumns);
     LOG_IF_DIFFERENT(gridAutoRows);
     LOG_IF_DIFFERENT(gridTemplateAreas);

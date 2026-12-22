@@ -205,7 +205,7 @@ public:
 #if ENABLE(WEBKIT_OVERFLOW_SCROLLING_CSS_PROPERTY)
     PREFERRED_TYPE(WebkitOverflowScrolling) unsigned overflowScrolling: 1;
 #endif
-    PREFERRED_TYPE(TextAlignLast) unsigned textAlignLast : 3;
+    PREFERRED_TYPE(TextAlignLast) unsigned textAlignLast : 4;
     PREFERRED_TYPE(TextJustify) unsigned textJustify : 2;
     PREFERRED_TYPE(TextDecorationSkipInk) unsigned textDecorationSkipInk : 2;
     PREFERRED_TYPE(MathShift) unsigned mathShift : 1;

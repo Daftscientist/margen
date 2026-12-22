@@ -86,7 +86,10 @@ bool NODELETE hasRelativeOrKeywordOrAutoSizeForGridItem(const RenderBox& gridIte
 
 bool NODELETE isFlippedDirection(const RenderGrid&, Style::GridTrackSizingDirection);
 bool NODELETE isSubgridReversedDirection(const RenderGrid&, Style::GridTrackSizingDirection outerDirection, const RenderGrid& subgrid);
-ExtraMarginsFromSubgrids extraMarginForSubgridAncestors(Style::GridTrackSizingDirection, const RenderBox& gridItem);
+// The margin, border and padding of a subgrid at the start and end edges of its own axis.
+ExtraMarginsFromSubgrids marginBorderPaddingOfSubgrid(const RenderGrid& subgrid, Style::GridTrackSizingDirection);
+// The margins of the subgrids between the item and the grid whose tracks are used. Without a grid, that is the one that defines the tracks.
+ExtraMarginsFromSubgrids extraMarginForSubgridAncestors(Style::GridTrackSizingDirection, const RenderBox& gridItem, const RenderGrid* gridWithTracks = nullptr);
 
 unsigned NODELETE alignmentContextForBaselineAlignment(const GridSpan&, const ItemPosition& alignment);
 
@@ -98,9 +101,9 @@ bool hasStretchableSizeInRowAxis(const RenderBox&, const RenderGrid& gridContain
 
 LayoutUnit availableAlignmentSpaceForGridItemBeforeStretching(const RenderGrid&, LayoutUnit gridAreaBreadthForGridItem, const RenderBox&, Style::GridTrackSizingDirection);
 
-void updateAutoMarginsIfNeeded(RenderBox&, WritingMode);
-void updateAutoMarginsInRowAxisIfNeeded(RenderBox&, WritingMode);
-void updateAutoMarginsInColumnAxisIfNeeded(RenderBox&, WritingMode);
+// The last argument is the size of the area that the auto margins fill, in the axis of the grid.
+void updateAutoMarginsInRowAxisIfNeeded(RenderBox&, WritingMode, LayoutUnit alignmentContainerSize);
+void updateAutoMarginsInColumnAxisIfNeeded(RenderBox&, WritingMode, LayoutUnit alignmentContainerSize);
 
 bool NODELETE isRelativeGridTrackBreadthAsAuto(const Style::GridTrackFitContentLength&, std::optional<LayoutUnit> availableSpace);
 bool NODELETE isRelativeGridTrackBreadthAsAuto(const Style::GridTrackBreadth&, std::optional<LayoutUnit> availableSpace);
