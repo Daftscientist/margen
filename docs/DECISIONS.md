@@ -1299,7 +1299,7 @@ Confirmed by the hub (2026-12-22): the stylecompose crate is accepted as a decla
 
 **Why keep WebCore and Skia?** WebCore already owns CSS matching, cascade metrics, complex shaping and the fonts retained in display lists. Skia's FreeType scanner accepts memory streams. Replacing the two discovery paths leaves those parts intact. A private fontconfig configuration would still open files and leave fallback dependent on configuration outside the list. A second shaper would have to reproduce the measurements used for drawing.
 
-**Scope and lifetime.** The [Cargo build](../crates/support/textshape/tests/cargo/build.rs) keeps WebCore's CSS and synthesis code and replaces the system manager and cluster lookup in Cargo's build directory. The native tree stays unchanged. Each snapshot owns distinct typefaces. Each Rust cascade keeps its original snapshot, and a recorded font keeps its data even after the list is freed.
+**Scope and lifetime.** The [Cargo build](../crates/support/textshape/build.rs) keeps WebCore's CSS and synthesis code and replaces the system manager and cluster lookup in Cargo's build directory. The native tree stays unchanged. Each snapshot owns distinct typefaces. Each Rust cascade keeps its original snapshot, and a recorded font keeps its data even after the list is freed.
 
 Switching snapshots clears the family and cascade lookup tables, including failed lookups. Their keys omit the font list. A live cascade retains the ranges it has already resolved. Restoring its snapshot lets it resolve further ranges against the same fonts. A full font cache invalidation would advance WebCore's generation and leave those ranges stale.
 

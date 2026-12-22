@@ -43,6 +43,6 @@ The [Rust API](src/lib.rs) runs on the [engine thread](../../internal/margen-wtf
 cargo test -p textshape
 ```
 
-See [setup](../../../CONTRIBUTING.md#setup). The [Cargo build](tests/cargo/build.rs) uses WebCore's [native sources](native/sources.txt) with the [in-memory Skia manager](src/MemoryFonts.cpp). It uses [margen-fonts](../margen-fonts/README.md), [margen-skia](../../internal/margen-skia/README.md), [gfxtypes](../../internal/gfxtypes/README.md), [webnames](../../internal/webnames/README.md), [resload](../resload/README.md), paintlist and margen-wtf. Skia still links fontconfig. Textshape ignores `FONTCONFIG_FILE`.
+See [setup](../../../CONTRIBUTING.md#setup). The [Cargo build](build.rs) uses WebCore's [native sources](native/sources.txt) with the [in-memory Skia manager](src/MemoryFonts.cpp). It uses [margen-fonts](../margen-fonts/README.md), [margen-skia](../../internal/margen-skia/README.md), [gfxtypes](../../internal/gfxtypes/README.md), [webnames](../../internal/webnames/README.md), [resload](../resload/README.md), paintlist and margen-wtf. Skia still links fontconfig. Textshape ignores `FONTCONFIG_FILE`.
 
 [Two-host tests](tests/determinism.rs) compare glyphs and advances for a multilingual page. [Font set tests](tests/font_sets.rs) alternate live cascades. [Shaping tests](tests/fonts.rs) use a private list of [two faces](tests/data/README.md) to check exact metrics, conjuncts and recorded glyphs. [Boundary tests](tests/boundary.rs) check source ownership and includes.
