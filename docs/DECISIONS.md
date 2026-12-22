@@ -1156,6 +1156,29 @@ Owner: the five stages were too coarse (fetch should not be HTTP; navigate is ma
 - Asserting in all four operations. Rejected: a style change on a tree with no layout would stop.
 - Splitting RenderVTTCue untested. Rejected: a split that cannot be compiled can only be wrong silently.
 
+## 2026-12-22: the WPT runner sets the current time of an animation; it does not call advance(ms)
+
+**Context.** The web-animations tests of the WPT subset (the "Animations and transitions" area, #144) make animations with `element.animate()` and read computed values at a time the test chooses. The first plan was to drive them with `animtimeline::advance(document, ms)`, the step `Window.advance(ms)` is to call.
+
+**Decision.**
+- **`margen_wpt` sets each animation's `currentTime` and leaves the page's clock alone.** For every sample, the case sets the current time of the animation it examines and then reads the computed style or timing, as the test's own script does. The page never returns to its event loop during a case, so the animation keeps that time.
+- **`advance(ms)` is not used here because it refuses a document that has a window** (the shim function behind it, `margen_animation_update`, returns an error when the document has window services: the window's own clock drives such a document). Engine pages have a window, so the call would fail for every case.
+
+**Why.** Setting the current time is what the tests ask for, so the result does not depend on how the clock is stepped, and the runner needs no clock of its own. Making `advance` work on a document with a window would let two clocks drive one document.
+
+**Alternatives.**
+- Calling `advance(ms)`, as first planned. Not possible: it is refused for every engine page.
+- Letting `advance` step a document that has a window. Not done: both the window's clock and the host's would move its animations, and the `Window` crate that should own that choice does not exist yet (STUBS.md, "Window.advance").
+
+**Result.** The area runs 2,452 of 2,710 tests with the same result on three runs. Stepping a page's clock with `advance(ms)` is covered by the crate's own tests only ([STUBS.md](STUBS.md), "animtimeline (2026-12-22)").
+
+## 2026-12-22: two WPT metrics, and testharness tests run under Bun through Margen's own bindings
+
+Owner asked for two separate numbers; decided by the hub.
+
+- **Conformance** is the share of enrolled tests that pass; **coverage** is the share of applicable WPT test files that are enrolled. Applicable means the in-scope directories of `tests/wpt/scope.tsv` (in, later, out, each with a reason); coverage counts files on both sides, because a testharness file does not say how many checks it holds until it runs. Both are in the README, computed by `scripts/verify/wpt-readme.py` and checked in CI. First measurement: conformance 89.6% (13,594 of 15,175), coverage 7.9% (3,239 of 41,030 files).
+- **Raising coverage: testharness tests run under Bun.** Most applicable files are `testharness.js` pages, which need JavaScript. Margen has no JavaScript engine and the library will not gain one for this; instead the WPT runner runs those pages in Bun, with the page's `window` and `document` being Margen's own objects through the Bun bindings (`bun:ffi`) on the real engine, and `testharness.js` reporting through a small Bun adapter. Nothing is added to the library or to any package users install; Bun is a test-tool dependency only. This also exercises the Bun bindings on thousands of real tests. It starts when the bindings run on the real engine (package bindings-engine).
+
 ## 2026-12-22: cssstyle: the live CSSOM without a render tree
 
 Package cssom-live; decided by the package within the Window design ([BINDINGS.md](BINDINGS.md), "The public API") and the 2026-12-21 entries on resources and scripts.

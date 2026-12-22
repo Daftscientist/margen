@@ -56,6 +56,7 @@ cargo test -p animtimeline
 - Animations made by your program: `animate(element, keyframes, options)` and `new_animation` (the same, left idle), with offsets, easing, composite, `id` and a pseudo-element target; `Animation` reads and updates its effect timing (`getTiming`, `getComputedTiming`, `updateTiming`), reads and replaces its keyframes (`getKeyframes`, `setKeyframes`), sets the playback rate and start time, reverses, and reports and sets its replace state (`persist`) and `commitStyles()`. Arguments that the web refuses fail with the web's error name (`TypeError`, `InvalidStateError`...).
 - `advance(document, ms)`: the host's clock in steps.
 - Style resolved without a box tree: every resolution of an element's style counts as a style change for its animations.
+- Checked against the web-platform-tests, in the engine's own test run rather than in this crate: the "Animations and transitions" area of the [WPT subset](../../tests/wpt/README.md) runs the tests of `css/css-animations`, `css/css-transitions` and `web-animations`, and 2,452 of its 2,710 pass. The tests that need promises, events, frames or a script engine's objects are left out, and some failures come from properties the engine does not support or from checks that WebKit makes in its script bindings. The gaps are listed in [docs/STUBS.md](../../docs/STUBS.md) ("animtimeline", 2026-12-22).
 
 **Planned:**
 
@@ -63,7 +64,6 @@ cargo test -p animtimeline
 - Animations on pseudo-elements, which are resolved only when read today.
 - The `ready` and `finished` promises, and the script-facing form of the API (`Element.animate()` itself). They need the language bindings, because there is no JavaScript engine here.
 - Telling your program when to call `update` beyond `needs_update`: the frame rate of animations is not exposed yet.
-- The animation, transition and Web Animations tests of the web-platform-tests in the engine's own test run. They are in the test scripts, not in this crate (see [docs/STUBS.md](../../docs/STUBS.md)).
 
 The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS.md) ("animtimeline"); what follows is in [docs/plans/animtimeline.md](../../docs/plans/animtimeline.md).
 

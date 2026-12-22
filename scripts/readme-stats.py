@@ -7,7 +7,7 @@ Everything is counted from the files git tracks, so the result depends only on
 the commit and is the same on every machine:
 
   crates   directories that have a Cargo.toml, directly under crates/,
-           crates/support/ or crates/internal/
+           crates/support/, crates/internal/ or crates/hosts/ (the platform hosts)
   lines    lines in the source files the crates hold: every tracked Rust, C
            and C++ file under crates/ (.rs, .c, .cc, .cpp, .h, .hpp, .mm,
            .inc), blank lines and comments included, except
@@ -54,8 +54,8 @@ END = "<!-- readme-stats:end -->"
 RUST = {".rs"}
 C_FAMILY = {".c", ".cc", ".cpp", ".h", ".hpp", ".mm", ".inc"}
 TEST_ATTRIBUTE = re.compile(rb"^\s*#\[test\]", re.M)
-# Crates sit directly under crates/ or under one of these two folders.
-CRATE_GROUPS = ("support", "internal")
+# Crates sit directly under crates/ or under one of these folders.
+CRATE_GROUPS = ("support", "internal", "hosts")
 # Third-party libraries that a crate carries whole. Neither Margen nor WebKit wrote them.
 SKIA = "crates/internal/margen-skia/native/"
 # The ones WebKit's WTF keeps inside its own source tree.

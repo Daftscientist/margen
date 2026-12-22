@@ -22,7 +22,12 @@ Done on top of the first part ([DECISIONS.md](../DECISIONS.md), "animtimeline: a
 - **`advance(document, ms)`**, the step `Window.advance(ms)` is to call.
 - **The renderer-free style change event** now makes the starting style (`@starting-style` transitions) and applies the cascade after animations, as `Style::TreeResolver::createAnimatedElementUpdate` does.
 
-Left, and who has it: the animation tests of the web-platform-tests (`css/css-animations`, `css/css-transitions`, `web-animations`) in the engine job (the lists are in `scripts/verify/` and `scripts/reftest-manifest.py`); a `Window` crate (and the engine's `Page`) that calls `advance`; a pseudo-element computed-value API in `cssstyle`, which animations on pseudo-elements need to be read without resolving on demand; the match result passed through `DOMAnimationLayer` (it saves the second resolution this crate makes); scroll and view timelines and compositing, which wait for `rendertree`.
+Left, and who has it: a `Window` crate (and the engine's `Page`) that calls `advance`; a pseudo-element computed-value API in `cssstyle`, which animations on pseudo-elements need to be read without resolving on demand; the match result passed through `DOMAnimationLayer` (it saves the second resolution this crate makes); scroll and view timelines and compositing, which wait for `rendertree`.
+
+## Status 2026-12-22: the animation tests of the web-platform-tests run in the engine job
+
+The "Animations and transitions" area of the WPT subset (`css/css-animations`, `css/css-transitions`, `web-animations`; [tests/wpt/README.md](../../tests/wpt/README.md)) runs in the engine job on every pull request, 2,452 of its 2,710 tests passing, with every test in `tests/wpt/baseline.tsv`. Its clock is not `advance`: the cases set each animation's `currentTime`, as the tests do, because `advance` refuses a document that has a window and an engine page has one ([DECISIONS.md](../DECISIONS.md), "the WPT runner sets the current time"). What the area leaves out and why it fails is in [STUBS.md](../STUBS.md) ("animtimeline", 2026-12-22).
+
 
 ## Purpose
 

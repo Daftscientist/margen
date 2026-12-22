@@ -28,19 +28,22 @@
   <img alt="Compiler: clang 20" src="https://img.shields.io/badge/clang-20-353C2D?logo=llvm&logoColor=white&labelColor=181B17">
   <br>
   <!-- readme-stats:begin -->
-  <img alt="28 crates" src="https://img.shields.io/badge/crates-28-536F0A?labelColor=181B17">
-  <img alt="605 test functions in the crates" src="https://img.shields.io/badge/tests-605-536F0A?labelColor=181B17">
-  <img alt="940,762 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-940%2C762-536F0A?labelColor=181B17">
-  <img alt="counted on 2026-12-21" src="https://img.shields.io/badge/counted-2026--12--21-353C2D?labelColor=181B17">
+  <img alt="30 crates" src="https://img.shields.io/badge/crates-30-536F0A?labelColor=181B17">
+  <img alt="621 test functions in the crates" src="https://img.shields.io/badge/tests-621-536F0A?labelColor=181B17">
+  <img alt="942,685 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-942%2C685-536F0A?labelColor=181B17">
+  <img alt="counted on 2026-12-22" src="https://img.shields.io/badge/counted-2026--12--22-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="Web-platform-tests subset: 13,951 of 15,548 passing (89.7%)" src="https://img.shields.io/badge/WPT%20subset-89.7%25%20passing-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT conformance 89.7%: 13,951 of 15,548 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-89.7%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT coverage 8.8%: 3,612 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-8.8%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
 
 <p align="center">
   <picture>
+    <source media="(max-width: 520px) and (prefers-color-scheme: dark)" srcset="docs/assets/pipeline-narrow-dark.svg">
+    <source media="(max-width: 520px)" srcset="docs/assets/pipeline-narrow-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline-dark.svg">
     <img alt="The Margen pipeline in four steps: document, style, layout and paint. Stop at any step for a DOM, computed styles, boxes and lines, or pixels" src="docs/assets/pipeline-light.svg" width="680">
   </picture>
@@ -50,7 +53,7 @@
   <sub><a href="crates/htmlparse/README.md">htmlparse</a> · <a href="crates/markdom/README.md">markdom</a> · <a href="crates/domtree/README.md">domtree</a> · <a href="crates/svgdom/README.md">svgdom</a> · <a href="crates/cssparse/README.md">cssparse</a> · <a href="crates/cssstyle/README.md">cssstyle</a> · <a href="crates/animtimeline/README.md">animtimeline</a> · <a href="crates/rendertree/README.md">rendertree</a> · <a href="crates/boxlayout/README.md">boxlayout</a> · <a href="crates/boxpaint/README.md">boxpaint</a> · <a href="crates/paintlist/README.md">paintlist</a> · <a href="crates/pixpaint/README.md">pixpaint</a> · <a href="crates/docshot/README.md">docshot</a></sub>
 </p>
 
-> **Early development, not released.** 28 crates and 2 platform hosts exist. The DOM works on its own, the first parts of style, layout, animation and drawing work, and simple pages already go all the way from HTML to a PNG ([example](examples/html-to-png/README.md)). Painting every kind of page and live interaction are still planned. No language binding runs on the engine yet: the packages for Bun, Node, Python, Go, C# and Swift are tested in CI against a test double. Margen is meant to be used from Rust, C, C++, Python and Bun. See [Status](#status).
+> **Early development, not released.** 30 crates exist, 2 of them platform hosts. The DOM works on its own, the first parts of style, layout, animation and drawing work, and simple pages already go all the way from HTML to a PNG ([example](examples/html-to-png/README.md)). Painting every kind of page and live interaction are still planned. No language binding runs on the engine yet: the packages for Bun, Node, Python, Go, C# and Swift are tested in CI against a test double. Margen is meant to be used from Rust, C, C++, Python and Bun. See [Status](#status).
 
 ## Contents
 
@@ -95,8 +98,6 @@ assert_eq!(cssstyle::computed_value(&p, "width").unwrap(), "80px");
 assert_eq!(cssstyle::computed_value(&p, "color").unwrap(), "rgb(0, 128, 0)");
 ```
 
-The crate's CSS object model has the web's names in snake case: `cssstyle::cssom::get_computed_style(&p, "")`, `style_sheets(&doc.node())`, `StyleSheet::new` with `replace_sync`, `set_adopted_style_sheets` and `match_media` with a change listener ([crates/cssstyle/README.md](crates/cssstyle/README.md#rust-api)). Their names are those of the target API below.
-
 ```bash
 cargo test -p cssstyle     # this example and the crate's other tests
 cargo test -p boxlayout    # layout: box positions, sizes and text lines
@@ -133,13 +134,13 @@ Each of these uses only the crates it needs. They are what Margen is being built
 
 ## Status
 
-28 crates and 2 platform hosts exist today (13 crates you use; the rest are support crates, internal plumbing and tools, and the hosts in [`crates/hosts/`](crates/hosts/README.md)); 4 more crates are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
+30 crates exist today (13 crates you use; the rest are support crates, internal plumbing and tools, and the 2 platform hosts in [`crates/hosts/`](crates/hosts/README.md)); 4 more crates are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
 
 | Crates | State |
 |---|---|
 | **1. Document**<br>`htmlparse`, `markdom`, `domtree`, `svgdom` | **Done** (2026-12-17). Parse, query, change and serialize HTML with no style or layout code linked. SVG elements and their attributes, no SVG drawing yet |
 | **2. Style**<br>`cssparse` | **Done.** Style sheets, rules, selectors and values |
-| `cssstyle` | **First part.** Selector matching, the cascade and computed style, measured against the screen you give (viewport, zoom, pixel ratio, dark or print) and kept up to date with CSSOM edits. The CSS object model works on the engine (2026-12-22): `getComputedStyle()`, `document.styleSheets`, constructed and adopted sheets, rules of every kind, `matchMedia()` with change events, `@layer`, `@supports`, `@property` and `CSS.registerProperty()`. Values are computed values, not used values, until layout feeds them back; nothing is fetched, so `@import` and `<link>` sheets do not load |
+| `cssstyle` | **First part.** Selector matching, the cascade and computed style, measured against the screen you give (viewport, zoom, pixel ratio, dark or print) and kept up to date with CSSOM edits |
 | `animtimeline` | **First part.** CSS animations and transitions, and animations your program makes (`animate()`), stepped by the time your program gives |
 | `stylecompose` | Planned |
 | **3. Layout**<br>`boxlayout` | **First part.** Block and inline layout, floats and line breaking, without a render tree. Tables, flex and grid are not built yet |
@@ -167,19 +168,27 @@ Every crate runs its engine code on one engine thread, started on first use, so 
 A curated subset of [web-platform-tests](https://web-platform-tests.org/), run against the whole engine. Margen has no JavaScript engine, so the script-based tests are read without running them and checked through the engine's own DOM and CSSOM; how, and what each area contains, is in [tests/wpt/README.md](tests/wpt/README.md).
 
 <!-- wpt-results:begin -->
-| Area | Passed | Total | Pass rate |
-|---|---:|---:|---:|
-| HTML parsing | 1,838 | 1,941 | 94.7% |
-| DOM | 963 | 963 | 100.0% |
-| CSSOM | 3,894 | 4,458 | 87.3% |
-| Selectors | 324 | 382 | 84.8% |
-| Cascade and computed style | 2,010 | 2,499 | 80.4% |
-| Conditional rules and media queries | 179 | 192 | 93.2% |
-| Block and inline layout | 2,291 | 2,403 | 95.3% |
-| Animations and transitions | 2,452 | 2,710 | 90.5% |
-| **All** | **13,951** | **15,548** | **89.7%** |
+**Conformance** is the share of the enrolled tests that pass. **Coverage** is the share of the applicable test files that are enrolled: the applicable files are those of web-platform-tests in the directories Margen implements or will implement ([tests/wpt/scope.tsv](tests/wpt/scope.tsv)), and a file is enrolled when any of its tests is in the subset. Both are defined in [docs/TESTING.md](docs/TESTING.md#web-platform-tests-conformance-and-coverage).
 
-Measured on 2026-12-22 at commit [`c3e86d90`](https://github.com/Daftscientist/margen/commit/c3e86d90c351f1165dfde0de9dd984ffa97d12c6), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
+| Area | Tests passing | Tests enrolled | Conformance | Files enrolled | Files applicable | Coverage |
+|---|---:|---:|---:|---:|---:|---:|
+| HTML parsing and serialization | 1,838 | 1,941 | 94.7% | 1 | 554 | 0.2% |
+| DOM | 963 | 963 | 100.0% | 1 | 1,257 | 0.1% |
+| HTML elements and rendering | 0 | 0 | n/a | 0 | 2,666 | 0.0% |
+| CSS selectors | 324 | 382 | 84.8% | 138 | 1,127 | 12.2% |
+| CSS cascade, values and syntax | 401 | 417 | 96.2% | 409 | 1,860 | 22.0% |
+| CSS block and inline layout | 4,299 | 4,942 | 87.0% | 2,626 | 11,569 | 22.7% |
+| CSS flexbox, grid, tables and columns | 1,114 | 1,237 | 90.1% | 67 | 7,149 | 0.9% |
+| CSS text and fonts | 1,271 | 1,585 | 80.2% | 178 | 4,525 | 3.9% |
+| CSS painting and effects | 1,289 | 1,371 | 94.0% | 96 | 5,818 | 1.7% |
+| Animations and transitions | 2,452 | 2,710 | 90.5% | 96 | 1,751 | 5.5% |
+| CSSOM and CSSOM View | 0 | 0 | n/a | 0 | 968 | 0.0% |
+| SVG | 0 | 0 | n/a | 0 | 883 | 0.0% |
+| Events, selection and observers | 0 | 0 | n/a | 0 | 835 | 0.0% |
+| Images | 0 | 0 | n/a | 0 | 68 | 0.0% |
+| **All** | **13,951** | **15,548** | **89.7%** | **3,612** | **41,030** | **8.8%** |
+
+Measured on 2026-12-22 at commit [`ca509a15`](https://github.com/Daftscientist/margen/commit/ca509a152231f9663ec2f8eebdc9cc0f65c6c3fe), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 ## Web APIs in any language
@@ -205,7 +214,7 @@ The API in a binding comes from the crates you link, so a program that links onl
 | UI Events | Keyboard, mouse and focus events | `pagerun` |
 | Pointer Events | Mouse, touch and pen input | `pagerun` |
 | Selection API | Text selection and carets | `pagerun` |
-| Accessibility | The accessibility tree, for a host's platform bridge, such as AT-SPI or UI Automation | `axtree` |
+| Accessibility | The tree that screen readers and other assistive tools read, for a host to pass on to its platform | `axtree` |
 | Mutation Observer | Detecting document changes | `domtree` |
 | Resize Observer | Detecting element size changes | `pagerun` |
 | Intersection Observer | Detecting element visibility | `pagerun` |
@@ -233,7 +242,7 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 | Crate | Takes | Gives |
 |---|---|---|
 | [`cssparse`](crates/cssparse/README.md) | CSS text | A parsed stylesheet; serialization back to CSS |
-| [`cssstyle`](crates/cssstyle/README.md) | A document, stylesheets, and the screen: viewport, zoom, pixel ratio, colour scheme, media type | The computed style of every element |
+| [`cssstyle`](crates/cssstyle/README.md) | A document, its CSS, and the screen: viewport, zoom, pixel ratio, colour scheme, media type | The computed style of every element |
 | [`animtimeline`](crates/animtimeline/README.md) | Computed styles and a time | Animated values |
 | `stylecompose` (planned) | A document | Style and the box tree kept up to date together as the document changes |
 

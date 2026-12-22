@@ -6,7 +6,7 @@ How Margen is tested, what runs on a pull request, and where the results stand. 
 
 | Check | Runs on | What it checks |
 |---|---|---|
-| [Checks workflow](../.github/workflows/checks.yml) | Every push and pull request, on GitHub's runners | Every file has one owner, Markdown links resolve, the Cargo workspace matches its lock file, the checking tools pass their self-tests |
+| [Checks workflow](../.github/workflows/checks.yml) | Every push and pull request, on GitHub's runners | Every file has one owner, Markdown links resolve, the Cargo workspace matches its lock file, the checking tools pass their self-tests, the README's web-platform-tests numbers match the result files |
 | Crate tests, [`scripts/margen-build`](../scripts/margen-build) | By hand, on Depot | Each crate builds on its own and passes its Rust tests |
 | [Engine workflow](../.github/workflows/engine.yml), [`scripts/margen-engine`](../scripts/margen-engine) | Every pull request to `main`, every push to `main`, on Depot | The whole engine: built, linked and tested end to end, as described below |
 
@@ -24,7 +24,7 @@ The crates hold the engine's C++ (each file in the one crate that owns it, the r
 | `wpt` | [`scripts/verify/wpt.py`](../scripts/verify/wpt.py): the web-platform-tests subset ([tests/wpt/README.md](../tests/wpt/README.md)) | No test listed as passing in `tests/wpt/baseline.tsv` fails |
 | `layouttests` | [`scripts/verify/layouttests.py`](../scripts/verify/layouttests.py): WebKit LayoutTests reftests ([tests/layouttests/README.md](../tests/layouttests/README.md)) | No test in `tests/layouttests/pass.txt` fails |
 
-A failed step fails the job; the steps after a failed build are skipped. Results are kept as the workflow's `engine-results` artifact and summarized on the workflow run's page. After a merge to `main`, the workflow writes the web-platform-tests results into the [README](../README.md#web-platform-tests-results) ([`scripts/verify/wpt-readme.py`](../scripts/verify/wpt-readme.py)) and commits them.
+A failed step fails the job; the steps after a failed build are skipped. Results are kept as the workflow's `engine-results` artifact and summarized on the workflow run's page. After a merge to `main`, the workflow writes the two web-platform-tests metrics, [conformance and coverage](#web-platform-tests-conformance-and-coverage), into the [README](../README.md#web-platform-tests-results) ([`scripts/verify/wpt-readme.py`](../scripts/verify/wpt-readme.py)) and commits them.
 
 ### On every pull request, not nightly
 
@@ -39,10 +39,14 @@ Measured on 2026-12-21 on the branch that added the engine job (rebased on `main
 | Build | The whole engine and its 21 programs build and link |
 | Plumbing | 15 of 15 programs pass |
 | Feature tests | 29 of 29 pass |
+| Web-platform-tests subset | Conformance 89.6%: 13,594 of 15,175 enrolled tests pass. Coverage 7.9%: 3,239 of 41,030 applicable test files are enrolled |
+
 | Web-platform-tests subset | 13,951 of 15,548 tests pass (89.7%) |
 | LayoutTests reftests | 903 of 1,074 tests pass (84.1%); 880 of the passes are not blank versus blank |
 
 ### Web-platform-tests subset, by area
+
+This table groups the subset by what its tests check, as the run measured it on that date. The [README's table](../README.md#web-platform-tests-results) groups the same tests by the directory of web-platform-tests they are in, so that conformance and coverage describe the same part of the suite.
 
 | Area | Passed | Total | Pass rate |
 |---|---:|---:|---:|
@@ -73,6 +77,59 @@ The README's table is the current one, updated after every merge. The failures a
 | `fast/text` | 300 | 405 |
 
 Most `fast/text` failures depend on fonts: WebKit's own test runner installs fonts that the CI image does not have.
+
+## Web-platform-tests: conformance and coverage
+
+Two numbers say where Margen stands on web-platform-tests (WPT). They answer different questions, so they are reported separately, as the two badges at the top of the [README](../README.md) and in its [per-area table](../README.md#web-platform-tests-results).
+
+**Conformance** is how well the tests Margen runs pass: the enrolled tests that pass, divided by the enrolled tests. An *enrolled* test is one the subset ([tests/wpt/README.md](../tests/wpt/README.md)) runs and lists in [`tests/wpt/baseline.tsv`](../tests/wpt/baseline.tsv): a reftest, or one check inside a testharness.js file (a parsing case, a selector, a property value, a point of a timing model). The count is of these tests, so a file with a thousand checks counts a thousand times. It is measured on the engine, on every pull request and merge. A test that the subset cannot read without a JavaScript engine is not enrolled, and so does not lower conformance; coverage is what shows it.
+
+**Coverage** is how much of WPT the subset takes in: the enrolled test files, divided by the applicable test files. A file counts as enrolled when at least one of its tests is. The *applicable* files are the tests of WPT in the directories that Margen implements, or will implement in the first goal and painting. Conformance can be raised by fixing the engine, and coverage by enrolling more tests; a run that passes everything it has still has a low coverage when it has little.
+
+The units differ, deliberately. WPT does not say how many checks a testharness.js file makes until the file runs, and Margen runs no JavaScript, so the applicable total can only be counted in files, as WPT's own manifest counts tests. Coverage therefore counts files on both sides. Two things follow, and the table shows both counts so that neither hides: a file with many tests (the html5lib page has 1,941 enrolled tests) counts once, so a row can have high conformance and a coverage near zero; and a file the subset enrolls only in part counts as enrolled whole.
+
+### The scope
+
+[`tests/wpt/scope.tsv`](../tests/wpt/scope.tsv) lists the directories of WPT, every top-level one and the subdirectories whose status differs from their parent's, each with a status and a reason that follows from a decision in [DECISIONS.md](DECISIONS.md):
+
+| Status | Meaning | Counted in coverage |
+|---|---|---|
+| `in` | Margen implements it, or will in the first goal and painting: HTML parsing and rendering, the DOM, CSS, SVG, web animations, selection, events and observers, and what the bindings expose | Yes. The file also names the README row the directory's tests are counted under |
+| `later` | Not decided, or held for the owner: the browsing hooks, the loader's policies (CORS, CSP), scrolling, editing and focus, paged media, accessibility | No, until it is decided and moved to `in` |
+| `out` | Margen will not do it: the JavaScript language, media, WebGL, WebGPU, WebRTC, service workers, the network stack, device hardware; or the directory holds only support files | No |
+
+A directory that moves from `later` to `in` lowers coverage on the day it moves, because the applicable total grows. That is the point of the number.
+
+### What counts as one test
+
+[`scripts/verify/wpt-scope.py`](../scripts/verify/wpt-scope.py) counts the tests in the `in` directories of the pinned checkout (the revision in [`tests/reftests/WPT_REV`](../tests/reftests/WPT_REV)) by the rule WPT's manifest uses, one test per file:
+
+- a reference test: an `.html`, `.htm`, `.xhtml`, `.xht` or `.svg` file with a `<link rel=match>` or `<link rel=mismatch>`;
+- a testharness.js test: such a file that loads `testharness.js`, and a `.any.js` or `.window.js` file;
+- a crash test: a file in a `crashtests` directory, or named `*-crash.*`.
+
+Not counted: manual tests (`*-manual.*`), visual tests with no automatic result, reference files, and everything in a directory named `resources`, `support`, `reference`, `references` or `tools`. A file counts once: WPT's manifest also makes one test of each `<meta name=variant>` and of each global a `.any.js` file runs in, and these are not multiplied, because the subset enrolls a file and not its variants. A `.any.js` file counts as its window variant, as Margen has no workers; one that names only other globals (`// META: global=worker`) is not counted. A test the subset enrolls from a data file (the html5lib `.dat` files) counts as the page that runs it, `html/syntax/parsing/html5lib_url.html`.
+
+The counts per directory are in `scope.tsv`, so the README and its check need no checkout of WPT. After a change of the pinned revision or of the scope, refresh them:
+
+```bash
+scripts/verify/fetch-suites.sh                        # the pinned checkout, in third_party/wpt
+scripts/verify/wpt-scope.py --fetch                   # adds the other directories that are in scope (some GB)
+scripts/verify/wpt-scope.py --write                   # recounts and updates scope.tsv
+scripts/verify/wpt-scope.py --check                   # exits 1 if scope.tsv differs from the checkout
+scripts/verify/wpt-readme.py --baseline --write       # updates the README's badges and table
+```
+
+### Keeping the README right
+
+The engine workflow writes the README's numbers from a run's `areas.json` and `results.tsv` after each merge to `main`. The [Checks workflow](../.github/workflows/checks.yml) checks, without an engine, that they have not gone stale, with `scripts/verify/wpt-readme.py --check-committed`. It reads the README's table and fails when:
+
+- a row's applicable count differs from `scope.tsv`, or a row is missing or extra;
+- a row has fewer enrolled tests, passing tests or enrolled files than `tests/wpt/baseline.tsv` has (the baseline is newer than the README);
+- a percentage does not follow from its counts, the total row is not the sum of the rows, or a badge differs from the total row;
+- the revision the README names is not the pinned one.
+
+A README that is higher than the baseline is not stale: a run that gained passes does not change the baseline until `scripts/margen-engine --update-baselines` is run and committed. The same step, `scripts/verify/wpt-scope.py --lint`, checks the format of `scope.tsv` and that every test in the baseline lies in an `in` directory. When a pull request changes the baseline, run `scripts/verify/wpt-readme.py --baseline --write` in it, so that the check passes.
 
 ## Baselines and regressions
 
