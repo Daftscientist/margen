@@ -23,11 +23,12 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-// G5 L3 (paint stage): the drawing entry of LayoutIntegration::LineLayout.
+// LineLayout's paint half (G5 modern, L3): the drawing entry of LayoutIntegration::LineLayout.
 //
 // LineLayout::paint is the original body, moved unchanged out of layout/integration/inline/LayoutIntegrationLineLayout.cpp so
-// that boxlayout's own translation units contain no painting. RenderBlockFlow and RenderInline still call it directly; the
-// family packages for those renderers (B4 and I1) route the call through a RenderPaintClient operation.
+// that neither the tree half nor the layout half of the line layout contains painting. Its callers are paint code only
+// (RenderBlockFlow's and RenderInline's paint halves, paint/g5/b4/ and paint/g5/i1/), so it keeps its name and needs no
+// forwarder.
 
 #include "config.h"
 #include "LayoutIntegrationLineLayout.h"

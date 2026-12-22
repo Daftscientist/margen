@@ -65,6 +65,7 @@
 #include "RenderTextControlSingleLine.h"
 #include "RenderTheme.h"
 #include "RenderViewTransitionCapture.h"
+#include "ShapeOutsideInfo.h"
 #include "StylePrimitiveNumericTypes+EvaluationMinimum.h"
 
 namespace WebCore {

@@ -91,10 +91,6 @@ private:
     RenderBlock& m_rootRenderer;
     CheckedPtr<const Document> m_document;
 };
-
-#if ENABLE(TREE_DEBUGGING)
-void showInlineContent(TextStream&, const InlineContent&, size_t depth, bool isDamaged = false);
-#endif
 }
 }
 

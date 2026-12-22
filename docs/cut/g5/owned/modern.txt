@@ -1,0 +1,9 @@
+layout/algorithms/g5/modern/LegacyInlineFlowBoxLayout.cpp
+layout/algorithms/g5/modern/LegacyLineLayoutLayout.cpp
+layout/algorithms/g5/modern/LineLayoutLayout.cpp
+paint/g5/modern/LayoutIntegrationLineLayoutPaint.cpp
+paint/g5/modern/LineLayoutStageRegistration.cpp
+rendering/stage/modern/LayoutIntegrationLayerPaintScope.cpp
+rendering/stage/modern/LayoutIntegrationLayerPaintScope.h
+rendering/stage/modern/LineLayoutStageClients.h
+rendering/stage/modern/LineLayoutStageState.h

@@ -30,12 +30,12 @@
 #include <WebCore/RenderOverflow.h>
 #include <WebCore/ScrollSnapOffsetsInfo.h>
 #include <WebCore/ScrollTypes.h>
-#include <WebCore/ShapeOutsideInfo.h>
 #include <WebCore/StyleUnevaluatedCalculation.h>
 #include <wtf/TypeCasts.h>
 
 namespace WebCore {
 
+class FloatingObject;
 class LayoutRoundedRectRadii;
 class LocalFrameViewBase;
 class RenderBlockFlow;
@@ -43,6 +43,9 @@ class RenderBoxFragmentInfo;
 class RenderBoxLayoutClient;
 class RenderBoxPaintClient;
 class RenderFragmentContainer;
+// The shape-outside state of a float is layout state (rendering/shapes/ShapeOutsideInfo.h). The box only
+// hands out a pointer to it, so the header is not included here; code that reads the shape includes it.
+class ShapeOutsideInfo;
 class PositionedLayoutConstraints;
 enum class PaintPhase : uint16_t;
 struct PaintInfo;

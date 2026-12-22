@@ -40,6 +40,7 @@
 #include "RenderFlexibleBox.h"
 #include "RenderLayoutState.h"
 #include "RenderObjectInlines.h"
+#include "ShapeOutsideInfo.h"
 #include "StyleComputedValueAdapter.h"
 #include "TextBoxTrimmer.h"
 

@@ -26,6 +26,7 @@
 #include "config.h"
 #include "LayoutIntegrationFlexLayout.h"
 
+#include "BaselineAlignment.h"
 #include "FlexFormattingUtils.h"
 #include "RenderBlockInlines.h"
 #include "RenderBoxInlines.h"

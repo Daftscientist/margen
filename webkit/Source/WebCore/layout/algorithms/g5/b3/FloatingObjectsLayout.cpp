@@ -34,6 +34,7 @@
 #include "RenderBlockFlowInlines.h"
 #include "RenderBox.h"
 #include "RenderView.h"
+#include "ShapeOutsideInfo.h"
 #include "StyleComputedValueAdapter.h"
 #include <wtf/HexNumber.h>
 #include <wtf/TZoneMallocInlines.h>

@@ -625,6 +625,7 @@ template<typename Body> static bool crashesWhen(Body&& body)
 
 void checkRenderBoxModelStages(Margen::Engine&);
 void checkRendererFamilyStages(Margen::Engine&);
+void checkLineLayoutStages(Margen::Engine&);
 
 static void checkRenderBoxStages(Margen::Engine& engine)
 {
@@ -1236,5 +1237,6 @@ int main()
     checkRenderBoxModelStages(*engine);
     checkTreeOnlyTextAttachment(*engine);
     checkRendererFamilyStages(*engine);
-    std::puts("G5 plumbing GREEN: typed dispatch, per-tree state, missing capabilities, reentrancy, attachment ordering, weak lifetime, automatic integrated creation/teardown, integrated layout, layout attachment teardown orders, RenderElement stage families, frame-view stage families, RenderBox stage families, tree-only text attachment, grid, layer, block, block-flow, flex, table and control stage families");
+    checkLineLayoutStages(*engine);
+    std::puts("G5 plumbing GREEN: typed dispatch, per-tree state, missing capabilities, reentrancy, attachment ordering, weak lifetime, automatic integrated creation/teardown, integrated layout, layout attachment teardown orders, RenderElement stage families, frame-view stage families, RenderBox stage families, tree-only text attachment, grid, layer, block, block-flow, flex, table and control stage families, line layout stage family");
 }
