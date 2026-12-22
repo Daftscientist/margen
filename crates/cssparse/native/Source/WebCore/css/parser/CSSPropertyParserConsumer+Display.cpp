@@ -34,6 +34,7 @@
 #include "CSSPropertyParserConsumer+Ident.h"
 #include "CSSPropertyParserState.h"
 #include "CSSValueKeywords.h"
+#include "CSSValueList.h"
 #include "CSSValuePair.h"
 #include <wtf/EnumeratedArray.h>
 
@@ -103,104 +104,123 @@ consteval DisplayOutsideInsideMap NODELETE makeDisplayOutsideInsideMap()
 
 constexpr auto displayOutsideInsideMap = makeDisplayOutsideInsideMap();
 
-template<DisplayOutside outside, DisplayInside inside>
-RefPtr<CSSValue> NODELETE mappedDisplayValue()
+static Ref<CSSValue> keywordList(std::initializer_list<CSSValueID> keywords)
 {
-    static constexpr auto result = displayOutsideInsideMap[outside][inside];
-
-    if constexpr (result.first == CSSValueInvalid && result.second == CSSValueInvalid)
-        return nullptr;
-    else if constexpr (result.second == CSSValueInvalid)
-        return CSSKeywordValue::create(result.first);
-    else
-        return CSSValuePair::createNoncoalescing(CSSKeywordValue::create(result.first), CSSKeywordValue::create(result.second));
+    CSSValueListBuilder list;
+    for (auto keyword : keywords)
+        list.append(CSSKeywordValue::create(keyword));
+    return CSSValueList::createSpaceSeparated(WTF::move(list));
 }
 
-template<DisplayOutside outside>
-static RefPtr<CSSValue> consumeAfterInitialDisplayOutside(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+// The shortest form of `<display-outside>? && [ flow | flow-root ]? && list-item`: `block` and `flow` are left out.
+static Ref<CSSValue> listItemDisplayValue(std::optional<CSSValueID> outside, DisplayInside inside)
 {
-    using enum DisplayInside;
-
-    CSSParserTokenRangeGuard guard { range };
-    range.consumeIncludingWhitespace();
-
-    switch (range.peek().id()) {
-    case CSSValueFlow:
-        range.consumeIncludingWhitespace();
-        guard.commit();
-        return mappedDisplayValue<outside, Flow>();
-
-    case CSSValueFlowRoot:
-        range.consumeIncludingWhitespace();
-        guard.commit();
-        return mappedDisplayValue<outside, FlowRoot>();
-
-    case CSSValueTable:
-        range.consumeIncludingWhitespace();
-        guard.commit();
-        return mappedDisplayValue<outside, Table>();
-
-    case CSSValueFlex:
-        range.consumeIncludingWhitespace();
-        guard.commit();
-        return mappedDisplayValue<outside, Flex>();
-
-    case CSSValueGrid:
-        range.consumeIncludingWhitespace();
-        guard.commit();
-        return mappedDisplayValue<outside, Grid>();
-
-    case CSSValueGridLanes:
-        if (!state.context.gridLanesEnabled)
-            return nullptr;
-
-        range.consumeIncludingWhitespace();
-        guard.commit();
-        return mappedDisplayValue<outside, GridLanes>();
-
-    case CSSValueRuby:
-        if (!state.context.cssRubyDisplayTypesEnabled)
-            return nullptr;
-
-        range.consumeIncludingWhitespace();
-        guard.commit();
-        return mappedDisplayValue<outside, Ruby>();
-
-    case CSSValueInvalid:
-        guard.commit();
-        return mappedDisplayValue<outside, NoInside>();
-
-    default:
-        return nullptr;
-    }
-}
-
-template<DisplayInside inside>
-static RefPtr<CSSValue> consumeAfterInitialDisplayInside(CSSParserTokenRange& range, CSS::PropertyParserState&)
-{
-    using enum DisplayOutside;
-
-    CSSParserTokenRangeGuard guard { range };
-    range.consumeIncludingWhitespace();
-
-    switch (range.peek().id()) {
-    case CSSValueBlock:
-        range.consumeIncludingWhitespace();
-        guard.commit();
-        return mappedDisplayValue<Block, inside>();
-
+    bool isFlowRoot = inside == DisplayInside::FlowRoot;
+    switch (outside.value_or(CSSValueBlock)) {
     case CSSValueInline:
-        range.consumeIncludingWhitespace();
-        guard.commit();
-        return mappedDisplayValue<Inline, inside>();
-
-    case CSSValueInvalid:
-        guard.commit();
-        return mappedDisplayValue<NoOutside, inside>();
-
+        return isFlowRoot ? keywordList({ CSSValueInline, CSSValueFlowRoot, CSSValueListItem }) : keywordList({ CSSValueInline, CSSValueListItem });
+    case CSSValueRunIn:
+        return isFlowRoot ? keywordList({ CSSValueRunIn, CSSValueFlowRoot, CSSValueListItem }) : keywordList({ CSSValueRunIn, CSSValueListItem });
     default:
-        return nullptr;
+        if (isFlowRoot)
+            return keywordList({ CSSValueFlowRoot, CSSValueListItem });
+        return CSSKeywordValue::create(CSSValueListItem);
     }
+}
+
+// The shortest form of `run-in <display-inside>?`: `run-in flow` is `run-in`.
+static Ref<CSSValue> runInDisplayValue(DisplayInside inside, CSSValueID insideKeyword)
+{
+    if (inside == DisplayInside::NoInside || inside == DisplayInside::Flow)
+        return CSSKeywordValue::create(CSSValueRunIn);
+    return keywordList({ CSSValueRunIn, insideKeyword });
+}
+
+// [ <display-outside> || <display-inside> ] and <display-listitem>, whose keywords may come in any order.
+static RefPtr<CSSValue> consumeDisplayOutsideInsideOrListItem(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+{
+    // <display-outside>  = block | inline | run-in
+    // <display-inside>   = flow | flow-root | table | flex | grid | grid-lanes | ruby
+    // <display-listitem> = <display-outside>? && [ flow | flow-root ]? && list-item
+
+    CSSParserTokenRangeGuard guard { range };
+
+    std::optional<CSSValueID> outside;
+    auto inside = DisplayInside::NoInside;
+    auto insideKeyword = CSSValueInvalid;
+    bool isListItem = false;
+
+    while (!range.atEnd()) {
+        auto keyword = range.peek().id();
+        switch (keyword) {
+        case CSSValueBlock:
+        case CSSValueInline:
+        case CSSValueRunIn:
+            if (outside)
+                return nullptr;
+            outside = keyword;
+            break;
+
+        case CSSValueFlow:
+        case CSSValueFlowRoot:
+        case CSSValueTable:
+        case CSSValueFlex:
+        case CSSValueGrid:
+        case CSSValueGridLanes:
+        case CSSValueRuby:
+            if (inside != DisplayInside::NoInside)
+                return nullptr;
+            if (keyword == CSSValueGridLanes && !state.context.gridLanesEnabled)
+                return nullptr;
+            if (keyword == CSSValueRuby && !state.context.cssRubyDisplayTypesEnabled)
+                return nullptr;
+            inside = [&] {
+                switch (keyword) {
+                case CSSValueFlow: return DisplayInside::Flow;
+                case CSSValueFlowRoot: return DisplayInside::FlowRoot;
+                case CSSValueTable: return DisplayInside::Table;
+                case CSSValueFlex: return DisplayInside::Flex;
+                case CSSValueGrid: return DisplayInside::Grid;
+                case CSSValueGridLanes: return DisplayInside::GridLanes;
+                default: return DisplayInside::Ruby;
+                }
+            }();
+            insideKeyword = keyword;
+            break;
+
+        case CSSValueListItem:
+            if (isListItem)
+                return nullptr;
+            isListItem = true;
+            break;
+
+        default:
+            return nullptr;
+        }
+        range.consumeIncludingWhitespace();
+    }
+
+    if (isListItem) {
+        if (inside != DisplayInside::NoInside && inside != DisplayInside::Flow && inside != DisplayInside::FlowRoot)
+            return nullptr;
+        guard.commit();
+        return listItemDisplayValue(outside, inside);
+    }
+
+    if (outside == CSSValueRunIn) {
+        guard.commit();
+        return runInDisplayValue(inside, insideKeyword);
+    }
+
+    auto displayOutside = !outside ? DisplayOutside::NoOutside : *outside == CSSValueBlock ? DisplayOutside::Block : DisplayOutside::Inline;
+    auto [first, second] = displayOutsideInsideMap[displayOutside][inside];
+    if (first == CSSValueInvalid)
+        return nullptr;
+
+    guard.commit();
+    if (second == CSSValueInvalid)
+        return CSSKeywordValue::create(first);
+    return CSSValuePair::createNoncoalescing(CSSKeywordValue::create(first), CSSKeywordValue::create(second));
 }
 
 // Keep in sync with the single keyword value fast path of CSSParserFastPaths's parseDisplay.
@@ -223,37 +243,19 @@ RefPtr<CSSValue> consumeDisplay(CSSParserTokenRange& range, CSS::PropertyParserS
     // https://drafts.csswg.org/css-grid-3/#grid-lanes-containers (for additions of grid-lanes and inline-grid-lanes)
 
     switch (range.peek().id()) {
-    // <display-outside>
-    // FIXME: Add support for `run-in`.
+    // <display-outside>, <display-inside> and <display-listitem>, in any order
     case CSSValueBlock:
-        return consumeAfterInitialDisplayOutside<DisplayOutside::Block>(range, state);
     case CSSValueInline:
-        return consumeAfterInitialDisplayOutside<DisplayOutside::Inline>(range, state);
-
-    // <display-inside>
+    case CSSValueRunIn:
     case CSSValueFlow:
-        return consumeAfterInitialDisplayInside<DisplayInside::Flow>(range, state);
     case CSSValueFlowRoot:
-        return consumeAfterInitialDisplayInside<DisplayInside::FlowRoot>(range, state);
     case CSSValueTable:
-        return consumeAfterInitialDisplayInside<DisplayInside::Table>(range, state);
     case CSSValueFlex:
-        return consumeAfterInitialDisplayInside<DisplayInside::Flex>(range, state);
     case CSSValueGrid:
-        return consumeAfterInitialDisplayInside<DisplayInside::Grid>(range, state);
     case CSSValueGridLanes:
-        if (!state.context.gridLanesEnabled)
-            return nullptr;
-        return consumeAfterInitialDisplayInside<DisplayInside::GridLanes>(range, state);
     case CSSValueRuby:
-        if (!state.context.cssRubyDisplayTypesEnabled)
-            return nullptr;
-        return consumeAfterInitialDisplayInside<DisplayInside::Ruby>(range, state);
-
-    // <display-listitem>
-    // FIXME: Add support for the full <display-listitem> syntax, not just the single value version.
     case CSSValueListItem:
-        return CSSKeywordValue::create(range.consumeIncludingWhitespace().id());
+        return consumeDisplayOutsideInsideOrListItem(range, state);
 
     // <display-internal>
     // FIXME: Add support for `ruby-base-container` and `ruby-text-container`.

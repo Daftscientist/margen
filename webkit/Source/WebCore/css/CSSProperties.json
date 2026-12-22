@@ -547,9 +547,8 @@
                 },
                 {
                     "value": "run-in",
-                    "status": "removed",
                     "url": "https://www.w3.org/TR/css-display-3/#valdef-display-run-in",
-                    "comment": "Removed in https://commits.webkit.org/r163560"
+                    "comment": "Removed from layout in https://commits.webkit.org/r163560. Margen parses it and keeps it as a computed value, and lays it out as block (docs/STUBS.md)."
                 }
             ],
             "codegen-properties": {
