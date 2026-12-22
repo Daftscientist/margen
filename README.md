@@ -20,7 +20,7 @@
   <a href="LICENSE.md"><img alt="Licence: per file, MIT OR Apache-2.0 for Margen's own code" src="https://img.shields.io/badge/license-per_file%3B_MIT_OR_Apache--2.0_for_our_own_code-536F0A?labelColor=181B17"></a>
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="WPT conformance 91.4%: 17,651 of 19,302 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-91.4%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT conformance 91.5%: 17,652 of 19,302 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-91.5%25-536F0A?labelColor=181B17"></a>
   <a href="#web-platform-tests-results"><img alt="WPT coverage 18.0%: 7,398 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-18.0%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
@@ -117,7 +117,7 @@ A curated subset of [web-platform-tests](https://web-platform-tests.org/), run a
 | HTML parsing and serialization | 1,941 | 1,941 | 100.0% | 1 | 554 | 0.2% |
 | DOM | 963 | 963 | 100.0% | 1 | 1,257 | 0.1% |
 | HTML elements and rendering | 0 | 0 | n/a | 0 | 2,666 | 0.0% |
-| CSS selectors | 448 | 491 | 91.2% | 247 | 1,127 | 21.9% |
+| CSS selectors | 449 | 491 | 91.4% | 247 | 1,127 | 21.9% |
 | CSS cascade, values and syntax | 401 | 417 | 96.2% | 409 | 1,860 | 22.0% |
 | CSS block and inline layout | 5,148 | 5,526 | 93.2% | 3,242 | 11,569 | 28.0% |
 | CSS flexbox, grid, tables and columns | 3,473 | 4,297 | 80.8% | 3,128 | 7,149 | 43.8% |
@@ -128,7 +128,7 @@ A curated subset of [web-platform-tests](https://web-platform-tests.org/), run a
 | SVG | 0 | 0 | n/a | 0 | 883 | 0.0% |
 | Events, selection and observers | 0 | 0 | n/a | 0 | 835 | 0.0% |
 | Images | 0 | 0 | n/a | 0 | 68 | 0.0% |
-| **All** | **17,651** | **19,302** | **91.4%** | **7,398** | **41,030** | **18.0%** |
+| **All** | **17,652** | **19,302** | **91.5%** | **7,398** | **41,030** | **18.0%** |
 
 Measured on 2026-12-22 at commit [`ca509a15`](https://github.com/Daftscientist/margen/commit/ca509a152231f9663ec2f8eebdc9cc0f65c6c3fe), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->

@@ -140,10 +140,10 @@ const Vector<Ref<const StyleRule>>& ElementRuleCollector::matchedRuleList() cons
     return m_matchedRuleList;
 }
 
-inline void ElementRuleCollector::addMatchedRule(const RuleData& ruleData, unsigned specificity, unsigned scopingRootDistance, const MatchRequest& matchRequest)
+inline void ElementRuleCollector::addMatchedRule(const RuleData& ruleData, unsigned specificity, unsigned scopingRootDistance, unsigned linkMatchType, const MatchRequest& matchRequest)
 {
     auto cascadeLayerPriority = matchRequest.ruleSet.cascadeLayerPriorityFor(ruleData);
-    m_matchedRules.append({ &ruleData, specificity, scopingRootDistance, matchRequest.styleScopeOrdinal, cascadeLayerPriority });
+    m_matchedRules.append({ &ruleData, specificity, scopingRootDistance, linkMatchType, matchRequest.styleScopeOrdinal, cascadeLayerPriority });
 }
 
 void ElementRuleCollector::clearMatchedRules()
@@ -322,7 +322,7 @@ void ElementRuleCollector::transferMatchedRules(DeclarationOrigin declarationOri
 
         addMatchedProperties({
             matchedRule.ruleData->styleRule().properties(),
-            static_cast<uint8_t>(matchedRule.ruleData->linkMatchType()),
+            static_cast<uint8_t>(matchedRule.linkMatchType),
             matchedRule.ruleData->propertyAllowlist(),
             matchedRule.styleScopeOrdinal,
             FromStyleAttribute::No,
@@ -551,8 +551,11 @@ static Vector<AtomString> classListForNamedViewTransitionPseudoElement(const Doc
     return Vector<AtomString>(capturedElement->classList);
 }
 
-inline bool ElementRuleCollector::ruleMatches(const RuleData& ruleData, unsigned& specificity, ScopeOrdinal styleScopeOrdinal, const ScopingRootWithDistance* scopingRoot)
+// linkMatchType is set to the link states the match styles: the unvisited style, the visited style or both.
+inline bool ElementRuleCollector::ruleMatches(const RuleData& ruleData, unsigned& specificity, unsigned& linkMatchType, ScopeOrdinal styleScopeOrdinal, const ScopingRootWithDistance* scopingRoot)
 {
+    linkMatchType = ruleData.linkMatchType();
+
     // We know a sufficiently simple single part selector matches simply because we found it from the rule hash when filtering the RuleSet.
     // This is limited to HTML only so we don't need to check the namespace (because of tag name match).
     auto matchBasedOnRuleHash = ruleData.matchBasedOnRuleHash();
@@ -627,7 +630,31 @@ inline bool ElementRuleCollector::ruleMatches(const RuleData& ruleData, unsigned
         auto& selector = ruleData.selector();
         // Slow path.
         SelectorChecker selectorChecker(element().document());
-        selectorMatches = selectorChecker.match(selector, element(), context);
+
+        auto matchesInLinkPass = [&](SelectorChecker::LinkMatchPass linkMatchPass) {
+            context.linkMatchPass = linkMatchPass;
+            bool matches = selectorChecker.match(selector, element(), context);
+            // Every pass reports the pseudo-elements it found; the style relations add up in the context.
+            m_matchedPseudoElements.add(context.publicPseudoElements);
+            return matches;
+        };
+
+        selectorMatches = matchesInLinkPass(SelectorChecker::LinkMatchPass::Unrestricted);
+
+        if (context.linkStateUsedInFunctionalPseudoClass) {
+            // :link or :visited inside :is(), :where(), :not() ... was looked at, so the rule may match a visited link and
+            // not an unvisited one, or the other way round. Match once per link state, and let each match style only its
+            // own state: what :visited matches must never reach the unvisited style, which is the one script reads.
+            unsigned matchedLinkStates = 0;
+            if (matchesInLinkPass(SelectorChecker::LinkMatchPass::Unvisited))
+                matchedLinkStates |= SelectorChecker::MatchLink;
+            if (matchesInLinkPass(SelectorChecker::LinkMatchPass::Visited))
+                matchedLinkStates |= SelectorChecker::MatchVisited;
+            // The rule's own mask still counts: @scope (:visited) limits its rules to the visited style.
+            linkMatchType &= matchedLinkStates;
+            selectorMatches = linkMatchType;
+        }
+
         if (selectorMatches)
             specificity = selector.computeSpecificity();
     }
@@ -669,9 +696,10 @@ void ElementRuleCollector::collectMatchingRulesForListSlow(const RuleSet::RuleDa
 
         auto addRuleIfMatches = [&] (const ScopingRootWithDistance* scopingRootWithDistance = nullptr) {
             unsigned specificity;
+            unsigned linkMatchType;
             auto distance = scopingRootWithDistance ? scopingRootWithDistance->distance : std::numeric_limits<unsigned>::max();
-            if (ruleMatches(ruleData, specificity, matchRequest.styleScopeOrdinal, scopingRootWithDistance))
-                addMatchedRule(ruleData, specificity, distance, matchRequest);
+            if (ruleMatches(ruleData, specificity, linkMatchType, matchRequest.styleScopeOrdinal, scopingRootWithDistance))
+                addMatchedRule(ruleData, specificity, distance, linkMatchType, matchRequest);
         };
 
         if (scopingRoots) {

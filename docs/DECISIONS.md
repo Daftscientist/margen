@@ -1708,7 +1708,7 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 - Changing how the strut rounds. Rejected: the rounding is the same as upstream's, and a change would move every other font.
 - Editing the metrics in the bundled font file. Rejected: a page that names the family would get them too, and the whole-engine build, which does the reference tests, does not use the bundled file.
 
-## 2026-12-22: `:visited` inside `:is()`: the matcher can match for one link state (gap-visited-is)
+## 2026-12-22: `:visited` inside `:is()`: a rule is matched once per link state (gap-visited-is)
 
 **Context.** A rule such as `:is(.a + :visited, .b:link)` belongs to the visited style for one branch and to the unvisited style for the other. The style system keeps one link-match mask per rule, read from the selector before any element is matched, so it cannot split such a rule, and `:visited` inside a functional pseudo-class never matched ("style follow-ups", above).
 
@@ -1716,13 +1716,14 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 - **The caller tells the matcher which link state to assume**, with `SelectorChecker::LinkMatchPass` in the checking context. The unvisited pass never matches `:visited`; the visited pass matches `:visited` and not `:link` on the relevant link. The default, unrestricted, keeps today's matching.
 - **The matcher reports when a second look is needed.** In the default pass it sets `linkStateUsedInFunctionalPseudoClass` when `:link` or `:visited` inside a functional pseudo-class was evaluated on the relevant link. Only those rules need the two passes.
 - **Only the relevant link can be visited.** An element that `:nth-child(... of S)` counts or that is assigned to a `:has-slotted(S)` slot is matched as an unvisited link, as a sibling already was.
-- **A match in the visited pass may only be added to the visited style**, which is used for painting and which script never reads. No pass looks at the history, so neither a match nor a computed style depends on it.
+- **The rule collector matches those rules once per link state** and keeps the result with the match (`MatchedRule::linkMatchType`): a match in the unvisited pass styles the unvisited style, one in the visited pass the visited style, one in both passes both. The rule's own mask still limits it, so `@scope (:visited)` rules stay in the visited style.
+- **A match in the visited pass only reaches the visited style**, which is used for painting and which script never reads. No pass looks at the history, so neither a match nor a computed style depends on it.
 
 **Why.** A flag found while matching costs nothing for the other rules and needs no field in the size-checked `RuleData`.
 
 **Alternatives.** Working out a mask for each branch of `:is()` before matching: rejected, because the branch that matches depends on the element. A flag in `RuleData` set when the rule is added: rejected, because it repeats in a second place what the matcher already knows.
 
-**What is not done.** The rule collector does not ask for a pass yet, so styles are the same as before. That change needs a field in `MatchedRule`, in a header of `svgdom`, which this package could not edit ([brief](plans/gaps/wpt-ref-shadow-and-visited-selectors.md)).
+**What is not done.** A scoping root of `@scope` is still matched once, so `:visited` inside `:is()` in the prelude of `@scope` never matches (docs/STUBS.md).
 
 ## 2026-12-22: U+0000 reaches the tree builder, U+FFFD clears frameset-ok, and the animation gaps' real causes (gap-parser-anim)
 

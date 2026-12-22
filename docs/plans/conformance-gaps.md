@@ -115,7 +115,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 85 | [Auto margins on a block box, and max-height separating margins](gaps/wpt-ref-block-width-margin-edge.md) | 2 |  | 2 |  | 1.5 | 1.3 | layout | boxlayout | unconfirmed |
 | 86 | [Root element: display none on html, and margin collapsing through the root](gaps/wpt-ref-root-element.md) | 2 |  | 2 |  | 1.5 | 1.3 | layout | boxlayout, cssstyle | probable |
 | 87 | [Bidirectional text in lines with inline boxes](gaps/wpt-ref-bidi-lines.md) | 2 |  | 2 |  | 2 | 1.0 | layout | boxlayout | unconfirmed |
-| 88 | [:host inside :is()/:not() in declarative shadow DOM, and :visited inside :is()/:where()](gaps/wpt-ref-shadow-and-visited-selectors.md) **(1 of 2 done: featureless-004 passes; is-where-visited waits for the rule collector change)** | 2 |  | 2 |  | 2 | 1.0 | document | domtree, cssparse | unconfirmed |
+| 88 | [:host inside :is()/:not() in declarative shadow DOM, and :visited inside :is()/:where()](gaps/wpt-ref-shadow-and-visited-selectors.md) **(done: 2 of 2 pass)** | 2 |  | 2 |  | 2 | 1.0 | document | domtree, cssparse | unconfirmed |
 | 89 | [@keyframes in a tree scope with var() and anchor positioning](gaps/wpt-ref-anchor-positioning.md) | 1 |  | 1 |  | 3 | 0.3 | style | animtimeline, cssstyle | checked |
 | 90 | [line-clamp, max-lines, block-ellipsis and continue: the current draft](gaps/css-line-clamp-current-draft.md) (opened 2026-12-22) | 38 | 37 |  | 1 | 2 | 19.0 | style | cssparse, cssstyle, svgdom | checked |
 | 91 | [overflow-clip-margin: negative lengths](gaps/css-overflow-clip-margin-negative.md) (opened 2026-12-22) | 8 | 8 |  |  | 0.5 | 16.0 | style | cssparse, svgdom | checked |
@@ -142,7 +142,7 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 37. Selectors: :has-slotted | `gap-selectors` (2026-12-22) | Done. 19 of 19 pass. The pseudo-class entry is in `webkit/Source/WebCore/css/CSSPseudoSelectors.json`, outside the package's paths, so the package's patch has to be applied with it. |
 | 45. Selectors: forgiving lists, :is()/:where() edge cases and ::part() | `gap-selectors` (2026-12-22) | Done. 8 of 8 pass. |
 | 61. :nth-last-child(An+B of S) | `gap-selectors` (2026-12-22) | Done. 4 of 4 pass. |
-| 88. :host inside :is()/:not(), and :visited inside :is()/:where() | `gap-selectors`, `gap-visited-is` (2026-12-22) | 1 of 2 pass. `featureless-004` passes; `is-where-visited` does not yet: the matcher in `domtree` can match a selector for one link state, but the rule collector does not ask for it yet; that change also edits a header of `svgdom` ([brief](gaps/wpt-ref-shadow-and-visited-selectors.md)). |
+| 88. :host inside :is()/:not(), and :visited inside :is()/:where() | `gap-selectors`, `gap-visited-is` (2026-12-22) | Done. 2 of 2 pass. A rule with `:link` or `:visited` inside `:is()`, `:where()` or `:not()` is matched once per link state ([brief](gaps/wpt-ref-shadow-and-visited-selectors.md)). |
 | 4. grid-template-columns and -rows: repeat(auto-fill or auto-fit) with intrinsic track sizes | `gap-css-b` (2026-12-22) | Done. 92 of 106 pass; 14 need the repetitions counted from the items in a grid lanes container and moved to group 94. |
 | 10. display: multi-keyword forms of list-item | `gap-css-b` (2026-12-22) | Done. 64 of 64 pass with the package's patch to files outside its paths (`gap-css-b.needs-outside.patch`). |
 | 12. display: run-in | `gap-css-b` (2026-12-22) | Done. 54 of 54 pass with the same patch. |
@@ -1450,13 +1450,13 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Examples:**
   - WPT reftest: `css/selectors/featureless-004.html`
   - WPT reftest: `css/selectors/is-where-visited.html`
-- **Cause:** Two selectors. featureless-004: `:not(:not(:host))` could not match a shadow host, because the matcher dropped every `:not()` before looking inside it (fixed). is-where-visited: the reference expects `:visited` inside `:is()` to apply to visited links, so the first triage's "never matching" was wrong; one rule with a visited branch and an unvisited branch cannot be split by the style system's single link-match mask (open).
+- **Cause:** Two selectors. featureless-004: `:not(:not(:host))` could not match a shadow host, because the matcher dropped every `:not()` before looking inside it (fixed). is-where-visited: the reference expects `:visited` inside `:is()` to apply to visited links, so the first triage's "never matching" was wrong; one rule with a visited branch and an unvisited branch cannot be split by the style system's single link-match mask (fixed: such a rule is matched once per link state).
 - **Crates:** `domtree`, `cssparse`
 - **Files:** `crates/domtree/native/Source/WebCore/dom/selectors/SelectorChecker.cpp`
 - **Stage:** document. **Effort:** 2 days; 1.0 tests per day. **Cause is:** unconfirmed.
 - **Also fails in WebKit:** 2 of 2 reftests.
 - **Brief:** [gaps/wpt-ref-shadow-and-visited-selectors.md](gaps/wpt-ref-shadow-and-visited-selectors.md)
-- **Status:** 1 of 2 done. `featureless-004` passes and left the list (`gap-selectors`, 2026-12-22). `is-where-visited` still fails. The matcher half of its fix is in `domtree` (`gap-visited-is`, 2026-12-22); the other half, in the rule collector, passes the test in a trial run and waits for a change to `ElementRuleCollector.h`, which `svgdom` owns. The brief has the details.
+- **Status:** done, 2 of 2 pass; the list is empty. `featureless-004` with `gap-selectors`, `is-where-visited` with `gap-visited-is` (both 2026-12-22).
 
 ### 89. @keyframes in a tree scope with var() and anchor positioning
 
