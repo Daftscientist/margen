@@ -1,0 +1,21 @@
+---
+title: Listen to events
+group: Tasks
+order: 7
+summary: Run a closure when something happens in the page.
+short: Wrap a closure in `EventListener` and add it. Fire events yourself with `dispatch_event`.
+---
+
+{{program listen}}
+
+## Fire an event
+
+Margen has no mouse. Your program says what happened by making an {{Event}} and calling {{EventTarget.dispatchEvent}}.
+
+Your closure runs inside that call, on the same thread. That is why `Rc` and `Cell` are enough.
+
+## Say no
+
+{{program cancel}}
+
+{{EventTarget.dispatchEvent}} gives `false` when a listener refused the event.

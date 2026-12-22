@@ -1,0 +1,25 @@
+---
+title: Listen to events
+group: Tasks
+order: 7
+summary: Run your function when something happens in the page.
+short: Add any function as a listener. Fire events yourself with `dispatchEvent`.
+---
+
+{{program listen}}
+
+## Fire an event
+
+Margen has no mouse. Your program says what happened by making an {{Event}} and calling {{EventTarget.dispatchEvent}}.
+
+Your function runs inside that call. When it returns, every listener has finished.
+
+## Let an event rise
+
+{{program bubble}}
+
+With `bubbles: true` the event also reaches the elements around it. `currentTarget` is the element that is listening.
+
+## Listen once
+
+{{program once}}

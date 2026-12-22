@@ -107,7 +107,7 @@ Returns: true if the token is supported.
 Errors: `TypeError` for lists without a set of supported tokens, such as `classList`.
 
 ```example
-ok = list.supports("preload")
+ok = rel.supports("preload")
 ```
 
 ## value

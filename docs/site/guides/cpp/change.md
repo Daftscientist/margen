@@ -1,0 +1,21 @@
+---
+title: Change a page
+group: Tasks
+order: 2
+summary: Make, move and remove elements, and write HTML back.
+short: Make an element, set its text, and append it. Ask for the HTML when you are done.
+---
+
+{{program change}}
+
+## Text or HTML
+
+{{Node.textContent=}} writes plain text. Anything that looks like HTML in it stays text, so it is safe for what users type.
+
+{{program inner-html}}
+
+{{Element.innerHTML=}} parses HTML, and repairs it on the way.
+
+## An element has one place
+
+Append an element again and it moves. {{Node.cloneNode}} makes a copy.

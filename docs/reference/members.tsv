@@ -537,3 +537,24 @@ StyleSheet.parentStyleSheet	The style sheet that imported this one, or null.
 StyleSheet.title	The name of the style sheet, or null.
 StyleSheet.media	The media queries of the style sheet.
 StyleSheet.disabled	Whether the style sheet is turned off.
+EventListener.constructor	Makes a listener from your function.
+hasEngine	Whether the window was opened with an engine.
+DocumentFragment.moveBefore	Moves a node that is already in the page, without taking it out first.
+HTMLAnchorElement.attributionDestination	The `attributiondestination` attribute, from an old proposal.
+HTMLAnchorElement.attributionSourceId	The `attributionsourceid` attribute, from an old proposal.
+HTMLAnchorElement.attributionSourceNonce	The `attributionsourcenonce` attribute, from an old proposal.
+download	The file name to save the link's target under.
+reportValidity	Checks the value, and tells the page when it is wrong.
+command	The action a button asks another element to do.
+commandForElement	The element that the button gives its command to.
+popoverTargetAction	Whether the button shows, hides or toggles its popover.
+popoverTargetElement	The popover that the button controls.
+HTMLDataListElement.options	The suggestions in the list.
+HTMLImageElement.loading	Whether the image may wait until it is needed: `"lazy"` or `"eager"`.
+HTMLInputElement.alpha	Whether a colour field lets the user pick transparency.
+HTMLInputElement.colorSpace	The colour space of a colour field.
+HTMLInputElement.switch	Whether a checkbox is drawn as a switch.
+HTMLSelectElement.showPicker	Asks for the list to open.
+HTMLTemplateElement.shadowRootCustomElementRegistry	The `shadowrootcustomelementregistry` attribute.
+HTMLTemplateElement.shadowRootReferenceTarget	The `shadowrootreferencetarget` attribute.
+ShadowRoot.referenceTarget	The id of the element that stands in for the host.

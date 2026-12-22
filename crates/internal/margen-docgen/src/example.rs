@@ -277,6 +277,8 @@ pub enum Line {
     Comment(String),
     Let { name: String, call: Call },
     Do { call: Call },
+    /// Prints a variable: only in the program that runs the examples ([`crate::trials`]), never on a page.
+    Show { name: String },
 }
 
 #[derive(Clone, Debug)]
@@ -505,8 +507,70 @@ impl Resolved {
             Line::Let { call, .. } | Line::Do { call } => {
                 call.recv.as_deref() == Some(name) || call.args.iter().any(|a| matches!(&a.arg, Some(Arg::Var(v)) if v == name) || a.rest.iter().any(|x| matches!(x, Arg::Var(v) if v == name)))
             }
-            Line::Comment(_) => false,
+            Line::Comment(_) | Line::Show { .. } => false,
         })
+    }
+
+    /// The example with a line that prints each result: every value, and every object no later line uses.
+    pub fn with_shows(&self) -> Resolved {
+        let mut lines = Vec::new();
+        for (idx, line) in self.lines.iter().enumerate() {
+            lines.push(line.clone());
+            if let Line::Let { name, call } = line {
+                let object = matches!(call.result.inner(), Ty::Interface(_));
+                if !(object && self.used_after(idx, name)) {
+                    lines.push(Line::Show { name: name.clone() });
+                }
+            }
+        }
+        // The program must be able to tell an example that ran to its end from one that stopped early.
+        lines.push(Line::Show { name: String::new() });
+        Resolved { lines, vars: self.vars.clone() }
+    }
+
+    /// The statement that prints a variable, with the functions the program of [`crate::trials`] starts with.
+    fn show(&self, api: &Api, lang: Lang, name: &str) -> String {
+        if name.is_empty() {
+            return format!("show_finished(){}", if lang == Lang::Python { "" } else { ";" });
+        }
+        let ty = &self.var(name).expect("only variables are shown").ty;
+        let null = ty.is_nullable();
+        let end = if lang == Lang::Python { "" } else { ";" };
+        // A time is another number in every run, and an enumeration has no text in every language.
+        let unsaid = self.lines.iter().any(|l| matches!(l, Line::Let { name: n, call } if n == name && call.member == "timeStamp"));
+        let what = match ty.inner() {
+            _ if unsaid => return format!("show_nothing({name}){end}"),
+            Ty::Str { .. } => "text".to_string(),
+            Ty::Bool => "flag".into(),
+            Ty::Enum(_) => return format!("show_nothing({name}){end}"),
+            Ty::Int(_) => "whole".into(),
+            Ty::Float { .. } => "number".into(),
+            Ty::Interface(i) if i == "Node" || api.ancestors(i).iter().any(|a| a == "Node") => "node".into(),
+            Ty::Interface(i) => {
+                let title = lang::type_name(lang, i);
+                let is_there = match lang {
+                    Lang::C => format!("{name} != NULL"),
+                    Lang::Rust if null => format!("{name}.is_some()"),
+                    Lang::Cpp if null => format!("{name}.has_value()"),
+                    _ => "true".into(),
+                };
+                return format!("show_object(\"{name}\", \"{title}\", {is_there}){end}");
+            }
+            Ty::Sequence(e) if matches!(e.inner(), Ty::Str { .. }) => "texts".into(),
+            Ty::Sequence(_) => "count".into(),
+            _ => "other".into(),
+        };
+        let value = match (lang, ty.inner()) {
+            (Lang::C, Ty::Interface(i)) if i != "Node" => format!("{}_as_node({name})", c_handle(i)),
+            (Lang::C, Ty::Sequence(_)) if what == "count" => format!("{name}.len"),
+            (Lang::Rust, Ty::Sequence(_)) if what == "count" => format!("{name}.len()"),
+            (Lang::Cpp, Ty::Sequence(_)) if what == "count" => format!("{name}.size()"),
+            (Lang::Rust, Ty::Interface(_)) if null => format!("{name}.as_ref().map(|node| Node::clone(node))"),
+            (Lang::Rust, t) if !t.is_plain() => format!("&{name}"),
+            _ => name.to_string(),
+        };
+        let maybe = if null && (lang != Lang::C || ty.inner().is_plain()) { "maybe_" } else { "" };
+        format!("show_{maybe}{what}(\"{name}\", {value}){end}")
     }
 
     /// The same example with every variable renamed (to follow a language's naming).
@@ -532,6 +596,7 @@ impl Resolved {
                     Line::Comment(t) => Line::Comment(t.clone()),
                     Line::Let { name, call: c } => Line::Let { name: f(name), call: call(c) },
                     Line::Do { call: c } => Line::Do { call: call(c) },
+                    Line::Show { name } => Line::Show { name: if name.is_empty() { String::new() } else { f(name) } },
                 })
                 .collect(),
             vars: self.vars.iter().map(|v| Var { name: f(&v.name), ty: v.ty.clone(), free: v.free }).collect(),
@@ -554,9 +619,14 @@ impl Resolved {
             _ => {
                 let mut o = String::new();
                 for (idx, l) in self.lines.iter().enumerate() {
+                    if let Line::Show { name } = l {
+                        o.push_str(&self.show(api, lang, name));
+                        o.push('\n');
+                        continue;
+                    }
                     // An object that may be null and is used afterwards gets the language's way to say "it is there".
                     let unwrap = match l {
-                        Line::Let { name, call } => matches!(&call.result, Ty::Nullable(x) if matches!(**x, Ty::Interface(_))) && self.used_after(idx, name),
+                        Line::Let { name, call } => is_optional_object(&call.result) && self.used_after(idx, name),
                         _ => false,
                     };
                     o.push_str(&render_line(self, api, lang, l, unwrap));
@@ -626,6 +696,7 @@ fn literal(lang: Lang, a: &Arg, p: &Param, ty: &Ty, var_ty: Option<&Ty>) -> Stri
                 format!("{amp}{}::{mty}({value})", lang::rust_union(u))
             }
             (Lang::Rust, _) => wrap_some(format!("&{v}")),
+            (Lang::Cpp, Ty::Union(_)) if p.variadic => v.clone(),
             (Lang::Cpp, Ty::Union(_)) => format!("&{v}"),
             (Lang::Cpp, Ty::Interface(_)) if p.ty.is_nullable() || p.omittable() => format!("&{v}"),
             _ => v.clone(),
@@ -682,7 +753,11 @@ fn call_args(lang: Lang, call: &Call) -> String {
             let items: Vec<String> = ra.rest.iter().zip(ra.rest_tys.iter()).map(|(a, t)| literal(lang, a, &ra.param, &e, t.as_ref())).collect();
             match lang {
                 Lang::Rust => parts.push(format!("&[{}]", items.join(", "))),
-                Lang::Cpp => parts.push(format!("{{{}}}", items.join(", "))),
+                Lang::Cpp if matches!(e.inner(), Ty::Union(_)) => {
+                    let Ty::Union(u) = e.inner() else { unreachable!() };
+                    parts.push(format!("std::vector<margen::{}>{{ {} }}", lang::rust_union(u), items.join(", ")));
+                }
+                Lang::Cpp => parts.push(format!("{{ {} }}", items.join(", "))),
                 _ => parts.extend(items),
             }
             continue;
@@ -715,10 +790,16 @@ fn callee(api: &Api, lang: Lang, call: &Call) -> String {
             }
         }
         Lang::Cpp => {
-            let name = lang::member_name(lang, iface, m);
+            // The header's own name, which differs where C++ or a base class already uses the plain one.
+            let given = call.args.iter().filter(|a| a.arg.is_some() || a.param.variadic).count() + usize::from(call.f.explicit_document);
+            let name = match api.cpp_name(&iface.name, &m.name, call.f.kind, given) {
+                Some(name) if call.f.kind != FnKind::Constructor => name.rsplit("::").next().unwrap_or(name).to_string(),
+                Some(name) => return format!("margen::{}::{name}", lang::type_name(lang, &iface.name)),
+                None => lang::member_name(lang, iface, m),
+            };
             match (&call.recv, call.f.kind) {
                 (_, FnKind::Constructor) => format!("margen::{name}"),
-                (Some(r), FnKind::Setter) => format!("{r}.set_{name}"),
+                (Some(r), FnKind::Setter) => format!("{r}.set_{}", lang::member_name(lang, iface, m)),
                 (Some(r), _) => format!("{r}.{name}"),
                 (None, _) if iface.margen_only => format!("margen::{}::{name}", iface.name),
                 (None, _) => format!("margen::{}::{name}", lang::type_name(lang, &iface.name)),
@@ -750,9 +831,14 @@ fn expr(api: &Api, lang: Lang, call: &Call) -> String {
     match (lang, call.f.kind) {
         (Lang::Python | Lang::Bun, FnKind::Getter) => c,
         (Lang::Python | Lang::Bun, FnKind::Setter) => format!("{c} = {args}"),
-        (Lang::Cpp, FnKind::Getter) => format!("{c}()"),
+        (Lang::Cpp, FnKind::Getter) => format!("{c}({args})"),
         _ => format!("{c}({args}){q}"),
     }
+}
+
+/// An object that may be missing.
+fn is_optional_object(t: &Ty) -> bool {
+    matches!(t, Ty::Nullable(x) if matches!(**x, Ty::Interface(_)))
 }
 
 /// One line. `unwrap`: the result may be null and is used later, so the example says it is there: Rust returns early
@@ -761,6 +847,7 @@ fn render_line(r: &Resolved, api: &Api, lang: Lang, l: &Line, unwrap: bool) -> S
     let _ = r;
     match l {
         Line::Comment(c) => comment(lang, c),
+        Line::Show { .. } => String::new(),
         Line::Let { name, call } => {
             let e = expr(api, lang, call);
             match lang {
@@ -909,9 +996,15 @@ fn c_local(t: &Ty, name: &str) -> (String, Option<String>) {
 }
 
 fn render_c(r: &Resolved, api: &Api) -> String {
-    let _ = api;
+    render_c_function(r, api, "example", None)
+}
+
+/// The example as a C function called `function`. With `keep`, the function gives that variable to its caller through
+/// a last parameter instead of releasing it.
+pub fn render_c_function(r: &Resolved, api: &Api, function: &str, keep: Option<&str>) -> String {
+    let r = &r.renamed(|v| var_ident(Lang::C, v));
     // Free variables become parameters: objects the caller already holds and keeps.
-    let params: Vec<String> = r
+    let mut params: Vec<String> = r
         .vars
         .iter()
         .filter(|v| v.free)
@@ -922,6 +1015,9 @@ fn render_c(r: &Resolved, api: &Api) -> String {
             other => format!("/* {other} */ {}", v.name),
         })
         .collect();
+    if let Some(Ty::Interface(n)) = keep.and_then(|k| r.var(k)).map(|v| v.ty.inner()) {
+        params.push(format!("{}** kept", c_handle(n)));
+    }
     let mut decls: Vec<String> = vec!["margen_status status = MARGEN_OK;".into()];
     let mut releases: Vec<String> = Vec::new();
     let mut body: Vec<String> = Vec::new();
@@ -931,12 +1027,13 @@ fn render_c(r: &Resolved, api: &Api) -> String {
     let used_later = |idx: usize, name: &str| {
         r.lines[idx + 1..].iter().any(|l| match l {
             Line::Let { call, .. } | Line::Do { call } => call.recv.as_deref() == Some(name) || call.args.iter().any(|a| matches!(&a.arg, Some(Arg::Var(v)) if v == name)),
-            Line::Comment(_) => false,
+            Line::Comment(_) | Line::Show { .. } => false,
         })
     };
     for (idx, l) in r.lines.iter().enumerate() {
         match l {
             Line::Comment(c) => body.push(comment(Lang::C, c)),
+            Line::Show { name } => body.push(r.show(api, Lang::C, name)),
             Line::Let { call, .. } | Line::Do { call } => {
                 // A failing call with a result writes it through a pointer even when the example ignores it: C needs
                 // somewhere to put it (and to free it from).
@@ -962,7 +1059,7 @@ fn render_c(r: &Resolved, api: &Api) -> String {
                 if let Some(t) = &target {
                     let (decl, release) = c_local(&call.result, t);
                     decls.push(decl);
-                    if let Some(rel) = release {
+                    if let Some(rel) = release.filter(|_| keep != Some(t.as_str())) {
                         releases.push(rel);
                     }
                 }
@@ -988,7 +1085,7 @@ fn render_c(r: &Resolved, api: &Api) -> String {
         }
     }
     let mut o = String::new();
-    let _ = writeln!(o, "static margen_status example({})\n{{", if params.is_empty() { "void".to_string() } else { params.join(", ") });
+    let _ = writeln!(o, "static margen_status {function}({})\n{{", if params.is_empty() { "void".to_string() } else { params.join(", ") });
     for d in &decls {
         let _ = writeln!(o, "    {d}");
     }
@@ -997,6 +1094,9 @@ fn render_c(r: &Resolved, api: &Api) -> String {
         let _ = writeln!(o, "    {b}");
     }
     let _ = writeln!(o, "{}", if jumps { "\ndone:" } else { "" });
+    if let Some(k) = keep {
+        let _ = writeln!(o, "    *kept = {k};");
+    }
     // Release in reverse order of creation; releasing NULL and freeing a null string do nothing.
     for rel in releases.iter().rev() {
         let _ = writeln!(o, "    {rel}");

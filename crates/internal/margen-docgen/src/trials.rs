@@ -1,0 +1,408 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 Margen contributors
+
+//! The reference's examples as programs that run.
+//!
+//! Each member's example is written once ([`crate::example`]): in the member's description, in `examples.txt`, or, for an
+//! attribute and a call without arguments, here. [`program`] puts all examples of a language into one program, which
+//! `docs/site/programs/run.sh` runs on the real engine: every example gets a fresh copy of `pages/reference.html`, the
+//! objects it needs (`objects.tsv`), and prints its results. [`crate::results`] reads the program and what it printed,
+//! and a page shows an example only if it ran to its end.
+
+use crate::api::{Api, Member};
+use crate::example::{self, Example, Line, Resolved};
+use crate::lang::{self, Lang};
+use crate::programs;
+use crate::words::rows;
+use crate::Docs;
+use margen_bindgen::abi;
+use margen_bindgen::naming;
+use margen_bindgen::types::Ty;
+use std::collections::BTreeMap;
+use std::fmt::Write;
+use std::path::Path;
+
+/// The languages whose program is generated. Python and Bun have few members, and their examples are written by hand.
+pub const GENERATED: [Lang; 3] = [Lang::Rust, Lang::Cpp, Lang::C];
+
+/// Where the program of a language is, below `docs/site/programs`.
+pub fn path(lang: Lang) -> &'static str {
+    match lang {
+        Lang::Rust => "rust/src/bin/reference.rs",
+        Lang::Cpp => "cpp/reference.cpp",
+        Lang::C => "c/reference.c",
+        Lang::Python => "python/reference.py",
+        Lang::Bun => "bun/reference.js",
+    }
+}
+
+#[derive(Default)]
+pub struct Sources {
+    /// `objects.tsv`: "Interface" or "Interface variable" → the interface of its loose names, and the code.
+    objects: BTreeMap<String, (String, String)>,
+    /// `examples.txt`: "Interface.member" → the example.
+    examples: BTreeMap<String, String>,
+    /// `values.tsv`: "attribute" or "Interface.attribute" → a value to set.
+    values: BTreeMap<String, String>,
+}
+
+impl Sources {
+    pub fn load(dir: &Path) -> Result<Sources, String> {
+        let mut s = Sources::default();
+        for [object, from, code] in rows::<3>(&dir.join("objects.tsv"))? {
+            s.objects.insert(object, (from, code));
+        }
+        for [attribute, value] in rows::<2>(&dir.join("values.tsv"))? {
+            s.values.insert(attribute, value);
+        }
+        let text = std::fs::read_to_string(dir.join("examples.txt")).unwrap_or_default();
+        let mut member = String::new();
+        for line in text.lines().filter(|l| !l.is_empty() && !l.starts_with('#')) {
+            match line.strip_prefix("  ") {
+                Some(code) => writeln!(s.examples.entry(member.clone()).or_default(), "{code}").unwrap(),
+                None => member = line.to_string(),
+            }
+        }
+        Ok(s)
+    }
+}
+
+/// The example of a member in the web's notation, wherever it is written; an error says why there is none.
+fn source(docs: &Docs, interface: &str, member: &Member) -> Result<String, String> {
+    let described = docs.reference.pages.get(interface).and_then(|p| p.member(&member.name));
+    if let Some(text) = described.and_then(|d| d.example.clone()).or_else(|| docs.trials.examples.get(&format!("{interface}.{}", member.name)).cloned()) {
+        return Ok(text);
+    }
+    let object = noun(interface);
+    let name = &member.name;
+    let result = if *name == object || docs.api.interfaces.keys().any(|i| i.eq_ignore_ascii_case(name)) { "value" } else { name };
+    if let Some(getter) = member.getter() {
+        if !getter.params.is_empty() {
+            return Err("an attribute with arguments".into());
+        }
+        let read = format!("{result} = {object}.{name}");
+        let value = docs.trials.values.get(&format!("{interface}.{name}")).or_else(|| docs.trials.values.get(name));
+        return Ok(match (member.setter(), value) {
+            (Some(setter), Some(value)) => match setter.params[0].ty.inner() {
+                Ty::Str { .. } => format!("{object}.{name} = \"{value}\"\n{read}"),
+                t if t.is_plain() && (value.parse::<f64>().is_ok() || value == "true" || value == "false") => format!("{object}.{name} = {value}\n{read}"),
+                _ => read,
+            },
+            _ => read,
+        });
+    }
+    match member.functions.iter().find(|f| f.params.iter().all(|p| p.optional || p.variadic)) {
+        Some(f) if f.ret == Ty::Undefined => Ok(format!("{object}.{name}()")),
+        Some(_) => Ok(format!("{result} = {object}.{name}()", result = if result == name { "result" } else { result })),
+        None => Err("its arguments need an example".into()),
+    }
+}
+
+/// What to call an object of an interface in an example: `anchor`, `rule`, `event`.
+fn noun(interface: &str) -> String {
+    match interface {
+        "CSSStyleDeclaration" => return "style".into(),
+        "CSSKeyframesRule" => return "frames".into(),
+        "CSSNestedDeclarations" => return "declarations".into(),
+        "HTMLFieldSetElement" => return "fieldset".into(),
+        "HTMLTextAreaElement" => return "textarea".into(),
+        "HTMLTableSectionElement" => return "body".into(),
+        "HTMLTableRowElement" => return "row".into(),
+        "HTMLTableCellElement" => return "cell".into(),
+        "HTMLTableColElement" => return "column".into(),
+        "HTMLTableCaptionElement" => return "caption".into(),
+        "HTMLHeadingElement" => return "heading".into(),
+        "HTMLParagraphElement" => return "paragraph".into(),
+        "HTMLLIElement" => return "item".into(),
+        "HTMLUListElement" | "HTMLOListElement" | "HTMLDListElement" | "HTMLDirectoryElement" => return "list".into(),
+        "HTMLBRElement" => return "br".into(),
+        "HTMLHRElement" => return "line".into(),
+        "HTMLElement" => return "element".into(),
+        "HTMLImageElement" => return "picture".into(),
+        "HTMLCollection" => return "collection".into(),
+        "HTMLDataElement" => return "data".into(),
+        "HTMLMenuElement" => return "menu".into(),
+        "HTMLOptGroupElement" => return "group".into(),
+        "HTMLModElement" => return "change".into(),
+        "HTMLFormControlsCollection" => return "controls".into(),
+        "HTMLOptionsCollection" => return "options".into(),
+        "DOMTokenList" => return "list".into(),
+        "DOMStringMap" | "FormData" => return "data".into(),
+        "DOMImplementation" => return "implementation".into(),
+        "NamedNodeMap" => return "attributes".into(),
+        "DocumentType" => return "doctype".into(),
+        "CharacterData" => return "text".into(),
+        "ShadowRoot" => return "root".into(),
+        "StaticRange" => return "staticRange".into(),
+        "StyleSheetList" => return "sheets".into(),
+        "CSSRuleList" => return "rules".into(),
+        "MediaList" => return "media".into(),
+        "AbortController" => return "controller".into(),
+        "AbortSignal" => return "signal".into(),
+        "TreeWalker" => return "walker".into(),
+        "NodeIterator" => return "iterator".into(),
+        "ValidityState" => return "validity".into(),
+        "ProcessingInstruction" => return "instruction".into(),
+        _ => {}
+    }
+    if interface.starts_with("CSS") && interface.ends_with("Rule") {
+        return "rule".into();
+    }
+    if interface.ends_with("StyleSheet") {
+        return "sheet".into();
+    }
+    let word = interface.strip_prefix("HTML").unwrap_or(interface);
+    let word = word.strip_suffix("Element").filter(|w| !w.is_empty()).unwrap_or(word);
+    let snake = naming::snake(word);
+    let mut parts = snake.split('_');
+    parts.next().unwrap_or_default().to_string() + &parts.map(|p| p[..1].to_uppercase() + &p[1..]).collect::<String>()
+}
+
+/// The start of a generated program: how a page is opened and a result printed.
+fn start(lang: Lang) -> &'static str {
+    match lang {
+        Lang::C => include_str!("trials/start.c"),
+        Lang::Rust => include_str!("trials/start.rs"),
+        _ => include_str!("trials/start.cpp"),
+    }
+}
+
+/// The examples written by hand, because each language writes them in its own way. The function `interface_member` runs
+/// the example `Interface.member`.
+fn more(lang: Lang) -> &'static str {
+    match lang {
+        Lang::C => include_str!("trials/more.c"),
+        Lang::Rust => include_str!("trials/more.rs"),
+        _ => include_str!("trials/more.cpp"),
+    }
+}
+
+/// The names of the examples written by hand: "Interface.member".
+fn by_hand(lang: Lang) -> impl Iterator<Item = &'static str> {
+    more(lang).lines().filter_map(|l| programs::mark(l, "example")).filter(|name| *name != "end")
+}
+
+/// One example, ready to be written in a language.
+struct Trial {
+    interface: String,
+    member: String,
+    example: Resolved,
+}
+
+/// Every example of a language, and the members that have none, with the reason.
+fn trials(docs: &Docs, lang: Lang) -> (Vec<Trial>, Vec<String>) {
+    let (mut out, mut without) = (Vec::new(), Vec::new());
+    for interface in docs.surface.interfaces(lang) {
+        for name in docs.surface.members(lang, interface).into_iter().flat_map(|m| m.keys()) {
+            if by_hand(lang).any(|n| n.split_once('.') == Some((interface, name.as_str()))) {
+                continue;
+            }
+            let member = docs.api.interfaces.get(interface).and_then(|i| i.members.iter().find(|m| m.name == *name));
+            if member.is_some_and(|m| m.constant.is_some()) {
+                continue; // a constant's declaration already shows its value
+            }
+            let example = member.ok_or("not in the API model".to_string()).and_then(|m| source(docs, interface, m)).and_then(|text| resolve(docs, lang, interface, &text)).and_then(|e| {
+                // Every object the example starts with can be made.
+                Makers { docs, lang, functions: Vec::new() }.arguments(&e).map(|_| e)
+            });
+            match example {
+                Ok(example) => out.push(Trial { interface: interface.to_string(), member: name.clone(), example }),
+                Err(why) => without.push(format!("{interface}.{name}: {why}")),
+            }
+        }
+    }
+    (out, without)
+}
+
+fn resolve(docs: &Docs, lang: Lang, interface: &str, text: &str) -> Result<Resolved, String> {
+    let resolved = Example::parse(text)?.resolve(&docs.api, interface)?;
+    for line in &resolved.lines {
+        let (Line::Let { call, .. } | Line::Do { call }) = line else { continue };
+        if !docs.surface.has(lang, &call.iface, &call.member) {
+            return Err(format!("uses {}.{}, which this language does not have", call.iface, call.member));
+        }
+    }
+    Ok(resolved)
+}
+
+/// The members of a language that have no example at all, for `margen-docgen check` to report.
+pub fn without(docs: &Docs, lang: Lang) -> Vec<String> {
+    trials(docs, lang).1
+}
+
+/// The functions that make the objects of the examples, by key of `objects.tsv`.
+struct Makers<'a> {
+    docs: &'a Docs,
+    lang: Lang,
+    /// Name of the function, and its text, in the order they must be written.
+    functions: Vec<(String, String)>,
+}
+
+impl Makers<'_> {
+    /// The name of the function that gives an object for a variable, which is written first if need be.
+    fn of(&mut self, variable: &str, interface: &str) -> Result<String, String> {
+        let own = format!("{interface} {variable}");
+        let key = if self.docs.trials.objects.contains_key(&own) { own } else { interface.to_string() };
+        let function = format!("make_{}", key.split(' ').map(naming::snake).collect::<Vec<_>>().join("_named_"));
+        if self.functions.iter().any(|(f, _)| *f == function) {
+            return Ok(function);
+        }
+        let (from, code) = self.docs.trials.objects.get(&key).ok_or_else(|| format!("docs/reference/objects.tsv: no line for {key}"))?.clone();
+        if code == "by hand" {
+            return Ok(function); // in trials/start.*
+        }
+        let mut lines: Vec<String> = code.split("; ").map(String::from).collect();
+        let last = lines.pop().unwrap_or_default();
+        lines.push(format!("made = {last}"));
+        let context = if from.is_empty() { interface } else { &from };
+        let steps = resolve(self.docs, self.lang, context, &lines.join("\n")).map_err(|e| format!("docs/reference/objects.tsv: {key}: {e}"))?;
+        let arguments = self.arguments(&steps)?;
+        let text = self.write(&function, interface, &steps, &arguments);
+        self.functions.push((function.clone(), text));
+        Ok(function)
+    }
+
+    /// The variables an example starts with, each with the expression that makes it.
+    fn arguments(&mut self, example: &Resolved) -> Result<Vec<(String, String, String)>, String> {
+        let mut out = Vec::new();
+        for v in example.vars.iter().filter(|v| v.free && v.name != "window") {
+            let Ty::Interface(interface) = v.ty.inner() else { return Err(format!("the variable {} has no value", v.name)) };
+            let name = example::var_ident(self.lang, &v.name);
+            let made = match (interface.as_str(), self.lang) {
+                ("Document", Lang::C) => "margen_window_document(window)".to_string(),
+                ("Document", _) => "window.document()".to_string(),
+                _ => {
+                    let f = self.of(&v.name, interface)?;
+                    if self.lang == Lang::Rust { format!("{f}(window)?") } else { format!("{f}(window)") }
+                }
+            };
+            out.push((name, interface.clone(), made));
+        }
+        Ok(out)
+    }
+
+    fn write(&self, function: &str, interface: &str, steps: &Resolved, arguments: &[(String, String, String)]) -> String {
+        let api = &self.docs.api;
+        let made = steps.var("made").expect("the last line assigns it").ty.clone();
+        let Ty::Interface(have) = made.inner() else { panic!("{function} makes a {made}") };
+        let down = have != interface && api.ancestors(interface).contains(have);
+        let up = have != interface && !down;
+        let title = |i: &str| lang::type_name(self.lang, i);
+        let mut out = String::new();
+        match self.lang {
+            Lang::C => {
+                let steps_function = example::render_c_function(steps, api, &format!("{function}_steps"), Some("made"));
+                let (want, have_type) = (abi::handle(interface), abi::handle(have));
+                writeln!(out, "{steps_function}\n\nstatic {want}* {function}(margen_window* window)\n{{\n    {have_type}* made = NULL;").unwrap();
+                let list = c_arguments(steps, arguments);
+                let list = if list.is_empty() { out.push_str("    (void)window;\n"); list } else { list + ", " };
+                writeln!(out, "    check({function}_steps({list}&made));").unwrap();
+                writeln!(out, "    if (!made)\n        stop(\"no object for {function}\");").unwrap();
+                let root = api.ancestors(interface).last().cloned().unwrap_or_default();
+                let result = if down {
+                    let as_root = if *have == root { "made".to_string() } else { format!("{have_type}_as_{}(made)", naming::snake(&root)) };
+                    format!("{want}_downcast({as_root})")
+                } else if up {
+                    format!("{have_type}_as_{}(made)", naming::snake(interface))
+                } else {
+                    "made".into()
+                };
+                writeln!(out, "    return {result};\n}}").unwrap();
+            }
+            Lang::Rust => {
+                writeln!(out, "fn {function}(window: &Window) -> Result<{}, DomException> {{", title(interface)).unwrap();
+                for (name, _, value) in arguments {
+                    writeln!(out, "    let {name} = {value};").unwrap();
+                }
+                out.push_str(&indent(&steps.render(api, self.lang).replace("return Ok(())", "panic!(\"no such object\")")));
+                if made.is_nullable() {
+                    out.push_str("    let made = made.expect(\"an object\");\n");
+                }
+                let result = if down { format!("{}::downcast(&made).expect(\"this kind of object\")", title(interface)) } else if up { format!("{}::clone(&made)", title(interface)) } else { "made".into() };
+                writeln!(out, "    Ok({result})\n}}").unwrap();
+            }
+            _ => {
+                writeln!(out, "static margen::{} {function}(margen::Window& window)\n{{", title(interface)).unwrap();
+                for (name, _, value) in arguments {
+                    writeln!(out, "    auto {name} = {value};").unwrap();
+                }
+                if arguments.is_empty() {
+                    out.push_str("    (void)window;\n");
+                }
+                out.push_str(&indent(&steps.render(api, self.lang)));
+                let made = if made.is_nullable() { "made.value()" } else { "made" };
+                let result = if down { format!("margen::{}::downcast({made}).value()", title(interface)) } else { made.to_string() };
+                writeln!(out, "    return {result};\n}}").unwrap();
+            }
+        }
+        out
+    }
+}
+
+/// The arguments of an example's C function, in the order the function declares them.
+fn c_arguments(example: &Resolved, made: &[(String, String, String)]) -> String {
+    let mut made = made.iter();
+    let all: Vec<&str> = example.vars.iter().filter(|v| v.free).map(|v| if v.name == "window" { "window" } else { made.next().map_or("", |(_, _, m)| m) }).collect();
+    all.join(", ")
+}
+
+fn indent(text: &str) -> String {
+    text.lines().map(|l| if l.is_empty() { "\n".to_string() } else { format!("    {l}\n") }).collect()
+}
+
+/// The program that runs every example of a language.
+pub fn program(docs: &Docs, lang: Lang) -> Result<String, String> {
+    let api: &Api = &docs.api;
+    let (trials, _) = trials(docs, lang);
+    let mut makers = Makers { docs, lang, functions: Vec::new() };
+    let mut functions = String::new();
+    let mut calls = String::new();
+    for t in &trials {
+        let name = format!("{}.{}", t.interface, t.member);
+        let arguments = makers.arguments(&t.example).map_err(|e| format!("{name}: {e}"))?;
+        let shown = t.example.with_shows();
+        let function = format!("{}_{}", naming::snake(&t.interface), naming::snake(&t.member));
+        match lang {
+            Lang::C => {
+                let list = c_arguments(&t.example, &arguments);
+                let code = example::render_c_function(&shown, api, &function, None);
+                writeln!(functions, "/* [example {name}] */\n{code}\n/* [example end] */\n").unwrap();
+                writeln!(calls, "    begin(\"{name}\", &window);\n    end({function}({list}));").unwrap();
+            }
+            Lang::Rust => {
+                writeln!(functions, "fn {function}(window: &Window) -> Result<(), DomException> {{").unwrap();
+                for (n, _, value) in &arguments {
+                    writeln!(functions, "    let {n} = {value};").unwrap();
+                }
+                write!(functions, "    // [example {name}]\n{}    // [example end]\n", indent(&shown.render(api, lang))).unwrap();
+                functions.push_str("    Ok(())\n}\n\n");
+                writeln!(calls, "    run(\"{name}\", {function});").unwrap();
+            }
+            _ => {
+                writeln!(functions, "static void {function}([[maybe_unused]] margen::Window& window)\n{{").unwrap();
+                for (n, _, value) in &arguments {
+                    writeln!(functions, "    auto {n} = {value};").unwrap();
+                }
+                write!(functions, "    // [example {name}]\n{}    // [example end]\n}}\n\n", indent(&shown.render(api, lang))).unwrap();
+                writeln!(calls, "    run(\"{name}\", {function});").unwrap();
+            }
+        }
+    }
+    // The examples written by hand use some of the same objects, and one that no other example needs.
+    makers.of("button", "EventTarget")?;
+    for name in by_hand(lang) {
+        let (interface, member) = name.split_once('.').ok_or_else(|| format!("trials/more.*: {name} is not Interface.member"))?;
+        let function = format!("{}_{}", naming::snake(interface), naming::snake(member));
+        match lang {
+            Lang::C => writeln!(calls, "    begin(\"{name}\", &window);\n    end({function}(window));").unwrap(),
+            _ => writeln!(calls, "    run(\"{name}\", {function});").unwrap(),
+        }
+    }
+    let makers: String = makers.functions.iter().map(|(_, text)| format!("{text}\n")).collect();
+    let main = match lang {
+        Lang::C => format!("int main(void)\n{{\n    margen_window* window = NULL;\n{calls}    return 0;\n}}\n"),
+        Lang::Rust => format!("fn main() {{\n{calls}}}\n"),
+        _ => format!("int main()\n{{\n{calls}}}\n"),
+    };
+    Ok(format!("{}\n{makers}{}\n{functions}{main}", start(lang), more(lang)))
+}

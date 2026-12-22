@@ -1263,7 +1263,7 @@ pub fn files(docs: &Docs) -> Vec<File> {
 // ---------------------------------------------------------------------------------------------------------------------
 // Examples, for checking
 
-/// Every example of the reference and the guides as a file that can be checked on its own: C and C++ compile against
+/// Every example of the reference as a file that can be checked on its own: C and C++ compile against
 /// the generated headers and the declarations above, Rust, Python and TypeScript parse. Returned as (path, text).
 pub fn extract_examples(docs: &Docs) -> Result<Vec<File>, String> {
     let api = &docs.api;
@@ -1304,14 +1304,6 @@ pub fn extract_examples(docs: &Docs) -> Result<Vec<File>, String> {
                 let hand = d.examples.contains_key(&lang);
                 out.push(wrap_example(api, lang, &format!("reference/{base}"), &code, &free, hand, &c_prelude));
             }
-        }
-    }
-    for g in &docs.guides {
-        for (n, b) in crate::guides::code_blocks(api, g).into_iter().enumerate() {
-            if !b.checked {
-                continue;
-            }
-            out.push(wrap_example(api, b.lang, &format!("guides/{}-{}", g.slug, n + 1), &b.code, &b.free, !b.generated, &c_prelude));
         }
     }
     out.sort();

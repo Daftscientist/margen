@@ -475,6 +475,7 @@ Errors: `NotSupportedError` if the element is not a popover; `InvalidStateError`
 already shown as a dialog.
 
 ```example
+element.popover = "auto"
 element.showPopover()
 ```
 
@@ -485,6 +486,8 @@ Hides a popover element that is showing. Hiding one that is already hidden does 
 Errors: `NotSupportedError` if the element is not a popover; `InvalidStateError` if it is not in the document.
 
 ```example
+element.popover = "auto"
+element.showPopover()
 element.hidePopover()
 ```
 
@@ -498,6 +501,7 @@ Returns: true if the popover is showing afterwards.
 Errors: `NotSupportedError` if the element is not a popover; `InvalidStateError` if it is not in the document.
 
 ```example
+element.popover = "auto"
 open = element.togglePopover()
 ```
 

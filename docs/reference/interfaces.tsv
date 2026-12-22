@@ -59,6 +59,7 @@ Forms	HTMLTextAreaElement	A text field with several lines.
 Forms	HTMLLabelElement	The label of a control.
 Forms	HTMLFieldSetElement	A group of controls.
 Forms	HTMLLegendElement	The heading of a group of controls.
+Forms	HTMLDataListElement	Suggestions for a text field.
 Forms	HTMLOptGroupElement	A group of choices.
 Forms	HTMLOutputElement	The result of a sum or an action.
 Forms	HTMLMeterElement	A measured value on a scale.

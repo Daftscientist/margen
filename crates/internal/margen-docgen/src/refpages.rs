@@ -1,0 +1,527 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 Margen contributors
+
+//! The reference: one page for each interface a language has, with its members grouped by task.
+//!
+//! What a page lists comes from the language's own binding ([`crate::surface`]); what it says comes from the
+//! descriptions ([`crate::reference`], [`crate::words`]). So a member is there exactly when the language has it, with
+//! the signature it really has, and names in a description are turned into the language's names.
+
+use crate::api::MemberKind;
+use crate::lang::{self, Lang};
+use crate::markdown::{self, escape, Heading};
+use crate::page::{self, Page, Piece, Section};
+use crate::pages;
+use crate::reference::{first_sentence, Engine};
+use crate::surface::Declaration;
+use crate::Docs;
+use margen_bindgen::naming;
+use std::fmt::Write;
+
+/// One argument, as the signature declares it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Param {
+    pub name: String,
+    pub ty: String,
+    /// What it is when left out; empty for an argument that must be given.
+    pub default: String,
+}
+
+/// Everything a page shows about one member. All text is Markdown.
+pub struct MemberDoc {
+    /// The web name, which is also its anchor.
+    pub web: String,
+    pub name: String,
+    pub group: String,
+    pub signatures: Vec<String>,
+    pub sentence: String,
+    /// What is worth knowing beyond the sentence, shown folded.
+    pub more: Vec<String>,
+    pub params: Vec<(Param, String)>,
+    pub returns: Option<String>,
+    pub errors: Option<String>,
+    /// A few words when it does not work everywhere yet, shown as a badge that links to the status page.
+    pub badge: Option<&'static str>,
+    pub import: Option<String>,
+    /// C only: who owns what.
+    pub ownership: Vec<String>,
+    /// Code, and what it gives.
+    pub example: Option<(String, String)>,
+    pub spec: String,
+    pub mdn: Option<String>,
+}
+
+/// The members of an interface a language has, in the order the page shows them.
+pub fn members(docs: &Docs, lang: Lang, interface: &str) -> Vec<MemberDoc> {
+    let Some(declared) = docs.surface.members(lang, interface) else { return Vec::new() };
+    let mut out: Vec<MemberDoc> = declared.iter().map(|(web, d)| member_doc(docs, lang, interface, web, d)).collect();
+    out.sort_by_key(|m| {
+        let (group, at, _) = docs.words.place(&m.web);
+        (group, at, m.name.clone())
+    });
+    out
+}
+
+fn member_doc(docs: &Docs, lang: Lang, interface: &str, web: &str, declarations: &[Declaration]) -> MemberDoc {
+    let iface = docs.api.interfaces.get(interface);
+    let member = iface.and_then(|i| i.members.iter().find(|m| m.name == web));
+    let page = docs.reference.pages.get(interface);
+    let description = page.and_then(|p| p.member(web));
+    let say = |text: &str| localize(docs, lang, interface, text);
+
+    let (sentence, mut more) = match description {
+        Some(d) => {
+            let sentence = first_sentence(&d.text);
+            let rest = d.text.split_whitespace().collect::<Vec<_>>().join(" ");
+            let rest = rest.strip_prefix(sentence.as_str()).unwrap_or("").trim().to_string();
+            (say(&sentence).0, [rest].into_iter().chain(d.notes.iter().cloned()).filter(|t| !t.is_empty()).collect())
+        }
+        None => (docs.words.member(interface, web).unwrap_or_default().to_string(), Vec::new()),
+    };
+    // A sentence about something the language does not have would only confuse.
+    more = more.iter().map(|t| sentences(t).iter().map(|s| say(s)).filter(|(_, known)| *known).map(|(s, _)| s).collect::<Vec<_>>().join(" ")).filter(|t| !t.is_empty()).collect();
+
+    let first = &declarations[0];
+    let params = declarations.iter().filter(|d| !d.setter).max_by_key(|d| d.signature.len()).map(|d| params(lang, &d.signature)).unwrap_or_default();
+    let params = params
+        .into_iter()
+        .map(|p| {
+            let key = snake(&p.name);
+            let words = docs.words.param(interface, web, &key).unwrap_or_default().to_string();
+            (p, words)
+        })
+        .collect();
+    let fails = member.is_some_and(|m| m.functions.iter().any(|f| f.status));
+    let errors = match description.and_then(|d| d.errors.as_ref()) {
+        Some(e) => Some(pages::errors_text(lang, &say(e).0)),
+        None if lang == Lang::C && fails => Some("The status says what went wrong.".into()),
+        None if fails && member.is_some_and(|m| !m.functions.iter().all(|f| f.params.is_empty())) => Some(format!("{} for an argument of the wrong kind.", pages::error_in(lang, "TypeError").unwrap_or_default())),
+        None => None,
+    };
+    let engine = match (iface, member) {
+        (Some(i), Some(m)) => pages::member_engine(i, m, page, description),
+        _ => Engine::None,
+    };
+    MemberDoc {
+        web: web.to_string(),
+        name: first.name.clone(),
+        group: docs.words.place(web).2.to_string(),
+        signatures: declarations.iter().filter(|d| !d.signature.is_empty()).map(|d| d.signature.clone()).collect(),
+        sentence,
+        more,
+        params,
+        returns: description.and_then(|d| d.returns.as_ref()).map(|r| say(r).0),
+        errors,
+        badge: match engine {
+            Engine::None => None,
+            Engine::Style => Some("Needs the style engine"),
+            Engine::Layout => Some("Not finished: needs layout"),
+        },
+        import: Some(first.home.replace("margen::", "")).filter(|h| !h.is_empty()).map(|h| format!("use margen::{h};")),
+        ownership: if lang == Lang::C { member.map(|m| m.functions.iter().flat_map(pages::c_ownership).fold(Vec::new(), |mut all, line| { if !all.contains(&line) { all.push(line) } all })).unwrap_or_default() } else { Vec::new() },
+        example: docs.examples.shown(lang, interface, web),
+        spec: match (iface, member) {
+            (Some(i), Some(m)) if !i.margen_only => pages::member_spec(i, m, description),
+            _ => String::new(),
+        },
+        mdn: match (iface, member) {
+            (Some(i), Some(m)) if m.kind != MemberKind::Constant => pages::member_mdn(i, m, description),
+            _ => None,
+        },
+    }
+}
+
+/// The arguments in a signature, without the object itself and without C's place for the result.
+pub fn params(lang: Lang, signature: &str) -> Vec<Param> {
+    let Some(open) = signature.find('(') else { return Vec::new() };
+    let mut depth = 0;
+    let mut parts = vec![String::new()];
+    for c in signature[open..].chars() {
+        match c {
+            '(' | '[' | '<' | '{' => depth += 1,
+            ')' | ']' | '>' | '}' => depth -= 1,
+            _ => {}
+        }
+        if depth == 0 {
+            break;
+        }
+        match c {
+            ',' if depth == 1 => parts.push(String::new()),
+            '(' if depth == 1 => {}
+            c => parts.last_mut().expect("there is always one part").push(c),
+        }
+    }
+    parts
+        .iter()
+        .map(|p| p.trim())
+        .filter(|p| !p.is_empty() && !matches!(*p, "&self" | "self" | "void" | "*" | "/"))
+        .filter_map(|p| {
+            let (head, default) = p.split_once(" = ").map_or((p, ""), |(h, d)| (h, d));
+            let (name, ty) = match lang {
+                Lang::Rust | Lang::Python | Lang::Bun => head.split_once(": ").unwrap_or((head, "")),
+                Lang::C | Lang::Cpp => {
+                    let at = head.rfind([' ', '*', '&'])? + 1;
+                    (&head[at..], head[..at].trim())
+                }
+            };
+            if lang == Lang::C && matches!(name, "self" | "result") {
+                return None;
+            }
+            let optional = name.ends_with('?');
+            let default = if optional && default.is_empty() { "optional" } else { default };
+            Some(Param { name: name.trim_end_matches('?').to_string(), ty: ty.trim().to_string(), default: default.to_string() })
+        })
+        .collect()
+}
+
+/// An argument's name in snake_case, without the marks a language puts around it: `...tokens`, `*tokens`, `type_`.
+fn snake(name: &str) -> String {
+    let name = name.trim_start_matches(['.', '*']).trim_end_matches('_');
+    if name.contains('_') { name.to_string() } else { naming::snake(name) }
+}
+
+/// Splits Markdown text into sentences.
+fn sentences(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut rest = text.trim();
+    while !rest.is_empty() {
+        let s = first_sentence(rest);
+        let used = rest.strip_prefix(s.as_str()).map_or(rest.len(), |_| s.len());
+        out.push(rest[..used].to_string());
+        rest = rest[used..].trim_start();
+    }
+    out
+}
+
+/// Turns the web names in a description into the language's names. Also says whether the language has all of them.
+///
+/// Only code spans are looked at: `getAttribute`, `classList.add` and `Node`, but not `"beforeend"` or `<div>`.
+pub fn localize(docs: &Docs, lang: Lang, interface: &str, text: &str) -> (String, bool) {
+    let mut out = String::new();
+    let mut known = true;
+    for (n, part) in text.split('`').enumerate() {
+        if n % 2 == 0 {
+            out.push_str(&unlink(part));
+            continue;
+        }
+        let call = part.ends_with("()");
+        let name = part.trim_end_matches("()");
+        let word = !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '.');
+        let said = if !word { Some(part.to_string()) } else { local_name(docs, lang, interface, name).map(|n| if call && n != part { format!("{n}()") } else { n }) };
+        match said {
+            Some(said) => write!(out, "`{said}`").unwrap(),
+            None => {
+                known = false;
+                write!(out, "`{part}`").unwrap();
+            }
+        }
+    }
+    (out, known)
+}
+
+/// `[Node](Node.md)` as its text: descriptions are shown where such a link may lead nowhere.
+fn unlink(text: &str) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(at) = rest.find("](") {
+        let Some(open) = rest[..at].rfind('[') else { break };
+        let Some(end) = rest[at..].find(')') else { break };
+        write!(out, "{}{}", &rest[..open], &rest[open + 1..at]).unwrap();
+        rest = &rest[at + end + 1..];
+    }
+    out + rest
+}
+
+/// What a language calls a web name used in a description; `None` if the web has it and the language does not.
+fn local_name(docs: &Docs, lang: Lang, interface: &str, name: &str) -> Option<String> {
+    let mut near: Vec<String> = vec![interface.to_string()];
+    near.extend(docs.api.ancestors(interface));
+    near.extend(["Element", "Node", "Document", "HTMLElement", "Event", "EventTarget", "DOMTokenList", "CSSStyleDeclaration", "Window", "NodeList"].map(String::from));
+    let find = |owners: &[String], member: &str| owners.iter().find_map(|i| docs.surface.declarations(lang, i, member)).map(|d| d[0].name.clone());
+    // Is it the name of a member of the web at all? `div` and `href` in a description are HTML, not members, unless a
+    // word in the middle has a capital letter.
+    let looks_like_member = |m: &str| m.starts_with(|c: char| c.is_ascii_lowercase()) && m.contains(|c: char| c.is_ascii_uppercase());
+    if let Some((owner, member)) = name.split_once('.') {
+        if docs.api.interfaces.contains_key(owner) {
+            let mut owners = vec![owner.to_string()];
+            owners.extend(docs.api.ancestors(owner));
+            return find(&owners, member);
+        }
+        return Some(name.to_string()).filter(|_| lang == Lang::Bun || !looks_like_member(name));
+    }
+    if docs.api.interfaces.contains_key(name) {
+        return docs.surface.members(lang, name).map(|_| lang::type_name(lang, name));
+    }
+    match find(&near, name) {
+        Some(n) if looks_like_member(name) || docs.surface.has(lang, interface, name) => Some(n),
+        _ if looks_like_member(name) => docs.surface.find(lang, name),
+        _ => Some(name.to_string()),
+    }
+}
+
+/// The page's title: the type's name, or the namespace's.
+pub fn title(lang: Lang, interface: &str) -> String {
+    lang::type_name(lang, interface)
+}
+
+/// The interfaces a language has, in the order of the menu, with the section of each.
+pub fn interfaces(docs: &Docs, lang: Lang) -> Vec<(&str, &str, &str)> {
+    docs.words.interfaces.iter().filter(|i| docs.surface.members(lang, &i.name).is_some()).map(|i| (i.section.as_str(), i.name.as_str(), i.sentence.as_str())).collect()
+}
+
+/// The page of one interface.
+pub fn interface_page(docs: &Docs, lang: Lang, interface: &str) -> Page {
+    let sentence = docs.words.interface(interface).map(|i| i.sentence.clone()).unwrap_or_default();
+    let members = members(docs, lang, interface);
+    let mut pieces = Vec::new();
+    let parents: Vec<String> = docs.api.ancestors(interface).into_iter().filter(|a| docs.surface.members(lang, a).is_some()).collect();
+    let mut intro = String::new();
+    if !parents.is_empty() {
+        let links: Vec<String> = parents.iter().map(|p| format!("[`{}`]({p}.md)", lang::type_name(lang, p))).collect();
+        writeln!(intro, "It also has everything from {}.", and(&links)).unwrap();
+    }
+    if lang == Lang::C {
+        writeln!(intro, "\nIts header is `margen/margen.h`.").unwrap();
+    }
+    pieces.push(Piece::Markdown(intro));
+    if members.len() > 3 {
+        pieces.push(overview(&members));
+    }
+    let mut group = "";
+    for member in &members {
+        if member.group != group {
+            group = &member.group;
+            let id = format!("group-{}", markdown::slug(group));
+            pieces.push(Piece::Html { html: format!("<h2 id=\"{id}\">{}</h2>", escape(group)), markdown: format!("## {group}"), headings: vec![Heading { level: 2, id, text: group.to_string() }] });
+        }
+        pieces.push(member_piece(lang, member, &page::root_of(&format!("{}/reference/{interface}", lang.slug()))));
+    }
+    Page { path: format!("{}/reference/{interface}", lang.slug()), section: Section::Lang(lang), title: title(lang, interface), summary: sentence.clone(), short: Some(sentence), pieces }
+}
+
+/// "a, b and c".
+pub fn and(words: &[String]) -> String {
+    match words {
+        [] => String::new(),
+        [one] => one.clone(),
+        [start @ .., last] => format!("{} and {last}", start.join(", ")),
+    }
+}
+
+/// Every member of the page with its sentence, by task: rows on a wide screen, stacked on a phone.
+fn overview(members: &[MemberDoc]) -> Piece {
+    let mut html = String::from("<div class=\"overview\">");
+    let mut md = String::new();
+    let mut group = "";
+    for m in members {
+        if m.group != group {
+            if !group.is_empty() {
+                html.push_str("</ul></details>");
+            }
+            let quiet = matches!(m.group.as_str(), "Accessibility" | "Old names" | "Constants");
+            write!(html, "<details{}><summary>{}</summary><ul>", if quiet { "" } else { " open" }, escape(&m.group)).unwrap();
+            write!(md, "\n**{}**\n\n", m.group).unwrap();
+            group = &m.group;
+        }
+        write!(html, "<li><a href=\"#{0}\"><code>{1}</code><span>{2}</span></a></li>", m.web, breakable(&m.name), markdown::inline(&m.sentence)).unwrap();
+        writeln!(md, "- [`{}`](#{}): {}", m.name, m.web, m.sentence).unwrap();
+    }
+    html.push_str("</ul></details></div>");
+    Piece::Html { html, markdown: md, headings: Vec::new() }
+}
+
+/// A name that may break after `_` or before a capital letter, so that long names fit a phone.
+pub fn breakable(name: &str) -> String {
+    let mut out = String::new();
+    let mut previous = ' ';
+    for c in name.chars() {
+        if c.is_ascii_uppercase() && previous.is_ascii_lowercase() {
+            out.push_str("<wbr>");
+        }
+        out.push_str(&escape(&c.to_string()));
+        if c == '_' {
+            out.push_str("<wbr>");
+        }
+        previous = c;
+    }
+    out
+}
+
+fn member_piece(lang: Lang, m: &MemberDoc, root: &str) -> Piece {
+    let mut html = String::new();
+    let mut md = String::new();
+    let line = |html: &mut String, md: &mut String, label: &str, text: &str| {
+        write!(html, "<dt>{label}</dt><dd>{}</dd>", markdown::inline(text)).unwrap();
+        writeln!(md, "- **{label}:** {text}").unwrap();
+    };
+    write!(html, "<section class=\"member\" id=\"{0}\"><h3><a href=\"#{0}\">{1}</a>", m.web, breakable(&m.name)).unwrap();
+    writeln!(md, "### `{}` {{#{}}}\n", m.name, m.web).unwrap();
+    if let Some(badge) = m.badge {
+        write!(html, "<a class=\"badge\" href=\"{root}status.html\">{badge}</a>").unwrap();
+        writeln!(md, "*{badge}.*\n").unwrap();
+    }
+    write!(html, "</h3><p>{}</p>", markdown::inline(&m.sentence)).unwrap();
+    writeln!(md, "{}\n", m.sentence).unwrap();
+    if !m.signatures.is_empty() {
+        let code = m.signatures.join("\n");
+        write!(html, "<pre class=\"sig\" tabindex=\"0\"><code>{}</code></pre>", crate::highlight::highlight(lang.code(), &code)).unwrap();
+        writeln!(md, "```{}\n{code}\n```\n", lang.code()).unwrap();
+    }
+    html.push_str("<dl>");
+    if let Some(import) = &m.import {
+        line(&mut html, &mut md, "Needs", &format!("`{import}`"));
+    }
+    if !m.params.is_empty() {
+        html.push_str("<dt>Takes</dt><dd><ul class=\"params\">");
+        writeln!(md, "- **Takes:**").unwrap();
+        for (p, words) in &m.params {
+            let default = match p.default.as_str() {
+                "" => String::new(),
+                "optional" => " (optional)".into(),
+                d => format!(" (`{d}` when left out)"),
+            };
+            write!(html, "<li><code>{}</code> {}{}</li>", escape(&p.name), markdown::inline(words), markdown::inline(&default)).unwrap();
+            writeln!(md, "  - `{}`: {words}{default}", p.name).unwrap();
+        }
+        html.push_str("</ul></dd>");
+    }
+    if let Some(r) = &m.returns {
+        line(&mut html, &mut md, "Gives", &capital(r));
+    }
+    if let Some(e) = &m.errors {
+        line(&mut html, &mut md, "Errors", &capital(e));
+    }
+    html.push_str("</dl>");
+    if let Some((code, result)) = &m.example {
+        let after = if result.trim().is_empty() { String::new() } else { page::output_html("Gives", result) };
+        html.push_str(&page::code_html(lang.code(), "Example", code, &after));
+        writeln!(md, "\nExample:\n\n```{}\n{code}\n```", lang.code()).unwrap();
+        if !after.is_empty() {
+            writeln!(md, "\nGives:\n\n```text\n{}\n```", result.trim_end()).unwrap();
+        }
+    }
+    for (label, texts) in [("Who owns what", &m.ownership), ("More about it", &m.more)] {
+        if texts.is_empty() {
+            continue;
+        }
+        write!(html, "<details class=\"fold\"><summary>{label}</summary>").unwrap();
+        writeln!(md, "\n{label}:\n").unwrap();
+        for t in texts {
+            write!(html, "<p>{}</p>", markdown::inline(t)).unwrap();
+            writeln!(md, "- {t}").unwrap();
+        }
+        html.push_str("</details>");
+    }
+    let mut links = Vec::new();
+    if let Some(mdn) = &m.mdn {
+        links.push(format!("[MDN]({mdn})"));
+    }
+    if !m.spec.is_empty() {
+        links.push(format!("[Specification]({})", m.spec));
+    }
+    if !links.is_empty() {
+        write!(html, "<p class=\"links\">{}</p>", markdown::inline(&links.join(" "))).unwrap();
+        writeln!(md, "\n{}", links.join(", ")).unwrap();
+    }
+    html.push_str("</section>");
+    Piece::Html { html, markdown: md, headings: Vec::new() }
+}
+
+fn capital(text: &str) -> String {
+    let mut chars = text.chars();
+    chars.next().map(|c| c.to_uppercase().collect::<String>() + chars.as_str()).unwrap_or_default()
+}
+
+/// The first page of a language's reference: every interface, the most used first.
+pub fn index_page(docs: &Docs, lang: Lang) -> Page {
+    let mut html = String::new();
+    let mut md = String::new();
+    let mut headings = Vec::new();
+    let mut section = "";
+    let list = interfaces(docs, lang);
+    let count: usize = list.iter().filter_map(|(_, name, _)| docs.surface.members(lang, name)).map(|m| m.len()).sum();
+    for (group, name, sentence) in &list {
+        if *group != section {
+            if !section.is_empty() {
+                html.push_str("</ul>");
+            }
+            let id = markdown::slug(group);
+            write!(html, "<h2 id=\"{id}\">{}</h2><ul class=\"cards\">", escape(group)).unwrap();
+            writeln!(md, "\n## {group}\n").unwrap();
+            headings.push(Heading { level: 2, id, text: group.to_string() });
+            section = group;
+        }
+        let shown = title(lang, name);
+        write!(html, "<li><a href=\"{name}.html\"><code>{}</code><span>{}</span></a></li>", breakable(&shown), markdown::inline(sentence)).unwrap();
+        writeln!(md, "- [`{shown}`]({name}.md): {sentence}").unwrap();
+    }
+    html.push_str("</ul>");
+    let short = format!("Everything you can call from {}: {count} calls on {} kinds of object.", lang.title(), list.len());
+    Page {
+        path: format!("{}/reference/index", lang.slug()),
+        section: Section::Lang(lang),
+        title: "Reference".into(),
+        summary: format!("Every call Margen has for {}.", lang.title()),
+        short: Some(short),
+        pieces: vec![Piece::Html { html, markdown: md, headings }],
+    }
+}
+
+/// What a writer must fix: members without a sentence, sentences nobody reads, arguments without words.
+pub fn check(docs: &Docs) -> Vec<String> {
+    let mut problems = Vec::new();
+    let mut undescribed = Vec::new();
+    for lang in Lang::ALL {
+        for interface in docs.surface.interfaces(lang) {
+            if docs.words.interface(interface).is_none() {
+                problems.push(format!("docs/reference/interfaces.tsv: no line for {interface}, which {} has", lang.title()));
+            }
+            for m in members(docs, lang, interface) {
+                let key = format!("{interface}.{}", m.web);
+                if m.sentence.is_empty() && !problems.iter().any(|p| p.contains(&key)) {
+                    problems.push(format!("docs/reference/members.tsv: no sentence for {key}"));
+                }
+                for (p, words) in &m.params {
+                    if words.is_empty() && interface != "Window" {
+                        problems.push(format!("docs/reference/params.tsv: no words for `{}` of {key} ({})", p.name, lang.title()));
+                    }
+                }
+                let described = docs.reference.pages.get(interface).and_then(|p| p.member(&m.web)).is_some();
+                if !described {
+                    undescribed.push((interface.to_string(), m.web.clone()));
+                }
+            }
+        }
+    }
+    problems.extend(docs.words.unused_members(&undescribed).into_iter().map(|k| format!("docs/reference/members.tsv: {k} is used by no page")));
+    for line in &docs.words.interfaces {
+        if !Lang::ALL.iter().any(|l| docs.surface.members(*l, &line.name).is_some()) {
+            problems.push(format!("docs/reference/interfaces.tsv: no language has {}", line.name));
+        }
+    }
+    problems
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn names(lang: Lang, signature: &str) -> Vec<String> {
+        params(lang, signature).into_iter().map(|p| format!("{}|{}|{}", p.name, p.ty, p.default)).collect()
+    }
+
+    #[test]
+    fn arguments_are_read_from_every_language() {
+        assert_eq!(names(Lang::Rust, "fn set(&self, name: &str, f: Option<&[Node]>) -> Result<(), E>"), ["name|&str|", "f|Option<&[Node]>|"]);
+        assert_eq!(names(Lang::C, "margen_status f(margen_node* self, margen_str name, bool* result)"), ["name|margen_str|"]);
+        assert_eq!(names(Lang::Cpp, "void f(std::string_view name, const X& options = {})"), ["name|std::string_view|", "options|const X&|{}"]);
+        assert_eq!(names(Lang::Python, "f(name: str, value: str | None = None) -> None"), ["name|str|", "value|str | None|None"]);
+        assert_eq!(names(Lang::Bun, "f(name: string, value?: string): void"), ["name|string|", "value|string|optional"]);
+        assert_eq!(names(Lang::Rust, "fn id(&self) -> String"), Vec::<String>::new());
+    }
+
+    #[test]
+    fn text_splits_into_sentences() {
+        assert_eq!(sentences("One. Two `a.b`. Three"), ["One.", "Two `a.b`.", "Three"]);
+    }
+}

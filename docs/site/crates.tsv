@@ -1,0 +1,14 @@
+# The crates a program can use on their own, for the page "Use one part": the crate, then what it does.
+htmlparse	Cuts HTML into its tags and texts
+markdom	Turns HTML into a page and back
+domtree	The page itself: find, read and change it
+svgdom	The same for SVG
+cssparse	Reads and writes style sheets
+cssstyle	Works out which styles win
+animtimeline	Steps animations by a clock you hold
+boxlayout	Gives every box a place and a size
+boxpaint	Turns boxes into drawing commands
+paintlist	Records drawing commands and plays them back
+pixpaint	Turns drawing commands into pixels
+docshot	A file format for a page and its boxes
+margen	The whole window, as in these docs

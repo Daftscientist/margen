@@ -610,7 +610,9 @@ Returns: the new `CDATASection`.
 Errors: `NotSupportedError` in an HTML document; `InvalidCharacterError` if the data contains `]]>`.
 
 ```example
-section = document.createCDATASection("a < b")
+factory = document.implementation
+drawing = factory.createDocument("http://www.w3.org/2000/svg", "svg")
+section = drawing.createCDATASection("a < b")
 ```
 
 ## createComment

@@ -1,0 +1,45 @@
+---
+title: Install
+group: Start
+order: 1
+summary: Get Margen running with Bun.
+short: Build the engine once from source. Then link the package into your project.
+---
+
+You need Linux on a 64-bit Intel or AMD computer, Bun 1.1 or newer, and [Rust](https://rustup.rs).
+
+## 1. Get the tools
+
+```sh
+sudo apt install clang-20 lld-20 pkg-config libglib2.0-dev \
+  libicu-dev libharfbuzz-dev libxml2-dev
+```
+
+## 2. Build the engine
+
+```sh
+git clone https://github.com/Daftscientist/margen ~/margen
+cd ~/margen
+cargo build --release -p margen
+export MARGEN_LIBRARY=$PWD/target/release/libmargen.so
+```
+
+The first build takes a while. Later ones are quick.
+
+## 3. Link the package
+
+```sh
+(cd bindings/js && bun link)
+mkdir ~/hello && cd ~/hello
+bun link margen
+```
+
+## 4. Try it
+
+```sh
+bun -e 'console.log(new (require("margen").Window)().innerWidth)'
+```
+
+It prints `1280`, the width of a window you did not size.
+
+Next, [write your first program](quickstart.md).

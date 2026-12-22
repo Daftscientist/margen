@@ -1,0 +1,26 @@
+---
+title: Quickstart
+group: Start
+order: 2
+summary: Open a page, change it and read its style.
+short: A small program that opens a page, changes it and prints the colour that wins.
+---
+
+Save this as `main.cpp` next to your `CMakeLists.txt`.
+
+{{program quickstart}}
+
+## What happened
+
+- `margen::Window` read your HTML, as a browser does.
+- `query_selector` found the heading.
+- `class_list` gave it a class, and the CSS rule for that class began to apply.
+- `get_computed_style` told you the colour that won.
+
+The page lives in memory. Nothing opens on your screen, and nothing needs freeing.
+
+## Next
+
+- [Find elements](find.md)
+- [Change a page](change.md)
+- [Read styles](style.md)

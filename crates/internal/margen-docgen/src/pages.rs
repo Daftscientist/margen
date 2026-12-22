@@ -1,23 +1,14 @@
-//! The reference pages, as Markdown: one page per interface per language, the same structure in every language.
-//!
-//! Every page has, in this order: the title and a one-line summary of where the interface comes from; the description;
-//! a facts table (inheritance, package, engine, specification, availability); a table of every member; then one section
-//! per member kind (Constructor, Properties, Methods, Static members, Constants) with each member's signature in the
-//! language, description, returns, errors, engine, notes, example, links and availability; then the dictionaries and
-//! enumerations the page's signatures use, and the members that are not available, with the reason. People and agents
-//! can predict where anything is: `/<language>/reference/<Interface>.md#<member>` for every member in every language.
+//! Facts about a member that both the site ([`crate::refpages`]) and the editor files ([`crate::editor`]) need: where
+//! it is specified, which engine it needs, how its errors are named in a language, and who owns what in C.
 
-use crate::api::{Api, Availability, IfaceKind, Interface, Member, MemberKind};
+use crate::api::{Api, IfaceKind, Interface, Member, MemberKind};
 use crate::example::Example;
-use crate::lang::{self, Lang};
+use crate::lang::Lang;
 use crate::reference::{Description, Engine, Page};
-use crate::Docs;
 use margen_bindgen::abi;
-use margen_bindgen::emit_c;
 use margen_bindgen::groups;
 use margen_bindgen::plan::{FnKind, Function};
 use margen_bindgen::types::Ty;
-use std::collections::BTreeSet;
 use std::fmt::Write;
 
 /// The repository, for links to the design documents.
@@ -204,15 +195,15 @@ pub fn error_in(lang: Lang, name: &str) -> Option<String> {
         Lang::Rust => format!("`DomException` named `{name}`"),
         Lang::Cpp => format!("`margen::DomException` named `{name}`"),
         Lang::Python => match name {
-            "SyntaxError" => "`margen.DOMSyntaxError`".into(),
-            "TimeoutError" => "`margen.DOMTimeoutError`".into(),
+            "SyntaxError" => "`margen.SyntaxError_`".into(),
+            "TimeoutError" => "`margen.TimeoutError_`".into(),
             "TypeError" => "`TypeError`".into(),
             "RangeError" => "`ValueError`".into(),
             n => format!("`margen.{n}`"),
         },
         Lang::Bun => match name {
             "TypeError" | "RangeError" => format!("`{name}`"),
-            n => format!("`DOMException` named `{n}`"),
+            n => format!("`DomException` named `{n}`"),
         },
     })
 }
@@ -234,22 +225,6 @@ pub fn errors_text(lang: Lang, text: &str) -> String {
     }
     out.push_str(rest);
     out
-}
-
-/// The one-line availability of a member in a language.
-pub fn availability_text(lang: Lang, iface: &Interface, m: &Member) -> String {
-    match &m.availability {
-        Availability::Generated => {
-            let g = m.functions.first().map(|f| f.group).or(iface.group).unwrap_or(groups::RUNTIME);
-            let info = groups::info(g);
-            match lang {
-                Lang::C => format!("**Available:** declared in `margen/{}.h`, exported by the `{}` crate.", info.name, info.crate_name),
-                _ => format!("**Available:** generated in the C ABI (`margen/{}.h`, crate `{}`), which every language wraps.", info.name, info.crate_name),
-            }
-        }
-        Availability::Designed => "**Designed, not implemented yet:** part of the public API decided in docs/BINDINGS.md; no binding provides it so far.".to_string(),
-        Availability::Skipped { reason, detail } => format!("**Not available:** {reason} ({detail})."),
-    }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -322,64 +297,7 @@ pub fn c_ownership(f: &Function) -> Vec<String> {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The page
-
-fn kind_label(m: &Member) -> &'static str {
-    match m.kind {
-        MemberKind::Constructor => "constructor",
-        MemberKind::Attribute { readonly: true, .. } => "property, read-only",
-        MemberKind::Attribute { readonly: false, .. } => "property",
-        MemberKind::Operation { .. } => "method",
-        MemberKind::Constant => "constant",
-    }
-}
-
-fn availability_short(m: &Member) -> &'static str {
-    match m.availability {
-        Availability::Generated => "yes",
-        Availability::Designed => "designed",
-        Availability::Skipped { .. } => "no",
-    }
-}
-
-/// The member sections of a page, in order.
-const SECTIONS: &[&str] = &["Constructor", "Properties", "Methods", "Static members", "Constants"];
-
-/// Links to other reference pages are written `[Node](Node.md)`; the site rewrites them to `.html`.
-pub fn iface_link(api: &Api, name: &str) -> String {
-    if api.interfaces.contains_key(name) {
-        format!("[`{name}`]({name}.md)")
-    } else {
-        format!("`{name}`")
-    }
-}
-
-/// Every interface a type mentions, for "see also" links.
-fn mentioned(t: &Ty, out: &mut BTreeSet<String>) {
-    match t {
-        Ty::Interface(n) => {
-            out.insert(n.clone());
-        }
-        Ty::Nullable(x) | Ty::Sequence(x) => mentioned(x, out),
-        Ty::Union(u) => u.members.iter().for_each(|m| mentioned(m, out)),
-        _ => {}
-    }
-}
-
-/// Dictionaries (`true`) and enumerations (`false`) a type mentions.
-fn types_used(t: &Ty, out: &mut BTreeSet<(bool, String)>) {
-    match t {
-        Ty::Dictionary(d) => {
-            out.insert((true, d.clone()));
-        }
-        Ty::Enum(e) => {
-            out.insert((false, e.clone()));
-        }
-        Ty::Nullable(x) | Ty::Sequence(x) => types_used(x, out),
-        Ty::Union(u) => u.members.iter().for_each(|m| types_used(m, out)),
-        _ => {}
-    }
-}
+// Examples
 
 /// The example of a member (or interface) in a language: the hand-written one, else the one generated from the web
 /// notation, with whether it was generated. `None` if there is neither.
@@ -390,361 +308,4 @@ pub fn example_in(api: &Api, lang: Lang, iface: &str, d: &Description) -> Option
     let src = d.example.as_ref()?;
     let r = Example::parse(src).ok()?.resolve(api, iface).ok()?;
     Some((r.render(api, lang), true))
-}
-
-pub fn engine_text(e: Engine) -> String {
-    match e {
-        Engine::None => "none; works on a DOM-only window.".into(),
-        Engine::Style => "`Style` (from `margen-cssstyle`) must be in the window's engines, or this fails with `NotSupportedError`.".into(),
-        Engine::Layout => "`Layout` (from `margen-boxlayout`, which also needs `Style`) must be in the window's engines, or this fails with `NotSupportedError`.".into(),
-    }
-}
-
-/// One member's section.
-fn member_section(docs: &Docs, lang: Lang, iface: &Interface, page: Option<&Page>, m: &Member) -> String {
-    let api = &docs.api;
-    let d = page.and_then(|p| p.member(&m.name));
-    let mut o = String::new();
-    let _ = writeln!(o, "### `{}` {{#{}}}\n", lang::member_name(lang, iface, m), m.name);
-    let sigs = lang::signatures(api, lang, iface, m);
-    if !sigs.is_empty() {
-        let _ = writeln!(o, "```{}\n{}\n```\n", lang.code(), sigs.join("\n\n"));
-    }
-    if lang == Lang::Rust {
-        if let Some(tr) = m.functions.first().and_then(|f| lang::rust_trait(api, f)) {
-            let _ = writeln!(o, "A method of the extension trait `{tr}`: bring it into scope with `{}`.\n", lang::import_hint(lang, iface, m.functions.first(), api));
-        }
-    }
-    let engine = member_engine(iface, m, page, d);
-    match d {
-        Some(d) => {
-            if !d.text.is_empty() {
-                let _ = writeln!(o, "{}\n", d.text);
-            }
-            if let Some(r) = &d.returns {
-                let _ = writeln!(o, "- **Returns:** {r}");
-            }
-            match &d.errors {
-                Some(e) => {
-                    let _ = writeln!(o, "- **Errors:** {}", errors_text(lang, e));
-                }
-                None if m.functions.iter().any(|f| f.status) => {
-                    let _ = writeln!(o, "- **Errors:** only the general ones: a wrong argument gives `TypeError`{}.", error_in(lang, "TypeError").filter(|e| e != "`TypeError`").map(|e| format!(" ({e})")).unwrap_or_default());
-                }
-                None => {}
-            }
-            let _ = writeln!(o, "- **Engine:** {}", engine_text(engine));
-            for n in &d.notes {
-                let _ = writeln!(o, "- **Note:** {n}");
-            }
-            let _ = writeln!(o);
-        }
-        None => {
-            let _ = writeln!(o, "Not described here yet: the specification linked below says what it does.\n\n- **Engine:** {}\n", engine_text(engine));
-        }
-    }
-    if lang == Lang::C && !m.functions.is_empty() {
-        let _ = writeln!(o, "**Ownership and errors:**\n");
-        for f in &m.functions {
-            if m.functions.len() > 1 {
-                let _ = writeln!(o, "- `{}`:", f.c_name);
-                for line in c_ownership(f) {
-                    let _ = writeln!(o, "  - {line}");
-                }
-            } else {
-                for line in c_ownership(f) {
-                    let _ = writeln!(o, "- {line}");
-                }
-            }
-        }
-        let _ = writeln!(o);
-    }
-    if let Some((code, generated)) = d.and_then(|d| example_in(api, lang, &iface.name, d)) {
-        let _ = writeln!(o, "**Example**{}:\n\n```{}\n{code}\n```\n", if generated { "" } else { " (written for this language)" }, lang.code());
-    }
-    let mut links = vec![format!("[Specification]({})", member_spec(iface, m, d))];
-    if let Some(mdn) = member_mdn(iface, m, d) {
-        links.push(format!("[MDN]({mdn})"));
-    }
-    let _ = writeln!(o, "{} · {}\n", links.join(" · "), availability_text(lang, iface, m));
-    o
-}
-
-/// The line under the title: what the page is, in the language.
-fn lang_line(lang: Lang, iface: &Interface, api: &Api) -> String {
-    let what = match iface.kind {
-        IfaceKind::Namespace if iface.margen_only => "Output functions",
-        IfaceKind::Namespace => "Namespace",
-        IfaceKind::CallbackInterface => "Callback interface",
-        IfaceKind::Interface => "Interface",
-    };
-    let import = lang::import_hint(lang, iface, iface.members.iter().find_map(|m| m.functions.first()), api);
-    format!("{what} · {} · package `{}` · `{import}`", lang.title(), iface.package)
-}
-
-/// What can be called today, said plainly.
-pub fn status_note(iface: &Interface) -> String {
-    if iface.margen_only {
-        "**Status.** Designed, not implemented: the signatures below follow the public API decided in docs/BINDINGS.md, and no binding provides them yet.".to_string()
-    } else {
-        "**Status.** Members marked *available* are generated in the C ABI and wrapped by every language. The bindings are tested against a test double, not yet against the real engine: examples are checked against the generated declarations, and will run in CI once the bindings run on the engine.".to_string()
-    }
-}
-
-fn types_note(lang: Lang) -> &'static str {
-    match lang {
-        Lang::Rust => "In Rust a dictionary is a struct with `Default` (`..Default::default()` fills in the rest) and an enumeration is an enum.",
-        Lang::C => "In C a dictionary is a struct passed by pointer (`NULL` means all defaults) and an enumeration is a C enum whose values are `MARGEN_<ENUM>_<VALUE>`.",
-        Lang::Cpp => "In C++ a dictionary is a struct with default member values and an enumeration is an `enum class`.",
-        Lang::Python => "In Python a dictionary is a `dict` whose keys are these names in snake_case (keyword arguments, for `Window`) and an enumeration is one of its strings.",
-        Lang::Bun => "In JavaScript a dictionary is a plain object with these keys and an enumeration is one of its strings, as in a browser.",
-    }
-}
-
-fn type_idl(api: &Api, is_dict: bool, name: &str) -> String {
-    if let Some(d) = api.margen_defs.iter().find(|d| d.name == name) {
-        if let Some(s) = crate::api::margen_type_decl(d) {
-            return s;
-        }
-    }
-    if is_dict {
-        let mut s = format!("dictionary {name} {{\n");
-        for (n, t, d, required) in api.dictionary_fields(name) {
-            let _ = writeln!(s, "    {}{t} {n}{};", if required { "required " } else { "" }, d.map(|d| format!(" = {d}")).unwrap_or_default());
-        }
-        s.push_str("};");
-        s
-    } else {
-        format!("enum {name} {{ {} }};", api.enum_values(name).iter().map(|v| format!("\"{v}\"")).collect::<Vec<_>>().join(", "))
-    }
-}
-
-/// The reference page of one interface in one language.
-pub fn interface_page(docs: &Docs, lang: Lang, iface: &Interface) -> String {
-    let api = &docs.api;
-    let page = docs.reference.pages.get(&iface.name);
-    let mut o = String::new();
-    let tname = lang::type_name(lang, &iface.name);
-    let title = if tname == iface.name || iface.kind == IfaceKind::Namespace { iface.name.clone() } else { format!("{} ({tname})", iface.name) };
-    let _ = writeln!(o, "# {title}\n\n{}\n", lang_line(lang, iface, api));
-    match page {
-        Some(p) if !p.intro.text.is_empty() => {
-            let _ = writeln!(o, "{}\n", p.intro.text);
-        }
-        _ => {
-            let _ = writeln!(o, "Not described here yet: the specification linked below says what it is. Its members, their signatures in {} and whether each is available are listed below.\n", lang.title());
-        }
-    }
-    if let Some((code, _)) = page.and_then(|p| example_in(api, lang, &iface.name, &p.intro)) {
-        let _ = writeln!(o, "```{}\n{code}\n```\n", lang.code());
-    }
-    let _ = writeln!(o, "| | |\n|---|---|");
-    let ancestors = api.ancestors(&iface.name);
-    if !ancestors.is_empty() {
-        let _ = writeln!(o, "| Inherits from | {} |", ancestors.iter().map(|a| iface_link(api, a)).collect::<Vec<_>>().join(" → "));
-    }
-    let children = api.children(&iface.name);
-    if !children.is_empty() {
-        let shown: Vec<String> = children.iter().take(12).map(|c| iface_link(api, c)).collect();
-        let more = if children.len() > 12 { format!(" and {} more", children.len() - 12) } else { String::new() };
-        let _ = writeln!(o, "| Inherited by | {}{more} |", shown.join(", "));
-    }
-    let _ = writeln!(o, "| Package | `{}` |", iface.package);
-    if let Some(g) = iface.group {
-        let info = groups::info(g);
-        let _ = writeln!(o, "| C ABI | group `{}`, header `margen/{}.h`, crate `{}` |", info.name, info.name, info.crate_name);
-    }
-    let _ = writeln!(o, "| Engine | {} |", page.map(|p| p.engine).unwrap_or(Engine::None).label());
-    let (spec, spec_title) = interface_spec(iface, page);
-    let _ = writeln!(o, "| Specification | [{spec_title}]({spec}) |");
-    if let Some(mdn) = interface_mdn(iface, page) {
-        let _ = writeln!(o, "| MDN | [{}]({mdn}) |", iface.name);
-    }
-    let (available, total, described) = counts(docs, iface);
-    if iface.margen_only {
-        let _ = writeln!(o, "| Status | designed, not implemented yet |");
-    } else {
-        let _ = writeln!(o, "| Available | {available} of {total} members |");
-    }
-    let _ = writeln!(o, "| Described | {described} of {total} members |\n\n{}\n", status_note(iface));
-
-    let mut ordered: Vec<&Member> = Vec::new();
-    for s in SECTIONS {
-        ordered.extend(iface.members.iter().filter(|m| m.kind.section() == *s && !matches!(m.availability, Availability::Skipped { .. })));
-    }
-    if !ordered.is_empty() {
-        let _ = writeln!(o, "## Members\n\n| Member | Kind | Engine | Available | Summary |\n|---|---|---|---|---|");
-        for m in &ordered {
-            let d = page.and_then(|p| p.member(&m.name));
-            let summary = d.map(|d| d.summary()).unwrap_or_default().replace('|', "\\|");
-            let _ = writeln!(o, "| [`{}`](#{}) | {} | {} | {} | {summary} |", lang::member_name(lang, iface, m), m.name, kind_label(m), member_engine(iface, m, page, d).label(), availability_short(m));
-        }
-        let _ = writeln!(o);
-    }
-    for s in SECTIONS {
-        let ms: Vec<&&Member> = ordered.iter().filter(|m| m.kind.section() == *s).collect();
-        if ms.is_empty() {
-            continue;
-        }
-        let _ = writeln!(o, "## {s}\n");
-        for m in ms {
-            o.push_str(&member_section(docs, lang, iface, page, m));
-        }
-    }
-    let mut used: BTreeSet<(bool, String)> = BTreeSet::new();
-    let mut see_also: BTreeSet<String> = BTreeSet::new();
-    for m in &ordered {
-        for f in &m.functions {
-            types_used(&f.ret, &mut used);
-            mentioned(&f.ret, &mut see_also);
-            for p in &f.params {
-                types_used(&p.ty, &mut used);
-                mentioned(&p.ty, &mut see_also);
-            }
-        }
-    }
-    if !used.is_empty() {
-        let _ = writeln!(o, "## Dictionaries and enumerations {{#types}}\n\nThe option bags and string enumerations the members above take or return. {}\n", types_note(lang));
-        for (is_dict, name) in &used {
-            let _ = writeln!(o, "### `{name}` {{#type-{name}}}\n\n```webidl\n{}\n```\n", type_idl(api, *is_dict, name));
-            if lang == Lang::C && *is_dict && api.model().dictionaries.contains_key(name) {
-                let c = abi::dict(name);
-                let mut s = format!("typedef struct {c} {{\n    size_t struct_size;\n");
-                for (t, n, note, _) in emit_c::dict_fields(api.model(), name) {
-                    let note = if note.is_empty() { String::new() } else { format!(" /* {note} */") };
-                    let _ = writeln!(s, "    {t} {n};{note}");
-                }
-                let _ = write!(s, "}} {c};\n\nvoid {c}_default({c}* out);");
-                let _ = writeln!(o, "```c\n{s}\n```\n\nFill it with `{c}_default(&value)` first: that sets `struct_size` and every default; then set the members you need.\n");
-            }
-        }
-    }
-    see_also.remove(&iface.name);
-    let see: Vec<String> = see_also.iter().filter(|n| api.interfaces.contains_key(*n)).map(|n| iface_link(api, n)).collect();
-    if !see.is_empty() {
-        let _ = writeln!(o, "## See also {{#see-also}}\n\n{}\n", see.join(", "));
-    }
-    let skipped: Vec<&Member> = iface.members.iter().filter(|m| matches!(m.availability, Availability::Skipped { .. })).collect();
-    if !skipped.is_empty() {
-        let _ = writeln!(
-            o,
-            "## Not available {{#not-available}}\n\nThe web platform defines these members of `{}`, but Margen does not expose them. The reasons are margen-bindgen's, from its coverage report.\n\n| Member | Why |\n|---|---|",
-            iface.name
-        );
-        for m in skipped {
-            if let Availability::Skipped { reason, detail } = &m.availability {
-                let _ = writeln!(o, "| `{}` | {reason}: {} |", m.name, detail.replace('|', "\\|"));
-            }
-        }
-        let _ = writeln!(o);
-    }
-    o
-}
-
-/// (available, total, described) members of an interface.
-pub fn counts(docs: &Docs, i: &Interface) -> (usize, usize, usize) {
-    let page = docs.reference.pages.get(&i.name);
-    let avail = i.members.iter().filter(|m| m.availability.is_generated()).count();
-    let described = i.members.iter().filter(|m| page.and_then(|p| p.member(&m.name)).is_some()).count();
-    (avail, i.members.len(), described)
-}
-
-pub fn summary_of(docs: &Docs, i: &Interface) -> String {
-    docs.reference.pages.get(&i.name).map(|p| p.intro.summary()).filter(|s| !s.is_empty()).unwrap_or_else(|| "Not described yet.".into()).replace('|', "\\|")
-}
-
-/// The reference index of one language: every interface by package, with availability and description coverage.
-pub fn reference_index(docs: &Docs, lang: Lang) -> String {
-    let api = &docs.api;
-    let mut o = String::new();
-    let _ = writeln!(
-        o,
-        "# Reference\n\nEvery interface Margen exposes, in {}. Each page lists every member with its signature, what it does, the errors it raises, the engine it needs and whether it is available today. The descriptions are written once for all five languages; [coverage](coverage.md) says how far they reach so far.\n",
-        lang.title()
-    );
-    let _ = writeln!(o, "## Margen's own API {{#margen}}\n\nThe parts of the public API the web does not define: the window you create, the engines it runs and the output functions. Designed, not implemented yet.\n\n| Interface | Package | Summary |\n|---|---|---|");
-    for i in api.interfaces.values().filter(|i| i.margen_only) {
-        let _ = writeln!(o, "| {} | `{}` | {} |", iface_link(api, &i.name), i.package, summary_of(docs, i));
-    }
-    let _ = writeln!(o);
-    for g in groups::all().skip(1) {
-        let info = groups::info(g);
-        let list: Vec<&Interface> = api.interfaces.values().filter(|i| i.group == Some(g)).collect();
-        if list.is_empty() {
-            continue;
-        }
-        let _ = writeln!(
-            o,
-            "## {} {{#group-{}}}\n\nPackage `{}` (crate `{}`, C header `margen/{}.h`).\n\n| Interface | Available | Described | Summary |\n|---|---|---|---|",
-            info.title,
-            info.name,
-            crate::api::package_of_group(g),
-            info.crate_name,
-            info.name
-        );
-        for i in list {
-            let (avail, total, described) = counts(docs, i);
-            let _ = writeln!(o, "| {} | {avail} of {total} | {described} | {} |", iface_link(api, &i.name), summary_of(docs, i));
-        }
-        let _ = writeln!(o);
-    }
-    o
-}
-
-/// The members a reader can call: available ones, and the designed Margen-only ones.
-fn callable(i: &Interface) -> Vec<&Member> {
-    i.members.iter().filter(|m| !matches!(m.availability, Availability::Skipped { .. })).collect()
-}
-
-/// (described, callable) members over the whole API.
-pub fn coverage_totals(docs: &Docs) -> (usize, usize) {
-    let mut desc = 0;
-    let mut all = 0;
-    for i in docs.api.interfaces.values() {
-        let page = docs.reference.pages.get(&i.name);
-        let c = callable(i);
-        all += c.len();
-        desc += c.iter().filter(|m| page.and_then(|p| p.member(&m.name)).is_some()).count();
-    }
-    (desc, all)
-}
-
-/// The coverage page: how much of the API the descriptions cover.
-pub fn coverage_page(docs: &Docs) -> String {
-    let api = &docs.api;
-    let mut full = Vec::new();
-    let mut partial = Vec::new();
-    let mut none = Vec::new();
-    for i in api.interfaces.values() {
-        let page = docs.reference.pages.get(&i.name);
-        let c = callable(i);
-        let desc = c.iter().filter(|m| page.and_then(|p| p.member(&m.name)).is_some()).count();
-        let row = (i.name.clone(), desc, c.len());
-        if page.is_some() && desc == c.len() {
-            full.push(row);
-        } else if page.is_some() || desc > 0 {
-            partial.push(row);
-        } else {
-            none.push(row);
-        }
-    }
-    let (all_desc, all) = coverage_totals(docs);
-    let mut o = String::new();
-    let _ = writeln!(
-        o,
-        "# Coverage\n\nHow much of the API the descriptions in `docs/reference` cover. Every interface has a page in every language with every member's signature, availability and specification link; this page counts the members that also have a description of our own. {all_desc} of the {all} members you can call are described ({:.0}%), across {} fully described interfaces.\n",
-        if all == 0 { 0.0 } else { all_desc as f64 * 100.0 / all as f64 },
-        full.len()
-    );
-    let table = |o: &mut String, title: &str, id: &str, rows: &[(String, usize, usize)], intro: &str| {
-        let _ = writeln!(o, "## {title} {{#{id}}}\n\n{intro}\n\n| Interface | Described |\n|---|---|");
-        for (n, d, t) in rows {
-            let _ = writeln!(o, "| [`{n}`]({n}.md) | {d} of {t} |");
-        }
-        let _ = writeln!(o);
-    };
-    table(&mut o, "Fully described", "full", &full, "Every member you can call has a description, its engine, its errors and, nearly always, an example.");
-    table(&mut o, "Partly described", "partial", &partial, "The interface has a page of descriptions; some of its members do not yet.");
-    table(&mut o, "Signatures only", "signatures-only", &none, "Signatures, availability and specification links, for now.");
-    o
 }

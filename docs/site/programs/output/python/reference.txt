@@ -1,0 +1,79 @@
+== DOMTokenList.add
+value = "home big red"
+done
+== DOMTokenList.length
+count = 1
+done
+== DOMTokenList.value
+value = "home"
+done
+== Document.constructor
+empty = True
+done
+== Document.createElement
+name = "BUTTON"
+done
+== Element.classList
+value = "home big"
+done
+== Element.getAttribute
+lang = "en"
+title = None
+done
+== Element.setAttribute
+lang = "fr"
+done
+== Element.id
+name = "top"
+done
+== Element.tagName
+name = "HTML"
+done
+== Event.bubbles
+bubbles = True
+done
+== Event.constructor
+kind = "click"
+done
+== Event.currentTarget
+HTML
+done
+== Event.type
+kind = "click"
+done
+== EventListener.constructor
+click
+done
+== EventTarget.addEventListener
+click
+done
+== EventTarget.dispatchEvent
+went_on = True
+done
+== Node.appendChild
+full = True
+done
+== Node.firstChild
+name = "HTML"
+done
+== Node.hasChildNodes
+full = True
+done
+== Node.nodeName
+name = "HTML"
+done
+== Window.constructor
+width = 390
+done
+== Window.devicePixelRatio
+ratio = 2.0
+done
+== Window.document
+name = "HTML"
+done
+== Window.innerHeight
+height = 800
+done
+== Window.innerWidth
+width = 390
+done

@@ -1,5 +1,9 @@
 # What each argument is, in a few words: the argument's name in snake_case, or Interface.member.name where one member
 # means something else by it, then the words. A name in "options" or "init" is a set of settings.
+Document.createProcessingInstruction.target	the name after `<?`
+Document.getElementsByTagName.qualified_name	the name of the element, or `"*"` for all
+Element.getElementsByTagName.qualified_name	the name of the element, or `"*"` for all
+announcement	what to say
 attr	the attribute to add or take away
 before	what to put it in front of; nothing means at the end
 bubbles	whether the event also reaches the elements around it
@@ -23,10 +27,14 @@ engine	the engine you ask about
 error	the message; an empty one means that all is well
 event	the event to send
 event_init_dict	the settings of the event
+f	your function, which takes the event
 filter	your function that says which nodes to show
 force	true only adds, false only takes away
 form	the form to collect from
 fragment	the HTML to read
+free_user_data	what frees `user_data` when the listener goes away, or `NULL`
+function	your function, which takes the event
+handle_event	your function
 how	which ends to compare: one of the constants of a range
 html	the HTML to read
 ident	the name to escape
@@ -55,8 +63,6 @@ property	the CSS property, such as `"color"`
 pseudo_element	a part of the element, such as `"::before"`
 public_id	the public id of the doctype
 qualified_name	the name, such as `"href"`
-Document.getElementsByTagName.qualified_name	the name of the element, or `"*"` for all
-Element.getElementsByTagName.qualified_name	the name of the element, or `"*"` for all
 replacement	the text to put there
 root	where the walk starts
 rule	the CSS of the rule
@@ -70,7 +76,6 @@ style	the declarations of the rule
 submitter	the button that sends the form
 system_id	the address of the doctype
 target	the node to watch
-Document.createProcessingInstruction.target	the name after `<?`
 text	the text
 title	the title of the new document
 to_start	true for the start of the range, false for its end
@@ -78,6 +83,7 @@ token	the word
 tokens	one or more words
 type	the kind of event, such as `"click"`
 unit	the unit, such as `"word"`
+user_data	a pointer of yours, given to your function in every call
 value	the new value
 what_to_show	which kinds of node to show
 where	`"beforebegin"`, `"afterbegin"`, `"beforeend"` or `"afterend"`

@@ -1,0 +1,2793 @@
+== AbortController.signal
+signal = AbortSignal
+done
+== AbortSignal.aborted
+aborted = false
+done
+== AbstractRange.collapsed
+collapsed = false
+done
+== AbstractRange.endContainer
+end_container = <ul>
+done
+== AbstractRange.endOffset
+end_offset = 3
+done
+== AbstractRange.startContainer
+start_container = <ul>
+done
+== AbstractRange.startOffset
+start_offset = 0
+done
+== Attr.localName
+local_name = "title"
+done
+== Attr.name
+name = "title"
+done
+== Attr.namespaceURI
+namespace_uri = None
+done
+== Attr.ownerElement
+owner_element = <div>
+done
+== Attr.prefix
+prefix = None
+done
+== Attr.specified
+specified = true
+done
+== Attr.value
+value = "A card"
+done
+== CSSConditionRule.conditionText
+condition_text = "(min-width: 600px)"
+done
+== CSSContainerRule.containerName
+container_name = "shop"
+done
+== CSSContainerRule.containerQuery
+container_query = "(min-width: 400px)"
+done
+== CSSCounterStyleRule.additiveSymbols
+additive_symbols = ""
+done
+== CSSCounterStyleRule.fallback
+fallback = ""
+done
+== CSSCounterStyleRule.name
+name = "fruit"
+done
+== CSSCounterStyleRule.negative
+negative = ""
+done
+== CSSCounterStyleRule.pad
+pad = ""
+done
+== CSSCounterStyleRule.prefix
+prefix = ""
+done
+== CSSCounterStyleRule.range
+value = ""
+done
+== CSSCounterStyleRule.speakAs
+speak_as = ""
+done
+== CSSCounterStyleRule.suffix
+suffix = "\" \""
+done
+== CSSCounterStyleRule.symbols
+symbols = "\"*\""
+done
+== CSSCounterStyleRule.system
+system = "cyclic"
+done
+== CSSFontFaceRule.style
+value = CssFontFaceDescriptors
+done
+== CSSFontFeatureValuesRule.fontFamily
+font_family = "Fruit"
+done
+== CSSFontPaletteValuesRule.basePalette
+base_palette = "1"
+done
+== CSSFontPaletteValuesRule.fontFamily
+font_family = "Fruit"
+done
+== CSSFontPaletteValuesRule.name
+name = "--fresh"
+done
+== CSSFontPaletteValuesRule.overrideColors
+override_colors = ""
+done
+== CSSGroupingRule.cssRules
+css_rules = CssRuleList
+done
+== CSSGroupingRule.deleteRule
+done
+== CSSGroupingRule.insertRule
+at = 0
+done
+== CSSImportRule.href
+href = "print.css"
+done
+== CSSImportRule.layerName
+layer_name = None
+done
+== CSSImportRule.media
+media = MediaList
+done
+== CSSImportRule.styleSheet
+value = None
+done
+== CSSImportRule.supportsText
+supports_text = None
+done
+== CSSKeyframeRule.keyText
+key_text = "25%"
+done
+== CSSKeyframeRule.style
+value = CssStyleProperties
+done
+== CSSKeyframesRule.appendRule
+count = 3
+done
+== CSSKeyframesRule.cssRules
+css_rules = CssRuleList
+done
+== CSSKeyframesRule.deleteRule
+count = 1
+done
+== CSSKeyframesRule.findRule
+text = "100% { top: 100px; }"
+done
+== CSSKeyframesRule.item
+text = "0% { top: 0px; }"
+done
+== CSSKeyframesRule.length
+length = 2
+done
+== CSSKeyframesRule.name
+name = "fall"
+done
+== CSSLayerBlockRule.name
+name = "theme"
+done
+== CSSLayerStatementRule.nameList
+name_list = ["base", "theme"]
+done
+== CSSMediaRule.media
+media = MediaList
+done
+== CSSNamespaceRule.namespaceURI
+namespace_uri = "http://www.w3.org/2000/svg"
+done
+== CSSNamespaceRule.prefix
+prefix = "svg"
+done
+== CSSNestedDeclarations.style
+value = CssStyleProperties
+done
+== CSSPageRule.selectorText
+selector_text = ":first"
+done
+== CSSPageRule.style
+value = CssPageDescriptors
+done
+== CSSPropertyRule.inherits
+inherits = true
+done
+== CSSPropertyRule.initialValue
+initial_value = "gold"
+done
+== CSSPropertyRule.name
+name = "--juice"
+done
+== CSSPropertyRule.syntax
+syntax = "<color>"
+done
+== CSSRule.cssText
+css_text = "h1 {\n  color: tomato;\n  & em { color: teal; }\n  margin: 0px;\n}"
+done
+== CSSRule.parentRule
+parent_rule = None
+done
+== CSSRule.parentStyleSheet
+parent_style_sheet = CssStyleSheet
+done
+== CSSRule.type
+type_ = 1
+done
+== CSSRuleList.item
+text = "h1 {\n  color: tomato;\n  & em { color: teal; }\n  margin: 0px;\n}"
+done
+== CSSRuleList.length
+length = 16
+done
+== CSSScopeRule.end
+end = ".price"
+done
+== CSSScopeRule.start
+start = ".card"
+done
+== CSSStyleDeclaration.cssRules
+rules = None
+done
+== CSSStyleDeclaration.cssText
+text = "color: teal; margin: 4px;"
+done
+== CSSStyleDeclaration.getPropertyPriority
+priority = ""
+done
+== CSSStyleDeclaration.getPropertyValue
+color = "teal"
+done
+== CSSStyleDeclaration.item
+name = "color"
+done
+== CSSStyleDeclaration.length
+count = 5
+done
+== CSSStyleDeclaration.parentRule
+rule = None
+done
+== CSSStyleDeclaration.removeProperty
+old = "teal"
+done
+== CSSStyleDeclaration.setProperty
+done
+== CSSStyleRule.cssRules
+css_rules = CssRuleList
+done
+== CSSStyleRule.deleteRule
+done
+== CSSStyleRule.insertRule
+at = 0
+done
+== CSSStyleRule.selectorText
+selector_text = "h2"
+done
+== CSSStyleRule.style
+value = CssStyleProperties
+done
+== CSSStyleSheet.addRule
+done
+== CSSStyleSheet.constructor
+done
+== CSSStyleSheet.cssRules
+css_rules = CssRuleList
+done
+== CSSStyleSheet.deleteRule
+done
+== CSSStyleSheet.insertRule
+at = 4
+done
+== CSSStyleSheet.ownerRule
+owner_rule = None
+done
+== CSSStyleSheet.removeRule
+done
+== CSSStyleSheet.replaceSync
+count = 1
+done
+== CSSStyleSheet.rules
+rules = CssRuleList
+done
+== CSSViewTransitionRule.navigation
+navigation = "auto"
+done
+== CSSViewTransitionRule.types
+types = []
+done
+== CharacterData.after
+done
+== CharacterData.appendData
+data = "plums and pears"
+done
+== CharacterData.before
+done
+== CharacterData.data
+data = "limes"
+done
+== CharacterData.deleteData
+data = "lums"
+done
+== CharacterData.insertData
+data = "ripe plums"
+done
+== CharacterData.length
+length = 5
+done
+== CharacterData.nextElementSibling
+next_element_sibling = None
+done
+== CharacterData.previousElementSibling
+previous_element_sibling = None
+done
+== CharacterData.remove
+done
+== CharacterData.replaceData
+data = "PLums"
+done
+== CharacterData.replaceWith
+done
+== CharacterData.substringData
+part = "plum"
+done
+== Comment.constructor
+data = "Closed today"
+done
+== DOMImplementation.createDocument
+root = <svg>
+done
+== DOMImplementation.createDocumentType
+name = "html"
+done
+== DOMImplementation.createHTMLDocument
+title = "Second page"
+done
+== DOMImplementation.hasFeature
+result = true
+done
+== DOMStringMap.deleteNamedProperty
+done
+== DOMStringMap.namedItem
+price = "3"
+done
+== DOMStringMap.setNamedItem
+price = "4"
+done
+== DOMTokenList.add
+done
+== DOMTokenList.contains
+open = false
+done
+== DOMTokenList.item
+first = "big"
+done
+== DOMTokenList.length
+count = 1
+done
+== DOMTokenList.remove
+done
+== DOMTokenList.replace
+swapped = false
+done
+== DOMTokenList.supports
+ok = true
+done
+== DOMTokenList.toggle
+now_open = true
+done
+== DOMTokenList.value
+text = "big"
+done
+== Document.URL
+address = "about:blank"
+done
+== Document.activeElement
+focused = <body>
+done
+== Document.adoptNode
+adopted = <ul>
+done
+== Document.alinkColor
+color = ""
+done
+== Document.anchors
+anchors = HtmlCollection
+done
+== Document.append
+done
+== Document.applets
+applets = HtmlCollection
+done
+== Document.bgColor
+color = ""
+done
+== Document.body
+body = <body>
+done
+== Document.captureEvents
+done
+== Document.caretRangeFromPoint
+range = None
+done
+== Document.characterSet
+encoding = "UTF-8"
+done
+== Document.charset
+encoding = "UTF-8"
+done
+== Document.childElementCount
+count = 1
+done
+== Document.children
+children = HtmlCollection
+done
+== Document.clear
+done
+== Document.close
+done
+== Document.compatMode
+mode = "CSS1Compat"
+done
+== Document.constructor
+doc = #document
+done
+== Document.contentType
+type_ = "text/html"
+done
+== Document.createAttribute
+attribute = data-id
+done
+== Document.createAttributeNS
+attribute = xlink:href
+done
+== Document.createCDATASection
+section = #cdata-section
+done
+== Document.createComment
+comment = #comment
+done
+== Document.createDocumentFragment
+fragment = #document-fragment
+done
+== Document.createElement
+item = <li>
+done
+== Document.createElementNS
+circle = <circle>
+done
+== Document.createEvent
+event = Event
+done
+== Document.createNodeIterator
+iterator = NodeIterator
+done
+== Document.createProcessingInstruction
+instruction = margen
+done
+== Document.createRange
+range = Range
+done
+== Document.createTextNode
+text = #text
+done
+== Document.createTreeWalker
+walker = TreeWalker
+done
+== Document.currentScript
+script = None
+done
+== Document.designMode
+mode = "off"
+done
+== Document.dir
+direction = ""
+done
+== Document.doctype
+doctype = html
+done
+== Document.documentElement
+root = <html>
+done
+== Document.documentURI
+address = "about:blank"
+done
+== Document.domain
+host = ""
+done
+== Document.elementFromPoint
+hit = None
+done
+== Document.elementsFromPoint
+stack = 0 items
+done
+== Document.embeds
+embeds = HtmlCollection
+done
+== Document.fgColor
+color = ""
+done
+== Document.firstElementChild
+root = <html>
+done
+== Document.forms
+forms = HtmlCollection
+done
+== Document.getElementById
+main = None
+done
+== Document.getElementsByClassName
+cards = HtmlCollection
+done
+== Document.getElementsByName
+fields = NodeList
+done
+== Document.getElementsByTagName
+paragraphs = HtmlCollection
+done
+== Document.getElementsByTagNameNS
+circles = HtmlCollection
+done
+== Document.head
+head = <head>
+done
+== Document.images
+images = HtmlCollection
+done
+== Document.implementation
+implementation = DomImplementation
+done
+== Document.importNode
+copy = <ul>
+done
+== Document.inputEncoding
+encoding = "UTF-8"
+done
+== Document.lastElementChild
+root = <html>
+done
+== Document.linkColor
+color = ""
+done
+== Document.links
+links = HtmlCollection
+done
+== Document.plugins
+plugins = HtmlCollection
+done
+== Document.prepend
+done
+== Document.querySelector
+main = None
+done
+== Document.querySelectorAll
+items = NodeList
+done
+== Document.readyState
+done
+== Document.releaseEvents
+done
+== Document.replaceChildren
+done
+== Document.scripts
+scripts = HtmlCollection
+done
+== Document.styleSheets
+sheets = StyleSheetList
+done
+== Document.title
+title = "Fruit stand"
+done
+== Document.vlinkColor
+color = ""
+done
+== Document.write
+done
+== Document.writeln
+done
+== Document.xmlEncoding
+encoding = None
+done
+== Document.xmlStandalone
+standalone = false
+done
+== Document.xmlVersion
+version = None
+done
+== DocumentFragment.append
+text = "New rowFresh"
+done
+== DocumentFragment.childElementCount
+child_element_count = 1
+done
+== DocumentFragment.children
+children = HtmlCollection
+done
+== DocumentFragment.constructor
+text = "Fresh"
+done
+== DocumentFragment.firstElementChild
+first_element_child = <p>
+done
+== DocumentFragment.getElementById
+found = None
+done
+== DocumentFragment.lastElementChild
+last_element_child = <p>
+done
+== DocumentFragment.prepend
+text = "FreshNew row"
+done
+== DocumentFragment.querySelector
+text = "New row"
+done
+== DocumentFragment.querySelectorAll
+count = 1
+done
+== DocumentFragment.replaceChildren
+text = "Fresh"
+done
+== DocumentType.after
+done
+== DocumentType.before
+done
+== DocumentType.name
+name = "html"
+done
+== DocumentType.publicId
+public_id = ""
+done
+== DocumentType.remove
+gone = None
+done
+== DocumentType.replaceWith
+done
+== DocumentType.systemId
+system_id = ""
+done
+== Element.after
+done
+== Element.append
+done
+== Element.ariaActiveDescendantElement
+selected = None
+done
+== Element.ariaAtomic
+done
+== Element.ariaAutoComplete
+done
+== Element.ariaBrailleLabel
+done
+== Element.ariaBrailleRoleDescription
+done
+== Element.ariaBusy
+done
+== Element.ariaChecked
+done
+== Element.ariaColCount
+done
+== Element.ariaColIndex
+done
+== Element.ariaColIndexText
+done
+== Element.ariaColSpan
+done
+== Element.ariaCurrent
+done
+== Element.ariaDescription
+done
+== Element.ariaDisabled
+done
+== Element.ariaExpanded
+done
+== Element.ariaHasPopup
+done
+== Element.ariaHidden
+done
+== Element.ariaInvalid
+done
+== Element.ariaKeyShortcuts
+done
+== Element.ariaLabel
+done
+== Element.ariaLevel
+done
+== Element.ariaLive
+done
+== Element.ariaModal
+done
+== Element.ariaMultiLine
+done
+== Element.ariaMultiSelectable
+done
+== Element.ariaOrientation
+done
+== Element.ariaPlaceholder
+done
+== Element.ariaPosInSet
+done
+== Element.ariaPressed
+done
+== Element.ariaReadOnly
+done
+== Element.ariaRelevant
+done
+== Element.ariaRequired
+done
+== Element.ariaRoleDescription
+done
+== Element.ariaRowCount
+done
+== Element.ariaRowIndex
+done
+== Element.ariaRowIndexText
+done
+== Element.ariaRowSpan
+done
+== Element.ariaSelected
+done
+== Element.ariaSetSize
+done
+== Element.ariaSort
+done
+== Element.ariaValueMax
+done
+== Element.ariaValueMin
+done
+== Element.ariaValueNow
+done
+== Element.ariaValueText
+done
+== Element.assignedSlot
+slot = None
+done
+== Element.attributes
+count = 4
+done
+== Element.before
+done
+== Element.childElementCount
+count = 3
+done
+== Element.children
+count = 3
+done
+== Element.classList
+done
+== Element.className
+classes = "card"
+done
+== Element.closest
+card = <div>
+done
+== Element.firstElementChild
+first = <p>
+done
+== Element.getAttribute
+href = "/lemons?ripe=yes#top"
+done
+== Element.getAttributeNS
+href = None
+done
+== Element.getAttributeNames
+names = ["class", "data-price", "data-state", "title"]
+done
+== Element.getAttributeNode
+attr = None
+done
+== Element.getAttributeNodeNS
+attr = None
+done
+== Element.getElementsByClassName
+cards = HtmlCollection
+done
+== Element.getElementsByTagName
+links = HtmlCollection
+done
+== Element.getElementsByTagNameNS
+circles = HtmlCollection
+done
+== Element.getHTML
+html = "<p class=\"price\">3</p><img src=\"lemon.png\" alt=\"A lemon\" width=\"40\"><button type=\"button\">Buy</button>"
+done
+== Element.hasAttribute
+disabled = false
+done
+== Element.hasAttributeNS
+has = false
+done
+== Element.hasAttributes
+has = true
+done
+== Element.id
+id = ""
+done
+== Element.innerHTML
+html = "<p class=\"price\">3</p><img src=\"lemon.png\" alt=\"A lemon\" width=\"40\"><button type=\"button\">Buy</button>"
+done
+== Element.insertAdjacentElement
+done
+== Element.insertAdjacentHTML
+done
+== Element.insertAdjacentText
+done
+== Element.lastElementChild
+last = <button>
+done
+== Element.localName
+name = "div"
+done
+== Element.matches
+active = false
+done
+== Element.namespaceURI
+ns = "http://www.w3.org/1999/xhtml"
+done
+== Element.nextElementSibling
+after = <ul>
+done
+== Element.openOrClosedShadowRoot
+root = None
+done
+== Element.outerHTML
+html = "<div class=\"card\" data-price=\"3\" data-state=\"new\" title=\"A card\"><p class=\"price\">3</p><img src=\"lemon.png\" alt=\"A lemon\" width=\"40\"><button type=\"button\">Buy</button></div>"
+done
+== Element.part
+done
+== Element.prefix
+prefix = None
+done
+== Element.prepend
+done
+== Element.previousElementSibling
+before = <p>
+done
+== Element.querySelector
+link = None
+done
+== Element.querySelectorAll
+count = 0
+done
+== Element.remove
+done
+== Element.removeAttribute
+done
+== Element.removeAttributeNS
+done
+== Element.removeAttributeNode
+removed = title
+done
+== Element.replaceChildren
+done
+== Element.replaceWith
+done
+== Element.role
+done
+== Element.setAttribute
+done
+== Element.setAttributeNS
+done
+== Element.setAttributeNode
+old = title
+done
+== Element.setAttributeNodeNS
+old = title
+done
+== Element.setHTMLUnsafe
+done
+== Element.shadowRoot
+root = None
+done
+== Element.slot
+done
+== Element.tagName
+tag = "DIV"
+done
+== Element.toggleAttribute
+hidden = true
+done
+== Element.webkitMatchesSelector
+active = false
+done
+== Event.bubbles
+bubbles = false
+done
+== Event.cancelBubble
+done
+== Event.cancelable
+cancelable = false
+done
+== Event.composed
+composed = false
+done
+== Event.constructor
+event = Event
+done
+== Event.currentTarget
+current = None
+done
+== Event.defaultPrevented
+prevented = false
+done
+== Event.eventPhase
+phase = 0
+done
+== Event.initEvent
+done
+== Event.isTrusted
+trusted = false
+done
+== Event.preventDefault
+done
+== Event.returnValue
+done
+== Event.srcElement
+target = None
+done
+== Event.stopImmediatePropagation
+done
+== Event.stopPropagation
+done
+== Event.target
+target = None
+done
+== Event.timeStamp
+done
+== Event.type
+type_ = "click"
+done
+== EventTarget.constructor
+target = EventTarget
+done
+== EventTarget.dispatchEvent
+handled = true
+done
+== FormData.append
+done
+== FormData.constructor
+known = true
+done
+== FormData.delete
+known = false
+done
+== FormData.has
+known = true
+done
+== FormData.set
+done
+== FormDataEvent.formData
+value = FormData
+done
+== HTMLAnchorElement.charset
+charset = "utf-8"
+done
+== HTMLAnchorElement.coords
+coords = "0,0,9,9"
+done
+== HTMLAnchorElement.hash
+hash = "#end"
+done
+== HTMLAnchorElement.host
+host = "shop.example:8080"
+done
+== HTMLAnchorElement.hostname
+hostname = "shop.example"
+done
+== HTMLAnchorElement.href
+href = "https://fruit.example/plums"
+done
+== HTMLAnchorElement.hreflang
+hreflang = "en"
+done
+== HTMLAnchorElement.name
+name = "fruit"
+done
+== HTMLAnchorElement.origin
+origin = "https://fruit.example"
+done
+== HTMLAnchorElement.password
+password = "secret"
+done
+== HTMLAnchorElement.pathname
+pathname = "/plums"
+done
+== HTMLAnchorElement.ping
+ping = "/ping"
+done
+== HTMLAnchorElement.port
+port = "8080"
+done
+== HTMLAnchorElement.protocol
+protocol = "https:"
+done
+== HTMLAnchorElement.referrerPolicy
+referrer_policy = "no-referrer"
+done
+== HTMLAnchorElement.rel
+rel = "noopener"
+done
+== HTMLAnchorElement.relList
+rel_list = DomTokenList
+done
+== HTMLAnchorElement.rev
+rev = ""
+done
+== HTMLAnchorElement.search
+search = "?ripe=no"
+done
+== HTMLAnchorElement.shape
+shape = "circle"
+done
+== HTMLAnchorElement.target
+target = "_blank"
+done
+== HTMLAnchorElement.text
+value = "limes"
+done
+== HTMLAnchorElement.type
+type_ = ""
+done
+== HTMLAnchorElement.username
+username = "ada"
+done
+== HTMLAreaElement.alt
+alt = "A plum"
+done
+== HTMLAreaElement.coords
+coords = "0,0,9,9"
+done
+== HTMLAreaElement.hash
+hash = "#end"
+done
+== HTMLAreaElement.host
+host = "shop.example:8080"
+done
+== HTMLAreaElement.hostname
+hostname = "shop.example"
+done
+== HTMLAreaElement.href
+href = "https://fruit.example/plums"
+done
+== HTMLAreaElement.noHref
+no_href = true
+done
+== HTMLAreaElement.origin
+origin = "https://fruit.example"
+done
+== HTMLAreaElement.password
+password = "secret"
+done
+== HTMLAreaElement.pathname
+pathname = "/plums"
+done
+== HTMLAreaElement.ping
+ping = "/ping"
+done
+== HTMLAreaElement.port
+port = "8080"
+done
+== HTMLAreaElement.protocol
+protocol = "https:"
+done
+== HTMLAreaElement.referrerPolicy
+referrer_policy = "no-referrer"
+done
+== HTMLAreaElement.rel
+rel = "noopener"
+done
+== HTMLAreaElement.relList
+rel_list = DomTokenList
+done
+== HTMLAreaElement.search
+search = "?ripe=no"
+done
+== HTMLAreaElement.shape
+shape = "circle"
+done
+== HTMLAreaElement.target
+target = "_blank"
+done
+== HTMLAreaElement.username
+username = "ada"
+done
+== HTMLBRElement.clear
+clear = "left"
+done
+== HTMLBaseElement.href
+href = "/plums"
+done
+== HTMLBaseElement.target
+target = "_blank"
+done
+== HTMLBodyElement.aLink
+a_link = "red"
+done
+== HTMLBodyElement.background
+background = "wall.png"
+done
+== HTMLBodyElement.bgColor
+bg_color = "white"
+done
+== HTMLBodyElement.link
+link = "teal"
+done
+== HTMLBodyElement.text
+value = "black"
+done
+== HTMLBodyElement.vLink
+v_link = "navy"
+done
+== HTMLButtonElement.checkValidity
+result = true
+done
+== HTMLButtonElement.disabled
+disabled = true
+done
+== HTMLButtonElement.form
+form = <form>
+done
+== HTMLButtonElement.formAction
+form_action = "https://fruit.example/pay"
+done
+== HTMLButtonElement.formEnctype
+form_enctype = "text/plain"
+done
+== HTMLButtonElement.formMethod
+form_method = "get"
+done
+== HTMLButtonElement.formNoValidate
+form_no_validate = true
+done
+== HTMLButtonElement.formTarget
+form_target = "_blank"
+done
+== HTMLButtonElement.labels
+labels = NodeList
+done
+== HTMLButtonElement.name
+name = "fruit"
+done
+== HTMLButtonElement.setCustomValidity
+message = "Not yet"
+done
+== HTMLButtonElement.type
+type_ = "reset"
+done
+== HTMLButtonElement.validationMessage
+validation_message = ""
+done
+== HTMLButtonElement.validity
+validity = ValidityState
+done
+== HTMLButtonElement.value
+value = "2"
+done
+== HTMLButtonElement.willValidate
+will_validate = true
+done
+== HTMLCollection.item
+first = <li>
+done
+== HTMLCollection.length
+count = 3
+done
+== HTMLCollection.namedItem
+login = None
+done
+== HTMLDListElement.compact
+compact = true
+done
+== HTMLDataElement.value
+value = "43"
+done
+== HTMLDetailsElement.name
+name = "fruit"
+done
+== HTMLDetailsElement.open
+open = true
+done
+== HTMLDirectoryElement.compact
+compact = true
+done
+== HTMLDivElement.align
+align = "center"
+done
+== HTMLElement.accessKey
+key = ""
+done
+== HTMLElement.accessKeyLabel
+label = ""
+done
+== HTMLElement.autocapitalize
+mode = ""
+done
+== HTMLElement.autofocus
+autofocus = false
+done
+== HTMLElement.blur
+done
+== HTMLElement.click
+done
+== HTMLElement.contentEditable
+editable = "inherit"
+done
+== HTMLElement.cue
+cue = false
+done
+== HTMLElement.cuebackground
+background = false
+done
+== HTMLElement.dataset
+data = DomStringMap
+done
+== HTMLElement.dir
+direction = ""
+done
+== HTMLElement.draggable
+draggable = false
+done
+== HTMLElement.focus
+done
+== HTMLElement.inert
+inert = false
+done
+== HTMLElement.innerText
+text = "3Buy"
+done
+== HTMLElement.inputMode
+mode = ""
+done
+== HTMLElement.isContentEditable
+editable = false
+done
+== HTMLElement.lang
+language = ""
+done
+== HTMLElement.nonce
+nonce = ""
+done
+== HTMLElement.outerText
+text = "3Buy"
+done
+== HTMLElement.spellcheck
+check = true
+done
+== HTMLElement.style
+done
+== HTMLElement.tabIndex
+order = -1
+done
+== HTMLElement.title
+hint = "A card"
+done
+== HTMLElement.translate
+translatable = true
+done
+== HTMLElement.webkitdropzone
+zone = ""
+done
+== HTMLFieldSetElement.checkValidity
+result = true
+done
+== HTMLFieldSetElement.disabled
+disabled = true
+done
+== HTMLFieldSetElement.elements
+elements = HtmlCollection
+done
+== HTMLFieldSetElement.form
+form = <form>
+done
+== HTMLFieldSetElement.name
+name = "fruit"
+done
+== HTMLFieldSetElement.setCustomValidity
+done
+== HTMLFieldSetElement.type
+type_ = "fieldset"
+done
+== HTMLFieldSetElement.validationMessage
+validation_message = ""
+done
+== HTMLFieldSetElement.validity
+validity = ValidityState
+done
+== HTMLFieldSetElement.willValidate
+will_validate = false
+done
+== HTMLFontElement.color
+color = "teal"
+done
+== HTMLFontElement.face
+face = "sans-serif"
+done
+== HTMLFontElement.size
+size = "4"
+done
+== HTMLFormControlsCollection.item
+first = <fieldset>
+done
+== HTMLFormElement.acceptCharset
+accept_charset = "utf-8"
+done
+== HTMLFormElement.action
+action = "https://fruit.example/pay"
+done
+== HTMLFormElement.autocomplete
+autocomplete = "off"
+done
+== HTMLFormElement.checkValidity
+result = true
+done
+== HTMLFormElement.elements
+elements = HtmlFormControlsCollection
+done
+== HTMLFormElement.encoding
+encoding = "text/plain"
+done
+== HTMLFormElement.enctype
+enctype = "text/plain"
+done
+== HTMLFormElement.item
+first = <fieldset>
+done
+== HTMLFormElement.length
+length = 9
+done
+== HTMLFormElement.method
+method = "get"
+done
+== HTMLFormElement.name
+name = "basket"
+done
+== HTMLFormElement.noValidate
+no_validate = true
+done
+== HTMLFormElement.rel
+rel = "noopener"
+done
+== HTMLFormElement.relList
+rel_list = DomTokenList
+done
+== HTMLFormElement.requestSubmit
+done
+== HTMLFormElement.reset
+done
+== HTMLFormElement.submit
+done
+== HTMLFormElement.target
+target = "_self"
+done
+== HTMLHRElement.align
+align = "center"
+done
+== HTMLHRElement.color
+color = "teal"
+done
+== HTMLHRElement.noShade
+no_shade = true
+done
+== HTMLHRElement.size
+size = "2"
+done
+== HTMLHRElement.width
+width = "50%"
+done
+== HTMLHeadingElement.align
+align = "center"
+done
+== HTMLHtmlElement.version
+version = "1"
+done
+== HTMLImageElement.align
+align = "center"
+done
+== HTMLImageElement.alt
+alt = "A plum"
+done
+== HTMLImageElement.border
+border = "1"
+done
+== HTMLImageElement.complete
+complete = true
+done
+== HTMLImageElement.crossOrigin
+cross_origin = "anonymous"
+done
+== HTMLImageElement.currentSrc
+current_src = "https://fruit.example/shop/lemon.png"
+done
+== HTMLImageElement.decoding
+decoding = "async"
+done
+== HTMLImageElement.fetchPriority
+fetch_priority = "high"
+done
+== HTMLImageElement.height
+height = 60
+done
+== HTMLImageElement.hspace
+hspace = 4
+done
+== HTMLImageElement.isMap
+is_map = true
+done
+== HTMLImageElement.longDesc
+long_desc = "https://fruit.example/about"
+done
+== HTMLImageElement.lowsrc
+lowsrc = "https://fruit.example/shop/small.png"
+done
+== HTMLImageElement.name
+name = "photo"
+done
+== HTMLImageElement.naturalHeight
+natural_height = 0
+done
+== HTMLImageElement.naturalWidth
+natural_width = 0
+done
+== HTMLImageElement.referrerPolicy
+referrer_policy = "no-referrer"
+done
+== HTMLImageElement.sizes
+sizes = "100vw"
+done
+== HTMLImageElement.src
+src = "https://fruit.example/shop/plum.png"
+done
+== HTMLImageElement.srcset
+srcset = "plum.png 2x"
+done
+== HTMLImageElement.useMap
+use_map = "#shelf"
+done
+== HTMLImageElement.vspace
+vspace = 4
+done
+== HTMLImageElement.width
+width = 80
+done
+== HTMLInputElement.accept
+accept = "image/*"
+done
+== HTMLInputElement.align
+align = "center"
+done
+== HTMLInputElement.alt
+alt = "A plum"
+done
+== HTMLInputElement.autocomplete
+autocomplete = "off"
+done
+== HTMLInputElement.autofillAvailable
+autofill_available = false
+done
+== HTMLInputElement.autofillButtonType
+done
+== HTMLInputElement.autofillSpellcheck
+autofill_spellcheck = true
+done
+== HTMLInputElement.autofillVisibility
+done
+== HTMLInputElement.autofilled
+autofilled = false
+done
+== HTMLInputElement.autofilledAndObscured
+autofilled_and_obscured = false
+done
+== HTMLInputElement.autofilledAndViewable
+autofilled_and_viewable = false
+done
+== HTMLInputElement.checkValidity
+result = true
+done
+== HTMLInputElement.checked
+checked = true
+done
+== HTMLInputElement.defaultChecked
+default_checked = true
+done
+== HTMLInputElement.defaultValue
+default_value = "bea@fruit.example"
+done
+== HTMLInputElement.dirName
+dir_name = "note.dir"
+done
+== HTMLInputElement.disabled
+disabled = true
+done
+== HTMLInputElement.form
+form = <form>
+done
+== HTMLInputElement.formAction
+form_action = "https://fruit.example/pay"
+done
+== HTMLInputElement.formEnctype
+form_enctype = "text/plain"
+done
+== HTMLInputElement.formMethod
+form_method = "get"
+done
+== HTMLInputElement.formNoValidate
+form_no_validate = true
+done
+== HTMLInputElement.formTarget
+form_target = "_blank"
+done
+== HTMLInputElement.height
+height = 0
+done
+== HTMLInputElement.indeterminate
+indeterminate = true
+done
+== HTMLInputElement.labels
+labels = NodeList
+done
+== HTMLInputElement.lastChangeWasUserEdit
+last_change_was_user_edit = false
+done
+== HTMLInputElement.list
+list = None
+done
+== HTMLInputElement.max
+max = "8"
+done
+== HTMLInputElement.maxLength
+max_length = 20
+done
+== HTMLInputElement.min
+min = "2"
+done
+== HTMLInputElement.minLength
+min_length = 2
+done
+== HTMLInputElement.multiple
+multiple = true
+done
+== HTMLInputElement.name
+name = "fruit"
+done
+== HTMLInputElement.pattern
+pattern = "[a-z]+"
+done
+== HTMLInputElement.placeholder
+placeholder = "Your email"
+done
+== HTMLInputElement.readOnly
+read_only = true
+done
+== HTMLInputElement.required
+required = true
+done
+== HTMLInputElement.select
+done
+== HTMLInputElement.selectionDirection
+selection_direction = None
+done
+== HTMLInputElement.selectionEnd
+selection_end = None
+done
+== HTMLInputElement.selectionStart
+done
+== HTMLInputElement.setCustomValidity
+message = "Use your work address"
+done
+== HTMLInputElement.setRangeText
+value = "bea@fruit.example"
+done
+== HTMLInputElement.setSelectionRange
+done
+== HTMLInputElement.showPicker
+done
+== HTMLInputElement.size
+size = 30
+done
+== HTMLInputElement.src
+src = "https://fruit.example/shop/plum.png"
+done
+== HTMLInputElement.step
+step = "0.5"
+done
+== HTMLInputElement.stepDown
+value = "3"
+done
+== HTMLInputElement.stepUp
+value = "7"
+done
+== HTMLInputElement.type
+type_ = "text"
+done
+== HTMLInputElement.useMap
+use_map = "#shelf"
+done
+== HTMLInputElement.validationMessage
+validation_message = ""
+done
+== HTMLInputElement.validity
+validity = ValidityState
+done
+== HTMLInputElement.value
+value = "bea@fruit.example"
+done
+== HTMLInputElement.valueAsNumber
+value_as_number = NaN
+done
+== HTMLInputElement.width
+width = 0
+done
+== HTMLInputElement.willValidate
+will_validate = true
+done
+== HTMLLIElement.type
+type_ = ""
+done
+== HTMLLIElement.value
+value = 5
+done
+== HTMLLabelElement.control
+control = <input>
+done
+== HTMLLabelElement.form
+form = <form>
+done
+== HTMLLabelElement.htmlFor
+html_for = "count"
+done
+== HTMLLegendElement.align
+align = "center"
+done
+== HTMLLegendElement.form
+form = <form>
+done
+== HTMLLinkElement.as
+as_ = "image"
+done
+== HTMLLinkElement.blocking
+blocking = DomTokenList
+done
+== HTMLLinkElement.charset
+charset = "utf-8"
+done
+== HTMLLinkElement.crossOrigin
+cross_origin = "anonymous"
+done
+== HTMLLinkElement.disabled
+disabled = true
+done
+== HTMLLinkElement.fetchPriority
+fetch_priority = "high"
+done
+== HTMLLinkElement.href
+href = "https://fruit.example/plums"
+done
+== HTMLLinkElement.hreflang
+hreflang = "en"
+done
+== HTMLLinkElement.imageSizes
+image_sizes = ""
+done
+== HTMLLinkElement.imageSrcset
+image_srcset = ""
+done
+== HTMLLinkElement.integrity
+integrity = "sha256-abc"
+done
+== HTMLLinkElement.media
+media = "print"
+done
+== HTMLLinkElement.referrerPolicy
+referrer_policy = "no-referrer"
+done
+== HTMLLinkElement.rel
+rel = "preload"
+done
+== HTMLLinkElement.relList
+rel_list = DomTokenList
+done
+== HTMLLinkElement.rev
+rev = ""
+done
+== HTMLLinkElement.sheet
+sheet = None
+done
+== HTMLLinkElement.sizes
+sizes = DomTokenList
+done
+== HTMLLinkElement.target
+target = "_blank"
+done
+== HTMLLinkElement.type
+type_ = "text/css"
+done
+== HTMLMapElement.areas
+areas = HtmlCollection
+done
+== HTMLMapElement.name
+name = "garden"
+done
+== HTMLMenuElement.compact
+compact = true
+done
+== HTMLMetaElement.content
+content = "Ada"
+done
+== HTMLMetaElement.httpEquiv
+http_equiv = "refresh"
+done
+== HTMLMetaElement.media
+media = "print"
+done
+== HTMLMetaElement.name
+name = "author"
+done
+== HTMLMetaElement.scheme
+scheme = "https"
+done
+== HTMLMeterElement.high
+high = 9
+done
+== HTMLMeterElement.labels
+labels = NodeList
+done
+== HTMLMeterElement.low
+low = 2
+done
+== HTMLMeterElement.max
+max = 20
+done
+== HTMLMeterElement.min
+min = 2
+done
+== HTMLMeterElement.optimum
+optimum = 5
+done
+== HTMLMeterElement.value
+value = 8
+done
+== HTMLModElement.cite
+cite = "https://fruit.example/about"
+done
+== HTMLModElement.dateTime
+date_time = "2026-12-31"
+done
+== HTMLOListElement.compact
+compact = true
+done
+== HTMLOListElement.reversed
+reversed = true
+done
+== HTMLOListElement.start
+start = 10
+done
+== HTMLOListElement.type
+type_ = "i"
+done
+== HTMLOptGroupElement.disabled
+disabled = true
+done
+== HTMLOptGroupElement.label
+label = "Citrus"
+done
+== HTMLOptionElement.defaultSelected
+default_selected = true
+done
+== HTMLOptionElement.disabled
+disabled = true
+done
+== HTMLOptionElement.form
+form = <form>
+done
+== HTMLOptionElement.index
+index = 0
+done
+== HTMLOptionElement.label
+label = "Citrus"
+done
+== HTMLOptionElement.selected
+selected = true
+done
+== HTMLOptionElement.text
+value = "Kiwi"
+done
+== HTMLOptionElement.value
+value = "kiwi"
+done
+== HTMLOptionsCollection.item
+value = "lemon"
+done
+== HTMLOptionsCollection.length
+length = 2
+done
+== HTMLOptionsCollection.namedItem
+found = None
+done
+== HTMLOptionsCollection.remove
+count = 2
+done
+== HTMLOptionsCollection.selectedIndex
+selected_index = 1
+done
+== HTMLOptionsCollection.setItem
+count = 2
+done
+== HTMLOutputElement.checkValidity
+result = true
+done
+== HTMLOutputElement.defaultValue
+default_value = "5"
+done
+== HTMLOutputElement.form
+form = <form>
+done
+== HTMLOutputElement.htmlFor
+html_for = DomTokenList
+done
+== HTMLOutputElement.labels
+labels = NodeList
+done
+== HTMLOutputElement.name
+name = "fruit"
+done
+== HTMLOutputElement.setCustomValidity
+done
+== HTMLOutputElement.type
+type_ = "output"
+done
+== HTMLOutputElement.validationMessage
+validation_message = ""
+done
+== HTMLOutputElement.validity
+validity = ValidityState
+done
+== HTMLOutputElement.value
+value = "5"
+done
+== HTMLOutputElement.willValidate
+will_validate = false
+done
+== HTMLParagraphElement.align
+align = "center"
+done
+== HTMLPreElement.width
+width = 80
+done
+== HTMLProgressElement.labels
+labels = NodeList
+done
+== HTMLProgressElement.max
+max = 200
+done
+== HTMLProgressElement.position
+position = 0.4
+done
+== HTMLProgressElement.value
+value = 60
+done
+== HTMLQuoteElement.cite
+cite = "https://fruit.example/about"
+done
+== HTMLScriptElement.charset
+charset = "utf-8"
+done
+== HTMLScriptElement.defer
+defer = true
+done
+== HTMLScriptElement.event
+value = ""
+done
+== HTMLScriptElement.htmlFor
+html_for = "count"
+done
+== HTMLScriptElement.innerText
+inner_text = ""
+done
+== HTMLScriptElement.integrity
+integrity = "sha256-abc"
+done
+== HTMLScriptElement.noModule
+no_module = true
+done
+== HTMLScriptElement.text
+value = "// nothing"
+done
+== HTMLScriptElement.textContent
+text_content = ""
+done
+== HTMLScriptElement.type
+type_ = "text/plain"
+done
+== HTMLSelectElement.autocomplete
+autocomplete = "off"
+done
+== HTMLSelectElement.checkValidity
+result = true
+done
+== HTMLSelectElement.disabled
+disabled = true
+done
+== HTMLSelectElement.form
+form = <form>
+done
+== HTMLSelectElement.item
+value = "lemon"
+done
+== HTMLSelectElement.labels
+labels = NodeList
+done
+== HTMLSelectElement.length
+length = 2
+done
+== HTMLSelectElement.multiple
+multiple = true
+done
+== HTMLSelectElement.name
+name = "fruit"
+done
+== HTMLSelectElement.namedItem
+found = None
+done
+== HTMLSelectElement.options
+options = HtmlOptionsCollection
+done
+== HTMLSelectElement.remove
+count = 2
+done
+== HTMLSelectElement.required
+required = true
+done
+== HTMLSelectElement.selectedIndex
+selected_index = 1
+done
+== HTMLSelectElement.selectedOptions
+selected_options = HtmlCollection
+done
+== HTMLSelectElement.setCustomValidity
+message = "Sold out"
+done
+== HTMLSelectElement.setItem
+count = 2
+done
+== HTMLSelectElement.size
+size = 4
+done
+== HTMLSelectElement.type
+type_ = "select-one"
+done
+== HTMLSelectElement.validationMessage
+validation_message = ""
+done
+== HTMLSelectElement.validity
+validity = ValidityState
+done
+== HTMLSelectElement.value
+value = "lime"
+done
+== HTMLSelectElement.willValidate
+will_validate = true
+done
+== HTMLSlotElement.assign
+done
+== HTMLSlotElement.assignedElements
+result = 1 item
+done
+== HTMLSlotElement.assignedNodes
+result = 1 item
+done
+== HTMLSlotElement.name
+name = "price"
+done
+== HTMLSourceElement.height
+height = 0
+done
+== HTMLSourceElement.media
+media = "print"
+done
+== HTMLSourceElement.sizes
+sizes = "32x32"
+done
+== HTMLSourceElement.src
+src = "https://fruit.example/shop/plum.png"
+done
+== HTMLSourceElement.srcset
+srcset = "plum.png 2x"
+done
+== HTMLSourceElement.type
+type_ = "image/png"
+done
+== HTMLSourceElement.width
+width = 0
+done
+== HTMLStyleElement.blocking
+blocking = DomTokenList
+done
+== HTMLStyleElement.disabled
+disabled = true
+done
+== HTMLStyleElement.media
+media = "print"
+done
+== HTMLStyleElement.sheet
+sheet = CssStyleSheet
+done
+== HTMLStyleElement.type
+type_ = "text/css"
+done
+== HTMLTableCaptionElement.align
+align = "center"
+done
+== HTMLTableCellElement.abbr
+abbr = "Fr"
+done
+== HTMLTableCellElement.align
+align = "center"
+done
+== HTMLTableCellElement.axis
+axis = ""
+done
+== HTMLTableCellElement.bgColor
+bg_color = "white"
+done
+== HTMLTableCellElement.cellIndex
+cell_index = 0
+done
+== HTMLTableCellElement.ch
+ch = ""
+done
+== HTMLTableCellElement.chOff
+ch_off = ""
+done
+== HTMLTableCellElement.colSpan
+col_span = 2
+done
+== HTMLTableCellElement.headers
+headers = "fruit"
+done
+== HTMLTableCellElement.height
+height = "40"
+done
+== HTMLTableCellElement.noWrap
+no_wrap = true
+done
+== HTMLTableCellElement.rowSpan
+row_span = 2
+done
+== HTMLTableCellElement.scope
+scope = "row"
+done
+== HTMLTableCellElement.vAlign
+v_align = "top"
+done
+== HTMLTableCellElement.width
+width = "50%"
+done
+== HTMLTableColElement.align
+align = "center"
+done
+== HTMLTableColElement.ch
+ch = ""
+done
+== HTMLTableColElement.chOff
+ch_off = ""
+done
+== HTMLTableColElement.span
+span = 3
+done
+== HTMLTableColElement.vAlign
+v_align = "top"
+done
+== HTMLTableColElement.width
+width = "50%"
+done
+== HTMLTableElement.align
+align = "center"
+done
+== HTMLTableElement.bgColor
+bg_color = "white"
+done
+== HTMLTableElement.border
+border = "2"
+done
+== HTMLTableElement.caption
+caption = <caption>
+done
+== HTMLTableElement.cellPadding
+cell_padding = "4"
+done
+== HTMLTableElement.cellSpacing
+cell_spacing = "2"
+done
+== HTMLTableElement.createCaption
+result = <caption>
+done
+== HTMLTableElement.createTBody
+result = <tbody>
+done
+== HTMLTableElement.createTFoot
+result = <tfoot>
+done
+== HTMLTableElement.createTHead
+result = <thead>
+done
+== HTMLTableElement.deleteCaption
+done
+== HTMLTableElement.deleteRow
+count = 3
+done
+== HTMLTableElement.deleteTFoot
+done
+== HTMLTableElement.deleteTHead
+done
+== HTMLTableElement.frame
+frame = ""
+done
+== HTMLTableElement.insertRow
+at = 1
+done
+== HTMLTableElement.rows
+rows = HtmlCollection
+done
+== HTMLTableElement.rules
+rules = ""
+done
+== HTMLTableElement.summary
+summary = "Prices"
+done
+== HTMLTableElement.tBodies
+t_bodies = HtmlCollection
+done
+== HTMLTableElement.tFoot
+t_foot = <tfoot>
+done
+== HTMLTableElement.tHead
+t_head = <thead>
+done
+== HTMLTableElement.width
+width = "100%"
+done
+== HTMLTableRowElement.align
+align = "center"
+done
+== HTMLTableRowElement.bgColor
+bg_color = "white"
+done
+== HTMLTableRowElement.cells
+cells = HtmlCollection
+done
+== HTMLTableRowElement.ch
+ch = ""
+done
+== HTMLTableRowElement.chOff
+ch_off = ""
+done
+== HTMLTableRowElement.deleteCell
+count = 1
+done
+== HTMLTableRowElement.insertCell
+done
+== HTMLTableRowElement.rowIndex
+row_index = 1
+done
+== HTMLTableRowElement.sectionRowIndex
+section_row_index = 0
+done
+== HTMLTableRowElement.vAlign
+v_align = "top"
+done
+== HTMLTableSectionElement.align
+align = "center"
+done
+== HTMLTableSectionElement.ch
+ch = ""
+done
+== HTMLTableSectionElement.chOff
+ch_off = ""
+done
+== HTMLTableSectionElement.deleteRow
+count = 1
+done
+== HTMLTableSectionElement.insertRow
+at = 0
+done
+== HTMLTableSectionElement.rows
+rows = HtmlCollection
+done
+== HTMLTableSectionElement.vAlign
+v_align = "top"
+done
+== HTMLTemplateElement.content
+content = #document-fragment
+done
+== HTMLTemplateElement.shadowRootClonable
+shadow_root_clonable = false
+done
+== HTMLTemplateElement.shadowRootDelegatesFocus
+shadow_root_delegates_focus = false
+done
+== HTMLTemplateElement.shadowRootMode
+shadow_root_mode = ""
+done
+== HTMLTemplateElement.shadowRootSerializable
+shadow_root_serializable = false
+done
+== HTMLTemplateElement.shadowRootSlotAssignment
+shadow_root_slot_assignment = "named"
+done
+== HTMLTextAreaElement.autocomplete
+autocomplete = "off"
+done
+== HTMLTextAreaElement.checkValidity
+result = true
+done
+== HTMLTextAreaElement.cols
+cols = 40
+done
+== HTMLTextAreaElement.defaultValue
+default_value = "Very ripe"
+done
+== HTMLTextAreaElement.dirName
+dir_name = "note.dir"
+done
+== HTMLTextAreaElement.disabled
+disabled = true
+done
+== HTMLTextAreaElement.form
+form = <form>
+done
+== HTMLTextAreaElement.labels
+labels = NodeList
+done
+== HTMLTextAreaElement.lastChangeWasUserEdit
+last_change_was_user_edit = false
+done
+== HTMLTextAreaElement.maxLength
+max_length = 20
+done
+== HTMLTextAreaElement.minLength
+min_length = 2
+done
+== HTMLTextAreaElement.name
+name = "fruit"
+done
+== HTMLTextAreaElement.placeholder
+placeholder = "Your email"
+done
+== HTMLTextAreaElement.readOnly
+read_only = true
+done
+== HTMLTextAreaElement.required
+required = true
+done
+== HTMLTextAreaElement.rows
+rows = 5
+done
+== HTMLTextAreaElement.select
+done
+== HTMLTextAreaElement.selectionDirection
+selection_direction = "none"
+done
+== HTMLTextAreaElement.selectionEnd
+selection_end = 0
+done
+== HTMLTextAreaElement.selectionStart
+selection_start = 0
+done
+== HTMLTextAreaElement.setCustomValidity
+message = "Too short"
+done
+== HTMLTextAreaElement.setRangeText
+value = "Sweet, please"
+done
+== HTMLTextAreaElement.setSelectionRange
+end = 4
+done
+== HTMLTextAreaElement.textLength
+text_length = 12
+done
+== HTMLTextAreaElement.type
+type_ = "textarea"
+done
+== HTMLTextAreaElement.validationMessage
+validation_message = ""
+done
+== HTMLTextAreaElement.validity
+validity = ValidityState
+done
+== HTMLTextAreaElement.value
+value = "Very ripe"
+done
+== HTMLTextAreaElement.willValidate
+will_validate = true
+done
+== HTMLTextAreaElement.wrap
+wrap = "hard"
+done
+== HTMLTimeElement.dateTime
+date_time = "2026-12-31"
+done
+== HTMLTitleElement.text
+value = "Closed"
+done
+== HTMLUListElement.compact
+compact = true
+done
+== HTMLUListElement.type
+type_ = ""
+done
+== MediaList.appendMedium
+text = "(min-width: 600px), print"
+done
+== MediaList.deleteMedium
+count = 0
+done
+== MediaList.item
+first = "(min-width: 600px)"
+done
+== MediaList.length
+length = 1
+done
+== MediaList.mediaText
+media_text = "print"
+done
+== MutationObserver.disconnect
+done
+== MutationObserver.takeRecords
+result = 1 item
+done
+== MutationRecord.addedNodes
+added_nodes = NodeList
+done
+== MutationRecord.attributeName
+attribute_name = "class"
+done
+== MutationRecord.attributeNamespace
+attribute_namespace = None
+done
+== MutationRecord.nextSibling
+next_sibling = None
+done
+== MutationRecord.oldValue
+old_value = None
+done
+== MutationRecord.previousSibling
+previous_sibling = None
+done
+== MutationRecord.removedNodes
+removed_nodes = NodeList
+done
+== MutationRecord.target
+target = <ul>
+done
+== MutationRecord.type
+type_ = "attributes"
+done
+== NamedNodeMap.getNamedItem
+value = "A card"
+done
+== NamedNodeMap.getNamedItemNS
+value = "A card"
+done
+== NamedNodeMap.item
+name = "class"
+done
+== NamedNodeMap.length
+length = 4
+done
+== NamedNodeMap.removeNamedItem
+value = "A card"
+done
+== NamedNodeMap.removeNamedItemNS
+value = "A card"
+done
+== NamedNodeMap.setNamedItem
+done
+== NamedNodeMap.setNamedItemNS
+done
+== Node.appendChild
+done
+== Node.baseURI
+base = "https://fruit.example/shop/"
+done
+== Node.childNodes
+children = NodeList
+done
+== Node.cloneNode
+copy = <ul>
+done
+== Node.compareDocumentPosition
+position = 20
+done
+== Node.contains
+inside = true
+done
+== Node.firstChild
+first = <li>
+done
+== Node.getRootNode
+root = #document
+done
+== Node.hasChildNodes
+has = true
+done
+== Node.insertBefore
+done
+== Node.isConnected
+connected = true
+done
+== Node.isDefaultNamespace
+is_default = true
+done
+== Node.isEqualNode
+same = false
+done
+== Node.isSameNode
+same = false
+done
+== Node.lastChild
+last = <li>
+done
+== Node.lookupNamespaceURI
+uri = None
+done
+== Node.lookupPrefix
+prefix = None
+done
+== Node.nextSibling
+after = #text
+done
+== Node.nodeName
+name = "UL"
+done
+== Node.nodeType
+kind = 1
+done
+== Node.nodeValue
+value = None
+done
+== Node.normalize
+done
+== Node.ownerDocument
+owner = #document
+done
+== Node.parentElement
+parent = <body>
+done
+== Node.parentNode
+parent = <body>
+done
+== Node.previousSibling
+before = #text
+done
+== Node.removeChild
+removed = <li>
+done
+== Node.replaceChild
+old = <li>
+done
+== Node.textContent
+text = "3Buy"
+done
+== NodeIterator.detach
+done
+== NodeIterator.nextNode
+result = <ul>
+done
+== NodeIterator.pointerBeforeReferenceNode
+pointer_before_reference_node = true
+done
+== NodeIterator.previousNode
+before = <ul>
+done
+== NodeIterator.referenceNode
+reference_node = <ul>
+done
+== NodeIterator.root
+root = <ul>
+done
+== NodeIterator.whatToShow
+what_to_show = 1
+done
+== NodeList.item
+first = <li>
+done
+== NodeList.length
+count = 3
+done
+== ProcessingInstruction.sheet
+sheet = None
+done
+== ProcessingInstruction.target
+target = "fruit"
+done
+== RadioNodeList.value
+value = "big"
+done
+== Range.cloneContents
+result = #document-fragment
+done
+== Range.cloneRange
+result = Range
+done
+== Range.collapse
+empty = true
+done
+== Range.commonAncestorContainer
+common_ancestor_container = <ul>
+done
+== Range.compareBoundaryPoints
+order = 1
+done
+== Range.compareNode
+place = 3
+done
+== Range.comparePoint
+place = 0
+done
+== Range.constructor
+empty = true
+done
+== Range.createContextualFragment
+text = "Lime"
+done
+== Range.deleteContents
+done
+== Range.detach
+done
+== Range.expand
+done
+== Range.extractContents
+result = #document-fragment
+done
+== Range.insertNode
+done
+== Range.intersectsNode
+touches = true
+done
+== Range.isPointInRange
+inside = true
+done
+== Range.selectNode
+text = "Lemon"
+done
+== Range.selectNodeContents
+text = "Lemon"
+done
+== Range.setEnd
+text = "Lemon"
+done
+== Range.setEndAfter
+text = "Lemon"
+done
+== Range.setEndBefore
+text = "LemonOrange"
+done
+== Range.setStart
+text = "OrangePlum"
+done
+== Range.setStartAfter
+text = "OrangePlum"
+done
+== Range.setStartBefore
+text = "Plum"
+done
+== Range.surroundContents
+html = "<b>Lemon</b>"
+done
+== Range.toString
+result = "LemonOrangePlum"
+done
+== ShadowRoot.activeElement
+active_element = None
+done
+== ShadowRoot.clonable
+clonable = false
+done
+== ShadowRoot.delegatesFocus
+delegates_focus = false
+done
+== ShadowRoot.elementFromPoint
+found = None
+done
+== ShadowRoot.elementsFromPoint
+found = 0 items
+done
+== ShadowRoot.getHTML
+result = "<slot name=\"label\"></slot>"
+done
+== ShadowRoot.host
+host = <section>
+done
+== ShadowRoot.innerHTML
+inner_html = "<b>Hello</b>"
+done
+== ShadowRoot.mode
+done
+== ShadowRoot.serializable
+serializable = false
+done
+== ShadowRoot.setHTMLUnsafe
+html = "<b>Hello</b>"
+done
+== ShadowRoot.slotAssignment
+done
+== ShadowRoot.styleSheets
+style_sheets = StyleSheetList
+done
+== StyleSheet.disabled
+disabled = true
+done
+== StyleSheet.href
+href = None
+done
+== StyleSheet.media
+media = MediaList
+done
+== StyleSheet.ownerNode
+owner_node = <style>
+done
+== StyleSheet.parentStyleSheet
+parent_style_sheet = None
+done
+== StyleSheet.title
+title = None
+done
+== StyleSheet.type
+type_ = "text/css"
+done
+== StyleSheetList.item
+kind = "text/css"
+done
+== StyleSheetList.length
+length = 1
+done
+== StyleSheetList.namedItem
+sheet = CssStyleSheet
+done
+== SubmitEvent.constructor
+type_ = "submit"
+done
+== SubmitEvent.submitter
+submitter = None
+done
+== Text.assignedSlot
+assigned_slot = None
+done
+== Text.constructor
+data = "Fresh"
+done
+== Text.splitText
+data = "ums"
+done
+== Text.wholeText
+whole_text = "plums"
+done
+== ToggleEvent.constructor
+type_ = "toggle"
+done
+== ToggleEvent.newState
+new_state = ""
+done
+== ToggleEvent.oldState
+old_state = ""
+done
+== ToggleEvent.source
+source = None
+done
+== TreeWalker.currentNode
+current_node = <ul>
+done
+== TreeWalker.firstChild
+first = <li>
+done
+== TreeWalker.lastChild
+result = <li>
+done
+== TreeWalker.nextNode
+result = <li>
+done
+== TreeWalker.nextSibling
+next = <li>
+done
+== TreeWalker.parentNode
+parent = <ul>
+done
+== TreeWalker.previousNode
+before = <li>
+done
+== TreeWalker.previousSibling
+before = <li>
+done
+== TreeWalker.root
+root = <ul>
+done
+== TreeWalker.whatToShow
+what_to_show = 1
+done
+== ValidityState.badInput
+bad_input = false
+done
+== ValidityState.customError
+custom_error = false
+done
+== ValidityState.patternMismatch
+pattern_mismatch = false
+done
+== ValidityState.rangeOverflow
+range_overflow = false
+done
+== ValidityState.rangeUnderflow
+range_underflow = false
+done
+== ValidityState.stepMismatch
+step_mismatch = false
+done
+== ValidityState.tooLong
+too_long = false
+done
+== ValidityState.tooShort
+too_short = false
+done
+== ValidityState.typeMismatch
+type_mismatch = false
+done
+== ValidityState.valid
+valid = true
+done
+== ValidityState.valueMissing
+value_missing = false
+done
+== Window.devicePixelRatio
+ratio = 1
+done
+== Window.document
+title = "Fruit stand"
+done
+== Window.getComputedStyle
+size = "32px"
+done
+== Window.innerHeight
+height = 720
+done
+== Window.innerWidth
+width = 1280
+done
+== AbortSignal.any
+stopped = false
+done
+== AbortController.constructor
+stopped = false
+done
+== CSS.escape
+name = "\32 \ lemons"
+done
+== CSS.supports
+yes = true
+done
+== CSS.registerProperty
+done
+== Element.attachShadow
+text = "Hello"
+done
+== EventListener.constructor
+click
+done
+== EventTarget.addEventListener
+click
+done
+== EventTarget.removeEventListener
+done
+== FormDataEvent.constructor
+known = true
+done
+== HTMLElement.hidden
+hidden = true
+done
+== HTMLFormControlsCollection.namedItem
+big
+done
+== HTMLFormElement.namedItem
+email
+done
+== HTMLOptionsCollection.add
+count = 4
+done
+== HTMLSelectElement.add
+count = 4
+done
+== MutationObserver.constructor
+done
+== MutationObserver.observe
+changes = 1 item
+done
+== StaticRange.constructor
+end = 2
+done
+== Window.constructor
+width = 800
+done
+== Window.hasEngine
+styled = true
+done

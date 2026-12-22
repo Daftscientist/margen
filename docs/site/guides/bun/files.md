@@ -1,0 +1,23 @@
+---
+title: Load files
+group: Tasks
+order: 8
+summary: Bring your own HTML from a file or the web.
+short: Margen never opens files or the network. Bun does, and hands over the text.
+---
+
+{{program read-file}}
+
+## Many files at once
+
+{{program cook-files}}
+
+Read them together, then open them one after the other.
+
+## From the web
+
+`await (await fetch(url)).text()` gives you the HTML. Pass the address as `baseURL`, so that short links have something to start from.
+
+## Styles
+
+Put CSS inside the page, in a `<style>` element. Margen does not fetch the files a `<link>` names. [Loading files](../loading.md) tells you why.

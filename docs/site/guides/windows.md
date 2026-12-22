@@ -1,0 +1,33 @@
+---
+title: Windows and engines
+order: 3
+summary: A window holds one page. Engines decide how much Margen works out about it.
+short: A window is one page in memory, with a size and settings. You switch on the engines you need when you open it.
+---
+
+{{diagram windows}}
+
+## A window
+
+A window is not something on your screen. It is a page in memory, with the facts a page may ask about: how wide it is, how sharp the screen is, and whether the user likes dark colours.
+
+Change the width and the same page can look different, as on a phone.
+
+## Engines
+
+An engine is a switch you turn on when you open the window.
+
+- **No engine.** Read and change the page, and listen to events.
+- **Style.** Adds computed styles.
+
+Layout and paint are not switches. They are [parts you call yourself](parts.md).
+
+Ask for a style without the style engine and you get a clear error, never a wrong answer.
+
+## Many windows
+
+Open as many as you like. Each has its own page, and they share nothing.
+
+A window goes away when you let go of it. An element you still hold keeps its page alive.
+
+{{in-your-language settings}}

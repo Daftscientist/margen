@@ -27,6 +27,9 @@ pub enum Lang {
 impl Lang {
     pub const ALL: [Lang; 5] = [Lang::Rust, Lang::C, Lang::Cpp, Lang::Python, Lang::Bun];
 
+    /// The order the site shows them in.
+    pub const SHOWN: [Lang; 5] = [Lang::Python, Lang::Bun, Lang::Rust, Lang::Cpp, Lang::C];
+
     /// The path segment of the language's pages (`/python/reference/Element.html`).
     pub fn slug(self) -> &'static str {
         match self {
@@ -127,9 +130,8 @@ pub fn js_param(name: &str) -> String {
 pub fn type_name(lang: Lang, name: &str) -> String {
     match lang {
         Lang::Rust => naming::rust_type(name),
-        Lang::Cpp => naming::rust_type(name),
         Lang::C => format!("margen_{}", naming::snake(name)),
-        Lang::Python | Lang::Bun => name.to_string(),
+        Lang::Cpp | Lang::Python | Lang::Bun => name.to_string(),
     }
 }
 

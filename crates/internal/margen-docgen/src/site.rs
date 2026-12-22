@@ -1,295 +1,267 @@
-//! The documentation site: every page as HTML and as Markdown at the same path, per language, with navigation, search
-//! and a language switcher that keeps your place.
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 Margen contributors
+
+//! The documentation site: every page as HTML and as Markdown at the same path, with menus and search.
 //!
 //! ```text
-//! index.html, index.md                 the home page: what Margen is, pick a language
-//! <lang>/index.html, .md               the language's home: its guides and the reference
-//! <lang>/guides/<guide>.html, .md
-//! <lang>/reference/index.html, .md     every interface, by package
-//! <lang>/reference/coverage.html, .md  how much is described
-//! <lang>/reference/<Interface>.html, .md
+//! index.html                           the home page
+//! learn/<guide>.html                   "Learn Margen", which knows no language
+//! <lang>/index.html                    a language's home
+//! <lang>/<guide>.html                  its guides
+//! <lang>/reference/index.html          its reference, and one page for each interface it has
+//! status.html                          what works today
+//! 404.html                             for a wrong address
 //! <lang>/search.json                   the search index of the language
 //! llms.txt, llms-full-<lang>.txt       for agents (see crate::llms)
-//! assets/                              the theme (docs/site/theme) and the brand pack's fonts and logos
+//! assets/                              the theme (docs/site/theme), pictures and icons
 //! ```
 //!
-//! The page template, style sheet and script are in `docs/site/theme`; this module fills the template.
+//! Every link is relative, so the site works under any path. Only `404.html` is served for addresses at any depth, so
+//! it alone needs to know where the site is ([`Options::base`]).
 
-use crate::api::Interface;
-use crate::lang::{self, Lang};
+use crate::lang::Lang;
 use crate::markdown::{self, escape, Heading};
-use crate::{guides, llms, pages, Docs};
-use margen_bindgen::groups;
+use crate::page::{self, relative, Page, Piece, Section};
+use crate::{guides, home, llms, refpages, status, Docs};
+use std::collections::BTreeMap;
 use std::fmt::Write;
 use std::path::Path;
 
 /// One output file: path relative to the site root, and its bytes.
 pub type File = (String, Vec<u8>);
 
-/// The theme: the page template, style sheet and script (from `docs/site/theme`).
+pub struct Options {
+    /// The path the site is served under, with a slash at both ends.
+    pub base: String,
+}
+
+impl Default for Options {
+    fn default() -> Options {
+        Options { base: "/margen/".into() }
+    }
+}
+
+/// The theme (`docs/site/theme`): templates (`*.html`) filled in here, and files copied as they are (`assets/`).
 pub struct Theme {
-    pub template: String,
-    pub css: String,
-    pub js: String,
+    templates: BTreeMap<String, String>,
+    assets: Vec<File>,
 }
 
 impl Theme {
     pub fn load(dir: &Path) -> Result<Theme, String> {
-        let read = |n: &str| std::fs::read_to_string(dir.join(n)).map_err(|e| format!("cannot read {}: {e}", dir.join(n).display()));
-        Ok(Theme { template: read("page.html")?, css: read("site.css")?, js: read("site.js")? })
-    }
-}
-
-/// A page before it is put into the template.
-pub struct Page {
-    /// Path relative to the site root, without extension (`python/reference/Element`).
-    pub path: String,
-    pub lang: Option<Lang>,
-    pub title: String,
-    pub description: String,
-    pub markdown: String,
-    /// Which section of the navigation it belongs to (for highlighting): a guide slug or an interface name.
-    pub nav_key: String,
-}
-
-fn root_of(path: &str) -> String {
-    "../".repeat(path.matches('/').count())
-}
-
-/// The sidebar of a language: guides, then the reference by package.
-fn nav(docs: &Docs, lang: Lang, current: &str, root: &str) -> String {
-    let mut o = String::new();
-    let l = lang.slug();
-    let cls = |key: &str| if key == current { " aria-current=\"page\" class=\"current\"" } else { "" };
-    let _ = writeln!(o, "<p class=\"nav-title\">Guides</p>\n<ul>");
-    let _ = writeln!(o, "<li><a href=\"{root}{l}/index.html\"{}>Overview</a></li>", cls("index"));
-    for g in docs.guides.iter().filter(|g| g.languages.contains(&lang)) {
-        let _ = writeln!(o, "<li><a href=\"{root}{l}/guides/{}.html\"{}>{}</a></li>", g.slug, cls(&g.slug), escape(&g.title));
-    }
-    let _ = writeln!(o, "</ul>\n<p class=\"nav-title\">Reference</p>\n<ul>");
-    let _ = writeln!(o, "<li><a href=\"{root}{l}/reference/index.html\"{}>All interfaces</a></li>", cls("reference-index"));
-    let _ = writeln!(o, "<li><a href=\"{root}{l}/reference/coverage.html\"{}>Coverage</a></li>\n</ul>", cls("coverage"));
-    let section = |o: &mut String, title: &str, list: Vec<&Interface>| {
-        let open = list.iter().any(|i| i.name == current);
-        let _ = writeln!(o, "<details{}><summary>{}</summary>\n<ul>", if open { " open" } else { "" }, escape(title));
-        for i in list {
-            let _ = writeln!(o, "<li><a href=\"{root}{l}/reference/{0}.html\"{1}>{0}</a></li>", i.name, cls(&i.name));
+        let mut theme = Theme { templates: BTreeMap::new(), assets: Vec::new() };
+        for name in ["head", "header", "footer", "page", "home"] {
+            let path = dir.join(format!("{name}.html"));
+            theme.templates.insert(name.into(), std::fs::read_to_string(&path).map_err(|e| format!("cannot read {}: {e}", path.display()))?);
         }
-        let _ = writeln!(o, "</ul>\n</details>");
-    };
-    let own: Vec<&Interface> = docs.api.interfaces.values().filter(|i| i.margen_only).collect();
-    section(&mut o, "Margen: window, engines, output", own);
-    for g in groups::all().skip(1) {
-        let list: Vec<&Interface> = docs.api.interfaces.values().filter(|i| i.group == Some(g)).collect();
-        if !list.is_empty() {
-            section(&mut o, groups::info(g).title, list);
+        collect(&dir.join("assets"), "assets", &mut theme.assets)?;
+        Ok(theme)
+    }
+
+    /// A template with the shared parts put in.
+    fn template(&self, name: &str) -> String {
+        let part = |name: &str| self.templates[name].trim_end().to_string();
+        part(name).replace("{{head}}", &part("head")).replace("{{header}}", &part("header")).replace("{{footer}}", &part("footer"))
+    }
+}
+
+fn collect(dir: &Path, to: &str, out: &mut Vec<File>) -> Result<(), String> {
+    let Ok(entries) = std::fs::read_dir(dir) else { return Ok(()) };
+    for path in entries.flatten().map(|e| e.path()) {
+        let to = format!("{to}/{}", path.file_name().unwrap_or_default().to_string_lossy());
+        if path.is_dir() {
+            collect(&path, &to, out)?;
+        } else {
+            out.push((to, std::fs::read(&path).map_err(|e| format!("cannot read {}: {e}", path.display()))?));
         }
     }
-    o
+    Ok(())
 }
 
-fn toc(headings: &[Heading], reference: bool) -> String {
-    let shown: Vec<&Heading> = headings.iter().filter(|h| h.level == 2 || (h.level == 3 && !reference)).collect();
-    if shown.len() < 2 {
-        return String::new();
-    }
-    let mut o = String::from("<p class=\"nav-title\">On this page</p>\n<ul>\n");
-    for h in shown {
-        let _ = writeln!(o, "<li class=\"toc-{}\"><a href=\"#{}\">{}</a></li>", h.level, escape(&h.id), escape(&h.text));
-    }
-    o.push_str("</ul>\n");
-    o
-}
-
-/// The language switcher: every language, the current one selected; the script keeps the page and the anchor.
-fn switcher(current: Option<Lang>) -> String {
-    let mut o = String::from("<label class=\"switch\"><span class=\"visually-hidden\">Language</span><select id=\"lang\" aria-label=\"Language\">\n");
-    if current.is_none() {
-        o.push_str("<option value=\"\" selected>Choose a language</option>\n");
-    }
-    for l in Lang::ALL {
-        let sel = if Some(l) == current { " selected" } else { "" };
-        let _ = writeln!(o, "<option value=\"{}\"{sel}>{}</option>", l.slug(), l.title());
-    }
-    o.push_str("</select></label>");
-    o
-}
-
-/// The languages a page path exists in (guides can be for one language only).
-fn languages_of(docs: &Docs, rest: &str) -> Vec<Lang> {
-    if let Some(slug) = rest.strip_prefix("guides/") {
-        if let Some(g) = docs.guides.iter().find(|g| g.slug == slug) {
-            return g.languages.clone();
-        }
-    }
-    Lang::ALL.to_vec()
-}
-
-/// Puts a page into the template.
-pub fn html_page(docs: &Docs, theme: &Theme, page: &Page) -> String {
-    let root = root_of(&page.path);
-    let rendered = markdown::render(&page.markdown);
-    let reference = page.path.contains("/reference/");
-    let (nav_html, rest) = match page.lang {
-        Some(l) => (nav(docs, l, &page.nav_key, &root), page.path.split_once('/').map(|x| x.1.to_string()).unwrap_or_default()),
-        // The home page and the 404 page belong to no language: their sidebar is the list of languages.
-        None => {
-            let items: String = Lang::ALL.iter().map(|l| format!("<li><a href=\"{root}{}/index.html\">{}</a></li>", l.slug(), l.title())).collect();
-            (format!("<p class=\"nav-title\">Languages</p><ul>{items}</ul>"), String::new())
-        }
-    };
-    let langs: Vec<&str> = languages_of(docs, &rest).iter().map(|l| l.slug()).collect();
-    let file = page.path.rsplit('/').next().unwrap_or("index");
-    theme
-        .template
-        .replace("{{title}}", &escape(&page.title))
-        .replace("{{description}}", &escape(&page.description))
-        .replace("{{root}}", &root)
-        .replace("{{lang}}", page.lang.map(|l| l.slug()).unwrap_or(""))
-        .replace("{{lang_title}}", page.lang.map(|l| l.title()).unwrap_or(""))
-        .replace("{{path}}", &escape(&rest))
-        .replace("{{langs}}", &langs.join(" "))
-        .replace("{{md}}", &format!("{file}.md"))
-        .replace("{{switcher}}", &switcher(page.lang))
-        .replace("{{nav}}", &nav_html)
-        .replace("{{toc}}", &toc(&rendered.headings, reference))
-        .replace("{{content}}", &rendered.html)
-}
-
-/// The home page.
-fn home(docs: &Docs) -> String {
-    let (desc, all) = pages::coverage_totals(docs);
-    let mut o = String::new();
-    let _ = writeln!(
-        o,
-        "# Margen API documentation\n\nMargen is a native, modular layout engine: HTML and CSS without the browser. You create a `Window` from your content, choose the engines it runs, and from then on use the web's own DOM and CSSOM, from Rust, C, C++, Python or Bun. Then you take the output you need: the box tree, a display list or pixels.\n"
-    );
-    let _ = writeln!(o, "## Choose your language\n\n| Language | Start here | Reference |\n|---|---|---|");
-    for l in Lang::ALL {
-        let _ = writeln!(o, "| **{}** | [Getting started]({}/guides/getting-started.md) | [Reference]({}/reference/index.md) |", l.title(), l.slug(), l.slug());
-    }
-    let _ = writeln!(
-        o,
-        "\nEvery page exists in every language at the same place: `/<language>/reference/<Interface>` for an interface and `#<member>` for a member, so the language switcher at the top keeps your place.\n"
-    );
-    let _ = writeln!(
-        o,
-        "## What works today\n\nThe web APIs come from WebKit's WebIDL through Margen's generator: every member marked *available* has a generated C function that every language wraps. The bindings are tested against a test double, not yet against the real engine. `Window`, the engines and the output functions are designed and documented here, but not implemented yet. {desc} of {all} callable members have a description of their own so far; see [coverage](rust/reference/coverage.md).\n"
-    );
-    let _ = writeln!(
-        o,
-        "## For agents\n\nEvery page is also plain Markdown: replace `.html` with `.md`. [llms.txt](llms.txt) indexes them, and `llms-full-<language>.txt` holds the whole reference of one language in one file: {}.\n",
-        Lang::ALL.iter().map(|l| format!("[{}](llms-full-{}.txt)", l.title(), l.slug())).collect::<Vec<_>>().join(", ")
-    );
-    o
-}
-
-/// The home page of one language.
-fn lang_home(docs: &Docs, lang: Lang) -> String {
-    let mut o = String::new();
-    let _ = writeln!(o, "# Margen for {}\n", lang.title());
-    let _ = writeln!(o, "{}\n", lang_intro(lang));
-    let _ = writeln!(o, "## Guides\n\n| Guide | What it covers |\n|---|---|");
-    for g in docs.guides.iter().filter(|g| g.languages.contains(&lang)) {
-        let _ = writeln!(o, "| [{}](guides/{}.md) | {} |", g.title, g.slug, g.summary);
-    }
-    let _ = writeln!(
-        o,
-        "\n## Reference\n\n[All interfaces](reference/index.md), by package, with what is available and what is described. Start with {}, {}, {}, {} and {}.\n",
-        link_iface(lang, "Window"),
-        link_iface(lang, "Document"),
-        link_iface(lang, "Element"),
-        link_iface(lang, "Node"),
-        link_iface(lang, "CSSStyleDeclaration")
-    );
-    o
-}
-
-fn link_iface(lang: Lang, name: &str) -> String {
-    format!("[`{}`](reference/{name}.md)", lang::type_name(lang, name))
-}
-
-pub fn lang_intro(lang: Lang) -> &'static str {
-    match lang {
-        Lang::Rust => "Safe Rust over the C ABI: handles that release themselves, `Result<T, DomException>` for everything that can fail, `&str` in and `String` out, and every handle `Send + Sync`.",
-        Lang::C => "The C ABI itself: the layer every other language is built on. It is the hard one: you own and must release every handle and free every string you are given, errors are status codes you must check, and nothing is freed for you. Read the [memory guide](guides/c-memory.md) first, and use C++ if you can.",
-        Lang::Cpp => "A header-only C++20 layer over the C API: RAII handles, `margen::DomException` for errors, `std::string_view` in and `std::string` out. It costs nothing over C and frees everything for you.",
-        Lang::Python => "Python with the web's API in snake_case: properties for attributes, `DOMException` subclasses for errors, `None` for null, and `.pyi` stubs for your editor.",
-        Lang::Bun => "JavaScript on Bun with exactly the web's names and shapes: `document.querySelector`, `element.classList.add`, `DOMException`. TypeScript declarations match `lib.dom.d.ts`.",
-    }
-}
-
-/// Every page of the site, as Markdown, before rendering.
+/// Every page but the home page, in reading order.
 pub fn pages(docs: &Docs) -> Result<Vec<Page>, String> {
     let mut out = Vec::new();
-    out.push(Page {
-        path: "index".into(),
-        lang: None,
-        title: "Margen API documentation".into(),
-        description: "The API of Margen, a native layout engine, in Rust, C, C++, Python and Bun.".into(),
-        markdown: home(docs),
-        nav_key: "home".into(),
-    });
+    for guide in docs.guides.iter().filter(|g| g.lang.is_none()) {
+        out.push(guides::page(docs, guide)?);
+    }
     for lang in Lang::ALL {
-        let l = lang.slug();
-        out.push(Page {
-            path: format!("{l}/index"),
-            lang: Some(lang),
-            title: format!("Margen for {}", lang.title()),
-            description: lang_intro(lang).into(),
-            markdown: lang_home(docs, lang),
-            nav_key: "index".into(),
-        });
-        for g in docs.guides.iter().filter(|g| g.languages.contains(&lang)) {
-            out.push(Page {
-                path: format!("{l}/guides/{}", g.slug),
-                lang: Some(lang),
-                title: format!("{} ({})", g.title, lang.title()),
-                description: g.summary.clone(),
-                markdown: guides::render(&docs.api, g, lang)?,
-                nav_key: g.slug.clone(),
-            });
+        for guide in docs.guides.iter().filter(|g| g.lang == Some(lang)) {
+            let mut page = guides::page(docs, guide)?;
+            if guide.slug == "index" {
+                page.pieces.push(language_home(docs, lang));
+            }
+            out.push(page);
         }
-        out.push(Page {
-            path: format!("{l}/reference/index"),
-            lang: Some(lang),
-            title: format!("Reference ({})", lang.title()),
-            description: "Every interface Margen exposes.".into(),
-            markdown: pages::reference_index(docs, lang),
-            nav_key: "reference-index".into(),
-        });
-        out.push(Page {
-            path: format!("{l}/reference/coverage"),
-            lang: Some(lang),
-            title: format!("Coverage ({})", lang.title()),
-            description: "How much of the API is described.".into(),
-            markdown: pages::coverage_page(docs),
-            nav_key: "coverage".into(),
-        });
-        for iface in docs.api.interfaces.values() {
-            out.push(Page {
-                path: format!("{l}/reference/{}", iface.name),
-                lang: Some(lang),
-                title: format!("{} ({})", iface.name, lang.title()),
-                description: pages::summary_of(docs, iface),
-                markdown: pages::interface_page(docs, lang, iface),
-                nav_key: iface.name.clone(),
-            });
+        out.push(refpages::index_page(docs, lang));
+        for (_, interface, _) in refpages::interfaces(docs, lang) {
+            out.push(refpages::interface_page(docs, lang, interface));
         }
     }
+    out.push(status::page(docs));
     Ok(out)
 }
 
-fn json_str(s: &str) -> String {
+/// The tiles of a language's home: its guides by group, and its reference.
+fn language_home(docs: &Docs, lang: Lang) -> Piece {
+    let mut html = format!("<div class=\"start\"><a class=\"go-first\" href=\"install.html\"><b>Install</b><span>Get it running</span></a><a class=\"go-first two\" href=\"quickstart.html\"><b>Quickstart</b><span>Your first page</span></a><a class=\"go-first three\" href=\"reference/index.html\"><b>Reference</b><span>{} calls</span></a></div>", status::calls(docs, lang));
+    let mut md = String::from("- [Install](install.md)\n- [Quickstart](quickstart.md)\n- [Reference](reference/index.md)\n");
+    let mut headings = Vec::new();
+    let mut group = "";
+    for guide in docs.guides.iter().filter(|g| g.lang == Some(lang) && !matches!(g.slug.as_str(), "index" | "install" | "quickstart")) {
+        if guide.group != group && guide.group != "Cookbook" && guide.group != "Start" {
+            if !group.is_empty() {
+                html.push_str("</ul>");
+            }
+            group = &guide.group;
+            let title = if group == "Tasks" { "What do you want to do?" } else { group };
+            let id = markdown::slug(title);
+            write!(html, "<h2 id=\"{id}\">{}</h2><ul class=\"cards\">", escape(title)).unwrap();
+            writeln!(md, "\n## {title}\n").unwrap();
+            headings.push(Heading { level: 2, id, text: title.into() });
+        }
+        write!(html, "<li><a href=\"{}.html\"><b>{}</b><span>{}</span></a></li>", guide.slug, escape(&guide.title), markdown::inline(&guide.summary)).unwrap();
+        writeln!(md, "- [{}]({}.md): {}", guide.title, guide.slug, guide.summary).unwrap();
+    }
+    html.push_str("</ul>");
+    Piece::Html { html, markdown: md, headings }
+}
+
+/// The links to this page in every language, or to the language's home where it has no such page.
+fn languages(paths: &[String], page: &Page) -> String {
+    let rest = page.section.lang().and_then(|_| page.path.split_once('/')).map(|(_, r)| r);
+    // The first tasks have one name where a language can search and another where it cannot.
+    let twins = |rest: &str| match rest {
+        "read" => "find".to_string(),
+        "find" => "read".to_string(),
+        "async" => "threads".to_string(),
+        "threads" => "async".to_string(),
+        other => other.to_string(),
+    };
+    let mut out = String::new();
+    for lang in Lang::SHOWN {
+        let target = rest
+            .and_then(|r| [r.to_string(), twins(r)].into_iter().map(|r| format!("{}/{r}", lang.slug())).find(|p| paths.contains(p)))
+            .unwrap_or_else(|| format!("{}/index", lang.slug()));
+        let current = if page.section.lang() == Some(lang) { " aria-current=\"true\"" } else { "" };
+        let root = page::root_of(&page.path);
+        write!(out, "<a href=\"{}.html\" data-lang=\"{1}\"{current}><img src=\"{root}assets/logos/{1}.svg\" alt=\"\">{2}</a>", relative(&page.path, &target), lang.slug(), lang.title()).unwrap();
+    }
+    out
+}
+
+/// The menu of the part of the site a page is in.
+fn menu(docs: &Docs, page: &Page) -> String {
+    let mut out = String::new();
+    let link = |path: &str, text: &str| {
+        let current = if path == page.path { " aria-current=\"page\"" } else { "" };
+        format!("<li><a href=\"{}.html\"{current}>{}</a></li>", relative(&page.path, path), escape(text))
+    };
+    let lang = page.section.lang();
+    let title = lang.map_or("Learn Margen".to_string(), |l| l.title().to_string());
+    write!(out, "<h2>{title}</h2><ul>").unwrap();
+    let mut group = String::new();
+    for guide in docs.guides.iter().filter(|g| g.lang == lang) {
+        if guide.group != group && guide.group != "Cookbook" {
+            group = guide.group.clone();
+            write!(out, "</ul><h2>{}</h2><ul>", escape(&group)).unwrap();
+        }
+        let text = if guide.slug == "index" && lang.is_some() { "Overview" } else { &guide.title };
+        out.push_str(&link(&guide.path(), text));
+    }
+    out.push_str("</ul>");
+    if let Some(lang) = lang {
+        write!(out, "<h2>Reference</h2><ul>{}</ul>", link(&format!("{}/reference/index", lang.slug()), "All of it")).unwrap();
+        let mut section = "";
+        for (group, interface, _) in refpages::interfaces(docs, lang) {
+            if group != section {
+                if !section.is_empty() {
+                    out.push_str("</ul></details>");
+                }
+                let here = refpages::interfaces(docs, lang).iter().any(|(g, i, _)| *g == group && page.path == format!("{}/reference/{i}", lang.slug()));
+                write!(out, "<details{}><summary>{}</summary><ul>", if here { " open" } else { "" }, escape(group)).unwrap();
+                section = group;
+            }
+            let path = format!("{}/reference/{interface}", lang.slug());
+            out.push_str(&link(&path, &refpages::title(lang, interface)).replace("_", "_<wbr>"));
+        }
+        out.push_str("</ul></details>");
+    }
+    out.replace("<ul></ul>", "")
+}
+
+/// "On this page".
+fn contents(headings: &[Heading]) -> String {
+    let shown: Vec<&Heading> = headings.iter().filter(|h| h.level == 2).collect();
+    if shown.len() < 2 {
+        return String::new();
+    }
+    let items: String = shown.iter().map(|h| format!("<li><a href=\"#{}\">{}</a></li>", escape(&h.id), escape(&h.text))).collect();
+    format!("<nav class=\"toc\" aria-label=\"On this page\"><h2>On this page</h2><ul>{items}</ul></nav>")
+}
+
+/// Links to the guides before and after this one.
+fn neighbours(docs: &Docs, page: &Page) -> String {
+    let list: Vec<&guides::Guide> = docs.guides.iter().filter(|g| Section::lang(page.section) == g.lang).collect();
+    let Some(at) = list.iter().position(|g| g.path() == page.path) else { return String::new() };
+    let link = |g: &guides::Guide, class: &str, label: &str| format!("<a class=\"{class}\" href=\"{}.html\"><small>{label}</small>{}</a>", relative(&page.path, &g.path()), escape(&g.title));
+    let before = at.checked_sub(1).map(|n| link(list[n], "before", "Before")).unwrap_or_default();
+    let after = list.get(at + 1).map(|g| link(g, "after", "Next")).unwrap_or_default();
+    format!("<nav class=\"neighbours\" aria-label=\"Other guides\">{before}{after}</nav>")
+}
+
+/// Fills what every template has: the title, the way to the root, the language and the Markdown twin.
+fn finish(template: String, title: &str, description: &str, root: &str, lang: Option<Lang>, markdown_twin: &str) -> String {
+    let shown = lang.unwrap_or(Lang::Python).slug();
+    template
+        .replace("{{title}}", &escape(title))
+        .replace("{{description}}", &escape(description))
+        .replace("{{markdown}}", markdown_twin)
+        .replace("{{lang}}", lang.map_or("", Lang::slug))
+        .replace("{{shown-lang}}", shown)
+        .replace("{{repository}}", crate::pages::REPO)
+        .replace("{{root}}", root)
+}
+
+/// One page as HTML. `root` is the way to the site's root.
+pub fn html_page(docs: &Docs, theme: &Theme, paths: &[String], page: &Page, root: &str) -> String {
+    let body = page.html();
+    let lang = page.section.lang();
+    let title = match lang {
+        Some(l) if page.title.contains(l.title()) => page.title.clone(),
+        Some(l) => format!("{} in {}", page.title, l.title()),
+        None => page.title.clone(),
+    };
+    let is_code = page.path.contains("/reference/") && !page.path.ends_with("/index");
+    let heading = if is_code { format!("<code>{}</code>", refpages::breakable(&page.title)) } else { escape(&page.title) };
+    let short = page.short.as_ref().map(|s| format!("<p class=\"short\"><b>In short</b> {}</p>", markdown::inline(s))).unwrap_or_default();
+    let kind = match page.path.as_str() {
+        p if p.contains("/reference/") => "reference",
+        p if p.ends_with("/index") && lang.is_some() => "language",
+        "status" => "status",
+        _ => "guide",
+    };
+    let twin = format!("{}.md", page.path.rsplit('/').next().unwrap_or("index"));
+    let filled = theme
+        .template("page")
+        .replace("{{kind}}", kind)
+        .replace("{{heading}}", &heading)
+        .replace("{{short}}", &short)
+        .replace("{{languages}}", &languages(paths, page))
+        .replace("{{menu}}", &menu(docs, page))
+        .replace("{{contents}}", &contents(&body.headings))
+        .replace("{{neighbours}}", &neighbours(docs, page))
+        .replace("{{content}}", &body.html);
+    finish(filled, &format!("{title} | Margen"), &page.summary, root, lang, &twin)
+}
+
+pub fn json_string(s: &str) -> String {
     let mut o = String::from("\"");
     for c in s.chars() {
         match c {
             '"' => o.push_str("\\\""),
             '\\' => o.push_str("\\\\"),
             '\n' => o.push_str("\\n"),
-            c if (c as u32) < 0x20 => {
-                let _ = write!(o, "\\u{:04x}", c as u32);
-            }
+            c if (c as u32) < 0x20 => write!(o, "\\u{:04x}", c as u32).unwrap(),
             c => o.push(c),
         }
     }
@@ -297,85 +269,95 @@ fn json_str(s: &str) -> String {
     o
 }
 
-pub fn json_string(s: &str) -> String {
-    json_str(s)
-}
-
-/// The search index of a language: interfaces, members and guide sections, as JSON.
-pub fn search_index(docs: &Docs, lang: Lang) -> Result<String, String> {
+/// A language's search index: `[title, address, kind, sentence, other name]` for each guide, section and member.
+/// The addresses are relative to the site's root; the other name is the web's, so that a search for either finds it.
+pub fn search_index(docs: &Docs, lang: Lang, pages: &[Page]) -> String {
     let mut entries: Vec<String> = Vec::new();
-    let mut push = |title: &str, url: &str, kind: &str, summary: &str| {
-        let s: String = markdown::plain(summary).chars().take(140).collect();
-        entries.push(format!("{{\"t\":{},\"u\":{},\"k\":{},\"s\":{}}}", json_str(title), json_str(url), json_str(kind), json_str(&s)));
-    };
-    for g in docs.guides.iter().filter(|g| g.languages.contains(&lang)) {
-        push(&g.title, &format!("guides/{}.html", g.slug), "guide", &g.summary);
-        let md = guides::render(&docs.api, g, lang)?;
-        for h in markdown::render(&md).headings.iter().filter(|h| h.level == 2) {
-            push(&format!("{}: {}", g.title, h.text), &format!("guides/{}.html#{}", g.slug, h.id), "guide", "");
+    let mut push = |fields: [&str; 5]| entries.push(format!("[{}]", fields.map(json_string).join(",")));
+    let mine = |p: &&Page| p.section.lang().is_none_or(|l| l == lang) && !p.path.contains("/reference/");
+    for page in pages.iter().filter(mine) {
+        let kind = if page.section.lang().is_some() { "Guide" } else { "Learn" };
+        push([&page.title, &format!("{}.html", page.path), kind, &markdown::plain(&page.summary), ""]);
+        for h in page.html().headings.iter().filter(|h| h.level == 2 && h.id != "in-your-language") {
+            push([&h.text, &format!("{}.html#{}", page.path, h.id), &page.title, "", ""]);
         }
     }
-    for i in docs.api.interfaces.values() {
-        let page = docs.reference.pages.get(&i.name);
-        let tname = lang::type_name(lang, &i.name);
-        let title = if tname == i.name { i.name.clone() } else { format!("{} ({tname})", i.name) };
-        push(&title, &format!("reference/{}.html", i.name), "interface", &pages::summary_of(docs, i));
-        for m in &i.members {
-            if matches!(m.availability, crate::api::Availability::Skipped { .. }) {
-                continue;
-            }
-            let summary = page.and_then(|p| p.member(&m.name)).map(|d| d.summary()).unwrap_or_default();
-            let name = lang::qualified_name(lang, i, m);
-            let web = format!("{}.{}", i.name, m.name);
-            let title = if markdown::plain(&name) == web { name } else { format!("{name} ({web})") };
-            push(&title, &format!("reference/{}.html#{}", i.name, m.name), m.kind.section(), &summary);
+    for (_, interface, sentence) in refpages::interfaces(docs, lang) {
+        let name = refpages::title(lang, interface);
+        let path = format!("{}/reference/{interface}.html", lang.slug());
+        push([&name, &path, "API", &markdown::plain(sentence), if name == interface { "" } else { interface }]);
+        for m in refpages::members(docs, lang, interface) {
+            let web = if m.web == m.name { String::new() } else { m.web.clone() };
+            push([&m.name, &format!("{path}#{}", m.web), &name, &markdown::plain(&m.sentence), &web]);
         }
     }
-    Ok(format!("[\n{}\n]\n", entries.join(",\n")))
+    format!("[\n{}\n]\n", entries.join(",\n"))
 }
 
-/// Builds the whole site. `brand` is the brand pack directory (fonts, logos, favicons), copied into `assets/`.
-pub fn build(docs: &Docs, theme: &Theme, brand: Option<&Path>) -> Result<Vec<File>, String> {
+/// Builds the whole site. `brand` is the brand pack directory, whose icons are copied into `assets/`.
+pub fn build(docs: &Docs, theme: &Theme, brand: Option<&Path>, options: &Options) -> Result<Vec<File>, String> {
     let mut files: Vec<File> = Vec::new();
-    for p in pages(docs)? {
-        files.push((format!("{}.md", p.path), p.markdown.clone().into_bytes()));
-        files.push((format!("{}.html", p.path), html_page(docs, theme, &p).into_bytes()));
+    let pages = pages(docs)?;
+    let paths: Vec<String> = pages.iter().map(|p| p.path.clone()).collect();
+    for page in &pages {
+        files.push((format!("{}.md", page.path), page.markdown().into_bytes()));
+        files.push((format!("{}.html", page.path), html_page(docs, theme, &paths, page, &page::root_of(&page.path)).into_bytes()));
     }
+    let description = "Build interfaces, make images and edit pages with HTML and CSS, from Python, Bun, Rust, C++ or C.";
+    let home = home::fill(docs, &theme.template("home"))?;
+    files.push(("index.html".into(), finish(home, "Margen: HTML and CSS for any program", description, "", None, "index.md").into_bytes()));
+    files.push(("index.md".into(), home::markdown().into_bytes()));
     for lang in Lang::ALL {
-        files.push((format!("{}/search.json", lang.slug()), search_index(docs, lang)?.into_bytes()));
-        files.push((format!("llms-full-{}.txt", lang.slug()), llms::full(docs, lang)?.into_bytes()));
+        files.push((format!("{}/search.json", lang.slug()), search_index(docs, lang, &pages).into_bytes()));
+        files.push((format!("llms-full-{}.txt", lang.slug()), llms::full(lang, &pages).into_bytes()));
     }
-    files.push(("llms.txt".into(), llms::index(docs).into_bytes()));
-    files.push(("assets/site.css".into(), theme.css.clone().into_bytes()));
-    files.push(("assets/site.js".into(), theme.js.clone().into_bytes()));
+    files.push(("llms.txt".into(), llms::index(&pages).into_bytes()));
     files.push((".nojekyll".into(), Vec::new()));
-    let not_found = Page {
+    let missing = Page {
         path: "404".into(),
-        lang: None,
-        title: "Page not found".into(),
-        description: "This page does not exist.".into(),
-        markdown: "# Page not found\n\nThere is no page here. The [home page](index.md) lists every language; in each, the reference has a page per interface at `<language>/reference/<Interface>.html`.\n".into(),
-        nav_key: String::new(),
+        section: Section::Site,
+        title: "There is no page here".into(),
+        summary: "This address leads nowhere.".into(),
+        short: Some("The page may have moved. Search for it, or start again from the home page.".into()),
+        pieces: vec![Piece::Html { html: "<div class=\"start\"><a class=\"go-first\" href=\"index.html\"><b>Home</b><span>Start again</span></a><a class=\"go-first two\" href=\"learn/index.html\"><b>Learn</b><span>What Margen is</span></a><a class=\"go-first three\" href=\"status.html\"><b>Status</b><span>What works today</span></a></div>".into(), markdown: String::new(), headings: Vec::new() }],
     };
-    files.push(("404.html".into(), html_page(docs, theme, &not_found).into_bytes()));
+    let html = html_page(docs, theme, &paths, &missing, &options.base);
+    files.push(("404.html".into(), rooted(&html, &options.base).into_bytes()));
+    files.extend(theme.assets.iter().cloned());
+    for (name, bytes) in &docs.programs.pictures {
+        files.push((format!("assets/pictures/{name}.png"), bytes.clone()));
+    }
     if let Some(brand) = brand {
-        for (from, to) in [
-            ("fonts/inter/Inter_400Regular.ttf", "assets/fonts/Inter-Regular.ttf"),
-            ("fonts/inter/Inter_700Bold.ttf", "assets/fonts/Inter-Bold.ttf"),
-            ("fonts/poppins/Poppins_700Bold.ttf", "assets/fonts/Poppins-Bold.ttf"),
-            ("fonts/inter/OFL.txt", "assets/fonts/Inter-OFL.txt"),
-            ("fonts/poppins/OFL.txt", "assets/fonts/Poppins-OFL.txt"),
-            ("logos/margen-lockup-light.svg", "assets/margen-lockup-light.svg"),
-            ("logos/margen-lockup-dark.svg", "assets/margen-lockup-dark.svg"),
-            ("logos/margen-symbol-green.svg", "assets/margen-symbol-green.svg"),
-            ("favicons/favicon.svg", "assets/favicon.svg"),
-            ("favicons/favicon-32.png", "assets/favicon-32.png"),
-            ("favicons/favicon-180.png", "assets/apple-touch-icon.png"),
-        ] {
+        for (from, to) in [("favicons/favicon.svg", "assets/favicon.svg"), ("favicons/favicon-32.png", "assets/favicon-32.png"), ("favicons/favicon-180.png", "assets/apple-touch-icon.png")] {
             let bytes = std::fs::read(brand.join(from)).map_err(|e| format!("cannot read {}: {e}", brand.join(from).display()))?;
             files.push((to.to_string(), bytes));
         }
     }
     files.sort_by(|a, b| a.0.cmp(&b.0));
     Ok(files)
+}
+
+/// Makes the relative links of a page at the site's root start at `base`, so that they work from any address.
+fn rooted(html: &str, base: &str) -> String {
+    let mut out = String::new();
+    let mut rest = html;
+    while let Some((at, attribute)) = ["href=\"", "src=\""].iter().filter_map(|a| rest.find(a).map(|n| (n, *a))).min() {
+        let start = at + attribute.len();
+        out.push_str(&rest[..start]);
+        rest = &rest[start..];
+        if !rest.starts_with(['/', '#']) && !rest.starts_with("http") && !rest.starts_with("data:") {
+            out.push_str(base);
+        }
+    }
+    out + rest
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn links_of_the_404_page_start_at_the_base() {
+        assert_eq!(rooted(r##"<a href="x.html"><img src="/m/a.svg"><a href="#c"><a href="https://e.org">"##, "/m/"), r##"<a href="/m/x.html"><img src="/m/a.svg"><a href="#c"><a href="https://e.org">"##);
+    }
 }

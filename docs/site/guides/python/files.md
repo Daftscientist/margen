@@ -1,0 +1,17 @@
+---
+title: Load files
+group: Tasks
+order: 8
+summary: Bring your own HTML from a file or the web.
+short: Margen never opens files or the network. Python does, and hands over the text.
+---
+
+{{program read-file}}
+
+## From the web
+
+Use any HTTP library. Pass the text as `html`, and the address as `base_url`. Short links in the page then have something to start from.
+
+## Styles
+
+Put CSS inside the page, in a `<style>` element. Margen does not fetch the files a `<link>` names. [Loading files](../loading.md) tells you why.
