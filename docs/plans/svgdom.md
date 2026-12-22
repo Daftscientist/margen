@@ -36,6 +36,8 @@ Fixed in this package:
 
 **SMIL, by decision.** `<animate>`, `<set>`, `<animateTransform>` and `<animateMotion>` do not run: a drawing that has them shows its state without the animation. The scope says "SMIL: no" ([PROJECT.md](../PROJECT.md), section 4.1). WebKit's code for it is in the crate and one condition keeps it still; see "A question for the owner" below.
 
+**`<tref>` to a text further down.** WebKit's `<tref>` hears of changes to the text it repeats through DOM mutation events, and those are off by default, in WebKitGTK as in Margen. So a `<tref>` that stands before its text stays empty, and one after it works. SVG 2 has dropped the element.
+
 **Failing tests of the SVG area**, 158 in all. The larger groups:
 
 | Tests | What is missing |
@@ -79,5 +81,5 @@ Measured on the engine together with this branch:
 
 - **`transform` on an inner `<svg>`** and **`visibility: collapse`** on shapes and images: 5 web-platform-tests. The paint halves are `paintcompose`'s; the tree halves go with them, because one without the other clips the content in the wrong place.
 - **A test that a recorded display list of an SVG drawing is the engine's picture**, pixel for pixel, for an `<svg>` in a page, one `<svg>` element and an SVG document (`paintcompose_plumbing.cpp`).
-- **WebKit's own SVG tests in the engine job**: the directory `svg` of LayoutTests, with 451 reference tests (400 pass) and 725 render tree dumps (676 exact). The W3C pages of that suite are laid out at 480 by 360, as WebKit's runner does.
+- **WebKit's own SVG tests in the engine job**: the directory `svg` of LayoutTests, with 451 reference tests (400 pass) and 725 render tree dumps (676 exact). The W3C pages of that suite are laid out at 480 by 360, as WebKit's runner does. Of the 49 dumps that differ, 35 are of pages with SMIL animations, and WebKitGTK does not pass 8 of the others either. The patch gives the cause of each. The new list also takes in 285 dump tests of the painting directories, which `main` fetches but had not listed yet (283 are exact).
 - **Figures** in [TESTING.md](../TESTING.md), [STATUS.md](../STATUS.md) and [ROADMAP.md](../ROADMAP.md).
