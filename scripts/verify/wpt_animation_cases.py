@@ -224,36 +224,66 @@ class Return(Exception):
         self.value = value
 
 
-# What the script's test elements, animations and styles are made into.
+# What the script's test elements, animations and effects are made into: steps that margen_wpt performs in order
+# (webkit/Source/Margen/wpt.cpp, kind "program"). A value the script reads back from the engine (a timing member, the
+# current time, a computed style) is a Sym, which only an assertion may use: it becomes a "check" step that compares
+# what margen_wpt reads when it gets there.
+
+class Sym:
+    """A value read from the engine when the program runs: {what, var, field}."""
+
+    def __init__(self, **read):
+        self.read = read
+
 
 class StyleRecorder:
-    def __init__(self, element):
-        self.element = element
+    def __init__(self, test, element):
+        self.test, self.element = test, element
 
 
-class ElementRecord:
-    """element = createElement(t, tag); its inline style changes are kept in order."""
-
-    def __init__(self, tag):
-        self.tag = tag or "div"
-        self.inline = []
-        self.animations = []
-        self.style = StyleRecorder(self)
+class ElementRef:
+    def __init__(self, test, var):
+        self.test, self.var = test, var
+        self.style = StyleRecorder(test, self)
 
 
-class AnimationRecord:
-    def __init__(self, element, keyframes, timing):
-        self.element, self.keyframes, self.timing = element, keyframes, timing
-        self.samples = []
-        self.any_order = False
-        self.composite = None
+class AnimRef:
+    """The Animation that element.animate() returns."""
+
+    def __init__(self, test, var, element):
+        self.test, self.var, self.element = test, var, element
+
+
+class EffectRef:
+    """animation.effect, or a KeyframeEffect made on its own."""
+
+    def __init__(self, test, var):
+        self.test, self.var = test, var
+
+
+class TimingRef:
+    """What effect.getTiming() or effect.getComputedTiming() returns: reading a member gives a Sym."""
+
+    def __init__(self, var, computed):
+        self.var, self.computed = var, computed
 
 
 class TestRecord:
-    """One call of test(): the elements and animations its body made, and whether it left something out."""
+    """One call of test(): the steps its body made, in order."""
 
     def __init__(self):
-        self.elements = []
+        self.steps = []
+        self.variables = 0
+        self.expect_throw = None  # the error name while the function of assert_throws_js()/assert_throws_dom() runs
+        self.engine_reads = 0  # checks that read the engine; a test without any proves nothing about it
+
+    def new_var(self, prefix):
+        self.variables += 1
+        return "%s%d" % (prefix, self.variables)
+
+    def add(self, step):
+        self.steps.append(step)
+        return step
 
 
 def dashed(name):
@@ -371,15 +401,25 @@ class Interpreter:
     def _install(self):
         g = self.globals.vars
         g.update({"undefined": UNDEFINED, "Infinity": math.inf, "NaN": math.nan, "true": True, "false": False,
-                  "null": None})
+                  "null": None, "MS_PER_SEC": 1000.0, "TIME_PRECISION": 0.0005,
+                  "TypeError": "TypeError", "RangeError": "RangeError", "SyntaxError": "SyntaxError"})
         g["Math"] = {"PI": math.pi, "cos": math.cos, "sin": math.sin, "tan": math.tan, "sqrt": math.sqrt,
                      "abs": abs, "min": min, "max": max}
         g["test"] = self.native_test
         g["createElement"] = self.native_create_element
+        g["createDiv"] = lambda t, doc=None: self.native_create_element(t, "div")
         g["createTestElement"] = self.native_create_test_element
         g["propertyToIDL"] = self.native_property_to_idl
         g["testAnimationSamples"] = lambda *a: self.native_samples(False, *a)
         g["testAnimationSamplesWithAnyOrder"] = lambda *a: self.native_samples(True, *a)
+        g["assert_equals"] = lambda actual, expected, message=None: self.assert_compare(actual, expected, 0, False)
+        g["assert_not_equals"] = lambda actual, expected, message=None: self.assert_compare(actual, expected, 0, True)
+        g["assert_approx_equals"] = lambda actual, expected, tolerance, message=None: self.assert_compare(actual, expected, tolerance, False)
+        # testcommon.js: times are compared at the precision of the API (TIME_PRECISION, twice that for assert_times_equal).
+        g["assert_times_equal"] = lambda actual, expected, message=None: self.assert_compare(actual, expected, 0.001, False)
+        g["assert_time_equals_literal"] = lambda actual, expected, message=None: self.assert_compare(actual, expected, 0.0005, False)
+        g["assert_throws_js"] = lambda error, function, message=None: self.assert_throws(error, function)
+        g["assert_throws_dom"] = lambda error, function, message=None: self.assert_throws(error, function)
         self.natives = set(g)
 
     def native_test(self, function, name, *rest):
@@ -390,18 +430,24 @@ class Interpreter:
         previous, self.current = self.current, record
         try:
             self.call(function, [UNDEFINED])
+            if not record.engine_reads:
+                raise Unsupported("nothing read from the engine")
             self.tests.append((title, record))
         except Unsupported:
             self.skipped += 1
         finally:
             self.current = previous
 
-    def native_create_element(self, t, tag=None, doc=None):
+    def test_record(self):
         if self.current is None:
-            raise Unsupported("element made outside a test")
-        element = ElementRecord(None if tag in (None, UNDEFINED) else js_string(tag))
-        self.current.elements.append(element)
-        return element
+            raise Unsupported("outside a test")
+        return self.current
+
+    def native_create_element(self, t, tag=None, doc=None):
+        test = self.test_record()
+        var = test.new_var("e")
+        test.add({"op": "element", "var": var, "tag": "div" if tag in (None, UNDEFINED) else js_string(tag)})
+        return ElementRef(test, var)
 
     def native_create_test_element(self, t, setup=None):
         if setup in (None, UNDEFINED):
@@ -415,20 +461,58 @@ class Interpreter:
         return re.sub(r"-[a-zA-Z]", lambda m: m.group(0)[1].upper(), property)
 
     def native_samples(self, any_order, animation, idl_name, samples):
-        if not isinstance(animation, AnimationRecord) or not isinstance(samples, list):
+        if not isinstance(animation, AnimRef) or not isinstance(samples, list):
             raise Unsupported("samples of something that is not an animation")
+        test = animation.test
         for sample in samples:
             if not isinstance(sample, dict) or not isinstance(sample.get("expected"), str):
                 raise Unsupported("sample whose expected value is not a string")
-            animation.samples.append({"time": sample["time"], "property": dashed(js_string(idl_name)),
-                                      "expected": sample["expected"]})
-        animation.any_order = any_order
+            test.add({"op": "set-time", "animation": animation.var, "time": json_timing(sample["time"])})
+            test.add({"op": "check", "what": "style", "element": animation.element.var, "field": dashed(js_string(idl_name)),
+                      "expected": sample["expected"], "any_order": any_order})
+            test.engine_reads += 1
+
+    def assert_compare(self, actual, expected, tolerance, negate):
+        """assert_equals(actual, expected), assert_not_equals and assert_approx_equals: a check step when one side is
+        read from the engine, else the constants must agree (the test cannot show anything about the engine)."""
+        if isinstance(expected, Sym) and not isinstance(actual, Sym):
+            actual, expected = expected, actual
+        if not isinstance(actual, Sym):
+            raise Unsupported("assertion that does not read the engine")
+        if isinstance(expected, (Sym, Closure, AnimRef, ElementRef, EffectRef, TimingRef)) or callable(expected):
+            raise Unsupported("expected value that is not a literal")
+        test = self.test_record()
+        step = {"op": "check", "expected": json_value(expected), "negate": negate}
+        step.update(actual.read)
+        if tolerance:
+            step["tolerance"] = tolerance
+        test.add(step)
+        test.engine_reads += 1
+
+    def assert_throws(self, error, function):
+        test = self.test_record()
+        if not isinstance(function, Closure) or not isinstance(error, str):
+            raise Unsupported("assert_throws without a function")
+        before = len(test.steps)
+        test.expect_throw = error
+        try:
+            self.call(function, [])
+        finally:
+            test.expect_throw = None
+        if len(test.steps) == before:
+            raise Unsupported("the function does nothing the engine does")
+        test.steps[-1]["throws"] = error
+        test.engine_reads += 1
 
     # -- calls and members
 
     def call(self, function, args, this=None):
         if callable(function):
-            return function(*args)
+            try:
+                return function(*args)
+            except TypeError as error:
+                # A native called with arguments it does not take (a test() without a name): the script is not one it models.
+                raise Unsupported("call of a native: %s" % error)
         if not isinstance(function, Closure):
             raise Unsupported("call of %r" % (function,))
         scope = Scope(function.scope)
@@ -455,14 +539,33 @@ class Interpreter:
     def get_member(self, obj, name):
         if isinstance(obj, dict):
             return obj.get(name, UNDEFINED)
-        if isinstance(obj, ElementRecord):
+        if isinstance(obj, ElementRef):
             if name == "style":
                 return obj.style
             if name == "animate":
-                return lambda keyframes, timing=UNDEFINED: self.element_animate(obj, keyframes, timing)
+                return lambda keyframes=None, timing=UNDEFINED: self.element_animate(obj, keyframes, timing)
             raise Unsupported("element member " + name)
-        if isinstance(obj, AnimationRecord):
+        if isinstance(obj, AnimRef):
+            test = obj.test
+            if name == "effect":
+                return EffectRef(test, obj.var)
+            if name == "currentTime":
+                return Sym(what="animation", var=obj.var, field="currentTime")
+            if name in ("playState", "pending", "playbackRate"):
+                return Sym(what="animation", var=obj.var, field=name)
+            if name in ("play", "pause", "finish", "cancel", "reverse"):
+                return lambda: self.animation_call(obj, name)
             raise Unsupported("animation member " + name)
+        if isinstance(obj, EffectRef):
+            if name in ("getTiming", "getComputedTiming"):
+                return lambda: TimingRef(obj.var, name == "getComputedTiming")
+            if name == "updateTiming":
+                return lambda timing=UNDEFINED: self.update_timing(obj, timing)
+            raise Unsupported("effect member " + name)
+        if isinstance(obj, TimingRef):
+            return Sym(what="computed" if obj.computed else "timing", var=obj.var, field=name)
+        if isinstance(obj, Sym):
+            raise Unsupported("member of a value read from the engine")
         if isinstance(obj, list):
             if name == "length":
                 return float(len(obj))
@@ -488,21 +591,58 @@ class Interpreter:
 
     def set_member(self, obj, name, value):
         if isinstance(obj, StyleRecorder):
-            obj.element.inline.append([dashed(name), js_string(value)])
+            obj.test.add({"op": "style", "element": obj.element.var, "property": dashed(name), "value": js_string(value)})
+        elif isinstance(obj, AnimRef) and name in ("currentTime", "playbackRate"):
+            if isinstance(value, (Sym, Closure)) or not isinstance(value, float):
+                raise Unsupported("animation.%s set to a non-number" % name)
+            obj.test.add({"op": "set-time" if name == "currentTime" else "set-rate", "animation": obj.var,
+                          "time" if name == "currentTime" else "rate": json_timing(value)})
         elif isinstance(obj, dict):
             obj[name] = value
         else:
             raise Unsupported("assignment to member %s" % name)
 
     def element_animate(self, element, keyframes, timing):
-        if self.current is None:
-            raise Unsupported("animate outside a test")
-        frames = host_keyframes(keyframes)
+        test = element.test
+        step = {"op": "animate", "var": test.new_var("a"), "element": element.var,
+                "keyframes": host_keyframes(keyframes), "timing": {}}
         options, composite = timing_dict(timing)
-        animation = AnimationRecord(element, frames, options)
-        animation.composite = composite
-        element.animations.append(animation)
-        return animation
+        step["timing"] = {k: json_timing(v) for k, v in options.items()}
+        if composite:
+            step["composite"] = composite
+        test.add(step)
+        return AnimRef(test, step["var"], element)
+
+    def animation_call(self, animation, method):
+        step = {"op": "call", "animation": animation.var, "method": method}
+        animation.test.add(step)
+        return UNDEFINED
+
+    def update_timing(self, effect, timing):
+        options, composite = timing_dict(timing)
+        if composite:
+            raise Unsupported("composite in updateTiming")
+        step = {"op": "update-timing", "var": effect.var, "timing": {k: json_timing(v) for k, v in options.items()}}
+        effect.test.add(step)
+        return UNDEFINED
+
+    def new_effect(self, target, keyframes, timing):
+        """new KeyframeEffect(target, keyframes, options). A null target is a scratch element (the engine's host entry
+        points need one; the timing and the keyframes do not depend on it)."""
+        test = self.test_record()
+        if not isinstance(target, (ElementRef, type(None))):
+            raise Unsupported("effect target")
+        element = target.var if target else None
+        if element is None:
+            element = test.new_var("e")
+            test.add({"op": "element", "var": element, "tag": "div"})
+        options, composite = timing_dict(timing)
+        step = {"op": "effect", "var": test.new_var("f"), "element": element, "keyframes": host_keyframes(keyframes),
+                "timing": {k: json_timing(v) for k, v in options.items()}}
+        if composite:
+            step["composite"] = composite
+        test.add(step)
+        return EffectRef(test, step["var"])
 
     # -- expressions
 
@@ -921,7 +1061,9 @@ class _Expr:
                     out.append(js_string(_Expr(self.interp, tokenize(part[1]), self.scope).run()))
             return "".join(out)
         if tk.kind == "ident":
-            if tk.value in ("new", "await", "async", "class", "delete", "void", "this_is_never_used"):
+            if tk.value == "new":
+                return self.constructor_call()
+            if tk.value in ("await", "async", "class", "delete", "void"):
                 raise Unsupported(tk.value)
             if tk.value == "this":
                 return self.scope.lookup("this")
@@ -942,6 +1084,17 @@ class _Expr:
             self.pos = end + 1
             return obj
         raise Unsupported("unexpected %r" % (tk.value,))
+
+    def constructor_call(self):
+        """new KeyframeEffect(target, keyframes, options): the only constructor the tests read use."""
+        name = self.take()
+        if name.kind != "ident" or name.value != "KeyframeEffect" or not self.is_punct("("):
+            raise Unsupported("constructor " + str(name.value))
+        end = match(self.tokens, self.pos)
+        args = self.arguments(self.tokens[self.pos + 1:end])
+        self.pos = end + 1
+        args += [UNDEFINED] * (3 - len(args))
+        return self.interp.new_effect(args[0], args[1], args[2])
 
     def arguments_with_spread(self, tokens):
         if any(tk.kind == "punct" and tk.value == "..." for tk in tokens):
@@ -992,11 +1145,62 @@ class _Expr:
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# The animation-types tests
+# Cases
+
+def json_timing(value):
+    """A number in a timing, a time or a rate: JSON has no Infinity or NaN, so those are strings that margen_wpt reads back."""
+    if isinstance(value, float):
+        if value != value:
+            return "NaN"
+        if value in (math.inf, -math.inf):
+            return "Infinity" if value > 0 else "-Infinity"
+        return int(value) if value == int(value) else value
+    return value
+
+
+def json_value(value):
+    """An expected value of a check: a number (a non-finite one as {"number": "Infinity"}), a string, true, false or null."""
+    if isinstance(value, float) and (value != value or value in (math.inf, -math.inf)):
+        return {"number": json_timing(value)}
+    if isinstance(value, float):
+        return int(value) if value == int(value) else value
+    if isinstance(value, (str, bool)) or value is None:
+        return value
+    if value is UNDEFINED:
+        return {"undefined": True}
+    raise Unsupported("expected value %r" % (value,))
+
 
 def _read(wpt, path):
     with open(os.path.join(wpt, path), encoding="utf-8", errors="replace") as f:
         return f.read()
+
+
+def _skip_statement(tokens, pos):
+    """The index after the statement at pos, for a statement the interpreter cannot run (including the block of one)."""
+    end = statement_end(tokens, pos)
+    for i in range(pos, end):
+        if tokens[i].kind == "punct" and tokens[i].value == "{":
+            close = match(tokens, i)
+            return close + 1 if close >= end else end + 1
+    return end + 1
+
+
+def _run_script(interp, source):
+    """Runs a script's top level statement by statement; a statement that cannot run is stepped over and counted."""
+    tokens = tokenize(source)
+    pos = 0
+    while pos < len(tokens):
+        try:
+            pos = interp.run_statement(tokens, pos, interp.globals)
+        except (Unsupported, Return):
+            interp.skipped += 1
+            pos = _skip_statement(tokens, pos)
+
+
+def _program_case(page, title, record):
+    return {"id": "%s | %s" % (page, title), "area": "Animations and transitions", "kind": "program", "page": page,
+            "steps": record.steps}
 
 
 def animation_types_cases(wpt):
@@ -1008,16 +1212,8 @@ def animation_types_cases(wpt):
         return cases, skipped
     interp = Interpreter()
     for name in ("property-list.js", "property-types.js"):
-        tokens = tokenize(_read(wpt, "%s/%s" % (ANIMATION_TYPES_DIR, name)))
-        scope = interp.globals
-        pos = 0
-        while pos < len(tokens):
-            try:
-                pos = interp.run_statement(tokens, pos, scope)
-            except Unsupported:
-                # A statement the interpreter cannot run at the top level (the property lists and the type objects do not
-                # depend on it); step over it.
-                pos = _skip_statement(tokens, pos)
+        _run_script(interp, _read(wpt, "%s/%s" % (ANIMATION_TYPES_DIR, name)))
+    interp.skipped = 0
     types = interp.globals.vars.get("types")
     for page in sorted(f for f in os.listdir(directory) if f.endswith(".html")):
         text = _read(wpt, "%s/%s" % (ANIMATION_TYPES_DIR, page))
@@ -1029,8 +1225,10 @@ def animation_types_cases(wpt):
         if not isinstance(properties, dict):
             continue
         for property_name, entry in properties.items():
-            setup = entry.get("setup", UNDEFINED) if isinstance(entry, dict) else UNDEFINED
-            for animation_type in (entry.get("types") or []) if isinstance(entry, dict) else []:
+            if not isinstance(entry, dict):
+                continue
+            setup = entry.get("setup", UNDEFINED)
+            for animation_type in entry.get("types") or []:
                 options = UNDEFINED
                 type_name = animation_type
                 if isinstance(animation_type, dict):
@@ -1048,54 +1246,55 @@ def animation_types_cases(wpt):
                     interp.skipped += 1
                 skipped += interp.skipped - before
                 for title, record in interp.tests:
-                    case = _animate_case("%s/%s" % (ANIMATION_TYPES_DIR, page), title, record)
-                    if case is None:
-                        skipped += 1
-                    else:
-                        cases.append(case)
+                    cases.append(_program_case("%s/%s" % (ANIMATION_TYPES_DIR, page), title, record))
     return cases, skipped
 
 
-def _skip_statement(tokens, pos):
-    end = statement_end(tokens, pos)
-    # A statement that starts a block ends at its closing brace, too.
-    for i in range(pos, end):
-        if tokens[i].kind == "punct" and tokens[i].value == "{":
-            return max(match(tokens, i) + 1, end + 1) if match(tokens, i) >= end else end + 1
-    return end + 1
+_SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script>", re.S | re.I)
+_SRC = re.compile(r"""\bsrc\s*=\s*["']([^"']+)["']""", re.I)
+# The testharness.js files themselves: the interpreter's natives stand in for them.
+_HARNESS = ("/resources/testharness.js", "/resources/testharnessreport.js", "/resources/testdriver.js",
+            "/resources/testdriver-vendor.js")
+# The pages that are not tests of the engine's behavior this reader models: the animation-types tests are read from their
+# data files, crash tests and the layout-dependent ones need more than the animation objects.
+_SKIP_DIRS = ("animation-model/animation-types/", "crashtests/", "responsive/")
 
 
-def _animate_case(page, title, record):
-    """The case for one test() of an animation type: the first element that has animations with samples."""
-    elements = [e for e in record.elements if e.animations]
-    if len(elements) != 1:
-        return None
-    element = elements[0]
-    sampled = [a for a in element.animations if a.samples]
-    if len(sampled) != 1 or sampled[0] is not element.animations[-1]:
-        return None
-    last = sampled[0]
-    animations = []
-    for animation in element.animations:
-        spec = {"keyframes": animation.keyframes, "timing": {k: _json_number(v) for k, v in animation.timing.items()}}
-        if animation.composite:
-            spec["composite"] = animation.composite
-        animations.append(spec)
-    case = {"id": "%s | %s" % (page, title), "area": "Animations and transitions", "kind": "animate", "page": page,
-            "element": element.tag, "inline": element.inline, "animations": animations,
-            "samples": [{"time": _json_number(s["time"]), "property": s["property"], "expected": s["expected"]}
-                        for s in last.samples]}
-    if last.any_order:
-        case["any_order"] = True
-    return case
-
-
-def _json_number(value):
-    """A timing member in a case: JSON has no Infinity or NaN, so those are strings."""
-    if isinstance(value, float):
-        if value != value:
-            return "NaN"
-        if value in (math.inf, -math.inf):
-            return "Infinity" if value > 0 else "-Infinity"
-        return int(value) if value == int(value) else value
-    return value
+def page_script_cases(wpt, directory="web-animations"):
+    """(cases, tests left out) of the test pages under directory whose scripts consist of test() calls that this
+    interpreter can follow: the page's own scripts, and the local scripts it loads (data such as gEasingTests, helpers
+    such as createDiv), are run; each test() that makes the engine do something and read something back is a case."""
+    cases, skipped = [], 0
+    root = os.path.join(wpt, directory)
+    pages = []
+    for dirpath, _, files in os.walk(root):
+        for name in files:
+            rel = os.path.relpath(os.path.join(dirpath, name), wpt).replace(os.sep, "/")
+            if name.endswith(".html") and not any(d in rel + "/" and d in rel for d in _SKIP_DIRS) and "-ref" not in name:
+                pages.append(rel)
+    for page in sorted(pages):
+        if any(page.startswith(directory + "/" + d) for d in _SKIP_DIRS):
+            continue
+        text = _read(wpt, page)
+        interp = Interpreter()
+        for match_ in _SCRIPT.finditer(text):
+            attrs, body = match_.group(1), match_.group(2)
+            src = _SRC.search(attrs)
+            if src:
+                target = src.group(1)
+                if target in _HARNESS:
+                    continue
+                if target.startswith("/"):
+                    path = target.lstrip("/")
+                else:
+                    path = os.path.normpath(os.path.join(os.path.dirname(page), target)).replace(os.sep, "/")
+                if not os.path.exists(os.path.join(wpt, path)) or path.startswith("resources/"):
+                    continue
+                _run_script(interp, _read(wpt, path))
+                interp.tests, interp.skipped = [], 0  # the data and helpers it defines run no tests
+            elif body.strip():
+                _run_script(interp, body)
+        skipped += interp.skipped
+        for title, record in interp.tests:
+            cases.append(_program_case(page, title, record))
+    return cases, skipped

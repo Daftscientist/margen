@@ -21,11 +21,31 @@
 //   computed          page, property, specified, expected[]  test_computed_value of css/support/computed-testcommon.js
 //   selector-valid    page, selector, expected[], forgiving  test_valid_selector
 //   selector-invalid  page, selector                     test_invalid_selector
-//   animate           page, element, inline[], animations[], samples[]
-//                                                    web-animations/animation-model/animation-types: make the element,
-//                                                    play each animation (Element.animate() with the keyframes and timing
-//                                                    the test passes), then for each sample set the last animation's
-//                                                    current time and compare the computed value of its property
+//   program           page, steps[]          web-animations tests: perform the steps in order on the loaded page, as the test's
+//                                                    script does (see wpt_animation_cases.py); the first step whose
+//                                                    check or exception differs from the test's is the failure. Steps:
+//                                                      element {var, tag}                  createElement(): in the body
+//                                                      style {element, property, value}    element.style[property] = value
+//                                                      animate {var, element, keyframes, timing, composite}
+//                                                                                          element.animate(): plays
+//                                                      effect {var, element, keyframes, timing, composite}
+//                                                                                          new KeyframeEffect()
+//                                                      update-timing {var, timing}         effect.updateTiming()
+//                                                      set-time {animation, time}          animation.currentTime = time
+//                                                      set-rate {animation, rate}          animation.playbackRate = rate
+//                                                      call {animation, method}            play, pause, finish, cancel, reverse
+//                                                      check {what, ..., expected, negate, tolerance, any_order}
+//                                                                                          a value read from the engine:
+//                                                        what "style": the computed value of property `field` of `element`,
+//                                                        "timing" and "computed": member `field` of effect `var`'s
+//                                                        getTiming() or getComputedTiming(), "animation": member `field`
+//                                                        of animation `var`
+//                                                    A step with "throws" must throw that exception (TypeError, RangeError
+//                                                    or a DOMException name), and a step without it must not. keyframes are
+//                                                    [{offset?, easing?, composite?, properties: [[name, value], ...]}].
+//                                                    The page's clock is not used: the test sets the current time of the
+//                                                    animation it examines, and the page, which never returns to its event
+//                                                    loop during a case, keeps that time.
 // An empty expected[] means "the value itself", as the helpers default. page is a path below --root, loaded at the WPT
 // origin http://web-platform.test/ (its scripts do not run).
 // Output (stdout, flushed per case): id <TAB> PASS|FAIL|ERROR <TAB> detail (tabs and newlines escaped as \t and \n).
@@ -48,11 +68,12 @@
 #include "CSSStyleProperties.h"
 #include "CSSStyleRule.h"
 #include "CSSStyleSheet.h"
+#include "CSSNumericValue.h"
 #include "DOMException.h"
+#include "EffectTiming.h"
 #include "ContainerNodeInlines.h"
 #include "DOMCSSNamespace.h"
 #include "Document.h"
-#include "DocumentAnimationExtension.h"
 #include "DocumentFragment.h"
 #include "DocumentType.h"
 #include "ElementInlines.h"
@@ -72,16 +93,19 @@
 #include "StyledElement.h"
 #include "WebAnimation.h"
 #include "WebAnimationTime.h"
+#include "WebAnimationTimePrecision.h"
 #include <wtf/JSONValues.h>
 #include <wtf/text/StringBuilder.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
 #include <iostream>
 #include <iterator>
 #include <limits>
+#include <map>
 #include <memory>
 #include <string>
 
@@ -577,7 +601,7 @@ Verdict runComputed(LoadedPage& loaded, JSON::Object& testCase)
     return pass();
 }
 
-// ---- Web Animations (web-animations/animation-model/animation-types) ----
+// ---- Web Animations (web-animations/) ----
 
 // The page is a real engine page, so its document has a window and its timeline runs on the window's clock. The cases
 // do not wait for it: as the tests do, they set the current time of the animation under test, and the animation holds
@@ -612,13 +636,13 @@ CompositeOperationOrAuto compositeOrAuto(const String& name)
     return CompositeOperationOrAuto::Auto;
 }
 
-// The keyframes of a case: [{offset?, easing?, composite?, properties: [[name, value], ...]}, ...], which is what
+// The keyframes of a step: [{offset?, easing?, composite?, properties: [[name, value], ...]}, ...], which is what
 // "process a keyframes argument" makes of a keyframes argument, taken apart by scripts/verify/wpt_animation_cases.py.
-Vector<KeyframeEffect::HostKeyframe> hostKeyframes(JSON::Array& keyframes)
+Vector<KeyframeEffect::HostKeyframe> hostKeyframes(JSON::Array* keyframes)
 {
     Vector<KeyframeEffect::HostKeyframe> result;
-    for (unsigned i = 0; i < keyframes.length(); ++i) {
-        auto keyframe = keyframes.get(i)->asObject();
+    for (unsigned i = 0; keyframes && i < keyframes->length(); ++i) {
+        auto keyframe = keyframes->get(i)->asObject();
         if (!keyframe)
             continue;
         KeyframeEffect::HostKeyframe host;
@@ -638,7 +662,7 @@ Vector<KeyframeEffect::HostKeyframe> hostKeyframes(JSON::Array& keyframes)
     return result;
 }
 
-// The timing members a case gives: delay, endDelay, fill, iterationStart, iterations, duration (a number or "auto"),
+// The timing members a step gives: delay, endDelay, fill, iterationStart, iterations, duration (a number or "auto"),
 // direction and easing (the effect's composite is read separately).
 OptionalEffectTiming effectTiming(JSON::Object* timing)
 {
@@ -694,122 +718,406 @@ Vector<String> sortedItems(const String& list)
 }
 
 // The web's name for an exception, as the tests assert it.
-std::string exceptionName(ExceptionCode code)
+String exceptionName(ExceptionCode code)
 {
     if (code == ExceptionCode::TypeError)
-        return "TypeError";
+        return "TypeError"_s;
     if (code == ExceptionCode::RangeError)
-        return "RangeError";
+        return "RangeError"_s;
     auto name = DOMException::name(code);
-    return name.characters() ? name.characters() : "Error";
+    return name.characters() ? String::fromLatin1(name.characters()) : "Error"_s;
 }
 
-// element.animate(keyframes, options) for one animation of a case: {keyframes, timing, composite}.
-// Returns the animation (playing), or the error text of the exception the call throws.
-Ref<WebAnimation> animateElement(Element& element, JSON::Object& spec, std::string& error)
-{
-    Ref document = element.document();
-    Ref effect = KeyframeEffect::create(element, std::nullopt);
-    Ref animation = WebAnimation::create(document, effect.ptr());
-    auto keyframes = spec.getArray("keyframes"_s);
-    if (keyframes) {
-        if (auto result = effect->setKeyframesFromHost(document, hostKeyframes(*keyframes)); result.hasException())
-            error = "the keyframes threw " + exceptionName(result.exception().code());
-    }
-    if (error.empty()) {
-        if (auto result = effect->bindingsUpdateTiming(document, effectTiming(spec.getObject("timing"_s).get())); result.hasException())
-            error = "the timing threw " + exceptionName(result.exception().code());
-    }
-    String composite = spec.getString("composite"_s);
-    if (composite == "add"_s)
-        effect->setBindingsComposite(CompositeOperation::Add);
-    else if (composite == "accumulate"_s)
-        effect->setBindingsComposite(CompositeOperation::Accumulate);
-    if (error.empty()) {
-        // The document's timeline is the window's: the animation is pending until the page's next frame, and holds the
-        // time the case sets in the meantime.
-        if (auto result = animation->play(); result.hasException())
-            error = "play() threw " + exceptionName(result.exception().code());
-    }
-    return animation;
-}
+// A value a check reads: what the script would see (undefined, null, a number, a string or a boolean).
+struct ReadValue {
+    enum class Kind { Undefined, Null, Number, String, Boolean } kind { Kind::Undefined };
+    double number { 0 };
+    String string;
+    bool boolean { false };
 
-// The test element of createElement(t, tagName): in the body (as the SVG tests use it, an SVG element for "path" or
-// "rect"), removed when the case is done.
-struct TestElement {
-    RefPtr<Element> element;
-    ~TestElement()
+    static ReadValue ofNumber(double value) { ReadValue v; v.kind = Kind::Number; v.number = value; return v; }
+    static ReadValue ofString(const String& value) { ReadValue v; v.kind = Kind::String; v.string = value; return v; }
+    static ReadValue ofBoolean(bool value) { ReadValue v; v.kind = Kind::Boolean; v.boolean = value; return v; }
+    static ReadValue null() { ReadValue v; v.kind = Kind::Null; return v; }
+    static ReadValue ofMilliseconds(const WebAnimationTime& time)
     {
-        if (element)
+        if (!time.time())
+            return null();
+        return ofNumber(secondsToWebAnimationsAPITime(*time.time()));
+    }
+
+    std::string describe() const
+    {
+        switch (kind) {
+        case Kind::Undefined:
+            return "undefined";
+        case Kind::Null:
+            return "null";
+        case Kind::Number:
+            return std::to_string(number);
+        case Kind::String:
+            return "\"" + utf8(string) + "\"";
+        case Kind::Boolean:
+            return boolean ? "true" : "false";
+        }
+        return "?";
+    }
+};
+
+// The expected value of a check: a JSON number, string, boolean or null, or {"number": "Infinity"} for a number JSON
+// cannot write, or {"undefined": true}.
+ReadValue expectedValue(JSON::Object& step)
+{
+    auto value = step.getValue("expected"_s);
+    if (!value)
+        return { };
+    switch (value->type()) {
+    case JSON::Value::Type::Null:
+        return ReadValue::null();
+    case JSON::Value::Type::Boolean:
+        return ReadValue::ofBoolean(value->asBoolean().value_or(false));
+    case JSON::Value::Type::Double:
+    case JSON::Value::Type::Integer:
+        return ReadValue::ofNumber(value->asDouble().value_or(0));
+    case JSON::Value::Type::String:
+        return ReadValue::ofString(value->asString());
+    case JSON::Value::Type::Object: {
+        auto object = value->asObject();
+        if (auto number = numberOf(object->getValue("number"_s)))
+            return ReadValue::ofNumber(*number);
+        return { };
+    }
+    default:
+        return { };
+    }
+}
+
+const char* fillName(FillMode mode)
+{
+    switch (mode) {
+    case FillMode::Auto:
+        return "auto";
+    case FillMode::None:
+        return "none";
+    case FillMode::Forwards:
+        return "forwards";
+    case FillMode::Backwards:
+        return "backwards";
+    case FillMode::Both:
+        return "both";
+    }
+    return "auto";
+}
+
+const char* directionName(PlaybackDirection direction)
+{
+    switch (direction) {
+    case PlaybackDirection::Normal:
+        return "normal";
+    case PlaybackDirection::Reverse:
+        return "reverse";
+    case PlaybackDirection::Alternate:
+        return "alternate";
+    case PlaybackDirection::AlternateReverse:
+        return "alternate-reverse";
+    }
+    return "normal";
+}
+
+// effect.getTiming() or effect.getComputedTiming(): one member of it.
+ReadValue timingMember(KeyframeEffect& effect, bool computed, const String& field)
+{
+    auto read = [&](const EffectTiming& timing) -> ReadValue {
+        if (field == "delay"_s)
+            return ReadValue::ofNumber(timing.delay);
+        if (field == "endDelay"_s)
+            return ReadValue::ofNumber(timing.endDelay);
+        if (field == "fill"_s)
+            return ReadValue::ofString(String::fromLatin1(fillName(timing.fill)));
+        if (field == "iterationStart"_s)
+            return ReadValue::ofNumber(timing.iterationStart);
+        if (field == "iterations"_s)
+            return ReadValue::ofNumber(timing.iterations);
+        if (field == "duration"_s) {
+            return WTF::switchOn(timing.duration,
+                [](double duration) { return ReadValue::ofNumber(duration); },
+                [](const Ref<CSSNumericValue>&) { return ReadValue { }; },
+                [](const String& text) { return ReadValue::ofString(text); });
+        }
+        if (field == "direction"_s)
+            return ReadValue::ofString(String::fromLatin1(directionName(timing.direction)));
+        if (field == "easing"_s)
+            return ReadValue::ofString(timing.easing);
+        return { };
+    };
+    if (!computed)
+        return read(effect.getBindingsTiming());
+    auto timing = effect.getBindingsComputedTiming();
+    if (field == "endTime"_s)
+        return ReadValue::ofMilliseconds(timing.endTime);
+    if (field == "activeDuration"_s)
+        return ReadValue::ofMilliseconds(timing.activeDuration);
+    if (field == "localTime"_s)
+        return timing.localTime ? ReadValue::ofMilliseconds(*timing.localTime) : ReadValue::null();
+    if (field == "progress"_s)
+        return timing.progress ? ReadValue::ofNumber(*timing.progress) : ReadValue::null();
+    if (field == "currentIteration"_s)
+        return timing.currentIteration ? ReadValue::ofNumber(*timing.currentIteration) : ReadValue::null();
+    return read(timing);
+}
+
+ReadValue animationMember(WebAnimation& animation, const String& field)
+{
+    if (field == "currentTime"_s) {
+        auto time = animation.bindingsCurrentTime();
+        return time ? ReadValue::ofMilliseconds(*time) : ReadValue::null();
+    }
+    if (field == "pending"_s)
+        return ReadValue::ofBoolean(animation.bindingsPending());
+    if (field == "playbackRate"_s)
+        return ReadValue::ofNumber(animation.playbackRate());
+    if (field == "playState"_s) {
+        switch (animation.bindingsPlayState()) {
+        case WebAnimation::PlayState::Idle:
+            return ReadValue::ofString("idle"_s);
+        case WebAnimation::PlayState::Running:
+            return ReadValue::ofString("running"_s);
+        case WebAnimation::PlayState::Paused:
+            return ReadValue::ofString("paused"_s);
+        case WebAnimation::PlayState::Finished:
+            return ReadValue::ofString("finished"_s);
+        }
+    }
+    return { };
+}
+
+// The state of one program: the objects its variables name. The elements are removed from the body when it ends.
+struct Program {
+    LoadedPage& loaded;
+    std::map<std::string, RefPtr<Element>> elements;
+    std::map<std::string, RefPtr<KeyframeEffect>> effects;
+    std::map<std::string, RefPtr<WebAnimation>> animations;
+    Vector<RefPtr<Element>> attached;
+
+    explicit Program(LoadedPage& loaded) : loaded(loaded) { }
+    ~Program()
+    {
+        for (auto& element : attached)
             (void)element->remove();
     }
 };
 
-Verdict runAnimate(LoadedPage& loaded, JSON::Object& testCase)
+// The effect of an animation or effect step, with the keyframes and timing of the step; the exception it throws, if any.
+std::optional<ExceptionCode> makeEffect(Element& element, JSON::Object& step, RefPtr<KeyframeEffect>& effect)
+{
+    Ref document = element.document();
+    Ref made = KeyframeEffect::create(element, std::nullopt);
+    effect = made.copyRef();
+    if (auto result = made->setKeyframesFromHost(document, hostKeyframes(step.getArray("keyframes"_s).get())); result.hasException())
+        return result.exception().code();
+    if (auto result = made->bindingsUpdateTiming(document, effectTiming(step.getObject("timing"_s).get())); result.hasException())
+        return result.exception().code();
+    String composite = step.getString("composite"_s);
+    if (composite == "add"_s)
+        made->setBindingsComposite(CompositeOperation::Add);
+    else if (composite == "accumulate"_s)
+        made->setBindingsComposite(CompositeOperation::Accumulate);
+    return std::nullopt;
+}
+
+// Performs one step; the exception it throws, if any. `error` is set for a step that cannot be performed at all.
+std::optional<ExceptionCode> perform(Program& program, const String& op, JSON::Object& step, std::string& error)
+{
+    Document& document = *program.loaded.document;
+    auto variable = [&](const char* key) { return utf8(step.getString(String::fromLatin1(key))); };
+    auto element = [&](const char* key) -> RefPtr<Element> {
+        auto found = program.elements.find(variable(key));
+        return found == program.elements.end() ? nullptr : found->second;
+    };
+    auto animation = [&]() -> RefPtr<WebAnimation> {
+        auto found = program.animations.find(variable("animation"));
+        return found == program.animations.end() ? nullptr : found->second;
+    };
+
+    if (op == "element"_s) {
+        String tag = step.getString("tag"_s);
+        auto created = (tag == "path"_s || tag == "rect"_s)
+            ? document.createElementNS(AtomString("http://www.w3.org/2000/svg"_s), AtomString(tag))
+            : document.createElementForBindings(AtomString(tag));
+        if (created.hasException()) {
+            error = "cannot create <" + utf8(tag) + ">";
+            return std::nullopt;
+        }
+        RefPtr<Element> made = created.releaseReturnValue();
+        if (document.body()->appendChild(*made).hasException()) {
+            error = "cannot append <" + utf8(tag) + "> to the body";
+            return std::nullopt;
+        }
+        program.attached.append(made);
+        program.elements[variable("var")] = made;
+        return std::nullopt;
+    }
+    if (op == "style"_s) {
+        RefPtr<Element> base = element("element");
+        auto* target = dynamicDowncast<StyledElement>(base.get());
+        if (!target) {
+            error = "no styled element " + variable("element");
+            return std::nullopt;
+        }
+        (void)target->cssomStyle().setProperty(step.getString("property"_s), step.getString("value"_s), emptyString());
+        return std::nullopt;
+    }
+    if (op == "animate"_s || op == "effect"_s) {
+        auto target = element("element");
+        if (!target) {
+            error = "no element " + variable("element");
+            return std::nullopt;
+        }
+        RefPtr<KeyframeEffect> effect;
+        if (auto thrown = makeEffect(*target, step, effect))
+            return thrown;
+        program.effects[variable("var")] = effect;
+        if (op == "effect"_s)
+            return std::nullopt;
+        Ref made = WebAnimation::create(document, effect.get());
+        // The document's timeline is the window's: the animation is pending until the page's next frame, and holds the
+        // time a step sets in the meantime.
+        if (auto result = made->play(); result.hasException())
+            return result.exception().code();
+        program.animations[variable("var")] = made.ptr();
+        return std::nullopt;
+    }
+    if (op == "update-timing"_s) {
+        auto found = program.effects.find(variable("var"));
+        if (found == program.effects.end()) {
+            error = "no effect " + variable("var");
+            return std::nullopt;
+        }
+        if (auto result = found->second->bindingsUpdateTiming(document, effectTiming(step.getObject("timing"_s).get())); result.hasException())
+            return result.exception().code();
+        return std::nullopt;
+    }
+    if (op == "set-time"_s || op == "set-rate"_s || op == "call"_s) {
+        auto target = animation();
+        if (!target) {
+            error = "no animation " + variable("animation");
+            return std::nullopt;
+        }
+        if (op == "set-time"_s) {
+            double time = numberOf(step.getValue("time"_s)).value_or(0);
+            if (auto result = target->setBindingsCurrentTime(WebAnimationTime::fromMilliseconds(time)); result.hasException())
+                return result.exception().code();
+        } else if (op == "set-rate"_s)
+            target->setPlaybackRate(numberOf(step.getValue("rate"_s)).value_or(1));
+        else {
+            String method = step.getString("method"_s);
+            if (method == "play"_s) {
+                if (auto result = target->bindingsPlay(); result.hasException())
+                    return result.exception().code();
+            } else if (method == "pause"_s) {
+                if (auto result = target->bindingsPause(); result.hasException())
+                    return result.exception().code();
+            } else if (method == "finish"_s) {
+                if (auto result = target->finish(); result.hasException())
+                    return result.exception().code();
+            } else if (method == "cancel"_s)
+                target->cancel();
+            else if (method == "reverse"_s) {
+                if (auto result = target->bindingsReverse(); result.hasException())
+                    return result.exception().code();
+            } else
+                error = "unknown method " + utf8(method);
+        }
+        return std::nullopt;
+    }
+    error = "unknown step " + utf8(op);
+    return std::nullopt;
+}
+
+// A check step: reads the value and compares it with the expected one.
+Verdict check(Program& program, JSON::Object& step)
+{
+    String what = step.getString("what"_s);
+    String field = step.getString("field"_s);
+    ReadValue actual;
+    if (what == "style"_s) {
+        auto found = program.elements.find(utf8(step.getString("element"_s)));
+        if (found == program.elements.end())
+            return { false, "ERROR no element for the check" };
+        actual = ReadValue::ofString(computedValue(*found->second, field).convertToASCIILowercase());
+    } else if (what == "timing"_s || what == "computed"_s) {
+        auto found = program.effects.find(utf8(step.getString("var"_s)));
+        if (found == program.effects.end())
+            return { false, "ERROR no effect for the check" };
+        actual = timingMember(*found->second, what == "computed"_s, field);
+    } else if (what == "animation"_s) {
+        auto found = program.animations.find(utf8(step.getString("var"_s)));
+        if (found == program.animations.end())
+            return { false, "ERROR no animation for the check" };
+        actual = animationMember(*found->second, field);
+    } else
+        return { false, "ERROR unknown check " + utf8(what) };
+
+    ReadValue expected = expectedValue(step);
+    bool negate = false;
+    step.getBoolean("negate"_s, negate);
+    bool anyOrder = false;
+    step.getBoolean("any_order"_s, anyOrder);
+    double tolerance = step.getDouble("tolerance"_s).value_or(0);
+
+    bool equal = actual.kind == expected.kind;
+    if (equal) {
+        switch (actual.kind) {
+        case ReadValue::Kind::Undefined:
+        case ReadValue::Kind::Null:
+            break;
+        case ReadValue::Kind::Number:
+            equal = actual.number == expected.number || (std::isnan(actual.number) && std::isnan(expected.number))
+                || (tolerance > 0 && std::abs(actual.number - expected.number) <= tolerance);
+            break;
+        case ReadValue::Kind::String:
+            equal = anyOrder ? sortedItems(actual.string) == sortedItems(expected.string) : actual.string == expected.string;
+            break;
+        case ReadValue::Kind::Boolean:
+            equal = actual.boolean == expected.boolean;
+            break;
+        }
+    }
+    if (equal != negate)
+        return pass();
+    std::string subject = what == "style"_s ? utf8(field) + " of the element" : utf8(what) + " " + utf8(field);
+    return fail(subject + " is " + actual.describe() + (negate ? ", expected anything else" : ", expected " + expected.describe()));
+}
+
+Verdict runProgram(LoadedPage& loaded, JSON::Object& testCase)
 {
     std::string error;
     if (!loadTestPage(loaded, utf8(testCase.getString("page"_s)), error))
         return { false, "ERROR " + error };
-    Document& document = *loaded.document;
-    if (!document.body())
+    if (!loaded.document->body())
         return { false, "ERROR the page has no body" };
-
-    String tag = testCase.getString("element"_s);
-    if (tag.isEmpty())
-        tag = "div"_s;
-    TestElement holder;
-    auto created = (tag == "path"_s || tag == "rect"_s)
-        ? document.createElementNS(AtomString("http://www.w3.org/2000/svg"_s), AtomString(tag))
-        : document.createElementForBindings(AtomString(tag));
-    if (created.hasException())
-        return { false, "ERROR cannot create <" + utf8(tag) + ">" };
-    holder.element = created.releaseReturnValue();
-    if (document.body()->appendChild(*holder.element).hasException())
-        return { false, "ERROR cannot append the test element" };
-    auto& element = *holder.element;
-    auto* styled = dynamicDowncast<StyledElement>(element);
-    if (!styled)
-        return { false, "ERROR the test element has no style" };
-
-    // The style the test's setup() gives the element (inline-style pairs), then the value the test sets before animating.
-    if (auto inlineStyle = testCase.getArray("inline"_s)) {
-        for (unsigned i = 0; i < inlineStyle->length(); ++i) {
-            auto pair = inlineStyle->get(i)->asArray();
-            if (pair && pair->length() == 2)
-                (void)styled->cssomStyle().setProperty(pair->get(0)->asString(), pair->get(1)->asString(), emptyString());
+    Program program(loaded);
+    auto steps = testCase.getArray("steps"_s);
+    for (unsigned i = 0; steps && i < steps->length(); ++i) {
+        auto step = steps->get(i)->asObject();
+        if (!step)
+            continue;
+        String op = step->getString("op"_s);
+        if (op == "check"_s) {
+            if (auto verdict = check(program, *step); !verdict.pass)
+                return verdict;
+            continue;
         }
-    }
-
-    RefPtr<WebAnimation> last;
-    auto animations = testCase.getArray("animations"_s);
-    for (unsigned i = 0; animations && i < animations->length(); ++i) {
-        auto spec = animations->get(i)->asObject();
-        if (!spec)
-            continue;
-        std::string animateError;
-        last = animateElement(element, *spec, animateError);
-        if (!animateError.empty())
-            return fail(animateError);
-    }
-    if (!last)
-        return { false, "ERROR the case makes no animation" };
-
-    auto samples = testCase.getArray("samples"_s);
-    for (unsigned i = 0; samples && i < samples->length(); ++i) {
-        auto sample = samples->get(i)->asObject();
-        if (!sample)
-            continue;
-        double time = numberOf(sample->getValue("time"_s)).value_or(0);
-        if (auto result = last->setBindingsCurrentTime(WebAnimationTime::fromMilliseconds(time)); result.hasException())
-            return fail("setting the current time threw " + exceptionName(result.exception().code()));
-        String property = sample->getString("property"_s);
-        String expected = sample->getString("expected"_s);
-        String actual = computedValue(element, property).convertToASCIILowercase();
-        // testAnimationSamplesWithAnyOrder: a list whose serialization does not fix the order of its items.
-        bool anyOrder = false;
-        testCase.getBoolean("any_order"_s, anyOrder);
-        if (anyOrder ? sortedItems(actual) != sortedItems(expected) : actual != expected)
-            return fail("at " + std::to_string(static_cast<long long>(time)) + "ms " + utf8(property) + " is \"" + utf8(actual) + "\", expected \"" + utf8(expected) + "\"");
+        auto thrown = perform(program, op, *step, error);
+        if (!error.empty())
+            return { false, "ERROR " + error };
+        String expectedError = step->getString("throws"_s);
+        String thrownName = thrown ? exceptionName(*thrown) : String();
+        if (thrownName != expectedError) {
+            if (expectedError.isEmpty())
+                return fail("the " + utf8(op) + " step threw " + utf8(thrownName));
+            return fail("the " + utf8(op) + " step " + (thrown ? "threw " + utf8(thrownName) : std::string("did not throw")) + ", expected " + utf8(expectedError));
+        }
     }
     return pass();
 }
@@ -895,8 +1203,8 @@ Verdict run(LoadedPage& loaded, JSON::Object& testCase)
         return runSelector(loaded, testCase, true);
     if (kind == "selector-invalid"_s)
         return runSelector(loaded, testCase, false);
-    if (kind == "animate"_s)
-        return runAnimate(loaded, testCase);
+    if (kind == "program"_s)
+        return runProgram(loaded, testCase);
     return { false, "ERROR unknown kind " + utf8(kind) };
 }
 

@@ -11,7 +11,7 @@ import os
 import re
 
 from jsliteral import NotLiteral, assignment_value, call_arguments
-from wpt_animation_cases import animation_types_cases
+from wpt_animation_cases import animation_types_cases, page_script_cases
 
 HTML5LIB_DIR = "html/syntax/parsing/resources"
 QSA_TEST = "dom/nodes/ParentNode-querySelector-All.html"
@@ -276,4 +276,6 @@ def all_cases(wpt):
     """Every case, in the order margen_wpt should run them, and the count of helper calls and tests left out."""
     css, skipped = css_helper_cases(wpt)
     animations, left_out = animation_types_cases(wpt)
-    return _unique(html5lib_cases(wpt)) + qsa_cases(wpt) + css + _unique(animations), skipped + left_out
+    pages, left_out_pages = page_script_cases(wpt)
+    return (_unique(html5lib_cases(wpt)) + qsa_cases(wpt) + css + _unique(animations) + _unique(pages),
+            skipped + left_out + left_out_pages)
