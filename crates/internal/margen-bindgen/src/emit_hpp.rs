@@ -958,7 +958,7 @@ fn handle_class(o: &mut String, s: &Scope, h: &str, methods: &[Method], consts: 
             let (_, _, ret, params) = &ops[0];
             let args: Vec<String> = params.iter().map(|(_, _, t)| cb_arg(t)).collect();
             let _ = writeln!(o, "    /* The C++ function a {h} calls. */\n    using Function = std::function<{ret}({})>;", args.join(", "));
-            let _ = writeln!(o, "    /* A {h} that calls `function`. The engine calls it on the document thread; what it throws is reported to the\n       callback error handler (set_callback_error_handler) and does not reach the engine. */\n    static {h} create(Function function);\n");
+            let _ = writeln!(o, "    /* A {h} that calls `function`. The engine calls it on the thread whose call caused it; what it throws is reported to the\n       callback error handler (set_callback_error_handler) and does not reach the engine. */\n    static {h} create(Function function);\n");
         }
     }
     for c in consts {
@@ -1113,7 +1113,7 @@ pub fn header(m: &Model, plan: &Plan, decls: &Decls) -> String {
         enum_type(&mut o, &s, e);
     }
     for c in &s.callbacks {
-        let _ = writeln!(o, "/* callback {c}: called by the engine on the document thread; its arguments are borrowed for the call. */\nusing {c} = {};\n", callback_function(&s, c));
+        let _ = writeln!(o, "/* callback {c}: called by the engine on the thread whose call caused it; its arguments are borrowed for the call. */\nusing {c} = {};\n", callback_function(&s, c));
     }
 
     // 3. Classes.

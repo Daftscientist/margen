@@ -247,7 +247,7 @@ impl<'a> Conv<'a> {
             }
             Ty::Callback(n) => {
                 let adapter = adapters::callback_adapter_class(n);
-                self.line(format!("if (!{c}.invoke) {{ if ({c}.free_user_data) {c}.free_user_data({c}.user_data); return nullArgument(\"{what}\"); }}"));
+                self.line(format!("if (!{c}.invoke) {{ margen::abi::freeUserData({c}.free_user_data, {c}.user_data); return nullArgument(\"{what}\"); }}"));
                 self.line(format!("WTF::Ref<WebCore::{n}> {var} = {adapter}::create(context, {c});"));
                 format!("WTF::move({var})")
             }
@@ -310,7 +310,7 @@ impl<'a> Conv<'a> {
                     let adapter = adapters::callback_adapter_class(n);
                     self.line(format!("WTF::RefPtr<WebCore::{n}> {var};"));
                     self.line(format!(
-                        "if ({c}.invoke) {var} = {adapter}::create(context, {c}); else if ({c}.free_user_data) {c}.free_user_data({c}.user_data);"
+                        "if ({c}.invoke) {var} = {adapter}::create(context, {c}); else margen::abi::freeUserData({c}.free_user_data, {c}.user_data);"
                     ));
                     format!("WTF::move({var})")
                 }
@@ -366,6 +366,13 @@ fn is_node(m: &Model, iface: &str) -> bool {
 pub(crate) fn function_body(m: &Model, f: &Function) -> String {
     let mut o = String::new();
     let _ = writeln!(o, "MARGEN_API {}\n{{", emit_c::prototype_with(f, false));
+    // Any thread may call this function; the engine runs it on the document thread (docs/BINDINGS.md, section 18).
+    let mut names: Vec<String> = emit_c::c_params(f).into_iter().map(|(_, n, _)| n).collect();
+    if f.status && f.ret != Ty::Undefined {
+        names.push("result".to_string());
+    }
+    names.insert(0, f.c_name.clone());
+    let _ = writeln!(o, "    MARGEN_ON_DOCUMENT_THREAD({});", names.join(", "));
     let has_self = !f.is_static && f.kind != FnKind::Constructor;
     // The engine owns a callback's user data from the call on (section 8): a call that fails before the callback is
     // adopted releases it.
@@ -373,7 +380,7 @@ pub(crate) fn function_body(m: &Model, f: &Function) -> String {
         .params
         .iter()
         .filter(|p| matches!(p.ty.inner(), Ty::Callback(_)))
-        .map(|p| format!("if ({c}.free_user_data) {c}.free_user_data({c}.user_data); ", c = p.c_name))
+        .map(|p| format!("margen::abi::freeUserData({c}.free_user_data, {c}.user_data); ", c = p.c_name))
         .collect();
     let fail = |o: &mut String, cond: &str, ret: &str| {
         if release.is_empty() {
@@ -895,15 +902,15 @@ pub fn group_source(m: &Model, plan: &Plan, decls: &Decls, g: Group) -> String {
     // Handles.
     for h in &d.handles {
         let c = abi::handle(h);
-        let _ = writeln!(o, "MARGEN_API void {c}_release({c}* self)\n{{\n    releaseHandle(self);\n}}\n");
-        let _ = writeln!(o, "MARGEN_API {c}* {c}_retain({c}* self)\n{{\n    return retainHandle(self);\n}}\n");
+        let _ = writeln!(o, "MARGEN_API void {c}_release({c}* self)\n{{\n    MARGEN_ON_DOCUMENT_THREAD({c}_release, self);\n    releaseHandle(self);\n}}\n");
+        let _ = writeln!(o, "MARGEN_API {c}* {c}_retain({c}* self)\n{{\n    MARGEN_ON_DOCUMENT_THREAD({c}_retain, self);\n    return retainHandle(self);\n}}\n");
         let _ = writeln!(o, "MARGEN_API void {c}_release_later({c}* self)\n{{\n    margen_release_later(self, releaseUntyped<{c}>);\n}}\n");
         let root = m.root_of(h);
         if root != *h && adapters::has_downcast(h) {
             let rc = abi::handle(&root);
             let _ = writeln!(
                 o,
-                "MARGEN_API {c}* {c}_downcast({rc}* object)\n{{\n    if (!object)\n        return nullptr;\n    auto& root = fromHandle<{rc}>(object);"
+                "MARGEN_API {c}* {c}_downcast({rc}* object)\n{{\n    MARGEN_ON_DOCUMENT_THREAD({c}_downcast, object);\n    if (!object)\n        return nullptr;\n    auto& root = fromHandle<{rc}>(object);"
             );
             // Check each step down from the root, so every static_cast below is to a class the object really has.
             let mut chain: Vec<String> = m.ancestors(h).into_iter().rev().collect();
@@ -931,6 +938,10 @@ pub fn group_source(m: &Model, plan: &Plan, decls: &Decls, g: Group) -> String {
         let a = abi::array(e);
         let stmt = clear_stmt(e, "array.items[i]");
         let _ = writeln!(o, "MARGEN_API void {a}_free({a} array)\n{{");
+        if stmt.as_deref().is_some_and(|s| !s.starts_with("margen_string_free")) {
+            // The items are handles or nested results: releasing them is a call like any other.
+            let _ = writeln!(o, "    MARGEN_ON_DOCUMENT_THREAD({a}_free, array);");
+        }
         if let Some(s) = stmt {
             let _ = writeln!(o, "    for (size_t i = 0; i < array.len; ++i)\n        {s}");
         }
@@ -967,23 +978,39 @@ pub fn group_source(m: &Model, plan: &Plan, decls: &Decls, g: Group) -> String {
         }
         let _ = writeln!(o, "}}\n");
     }
+    // Releasing handles is a call like any other, so a clear function that releases any is handed to the document thread
+    // whole; one that frees only strings runs where it is called (a string is plain memory).
+    let hand_over = |o: &mut String, name: &str, stmts: &[String]| {
+        if stmts.iter().any(|s| !s.starts_with("margen_string_free")) {
+            let _ = writeln!(o, "    MARGEN_ON_DOCUMENT_THREAD({name}, value);");
+        }
+    };
     for n in &d.dicts_out {
         let r = abi::dict_result(n);
-        let _ = writeln!(o, "MARGEN_API void {r}_clear({r}* value)\n{{\n    if (!value)\n        return;");
+        let mut stmts = Vec::new();
         for (_, cname, f) in emit_c::dict_result_fields(m, n) {
             let optional = !f.required && f.default.is_none() && f.ty.is_plain();
             if optional {
                 continue;
             }
             if let Some(s) = clear_stmt(&f.ty, &format!("value->{cname}")) {
-                let _ = writeln!(o, "    {s}");
+                stmts.push(s);
             }
+        }
+        let _ = writeln!(o, "MARGEN_API void {r}_clear({r}* value)\n{{");
+        hand_over(&mut o, &format!("{r}_clear"), &stmts);
+        let _ = writeln!(o, "    if (!value)\n        return;");
+        for s in &stmts {
+            let _ = writeln!(o, "    {s}");
         }
         let _ = writeln!(o, "    std::memset(value, 0, sizeof(*value));\n}}\n");
     }
     for u in &d.unions_out {
         let r = abi::union_result(u);
-        let _ = writeln!(o, "MARGEN_API void {r}_clear({r}* value)\n{{\n    if (!value)\n        return;\n    switch (value->tag) {{");
+        let stmts: Vec<String> = u.members.iter().filter_map(|mbr| clear_stmt(mbr, &format!("value->value.{}", abi::union_field(mbr)))).collect();
+        let _ = writeln!(o, "MARGEN_API void {r}_clear({r}* value)\n{{");
+        hand_over(&mut o, &format!("{r}_clear"), &stmts);
+        let _ = writeln!(o, "    if (!value)\n        return;\n    switch (value->tag) {{");
         for mbr in &u.members {
             if let Some(s) = clear_stmt(mbr, &format!("value->value.{}", abi::union_field(mbr))) {
                 let _ = writeln!(o, "    case {}:\n        {s}\n        break;", abi::union_tag_value(u, mbr));

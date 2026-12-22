@@ -235,7 +235,7 @@ fn rust_in(m: &Model, t: &Ty, omittable: bool) -> String {
         Ty::Dictionary(d) => format!("&{}", rty(d)),
         Ty::Union(u) if omittable => format!("Option<&{}>", union_rust(u)),
         Ty::Union(u) => format!("&{}", union_rust(u)),
-        Ty::Callback(c) => format!("impl {} + 'static", callback_fn_trait(m, c)),
+        Ty::Callback(c) => format!("impl {} + Send + 'static", callback_fn_trait(m, c)),
         Ty::Sequence(e) => format!("&[{}]", elem_in(e)),
         Ty::Undefined => "()".into(),
         _ => unreachable!(),
@@ -856,7 +856,7 @@ fn emit_handle(o: &mut String, m: &Model, h: &str, consts: &[(String, String, Ty
     let name = rty(h);
     let c = abi::handle(h);
     let _ =
-        writeln!(o, "/// interface `{h}`: a counted reference to an engine object.\n#[repr(transparent)]\npub struct {name}(core::ptr::NonNull<ffi::{c}>);\n");
+        writeln!(o, "/// interface `{h}`: a counted reference to an engine object.\n#[repr(transparent)]\npub struct {name}(core::ptr::NonNull<ffi::{c}>);\n\n// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,\n// section 18), so a handle may be used from any thread, and from several at once.\nunsafe impl Send for {name} {{}}\nunsafe impl Sync for {name} {{}}\n");
     let _ = writeln!(o, "unsafe impl Handle for {name} {{\n    type Raw = ffi::{c};\n    unsafe fn from_owned(raw: *mut ffi::{c}) -> Option<Self> {{\n        core::ptr::NonNull::new(raw).map({name})\n    }}\n    unsafe fn from_borrowed(raw: *mut ffi::{c}) -> Option<Self> {{\n        core::ptr::NonNull::new(ffi::{c}_retain(raw)).map({name})\n    }}\n    fn as_raw(&self) -> *mut ffi::{c} {{\n        self.0.as_ptr()\n    }}\n}}\n");
     let _ = writeln!(o, "impl {name} {{\n    pub unsafe fn from_owned(raw: *mut ffi::{c}) -> Option<Self> {{\n        <Self as Handle>::from_owned(raw)\n    }}\n    pub unsafe fn from_borrowed(raw: *mut ffi::{c}) -> Option<Self> {{\n        <Self as Handle>::from_borrowed(raw)\n    }}\n    pub fn as_raw(&self) -> *mut ffi::{c} {{\n        self.0.as_ptr()\n    }}");
     for (cname, idl, ty, value) in consts {
@@ -908,7 +908,7 @@ fn emit_callback_interface(o: &mut String, m: &Model, h: &str) {
         let _ = writeln!(o, "    {l}");
     }
     let _ = writeln!(o, "    f({})\n}}\n", call_args.join(", "));
-    let _ = writeln!(o, "impl {name} {{\n    /// A {h} that calls `f`. The engine calls it on the document thread.\n    pub fn new(f: impl {tr} + 'static) -> {name} {{\n        let b: Box<Box<dyn {tr}>> = Box::new(Box::new(f));\n        unsafe {{\n            {name}::from_owned(ffi::{c}_new(Some({c}_{snake}_trampoline), Box::into_raw(b) as *mut core::ffi::c_void, Some(free_boxed::<Box<dyn {tr}>>)))\n                .expect(\"the engine could not create the {h}\")\n        }}\n    }}\n}}\n");
+    let _ = writeln!(o, "impl {name} {{\n    /// A {h} that calls `f`. The engine calls it on the thread whose call caused the event, while that call waits.\n    pub fn new(f: impl {tr} + Send + 'static) -> {name} {{\n        let b: Box<Box<dyn {tr}>> = Box::new(Box::new(f));\n        unsafe {{\n            {name}::from_owned(ffi::{c}_new(Some({c}_{snake}_trampoline), Box::into_raw(b) as *mut core::ffi::c_void, Some(free_boxed::<Box<dyn {tr}>>)))\n                .expect(\"the engine could not create the {h}\")\n        }}\n    }}\n}}\n");
 }
 
 fn ffi_rust_scalar(c: &str) -> String {
