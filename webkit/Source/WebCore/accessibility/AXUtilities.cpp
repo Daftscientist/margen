@@ -33,7 +33,8 @@
 #include "CSSValueList.h"
 #include "Document.h"
 #include "DocumentHost.h"
-#include "DocumentView.h"
+#include "LocalFrameViewBase.h"
+#include "LocalFrameViewLayoutContext.h"
 #include "ElementInlines.h"
 #include "HTMLImageElement.h"
 #include "HTMLMapElement.h"
@@ -558,7 +559,7 @@ String roleToString(AccessibilityRole role)
 
 bool needsLayoutOrStyleRecalc(const Document& document)
 {
-    if (RefPtr frameView = document.view()) {
+    if (RefPtr frameView = document.frameView()) {
         if (frameView->needsLayout() || frameView->layoutContext().isLayoutPending())
             return true;
     }
