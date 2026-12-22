@@ -7,15 +7,15 @@ How Margen is tested, what runs on a pull request, and where the results stand. 
 | Check | Runs on | What it checks |
 |---|---|---|
 | [Checks workflow](../.github/workflows/checks.yml) | Every push and pull request, on GitHub's runners | Every file has one owner, Markdown links resolve, the Cargo workspace matches its lock file, the checking tools pass their self-tests, the README's web-platform-tests numbers and replay table match the result files |
-| Crate tests, [`scripts/margen-build`](../scripts/margen-build) | By hand, on Depot | Each crate builds on its own and passes its Rust tests |
-| [Engine workflow](../.github/workflows/engine.yml), [`scripts/margen-engine`](../scripts/margen-engine) | Every pull request to `main`, every push to `main`, on Depot | The whole engine: built, linked and tested end to end, as described below |
-| Script tests, [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) | Every pull request to `main`, every push to `main`, on Depot, as a job of the [engine workflow](../.github/workflows/engine.yml) | The web-platform-tests that are scripts, run under Bun on the engine, and their calls replayed in Python, Rust, C and C++ ([below](#one-test-suite-five-languages)) |
+| Crate tests, [`scripts/margen-build`](../scripts/margen-build) | By hand, on Depot or GitHub Actions ([BUILDING.md](BUILDING.md)) | Each crate builds on its own and passes its Rust tests |
+| [Engine workflow](../.github/workflows/engine.yml), [`scripts/margen-engine`](../scripts/margen-engine) | Every pull request to `main`, every push to `main`, on GitHub's runners. From a checkout, on Depot or GitHub Actions | The whole engine: built, linked and tested end to end, as described below |
+| Script tests, [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) | Every pull request to `main`, every push to `main`, on GitHub's runners, as jobs of the [engine workflow](../.github/workflows/engine.yml). From a checkout, on Depot | The web-platform-tests that are scripts, run under Bun on the engine, and their calls replayed in Python, Rust, C and C++ ([below](#one-test-suite-five-languages)) |
 
-The engine workflow, like the size and security workflows, builds C++ on Depot, so it needs the repository's `DEPOT_TOKEN` secret and `DEPOT_PROJECT` variable (`DEPOT_ORG` for the compiler cache, the script tests and the fuzzers). They are not set yet. Until they are, the engine and size workflows fail for lack of them, the fuzz and sanitizer jobs skip themselves, and the results below come from running the same scripts by hand.
+GitHub's checks run on GitHub-hosted runners. The engine workflow and the script tests need no secret, and run for pull requests from forks too. The size workflow and the security workflow's fuzz and sanitizer jobs still build on Depot, for which the repository has no secret: the size workflow fails for lack of it, the fuzz and sanitizer jobs skip themselves, and their results come from running the same scripts from a checkout.
 
 ## The engine job
 
-The crates hold the engine's C++ (each file in the one crate that owns it, the rest still in `webkit/`). The engine job puts it back together as one tree (as [`scripts/margen-vendor`](../scripts/margen-vendor) does), configures it with [`scripts/configure.sh`](../scripts/configure.sh) and builds it with CMake and Ninja on a Depot builder ([`.depot/engine.Dockerfile`](../.depot/engine.Dockerfile)). The builder keeps the build tree and the compiler cache, so a pull request recompiles only what it changed. Then it runs, in order:
+The crates hold the engine's C++ (each file in the one crate that owns it, the rest still in `webkit/`). The engine job puts it back together as one tree (as [`scripts/margen-vendor`](../scripts/margen-vendor) does), configures it with [`scripts/configure.sh`](../scripts/configure.sh) and builds it with CMake and Ninja in the image of [`.depot/engine.Dockerfile`](../.depot/engine.Dockerfile). A Depot builder keeps the build tree and the compiler cache; a GitHub runner starts without a build tree and gets the compiler cache back. Either way only what changed is compiled again. Then it runs, in order:
 
 | Step | What it runs | Passes when |
 |---|---|---|
@@ -29,11 +29,11 @@ A failed step fails the job; the steps after a failed build are skipped. Results
 
 ### On every pull request, not nightly
 
-The job is fast enough for every pull request. On the 64-core builder, compiling the whole engine from an empty cache takes about 4 minutes. A typical pull request recompiles a few hundred files: the run measured on 2026-12-21 rebuilt 149 targets in 53 seconds and finished every step in 95 seconds. A run that changes nothing takes about 40 seconds. The test steps take seconds: the web-platform-tests subset about 3 seconds and the LayoutTests about 6: 2 for the reftests, 2 for the render tree dumps, 2 for the test of their runner.
+The job is fast enough for every pull request. [BUILDING.md](BUILDING.md#times) has its times on GitHub's runners, where a pull request runs it. On Depot's 64-core builder, compiling the whole engine from an empty cache takes about 4 minutes. A typical pull request recompiles a few hundred files: the run measured on 2026-12-21 rebuilt 149 targets in 53 seconds and finished every step in 95 seconds. A run that changes nothing takes about 40 seconds. The test steps take seconds: the web-platform-tests subset about 3 seconds and the LayoutTests about 6: 2 for the reftests, 2 for the render tree dumps, 2 for the test of their runner.
 
 ## Results
 
-Measured on 2026-12-22 by the engine job, except the script tests, which that job does not run: the results of the row that includes them are from [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun), run by hand. The web-platform-tests figures are the README's. The engine workflow rewrites those after every merge, with the script tests as the baseline has them. The build, plumbing, feature-test and LayoutTests rows were measured on the paintcompose branch the same day, with the fonts of the CI image.
+Measured on 2026-12-22 by the engine job, except the script tests, which that job does not run: the results of the row that includes them are from [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun), which the engine workflow runs in jobs of its own. The web-platform-tests figures are the README's. The engine workflow rewrites those after every merge, with the script tests as the baseline has them. The build, plumbing, feature-test and LayoutTests rows were measured on the paintcompose branch the same day, with the fonts of the CI image.
 
 | Step | Result |
 |---|---|
@@ -107,6 +107,8 @@ A reftest is a page with a reference page that must look the same (`rel=match`) 
 
 **A pass.** A test passes when every `rel=mismatch` reference differs and at least one `rel=match` reference is equal and, if that reference has references of its own, they hold too. References may loop back: `text-indent-115.xht` matches a reference that matches a second one that matches the first again. Reaching a file that is already on the chain ends the chain there, so a loop passes when every comparison in it passes, and a failing comparison or a mismatch that holds the wrong way inside a loop still fails the test.
 
+**Which directories.** The script names the directories it scans: 39 modules of `css/`, `html/rendering/`, `svg/` and `web-animations/`. Since 2026-12-22 [`scripts/fetch-wpt.sh`](../scripts/fetch-wpt.sh) also fetches every other directory in the [scope](#the-scope), 35 of them in `css/`, for the script tests that run under Bun. Their reftests are not in the full tier, which would otherwise have grown without anyone deciding so. A directory joins by being added to the script's list, with its rows of `excluded.tsv`.
+
 **The quick sample.** [`tests/reftests/quick.txt`](../tests/reftests/quick.txt) is a fixed sample. When the manifest is regenerated it keeps the sample and drops only the tests that are no longer selected; `--resample-quick` draws it again.
 
 The runner's judging and the list are tested without the engine or a WPT checkout: `python3 -I tests/reftests/test_run_reftests.py` (chains and loops, on synthetic graphs) and `python3 -I tests/reftests/test_reftest_manifest.py` (the list).
@@ -175,7 +177,11 @@ scripts/verify/wpt-bun/margen-wpt-bun --keep                   # also bring back
 scripts/verify/wpt-bun/margen-wpt-bun --update-baseline        # also write the baseline with this run's rows
 ```
 
-The job runs on a Depot builder and needs what `scripts/margen-engine` needs. It builds `libmargen.so` from the crates, not the whole engine, and takes about 7 to 9 minutes with a warm cache. It fails when a test of the baseline stops passing, or when a language differs from Bun. The [engine workflow](../.github/workflows/engine.yml) runs it as a job of its own, beside the engine job. The engine job has no Bun, so it reports this part of the baseline as not checked and compares the rest.
+That command builds on [Depot](BUILDING.md#depot), also when `MARGEN_BUILDER` is not set. It builds `libmargen.so` from the crates, not the whole engine, and takes about 7 to 9 minutes with a warm cache. It fails when a test of the baseline stops passing, or when a language differs from Bun.
+
+**On GitHub** the [engine workflow](../.github/workflows/engine.yml) runs the same steps ([`ci.sh`](../scripts/verify/wpt-bun/ci.sh), [`job.sh`](../scripts/verify/wpt-bun/job.sh)) on every pull request to `main` and every push to `main`, on GitHub's own runners and without any secret. A runner has 4 cores where the Depot builder has 64, so the work is divided. One job builds the library and the replayers, with the compiler's output kept in the GitHub Actions cache. Six jobs side by side each run and replay every sixth page. A last job, [`combine.py`](../scripts/verify/wpt-bun/combine.py), checks that no part, page or language is missing and compares the whole with the baseline. To run it on a branch that has no pull request: `gh workflow run engine.yml --ref BRANCH`. `MARGEN_BUILDER=gha` does not start it from a checkout, as it does for `margen-build` and `margen-engine`: the command says so and stops.
+
+The engine job has no Bun, so it reports this part of the baseline as not checked and compares the rest.
 
 ### Running a page under Bun
 
@@ -233,7 +239,7 @@ What must be the same:
 - **Identity.** A node that comes back a second time is the same object in the language, and two different nodes never are. In Python the wrappers' own equality and hash decide that, and in C the address, which is the C interface's rule. In Rust and C++ objects are found by address, and `==` must agree: equal to the object kept from before, and not equal to the last other one.
 - **Callbacks.** The same calls, in the same order, with the same arguments.
 
-A step the language's API does not have cannot be made. If it might have changed the document, the rest of that test cannot be compared either, so the replay of the test stops there. The table counts both as steps beyond the API. This is most of Python's column: its package has 7 interfaces so far. **For Python the replay is therefore only a first part**: no page has been replayed to its end, and "0 mismatches" speaks for the calls it could make. It grows by itself as the package does.
+A step the language's API does not have cannot be made. If it might have changed the document, the rest of that test cannot be compared either, so the replay of the test stops there. The table counts both as steps beyond the API. **Python is the open item.** The `margen` package for Python holds only a sample of the API, 7 interfaces, so it can make 0.5% of the calls. No page has been replayed to its end in Python, and its "0 mismatches" speaks only for the few calls it could make: it does not say that Python passes these tests. The full API for Python is planned ([STUBS.md](STUBS.md#bindings-on-the-real-engine-2026-12-22)), and the replay covers more of it by itself as the package grows.
 
 <!-- replay-results:begin -->
 | Language | Test pages replayed | Replayed to the end | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Known differences | Mismatches |
@@ -245,7 +251,7 @@ A step the language's API does not have cannot be made. If it might have changed
 
 Replayed on 2026-12-22 at commit [`f834ec24`](https://github.com/Daftscientist/margen/commit/f834ec243fd9436900f3da14ae776d2ff2b512ae) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,768 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
 Not in the callbacks column: up to 145 deliveries of mutation records per language, where the replay called the function itself, as a host's event loop does.
-Python's package has a first part of the API, so none of its replays reach the end of their page: it makes 0.5% of the calls, and a replay stops at the first change it cannot make.
+**Python is only sampled.** Its package holds a small part of the API, so it can make 0.5% of the calls, and none of its replays reach the end of their page; its mismatches count only the calls it made. The full API is planned.
 <!-- replay-results:end -->
 
 The table is written by [`replay-readme.py`](../scripts/verify/wpt-bun/replay-readme.py) from [`tests/wpt/replay-summary.json`](../tests/wpt/replay-summary.json), the totals of the last recorded run, and its `--check-committed` fails when the two differ. The counts for each test are in the run's `replay/replay.tsv`, and the functions each language lacks in `replay/not-in-api.tsv`. To record a run:
@@ -294,7 +300,7 @@ The results depend on the fonts installed, so baselines are always taken from th
 
 ## Running it yourself
 
-`scripts/margen-engine` runs the same job from a checkout. It needs the Depot CLI, a Depot token and a Depot project (`DEPOT_TOKEN`, `DEPOT_PROJECT`), and writes the results to `build/.margen-engine/result/`.
+`scripts/margen-engine` runs the same job from a checkout. It runs on Depot or on GitHub Actions ([BUILDING.md](BUILDING.md)), and writes the results to `build/.margen-engine/result/`.
 
 ```bash
 scripts/margen-engine                              # every step, as CI runs it

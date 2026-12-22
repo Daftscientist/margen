@@ -137,7 +137,7 @@ Measured on 2026-12-22 at commit [`2da4fa02`](https://github.com/Daftscientist/m
 
 ### One test suite, five languages
 
-Most of those tests are JavaScript. [Bun](https://bun.sh) runs them once, on Margen's own `window` and `document`, and every call they make is written down with its answer. Bun reaches the engine through a layer made for these tests, not through the `margen` package for Bun, so that package is not tested here. Then the same calls are made again from Rust, C and C++, and from Python as far as its package goes, through the API you would use. Each language must get the same strings, the same errors, the same callbacks in the same order, and the same object when the same node comes back.
+Most of those tests are JavaScript. [Bun](https://bun.sh) runs them once, on Margen's own `window` and `document`, and every call they make is written down with its answer. Bun reaches the engine through a layer made for these tests, not through the `margen` package for Bun, so that package is not tested here. Then the same calls are made again from Rust, C and C++ through the API you would use. Python makes only the few its package has so far; its full API is planned. Each language must get the same strings, the same errors, the same callbacks in the same order, and the same object when the same node comes back.
 
 <p align="center">
   <picture>
@@ -157,7 +157,7 @@ Most of those tests are JavaScript. [Bun](https://bun.sh) runs them once, on Mar
 | C++ | 9,695 | 9,085,843 | 1,517 | 918,818 | 0 | 0 |
 
 Replayed on 2026-12-22 at commit [`f834ec24`](https://github.com/Daftscientist/margen/commit/f834ec243fd9436900f3da14ae776d2ff2b512ae) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,768 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
-Python's package has a first part of the API, so none of its replays reach the end of their page: it makes 0.5% of the calls, and a replay stops at the first change it cannot make.
+**Python is only sampled.** Its package holds a small part of the API, so it can make 0.5% of the calls, and none of its replays reach the end of their page; its mismatches count only the calls it made. The full API is planned.
 <!-- replay-results:end -->
 
 [How it works, and what a replay cannot test](docs/TESTING.md#one-test-suite-five-languages).

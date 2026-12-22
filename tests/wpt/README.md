@@ -32,7 +32,7 @@ The CSS modules read for the CSSOM, computed-style and animation areas are liste
 
 ## The script tests run under Bun
 
-[`scripts/verify/wpt-bun/run.py`](../../scripts/verify/wpt-bun/run.py) runs each page in its own Bun process, with a Margen window and document as the globals of its scripts. [docs/TESTING.md](../../docs/TESTING.md#running-a-page-under-bun) explains how. They need Bun and `libmargen.so`, which the integrated engine's job does not have, so they have a job of their own in the [engine workflow](../../.github/workflows/engine.yml), which is this command:
+[`scripts/verify/wpt-bun/run.py`](../../scripts/verify/wpt-bun/run.py) runs each page in its own Bun process, with a Margen window and document as the globals of its scripts. [docs/TESTING.md](../../docs/TESTING.md#running-a-page-under-bun) explains how. They need Bun and `libmargen.so`, which the integrated engine's job does not have, so they have jobs of their own in the [engine workflow](../../.github/workflows/engine.yml), on GitHub's runners. From a checkout, this command runs the same steps on Depot:
 
 ```bash
 scripts/verify/wpt-bun/margen-wpt-bun                       # compares with the baseline, and replays the calls in each language

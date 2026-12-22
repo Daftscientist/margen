@@ -28,12 +28,24 @@ What works today, part by part. The [README](../README.md) has the short version
 | **Support and internal**<br>[`support/`](../crates/support/README.md), [`internal/`](../crates/internal/README.md) | **Done.** Fonts and text, image decoding, resource loading, WebKit's base library, Skia and the build and binding tools build and pass their tests; `engine-tests` checks twelve crates together. `webleaf`, Rust libraries measured against WebKit's, is not used by the engine yet |
 | **Release size**<br>[Measurements and budgets](SIZE.md) | The Size workflow measures library archives and the stripped HTML-to-PNG and integrated engine programs on Depot. The engine uses system ICU |
 
-**Checks that run on Depot.** The engine job, the bindings' run on the engine, the fuzzers and sanitizers, and the size report build C++ on [Depot](https://depot.dev). Their GitHub workflows need the repository's `DEPOT_TOKEN` secret (the `DEPOT_PROJECT` and `DEPOT_ORG` variables are set), which is not set yet: the engine and size workflows and the bindings workflow's engine job fail for lack of it, and the fuzz and sanitizer jobs skip themselves. Until then these checks run by hand with the scripts in [`scripts/`](../scripts/README.md) (`margen-build`, `margen-bindings`, `margen-engine`, `margen-fuzz`, `margen-sanitize`).
+**Where the checks run.** The engine job and the script tests under Bun build C++ on GitHub's own runners, on every pull request to `main`, and need no secret; the same scripts also build on [Depot](https://depot.dev) from a checkout ([BUILDING.md](BUILDING.md)). The bindings' run on the engine, the fuzzers and sanitizers, and the size report still build on Depot only. The repository has no Depot secret, so on GitHub the size workflow and the bindings workflow's engine job fail for lack of it, and the fuzz and sanitizer jobs skip themselves. Those checks run from a checkout with the scripts in [`scripts/`](../scripts/README.md) (`margen-bindings`, `margen-fuzz`, `margen-sanitize`).
 
 Every crate runs its engine code on one engine thread, started on first use, so crates share one program. How Stage 1 was reached is in [docs/plans/stage1-link.md](plans/stage1-link.md) and in each crate's README.
 
-**The whole engine, tested.** The crates' code, put back together as one CMake build of the whole engine, is built, linked and tested by the [engine workflow](../.github/workflows/engine.yml): the plumbing programs that check how the crates' parts are wired, the feature tests, the web-platform-tests subset below and 1,682 of WebKit's own reference tests, of which 1,440 pass ([docs/TESTING.md](TESTING.md)). A test that passed and stops passing fails the run. The workflow is set up to run on every pull request; see the note on Depot above, since no run has finished on GitHub yet, and the figures here are from a measurement on 2026-12-22. Before the crates became the source (2026-12-16) the same build passed the reference tests in `tests/golden/` (last fully verified 2026-11-25, commit `a4f3408a`); those results remain the target the crates must match.
+**The whole engine, tested.** The crates' code, put back together as one CMake build of the whole engine, is built, linked and tested by the [engine workflow](../.github/workflows/engine.yml): the plumbing programs that check how the crates' parts are wired, the feature tests, the web-platform-tests subset below and 1,682 of WebKit's own reference tests, of which 1,440 pass ([docs/TESTING.md](TESTING.md)). A test that passed and stops passing fails the run. The workflow runs on every pull request; the figures here are from a measurement on 2026-12-22. Before the crates became the source (2026-12-16) the same build passed the reference tests in `tests/golden/` (last fully verified 2026-11-25, commit `a4f3408a`); those results remain the target the crates must match.
 
 ## Web-platform-tests
+
+Two parts, measured on 2026-12-22:
+
+| Part | Enrolled tests passing | What runs it |
+|---|---:|---|
+| Reftests, and script tests whose data is read without running them, on the whole engine | 19,985 of 21,757 (91.9%) | The engine job |
+| Script tests run as written under Bun, on `libmargen` | 206,360 of 323,363 (63.8%) | The script test jobs |
+| Both | 226,345 of 345,120 (65.6%) | |
+
+The second part was enrolled on 2026-12-22. It took coverage from 24.0% to 47.6% of the applicable test files, and conformance down from 91.9% to 65.6%, because it has the tests of parts the window does not have yet, above all layout and running animations.
+
+**One test suite, five languages.** The calls those script tests make under Bun are replayed through the other languages' APIs ([how](TESTING.md#one-test-suite-five-languages)). Rust, C and C++ make every call and get what Bun got, but for differences that are listed with their reasons. Python does not yet: its package holds only a sample of the API and can make 0.5% of the calls. The full Python API is planned. The `margen` package for Bun is not what runs the pages, so they do not test it.
 
 The results per area are in the [README](../README.md#web-platform-tests-results), and [TESTING.md](TESTING.md#web-platform-tests-conformance-and-coverage) says how they are measured.

@@ -65,10 +65,10 @@ def table(summary, document="README.md"):
     for key, name in LANGUAGES:
         s = summary["languages"][key]
         if s["traces_complete"] < s["traces"]:
-            lines.append("%s's package has a first part of the API, so %s of its replays reach the end of their page: it "
-                         "makes %.1f%% of the calls, and a replay stops at the first change it cannot make." % (
-                             name, n(s["traces_complete"]) if s["traces_complete"] else "none",
-                             100.0 * s["translated"] / s["engine_steps"]))
+            lines.append("**%s is only sampled.** Its package holds a small part of the API, so it can make %.1f%% of the calls, and "
+                         "%s of its replays reach the end of their page; its mismatches count only the calls it made. The full "
+                         "API is planned." % (name, 100.0 * s["translated"] / s["engine_steps"],
+                                              n(s["traces_complete"]) if s["traces_complete"] else "none"))
     return "\n".join(lines)
 
 
@@ -126,7 +126,7 @@ def selftest():
     assert not validate(s), validate(s)
     t = table(s)
     assert "| C++ | 2 | 7 | 1 | 3 | 3 | 0 |" in t and "](tests/wpt/replay-known.tsv)" in t, t
-    assert "C++'s package has a first part of the API, so 1 of its replays" in t and "makes 70.0% of the calls" in t, t
+    assert "**C++ is only sampled.**" in t and "can make 70.0% of the calls, and 1 of its replays" in t, t
     full = table(s, os.path.join("docs", "TESTING.md"))
     assert "| C++ | 2 | 1 | 7 | 1 | 3 | 3 | 4 | 0 |" in full and "](../tests/wpt/replay-known.tsv)" in full, full
     assert "up to 1 deliveries of mutation records" in full and "mutation records" not in t, full
