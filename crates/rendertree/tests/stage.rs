@@ -1,7 +1,7 @@
 //! The render stage contract on its own: the real `RenderStageServices` (compiled from the vendored engine source) driven
 //! through the shim, with no document, renderer, layout engine or painter behind it.
 //!
-//! These are the document-free checks of `webkit/Source/Margen/g5_plumbing.cpp` `main()` (lines 826-900), one test per group.
+//! These are the document-free checks of `native/Source/Margen/g5_plumbing.cpp` `main()` (lines 826-900), one test per group.
 //! The engine test runs them against a live page; here the page's renderer and its detached `Document` are opaque identities, and
 //! the "integrated" context (filled by the engine's stage registrar) is a context whose clients are installed explicitly. Checks
 //! that need the engine itself (automatic contexts on a loaded page, `RenderTreeBuilder`, navigation teardown, the real layout and

@@ -32,13 +32,14 @@
 namespace WebCore {
 namespace Style {
 
-// <'justify-self'> = auto | normal | stretch | <baseline-position> | <overflow-position>? [ <self-position> | left | right ]
+// <'justify-self'> = auto | [ <overflow-position>? normal ] | stretch | <baseline-position> | <overflow-position>? [ <self-position> | left | right ]
 // https://drafts.csswg.org/css-align/#propdef-justify-self
+// <self-position> also has flow-start and flow-end; flex-start and flex-end compute to them (PrimaryKind::FlexStart, FlexEnd).
 // Additional values, `anchor-center` added to <self-position> by CSS Anchor Positioning.
 // https://drafts.csswg.org/css-anchor-position-1/#anchor-center
 struct JustifySelf {
     constexpr JustifySelf(CSS::Keyword::Auto);
-    constexpr JustifySelf(CSS::Keyword::Normal);
+    constexpr JustifySelf(CSS::Keyword::Normal, std::optional<OverflowPosition> = std::nullopt);
     constexpr JustifySelf(CSS::Keyword::Stretch);
     constexpr JustifySelf(CSS::Keyword::Baseline, std::optional<BaselineAlignmentPreference> = std::nullopt);
     constexpr JustifySelf(CSS::Keyword::Center, std::optional<OverflowPosition> = std::nullopt);
@@ -48,6 +49,8 @@ struct JustifySelf {
     constexpr JustifySelf(CSS::Keyword::SelfEnd, std::optional<OverflowPosition> = std::nullopt);
     constexpr JustifySelf(CSS::Keyword::FlexStart, std::optional<OverflowPosition> = std::nullopt);
     constexpr JustifySelf(CSS::Keyword::FlexEnd, std::optional<OverflowPosition> = std::nullopt);
+    constexpr JustifySelf(CSS::Keyword::FlowStart, std::optional<OverflowPosition> = std::nullopt);
+    constexpr JustifySelf(CSS::Keyword::FlowEnd, std::optional<OverflowPosition> = std::nullopt);
     constexpr JustifySelf(CSS::Keyword::Left, std::optional<OverflowPosition> = std::nullopt);
     constexpr JustifySelf(CSS::Keyword::Right, std::optional<OverflowPosition> = std::nullopt);
     constexpr JustifySelf(CSS::Keyword::AnchorCenter, std::optional<OverflowPosition> = std::nullopt);
@@ -115,8 +118,8 @@ constexpr JustifySelf::JustifySelf(CSS::Keyword::Auto)
 {
 }
 
-constexpr JustifySelf::JustifySelf(CSS::Keyword::Normal)
-    : JustifySelf { PrimaryKind::Normal }
+constexpr JustifySelf::JustifySelf(CSS::Keyword::Normal, std::optional<OverflowPosition> overflow)
+    : JustifySelf { PrimaryKind::Normal, overflow }
 {
 }
 
@@ -161,6 +164,17 @@ constexpr JustifySelf::JustifySelf(CSS::Keyword::FlexStart, std::optional<Overfl
 }
 
 constexpr JustifySelf::JustifySelf(CSS::Keyword::FlexEnd, std::optional<OverflowPosition> overflow)
+    : JustifySelf { PrimaryKind::FlexEnd, overflow }
+{
+}
+
+// flow-start and flow-end are the same computed values as flex-start and flex-end.
+constexpr JustifySelf::JustifySelf(CSS::Keyword::FlowStart, std::optional<OverflowPosition> overflow)
+    : JustifySelf { PrimaryKind::FlexStart, overflow }
+{
+}
+
+constexpr JustifySelf::JustifySelf(CSS::Keyword::FlowEnd, std::optional<OverflowPosition> overflow)
     : JustifySelf { PrimaryKind::FlexEnd, overflow }
 {
 }
@@ -228,10 +242,10 @@ constexpr bool JustifySelf::canHaveOverflowPosition(PrimaryKind primary)
 {
     switch (primary) {
     case PrimaryKind::Auto:
-    case PrimaryKind::Normal:
     case PrimaryKind::Stretch:
     case PrimaryKind::Baseline:
         return false;
+    case PrimaryKind::Normal:
     case PrimaryKind::Center:
     case PrimaryKind::Start:
     case PrimaryKind::End:
@@ -255,7 +269,7 @@ template<typename... F> constexpr decltype(auto) JustifySelf::switchOn(F&&... f)
     case PrimaryKind::Auto:
         return visitor(CSS::Keyword::Auto { });
     case PrimaryKind::Normal:
-        return visitor(CSS::Keyword::Normal { });
+        return visitOverflowPosition(CSS::Keyword::Normal { }, overflowPosition(), visitor);
     case PrimaryKind::Stretch:
         return visitor(CSS::Keyword::Stretch { });
     case PrimaryKind::Baseline:
@@ -271,9 +285,10 @@ template<typename... F> constexpr decltype(auto) JustifySelf::switchOn(F&&... f)
     case PrimaryKind::SelfEnd:
         return visitOverflowPosition(CSS::Keyword::SelfEnd { }, overflowPosition(), visitor);
     case PrimaryKind::FlexStart:
-        return visitOverflowPosition(CSS::Keyword::FlexStart { }, overflowPosition(), visitor);
+        // CSS Align 3: flex-start computes to flow-start.
+        return visitOverflowPosition(CSS::Keyword::FlowStart { }, overflowPosition(), visitor);
     case PrimaryKind::FlexEnd:
-        return visitOverflowPosition(CSS::Keyword::FlexEnd { }, overflowPosition(), visitor);
+        return visitOverflowPosition(CSS::Keyword::FlowEnd { }, overflowPosition(), visitor);
     case PrimaryKind::Left:
         return visitOverflowPosition(CSS::Keyword::Left { }, overflowPosition(), visitor);
     case PrimaryKind::Right:

@@ -102,6 +102,7 @@ private:
     String serializeLonghands() const;
     String serializeLonghands(unsigned lengthLimit, ASCIILiteral separator = " "_s) const;
     String serializeLonghandsOmittingInitialValues() const;
+    String serializeListStyle() const;
     String serializeLonghandsOmittingTrailingInitialValue(ASCIILiteral separator = " "_s) const;
 
     String serializeCommonValue() const;

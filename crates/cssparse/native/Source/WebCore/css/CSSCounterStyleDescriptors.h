@@ -32,6 +32,7 @@
 namespace WebCore {
 
 class CSSValue;
+enum CSSValueID : uint16_t;
 class StyleProperties;
 
 struct CSSCounterStyleDescriptors {
@@ -97,6 +98,8 @@ struct CSSCounterStyleDescriptors {
 
     // create() is prefered here rather than a custom constructor, so that the Struct still classifies as an aggregate.
     static CSSCounterStyleDescriptors create(AtomString name, const StyleProperties&);
+    // The anonymous counter style a symbols() function defines.
+    static CSSCounterStyleDescriptors createForSymbolsFunction(System, Vector<Symbol>&&);
     bool operator==(const CSSCounterStyleDescriptors& other) const
     {
         // Intentionally doesn't check m_isExtendedResolved.
@@ -167,6 +170,7 @@ CSSCounterStyleDescriptors::Symbol symbolFromCSSValue(const CSSValue*);
 Vector<CSSCounterStyleDescriptors::Symbol> symbolsFromCSSValue(const CSSValue&);
 CSSCounterStyleDescriptors::Name fallbackNameFromCSSValue(const CSSValue&);
 CSSCounterStyleDescriptors::System NODELETE toCounterStyleSystemEnum(const CSSValue*);
+CSSCounterStyleDescriptors::System NODELETE toCounterStyleSystemEnum(CSSValueID);
 CSSCounterStyleDescriptors::SystemData extractSystemDataFromCSSValue(const CSSValue*, CSSCounterStyleDescriptors::System);
 
 } // namespace WebCore

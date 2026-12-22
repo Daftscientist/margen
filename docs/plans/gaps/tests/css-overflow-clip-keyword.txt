@@ -1,6 +1,0 @@
-wpt-case	css/css-overflow/parsing/overflow-computed.html | Property overflow value 'auto clip'
-wpt-case	css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip auto'
-wpt-case	css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip hidden'
-wpt-case	css/css-overflow/parsing/overflow-computed.html | Property overflow value 'clip scroll'
-wpt-case	css/css-overflow/parsing/overflow-computed.html | Property overflow value 'hidden clip'
-wpt-case	css/css-overflow/parsing/overflow-computed.html | Property overflow value 'scroll clip'

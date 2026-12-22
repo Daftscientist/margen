@@ -625,20 +625,25 @@ std::optional<double> numberOf(const RefPtr<JSON::Value>& value)
     return std::nullopt;
 }
 
-CompositeOperationOrAuto compositeOrAuto(const String& name)
+// A keyframe's composite member: absent (empty) is auto, as on the web; a name that is not one of the four of the
+// CompositeOperationOrAuto enumeration is a TypeError, which the web's generated bindings throw when they convert it.
+ExceptionOr<CompositeOperationOrAuto> compositeOrAuto(const String& name)
 {
+    if (name.isEmpty() || name == "auto"_s)
+        return CompositeOperationOrAuto::Auto;
     if (name == "replace"_s)
         return CompositeOperationOrAuto::Replace;
     if (name == "add"_s)
         return CompositeOperationOrAuto::Add;
     if (name == "accumulate"_s)
         return CompositeOperationOrAuto::Accumulate;
-    return CompositeOperationOrAuto::Auto;
+    return Exception { ExceptionCode::TypeError, makeString("\""_s, name, "\" is not a composite operation"_s) };
 }
 
 // The keyframes of a step: [{offset?, easing?, composite?, properties: [[name, value], ...]}, ...], which is what
 // "process a keyframes argument" makes of a keyframes argument, taken apart by scripts/verify/wpt_animation_cases.py.
-Vector<KeyframeEffect::HostKeyframe> hostKeyframes(JSON::Array* keyframes)
+// A TypeError for a composite name that does not exist; the other checks are the engine's (setKeyframesFromHost).
+ExceptionOr<Vector<KeyframeEffect::HostKeyframe>> hostKeyframes(JSON::Array* keyframes)
 {
     Vector<KeyframeEffect::HostKeyframe> result;
     for (unsigned i = 0; keyframes && i < keyframes->length(); ++i) {
@@ -649,7 +654,10 @@ Vector<KeyframeEffect::HostKeyframe> hostKeyframes(JSON::Array* keyframes)
         if (auto offset = numberOf(keyframe->getValue("offset"_s)))
             host.offset = *offset;
         host.easing = keyframe->getString("easing"_s);
-        host.composite = compositeOrAuto(keyframe->getString("composite"_s));
+        auto composite = compositeOrAuto(keyframe->getString("composite"_s));
+        if (composite.hasException())
+            return composite.releaseException();
+        host.composite = composite.releaseReturnValue();
         if (auto properties = keyframe->getArray("properties"_s)) {
             for (unsigned j = 0; j < properties->length(); ++j) {
                 auto pair = properties->get(j)->asArray();
@@ -660,6 +668,22 @@ Vector<KeyframeEffect::HostKeyframe> hostKeyframes(JSON::Array* keyframes)
         result.append(WTF::move(host));
     }
     return result;
+}
+
+// The Web IDL conversion of the timing members delay, endDelay and iterationStart (plain doubles) throws a TypeError for NaN
+// and the infinities. The engine's bindingsUpdateTiming refuses the infinities; a NaN it cannot see, because OptionalEffectTiming
+// holds these three in a Markable<double> and NaN is how that type says "not given". So the runner, which converts the
+// numbers of the case as a binding would, refuses a NaN there itself: the exception to throw, if any.
+std::optional<ExceptionCode> nanTimingMember(JSON::Object* timing)
+{
+    if (!timing)
+        return std::nullopt;
+    for (auto member : { "delay"_s, "endDelay"_s, "iterationStart"_s }) {
+        auto number = numberOf(timing->getValue(member));
+        if (number && std::isnan(*number))
+            return ExceptionCode::TypeError;
+    }
+    return std::nullopt;
 }
 
 // The timing members a step gives: delay, endDelay, fill, iterationStart, iterations, duration (a number or "auto"),
@@ -913,8 +937,13 @@ std::optional<ExceptionCode> makeEffect(Element& element, JSON::Object& step, Re
     Ref document = element.document();
     Ref made = KeyframeEffect::create(element, std::nullopt);
     effect = made.copyRef();
-    if (auto result = made->setKeyframesFromHost(document, hostKeyframes(step.getArray("keyframes"_s).get())); result.hasException())
+    auto keyframes = hostKeyframes(step.getArray("keyframes"_s).get());
+    if (keyframes.hasException())
+        return keyframes.exception().code();
+    if (auto result = made->setKeyframesFromHost(document, keyframes.releaseReturnValue()); result.hasException())
         return result.exception().code();
+    if (auto refused = nanTimingMember(step.getObject("timing"_s).get()))
+        return refused;
     if (auto result = made->bindingsUpdateTiming(document, effectTiming(step.getObject("timing"_s).get())); result.hasException())
         return result.exception().code();
     String composite = step.getString("composite"_s);
@@ -993,6 +1022,8 @@ std::optional<ExceptionCode> perform(Program& program, const String& op, JSON::O
             error = "no effect " + variable("var");
             return std::nullopt;
         }
+        if (auto refused = nanTimingMember(step.getObject("timing"_s).get()))
+            return refused;
         if (auto result = found->second->bindingsUpdateTiming(document, effectTiming(step.getObject("timing"_s).get())); result.hasException())
             return result.exception().code();
         return std::nullopt;

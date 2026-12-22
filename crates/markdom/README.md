@@ -70,7 +70,7 @@ Like `domtree`'s, the Rust API is a thin test surface.
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`cssparse`](../cssparse/README.md), [`htmlparse`](../htmlparse/README.md), [`domtree`](../domtree/README.md) |
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`cssparse`](../cssparse/README.md), [`htmlparse`](../htmlparse/README.md), [`domtree`](../domtree/README.md), [`margen-abi`](../internal/margen-abi/README.md) (the C conventions of the generated web API) |
 | Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
 | System libraries | Those of `margen-wtf` (GLib, ICU), and libxml2 for the XML parser. GLib, HarfBuzz and libxml2 headers must be installed. |
 
@@ -103,3 +103,7 @@ Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is
 Tests: [tests/parse.rs](tests/parse.rs) covers implied document structure, error recovery, `innerHTML` in different contexts, character references and raw text, XML case and namespaces, and XHTML. The example above runs as a documentation test.
 
 The crate registers its markup layer with `domtree`'s layer registry once, before its first call (its `MARKUP_LAYER` initializer), and runs its C functions on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)).
+
+## License
+
+Licensed file by file: what Margen's contributors wrote is `MIT OR Apache-2.0`, and the files taken from WebKit keep their licences (BSD, and the LGPL for part of them). The `license` field of this crate's [Cargo.toml](Cargo.toml) is the exact expression for all its files, and [docs/LICENSING.md](../../docs/LICENSING.md#the-crates) says what it asks of a program that uses the crate.

@@ -20,18 +20,19 @@ Listed bottom to top, in the order of the [layer table](../ARCHITECTURE.md#layer
 | [`animtimeline`](animtimeline.md) | Exists (first part). CSS animations, transitions and the Web Animations timeline (optional) |
 | [`rendertree`](rendertree.md) | Exists (v0). The tree of boxes built from DOM and style |
 | [`boxlayout`](boxlayout.md) | Exists (first part: block and inline layout and floats). Layout: block, inline, flex, grid, tables, text lines |
-| [`stylecompose`](stylecompose.md) | Keeps style and the box tree in step as the document changes |
+| [`stylecompose`](stylecompose.md) | Exists (owns the code; built and tested with the whole engine, on its own once `rendertree` has the renderers). Keeps style and the box tree in step as the document changes |
 | [`paintcompose`](paintcompose.md) | Paints a laid-out document into a display list |
 | [`axtree`](axtree.md) | The accessibility tree, for a host's platform bridge (AT-SPI and so on; the bridges themselves are host adapters, not part of the crate) |
 | [`docshot`](docshot.md) | Exists. Structured snapshot of a laid-out document (format and codec so far) |
 | [`pagerun`](pagerun.md) | Live interaction: events, focus, selection, editing, scrolling, observers |
 
-Crates that exist without a plan here: `margen-build`, `margen-wtf`, `webnames` (its decision is in [DECISIONS.md](../DECISIONS.md)), `cssparse`, `htmlparse`, `domtree`, `markdom`, `svgdom`, `margen-abi`, `margen-bindgen`, `engine-tests`, `webleaf` and `leaf-compare` (their decision is the leaf libraries entry of 2026-12-21), `margen-platform` and the hosts `margen-host-std` and `margen-host-test` (the platforms entry of 2026-12-21), and `boxpaint`, which is new code written from the CSS specifications (the first pixels entry of 2026-12-21; it is the first part of what `paintcompose` will do with WebKit's own painters).
+Crates that exist without a plan here: `margen-build`, `margen-wtf`, `webnames` (its decision is in [DECISIONS.md](../DECISIONS.md)), `cssparse`, `htmlparse`, `domtree`, `markdom`, `svgdom`, `margen-abi`, `margen-bindgen`, `margen-docgen`, `engine-tests`, `fontvalues`, `fontcore`, `margen` (the `Window` and `libmargen`; not the crate of the same name in the superseded plans), `webleaf` and `leaf-compare` (their decision is the leaf libraries entry of 2026-12-21), `margen-platform` and the hosts `margen-host-std` and `margen-host-test` (the platforms entry of 2026-12-21), and `boxpaint`, which is new code written from the CSS specifications (the first pixels entry of 2026-12-21; it is the first part of what `paintcompose` will do with WebKit's own painters).
 
 Also here:
 
 - [stage1-link.md](stage1-link.md): how the DOM crates (`domtree`, `markdom`, `svgdom`) were made to link and pass their tests (Stage 1, done 2026-12-17).
 - [host-strings-locale.md](host-strings-locale.md): how user-visible strings, numbers, dates and locales reach the crates through host providers.
 - [wave1-packages.md](wave1-packages.md): the first batch of work items, with acceptance criteria. (The plans call a work item a "package"; it is not a Cargo package.)
-- [superseded/](superseded/): plans for crates that were dropped (`margen`, `margen-tools`, `pageview`, `hostbridge`).
+- [conformance-gaps.md](conformance-gaps.md): every failing web-platform-test and LayoutTest grouped by cause, with a brief for each group in [gaps/](gaps/).
+- [superseded/](superseded/): plans for crates that were dropped (an earlier `margen`, `margen-tools`, `pageview`, `hostbridge`).
 - [data/](data/): the raw planner output these pages were generated from. It still includes the output for the dropped crates (`hostbridge.json`, `margen.json`, `margen-tools.json`, `pageview.json`), which is superseded like their plans.

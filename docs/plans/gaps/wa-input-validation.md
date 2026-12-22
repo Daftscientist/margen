@@ -8,7 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | style |
 | Crates | `animtimeline` |
 | Effort estimate | 1.5 days |
-| How sure the cause is | checked (the cases the reader makes, `margen_wpt` and the engine code read; each rule tested through the C and Rust API) |
+| How sure the cause is | checked (the cases the reader makes, `margen_wpt` and the engine code read; each rule tested through the C and Rust API and by the 40 cases) |
 
 ### Cause
 
@@ -23,22 +23,30 @@ The first guess was that the Rust and C API accept values that the web's generat
 
 ### Status
 
-Partly done on 2026-12-22. The tests of this group still fail in the engine job, for the causes above, none of which is in a file this package may edit.
+Done on 2026-12-22 for the 40 tests: all of them pass in the engine job, and `tests/wpt/baseline.tsv` has them as `PASS` (WPT 14,432 to 14,472 of 16,114; LayoutTests unchanged at 926 of 1,108; no regression). Their list ([tests/wa-input-validation.txt](tests/wa-input-validation.txt)) is empty now, as the lists of the other finished groups are.
 
-Done, in the crate (`crates/animtimeline`): the C API (`margen_animation_animate`, `margen_animation_update_timing`, `margen_animation_set_keyframes`) and so the Rust API now fail with a `TypeError` for a `delay`, `endDelay` or `iterationStart` that is NaN or infinite, and for a fill, direction or composite value that is not one of the ABI's values (`timingConvertsToBindingTypes` and `keyframesConvertToBindingTypes` in `shim/animtimeline_ffi.cpp`; documented on `margen_timing` in the header and on `Timing` in `src/web_animations.rs`). One test per rule in `tests/web_animations.rs`: non-finite delay, end delay and iteration start; an effect easing and a keyframe easing outside the `<easing-function>` grammar (the 24 strings of the web's list and the CSS-wide keywords, which the engine already refused); the easings that are valid; the members that may be infinite (`iterations`, `duration`); and the C ABI's enumerations.
+Where each cause was fixed:
 
-Left, by file (each of which is outside this package's paths):
+| Tests | Fix |
+|---|---|
+| 12: a delay, endDelay or iterationStart that is NaN or infinite | The infinities: `AnimationEffect::bindingsUpdateTiming` (`crates/animtimeline/native/Source/WebCore/animation/AnimationEffect.cpp`) throws a `TypeError`, for the C and Rust API and for `margen_wpt`, which both call it. The shim's copy of that check is gone. NaN: see "What is not done". |
+| 23: `animate({ easing: x }, 2000)` | `host_keyframes` in `scripts/verify/wpt_animation_cases.py` keeps the easing (and composite) of a property-indexed argument that makes no keyframe, as a keyframe with no properties, so the engine parses it. One more change in the engine: a keyframe easing that is the empty string is an easing that does not parse (a null string is "not given"), which `animate.html` tests with `''` (`KeyframeEffect.cpp`). The shim passes a length of 0 as "not given", so the C ABI keeps its meaning. |
+| 3: an invalid composite | `compositeOrAuto` in `webkit/Source/Margen/wpt.cpp` throws a `TypeError` for a name that is not `replace`, `add`, `accumulate` or `auto`. |
+| 2: not loosely sorted by offset | `host_keyframes` does not sort a property-indexed argument whose offsets were given, so the engine sees them go back. |
 
-1. `webkit/Source/Margen/wpt.cpp`: read an unknown composite name as a `TypeError` (3 tests); take the easing of a keyframes argument as a step member and parse it before the keyframes, as the processing of a keyframes argument does (the 23 easing tests, with the reader); refuse a non-finite `delay`, `endDelay` or `iterationStart` (12 tests) unless the engine does, see 3.
-2. `scripts/verify/wpt_animation_cases.py`: `host_keyframes` keeps the argument's `easing` when no keyframe is made, and does not sort a property-indexed argument by offset (the 23 easing tests and the 2 offset tests).
-3. The finite checks are better made once, in `AnimationEffect::bindingsUpdateTiming` of `crates/animtimeline/native/Source/WebCore/animation/AnimationEffect.cpp`, which the shim and `margen_wpt` both call; the check in the shim is then removed. It is in the shim now because that is a path this package may edit.
+Confirmed before the change, from the steps the reader wrote for the cases: the 23 easing cases were `animate` steps with `keyframes: []` and no easing anywhere in them; the 2 offset cases had their keyframes already in ascending order; and the delay, endDelay and iterationStart cases passed an infinite or NaN number that the engine took. That is the table above.
 
-Then run the engine job: the 40 tests should pass, and `tests/wpt/baseline.tsv` gains them.
+Tests of the engine's rules, one for each, are in `crates/animtimeline/tests/web_animations.rs` (a non-finite delay, endDelay and iterationStart; an effect easing and a keyframe easing outside the `<easing-function>` grammar; the easings that are valid; the members that may be infinite; the C ABI's enumerations). The WPT cases are the tests of the runner's own part.
+
+### What is not done
+
+- **NaN is refused by each host, not by the engine.** `OptionalEffectTiming` (`crates/animtimeline/native/Source/WebCore/animation/OptionalEffectTiming.h`) holds `delay`, `endDelay` and `iterationStart` in a `Markable<double>`, whose empty value is NaN, so a NaN given in one of them reads as "not given" and `bindingsUpdateTiming` cannot refuse it. The shim (`timingConvertsToEngineTypes`) and `margen_wpt` (`nanTimingMember`) each refuse it as they convert their numbers, which is what the web's bindings do. Changing the three members to `std::optional<double>`, as `iterations` already is for this reason, lets the engine's check cover NaN and removes both; that header and `CSSAnimation.cpp`, which reads the members, are outside this package. 4 of the 40 tests (the NaN `delay` and `iterationStart` cases of `animate.html` and `updateTiming.html`) pass through this host check.
+- The comment of `KeyframeEffect::HostKeyframe` in `KeyframeEffect.h` still says that an empty easing is linear; it is a null string now. The header is outside this package.
 
 ### Brief
 
-1. Add the checks to animate/new_animation/update_timing (Rust) or the shim, returning AnimationError::TypeError, with one unit test per rule in crates/animtimeline/tests. (Done for the C and Rust API; see Status.)
-2. Re-run the web-animations area; the 40 cases are animate.html (33) and updateTiming.html (7). (They still fail for the causes in the table.)
+1. Add the checks to animate/new_animation/update_timing (Rust) or the shim, returning AnimationError::TypeError, with one unit test per rule in crates/animtimeline/tests. (Done; see Status.)
+2. Re-run the web-animations area; the 40 cases are animate.html (33) and updateTiming.html (7). (They pass.)
 
 Note: Easing rules come from the CSS Easing grammar: only the &lt;easing-function> forms, no CSS-wide keywords, no var().
 

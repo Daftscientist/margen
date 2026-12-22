@@ -27,6 +27,7 @@
 #include "config.h"
 #include "StyleListStyleType.h"
 
+#include "CSSFunctionValue.h"
 #include "CSSKeywordValue.h"
 #include "CSSPropertyParserConsumer+CounterStyles.h"
 #include "CSSStringValue.h"
@@ -52,6 +53,9 @@ auto CSSValueConversion<ListStyleType>::operator()(BuilderState& state, const CS
     if (RefPtr stringValue = dynamicDowncast<CSSStringValue>(value))
         return toStyleFromCSSValue<String>(state, *stringValue);
 
+    if (value.isFunctionValue())
+        return CounterStyle { CustomIdent { emptyAtom() }, RefPtr<const SymbolsFunction> { toStyleSymbolsFunction(state, value) } };
+
     return CounterStyle { toStyleFromCSSValue<CustomIdent>(state, value) };
 }
 
@@ -59,7 +63,11 @@ auto CSSValueCreation<ListStyleType>::operator()(CSSValuePool& pool, const Style
 {
     return WTF::switchOn(value,
         [&](const CSS::Keyword::None& none) { return Style::createCSSValue(pool, style, none); },
-        [&](const CounterStyle& counterStyle) { return Style::createCSSValue(pool, style, counterStyle); },
+        [&](const CounterStyle& counterStyle) {
+            if (RefPtr symbols = counterStyle.symbols)
+                return createCSSValueForSymbolsFunction(*symbols);
+            return Style::createCSSValue(pool, style, counterStyle);
+        },
         [&](const String& string) { return Style::createCSSValue(pool, style, string); }
     );
 }

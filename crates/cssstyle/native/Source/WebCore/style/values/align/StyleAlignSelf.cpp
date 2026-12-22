@@ -58,7 +58,7 @@ StyleSelfAlignmentData AlignSelf::resolve(const Style::ComputedStyle* containerS
         ASSERT_NOT_REACHED();
         return { ItemPosition::Auto };
     case PrimaryKind::Normal:
-        return { ItemPosition::Normal };
+        return resolveOverflowPosition(ItemPosition::Normal);
     case PrimaryKind::Stretch:
         return { ItemPosition::Stretch };
     case PrimaryKind::Baseline:
@@ -125,6 +125,10 @@ auto CSSValueConversion<AlignSelf>::operator()(BuilderState& state, const CSSVal
             return CSS::Keyword::FlexStart { };
         case CSSValueFlexEnd:
             return CSS::Keyword::FlexEnd { };
+        case CSSValueFlowStart:
+            return CSS::Keyword::FlowStart { };
+        case CSSValueFlowEnd:
+            return CSS::Keyword::FlowEnd { };
         case CSSValueAnchorCenter:
             return CSS::Keyword::AnchorCenter { };
         default:
@@ -149,6 +153,8 @@ auto CSSValueConversion<AlignSelf>::operator()(BuilderState& state, const CSSVal
 
     auto consumeAfterOverflowPosition = [&](auto overflowPosition, auto secondValueID) -> AlignSelf {
         switch (applyPositionTryFallbackTactics(state, secondValueID)) {
+        case CSSValueNormal:
+            return { CSS::Keyword::Normal { }, overflowPosition };
         case CSSValueStart:
             return { CSS::Keyword::Start { }, overflowPosition };
         case CSSValueEnd:
@@ -163,6 +169,10 @@ auto CSSValueConversion<AlignSelf>::operator()(BuilderState& state, const CSSVal
             return { CSS::Keyword::FlexStart { }, overflowPosition };
         case CSSValueFlexEnd:
             return { CSS::Keyword::FlexEnd { }, overflowPosition };
+        case CSSValueFlowStart:
+            return { CSS::Keyword::FlowStart { }, overflowPosition };
+        case CSSValueFlowEnd:
+            return { CSS::Keyword::FlowEnd { }, overflowPosition };
         case CSSValueAnchorCenter:
             return { CSS::Keyword::AnchorCenter { }, overflowPosition };
         default:

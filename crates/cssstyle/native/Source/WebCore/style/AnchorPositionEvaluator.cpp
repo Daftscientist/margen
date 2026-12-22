@@ -720,6 +720,10 @@ CSSValueID AnchorPositionEvaluator::resolvePositionTryFallbackValueForSelfPositi
             return CSSValueFlexEnd;
         case CSSValueFlexEnd:
             return CSSValueFlexStart;
+        case CSSValueFlowStart:
+            return CSSValueFlowEnd;
+        case CSSValueFlowEnd:
+            return CSSValueFlowStart;
         case CSSValueLeft:
             return CSSValueRight;
         case CSSValueRight:

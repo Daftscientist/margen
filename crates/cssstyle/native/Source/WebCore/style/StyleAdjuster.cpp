@@ -618,19 +618,15 @@ void Adjuster::adjust(Style::ComputedStyle& style) const
         // FIXME: Once we implement pagination controls, overflow-x should default to hidden
         // if overflow-y is set to -webkit-paged-x or -webkit-page-y. For now, we'll let it
         // default to auto so we can at least scroll through the pages.
-        // Values of 'clip' and 'visible' can only be used with 'clip' and 'visible'.
-        // If they aren't, 'clip' and 'visible' is reset.
+        // 'visible' can only be used with 'visible' and 'clip': next to a scrolling axis it is reset to 'auto'.
+        // 'clip' is kept: CSS Overflow 4 no longer turns it into 'hidden', so "overflow: clip scroll" computes to
+        // "clip scroll". The axis that is not scrollable is clipped without being a scroll container.
         if (style.overflowX() == Overflow::Visible)
             style.setOverflowX(Overflow::Auto);
-        else if (style.overflowX() == Overflow::Clip)
-            style.setOverflowX(Overflow::Hidden);
     } else if (!isOverflowClipOrVisible(style.overflowX())) {
-        // Values of 'clip' and 'visible' can only be used with 'clip' and 'visible'.
-        // If they aren't, 'clip' and 'visible' is reset.
+        // See above: 'visible' becomes 'auto' next to a scrolling axis, 'clip' stays.
         if (style.overflowY() == Overflow::Visible)
             style.setOverflowY(Overflow::Auto);
-        else if (style.overflowY() == Overflow::Clip)
-            style.setOverflowY(Overflow::Hidden);
     }
 
     // Call setStylesForPaginationMode() if a pagination mode is set for any non-root elements. If these

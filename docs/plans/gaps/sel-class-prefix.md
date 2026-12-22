@@ -4,7 +4,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 
 | | |
 |---|---|
-| Tests in this group | 24 (24 WPT cases); the list is [tests/sel-class-prefix.txt](tests/sel-class-prefix.txt) |
+| Tests in this group | 24 (24 WPT cases) (all pass now; the list file is removed) |
 | First goal (stage) | document |
 | Crates | `cssparse`, `domtree` |
 | Effort estimate | 3 days |
@@ -23,7 +23,7 @@ Note: 24 cases in parse-class-prefix.tentative.html and parse-has-class-prefix.t
 
 ### Done when
 
-- every test of [tests/sel-class-prefix.txt](tests/sel-class-prefix.txt) passes in the engine job, or the ones that still fail are named in this file with the failure line and moved to the group that owns their new cause
+- every test of the group's list passes in the engine job, or the ones that still fail are named in this file with the failure line and moved to the group that owns their new cause
 - no regression against `tests/wpt/baseline.tsv` and the LayoutTests baseline; the baselines are updated the way the area's README says
 - `margen-build` of the touched crates is green
 - the crate's plan and README, `docs/STUBS.md` and `docs/DECISIONS.md` say exactly what works and what does not after this change; `scripts/check-doc-links.py` passes
@@ -39,3 +39,14 @@ Note: 24 cases in parse-class-prefix.tentative.html and parse-has-class-prefix.t
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight package `cssom-live` owns part of the same paths; start after it merges or coordinate the paths
+
+### Result (package `gap-selectors`, 2026-12-22)
+
+Done. 24 of 24 tests pass, no regression. The cause was as the brief says: `.foo-*` was not parsed. It is now `CSSSelector::Match::ClassPrefix`, a selector kind of its own (docs/DECISIONS.md, 2026-12-22 "selectors").
+
+- Parser (`CSSSelectorParser.cpp`, `consumeClass`): a class name that ends with `-` followed directly by the delimiter `*` makes a prefix selector; `.foo*`, `.foo-**` and `.foo- *` (a class, a descendant combinator and `*`) are not one.
+- Selector data and serialization (`CSSSelector.h`, `CSSSelector.cpp`): the value is the prefix, the text is `.foo-*`, the specificity is that of a class.
+- Matching (`SelectorChecker.cpp`): an element matches when one of its class names starts with the prefix. It works inside `:is()`, `:not()` and `:has()` like any other simple selector.
+- Tests: `class_prefix_selectors_are_parsed_and_serialized` in `crates/cssparse/tests/parse.rs` and `class_prefix_selector_matches_the_start_of_a_class_name` in `crates/domtree/tests/tree.rs`.
+
+Step 2 of the brief (invalidation) is not done: `RuleFeature.cpp` and `RuleSet.cpp` are in `cssstyle`, outside the package's paths. A rule with `.foo-*` is matched correctly when the style is first computed, but a later change of the class attribute does not restyle for it. It is in `docs/STUBS.md`.

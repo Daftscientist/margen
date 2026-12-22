@@ -102,7 +102,8 @@ public:
         NestingParent, // &
         HasScope, // matches the :has() scope
         ForgivingUnknown,
-        ForgivingUnknownNestContaining
+        ForgivingUnknownNestContaining,
+        ClassPrefix // .foo-* : an element with a class name that starts with "foo-" (the stored value is "foo-")
     };
 
     enum class Relation : uint8_t {

@@ -290,6 +290,11 @@ CSSCounterStyleDescriptors::System toCounterStyleSystemEnum(const CSSValue* syst
             systemKeyword = systemIdent->valueID();
         }
     }
+    return toCounterStyleSystemEnum(systemKeyword);
+}
+
+CSSCounterStyleDescriptors::System toCounterStyleSystemEnum(CSSValueID systemKeyword)
+{
     switch (systemKeyword) {
     case CSSValueCyclic:
         return CSSCounterStyleDescriptors::System::Cyclic;
@@ -348,6 +353,31 @@ CSSCounterStyleDescriptors CSSCounterStyleDescriptors::create(AtomString name, c
     };
     descriptors.setExplicitlySetDescriptors(properties);
     return descriptors;
+}
+
+CSSCounterStyleDescriptors CSSCounterStyleDescriptors::createForSymbolsFunction(System system, Vector<Symbol>&& symbols)
+{
+    // https://drafts.csswg.org/css-counter-styles-3/#symbols-function
+    // The anonymous counter style has no name, an empty prefix, a suffix of one space, an automatic range,
+    // decimal as its fallback, "-" as its negative sign, no padding and speak-as auto. Everything but the
+    // system and the symbols is what @counter-style uses for a descriptor that is left out, except the suffix.
+    ASSERT(areSymbolsValidForSystem(system, symbols, { }));
+    return {
+        .m_name = emptyAtom(),
+        .m_system = system,
+        .m_negativeSymbols = { },
+        .m_prefix = { },
+        .m_suffix = { false, " "_s },
+        .m_ranges = { },
+        .m_pad = { },
+        .m_fallbackName = "decimal"_s,
+        .m_symbols = WTF::move(symbols),
+        .m_additiveSymbols = { },
+        .m_speakAs = SpeakAs::Auto,
+        .m_extendsName = "decimal"_s,
+        .m_fixedSystemFirstSymbolValue = 1,
+        .m_explicitlySetDescriptors = { },
+    };
 }
 
 bool CSSCounterStyleDescriptors::areSymbolsValidForSystem(CSSCounterStyleDescriptors::System system, const Vector<CSSCounterStyleDescriptors::Symbol>& symbols, const CSSCounterStyleDescriptors::AdditiveSymbols& additiveSymbols)

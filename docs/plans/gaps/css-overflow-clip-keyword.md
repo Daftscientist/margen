@@ -16,7 +16,13 @@ The style adjuster turns clip into hidden when the other axis is scrollable; the
 
 ### Brief
 
-1. Drop that adjustment; check overflow: clip with visible and with scroll containers in layout (clip with a scroller must not create a scroll container).
+1. Drop that adjustment; check overflow: clip with visible and with scroll containers in layout (the clip axis is clipped without scrolling).
+
+### Result
+
+Done 2026-12-22. The style adjuster no longer turns `clip` into `hidden` next to a scrolling axis; `visible` still becomes `auto` there ("visible hidden" computes to "auto hidden", "clip visible" stays "clip visible"). All 6 tests pass in the engine job, with no regression. The choice is in [DECISIONS.md](../../DECISIONS.md#2026-12-22-overflow-clip-stays-clip-next-to-a-scrolling-axis-and-what-three-computed-value-groups-turned-out-to-be-gap-style-builder).
+
+What the change leaves for another package: `RenderElement::hasPotentiallyScrollableOverflow()` (`crates/svgdom/native/Source/WebCore/rendering/RenderElementInlines.h`) tests only the x axis, on the old assumption that "clip" and "visible" always come with "clip" or "visible" on the other axis. It must test both axes, or "overflow: clip scroll" and "overflow: clip hidden" stop being scroll containers for scrolling from script and for the layers that depend on it. The change is written out in [STUBS.md](../../STUBS.md#cssstyle-overflow-clip-next-to-a-scrolling-axis-2026-12-22); with it applied the whole engine job still passes (16 of 16 plumbing programs, 29 of 29 feature tests, no regression in either suite), and a page with a 100px box holding a 300px child paints the same pixels for "clip scroll" as for "hidden scroll", "scroll clip" as "scroll hidden", and "clip hidden" as "hidden" (the paint does not read the helper).
 
 ### Done when
 

@@ -52,6 +52,7 @@ struct ListStyleType {
     ListStyleType(CounterStyle&& counterStyle)
         : m_type { Type::CounterStyle }
         , m_identifier { WTF::move(counterStyle.identifier.value) }
+        , m_symbols { WTF::move(counterStyle.symbols) }
     {
     }
 
@@ -90,7 +91,7 @@ struct ListStyleType {
 
     std::optional<CounterStyle> tryCounterStyle() const
     {
-        return isCounterStyle() ? std::make_optional(CounterStyle { { m_identifier } } ) : std::nullopt;
+        return isCounterStyle() ? std::make_optional(CounterStyle { { m_identifier }, m_symbols } ) : std::nullopt;
     }
 
     std::optional<AtomString> tryString() const
@@ -108,17 +109,22 @@ struct ListStyleType {
         case Type::String:
             return visitor(String { m_identifier });
         case Type::CounterStyle:
-            return visitor(CounterStyle { { m_identifier } });
+            return visitor(CounterStyle { { m_identifier }, m_symbols });
         }
         RELEASE_ASSERT_NOT_REACHED();
     }
 
-    bool operator==(const ListStyleType&) const = default;
+    bool operator==(const ListStyleType& other) const
+    {
+        return m_type == other.m_type
+            && m_identifier == other.m_identifier
+            && SymbolsFunction::areEqual(m_symbols, other.m_symbols);
+    }
 
     // IPC-specific representation.
     struct NoneData { };
     struct StringData { AtomString identifier; };
-    struct CounterStyleData { AtomString identifier; };
+    struct CounterStyleData { AtomString identifier; RefPtr<const SymbolsFunction> symbols; };
     using IPCData = Variant<NoneData, StringData, CounterStyleData>;
 
     WEBCORE_EXPORT ListStyleType(const IPCData&);
@@ -133,10 +139,13 @@ private:
 
     static Type NODELETE type(const IPCData&);
     static AtomString identifier(const IPCData&);
+    static RefPtr<const SymbolsFunction> symbols(const IPCData&);
 
     Type m_type { Type::None };
     // The identifier is the string when the type is String and is the @counter-style name when the type is CounterStyle.
     AtomString m_identifier { nullAtom() };
+    // The anonymous counter style when the type is CounterStyle and it is a symbols() function; the identifier is empty then.
+    RefPtr<const SymbolsFunction> m_symbols;
 };
 
 // MARK: - Conversion
