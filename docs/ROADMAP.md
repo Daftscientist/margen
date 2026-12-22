@@ -84,6 +84,7 @@ Work is done in small work items, each on its own branch with an independent rev
 | Security | Fuzz targets, sanitizer runs, the tool that maps WebKit's security fixes to the crates' files; then the two bugs the fuzzers found, fixed | Merged (#138, #139) |
 | Size budget | Per-crate and engine size report, budgets and a check | Merged (#140) |
 | API documentation | `margen-docgen`, `docs/reference`, the guides and the site, published to GitHub Pages from `main` by the docs workflow | In review |
+| Conformance gaps, CSS part A | Groups 1, 5 and 9 of the [conformance gap list](plans/conformance-gaps.md): seven CSS feature flags on, `flow-start` and `flow-end`, `safe normal` and `unsafe normal`; 313 more tests pass. Group 7 (text-autospace) is left with its brief | In review |
 
 | Dependency diet | `htmlparse` on `margen-wtf` and `webnames` only; the font values in `fontvalues`, the fonts behind a font backend interface in `fontcore`, with `textshape` the Skia backend; the drawing values in `gfxtypes`; the DOM's images, drag images and SVG filter effects as handles the paint layer fills; each crate's allowed dependencies checked by `scripts/check-deps.py` | In review |
 

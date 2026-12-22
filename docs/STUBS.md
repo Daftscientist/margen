@@ -565,3 +565,18 @@ Moving the font values and the drawing values below the CSS parser, and the font
 | The OpenType MATH table through HarfBuzz | `OpenTypeMathData` read the MATH table through HarfBuzz under `USE(HARFBUZZ)`, a font backend type in a `fontcore` header. Its HarfBuzz branches are removed, and the header requires `ENABLE(OPENTYPE_MATH)` (the table read from the font's bytes, which the face gives through `openTypeTable`) when it is used. MathML is off in this configuration, so nothing reads it today. |
 | The drag image of an image, with no host | `DataTransfer::setDragImage()` with an `<img>` gives the drag the image's own picture. That picture is drawn by the host now (`DocumentHost::createDragImageForImage`, which the integrated engine implements as before), so a document with no host has no drag image for it, as it already had none for an element given to `setDragImage()`. With no host there is no drag to show it in. |
 | The image questions with no image layer | The DOM asks a `CachedImage` about the image it draws (taints a canvas, source URL, SVG document, animation override, subresources loaded). With no drawable image layer installed there is no image: the answers are those of an image not loaded yet (no taint, no URL, no document, the page's animation setting), and the subresources count as loaded at once. Before, that last call went to a null image. |
+
+## CSS feature flags (2026-12-22)
+
+The engine turns on a CSS property that WebKit ships behind an off-by-default flag when its parser and computed value are complete for what it accepts (docs/DECISIONS.md, 2026-12-22 "CSS feature flags"; `enableCompleteCSSFeatures` in `webkit/Source/Margen/Engine.cpp`). What each one still lacks:
+
+| What | Status |
+|---|---|
+| `line-clamp`, `max-lines`, `block-ellipsis`, `continue` | Off (`CSSLineClampEnabled`). WebKit's longhands follow an older draft (`block-ellipsis: auto`, `continue: auto`, `max-lines: none`), which the current grammar rejects; turned on, three passing WPT cases would fail. The prefixed `-webkit-line-clamp` works as before. Removed by [gap group css-line-clamp-current-draft](plans/gaps/css-line-clamp-current-draft.md). |
+| `block-step-size`, `block-step-insert`, `block-step-align`, `block-step-round` | Parsed, computed and animated. Block layout applies `block-step-size` only with the initial insert, align and round values (`BlockStepSizing::childHasSupportedStyle`); other combinations are laid out as if `block-step-size` were `none`, as in WebKit. Removed when block layout handles the other values. |
+| `overflow-clip-margin` | Parsed and computed; no renderer reads it, so `overflow: clip` clips at the padding box whatever the margin. Negative lengths are rejected ([gap group css-overflow-clip-margin-negative](plans/gaps/css-overflow-clip-margin-negative.md)). Removed when the clip rectangle uses it. |
+| `text-spacing-trim` | `space-all`, `trim-all` and `auto` parse and reach text shaping; `normal`, `space-first`, `trim-start` and `trim-both` are rejected, as WebKit marks them unimplemented ([gap group css-text-spacing-trim-values](plans/gaps/css-text-spacing-trim-values.md)). |
+| `text-group-align` | Parsed and computed; no layout reads it. Removed when inline layout aligns line groups. |
+| `text-justify` | Parsed and computed; justification does not read it and always behaves as `auto`. Removed when inline layout reads it. |
+| `scrollbar-color` | Parsed, computed and animated; WebKit's Adwaita scrollbar painter reads it, and no test here checks the painted colours. |
+| `display: ruby`, `ruby-base`, `ruby-text` and the two-keyword forms in author style sheets | On, with WebKit's ruby layout. No stub. |

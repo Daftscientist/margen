@@ -34,3 +34,15 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight package `cssom-live` owns part of the same paths; start after it merges or coordinate the paths
+
+### Result (package `gap-css-a`, 2026-12-22)
+
+Done, with a correction to the brief: the parser was not the only cause. The computed value types could not hold an overflow position with `normal` (`AlignItems`, `AlignSelf`, `JustifyItems` and `JustifySelf` allowed it only with a position keyword), so the parser change alone would have made `safe normal` invalid at computed-value time. The change is in:
+
+- the parser, `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Align.cpp`: `<overflow-position>? normal` for align-items, align-self, justify-items and justify-self (place-items and place-self parse through them);
+- the four value types and their `resolve()`: `crates/cssparse/native/Source/WebCore/style/values/align/StyleAlignItems.{h,cpp}` and `StyleJustifyItems.{h,cpp}`, `crates/svgdom/native/Source/WebCore/style/values/align/StyleAlignSelf.h` and `StyleJustifySelf.h`, `crates/cssstyle/native/Source/WebCore/style/values/align/StyleAlignSelf.cpp` and `StyleJustifySelf.cpp`;
+- the conversions, `crates/cssstyle/native/Source/WebCore/style/conversion/StyleAlignItems+Conversion.cpp` and `StyleJustifyItems+Conversion.cpp`.
+
+The files outside the package's paths came to the hub as a patch (`gap-css-a.needs-outside.patch`). Layout reads `normal` as before; the overflow keyword now reaches `StyleSelfAlignmentData`, where `safe` and `unsafe` apply as they do for a position keyword.
+
+Measured gain: 34 of 34 tests pass, no regression.
