@@ -1256,3 +1256,15 @@ Confirmed by the hub (2026-12-22): the stylecompose crate is accepted as a decla
 - One family per engine. Rejected: the 55 operations differ only in the class they take, and a host would install one family for each engine for no gain.
 - Copying shared helpers into both halves. Rejected: two definitions that must change together.
 
+## 2026-12-22: the line layout families are one package; the lines a tree reads are tree code (G5 modern)
+
+**Problem.** The inventory lists four families around line layout: L1 (layout state, formatting contexts, floats, shapes), L2 (the layout tree), L3 (the bridge between renderers and the layout engine, with the inline iterators) and I2 (the legacy line layout that SVG text still uses). It does not say which of their files a render tree needs with no layout engine. The files do not follow the family borders: the inline iterators and the display boxes are read by hit testing, selection, carets and painting, while `LayoutIntegration::LineLayout` mixes those reads with building and damaging the lines.
+
+**Decision.**
+- The four families are split as one package, `modern`, with one stage table (docs/cut/g5/modern-stages.tsv). Their files call each other too closely to give each family its own client interfaces.
+- What a tree reads after a layout is tree code: the inline iterators, the display boxes and lines (`InlineDisplay`), `InlineContent`, the legacy inline boxes, and the half of `LineLayout` that finds lines, counts them and answers baselines, heights and hit tests. What produces the lines is layout code: the rest of `LineLayout`, the legacy line builder and overflow, and every file of L1 and L2 as a whole file, shapes and line breaking under rendering/ included.
+- Tree code asks layout five things about a block's lines (`contains`, `enclosingBorderBoxRectFor`, `updateStyle`, `rootStyleWillChange`, `styleWillChange`). They are forwarders to one typed family, `LineLayoutLayoutClient`. In a context that never had a layout service each answers "none" (no box geometry, no line that could be repaired in place) and runs no layout code; after a layout service was detached they stop, as B1 decided for RenderBox. The three tree-edit notifications are called only by the tree builder's layout half (U and D) and stay plain layout members.
+- `LineLayout::paint`, which an earlier package had put in `paint/g5/l3/`, is in `paint/g5/modern/` with the family's registrar, so the package has one output directory per stage.
+- A tree header does not include the headers of layout state it only points at: RenderBox.h declares `ShapeOutsideInfo`, and RenderBlock.h no longer includes LineWidth.h.
+
+**Why.** A host that builds and inspects a render tree must be able to hold lines it did not lay out and edit the tree around them without linking the formatting contexts. Splitting by what is read against what is computed, not by directory, puts the border where the data already flows one way; moving bodies unchanged keeps the review small. What still crosses the border (the block owns the `LineLayout` object, the published runs point at layout boxes) is recorded in STUBS.md "G5 modern".

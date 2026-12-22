@@ -1,5 +1,4 @@
-Applied in this package's branch (g5-modern owns Sources.txt, Headers.cmake and webkit/Source/Margen). Packages E, Q and M
-are split at the same time and add lines next to these; the hub keeps all of them.
+Applied in this package's branch (g5-modern owns Sources.txt, Headers.cmake and webkit/Source/Margen).
 
 WebCore/Sources.txt, alphabetical blocks:
 layout/algorithms/g5/modern/LegacyInlineFlowBoxLayout.cpp @no-unify
