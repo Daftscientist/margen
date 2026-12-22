@@ -45,7 +45,8 @@ STATUSES = ("in", "later", "out")
 # Directories whose files support the tests and are no tests themselves.
 SUPPORT_DIRS = {"resources", "support", "reference", "references", "tools"}
 MARKUP = (".html", ".htm", ".xhtml", ".xht", ".svg")
-REFTEST = re.compile(r"<link\b[^>]*\brel\s*=\s*[\"']?(?:match|mismatch)\b", re.I)
+# An SVG or XHTML file may write the element with a namespace prefix: <h:link rel="match">.
+REFTEST = re.compile(r"<(?:[\w-]+:)?link\b[^>]*\brel\s*=\s*[\"']?(?:match|mismatch)\b", re.I)
 TESTHARNESS = re.compile(r"testharness\.js", re.I)
 GLOBAL_META = re.compile(r"^//\s*META:\s*global\s*=\s*(\S+)", re.M)
 CRASH_NAME = re.compile(r"-crash\.[^/]*$")
@@ -296,6 +297,7 @@ def selftest():
     files = {
         "a/ref.html": "<link rel=match href=ref-ref.html>",              # reftest
         "a/mis.html": "<link rel='mismatch' href=x.html>",                # reftest
+        "a/prefix.svg": '<svg xmlns:h="http://www.w3.org/1999/xhtml"><h:link rel="match" href="x.svg"/></svg>',   # reftest
         "a/th.html": '<script src="/resources/testharness.js"></script>',  # testharness
         "a/th.any.js": "test(() => {});",                                 # window variant
         "a/worker.any.js": "// META: global=worker\n",                    # no window variant
@@ -320,7 +322,7 @@ def selftest():
             {"path": "a/out", "status": "out", "area": "-", "tests": "-", "reason": "x", "line": 3},
         ]
         counts = count_tests(tmp, entries)
-        expected = {"a": 7, "a/b": 1}
+        expected = {"a": 8, "a/b": 1}
         if dict(counts) != expected:
             sys.exit("selftest: counted %s, expected %s" % (dict(counts), expected))
     by_path = {e["path"]: e for e in entries}
