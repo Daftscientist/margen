@@ -1605,6 +1605,18 @@ public:
     {
         builderState.style().setFilter(toStyleFromCSSValue<Style::Filter>(builderState, value));
     }
+    static void applyInitialFitTolerance(BuilderState& builderState)
+    {
+        builderState.style().setFlowTolerance(Style::ComputedStyle::initialFlowTolerance());
+    }
+    static void applyInheritFitTolerance(BuilderState& builderState)
+    {
+        builderState.style().setFlowTolerance(forwardInheritedValue(builderState.parentStyle().flowTolerance()));
+    }
+    static void applyValueFitTolerance(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setFlowTolerance(toStyleFromCSSValue<Style::FlowTolerance>(builderState, value));
+    }
     static void applyInitialFlexBasis(BuilderState& builderState)
     {
         builderState.style().setFlexBasis(Style::ComputedStyle::initialFlexBasis());
@@ -1701,18 +1713,6 @@ public:
     {
         builderState.style().setFloodOpacity(toStyleFromCSSValue<Style::Opacity>(builderState, value));
     }
-    static void applyInitialFlowTolerance(BuilderState& builderState)
-    {
-        builderState.style().setFlowTolerance(Style::ComputedStyle::initialFlowTolerance());
-    }
-    static void applyInheritFlowTolerance(BuilderState& builderState)
-    {
-        builderState.style().setFlowTolerance(forwardInheritedValue(builderState.parentStyle().flowTolerance()));
-    }
-    static void applyValueFlowTolerance(BuilderState& builderState, CSSValue& value)
-    {
-        builderState.style().setFlowTolerance(toStyleFromCSSValue<Style::FlowTolerance>(builderState, value));
-    }
     static void applyInitialFontLanguageOverride(BuilderState& builderState)
     {
         builderState.style().setFontLanguageOverride(Style::ComputedStyle::initialFontLanguageOverride());
@@ -1808,6 +1808,30 @@ public:
     static void applyValueGridColumnStart(BuilderState& builderState, CSSValue& value)
     {
         builderState.style().setGridItemColumnStart(toStyleFromCSSValue<Style::GridPosition>(builderState, value));
+    }
+    static void applyInitialGridLanesDirection(BuilderState& builderState)
+    {
+        builderState.style().setGridLanesDirection(Style::ComputedStyle::initialGridLanesDirection());
+    }
+    static void applyInheritGridLanesDirection(BuilderState& builderState)
+    {
+        builderState.style().setGridLanesDirection(forwardInheritedValue(builderState.parentStyle().gridLanesDirection()));
+    }
+    static void applyValueGridLanesDirection(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setGridLanesDirection(toStyleFromCSSValue<Style::GridLanesDirection>(builderState, value));
+    }
+    static void applyInitialGridLanesPack(BuilderState& builderState)
+    {
+        builderState.style().setGridLanesPack(Style::ComputedStyle::initialGridLanesPack());
+    }
+    static void applyInheritGridLanesPack(BuilderState& builderState)
+    {
+        builderState.style().setGridLanesPack(forwardInheritedValue(builderState.parentStyle().gridLanesPack()));
+    }
+    static void applyValueGridLanesPack(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setGridLanesPack(toStyleFromCSSValue<GridLanesPack>(builderState, value));
     }
     static void applyInitialGridRowEnd(BuilderState& builderState)
     {
@@ -6898,6 +6922,19 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         }
         break;
+    case CSSPropertyID::CSSPropertyFitTolerance:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialFitTolerance(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritFitTolerance(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueFitTolerance(builderState, value);
+            break;
+        }
+        break;
     case CSSPropertyID::CSSPropertyFlexBasis:
         switch (valueType) {
         case ApplyValueType::Initial:
@@ -6999,19 +7036,6 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         case ApplyValueType::Value:
             BuilderFunctions::applyValueFloodOpacity(builderState, value);
-            break;
-        }
-        break;
-    case CSSPropertyID::CSSPropertyFlowTolerance:
-        switch (valueType) {
-        case ApplyValueType::Initial:
-            BuilderFunctions::applyInitialFlowTolerance(builderState);
-            break;
-        case ApplyValueType::Inherit:
-            BuilderFunctions::applyInheritFlowTolerance(builderState);
-            break;
-        case ApplyValueType::Value:
-            BuilderFunctions::applyValueFlowTolerance(builderState, value);
             break;
         }
         break;
@@ -7118,6 +7142,32 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         case ApplyValueType::Value:
             BuilderFunctions::applyValueGridColumnStart(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyGridLanesDirection:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialGridLanesDirection(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritGridLanesDirection(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueGridLanesDirection(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyGridLanesPack:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialGridLanesPack(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritGridLanesPack(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueGridLanesPack(builderState, value);
             break;
         }
         break;

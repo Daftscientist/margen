@@ -306,64 +306,53 @@ LayoutRange PositionedLayoutConstraints::adjustForPositionArea(const LayoutRange
 
 // MARK: - Resolving margins and alignment (after sizing).
 
-std::optional<LayoutUnit> PositionedLayoutConstraints::remainingSpaceForStaticAlignment(LayoutUnit itemSize) const
+std::optional<LayoutUnit> PositionedLayoutConstraints::alignmentShiftInParentGrid(LayoutUnit remainingSpace, LayoutUnit outerSize) const
 {
-    if (!m_useStaticPosition || m_containingAxis == LogicalBoxAxis::Inline)
+    // The static position rectangle of a child of a grid container is the container's content box, and the box is
+    // aligned in it by its own align-self and justify-self. See https://drafts.csswg.org/css-grid/#static-position
+    // A grid that is the containing block too is handled in computeStaticPosition().
+    CheckedPtr parentGrid = dynamicDowncast<RenderGrid>(m_renderer->parent());
+    if (!m_useStaticPosition || !parentGrid || m_container.get() == parentGrid.get())
         return { };
 
-    if (auto* parent = dynamicDowncast<RenderGrid>(m_renderer->parent())) {
-        auto& itemStyle = m_renderer->style();
-        auto itemResolvedAlignSelf = itemStyle.alignSelf().resolve(&parent->style());
+    bool isHorizontal = m_physicalAxis == BoxAxis::Horizontal;
+    auto parentAxis = isHorizontal == m_parentWritingMode.isHorizontal() ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block;
+    auto alignment = staticAlignmentInGrid(*parentGrid, parentAxis);
+    auto unusedSpace = (isHorizontal ? parentGrid->contentBoxWidth() : parentGrid->contentBoxHeight()) - outerSize;
+    auto shiftFromStart = StyleSelfAlignmentData::adjustmentFromStartEdge(unusedSpace, alignment.position(), parentAxis, m_parentWritingMode, m_writingMode);
 
-        switch (itemResolvedAlignSelf.position()) {
-        case ItemPosition::Center:
-        case ItemPosition::FlexEnd:
-        case ItemPosition::SelfEnd:
-        case ItemPosition::End: {
-            if (m_container.get() == parent)
-                return { };
+    // computeStaticPosition() set the inset of the side where the grid's start edge is. The one exception is a box
+    // that starts at its before edge now and is moved back by its own size at the end.
+    bool isMovedBack = staticPositionIsAdjustedWithBoxExtent();
+    bool gridStartIsBefore = m_insetAfter.isAuto() && !isMovedBack;
+    auto shift = m_insetAfter.isAuto() ? 0_lu : remainingSpace;
+    shift += gridStartIsBefore ? shiftFromStart : -shiftFromStart;
 
-            // FIXME: This is probably not the correct set of writing mode checks.
-
-            auto& containingBlockStyle = m_container->style();
-            if (!containingBlockStyle.writingMode().isHorizontal())
-                return { };
-
-            if (!containingBlockStyle.writingMode().isBidiLTR())
-                return { };
-
-            auto& parentStyle = parent->style();
-            if (!parentStyle.writingMode().isHorizontal())
-                return { };
-
-            if (!parentStyle.writingMode().isBidiLTR())
-                return { };
-
-            if (!itemStyle.writingMode().isHorizontal())
-                return { };
-
-            if (!itemStyle.writingMode().isBidiLTR())
-                return { };
-
-            if (itemResolvedAlignSelf.positionType() != ItemPositionType::NonLegacy)
-                return { };
-
-            if (itemResolvedAlignSelf.overflow() != OverflowAlignment::Default)
-                return { };
-
-            auto remainingSpace = parent->contentBoxLogicalHeight() - itemSize;
-#if ASSERT_ENABLED
-            m_isEligibleForStaticRangeAlignment = remainingSpace >= 0_lu;
-#endif
-            if (remainingSpace >= 0_lu)
-                return remainingSpace;
-            return { };
-        }
-        default:
-            return { };
-        }
+    if (alignment.overflow() == OverflowAlignment::Safe) {
+        // 'safe' keeps the box from overflowing the start edge of the containing block, not of the static position
+        // rectangle. See https://github.com/w3c/csswg-drafts/issues/11934
+        auto boxStart = m_insetModifiedContainingRange.min() + shift - (isMovedBack ? outerSize : 0_lu);
+        if (gridStartIsBefore)
+            shift += std::max(0_lu, m_originalContainingRange.min() - boxStart);
+        else
+            shift -= std::max(0_lu, boxStart + outerSize - m_originalContainingRange.max());
     }
-    return { };
+    return shift;
+}
+
+StyleSelfAlignmentData PositionedLayoutConstraints::staticAlignmentInGrid(const RenderGrid& grid, LogicalBoxAxis gridAxis) const
+{
+    auto alignment = gridAxis == LogicalBoxAxis::Inline ? m_style.justifySelf().resolve(&grid.style()) : m_style.alignSelf().resolve(&grid.style());
+    if (alignment.isNormal())
+        alignment.setPosition(ItemPosition::FlexStart);
+    if (grid.isFlowReversed(gridAxis)) {
+        // Grid lanes that are filled from the end edge: flow-start is on the end side.
+        if (alignment.position() == ItemPosition::FlexStart)
+            alignment.setPosition(ItemPosition::End);
+        else if (alignment.position() == ItemPosition::FlexEnd)
+            alignment.setPosition(ItemPosition::Start);
+    }
+    return alignment;
 }
 
 bool PositionedLayoutConstraints::shouldAlignStaticPositionInInlineAxis() const
@@ -430,8 +419,8 @@ void PositionedLayoutConstraints::resolvePosition(RenderBox::LogicalExtentComput
         else if (hasAutoAfterMargin)
             usedMarginAfter = remainingSpace;
     } else {
-        if (auto staticRemainingSpace = remainingSpaceForStaticAlignment(outerSize))
-            alignmentShift = resolveAlignmentShift(*staticRemainingSpace, outerSize);
+        if (auto shiftInParentGrid = alignmentShiftInParentGrid(remainingSpace, outerSize))
+            alignmentShift = *shiftInParentGrid;
         else if (shouldAlignStaticPositionInInlineAxis()) {
             // Both insets were auto (static position) and an explicit justify-self was specified:
             // align the box's margin box within its static-position rectangle.
@@ -467,7 +456,7 @@ LayoutUnit PositionedLayoutConstraints::resolveAlignmentShift(LayoutUnit unusedS
 {
     bool startIsBefore = this->startIsBefore();
     bool isOverflowing = unusedSpace < 0_lu;
-    if (isOverflowing && OverflowAlignment::Safe == m_alignment.overflow())
+    if (isOverflowing && OverflowAlignment::Safe == m_alignment.overflow() && !m_isAlignedInStaticPositionRectangle)
         return startIsBefore ? 0_lu : unusedSpace;
 
     ItemPosition resolvedAlignment = resolveAlignmentValue();
@@ -496,6 +485,13 @@ LayoutUnit PositionedLayoutConstraints::resolveAlignmentShift(LayoutUnit unusedS
     } else {
         auto alignmentSpace = StyleSelfAlignmentData::adjustmentFromStartEdge(unusedSpace, resolvedAlignment, m_containingAxis, m_containingWritingMode, m_writingMode);
         shift = startIsBefore ? alignmentSpace : unusedSpace - alignmentSpace;
+    }
+
+    if (m_isAlignedInStaticPositionRectangle && OverflowAlignment::Safe == m_alignment.overflow()) {
+        // Same rule for 'safe' as in alignmentShiftInParentGrid().
+        if (startIsBefore)
+            return std::max(shift, m_originalContainingRange.min() - m_insetModifiedContainingRange.min());
+        return std::min(shift, unusedSpace + m_originalContainingRange.max() - m_insetModifiedContainingRange.max());
     }
 
     if (isOverflowing && ItemPosition::Normal != resolvedAlignment
@@ -551,10 +547,9 @@ ItemPosition PositionedLayoutConstraints::resolveAlignmentValue() const
         // containing block); auto resolves to the parent's justify-items.
         if (shouldAlignStaticPositionInInlineAxis())
             return m_style.justifySelf().resolve(m_renderer->parentStyle()).position();
-#if ASSERT_ENABLED
-        ASSERT(m_isEligibleForStaticRangeAlignment);
-#endif
-        return m_style.alignSelf().resolve(m_renderer->parentStyle()).position();
+        // Children of a grid container are aligned by alignmentShiftInParentGrid().
+        ASSERT_NOT_REACHED();
+        return ItemPosition::Normal;
     }
 
     auto alignmentPosition = [&] {
@@ -613,7 +608,8 @@ bool PositionedLayoutConstraints::needsGridAreaAdjustmentBeforeStaticPositioning
     if (parentWritingMode.isLogicalLeftInlineStart() && !parentWritingMode.isOrthogonal(m_writingMode))
         return false;
 
-    return true;
+    // computedInlineStaticDistance() measures from the grid area already, only the block distance needs the rewind.
+    return m_selfAxis == LogicalBoxAxis::Block;
 }
 
 // MARK: - Static Position Computation
@@ -630,15 +626,9 @@ void PositionedLayoutConstraints::computeStaticPosition()
             m_insetBefore = 0_css_px;
             m_insetAfter = 0_css_px;
 
-            if (m_alignment.isNormal()) {
-                // This very likely was 'auto' before resolution, so re-resolve it against the static position containing block.
-                if (LogicalBoxAxis::Inline == m_containingAxis) {
-                    m_alignment = m_style.justifySelf().resolve(&m_container->style());
-                } else
-                    m_alignment = m_style.alignSelf().resolve(&m_container->style());
-            }
-            if (m_alignment.isNormal())
-                m_alignment.setPosition(ItemPosition::Start);
+            // 'auto' resolves against the static position containing block.
+            m_alignment = staticAlignmentInGrid(downcast<RenderGrid>(*m_container), m_containingAxis);
+            m_isAlignedInStaticPositionRectangle = true;
             if (OverflowAlignment::Default == m_alignment.overflow())
                 m_alignment.setOverflow(OverflowAlignment::Unsafe);
 
@@ -787,14 +777,7 @@ static bool NODELETE shouldInlineStaticDistanceAdjustedWithBoxHeight(WritingMode
 void PositionedLayoutConstraints::fixupLogicalLeftPosition(RenderBox::LogicalExtentComputedValues& computedValues) const
 {
     if (m_useStaticPosition) {
-        auto shouldAdjustWithBoxExtent = [&] {
-            if (isParentOpposingContainingBlock())
-                return false;
-            if (m_container.get() == m_renderer->parent())
-                return false;
-            return shouldInlineStaticDistanceAdjustedWithBoxHeight(m_containingWritingMode, m_parentWritingMode, selfWritingMode());
-        };
-        if (shouldAdjustWithBoxExtent())
+        if (staticPositionIsAdjustedWithBoxExtent())
             computedValues.position -= computedValues.extent;
         return;
     }
@@ -886,14 +869,19 @@ static bool NODELETE shouldBlockStaticDistanceAdjustedWithBoxHeight(const Render
 
 void PositionedLayoutConstraints::adjustLogicalTopWithLogicalHeightIfNeeded(RenderBox::LogicalExtentComputedValues& computedValues) const
 {
-    if (!m_useStaticPosition || m_selfAxis != LogicalBoxAxis::Block)
-        return;
-    if (isParentOpposingContainingBlock()) {
-        // When the static position was corrected to insetAfter, the position is already at the correct edge.
-        return;
-    }
-    if (shouldBlockStaticDistanceAdjustedWithBoxHeight(*m_container, *m_renderer->parent(), m_writingMode))
+    if (m_useStaticPosition && m_selfAxis == LogicalBoxAxis::Block && staticPositionIsAdjustedWithBoxExtent())
         computedValues.position -= computedValues.extent;
+}
+
+bool PositionedLayoutConstraints::staticPositionIsAdjustedWithBoxExtent() const
+{
+    // When the static position was corrected to insetAfter, the position is already at the correct edge.
+    if (isParentOpposingContainingBlock())
+        return false;
+    if (m_selfAxis == LogicalBoxAxis::Block)
+        return shouldBlockStaticDistanceAdjustedWithBoxHeight(*m_container, *m_renderer->parent(), m_writingMode);
+    return m_container.get() != m_renderer->parent()
+        && shouldInlineStaticDistanceAdjustedWithBoxHeight(m_containingWritingMode, m_parentWritingMode, selfWritingMode());
 }
 
 }

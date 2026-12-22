@@ -33,8 +33,17 @@
 #include <WebCore/G4GridPositionsResolver.h>
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "WritingMode.h"
+#include <algorithm>
+#include <ranges>
 
 namespace WebCore {
+
+void GridMasonryLayout::clearPlacement()
+{
+    m_gridContentSize = 0;
+    m_placedItems.clear();
+    m_alignmentAreas.clear();
+}
 
 void GridMasonryLayout::initializeMasonry(unsigned gridAxisTracks, Style::GridTrackSizingDirection masonryAxisDirection)
 {
@@ -42,8 +51,8 @@ void GridMasonryLayout::initializeMasonry(unsigned gridAxisTracks, Style::GridTr
     m_masonryAxisDirection = masonryAxisDirection;
     m_masonryAxisGridGap = m_renderGrid->gridGap(m_masonryAxisDirection);
     m_gridAxisTracksCount = gridAxisTracks;
-    m_gridContentSize = 0;
-    m_itemOffsets.clear();
+    m_flow = m_renderGrid->gridLanesFlow();
+    clearPlacement();
 
     m_renderGrid->currentGrid().setupGridForMasonryLayout();
     m_renderGrid->populateExplicitGridAndOrderIterator();
@@ -61,8 +70,9 @@ void GridMasonryLayout::performMasonryPlacement(const GridTrackSizingAlgorithm& 
     // 2.3 Masonry Layout Algorithm
     // https://drafts.csswg.org/css-grid-3/#masonry-layout-algorithm
     
-    // the insertIntoGridAndLayoutItem() will modify the m_autoFlowNextCursor, so m_autoFlowNextCursor needs to be reset.
+    // placeItem() will modify the m_autoFlowNextCursor, so m_autoFlowNextCursor needs to be reset.
     m_autoFlowNextCursor = 0;
+    m_placementTolerance = computePlacementTolerance(algorithm);
 
     placeMasonryItems(algorithm, layoutPhase);
 }
@@ -70,6 +80,8 @@ void GridMasonryLayout::performMasonryPlacement(const GridTrackSizingAlgorithm& 
 void GridMasonryLayout::resizeAndResetRunningPositions()
 {
     m_runningPositions.fill(LayoutUnit(), m_gridAxisTracksCount);
+    m_openings.clear();
+    m_openings.resize(m_flow.isDense ? m_gridAxisTracksCount : 0);
 }
 
 void GridMasonryLayout::placeMasonryItems(const GridTrackSizingAlgorithm& algorithm, GridMasonryLayout::MasonryLayoutPhase layoutPhase)
@@ -82,17 +94,51 @@ void GridMasonryLayout::placeMasonryItems(const GridTrackSizingAlgorithm& algori
         if (grid.orderIterator().shouldSkipChild(*gridItem))
             continue;
 
-        auto gridArea = hasDefiniteGridAxisPosition(*gridItem, gridAxisDirection()) ? gridAreaForDefiniteGridAxisItem(*gridItem) : gridAreaForIndefiniteGridAxisItem(*gridItem);
-        insertIntoGridAndLayoutItem(algorithm, *gridItem, gridArea, layoutPhase);
+        placeItem(algorithm, *gridItem, layoutPhase);
     }
 }
 
-GridArea GridMasonryLayout::gridAreaForDefiniteGridAxisItem(const RenderBox& gridItem) const
+// https://drafts.csswg.org/css-grid-3/#grid-lanes-layout-algorithm
+void GridMasonryLayout::placeItem(const GridTrackSizingAlgorithm& algorithm, RenderBox& gridItem, GridMasonryLayout::MasonryLayoutPhase layoutPhase)
+{
+    bool hasDefinitePosition = hasDefiniteGridAxisPosition(gridItem, gridAxisDirection());
+    auto span = hasDefinitePosition ? flowSpanForDefiniteGridAxisItem(gridItem) : flowSpanForAutoPlacedItem(gridItem);
+    auto placement = ItemPlacement { span, maxRunningPositionForSpan(span) };
+
+    layoutItemInTracks(algorithm, gridItem, span, layoutPhase);
+
+    auto itemSize = masonryAxisMarginBoxForItem(gridItem);
+    if (auto opening = findOpeningForItem(algorithm, placement, itemSize, hasDefinitePosition))
+        placement = *opening;
+    else if (!hasDefinitePosition)
+        m_autoFlowNextCursor = span.end() % m_gridAxisTracksCount;
+
+    auto itemEnd = placement.start + itemSize;
+    m_renderGrid->currentGrid().insert(gridItem, masonryGridAreaFromGridAxisSpan(gridAxisSpanFromFlowSpan(placement.span)));
+    occupyTracks(placement, itemSize);
+    m_placedItems.append({ gridItem, placement.span, placement.start, itemEnd });
+    m_gridContentSize = std::max(m_gridContentSize, itemEnd);
+}
+
+GridMasonryLayout::FlowSpan GridMasonryLayout::flowSpanFromGridAxisSpan(const GridSpan& span) const
+{
+    ASSERT(span.endLine() <= m_gridAxisTracksCount);
+    return { m_flow.isTrackReversed ? m_gridAxisTracksCount - span.endLine() : span.startLine(), span.integerSpan() };
+}
+
+GridSpan GridMasonryLayout::gridAxisSpanFromFlowSpan(FlowSpan span) const
+{
+    auto startLine = m_flow.isTrackReversed ? m_gridAxisTracksCount - span.end() : span.start;
+    return GridSpan::translatedDefiniteGridSpan(startLine, startLine + span.length);
+}
+
+GridMasonryLayout::FlowSpan GridMasonryLayout::flowSpanForDefiniteGridAxisItem(const RenderBox& gridItem) const
 {
     auto itemSpan = m_renderGrid->currentGrid().gridItemSpan(gridItem, gridAxisDirection());
     ASSERT(!itemSpan.isIndefinite());
     itemSpan.translate(m_renderGrid->currentGrid().explicitGridStart(gridAxisDirection()));
-    return masonryGridAreaFromGridAxisSpan(itemSpan);
+    itemSpan.clamp(m_gridAxisTracksCount);
+    return flowSpanFromGridAxisSpan(itemSpan);
 }
 
 LayoutUnit GridMasonryLayout::calculateMasonryIntrinsicLogicalWidth(RenderBox& gridItem, GridMasonryLayout::MasonryLayoutPhase layoutPhase)
@@ -129,11 +175,15 @@ void GridMasonryLayout::setItemContainingBlockToGridArea(const GridTrackSizingAl
         gridItem.setGridAreaContentLogicalWidth(containingBlock->contentBoxLogicalWidth());
     }
 
+    // The width of a subgrid with the rows of this grid can depend on the size of these rows, which are only known now.
+    if (CheckedPtr subgrid = dynamicDowncast<RenderGrid>(gridItem); subgrid && subgrid->isSubgridRows())
+        subgrid->invalidateContentLogicalWidths();
+
     // FIXME(249230): Try to cache masonry layout sizes
     gridItem.setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
 }
 
-void GridMasonryLayout::insertIntoGridAndLayoutItem(const GridTrackSizingAlgorithm& algorithm, RenderBox& gridItem, const GridArea& area, GridMasonryLayout::MasonryLayoutPhase layoutPhase)
+void GridMasonryLayout::layoutItemInTracks(const GridTrackSizingAlgorithm& algorithm, RenderBox& gridItem, FlowSpan span, GridMasonryLayout::MasonryLayoutPhase layoutPhase)
 {
     auto shouldOverrideLogicalWidth = [&](RenderBox& gridItem, GridMasonryLayout::MasonryLayoutPhase layoutPhase) {
         if (layoutPhase == MasonryLayoutPhase::LayoutPhase)
@@ -147,20 +197,32 @@ void GridMasonryLayout::insertIntoGridAndLayoutItem(const GridTrackSizingAlgorit
         if (gridItem.style().writingMode().isOrthogonal(m_renderGrid->style().writingMode()))
             return false;
 
-        if (auto* renderGrid = dynamicDowncast<RenderGrid>(gridItem); renderGrid && renderGrid->isSubgridRows())
-            return false;
-
         return true;
     };
 
+    // The sizing algorithm and subgrids read the tracks of the item from its area in the grid.
+    m_renderGrid->currentGrid().setGridItemArea(gridItem, masonryGridAreaFromGridAxisSpan(gridAxisSpanFromFlowSpan(span)));
+    setItemContainingBlockToGridArea(algorithm, gridItem);
+    stretchToTracksIfWidthDependsOnHeight(gridItem);
     if (shouldOverrideLogicalWidth(gridItem, layoutPhase))
         gridItem.setOverridingBorderBoxLogicalWidth(calculateMasonryIntrinsicLogicalWidth(gridItem, layoutPhase));
-
-    m_renderGrid->currentGrid().insert(gridItem, area);
-    setItemContainingBlockToGridArea(algorithm, gridItem);
     gridItem.layoutIfNeeded();
-    updateRunningPositions(gridItem, area);
-    m_autoFlowNextCursor = gridAxisSpanFromArea(area).endLine() % m_gridAxisTracksCount;
+}
+
+// Items are stretched to their tracks after the placement. If the item has an aspect ratio, the stretched size also
+// changes its size in the stacking axis, so it is needed now.
+void GridMasonryLayout::stretchToTracksIfWidthDependsOnHeight(RenderBox& gridItem) const
+{
+    auto itemBlockAxis = GridLayoutFunctions::flowAwareDirectionForGridItem(m_renderGrid, gridItem, Style::GridTrackSizingDirection::Rows);
+    if (itemBlockAxis != gridAxisDirection() || !gridItem.style().aspectRatio().hasRatio() || !gridItem.style().logicalWidth().isAuto()
+        || !m_renderGrid->willStretchItem(gridItem, Style::logicalAxis(itemBlockAxis)))
+        return;
+
+    auto areaSize = GridLayoutFunctions::overridingContainingBlockContentSizeForGridItem(gridItem, itemBlockAxis);
+    if (!areaSize || !*areaSize)
+        return;
+    auto stretchedSize = GridLayoutFunctions::availableAlignmentSpaceForGridItemBeforeStretching(m_renderGrid, areaSize->value(), gridItem, Style::GridTrackSizingDirection::Rows);
+    gridItem.setOverridingBorderBoxLogicalHeight(gridItem.constrainLogicalHeightByMinMax(stretchedSize, std::nullopt));
 }
 
 LayoutUnit GridMasonryLayout::masonryAxisMarginBoxForItem(const RenderBox& gridItem)
@@ -181,67 +243,65 @@ LayoutUnit GridMasonryLayout::masonryAxisMarginBoxForItem(const RenderBox& gridI
     return marginBoxSize;
 }
 
-void GridMasonryLayout::updateRunningPositions(const RenderBox& gridItem, const GridArea& area)
+// The item and the gap after it. Negative margins can cancel both, but they never move the items after this one
+// back over the items before it.
+LayoutUnit GridMasonryLayout::spaceTakenByItem(LayoutUnit itemSize) const
 {
-    auto gridAxisSpan = gridAxisSpanFromArea(area);
-    ASSERT(gridAxisSpan.startLine() < m_runningPositions.size() && gridAxisSpan.endLine() <= m_runningPositions.size());
-    gridAxisSpan.clamp(m_runningPositions.size());
-
-    LayoutUnit previousRunningPosition;
-    for (auto line : gridAxisSpan)
-        previousRunningPosition = std::max(previousRunningPosition, m_runningPositions[line]);
-
-    auto newRunningPosition = masonryAxisMarginBoxForItem(gridItem) + previousRunningPosition + m_masonryAxisGridGap;
-    m_gridContentSize = std::max(m_gridContentSize, newRunningPosition - m_masonryAxisGridGap);
-
-    for (auto span : gridAxisSpan)
-        m_runningPositions[span] = newRunningPosition;
-
-    updateItemOffset(gridItem, previousRunningPosition);
+    return std::max(0_lu, itemSize + m_masonryAxisGridGap);
 }
 
-void GridMasonryLayout::updateItemOffset(const RenderBox& gridItem, LayoutUnit offset)
+void GridMasonryLayout::occupyTracks(ItemPlacement placement, LayoutUnit itemSize)
 {
-    // We set() and not add() to update the value if the |gridItem| is already inserted
-    m_itemOffsets.set(gridItem, offset);
+    auto nextItemStart = placement.start + spaceTakenByItem(itemSize);
+    for (unsigned track = placement.span.start; track < placement.span.end(); ++track) {
+        auto& runningPosition = m_runningPositions[track];
+
+        if (placement.start >= runningPosition) {
+            if (m_flow.isDense && placement.start > runningPosition)
+                m_openings[track].append({ runningPosition, placement.start });
+            runningPosition = nextItemStart;
+            continue;
+        }
+
+        // The item was packed into an opening of this track: what is left of it is before and after the item.
+        auto& openings = m_openings[track];
+        auto index = openings.findIf([&](auto& opening) { return opening.start <= placement.start && nextItemStart <= opening.end; });
+        ASSERT(index != notFound);
+        if (index == notFound)
+            continue;
+        auto opening = openings[index];
+        openings.removeAt(index);
+        if (nextItemStart < opening.end)
+            openings.insert(index, { nextItemStart, opening.end });
+        if (opening.start < placement.start)
+            openings.insert(index, { opening.start, placement.start });
+    }
 }
 
-LayoutUnit GridMasonryLayout::maxRunningPositionForSpan(unsigned startLine, unsigned spanLength) const
+LayoutUnit GridMasonryLayout::maxRunningPositionForSpan(FlowSpan span) const
 {
     LayoutUnit maxPosition;
-    for (unsigned lineOffset = 0; lineOffset < spanLength; lineOffset++)
-        maxPosition = std::max(maxPosition, m_runningPositions[startLine + lineOffset]);
+    for (unsigned track = span.start; track < span.end(); ++track)
+        maxPosition = std::max(maxPosition, m_runningPositions[track]);
     return maxPosition;
 }
 
-GridArea GridMasonryLayout::gridAreaForIndefiniteGridAxisItem(const RenderBox& item)
+LayoutUnit GridMasonryLayout::gridAxisContentBoxSize(const GridTrackSizingAlgorithm& algorithm) const
 {
-    auto itemSpanLength = std::min<unsigned>(Style::G4GridPositionsResolver::spanSizeForAutoPlacedItem(item, gridAxisDirection()), m_gridAxisTracksCount);
-    auto gridAxisLines = m_gridAxisTracksCount + 1;
+    if (gridAxisDirection() == Style::GridTrackSizingDirection::Columns)
+        return m_renderGrid->contentBoxLogicalWidth();
+    // The height of the container is only set after the placement. If it depends on the content, it is the size of the rows.
+    if (auto definiteHeight = m_renderGrid->availableLogicalHeightForContentBox())
+        return *definiteHeight;
+    if (!m_gridAxisTracksCount)
+        return { };
+    return m_renderGrid->constrainContentBoxLogicalHeightByMinMax(usedSizeOfTracks(algorithm, { 0, m_gridAxisTracksCount }), { });
+}
 
-    // Get flow-tolerance from the masonry container's style
-    const auto& tolerance = m_renderGrid->style().flowTolerance();
-
-    if (tolerance.isInfinite()) {
-        // Infinite tolerance: place items strictly in order without considering track lengths
-        // Use round-robin placement starting from the cursor position
-        auto startingLine = m_autoFlowNextCursor;
-
-        // If the item doesn't fit at the cursor position, wrap to the beginning
-        if (startingLine + itemSpanLength > m_gridAxisTracksCount)
-            startingLine = 0;
-
-        auto gridAxisPosition = GridSpan::translatedDefiniteGridSpan(startingLine, startingLine + itemSpanLength);
-        return masonryGridAreaFromGridAxisSpan(gridAxisPosition);
-    }
-
-    // For normal and length-percentage tolerances, find positions within tolerance of the shortest track
-    // Calculate tolerance value
-    auto contentBoxSize = gridAxisDirection() == Style::GridTrackSizingDirection::Columns
-        ? m_renderGrid->contentBoxLogicalHeight()
-        : m_renderGrid->contentBoxLogicalWidth();
-
-    LayoutUnit toleranceValue = tolerance.switchOn(
+LayoutUnit GridMasonryLayout::computePlacementTolerance(const GridTrackSizingAlgorithm& algorithm) const
+{
+    // Percentages refer to the content box size in the grid axis.
+    return m_renderGrid->style().flowTolerance().switchOn(
         [&](const CSS::Keyword::Normal&) -> LayoutUnit {
             // Normal resolves to 1em
             return LayoutUnit { m_renderGrid->style().computedFontSize() };
@@ -250,49 +310,212 @@ GridArea GridMasonryLayout::gridAreaForIndefiniteGridAxisItem(const RenderBox& i
             return LayoutUnit { fixed.resolveZoom(m_renderGrid->style().usedZoomForLength()) };
         },
         [&](const typename Style::FlowTolerance::Percentage& percentage) -> LayoutUnit {
-            return Style::evaluate<LayoutUnit>(percentage, contentBoxSize);
+            return Style::evaluate<LayoutUnit>(percentage, gridAxisContentBoxSize(algorithm));
         },
         [&](const typename Style::FlowTolerance::Calc& calc) -> LayoutUnit {
-            return Style::evaluate<LayoutUnit>(calc, contentBoxSize, m_renderGrid->style().usedZoomForLength());
+            return Style::evaluate<LayoutUnit>(calc, gridAxisContentBoxSize(algorithm), m_renderGrid->style().usedZoomForLength());
         },
         [](const CSS::Keyword::Infinite&) -> LayoutUnit {
-            // This case shouldn't be reached due to the outer if check
-            ASSERT_NOT_REACHED();
-            return LayoutUnit { };
+            return LayoutUnit::max();
         }
     );
-
-    // Step 1: Find the absolute shortest position across all tracks
-    auto maxStartingLine = gridAxisLines - itemSpanLength;
-    LayoutUnit absoluteShortest = LayoutUnit::max();
-    for (unsigned i = 0; i < maxStartingLine; i++)
-        absoluteShortest = std::min(absoluteShortest, maxRunningPositionForSpan(i, itemSpanLength));
-
-    // Step 2: Find first position within tolerance of shortest, starting from the cursor position.
-    unsigned smallestMaxPosLine = 0;
-    auto autoFlowNextCursorShift = (m_autoFlowNextCursor > maxStartingLine) ? 0 : m_autoFlowNextCursor;
-    for (unsigned i = 0; i < maxStartingLine; i++) {
-        auto startingLine = (autoFlowNextCursorShift + i) % maxStartingLine;
-
-        auto maxPosForCurrentStartingLine = maxRunningPositionForSpan(startingLine, itemSpanLength);
-
-        // Accept first position within tolerance of the absolute shortest
-        if (maxPosForCurrentStartingLine <= absoluteShortest + toleranceValue) {
-            smallestMaxPosLine = startingLine;
-            break;
-        }
-    }
-
-    auto gridAxisPosition = GridSpan::translatedDefiniteGridSpan(smallestMaxPosLine, smallestMaxPosLine + itemSpanLength);
-    return masonryGridAreaFromGridAxisSpan(gridAxisPosition);
 }
 
-LayoutUnit GridMasonryLayout::offsetForGridItem(const RenderBox& gridItem) const
+// The tracks that repeat(auto-fit) collapsed take no auto-placed items.
+bool GridMasonryLayout::canAutoPlaceInTracks(FlowSpan span) const
 {
-    const auto& offsetIter = m_itemOffsets.find(gridItem);
-    if (offsetIter == m_itemOffsets.end())
-        return 0_lu;
-    return offsetIter->value;
+    auto& grid = m_renderGrid->currentGrid();
+    if (!grid.hasAutoRepeatEmptyTracks(gridAxisDirection()))
+        return true;
+    for (auto track : gridAxisSpanFromFlowSpan(span)) {
+        if (grid.isEmptyAutoRepeatTrack(gridAxisDirection(), track))
+            return false;
+    }
+    return true;
+}
+
+GridMasonryLayout::FlowSpan GridMasonryLayout::flowSpanForAutoPlacedItem(const RenderBox& item) const
+{
+    auto spanLength = std::min<unsigned>(Style::G4GridPositionsResolver::spanSizeForAutoPlacedItem(item, gridAxisDirection()), m_gridAxisTracksCount);
+
+    Vector<ItemPlacement> candidates;
+    auto highestPosition = LayoutUnit::max();
+    for (unsigned track = 0; track + spanLength <= m_gridAxisTracksCount; ++track) {
+        auto span = FlowSpan { track, spanLength };
+        if (!canAutoPlaceInTracks(span))
+            continue;
+        auto position = maxRunningPositionForSpan(span);
+        candidates.append({ span, position });
+        highestPosition = std::min(highestPosition, position);
+    }
+
+    // Of the positions that are about as high as the highest one, take the first after the previous item,
+    // else the first.
+    auto lowestAcceptedPosition = highestPosition + m_placementTolerance;
+    std::optional<FlowSpan> firstAccepted;
+    for (auto& candidate : candidates) {
+        if (candidate.start > lowestAcceptedPosition)
+            continue;
+        if (candidate.span.start >= m_autoFlowNextCursor)
+            return candidate.span;
+        if (!firstAccepted)
+            firstAccepted = candidate.span;
+    }
+
+    // Without a candidate the item spans more tracks than any run of tracks that are not collapsed.
+    return firstAccepted.value_or(FlowSpan { 0, spanLength });
+}
+
+LayoutUnit GridMasonryLayout::usedSizeOfTracks(const GridTrackSizingAlgorithm& algorithm, FlowSpan span) const
+{
+    auto gridAxisSpan = gridAxisSpanFromFlowSpan(span);
+    auto& tracks = algorithm.tracks(gridAxisDirection());
+    auto size = m_renderGrid->guttersSize(gridAxisDirection(), gridAxisSpan.startLine(), gridAxisSpan.integerSpan(), m_renderGrid->availableSpaceForGutters(gridAxisDirection()));
+    for (auto track : gridAxisSpan)
+        size += tracks[track]->baseSize();
+    return size;
+}
+
+// The highest position before the running positions where the tracks are empty for the size of the item and
+// the gap after it.
+std::optional<LayoutUnit> GridMasonryLayout::firstOpeningPosition(FlowSpan span, LayoutUnit itemSize) const
+{
+    auto neededSize = spaceTakenByItem(itemSize);
+    LayoutUnit position;
+    while (true) {
+        auto previousPosition = position;
+        bool isInOpening = false;
+        for (unsigned track = span.start; track < span.end(); ++track) {
+            auto& openings = m_openings[track];
+            auto index = openings.findIf([&](auto& opening) { return std::max(position, opening.start) + neededSize <= opening.end; });
+            if (index == notFound)
+                position = std::max(position, m_runningPositions[track]);
+            else {
+                position = std::max(position, openings[index].start);
+                isInOpening = true;
+            }
+        }
+        if (position == previousPosition)
+            return isInOpening ? std::make_optional(position) : std::nullopt;
+    }
+}
+
+// https://drafts.csswg.org/css-grid-3/#grid-lanes-layout-algorithm, the dense packing step.
+std::optional<GridMasonryLayout::ItemPlacement> GridMasonryLayout::findOpeningForItem(const GridTrackSizingAlgorithm& algorithm, ItemPlacement placementAfterOtherItems, LayoutUnit itemSize, bool hasDefinitePosition) const
+{
+    if (!m_flow.isDense)
+        return { };
+
+    auto isHigher = [&](std::optional<LayoutUnit> position) {
+        return position && *position < placementAfterOtherItems.start;
+    };
+
+    if (hasDefinitePosition) {
+        auto position = firstOpeningPosition(placementAfterOtherItems.span, itemSize);
+        return isHigher(position) ? std::make_optional(ItemPlacement { placementAfterOtherItems.span, *position }) : std::nullopt;
+    }
+
+    // The item keeps the size it was laid out with, so it only moves to tracks that are as wide.
+    auto usedSize = usedSizeOfTracks(algorithm, placementAfterOtherItems.span);
+    Vector<ItemPlacement> candidates;
+    auto highestPosition = LayoutUnit::max();
+    for (unsigned track = 0; track + placementAfterOtherItems.span.length <= m_gridAxisTracksCount; ++track) {
+        auto span = FlowSpan { track, placementAfterOtherItems.span.length };
+        if (!canAutoPlaceInTracks(span) || usedSizeOfTracks(algorithm, span) != usedSize)
+            continue;
+        auto position = firstOpeningPosition(span, itemSize);
+        if (!isHigher(position))
+            continue;
+        candidates.append({ span, *position });
+        highestPosition = std::min(highestPosition, *position);
+    }
+
+    auto lowestAcceptedPosition = highestPosition + m_placementTolerance;
+    for (auto& candidate : candidates) {
+        if (candidate.start <= lowestAcceptedPosition)
+            return candidate;
+    }
+    return { };
+}
+
+void GridMasonryLayout::computeAlignmentAreas(LayoutUnit stackingRangeEnd)
+{
+    // Dense packing places items before earlier ones.
+    std::ranges::stable_sort(m_placedItems, [](auto& a, auto& b) { return a.start < b.start; });
+
+    // Going back from the last item, the end of the free space in each track.
+    Vector<LayoutUnit> freeSpaceEnds;
+    freeSpaceEnds.fill(stackingRangeEnd, m_gridAxisTracksCount);
+    m_alignmentAreas.clear();
+    for (auto& placedItem : std::views::reverse(m_placedItems)) {
+        auto end = LayoutUnit::max();
+        for (unsigned track = placedItem.span.start; track < placedItem.span.end(); ++track)
+            end = std::min(end, freeSpaceEnds[track]);
+        for (unsigned track = placedItem.span.start; track < placedItem.span.end(); ++track)
+            freeSpaceEnds[track] = placedItem.start - m_masonryAxisGridGap;
+
+        auto area = AlignmentArea { placedItem.start, std::max(end, placedItem.end) };
+        if (m_flow.isFillReversed)
+            area = { m_gridContentSize - area.end, m_gridContentSize - area.start };
+        m_alignmentAreas.set(*placedItem.item, area);
+    }
+}
+
+std::optional<GridMasonryLayout::AlignmentArea> GridMasonryLayout::alignmentAreaForGridItem(const RenderBox& gridItem) const
+{
+    auto area = m_alignmentAreas.find(gridItem);
+    if (area == m_alignmentAreas.end())
+        return { };
+    return area->value;
+}
+
+// The baseline of the first of the items, in the given order, that has one: one per track.
+template<typename Baseline>
+Vector<LayoutUnit> GridMasonryLayout::outermostBaselines(auto placedItems, NOESCAPE const Baseline& baselineOfItem) const
+{
+    Vector<LayoutUnit> baselines;
+    Vector<bool> isTrackDone;
+    isTrackDone.fill(false, m_gridAxisTracksCount);
+    for (auto& placedItem : placedItems) {
+        CheckedPtr item = placedItem.item.get();
+        if (!item || GridLayoutFunctions::isOrthogonalGridItem(m_renderGrid, *item))
+            continue;
+        auto baseline = baselineOfItem(*item);
+        if (!baseline)
+            continue;
+        bool isOutermost = false;
+        for (unsigned track = placedItem.span.start; track < placedItem.span.end(); ++track) {
+            if (isTrackDone[track])
+                continue;
+            isTrackDone[track] = true;
+            isOutermost = true;
+        }
+        if (isOutermost)
+            baselines.append(m_renderGrid->logicalTopForChild(*item) + *baseline);
+    }
+    return baselines;
+}
+
+std::optional<LayoutUnit> GridMasonryLayout::firstLineBaseline() const
+{
+    auto baselineOfItem = [](const RenderBox& item) { return item.firstLineBaseline(); };
+    auto baselines = m_flow.isFillReversed
+        ? outermostBaselines(std::views::reverse(m_placedItems), baselineOfItem)
+        : outermostBaselines(std::views::all(m_placedItems), baselineOfItem);
+    if (baselines.isEmpty())
+        return { };
+    return std::ranges::min(baselines);
+}
+
+std::optional<LayoutUnit> GridMasonryLayout::lastLineBaseline() const
+{
+    auto baselineOfItem = [](const RenderBox& item) { return item.lastLineBaseline(); };
+    auto baselines = m_flow.isFillReversed
+        ? outermostBaselines(std::views::all(m_placedItems), baselineOfItem)
+        : outermostBaselines(std::views::reverse(m_placedItems), baselineOfItem);
+    if (baselines.isEmpty())
+        return { };
+    return std::ranges::max(baselines);
 }
 
 inline Style::GridTrackSizingDirection GridMasonryLayout::gridAxisDirection() const
@@ -305,11 +528,6 @@ inline Style::GridTrackSizingDirection GridMasonryLayout::gridAxisDirection() co
 bool GridMasonryLayout::hasDefiniteGridAxisPosition(const RenderBox& gridItem, Style::GridTrackSizingDirection gridAxisDirection) const
 {
     return !Style::G4GridPositionsResolver::resolveGridPositionsFromStyle(m_renderGrid, gridItem, gridAxisDirection).isIndefinite();
-}
-
-GridSpan GridMasonryLayout::gridAxisSpanFromArea(const GridArea& gridArea) const
-{
-    return gridArea.span(gridAxisDirection());
 }
 
 GridArea GridMasonryLayout::masonryGridAreaFromGridAxisSpan(const GridSpan& gridAxisSpan) const

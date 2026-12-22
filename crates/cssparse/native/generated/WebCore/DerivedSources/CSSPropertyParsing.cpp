@@ -978,6 +978,17 @@ static bool isKeywordValidForFillRule(CSSValueID keyword)
     }
 }
 
+static bool isKeywordValidForFitTolerance(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueInfinite:
+    case CSSValueID::CSSValueNormal:
+        return true;
+    default:
+        return false;
+    }
+}
+
 static bool isKeywordValidForFlexBasis(CSSValueID keyword)
 {
     switch (keyword) {
@@ -1038,17 +1049,6 @@ static bool isKeywordValidForFloat(CSSValueID keyword)
     }
 }
 
-static bool isKeywordValidForFlowTolerance(CSSValueID keyword)
-{
-    switch (keyword) {
-    case CSSValueID::CSSValueInfinite:
-    case CSSValueID::CSSValueNormal:
-        return true;
-    default:
-        return false;
-    }
-}
-
 static bool isKeywordValidForFontSynthesisPosition(CSSValueID keyword)
 {
     switch (keyword) {
@@ -1064,6 +1064,17 @@ static bool isKeywordValidForGlyphOrientationVertical(CSSValueID keyword)
 {
     switch (keyword) {
     case CSSValueID::CSSValueAuto:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool isKeywordValidForGridLanesPack(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueDense:
+    case CSSValueID::CSSValueNormal:
         return true;
     default:
         return false;
@@ -4948,10 +4959,10 @@ static RefPtr<CSSValue> consumeFill(CSSParserTokenRange& range, CSS::PropertyPar
     return consumeMatchAllOrdered(range, state);
 }
 
-static RefPtr<CSSValue> consumeFlowTolerance(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+static RefPtr<CSSValue> consumeFitTolerance(CSSParserTokenRange& range, CSS::PropertyParserState& state)
 {
     // infinite | normal
-    if (auto result = consumeIdent(range, isKeywordValidForFlowTolerance))
+    if (auto result = consumeIdent(range, isKeywordValidForFitTolerance))
         return result;
     // <length-percentage [0,inf]>
     return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
@@ -12262,6 +12273,8 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumePercentageDividedBy100OrNumber(range, state);
     case CSSPropertyID::CSSPropertyFillRule:
         return consumeIdent(range, isKeywordValidForFillRule);
+    case CSSPropertyID::CSSPropertyFitTolerance:
+        return consumeFitTolerance(range, state);
     case CSSPropertyID::CSSPropertyFlexBasis:
         return CSSPropertyParsing::consumeFlexBasis(range, state);
     case CSSPropertyID::CSSPropertyFlexDirection:
@@ -12274,8 +12287,6 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeIdent(range, isKeywordValidForFlexWrap);
     case CSSPropertyID::CSSPropertyFloat:
         return consumeIdent(range, isKeywordValidForFloat);
-    case CSSPropertyID::CSSPropertyFlowTolerance:
-        return consumeFlowTolerance(range, state);
     case CSSPropertyID::CSSPropertyFontLanguageOverride:
         return consumeFontLanguageOverride(range, state);
     case CSSPropertyID::CSSPropertyFontSynthesisPosition:
@@ -12292,6 +12303,10 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
     case CSSPropertyID::CSSPropertyGridRowEnd:
     case CSSPropertyID::CSSPropertyGridRowStart:
         return consumeGridLine(range, state);
+    case CSSPropertyID::CSSPropertyGridLanesDirection:
+        return consumeGridLanesDirection(range, state);
+    case CSSPropertyID::CSSPropertyGridLanesPack:
+        return consumeIdent(range, isKeywordValidForGridLanesPack);
     case CSSPropertyID::CSSPropertyGridTemplateAreas:
         return consumeGridTemplateAreas(range, state);
     case CSSPropertyID::CSSPropertyGridTemplateColumns:
@@ -13348,6 +13363,8 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForFill(keyword);
     case CSSPropertyID::CSSPropertyFillRule:
         return isKeywordValidForFillRule(keyword);
+    case CSSPropertyID::CSSPropertyFitTolerance:
+        return isKeywordValidForFitTolerance(keyword);
     case CSSPropertyID::CSSPropertyFlexBasis:
         return isKeywordValidForFlexBasis(keyword);
     case CSSPropertyID::CSSPropertyFlexDirection:
@@ -13356,12 +13373,12 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForFlexWrap(keyword);
     case CSSPropertyID::CSSPropertyFloat:
         return isKeywordValidForFloat(keyword);
-    case CSSPropertyID::CSSPropertyFlowTolerance:
-        return isKeywordValidForFlowTolerance(keyword);
     case CSSPropertyID::CSSPropertyFontSynthesisPosition:
         return isKeywordValidForFontSynthesisPosition(keyword);
     case CSSPropertyID::CSSPropertyGlyphOrientationVertical:
         return isKeywordValidForGlyphOrientationVertical(keyword);
+    case CSSPropertyID::CSSPropertyGridLanesPack:
+        return isKeywordValidForGridLanesPack(keyword);
     case CSSPropertyID::CSSPropertyHangingPunctuation:
         return isKeywordValidForHangingPunctuation(keyword);
     case CSSPropertyID::CSSPropertyHyphenateCharacter:
@@ -13835,13 +13852,14 @@ bool CSSPropertyParsing::isKeywordFastPathEligibleStyleProperty(CSSPropertyID id
     case CSSPropertyID::CSSPropertyFieldSizing:
     case CSSPropertyID::CSSPropertyFill:
     case CSSPropertyID::CSSPropertyFillRule:
+    case CSSPropertyID::CSSPropertyFitTolerance:
     case CSSPropertyID::CSSPropertyFlexBasis:
     case CSSPropertyID::CSSPropertyFlexDirection:
     case CSSPropertyID::CSSPropertyFlexWrap:
     case CSSPropertyID::CSSPropertyFloat:
-    case CSSPropertyID::CSSPropertyFlowTolerance:
     case CSSPropertyID::CSSPropertyFontSynthesisPosition:
     case CSSPropertyID::CSSPropertyGlyphOrientationVertical:
+    case CSSPropertyID::CSSPropertyGridLanesPack:
     case CSSPropertyID::CSSPropertyHangingPunctuation:
     case CSSPropertyID::CSSPropertyHyphenateCharacter:
     case CSSPropertyID::CSSPropertyHyphenateLimitLines:
