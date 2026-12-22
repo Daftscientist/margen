@@ -30,7 +30,9 @@ namespace WebCore {
 namespace Style {
 
 // <'text-align-last'> = auto | start | end | left | right | center | justify | match-parent
-// NOTE: `match-parent` is computed to a specific alignment during style building.
+// The computed value of `match-parent` is the keyword, but its used value depends on the parent's alignment and direction, which layout does not
+// have at hand. Style building works the used value out and keeps both: MatchParentLeft is `match-parent` that aligns as `left`. `start` and
+// `end` of the parent become `left` or `right`, so there is no MatchParentStart or MatchParentEnd. Layout reads usedTextAlignLast().
 // https://drafts.csswg.org/css-text/#propdef-text-align-last
 enum class TextAlignLast : uint8_t {
     Auto,
@@ -39,12 +41,43 @@ enum class TextAlignLast : uint8_t {
     Left,
     Right,
     Center,
-    Justify
+    Justify,
+    MatchParentAuto,
+    MatchParentLeft,
+    MatchParentRight,
+    MatchParentCenter,
+    MatchParentJustify
 };
+
+// The alignment to use: what `match-parent` stands for, and every other value as it is.
+constexpr TextAlignLast usedTextAlignLast(TextAlignLast value)
+{
+    switch (value) {
+    case TextAlignLast::MatchParentAuto:
+        return TextAlignLast::Auto;
+    case TextAlignLast::MatchParentLeft:
+        return TextAlignLast::Left;
+    case TextAlignLast::MatchParentRight:
+        return TextAlignLast::Right;
+    case TextAlignLast::MatchParentCenter:
+        return TextAlignLast::Center;
+    case TextAlignLast::MatchParentJustify:
+        return TextAlignLast::Justify;
+    case TextAlignLast::Auto:
+    case TextAlignLast::Start:
+    case TextAlignLast::End:
+    case TextAlignLast::Left:
+    case TextAlignLast::Right:
+    case TextAlignLast::Center:
+    case TextAlignLast::Justify:
+        break;
+    }
+    return value;
+}
 
 // MARK: - Conversion
 
-// NOTE: Custom conversion is required to resolve `match-parent`.
+// NOTE: Custom conversion is required to work out the used value of `match-parent`.
 template<> struct CSSValueConversion<TextAlignLast> { TextAlignLast NODELETE operator()(BuilderState&, const CSSValue&); };
 
 } // namespace Style

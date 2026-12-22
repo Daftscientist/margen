@@ -675,8 +675,8 @@ The engine turns on a CSS property that WebKit ships behind an off-by-default fl
 
 | What | Status |
 |---|---|
-| `font-style: oblique 14deg` computes to "oblique" | `Style::FontStyle` does not remember that an angle was written ([gap group css-computed-value-keywords](plans/gaps/css-computed-value-keywords.md)). |
-| `text-align-last: match-parent` computes to the parent's value | The keyword is resolved when the style is built, as for `text-align`; the test expects it kept ([same group](plans/gaps/css-computed-value-keywords.md)). |
+| ~~`font-style: oblique 14deg` computes to "oblique"~~ | ~~`Style::FontStyle` does not remember that an angle was written ([gap group css-computed-value-keywords](plans/gaps/css-computed-value-keywords.md)).~~ Superseded 2026-12-22 (gap-css-d): the font description keeps that an angle was written. |
+| ~~`text-align-last: match-parent` computes to the parent's value~~ | ~~The keyword is resolved when the style is built, as for `text-align`; the test expects it kept ([same group](plans/gaps/css-computed-value-keywords.md)).~~ Superseded 2026-12-22 (gap-css-d): the computed value is `match-parent`, and layout reads the alignment it stands for. |
 | `background-position-x` with a lone `x-start`, `x-end` (and `-y`) computes to 0% or 100% | Deliberate: the keyword resolves to a physical offset, in a list as alone; four tests that expect the keyword alone fail by it (docs/DECISIONS.md, same entry). |
 
 ## symbols() and reversed counters (2026-12-22)
@@ -822,3 +822,9 @@ The package that made the crate asked for more than this: painting on the real e
 | One painting LayoutTest fails by an earlier decision | `css3/images/cross-fade-blending.html` writes `cross-fade(url(a), url(b), 50%)` without the `-webkit-` prefix. That three-argument form is no longer read since "cross-fade() and alpha() follow the current drafts" ([DECISIONS.md](DECISIONS.md), 2026-12-22), which found no LayoutTest using it in the directories fetched then; `css3/images` is fetched since this package. The test is in the list and counted as failing. Removed if the old form is read again for the unprefixed name, which the specification no longer has. |
 | A stray pixel in the engine's own picture of a scrolling window | `Page::paint` leaves one pixel at the top left corner, 15% darker than the page, on a window whose content is taller than the viewport, drawn after the content by the view's scrollbar step. The recorded list does not have it; the engine test leaves that one pixel out when it compares the two. Not in this crate's files; owner: the view's painting (`pagerun`). |
 | Removed on purpose: branches of other ports | The Mac check that the page is active before a submit button's text takes the theme's colour (`TextPaintStyle.cpp`), the port switch around the focus ring of `outline-style: auto` (`OutlinePainter.cpp`: the branch this port builds stays), the Cocoa icon size of the file upload control (`RenderFileUploadControlPaint.cpp`) and two Cocoa includes (`RenderBlockFlowPaint.cpp`, `RenderReplacedPaint.cpp`). None was compiled in Margen's build. The SVG clipper's shared empty path is built on first use without `std::call_once` (`RenderSVGResourceClipperPaint.cpp`); painting runs on the engine thread. Removed so that the crate has no condition on an operating system or port. |
+
+## font-palette: palette-mix() (2026-12-22)
+
+| Stub | Reason | Removed by / Phase 2 restores |
+|---|---|---|
+| `font-palette: palette-mix(...)` does not change the painted colours | The value is read, computed and inherited (`FontPaletteMix` in `fontvalues`). `CSSFontSelector::lookupFontPaletteValues()` gives a font colours only for a named palette, so text in a colour font with a mixed palette is painted with the font's default palette | The font selector resolves each palette of the mix to the colours of the font file and blends them entry by entry in the interpolation method's colour space |

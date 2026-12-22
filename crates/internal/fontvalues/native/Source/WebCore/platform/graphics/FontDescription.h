@@ -114,6 +114,7 @@ public:
     FontVariantSettings variantSettings() const;
     FontOpticalSizing opticalSizing() const { return static_cast<FontOpticalSizing>(m_opticalSizing); }
     FontStyleAxis fontStyleAxis() const { return m_fontSelectionRequest.slopeAxis; }
+    bool isObliqueAngleExplicit() const { return m_isObliqueAngleExplicit; }
     AllowUserInstalledFonts shouldAllowUserInstalledFonts() const { return static_cast<AllowUserInstalledFonts>(m_shouldAllowUserInstalledFonts); }
     bool shouldDisableLigaturesForSpacing() const { return m_shouldDisableLigaturesForSpacing; }
     const FontPalette& fontPalette() const LIFETIME_BOUND { return m_fontPalette; }
@@ -123,7 +124,9 @@ public:
     void setTextSpacingTrim(TextSpacingTrim v) { m_textSpacingTrim = v; }
     void setTextAutospace(TextAutospace v) { m_textAutospace = v; }
     void setFontStyleAxis(FontStyleAxis axis) { m_fontSelectionRequest.slopeAxis = axis; updatePenalizeObliqueFontSelection(); }
-    void setFontStyleSlope(std::optional<FontSelectionValue> slope) { m_fontSelectionRequest.slope = slope; }
+    // `isObliqueAngleExplicit` tells `oblique 14deg` from `oblique`. Both have the slope 14 and select the same font, so it is not part of the
+    // font selection request; only the computed value of font-style reads it.
+    void setFontStyleSlope(std::optional<FontSelectionValue> slope, bool isObliqueAngleExplicit = false) { m_fontSelectionRequest.slope = slope; m_isObliqueAngleExplicit = isObliqueAngleExplicit; }
     void setIsItalic(bool isItalic) { setFontStyleSlope(isItalic ? std::optional<FontSelectionValue> { italicValue() } : std::optional<FontSelectionValue> { }); }
     void setWeight(FontSelectionValue weight) { m_fontSelectionRequest.weight = weight; }
     void setWidth(FontSelectionValue width) { m_fontSelectionRequest.width = width; }
@@ -215,6 +218,7 @@ private:
     PREFERRED_TYPE(AllowUserInstalledFonts) unsigned m_shouldAllowUserInstalledFonts : 1; // If this description is allowed to match a user-installed font
     PREFERRED_TYPE(bool) unsigned m_shouldDisableLigaturesForSpacing : 1; // If letter-spacing is nonzero, we need to disable ligatures, which affects font preparation
     PREFERRED_TYPE(bool) unsigned m_evaluationTimeZoomEnabled : 1;
+    PREFERRED_TYPE(bool) unsigned m_isObliqueAngleExplicit : 1;
 };
 
 FontStyleAxis variationStyleAxis(const FontDescription&, const FontSelectionSpecifiedCapabilities& faceCapabilities);

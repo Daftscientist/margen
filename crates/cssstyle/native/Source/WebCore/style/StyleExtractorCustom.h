@@ -2627,7 +2627,9 @@ inline RefPtr<CSSValue> ExtractorCustom::extractFontShorthand(ExtractorState& st
 {
     auto& description = state.style.fontDescription();
     auto fontWidth = fontWidthKeyword(description.width());
-    auto fontStyle = fontStyleKeyword(description.fontStyleSlope(), description.fontStyleAxis());
+    // The shorthand is written with keywords only. `oblique 14deg` has the slope of the keyword `oblique` but computes to the angle,
+    // so it is as inexpressible as any other angle.
+    auto fontStyle = description.isObliqueAngleExplicit() ? std::nullopt : fontStyleKeyword(description.fontStyleSlope(), description.fontStyleAxis());
 
     auto propertiesResetByShorthandAreExpressible = [&] {
         // The font shorthand can express "font-variant-caps: small-caps". Overwrite with "normal" so we can use isAllNormal to check that all the other settings are normal.

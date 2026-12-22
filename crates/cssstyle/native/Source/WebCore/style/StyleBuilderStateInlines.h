@@ -132,12 +132,12 @@ inline void BuilderState::setFontDescriptionFontSmoothing(FontSmoothingMode font
 inline void BuilderState::setFontDescriptionFontStyle(FontStyle fontStyle)
 {
     auto& description = m_style.fontDescription();
-    if (description.fontStyleSlope() == fontStyle.platformSlope() && description.fontStyleAxis() == fontStyle.platformAxis())
+    if (description.fontStyleSlope() == fontStyle.platformSlope() && description.fontStyleAxis() == fontStyle.platformAxis() && description.isObliqueAngleExplicit() == fontStyle.isDefaultAngleExplicit())
         return;
 
     m_fontDirty = true;
     auto& mutableDescription = m_style.mutableFontDescriptionWithoutUpdate();
-    mutableDescription.setFontStyleSlope(fontStyle.platformSlope());
+    mutableDescription.setFontStyleSlope(fontStyle.platformSlope(), fontStyle.isDefaultAngleExplicit());
     mutableDescription.setFontStyleAxis(fontStyle.platformAxis());
 }
 
