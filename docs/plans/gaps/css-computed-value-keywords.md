@@ -33,7 +33,7 @@ Note: 9 cases at the start: font-size-adjust 3, font-style 1, background-positio
 
 **`gap-css-d` (2026-12-22).** Both keyword cases are written:
 
-- `Style::FontStyle` has a flag for `oblique 14deg` (on the branch), and the font description carries it (in the patch: `FontDescription.h`, and the functions of `cssstyle` and `svgdom` that copy the style in and out). Without the patch the computed value is still "oblique". Font selection does not read the flag.
+- `Style::FontStyle` has a flag for `oblique 14deg` (on the branch), and the font description carries it (in the patch: `FontDescription.h`, and the functions of `cssstyle` and `svgdom` that copy the style in and out). Without the patch the computed value is still "oblique". Font selection does not read the flag. An animation from or to `oblique` computes to `oblique` at that end; the patch has a test in `animtimeline`.
 - `Style::TextAlignLast` has five more values, one for each alignment that `match-parent` can stand for. They serialize as `match-parent`, and layout asks `usedTextAlignLast()` for the alignment. All of it is in the patch.
 
 **`gap-style-builder` (2026-12-22).** Not changed: the nine cases are not in the files this package owned (`StyleBuilderCustom.h`, `StyleAdjuster.cpp`), and the extractor, which the first brief named, is not involved. Moved: 3 cases to [wpt-web-font-in-runner](wpt-web-font-in-runner.md). Open: 6 (4 background-position cases that contradict their own file, and the two keyword cases written out in the brief). A cssstyle test pins the list case that the background-position decision rests on.
