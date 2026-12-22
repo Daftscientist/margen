@@ -35,6 +35,7 @@
 #include "CSSPropertyParserConsumer+Font.h"
 #include "CSSSerializationContext.h"
 #include "CSSValueList.h"
+#include "CSSValuePool.h"
 #include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 #include "StyleValueTypes+CSSValueConversion.h"
