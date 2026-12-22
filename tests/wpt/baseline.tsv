@@ -341,7 +341,7 @@ css/CSS2/floats/floats-placement-vertical-001a.xht	PASS
 css/CSS2/floats/floats-placement-vertical-001b.xht	PASS
 css/CSS2/floats/floats-placement-vertical-001c.xht	PASS
 css/CSS2/floats/floats-placement-vertical-003.xht	PASS
-css/CSS2/floats/floats-placement-vertical-004.xht	FAIL
+css/CSS2/floats/floats-placement-vertical-004.xht	PASS
 css/CSS2/floats/floats-rule3-outside-left-001.xht	PASS
 css/CSS2/floats/floats-rule3-outside-left-002.xht	FAIL
 css/CSS2/floats/floats-rule3-outside-right-001.xht	PASS
@@ -2159,7 +2159,6 @@ css/CSS2/text/letter-spacing-098.xht	PASS
 css/CSS2/text/letter-spacing-099.xht	PASS
 css/CSS2/text/letter-spacing-100.xht	PASS
 css/CSS2/text/letter-spacing-101.xht	PASS
-css/CSS2/text/letter-spacing-102.xht	FAIL
 css/CSS2/text/letter-spacing-applies-to-001.xht	PASS
 css/CSS2/text/letter-spacing-applies-to-002.xht	PASS
 css/CSS2/text/letter-spacing-applies-to-003.xht	PASS
@@ -2255,9 +2254,9 @@ css/CSS2/text/text-indent-112.xht	PASS
 css/CSS2/text/text-indent-113-ref-margin.xht	PASS
 css/CSS2/text/text-indent-113.xht	PASS
 css/CSS2/text/text-indent-114.xht	PASS
-css/CSS2/text/text-indent-115-ref-block-margin.xht	FAIL
-css/CSS2/text/text-indent-115-ref-inline-margin.xht	FAIL
-css/CSS2/text/text-indent-115.xht	FAIL
+css/CSS2/text/text-indent-115-ref-block-margin.xht	PASS
+css/CSS2/text/text-indent-115-ref-inline-margin.xht	PASS
+css/CSS2/text/text-indent-115.xht	PASS
 css/CSS2/text/text-indent-applies-to-001.xht	PASS
 css/CSS2/text/text-indent-applies-to-002.xht	PASS
 css/CSS2/text/text-indent-applies-to-003.xht	PASS
@@ -10749,7 +10748,6 @@ css/selectors/has-style-sharing-pseudo-007.html	PASS
 css/selectors/has-style-sharing-pseudo-008.html	PASS
 css/selectors/has-visited.html	PASS
 css/selectors/historical-xmlid.xht	PASS
-css/selectors/invalidation/any-link-attribute-removal.html	FAIL
 css/selectors/is-default-ns-003.html	PASS
 css/selectors/is-where-pseudo-elements.html	PASS
 css/selectors/is-where-visited.html	FAIL
