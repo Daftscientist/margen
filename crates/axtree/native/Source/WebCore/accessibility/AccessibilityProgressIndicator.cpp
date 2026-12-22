@@ -155,24 +155,6 @@ HTMLMeterElement* AccessibilityProgressIndicator::meterElement() const
 
 String AccessibilityProgressIndicator::gaugeRegionValueDescription() const
 {
-#if PLATFORM(COCOA)
-    RefPtr meterElement = this->meterElement();
-    if (!meterElement)
-        return String();
-
-    // Only expose this when the author has explicitly specified the following attributes.
-    if (!hasAttribute(lowAttr) && !hasAttribute(highAttr) && !hasAttribute(optimumAttr))
-        return String();
-
-    switch (meterElement->gaugeRegion()) {
-    case HTMLMeterElement::GaugeRegion::Optimum:
-        return AXMeterGaugeRegionOptimumText();
-    case HTMLMeterElement::GaugeRegion::Suboptimal:
-        return AXMeterGaugeRegionSuboptimalText();
-    case HTMLMeterElement::GaugeRegion::EvenLessGood:
-        return AXMeterGaugeRegionLessGoodText();
-    }
-#endif
     return String();
 }
 

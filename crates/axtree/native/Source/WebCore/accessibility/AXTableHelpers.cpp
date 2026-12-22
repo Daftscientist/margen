@@ -95,9 +95,7 @@ bool isTableRowElement(Element& element)
 
     bool isAnonymous = false;
     CheckedPtr renderer = element.renderer();
-#if USE(ATSPI)
     isAnonymous = renderer && renderer->isAnonymous();
-#endif
 
     if (is<RenderTableRow>(renderer.get()) && !isAnonymous)
         return true;
@@ -115,9 +113,7 @@ bool isTableCellElement(Element& element)
 
     bool isAnonymous = false;
     CheckedPtr renderer = element.renderer();
-#if USE(ATSPI)
     isAnonymous = renderer && renderer->isAnonymous();
-#endif
     return is<RenderTableCell>(renderer) && !isAnonymous;
 }
 

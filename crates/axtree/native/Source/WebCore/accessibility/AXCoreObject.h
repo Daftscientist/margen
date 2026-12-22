@@ -28,8 +28,8 @@
 #include <WebCore/ForceLayout.h>
 
 #include <WebCore/AXID.h>
+#include <WebCore/AXPlatformBridge.h>
 #include <WebCore/AXStitchGroup.h>
-#include <WebCore/AXTextRun.h>
 #include <WebCore/AccessibilityLayer.h>
 #include <WebCore/AccessibilityRole.h>
 #include <WebCore/AffineTransform.h>
@@ -57,38 +57,6 @@
 #include <wtf/ThreadSafeWeakPtr.h>
 #include <wtf/WallTime.h>
 #include <wtf/threads/BinarySemaphore.h>
-
-#if PLATFORM(WIN)
-#include "AccessibilityObjectWrapperWin.h"
-#include "COMPtr.h"
-#endif
-
-#if USE(ATSPI)
-#include "AccessibilityObjectAtspi.h"
-#endif
-
-#if PLATFORM(COCOA)
-OBJC_CLASS WebAccessibilityObjectWrapper;
-typedef WebAccessibilityObjectWrapper AccessibilityObjectWrapper;
-typedef struct _NSRange NSRange;
-typedef const struct __AXTextMarker* AXTextMarkerRef;
-typedef const struct __AXTextMarkerRange* AXTextMarkerRangeRef;
-typedef const struct __CTFont* CTFontRef;
-OBJC_CLASS NSAttributedString;
-OBJC_CLASS NSMutableAttributedString;
-#elif USE(ATSPI)
-
-namespace WebCore {
-class AccessibilityObjectAtspi;
-}
-
-typedef WebCore::AccessibilityObjectAtspi AccessibilityObjectWrapper;
-
-#elif PLATFORM(PLAYSTATION) || PLATFORM(HAIKU)
-class AccessibilityObjectWrapper : public RefCounted<AccessibilityObjectWrapper> { };
-#else
-class AccessibilityObjectWrapper;
-#endif
 
 namespace WTF {
 class TextStream;
@@ -467,9 +435,6 @@ struct LineDecorationStyle {
 };
 
 struct AttributedStringStyle {
-#if PLATFORM(COCOA)
-    RetainPtr<CTFontRef> font { nil };
-#endif
     Color textColor;
     Color backgroundColor;
     bool isSubscript { false };
@@ -636,9 +601,6 @@ public:
     virtual bool isFieldset() const = 0;
     bool isImageMapLink() const;
     bool NODELETE isGroup() const;
-#if PLATFORM(MAC)
-    bool isEmptyGroup();
-#endif
 
     // Native spin buttons.
     bool isSpinButton() const { return role() == AccessibilityRole::SpinButton; }
@@ -665,11 +627,6 @@ public:
     bool isRemoteFrame() const { return role() == AccessibilityRole::RemoteFrame; }
     bool isLocalFrame() const { return role() == AccessibilityRole::LocalFrame; }
     bool isFrame() const;
-#if PLATFORM(COCOA)
-    virtual RetainPtr<id> remoteFramePlatformElement() const = 0;
-    virtual pid_t remoteFramePID() const = 0;
-    virtual std::optional<FrameIdentifier> remoteFrameID() const = 0;
-#endif
     virtual bool hasRemoteFrameChild() const = 0;
 
     bool NODELETE isButton() const;
@@ -727,9 +684,6 @@ public:
     // Returns all ranges of misspellings contained within the object.
     virtual Vector<AXTextMarkerRange> misspellingRanges() const = 0;
     virtual std::optional<SimpleRange> misspellingRange(const SimpleRange& start, AccessibilitySearchDirection) const = 0;
-#if PLATFORM(COCOA)
-    virtual std::optional<NSRange> visibleCharacterRange() const = 0;
-#endif
     virtual bool hasPlainText() const = 0;
     virtual bool hasSameFont(AXCoreObject&) = 0;
     virtual bool hasSameFontColor(AXCoreObject&) = 0;
@@ -864,9 +818,6 @@ public:
     virtual AXCoreObject* focusedUIElement() const = 0;
     virtual AXCoreObject* focusedUIElementInAnyLocalFrame() const = 0;
 
-#if PLATFORM(COCOA)
-    virtual RetainPtr<RemoteAXObjectRef> remoteParent() const = 0;
-#endif
     virtual AXCoreObject* parentObject() const = 0;
     virtual AXCoreObject* parentObjectUnignored() const;
     // The unignored parent for roles whose parent is structural rather than the nearest unignored
@@ -882,13 +833,6 @@ public:
         return parentObjectUnignored();
 #endif // ENABLE(INCLUDE_IGNORED_IN_CORE_AX_TREE)
     }
-
-#if ENABLE_ACCESSIBILITY_LOCAL_FRAME
-    // When ENABLE_ACCESSIBILITY_LOCAL_FRAME is enabled, these return a parent or child
-    // that crosses a local frame boundary. When the flag is off, all local frames are in the same AXObjectCache.
-    virtual AXCoreObject* crossFrameParentObject() const = 0;
-    virtual AXCoreObject* crossFrameChildObject() const = 0;
-#endif
 
     // Helpers that run on any platform and return children and parents, calling the cross frame functions if needed
     // to walk between LocalFrames.
@@ -938,11 +882,7 @@ public:
 
     bool fileUploadButtonReturnsValueInTitle() const
     {
-#if PLATFORM(MAC)
-        return true;
-#else
         return false;
-#endif
     }
     // This should be the visible text that's actually on the screen if possible.
     // If there's alternative text (e.g. provided by description()), that can override the title.
@@ -957,14 +897,6 @@ public:
 
     virtual std::optional<String> textContent() const = 0;
     virtual String textContentPrefixFromListMarker() const = 0;
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    virtual bool hasTextRuns() = 0;
-    virtual TextEmissionBehavior textEmissionBehavior() const = 0;
-    bool emitsNewline() const;
-    virtual AXTextRunLineID listMarkerLineID() const = 0;
-    virtual String listMarkerText() const = 0;
-    virtual FontOrientation fontOrientation() const = 0;
-#endif
 
     // Methods for determining accessibility text.
     virtual String stringValue() const = 0;
@@ -978,17 +910,6 @@ public:
     // The word "container" is significant in this method name. This should only be true for elements / objects
     // that actually have the hidden-until-found markup, not descendants of hidden-until-found elements / objects.
     virtual bool isHiddenUntilFoundContainer() const = 0;
-#if PLATFORM(COCOA)
-    enum class SpellCheck : bool { No, Yes };
-    virtual RetainPtr<NSAttributedString> attributedStringForTextMarkerRange(AXTextMarkerRange&&, SpellCheck) const = 0;
-    virtual AttributedStringStyle stylesForAttributedString() const = 0;
-    virtual Color textColor() const = 0;
-    virtual RetainPtr<CTFontRef> font() const = 0;
-#endif
-
-#if PLATFORM(MAC)
-    RetainPtr<NSMutableAttributedString> createAttributedString(StringView text, SpellCheck) const;
-#endif
 
     virtual const String placeholderValue() const = 0;
 
@@ -1001,19 +922,10 @@ public:
     virtual SRGBA<uint8_t> colorValue() const = 0;
 
     AccessibilityRole role() const { return m_role; }
-#if PLATFORM(MAC)
-    // Non-localized string associated with the object role.
-    String rolePlatformString();
-#else
     String rolePlatformString() { return { }; }
-#endif // PLATFORM(MAC)
     // Localized string that describes the object's role.
     String roleDescription();
-#if PLATFORM(MAC)
-    String rolePlatformDescription();
-#else
     String rolePlatformDescription() { return String(); }
-#endif
     virtual String ariaRoleDescription() const = 0;
     // Localized string that describes ARIA landmark roles.
     String ariaLandmarkRoleDescription() const;
@@ -1034,22 +946,10 @@ public:
     // This is the amount that the RemoteFrame is offset from its containing parent.
     virtual IntPoint remoteFrameOffset() const = 0;
 
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-    virtual IntPoint frameScreenPosition() const = 0;
-    virtual AffineTransform frameScreenTransform() const = 0;
-    virtual bool isFrameGeometryInitialized() const { return true; }
-#endif
-
     virtual FloatRect convertFrameToSpace(const FloatRect&, AccessibilityConversionSpace) const = 0;
-#if PLATFORM(COCOA)
-    virtual FloatRect convertRectToPlatformSpace(const FloatRect&, AccessibilityConversionSpace) const = 0;
-#endif
 
     // Rect relative to the viewport.
     virtual FloatRect relativeFrame() const = 0;
-#if PLATFORM(MAC)
-    virtual FloatRect primaryScreenRect() const = 0;
-#endif
     virtual IntSize size() const = 0;
     virtual IntPoint clickPoint() = 0;
     virtual Path elementPath() const = 0;
@@ -1254,19 +1154,6 @@ public:
     virtual VisiblePositionRange lineRangeForPosition(const VisiblePosition&) const = 0;
 
     virtual std::optional<SimpleRange> rangeForCharacterRange(const CharacterRange&) const = 0;
-#if PLATFORM(COCOA)
-    virtual AXTextMarkerRange textMarkerRangeForNSRange(const NSRange&) const = 0;
-#endif
-#if PLATFORM(MAC)
-    virtual AXTextMarkerRange selectedTextMarkerRange() const = 0;
-
-    // Character offset of `marker` within this object's textMarkerRange,
-    // 0..numberOfCharacters. Returns std::nullopt when `marker` does not lie
-    // within this object's range, or when the range cannot be determined.
-    // The returned value is the natural counterpart to AXIndexForTextMarker
-    // (which is document-root-relative); this is receiver-relative.
-    std::optional<unsigned> relativeIndexForTextMarker(const AXTextMarker&);
-#endif
 
     virtual IntRect boundsForRange(const SimpleRange&) const = 0;
     virtual void setSelectedVisiblePositionRange(const VisiblePositionRange&) const = 0;
@@ -1307,11 +1194,6 @@ public:
     static bool liveRegionStatusIsEnabled(const AtomString&);
     static const String defaultLiveRegionStatusForRole(AccessibilityRole);
     bool supportsLiveRegion(bool excludeIfOff = true) const;
-#if PLATFORM(MAC)
-    virtual AccessibilityChildrenVector allSortedLiveRegions() const = 0;
-    virtual AccessibilityChildrenVector allSortedNonRootWebAreas() const = 0;
-    AccessibilityChildrenVector crossFrameSortedDescendants(size_t limit, PreSortedObjectType) const;
-#endif // PLATFORM(MAC)
     AXCoreObject* liveRegionAncestor(bool excludeIfOff = true) const;
     virtual const String explicitLiveRegionStatus() const = 0;
     const String liveRegionStatus() const;
@@ -1375,40 +1257,20 @@ public:
     virtual void mathPrescripts(AccessibilityMathMultiscriptPairs&) = 0;
     virtual void mathPostscripts(AccessibilityMathMultiscriptPairs&) = 0;
 
-    AccessibilityObjectWrapper* wrapper() const { return m_wrapper.get(); }
-#if PLATFORM(COCOA)
-    WEBCORE_EXPORT RetainPtr<id> platformElement() const;
-#endif
-    void setWrapper(AccessibilityObjectWrapper* wrapper) { m_wrapper = wrapper; }
-    void setWrapperFrom(const AXCoreObject& other) { m_wrapper = other.m_wrapper; }
+    // The platform's companion of this object: null without an accessibility bridge (AXPlatformBridge.h).
+    AXPlatformWrapper* wrapper() const { return m_wrapper.get(); }
+    // The object is part of its cache's tree from here until detach().
+    void attachWrapper(AXPlatformWrapper* wrapper)
+    {
+        m_wrapper = wrapper;
+        m_isAttached = true;
+    }
+    bool isAttached() const { return m_isAttached; }
     void detachWrapper(AccessibilityDetachmentType);
-
-#if PLATFORM(IOS_FAMILY)
-    virtual unsigned accessibilitySecureFieldLength() = 0;
-    virtual bool hasTouchEventListener() const = 0;
-#endif
 
     // allows for an AccessibilityObject to update its render tree or perform
     // other operations update type operations
     virtual void updateBackingStore() = 0;
-
-#if PLATFORM(COCOA)
-    virtual bool preventKeyboardDOMEventDispatch() const = 0;
-    virtual void setPreventKeyboardDOMEventDispatch(bool) = 0;
-    virtual Style::SpeakAs speakAs() const = 0;
-    String speechHint() const;
-
-    // The `computedText` parameter is a performance optimization for callsites that have already computed the AccessibilityText.
-    String descriptionAttributeValue(Vector<AccessibilityText>* computedText = nullptr) const;
-    String helpTextAttributeValue() const;
-
-    virtual bool hasApplePDFAnnotationAttribute() const = 0;
-#endif
-
-#if PLATFORM(MAC)
-    virtual bool caretBrowsingEnabled() const = 0;
-    virtual void setCaretBrowsingEnabled(bool) = 0;
-#endif
 
     virtual bool hasClickHandler() const = 0;
     virtual bool hasCursorPointer() const = 0;
@@ -1500,15 +1362,8 @@ protected:
 
 private:
     AXID m_id;
-#if PLATFORM(COCOA)
-    RetainPtr<WebAccessibilityObjectWrapper> m_wrapper;
-#elif PLATFORM(WIN)
-    COMPtr<AccessibilityObjectWrapper> m_wrapper;
-#elif PLATFORM(PLAYSTATION) || PLATFORM(HAIKU)
-    RefPtr<AccessibilityObjectWrapper> m_wrapper;
-#elif USE(ATSPI)
-    RefPtr<AccessibilityObjectAtspi> m_wrapper;
-#endif
+    RefPtr<AXPlatformWrapper> m_wrapper;
+    bool m_isAttached { false };
 };
 
 inline Vector<AXID> axIDs(const AXCoreObject::AccessibilityChildrenVector& objects)
@@ -1572,12 +1427,6 @@ void AXCoreObject::traverseDescendantsIncludingIgnored(Visitor&& visitor, bool u
         }
     }
 }
-
-#if PLATFORM(MAC)
-void attributedStringSetExpandedText(NSMutableAttributedString *, const AXCoreObject&, const NSRange&);
-void attributedStringSetNeedsSpellCheck(NSMutableAttributedString *, const AXCoreObject&);
-void attributedStringSetElement(NSMutableAttributedString *, NSString *attribute, const AXCoreObject&, const NSRange&);
-#endif // PLATFORM(MAC)
 
 inline const String AXCoreObject::defaultLiveRegionStatusForRole(AccessibilityRole role)
 {
@@ -1652,6 +1501,7 @@ inline void AXCoreObject::detachWrapper(AccessibilityDetachmentType detachmentTy
 {
     detachPlatformWrapper(detachmentType);
     m_wrapper = nullptr;
+    m_isAttached = false;
 }
 
 inline Vector<AXID> AXCoreObject::childrenIDs(bool updateChildrenIfNeeded)
@@ -1664,14 +1514,6 @@ inline bool AXCoreObject::isFrame() const
     auto role = this->role();
     return role == AccessibilityRole::LocalFrame || role == AccessibilityRole::RemoteFrame;
 }
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-inline bool AXCoreObject::emitsNewline() const
-{
-    auto behavior = textEmissionBehavior();
-    return behavior == TextEmissionBehavior::Newline || behavior == TextEmissionBehavior::DoubleNewline;
-}
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
 
 namespace Accessibility {
 
@@ -2017,17 +1859,6 @@ template<typename T, typename U> inline T retrieveValueFromMainThread(U&& lambda
     return *value;
 }
 
-#if PLATFORM(COCOA)
-template<typename T, typename U> inline T retrieveAutoreleasedValueFromMainThread(U&& lambda)
-{
-    RetainPtr<T> value;
-    callOnMainThreadAndWait([&value, &lambda] {
-        value = lambda();
-    });
-    return value.autorelease();
-}
-#endif
-
 bool NODELETE inRenderTreeOrStyleUpdate(const Document&);
 
 using PlatformRoleMap = HashMap<AccessibilityRole, String, DefaultHash<unsigned>, WTF::UnsignedWithZeroKeyHashTraits<unsigned>>;
@@ -2035,9 +1866,6 @@ using PlatformRoleMap = HashMap<AccessibilityRole, String, DefaultHash<unsigned>
 void initializeRoleMap();
 PlatformRoleMap createPlatformRoleMap();
 String roleToPlatformString(AccessibilityRole);
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-std::optional<AXTextMarkerRange> markerRangeFrom(NSRange, const AXCoreObject&);
-#endif
 Color defaultColor();
 
 // Performs a press action on the target object identified by treeID and targetID.

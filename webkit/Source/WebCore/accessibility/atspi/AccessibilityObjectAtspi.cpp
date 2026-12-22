@@ -552,7 +552,7 @@ std::optional<AccessibilityObjectAtspi*> AccessibilityObjectAtspi::parent() cons
     if (!axParent)
         return nullptr;
 
-    if (auto* atspiParent = axParent->wrapper())
+    if (auto* atspiParent = atspiWrapper(axParent))
         return atspiParent;
 
     return std::nullopt;
@@ -585,13 +585,13 @@ AccessibilityObjectAtspi* AccessibilityObjectAtspi::childAt(unsigned index) cons
     if (index >= children.size())
         return nullptr;
 
-    return children[index]->wrapper();
+    return atspiWrapper(children[index]);
 }
 
 Vector<Ref<AccessibilityObjectAtspi>> AccessibilityObjectAtspi::wrapperVector(const Vector<Ref<AXCoreObject>>& elements) const
 {
     return WTF::compactMap(elements, [&](auto& element) -> std::optional<Ref<AccessibilityObjectAtspi>> {
-        if (RefPtr wrapper = element->wrapper())
+        if (RefPtr wrapper = atspiWrapper(element))
             return wrapper.releaseNonNull();
         return std::nullopt;
     });
@@ -1027,7 +1027,7 @@ RelationMap AccessibilityObjectAtspi::relationMap() const
     auto addRelation = [&](Atspi::Relation relation, const AccessibilityObject::AccessibilityChildrenVector& children) {
         Vector<Ref<AccessibilityObjectAtspi>> wrappers;
         for (const auto& child : children) {
-            if (auto* wrapper = child->wrapper())
+            if (auto* wrapper = atspiWrapper(child))
                 wrappers.append(*wrapper);
         }
         if (!wrappers.isEmpty())
@@ -1363,121 +1363,6 @@ void AccessibilityObjectAtspi::updateBackingStore()
 bool AccessibilityObjectAtspi::isIgnored() const
 {
     return m_coreObject ? m_coreObject->isIgnored() : true;
-}
-
-void AccessibilityObject::detachPlatformWrapper(AccessibilityDetachmentType detachmentType)
-{
-    switch (detachmentType) {
-    case AccessibilityDetachmentType::CacheDestroyed:
-        wrapper()->cacheDestroyed();
-        break;
-    case AccessibilityDetachmentType::ElementDestroyed:
-        wrapper()->elementDestroyed();
-        break;
-    case AccessibilityDetachmentType::ElementChanged:
-        RELEASE_ASSERT_NOT_REACHED();
-        break;
-    }
-}
-
-bool AccessibilityObject::accessibilityIgnoreAttachment() const
-{
-    return false;
-}
-
-AccessibilityObjectInclusion AccessibilityObject::accessibilityPlatformIncludesObject() const
-{
-    auto* parent = parentObject();
-    if (!parent)
-        return AccessibilityObjectInclusion::DefaultBehavior;
-
-    // If the author has provided a role, platform-specific inclusion likely doesn't apply.
-    if (ariaRoleAttribute() != AccessibilityRole::Unknown)
-        return AccessibilityObjectInclusion::DefaultBehavior;
-
-    // Never expose an unknown object, since AT's won't know what to
-    // do with them. This is what is done on the Mac as well.
-    if (role() == AccessibilityRole::Unknown)
-        return AccessibilityObjectInclusion::IgnoreObject;
-
-    // The object containing the text should implement org.a11y.atspi.Text itself.
-    if (role() == AccessibilityRole::StaticText)
-        return AccessibilityObjectInclusion::IgnoreObject;
-
-    // Entries and password fields have extraneous children which we want to ignore.
-    if (parent->isSecureField() || parent->isTextControl())
-        return AccessibilityObjectInclusion::IgnoreObject;
-
-    // We expose the slider as a whole but not its value indicator.
-    if (role() == AccessibilityRole::SliderThumb)
-        return AccessibilityObjectInclusion::IgnoreObject;
-
-    // List items inheriting presentational are ignored, but their content exposed.
-    // Since we expose text in the parent, we need to expose presentational list items
-    // with a different role (section).
-    if (role() == AccessibilityRole::ListItem && inheritsPresentationalRole())
-        return AccessibilityObjectInclusion::IncludeObject;
-
-    RenderObject* renderObject = renderer();
-    if (!renderObject)
-        return AccessibilityObjectInclusion::DefaultBehavior;
-
-    // We always want to include paragraphs that have rendered content.
-    // WebCore Accessibility does so unless there is a RenderBlock child.
-    if (role() == AccessibilityRole::Paragraph) {
-        auto child = childrenOfType<RenderBlock>(downcast<RenderElement>(*renderObject)).first();
-        return child ? AccessibilityObjectInclusion::IncludeObject : AccessibilityObjectInclusion::DefaultBehavior;
-    }
-
-    // We always want to include table cells (layout and CSS) that have rendered text content.
-    if (is<RenderTableCell>(renderObject)) {
-        for (const auto& child : childrenOfType<RenderObject>(downcast<RenderElement>(*renderObject))) {
-            if (is<RenderInline>(child) || is<RenderText>(child) || is<HTMLSpanElement>(child.node()))
-                return AccessibilityObjectInclusion::IncludeObject;
-        }
-        return AccessibilityObjectInclusion::DefaultBehavior;
-    }
-
-    if (auto* renderBlock = dynamicDowncast<RenderBlock>(renderObject); renderBlock && renderBlock->isAnonymousBlock()) {
-        // The text displayed by an ARIA menu item is exposed through the accessible name.
-        if (parent->isMenuItem())
-            return AccessibilityObjectInclusion::IgnoreObject;
-
-        // The text displayed in headings is typically exposed in the heading itself.
-        if (parent->isHeading())
-            return AccessibilityObjectInclusion::IgnoreObject;
-
-        // The text displayed in list items is typically exposed in the list item itself.
-        if (parent->isListItem())
-            return AccessibilityObjectInclusion::IgnoreObject;
-
-        // The text displayed in links is typically exposed in the link itself.
-        if (parent->isLink())
-            return AccessibilityObjectInclusion::IgnoreObject;
-
-        // FIXME: This next one needs some further consideration. But paragraphs are not
-        // typically huge (like divs). And ignoring anonymous block children of paragraphs
-        // will preserve existing behavior.
-        if (parent->role() == AccessibilityRole::Paragraph)
-            return AccessibilityObjectInclusion::IgnoreObject;
-
-        return AccessibilityObjectInclusion::DefaultBehavior;
-    }
-
-    Node* node = renderObject->node();
-    if (!node)
-        return AccessibilityObjectInclusion::DefaultBehavior;
-
-    // We don't want <span> elements to show up in the accessibility hierarchy unless
-    // we have good reasons for that (e.g. focusable or visible because of containing
-    // a meaningful accessible name, maybe set through ARIA).
-    if (is<HTMLSpanElement>(node) && !canSetFocusAttribute() && !hasAttributesRequiredForInclusion() && !supportsARIAAttributes())
-        return AccessibilityObjectInclusion::IgnoreObject;
-
-    if (is<TextControlInnerTextElement>(node))
-        return AccessibilityObjectInclusion::IgnoreObject;
-
-    return AccessibilityObjectInclusion::DefaultBehavior;
 }
 
 } // namespace WebCore

@@ -46,10 +46,6 @@
 } while (0)
 
 namespace WebCore {
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-class AXIsolatedObject;
-#endif
 struct CharacterOffset;
 struct AXTextRuns;
 
@@ -212,12 +208,6 @@ struct TextMarkerData {
     }
 };
 
-#if PLATFORM(MAC)
-using PlatformTextMarkerData = AXTextMarkerRef;
-#elif PLATFORM(IOS_FAMILY)
-using PlatformTextMarkerData = NSData *;
-#endif
-
 DECLARE_ALLOCATOR_WITH_HEAP_IDENTIFIER(AXTextMarker);
 class AXTextMarker {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED_WITH_HEAP_IDENTIFIER(AXTextMarker, AXTextMarker);
@@ -233,9 +223,6 @@ public:
     AXTextMarker(TextMarkerData&& data)
         : m_data(WTF::move(data))
     { }
-#if PLATFORM(COCOA)
-    AXTextMarker(PlatformTextMarkerData);
-#endif
     AXTextMarker(std::optional<AXTreeID> treeID, std::optional<AXID> objectID, unsigned offset, TextMarkerOrigin origin = TextMarkerOrigin::Unknown)
         : m_data({ treeID, objectID, offset, Position::PositionIsOffsetInAnchor, Affinity::Downstream, 0, offset, false, origin })
     { }
@@ -252,19 +239,10 @@ public:
     std::optional<BoundaryPoint> boundaryPoint() const;
     bool NODELETE hasSameObjectAndOffset(const AXTextMarker&) const;
 
-#if PLATFORM(COCOA)
-    RetainPtr<PlatformTextMarkerData> platformData() const;
-    operator PlatformTextMarkerData() const { return platformData().autorelease(); }
-#endif
-
     std::optional<AXTreeID> treeID() const { return m_data.axTreeID(); }
     std::optional<AXID> objectID() const { return m_data.axObjectID(); }
     unsigned offset() const { return m_data.offset; }
     bool isNull() const { return !treeID() || !objectID(); }
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    // FIXME: Currently, the logic for serving text APIs off the main-thread requires isolated objects, but should eventually be refactored to work with AXCoreObjects.
-    RefPtr<AXIsolatedObject> isolatedObject() const;
-#endif
     RefPtr<AXCoreObject> object() const;
     bool isValid() const { return object(); }
     bool isRedacted() const { return m_data.isRedacted; }
@@ -276,99 +254,9 @@ public:
     String debugDescription() const;
     TextMarkerOrigin origin() const { return m_data.origin; }
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    AXTextMarker toTextRunMarker(std::optional<AXID> stopAtID = std::nullopt) const;
-    // True if this marker points to an object with non-empty text runs.
-    bool isInTextRun() const;
-    AXTextMarker convertToDomOffset() const;
-    void NODELETE clampOffsetToLengthIfNeeded(unsigned) const;
-
-    // Find the next or previous marker, optionally stopping at the given ID and returning an invalid marker.
-    AXTextMarker findMarker(AXDirection, CoalesceObjectBreaks = CoalesceObjectBreaks::Yes, IgnoreBRs = IgnoreBRs::No, std::optional<AXID> = std::nullopt, ForceSingleOffsetMovement = ForceSingleOffsetMovement::No) const;
-
-    // Starting from this text marker, these functions find a position representing the given boundary (start / end) and text unit type (e.g. line, word, paragraph).
-    AXTextMarker findWord(AXDirection direction, AXTextUnitBoundary boundary) const
-    {
-        return findWordOrSentence(direction, /* findWord */ true, boundary);
-    }
-    AXTextMarker findSentence(AXDirection direction, AXTextUnitBoundary boundary) const
-    {
-        return findWordOrSentence(direction, /* findWord */ false, boundary);
-    }
-    AXTextMarker findWordOrSentence(AXDirection, bool findWord, AXTextUnitBoundary) const;
-    AXTextMarker findLine(AXDirection, AXTextUnitBoundary, IncludeTrailingLineBreak = IncludeTrailingLineBreak::No, std::optional<AXID> stopAtID = std::nullopt) const;
-    AXTextMarker findLine(AXDirection direction, AXTextUnitBoundary boundary, std::optional<AXID> stopAtID = std::nullopt) const
-    {
-        return findLine(direction, boundary, IncludeTrailingLineBreak::No, stopAtID);
-    }
-    AXTextMarker findParagraph(AXDirection, AXTextUnitBoundary) const;
-
-    AXTextMarker previousLineStart(std::optional<AXID> stopAtID = std::nullopt) const { return findLine(AXDirection::Previous, AXTextUnitBoundary::Start, stopAtID); }
-    AXTextMarker nextLineEnd(std::optional<AXID> stopAtID = std::nullopt) const { return findLine(AXDirection::Next, AXTextUnitBoundary::End, stopAtID); }
-    AXTextMarker nextLineEnd(IncludeTrailingLineBreak includeTrailingLineBreak, std::optional<AXID> stopAtID = std::nullopt) const { return findLine(AXDirection::Next, AXTextUnitBoundary::End, includeTrailingLineBreak, stopAtID); }
-    AXTextMarker nextWordStart() const { return findWord(AXDirection::Next, AXTextUnitBoundary::Start); }
-    // The next end word boundary, not including the current position
-    // Exception: unless the current text marker is at the end of a containing block, which
-    // would return the current position.
-    AXTextMarker nextWordEnd() const { return findWord(AXDirection::Next, AXTextUnitBoundary::End); }
-    // The previous start word boundary, not including the current position
-    // Exception: unless the current text marker is at the start of a containing block, which
-    // would return the current position.
-    AXTextMarker previousWordStart() const { return findWord(AXDirection::Previous, AXTextUnitBoundary::Start); }
-    AXTextMarker previousWordEnd() const { return findWord(AXDirection::Previous, AXTextUnitBoundary::End); }
-    AXTextMarker previousSentenceStart() const { return findSentence(AXDirection::Previous, AXTextUnitBoundary::Start); }
-    AXTextMarker nextSentenceEnd() const { return findSentence(AXDirection::Next, AXTextUnitBoundary::End); }
-    AXTextMarker previousParagraphStart() const;
-    AXTextMarker nextParagraphEnd() const;
-
-    // Creates a range for the line this marker points to.
-    AXTextMarkerRange lineRange(LineRangeType, IncludeTrailingLineBreak = IncludeTrailingLineBreak::No) const;
-    // This returns the full word range *immediately* to the right/left of a text marker. If the
-    // text marker is in a word, this is that word range.
-    AXTextMarkerRange wordRange(WordRangeType) const;
-    // Creates a range for the sentence specified by the sentence range type;
-    AXTextMarkerRange sentenceRange(SentenceRangeType) const;
-    // Creates a range for the paragraph at the current marker.
-    AXTextMarkerRange paragraphRange() const;
-    // Returns a range pointing to the start and end positions that have the same text styles as `this`.
-    AXTextMarkerRange rangeWithSameStyle() const;
-    // Starting from this marker, return a text marker that is `offset` characters away.
-    AXTextMarker nextMarkerFromOffset(unsigned, ForceSingleOffsetMovement = ForceSingleOffsetMovement::No, std::optional<AXID> stopAtID = std::nullopt) const;
-    // Returns the number of intermediate text markers between this and the root.
-    unsigned offsetFromRoot() const;
-    // Starting from this marker, navigate to the last marker before the given AXID. Assumes `this`
-    // is before the AXID in the AX tree (anything else is a bug). std::nullopt means we will find
-    // the last marker on the entire webpage.
-    AXTextMarker findLastBefore(std::optional<AXID>) const;
-    AXTextMarker findLast() const { return findLastBefore(std::nullopt); }
-    // The index of the line this text marker is on relative to the nearest editable ancestor (or start of the page if there are no editable ancestors).
-    // Returns -1 if the line couldn't be computed (i.e. because `this` is invalid).
-    int lineIndex() const;
-    // After resolving this marker to a text-run marker, what line does the offset point to?
-    AXTextRunLineID lineID() const;
-    // Returns the line number for the character index within the descendants of this marker's object.
-    // Returns -1 if the index is out of bounds, or this marker isn't valid.
-    int lineNumberForIndex(unsigned) const;
-    // The location and length of the line that is `lineIndex` lines away from the start of this marker.
-    CharacterRange characterRangeForLine(unsigned lineIndex) const;
-    // The AXTextMarkerRange of the line that is `lineIndex` lines away from the start of this marker.
-    AXTextMarkerRange markerRangeForLineIndex(unsigned lineIndex) const;
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-
     friend bool operator==(const AXTextMarker& a, const AXTextMarker& b) { return a.isEqual(b); }
 
 private:
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    const AXTextRuns* runs() const;
-    // Are we at the start or end of a line?
-    bool atLineBoundaryForDirection(AXDirection) const;
-    // Fast path to calcuate line boundary when a callsite already has the runs and runIndex available.
-    bool atLineBoundaryForDirection(AXDirection, const AXTextRuns*, size_t) const;
-    bool atLineStart() const { return atLineBoundaryForDirection(AXDirection::Previous); }
-    bool atLineEnd() const { return atLineBoundaryForDirection(AXDirection::Next); }
-    // True when two nodes are visually the same (i.e. on the boundary of an object)
-    bool equivalentTextPosition(const AXTextMarker&) const;
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
 
     TextMarkerData m_data;
 };
@@ -385,9 +273,6 @@ public:
     AXTextMarkerRange(const std::optional<SimpleRange>&);
     AXTextMarkerRange(const AXTextMarker&, const AXTextMarker&);
     AXTextMarkerRange(AXTextMarker&&, AXTextMarker&&);
-#if PLATFORM(MAC)
-    AXTextMarkerRange(AXTextMarkerRangeRef);
-#endif
     AXTextMarkerRange(std::optional<AXTreeID>, std::optional<AXID>, const CharacterRange&);
     AXTextMarkerRange(std::optional<AXTreeID>, std::optional<AXID>, unsigned offset, unsigned length);
     AXTextMarkerRange() = default;
@@ -399,37 +284,12 @@ public:
 
     std::optional<AXTextMarkerRange> intersectionWith(const AXTextMarkerRange&) const;
 
-#if PLATFORM(MAC)
-    RetainPtr<AXTextMarkerRangeRef> platformData() const;
-    operator AXTextMarkerRangeRef() const { return platformData().autorelease(); }
-#elif PLATFORM(IOS_FAMILY)
-    // There is no iOS native type for a TextMarkerRange analogous to AXTextMarkerRangeRef on Mac.
-    // Instead, an NSArray of 2 elements is used.
-    AXTextMarkerRange(NSArray *);
-    RetainPtr<NSArray> platformData() const;
-#endif
-
-#if PLATFORM(COCOA)
-    std::optional<NSRange> NODELETE nsRange() const;
-#endif
-
     AXTextMarker start() const { return m_start; }
     AXTextMarker end() const { return m_end; }
     bool isCollapsed() const { return m_start.isEqual(m_end); }
     bool NODELETE isConfinedTo(std::optional<AXID>) const;
     bool isConfined() const;
     String toString(IncludeListMarkerText = IncludeListMarkerText::Yes, IncludeImageAltText = IncludeImageAltText::No) const;
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    std::optional<std::pair<AXTextMarker, AXTextMarker>> toValidTextRunMarkers() const;
-    // Returns the bounds (frame) of the text in this range relative to the viewport.
-    // Analagous to AXCoreObject::relativeFrame().
-    FloatRect viewportRelativeFrame() const;
-    AXTextMarkerRange convertToDomOffsetRange() const;
-#if PLATFORM(COCOA)
-    RetainPtr<NSAttributedString> toAttributedString(AXCoreObject::SpellCheck) const;
-#endif // PLATFORM(COCOA)
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
 
     String description() const;
     String debugDescription() const;
@@ -462,16 +322,7 @@ inline bool operator>=(const AXTextMarkerRange& range1, const AXTextMarkerRange&
     return range1 == range2 || range1 > range2;
 }
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-String listMarkerTextOnSameLine(const AXTextMarker&);
-#endif
-
 namespace Accessibility {
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-AXIsolatedObject* findObjectWithRuns(AXIsolatedObject& start, AXDirection direction, std::optional<AXID> stopAtID = std::nullopt, const std::function<void(AXIsolatedObject&)>& exitObject = [] (AXIsolatedObject&) { });
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-
 } // namespace Accessibility
 
 } // namespace WebCore

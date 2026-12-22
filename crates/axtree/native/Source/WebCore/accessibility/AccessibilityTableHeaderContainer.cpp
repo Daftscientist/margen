@@ -56,11 +56,7 @@ LayoutRect AccessibilityTableHeaderContainer::elementRect() const
 
 bool AccessibilityTableHeaderContainer::computeIsIgnored() const
 {
-#if PLATFORM(IOS_FAMILY) || USE(ATSPI)
     return true;
-#else
-    return !m_parent || protect(m_parent)->isIgnored();
-#endif
 }
 
 void AccessibilityTableHeaderContainer::addChildren()

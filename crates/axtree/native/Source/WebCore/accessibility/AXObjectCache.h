@@ -47,11 +47,6 @@
 #include <wtf/WeakHashSet.h>
 #include <wtf/WeakListHashSet.h>
 
-#if PLATFORM(COCOA)
-#include <WebCore/AttributedString.h>
-#include <wtf/RetainPtr.h>
-#endif
-
 OBJC_CLASS NSMutableArray;
 OBJC_CLASS NSString;
 
@@ -62,9 +57,6 @@ class TextStream;
 namespace WebCore {
 
 class AXComputedObjectAttributeCache;
-class AXGeometryManager;
-class AXIsolatedTree;
-class AXLiveRegionManager;
 class AXRemoteFrame;
 class AccessibilityNodeObject;
 class AccessibilityObject;
@@ -168,64 +160,8 @@ struct AriaNotifyData {
     }
 };
 
-#if PLATFORM(COCOA)
-// When this is updated, WebCoreArgumentCoders.serialization.in must be updated as well.
-struct LiveRegionAnnouncementData {
-    AttributedString message;
-    LiveRegionStatus status { LiveRegionStatus::Polite };
-
-    String debugDescription() const
-    {
-        auto statusString = [&] {
-            switch (status) {
-            case LiveRegionStatus::Off:
-                return "off"_s;
-            case LiveRegionStatus::Polite:
-                return "polite"_s;
-            case LiveRegionStatus::Assertive:
-                return "assertive"_s;
-            }
-            return "unknown"_s;
-        };
-        return makeString("LiveRegionAnnouncementData { message: \""_s, message.string, "\", status: "_s, statusString(), " }"_s);
-    }
-};
-
-struct AXTextChangeContext {
-    AXTextStateChangeIntent intent;
-    String deletedText;
-    String insertedText;
-    VisibleSelection selection;
-};
-#endif // PLATFORM(COCOA)
-
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-// When this is updated, WebCoreArgumentCoders.serialization.in must be updated as well.
-
-// Describes a frame's position and scale on screen for accessibility coordinate conversion.
-// Sent from the UIProcess to the WebProcess via IPC whenever the frame scrolls, moves, or resizes.
-// When this is updated, WebCoreArgumentCoders.serialization.in must be updated as well.
-struct AXFrameGeometry {
-    // The frame's content origin in screen coordinates.
-    //   - Coordinate space: bottom-left on macOS, top-left on other platforms.
-    //   - Points to: the top-left of the frame's document.
-    //   - Units: display pixels.
-    //   - Scroll: document-origin-based, so accounts for the frame's scroll position
-    //     (e.g. scrolling down moves the document origin up on screen).
-    // Element rects in content space compose with this directly to produce screen coordinates.
-    IntPoint screenPosition;
-
-    // Scale accounts for page zoom and device scale factor, among other things.
-    // Applied to the element rect before adding screenPosition.
-    AffineTransform screenTransform;
-};
-#endif
-
 struct AXNotificationWithData {
     using DataVariant = Variant<std::monostate, AriaNotifyData
-#if PLATFORM(COCOA)
-        , LiveRegionAnnouncementData
-#endif
     >;
 
     AXNotification notification;
@@ -237,11 +173,6 @@ struct AXNotificationWithData {
 
     AXNotificationWithData(AXNotification notification, const AriaNotifyData& data)
         : notification(notification), data(data) { }
-
-#if PLATFORM(COCOA)
-    AXNotificationWithData(AXNotification notification, const LiveRegionAnnouncementData& data)
-        : notification(notification), data(data) { }
-#endif
 
     String debugDescription() const;
 };
@@ -257,9 +188,7 @@ protected:
     VisiblePositionIndexRange m_replacedRange;
 };
 
-#if !PLATFORM(COCOA)
 enum class AXTextChange : uint8_t { Inserted, Deleted, Replaced, AttributesChanged };
-#endif
 
 // PostTarget moved to dom/AXNotificationSink.h.
 
@@ -284,7 +213,6 @@ class AXObjectCache final : public AXNotificationSink, public TextControlClassif
     WTF_MAKE_NONCOPYABLE(AXObjectCache);
     WTF_MAKE_TZONE_ALLOCATED(AXObjectCache);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(AXObjectCache);
-    friend class AXIsolatedTree;
     friend class AXTextMarker;
     friend WTF::TextStream& operator<<(WTF::TextStream&, AXObjectCache&);
 public:
@@ -299,14 +227,6 @@ public:
     // without a frame view, the document's own object (its web area). Null when accessibility is off.
     WEBCORE_EXPORT AXCoreObject* rootObjectForDocument(Document&);
     AccessibilityObject* rootWebArea();
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-    WEBCORE_EXPORT void setFrameInheritedState(LocalFrame&, const InheritedFrameState&);
-    WEBCORE_EXPORT void setFrameGeometry(LocalFrame&, const AXFrameGeometry&);
-    const std::optional<AXFrameGeometry>& frameGeometry() const LIFETIME_BOUND { return m_frameGeometry; }
-    // The scroll value that was implicitly baked into the latest frameGeometry().screenPosition.
-    IntPoint frameViewOriginScrollPosition() const { return m_frameViewOriginScrollPosition; }
-    const std::optional<AXFrameGeometry>& getAndUpdateFrameGeometry() LIFETIME_BOUND;
-#endif
 
     // Creation/retrieval of AX objects associated with a DOM or RenderTree object.
     inline AccessibilityObject* getOrCreate(RenderObject* renderer)
@@ -379,21 +299,13 @@ public:
     }
     void remove(AXID);
 
-#if !PLATFORM(COCOA) && !USE(ATSPI)
-    void detachWrapper(AXCoreObject*, AccessibilityDetachmentType);
-#endif
 private:
     using DOMObjectVariant = Variant<std::nullptr_t, RenderObject*, Node*, Widget*>;
-    enum class ShouldAttachWrapper : bool { No, Yes };
-    void cacheAndInitializeWrapper(AccessibilityObject&, DOMObjectVariant = nullptr, ShouldAttachWrapper = ShouldAttachWrapper::Yes);
+    void cacheAndInitializeWrapper(AccessibilityObject&, DOMObjectVariant = nullptr);
     void attachWrapper(AccessibilityObject&);
 
     AccessibilityObject* getOrCreateSlow(Node&, IsPartOfRelation);
     AccessibilityObject* getOrCreateSlow(Widget&);
-
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-    RefPtr<AccessibilityScrollView> scrollViewForFrame(LocalFrame&);
-#endif
 
 public:
     void onPageActivityStateChange(OptionSet<ActivityState>) final;
@@ -433,14 +345,6 @@ public:
     void onSlottedContentChange(const HTMLSlotElement&) final;
     void onStyleChange(Element&, OptionSet<Style::Change>, const Style::ComputedStyle* oldStyle, const Style::ComputedStyle* newStyle) final;
     void onStyleChange(RenderText&, Style::Difference, const Style::ComputedStyle* oldStyle, const Style::ComputedStyle& newStyle) final;
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    void onAccessibilityPaintStarted() final;
-    void onAccessibilityPaintFinished() final;
-    // Returns true if the font changes, requiring all descendants to update the Font property.
-    bool onFontChange(Element&, const Style::ComputedStyle*, const Style::ComputedStyle*);
-    // Returns true if the text color changes, requiring all descendants to update the TextColor property.
-    bool onTextColorChange(Element&, const Style::ComputedStyle*, const Style::ComputedStyle*);
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
     void onTextSecurityChanged(HTMLInputElement&) final;
     void onTitleChange(Document&) final;
     void onValidityChange(Element&) final;
@@ -454,18 +358,7 @@ public:
     void handleRoleChanged(AccessibilityObject&, AccessibilityRole previousRole);
     void handleReferenceTargetChanged() final;
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    void columnIndexChanged(AccessibilityObject&);
-    void rowIndexChanged(AccessibilityObject&);
-#endif
-
     void onRendererCreated(Node&) final;
-#if PLATFORM(MAC)
-    void onDocumentRenderTreeCreation(const Document&);
-#endif
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    void onTextRunsChanged(const RenderObject&);
-#endif
 
     void onLaidOutInlineContent(const RenderBlockFlow&) final;
     const Vector<AXStitchGroup>* stitchGroupsOwnedBy(AccessibilityObject&);
@@ -483,11 +376,9 @@ public:
     void postTextReplacement(Node*, AXTextEditType deletionType, const String& deletedText, AXTextEditType insertionType, const String& insertedText, const VisiblePosition&) final;
     void postTextReplacement(const AXTextReplacement&, const String& insertedText) final;
     String accessibilityText(const VisiblePositionRange&) final;
-#if !ENABLE(ACCESSIBILITY_ISOLATED_TREE)
     void onAccessibilityPaintStarted() final { }
     void onAccessibilityPaintFinished() final { }
     void scheduleObjectRegionsUpdate(bool = false) final { }
-#endif
     // The interaction runtime this cache reaches (G7 S3). Set by AXAccessibilityLayer::createSink, which is the only way a cache
     // is built since AXN1 (PageRuntimeServicesProvider::createAXSink goes through accessibilityLayer()), so a null host is a bug.
     // The host is process-lifetime (installed once, never torn down). The two page-free operations
@@ -568,24 +459,13 @@ public:
     WEBCORE_EXPORT static std::optional<AccessibilityMode> attemptMainThreadModeTransition();
     WEBCORE_EXPORT static std::atomic<AccessibilityMode> gAccessibilityMode;
     static AccessibilityMode accessibilityMode() { return gAccessibilityMode.load(std::memory_order_relaxed); }
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    WEBCORE_EXPORT static std::optional<AccessibilityMode> transitionToAXThreadModeIfNeeded(ForceAXThreadMode = ForceAXThreadMode::No);
-    WEBCORE_EXPORT static bool shouldForceAccessibilityEnabled();
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
 
     using SyncModeToOtherProcessesCallback = Function<void(AccessibilityMode)>;
     WEBCORE_EXPORT static void setSyncModeToOtherProcessesCallback(SyncModeToOtherProcessesCallback&&);
 
-#if PLATFORM(MAC)
-    WEBCORE_EXPORT static bool isAppleInternalInstall();
-#endif
     static bool forceDeferredSpellChecking();
     static void setForceDeferredSpellChecking(bool);
-#if PLATFORM(MAC)
-    static bool shouldSpellCheck();
-#else
     static bool shouldSpellCheck() { return true; }
-#endif
 
     // The object that has focus on the page of the given document, wherever on the page the focus is.
     WEBCORE_EXPORT AccessibilityObject* focusedObjectForPage(const Document&);
@@ -596,25 +476,11 @@ public:
 
     static bool accessibilityEnabled();
     WEBCORE_EXPORT static bool NODELETE accessibilityEnhancedUserInterfaceEnabled();
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    static bool useAXThreadTextApis() { return !isMainThread(); }
-    static bool shouldCreateAXThreadCompatibleMarkers() { return isIsolatedTreeEnabled(); }
-#endif
     static bool isAXTextStitchingEnabled() { return gAccessibilityTextStitchingEnabled; }
     WEBCORE_EXPORT static bool NODELETE isAXThreadHitTestingEnabled();
 
-#if PLATFORM(COCOA)
-    static bool shouldRepostNotificationsForTests() { return gShouldRepostNotificationsForTests; }
-
-    static void initializeUserDefaultValues();
-    static bool accessibilityDOMIdentifiersEnabled() { return gAccessibilityDOMIdentifiersEnabled; }
-#endif
-
     static bool forceInitialFrameCaching() { return gForceInitialFrameCaching; }
     WEBCORE_EXPORT static void NODELETE setForceInitialFrameCaching(bool);
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    static bool shouldServeInitialCachedFrame();
-#endif
 
     const Element* rootAXEditableElement(const Node*);
     TextControlClassifier& editableRootTextControlClassifier() final { return *this; }
@@ -625,17 +491,9 @@ public:
     template<typename U> Vector<Ref<AXCoreObject>> objectsForIDs(const U&) const;
     Node* nodeForID(std::optional<AXID>) const;
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    void onPaint(const RenderObject&, IntRect&&) const final;
-    void onPaint(const Widget&, IntRect&&) const final;
-    void onPaint(const RenderText&, size_t lineIndex) final;
-#else
     NO_RETURN_DUE_TO_ASSERT void onPaint(const RenderObject&, IntRect&&) const final { ASSERT_NOT_REACHED(); }
     NO_RETURN_DUE_TO_ASSERT void onPaint(const Widget&, IntRect&&) const final { ASSERT_NOT_REACHED(); }
     NO_RETURN_DUE_TO_ASSERT void onPaint(const RenderText&, size_t) final { ASSERT_NOT_REACHED(); }
-#endif
-
-    std::optional<IntRect> cachedBoundsForID(AXID) const;
 
     // Text marker utilities.
     std::optional<TextMarkerData> textMarkerDataForVisiblePosition(const VisiblePosition&, TextMarkerOrigin = static_cast<TextMarkerOrigin>(0));
@@ -695,9 +553,6 @@ public:
     void postNotification(AccessibilityObject&, AXNotification);
     void postDeferredNotification(RenderObject&, AXNotification);
     void postARIANotifyNotification(Node&, const String&, const AriaNotifyOptions&) final;
-#if PLATFORM(COCOA)
-    void postLiveRegionNotification(AccessibilityObject&, LiveRegionStatus, const AttributedString&);
-#endif
     // Requests clients to announce to the user the given message in the way they deem appropriate.
     WEBCORE_EXPORT void announce(const String&);
 
@@ -772,10 +627,6 @@ public:
             --m_unignoredContentObjectCount;
     }
 
-#if PLATFORM(COCOA)
-    static void NODELETE setShouldRepostNotificationsForTests(bool);
-#endif
-
     void deferRecomputeIsIgnoredIfNeeded(Element*) final;
     void deferRecomputeIsIgnored(Element*) final;
     void deferRecomputeTableIsExposed(Element*);
@@ -797,65 +648,9 @@ public:
     void updateRelations(Element&, const QualifiedName&) final;
     bool hasAriaOwnsRelations() const { return m_relationsNeedUpdate || m_hasAriaOwnsRelations; }
 
-#if PLATFORM(IOS_FAMILY)
-    void relayNotification(String&&, RetainPtr<NSData>&&);
-
-    void setWillPresentDatePopover(bool willPresent) final { m_willPresentDatePopover = willPresent; }
-    bool willPresentDatePopover() const { return m_willPresentDatePopover; }
-#else
     void setWillPresentDatePopover(bool) final { }
-#endif
 
-#if PLATFORM(MAC)
-    AXCoreObject::AccessibilityChildrenVector sortedLiveRegions();
-    AXCoreObject::AccessibilityChildrenVector sortedNonRootWebAreas();
-    void deferSortForNewLiveRegion(Ref<AccessibilityObject>&&);
-    void queueUnsortedObject(Ref<AccessibilityObject>&&, PreSortedObjectType);
-    void addSortedObjects(Vector<Ref<AccessibilityObject>>&&, PreSortedObjectType);
-    void removeLiveRegion(AccessibilityObject&);
-    void initializeSortedIDLists();
-
-    WEBCORE_EXPORT static bool clientIsInTestMode();
-#endif
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    inline void scheduleObjectRegionsUpdate(bool scheduleImmediately = false) final;
-    inline void willUpdateObjectRegions() final;
-    static bool isIsolatedTreeEnabled() { return accessibilityMode() == AccessibilityMode::AXThread; }
-    WEBCORE_EXPORT static void initializeAXThreadIfNeeded();
-    WEBCORE_EXPORT static bool NODELETE isAXThreadInitialized();
-    WEBCORE_EXPORT RefPtr<AXIsolatedTree> getOrCreateIsolatedTree();
-    void initializeIsolatedTreeGeometry();
-
-    static bool isAccessibilityList(Element&);
-private:
-    static bool clientSupportsIsolatedTree();
-
-    enum class PlatformAXThreadSupport : bool { NotSupported, Supported };
-    static PlatformAXThreadSupport platformAXThreadSupport(ForceAXThreadMode);
-    enum class DidStartThread : bool { No, Yes };
-    static DidStartThread platformStartSecondaryThread();
-
-    // Propagates the root of the isolated tree back into the Core and WebKit.
-    void setIsolatedTree(Ref<AXIsolatedTree>);
-    void setIsolatedTreeFocusedObject(AccessibilityObject*);
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-    // Refreshes the isolated-tree focused object of each ancestor local frame, keeping an ancestor
-    // tree (e.g. the main frame's, which VoiceOver queries) pointed at the AXLocalFrame leading
-    // toward the focused subframe. Only the focused frame's own cache handles its focus change, so
-    // ancestor trees would otherwise never learn focus moved into a descendant local frame.
-    void updateAncestorFramesFocusedObject();
-#endif
-    void buildIsolatedTree();
-    void updateIsolatedTree(AccessibilityObject&, AXNotification);
-    void updateIsolatedTree(AccessibilityObject*, AXNotification);
-    void updateIsolatedTree(const Vector<std::pair<Ref<AccessibilityObject>, AXNotificationWithData>>&);
-    void updateIsolatedTree(AccessibilityObject*, AXProperty) const;
-    void updateIsolatedTree(AccessibilityObject&, AXProperty) const;
-    void startUpdateTreeSnapshotTimer();
-#else
     void willUpdateObjectRegions() final { }
-#endif
     void updateCachedTextOfAssociatedObjects(AccessibilityObject&);
 
 protected:
@@ -864,28 +659,13 @@ protected:
 
     void platformPerformDeferredCacheUpdate();
 
-#if PLATFORM(COCOA) || USE(ATSPI)
     void postTextSelectionChangePlatformNotification(AccessibilityObject*, const AXTextStateChangeIntent&, const VisibleSelection&);
     void postTextStateChangePlatformNotification(AccessibilityObject*, AXTextEditType, const String&, const VisiblePosition&);
     void postTextReplacementPlatformNotification(AccessibilityObject*, AXTextEditType, const String&, AXTextEditType, const String&, const VisiblePosition&);
     void postTextReplacementPlatformNotificationForTextControl(AccessibilityObject*, const String& deletedText, const String& insertedText);
-#else // PLATFORM(COCOA) || USE(ATSPI)
-    static AXTextChange textChangeForEditType(AXTextEditType);
-    void nodeTextChangePlatformNotification(AccessibilityObject*, AXTextChange, unsigned, const String&);
-#endif
 
-#if PLATFORM(MAC)
-    void postUserInfoForChanges(AccessibilityObject&, AccessibilityObject&, RetainPtr<NSMutableArray>);
-#endif
-
-#if PLATFORM(COCOA)
-    WEBCORE_EXPORT void postPlatformAnnouncementNotification(const String&);
-    WEBCORE_EXPORT void postPlatformARIANotifyNotification(AccessibilityObject&, const AriaNotifyData&);
-    WEBCORE_EXPORT void postPlatformLiveRegionNotification(AccessibilityObject&, const LiveRegionAnnouncementData&);
-#else
     void postPlatformAnnouncementNotification(const String&) { }
     void postPlatformARIANotifyNotification(AccessibilityObject&, const AriaNotifyData&) { }
-#endif
 
     void frameLoadingEventPlatformNotification(RenderView*, AXLoadingEvent);
     void handleLabelChanged(AccessibilityObject*);
@@ -933,23 +713,6 @@ private:
 
     void postTextStateChangeNotification(AccessibilityObject*, const AXTextStateChangeIntent&, const VisibleSelection&);
 
-#if PLATFORM(COCOA)
-    bool enqueuePasswordNotification(AccessibilityObject&, AXTextChangeContext&&);
-    void passwordNotificationTimerFired();
-#endif
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    void selectedTextRangeTimerFired();
-    Seconds NODELETE platformSelectedTextRangeDebounceInterval() const;
-    void updateTreeSnapshotTimerFired();
-    void processQueuedIsolatedNodeUpdates();
-
-    void deferAddUnconnectedNode(AccessibilityObject&);
-#if PLATFORM(MAC)
-    void createIsolatedObjectIfNeeded(AccessibilityObject&);
-#endif
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-
     void deferRowspanChange(AccessibilityObject*);
     void handleChildrenChanged(AccessibilityObject&);
     void handleAllDeferredChildrenChanged();
@@ -958,9 +721,6 @@ private:
     void handleARIARoleDescriptionChanged(Element&);
     void handleMenuOpened(Element&);
     void handleLiveRegionCreated(Element&);
-#if PLATFORM(COCOA)
-    void initializeLiveRegionManager();
-#endif
     void handleMenuItemSelected(Element*);
     void handleTabPanelSelected(Element*, Element*);
     void handleRowCountChanged(AccessibilityObject*, Document*);
@@ -978,18 +738,9 @@ private:
     void handleRemoteFrameGainedFocus(Widget& remoteFrameView, Element* oldFocusedElement);
     // The root of a document's live (main-thread) tree, as rootObjectForDocument describes it.
     AccessibilityObject* liveTreeRootObject(Document&);
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-    // Returns the AXLocalFrame in this cache's tree that proxies the direct child frame leading toward
-    // the focused subframe, or nullptr if focus is not in a descendant local frame. Resolves the frame
-    // owner element via TreeScope::focusedElementInScope() (as Document::activeElement() does).
-    AccessibilityObject* localFrameLeadingToFocusedFrame();
-#endif
     void handleMenuListValueChanged(Element&);
     void handleTextChanged(AccessibilityObject*);
     void handleRecomputeCellSlots(AccessibilityNodeObject&);
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    void handleRowspanChanged(AccessibilityNodeObject&);
-#endif
     void handleDeferredNotification(const DeferredNotificationData&);
     void handleDeferredPopoverToggle(AccessibilityObject&);
 
@@ -1025,10 +776,6 @@ private:
     const HashSet<AXID>& relationTargetIDs();
     bool isDescendantOfRelatedNode(Node&);
 
-#if PLATFORM(MAC)
-    AXTextStateChangeIntent inferDirectionFromIntent(AccessibilityObject&, const AXTextStateChangeIntent&, const VisibleSelection&);
-#endif
-
     // Object creation.
     Ref<AccessibilityRenderObject> createObjectFromRenderer(RenderObject&);
     Ref<AccessibilityNodeObject> createFromNode(Node&);
@@ -1036,10 +783,6 @@ private:
     const WeakPtr<Document, WeakPtrImplWithEventTargetData> m_document;
     CheckedPtr<AccessibilityRuntimeHost> m_runtimeHost;
     const FrameIdentifier m_frameID; // constant for object's lifetime.
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-    std::optional<AXFrameGeometry> m_frameGeometry;
-    IntPoint m_frameViewOriginScrollPosition;
-#endif
     OptionSet<ActivityState> m_pageActivityState;
     HashMap<AXID, Ref<AccessibilityObject>> m_objects;
 
@@ -1063,9 +806,6 @@ private:
     WeakHashMap<RenderText, LineRange, SingleThreadWeakPtrImpl> m_mostRecentlyPaintedText;
 
     std::unique_ptr<AXComputedObjectAttributeCache> m_computedObjectAttributeCache;
-#if PLATFORM(COCOA)
-    std::unique_ptr<AXLiveRegionManager> m_liveRegionManager;
-#endif
 
     static bool gAccessibilityEnhancedUserInterfaceEnabled;
     WEBCORE_EXPORT static std::atomic<bool> gForceDeferredSpellChecking;
@@ -1078,32 +818,12 @@ private:
     // Accessed on and off the main thread.
     static std::atomic<bool> gAccessibilityThreadHitTestingEnabled;
 
-#if PLATFORM(COCOA)
-    static std::atomic<bool> gAccessibilityDOMIdentifiersEnabled;
-#endif
-
     Timer m_notificationPostTimer;
     Vector<std::pair<Ref<AccessibilityObject>, AXNotificationWithData>> m_notificationsToPost;
     HashSet<AXID> m_pendingLayoutCompleteObjectIDs;
 
-#if PLATFORM(COCOA)
-    Timer m_passwordNotificationTimer;
-    Deque<std::pair<Ref<AccessibilityObject>, AXTextChangeContext>> m_passwordNotifications;
-#endif
-
     Timer m_liveRegionChangedPostTimer;
     ListHashSet<Ref<AccessibilityObject>> m_changedLiveRegions;
-
-#if PLATFORM(MAC)
-    // This block is PLATFORM(MAC) because the remote search API is currently only used on macOS.
-
-    // AX tree-order-sorted list of a few types of objects. This is useful because some assistive
-    // technologies send us frequent remote search requests for all the live regions or non-root webareas
-    // on the page.
-    bool m_sortedIDListsInitialized { false };
-    Vector<AXID> m_sortedLiveRegionIDs;
-    Vector<AXID> m_sortedNonRootWebAreaIDs;
-#endif // PLATFORM(MAC)
 
     WeakPtr<Element, WeakPtrImplWithEventTargetData> m_currentModalElement;
     // Multiple aria-modals behavior is undefined by spec. We keep them sorted based on DOM order here.
@@ -1112,11 +832,6 @@ private:
     bool m_isRetrievingCurrentModalNode { false };
     bool m_needsAriaHiddenModalOverrideCheck { false };
 
-#if PLATFORM(COCOA)
-    bool m_liveRegionManagerInitialized { false };
-
-    static std::atomic<bool> gShouldRepostNotificationsForTests;
-#endif
     // "Unignored content object count" and not "unignored object count"
     // because we exclude certain roles from this count (e.g. web-areas, mock objects)
     // on the basis of them not being meaningful content.
@@ -1150,22 +865,9 @@ private:
     // change notification to assistive technologies.
     std::optional<WeakPtr<Element, WeakPtrImplWithEventTargetData>> m_suppressedFocusChange;
     WeakHashSet<AccessibilityObject> m_deferredUnconnectedObjects;
-#if PLATFORM(MAC)
-    HashMap<PreSortedObjectType, Vector<Ref<AccessibilityObject>>, IntHash<PreSortedObjectType>, WTF::StrongEnumHashTraits<PreSortedObjectType>> m_deferredUnsortedObjects;
-    Vector<WeakPtr<Document, WeakPtrImplWithEventTargetData>> m_deferredDocumentsWithNewRenderTrees;
-#endif
     Vector<DeferredNotificationData> m_deferredNotifications;
     Vector<Ref<AccessibilityObject>> m_deferredToggledPopovers;
 
-    const Ref<AXGeometryManager> m_geometryManager;
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    Timer m_buildIsolatedTreeTimer;
-    bool m_deferredRegenerateIsolatedTree { false };
-    DeferrableOneShotTimer m_selectedTextRangeTimer;
-    Markable<AXID> m_lastDebouncedTextRangeObject;
-
-    Timer m_updateTreeSnapshotTimer;
-#endif
     bool m_isSynchronizingSelection { false };
     bool m_performingDeferredCacheUpdate { false };
     // True while remove(AXID) is tearing down an object.
@@ -1179,10 +881,6 @@ private:
     bool m_needsAriaHiddenFocusCheck { false };
 
     unsigned m_cacheUpdateDeferredCount { 0 };
-
-#if PLATFORM(IOS_FAMILY)
-    bool m_willPresentDatePopover;
-#endif
 
     // Relationships between objects.
     HashMap<AXID, AXRelations> m_relations;
@@ -1200,14 +898,7 @@ private:
     // Used to decide whether an id-attribute change can affect any relation.
     HashSet<AtomString> m_referencedRelationTargetIds;
 
-#if USE(ATSPI)
     ListHashSet<RefPtr<AccessibilityObject>> m_deferredParentChangedList;
-#endif
-
-#if PLATFORM(MAC)
-    Markable<AXID> m_lastTextFieldAXID;
-    VisibleSelection m_lastSelection;
-#endif
 
     WeakHashMap<RenderObject, Vector<AXStitchGroup>, SingleThreadWeakPtrImpl> m_stitchGroups;
 };
@@ -1221,16 +912,10 @@ inline void AXObjectCache::enableAccessibility([[maybe_unused]] ForceAXThreadMod
 {
     if (accessibilityMode() == AccessibilityMode::AXThread) {
         // If we're in AXThread mode, there's nothing more to do.
-#if !ENABLE(ACCESSIBILITY_ISOLATED_TREE)
         AX_ASSERT_NOT_REACHED();
-#endif
         return;
     }
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (transitionToAXThreadModeIfNeeded(forceAXThread))
-        return;
-#endif
     // We may not always be allowed to transition to AXThread-mode based on
     // various factors (e.g. feature flags, system defaults), so make sure
     // we move to MainThread mode at a minimum.
@@ -1246,10 +931,5 @@ inline void AXObjectCache::setForceDeferredSpellChecking(bool shouldForce)
 {
     gForceDeferredSpellChecking = shouldForce;
 }
-
-#if PLATFORM(COCOA)
-WEBCORE_EXPORT RetainPtr<NSString> notifyPriorityToAXValueString(NotifyPriority);
-WEBCORE_EXPORT RetainPtr<NSString> interruptBehaviorToAXValueString(InterruptBehavior);
-#endif
 
 } // namespace WebCore

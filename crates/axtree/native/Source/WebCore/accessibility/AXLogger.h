@@ -47,9 +47,6 @@ enum class AXStreamOptions : uint16_t {
     OuterHTML = 1 << 4,
     DisplayContents = 1 << 5,
     Address = 1 << 6,
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    TextRuns = 1 << 7,
-#endif
     RendererOrNode = 1 << 8,
 };
 
@@ -70,9 +67,6 @@ public:
     void log(const AccessibilitySearchCriteria&);
     void log(AccessibilityObjectInclusion);
     void log(AXRelation);
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    void log(AXIsolatedTree&);
-#endif
     void log(AXObjectCache&);
     static void add(TextStream&, const RefPtr<AXCoreObject>&, bool recursive = false);
     void log(const String&, const AXObjectCache::DeferredCollection&);

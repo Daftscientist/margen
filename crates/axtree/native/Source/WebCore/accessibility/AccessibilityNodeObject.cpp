@@ -245,12 +245,8 @@ AccessibilityObject* AccessibilityNodeObject::parentObject() const
     if (!node)
         return nullptr;
 
-#if USE(ATSPI)
     // FIXME: Consider removing this ATSPI-only branch with https://bugs.webkit.org/show_bug.cgi?id=282117.
     RefPtr domParent = node->parentNode();
-#else
-    RefPtr domParent = composedParentIgnoringDocumentFragments(*node);
-#endif // USE(ATSPI)
 
     if (!domParent) {
         // This null-check is especially important because Node::parentNode will return nullptr
@@ -278,18 +274,6 @@ AccessibilityObject* AccessibilityNodeObject::parentObject() const
 
     return cache->getOrCreate(*domParent);
 }
-
-#if PLATFORM(IOS_FAMILY)
-HTMLMediaElement* AccessibilityNodeObject::mediaElement() const
-{
-    return dynamicDowncast<HTMLMediaElement>(node());
-}
-
-HTMLVideoElement* AccessibilityNodeObject::videoElement() const
-{
-    return dynamicDowncast<HTMLVideoElement>(node());
-}
-#endif
 
 LayoutRect AccessibilityNodeObject::checkboxOrRadioRect() const
 {
@@ -361,14 +345,6 @@ LayoutRect AccessibilityNodeObject::boundingBoxRect() const
 
         if (!contentsRect.isEmpty())
             return contentsRect;
-    }
-
-    // If the geometry manager has a cached rect for this object (e.g., from
-    // drawFocusIfNeeded for canvas fallback elements), use it directly. The
-    // cached rect is already in document-relative coordinates.
-    if (CheckedPtr cache = axObjectCache()) {
-        if (std::optional cachedRect = cache->cachedBoundsForID(objectID()))
-            return LayoutRect(*cachedRect);
     }
 
     // Non-display:contents AccessibilityNodeObjects have no mechanism to return a size or position.
@@ -541,12 +517,7 @@ AccessibilityRole AccessibilityNodeObject::determineAccessibilityRoleFromNode(Tr
         return AccessibilityRole::Link;
     if (auto* selectElement = dynamicDowncast<HTMLSelectElement>(*element)) {
         UNUSED_VARIABLE(selectElement);
-#if PLATFORM(IOS_FAMILY)
-        // On iOS, all select elements (including multiple) use popup menus, so use PopUpButton role.
-        return AccessibilityRole::PopUpButton;
-#else
         return selectElement->multiple() ? AccessibilityRole::ListBox : AccessibilityRole::PopUpButton;
-#endif
     }
     if (is<HTMLImageElement>(*element) && element->hasAttributeWithoutSynchronization(usemapAttr))
         return AccessibilityRole::ImageMap;
@@ -870,29 +841,9 @@ void AccessibilityNodeObject::addChildren()
     }
 #endif
 
-#if USE(ATSPI)
     // FIXME: Consider removing this ATSPI-only branch with https://bugs.webkit.org/show_bug.cgi?id=282117.
     for (auto* child = node->firstChild(); child; child = child->nextSibling())
         addChild(cache->getOrCreate(*child));
-#else
-    // For listbox selects, use listItems() to get option elements instead of
-    // composedTreeChildren which would return shadow DOM content.
-    if (RefPtr selectElement = dynamicDowncast<HTMLSelectElement>(node); selectElement && !selectElement->usesMenuList()) {
-        for (const auto& listItem : selectElement->listItems()) {
-            if (listItem)
-                addChild(protect(cache->getOrCreate(*listItem)));
-        }
-        return;
-    }
-
-    if (RefPtr containerNode = dynamicDowncast<ContainerNode>(*node)) {
-        // Specify an InlineContextCapacity template parameter of 0 to avoid allocating ComposedTreeIterator's
-        // internal vector on the stack. See comment in AccessibilityRenderObject::addChildren() for a full
-        // explanation of this behavior.
-        for (Ref child : composedTreeChildren</* InlineContextCapacity */ 0>(*containerNode))
-            addChild(protect(cache->getOrCreate(child.get())));
-    }
-#endif // USE(ATSPI)
 
     updateOwnedChildrenIfNecessary();
 
@@ -918,10 +869,6 @@ bool AccessibilityNodeObject::canHaveChildren() const
     // Elements that should not have children.
     switch (role()) {
     case AccessibilityRole::Button:
-#if !USE(ATSPI)
-    // GTK/ATSPI layout tests expect popup buttons to have children.
-    case AccessibilityRole::PopUpButton:
-#endif
     case AccessibilityRole::Checkbox:
     case AccessibilityRole::RadioButton:
     case AccessibilityRole::Tab:
@@ -1469,45 +1416,6 @@ AccessibilityButtonState AccessibilityNodeObject::checkboxOrRadioValue() const
     return AccessibilityObject::checkboxOrRadioValue();
 }
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-TextEmissionBehavior AccessibilityNodeObject::textEmissionBehavior() const
-{
-    RefPtr node = this->node();
-    if (!node)
-        return TextEmissionBehavior::None;
-
-    if (is<HTMLParagraphElement>(*node)) {
-        // TextIterator only emits a double-newline for paragraphs conditionally (see shouldEmitExtraNewlineForNode)
-        // based on collapsed margin size. But the spec (https://html.spec.whatwg.org/multipage/dom.html#the-innertext-idl-attribute) says:
-        //   > If node is a p element, then append 2 (a required line break count) at the beginning and end of items.
-        // And Chrome seems to follow the spec: https://chromium.googlesource.com/chromium/src.git/+/8ff781cd5c1aabca068247de9a3f143645e80422
-        // WebKit tried to make this change in TextIterator, but it was reverted:
-        // https://github.com/WebKit/WebKit/commit/d206c2daf7219264b2c9b0cf0ee4cdce2450445b
-        //
-        // It's easier to unconditionally emit a double newline, so let's do that for now, since it's more spec-compliant anyways.
-        return TextEmissionBehavior::DoubleNewline;
-    }
-
-    if (WebCore::shouldEmitNewlinesBeforeAndAfterNode(*node)) {
-        if (is<RenderView>(renderer()) || is<HTMLHtmlElement>(*node)) {
-            // Don't emit newlines for these objects. This is important because sometimes we start traversing
-            // AXTextMarkers from the root, and want to do something for every object that emits a newline,
-            // but there are no known cases where this is correct for these root elements.
-            return TextEmissionBehavior::None;
-        }
-        return TextEmissionBehavior::Newline;
-    }
-
-    if (CheckedPtr cell = dynamicDowncast<RenderTableCell>(node->renderer()); cell && cell->nextCell()) {
-        // https://html.spec.whatwg.org/multipage/dom.html#the-innertext-idl-attribute
-        // > If node's computed value of 'display' is 'table-cell', and node's CSS box is not the last 'table-cell'
-        // > box of its enclosing 'table-row' box, then append a string containing a single U+0009 TAB code point to items.
-        return TextEmissionBehavior::Tab;
-    }
-    return TextEmissionBehavior::None;
-}
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-
 Element* AccessibilityNodeObject::anchorElement() const
 {
     RefPtr node = this->node();
@@ -1787,19 +1695,6 @@ void AccessibilityNodeObject::alterRangeValue(StepAction stepAction)
     if (!element || element->isDisabledFormControl())
         return;
 
-#if PLATFORM(COCOA)
-    if (role() == AccessibilityRole::SpinButton) {
-        // First try a keyboard event to see if that affects the value of the spinbutton, since authors are supposed to handle up/down keys.
-        // We can't check the event listeners directly here since those may be on an ancestor or the document.
-        float beforeValue = valueForRange();
-        postKeyboardKeysForValueChange(stepAction);
-        if (beforeValue != valueForRange()) {
-            // Performing a keyboard action (up/down arrow) resulted in a value change, so return early to avoid doubly-modifing the value.
-            return;
-        }
-    }
-#endif
-
     if (!getAttribute(stepAttr).isEmpty())
         changeValueByStep(stepAction);
     else
@@ -1809,12 +1704,6 @@ void AccessibilityNodeObject::alterRangeValue(StepAction stepAction)
 void AccessibilityNodeObject::increment()
 {
     UserGestureIndicator gestureIndicator(IsProcessingUserGesture::Yes, document());
-#if PLATFORM(IOS_FAMILY)
-    if (RefPtr mediaElement = this->mediaElement()) {
-        AccessibilityMediaHelpers::increment(*mediaElement);
-        return;
-    }
-#endif
 
     alterRangeValue(StepAction::Increment);
 }
@@ -1822,12 +1711,6 @@ void AccessibilityNodeObject::increment()
 void AccessibilityNodeObject::decrement()
 {
     UserGestureIndicator gestureIndicator(IsProcessingUserGesture::Yes, document());
-#if PLATFORM(IOS_FAMILY)
-    if (RefPtr mediaElement = this->mediaElement()) {
-        AccessibilityMediaHelpers::decrement(*mediaElement);
-        return;
-    }
-#endif
 
     alterRangeValue(StepAction::Decrement);
 }
@@ -2006,9 +1889,7 @@ int AccessibilityNodeObject::indexForVisiblePosition(const VisiblePosition& posi
     // We need to consider replaced elements for GTK, as they will be
     // presented with the 'object replacement character' (0xFFFC).
     TextIteratorBehaviors behaviors;
-#if USE(ATSPI)
     behaviors.add(TextIteratorBehavior::EmitsObjectReplacementCharacters);
-#endif
     return WebCore::indexForVisiblePosition(*node, position, behaviors);
 }
 
@@ -2017,12 +1898,8 @@ VisiblePosition AccessibilityNodeObject::visiblePositionForIndex(int index) cons
     RefPtr node = this->node();
     if (!node)
         return { };
-#if USE(ATSPI)
     // We need to consider replaced elements for GTK, as they will be presented with the 'object replacement character' (0xFFFC).
     return WebCore::visiblePositionForIndex(index, node.get(), TextIteratorBehavior::EmitsObjectReplacementCharacters, AllowUserSelectNone::Yes);
-#else
-    return visiblePositionForIndexUsingCharacterIterator(*node, index);
-#endif
 }
 
 VisiblePositionRange AccessibilityNodeObject::visiblePositionRangeForLine(unsigned lineCount) const
@@ -2798,11 +2675,6 @@ void AccessibilityNodeObject::setRowIndex(unsigned rowIndex)
     if (rareData->rowIndex() == rowIndex)
         return;
     rareData->setRowIndex(rowIndex);
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (CheckedPtr cache = axObjectCache())
-        cache->rowIndexChanged(*this);
-#endif
 }
 
 std::optional<unsigned> AccessibilityNodeObject::axColumnIndex() const
@@ -3136,11 +3008,6 @@ void AccessibilityNodeObject::setColumnIndex(unsigned index)
     if (rareData->columnIndex() == index)
         return;
     rareData->setColumnIndex(index);
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (CheckedPtr cache = axObjectCache())
-        cache->columnIndexChanged(*this);
-#endif
 }
 
 AccessibilityNodeObject* AccessibilityNodeObject::parentRow() const
@@ -3149,7 +3016,6 @@ AccessibilityNodeObject* AccessibilityNodeObject::parentRow() const
     return parent && parent->isExposedTableRow() ? dynamicDowncast<AccessibilityRenderObject>(parent.unsafeGet()) : nullptr;
 }
 
-#if USE(ATSPI)
 int AccessibilityNodeObject::axColumnSpan() const
 {
     // According to the ARIA spec, "If aria-colpan is used on an element for which the host language
@@ -3180,7 +3046,6 @@ int AccessibilityNodeObject::axRowSpan() const
 
     return -1;
 }
-#endif // USE(ATSPI)
 
 void AccessibilityNodeObject::ensureIndexesUpToDate() const
 {
@@ -3200,11 +3065,9 @@ bool AccessibilityNodeObject::isTable() const
 
     CheckedPtr renderer = this->renderer();
     bool isAnonymous = false;
-#if USE(ATSPI)
     // This branch is only necessary because ATSPI walks the render tree rather than the DOM to build the accessibility tree.
     // FIXME: Consider removing this with https://bugs.webkit.org/show_bug.cgi?id=282117.
     isAnonymous = renderer && renderer->isAnonymous();
-#endif
     RefPtr node = this->node();
     if ((is<RenderTable>(renderer) && !isAnonymous && !is<HTMLTableSectionElement>(node.get())) || is<HTMLTableElement>(node.get())) {
         // Regarding the !is<HTMLTableSectionElement> check: some websites put display:table on
@@ -3343,10 +3206,6 @@ String AccessibilityNodeObject::textForLabelElements(Vector<Ref<HTMLElement>>&& 
         auto ariaLabeledBy = label->ariaLabeledByAttribute();
         if (!ariaLabeledBy.isEmpty())
             appendNameToStringBuilder(result, WTF::move(ariaLabeledBy));
-#if PLATFORM(COCOA)
-        else if (RefPtr axLabel = dynamicDowncast<AccessibilityNodeObject>(*label); axLabel && axLabel->isNativeLabel())
-            appendNameToStringBuilder(result, axLabel->textAsLabelFor(*this));
-#endif
         else
             appendNameToStringBuilder(result, accessibleNameForNode(labelElement.get(), /* labelledByNode */ protect(node())));
     }
@@ -3567,11 +3426,9 @@ void AccessibilityNodeObject::helpText(Vector<AccessibilityText>& textOrder) con
     if (!ariaHelp.isEmpty()) [[unlikely]]
         textOrder.append(AccessibilityText(ariaHelp, AccessibilityTextSource::Help));
 
-#if !PLATFORM(COCOA)
     String describedBy = ariaDescribedByAttribute();
     if (!describedBy.isEmpty())
         textOrder.append(AccessibilityText(describedBy, AccessibilityTextSource::Summary));
-#endif
 
     if (isControl()) {
         // For controls, use their fieldset parent's described-by text if available.
@@ -3806,12 +3663,10 @@ void AccessibilityNodeObject::setIsExpanded(bool expand)
 // we should include the inner text of this given descendant object or skip it.
 static bool shouldUseAccessibilityObjectInnerText(AccessibilityObject& object, TextUnderElementMode mode)
 {
-#if USE(ATSPI)
     // Only ATSPI ever sets IncludeAllChildren.
     // Do not use any heuristic if we are explicitly asking to include all the children.
     if (mode.childrenInclusion == TextUnderElementMode::Children::IncludeAllChildren)
         return true;
-#endif // USE(ATSPI)
 
     // Consider this hypothetical example:
     // <div tabindex=0>
@@ -4719,7 +4574,6 @@ bool AccessibilityNodeObject::canSetValueAttribute() const
     if (isProgressIndicator() || isSlider() || isScrollbar())
         return true;
 
-#if USE(ATSPI)
     // In ATSPI, input types which support aria-readonly are treated as having a
     // settable value if the user can modify the widget's value or its state.
     if (supportsReadOnly())
@@ -4729,7 +4583,6 @@ bool AccessibilityNodeObject::canSetValueAttribute() const
         auto radioGroup = radioGroupAncestor();
         return radioGroup ? radioGroup->readOnlyValue() != "true"_s : true;
     }
-#endif
 
     if (isWebArea()) {
         RefPtr document = this->document();

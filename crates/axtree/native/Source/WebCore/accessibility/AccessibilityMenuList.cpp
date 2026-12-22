@@ -62,7 +62,6 @@ bool AccessibilityMenuList::press()
     if (!m_renderer)
         return false;
 
-#if !PLATFORM(IOS_FAMILY)
     RefPtr selectElement = dynamicDowncast<HTMLSelectElement>(element());
     auto notification = AXNotification::PressDidFail;
     if (selectElement && !selectElement->isDisabledFormControl()) {
@@ -77,7 +76,6 @@ bool AccessibilityMenuList::press()
     if (CheckedPtr cache = axObjectCache())
         cache->postNotification(selectElement.get(), notification);
     return true;
-#endif
     return false;
 }
 
@@ -111,12 +109,8 @@ bool AccessibilityMenuList::isCollapsed() const
     if (!m_renderer)
         return true;
 
-#if !PLATFORM(IOS_FAMILY)
     RefPtr selectElement = dynamicDowncast<HTMLSelectElement>(element());
     return !(selectElement && selectElement->usesMenuList() && selectElement->popupIsVisible());
-#else
-    return true;
-#endif
 }
 
 bool AccessibilityMenuList::canSetFocusAttribute() const

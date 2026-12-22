@@ -33,7 +33,7 @@ AccessibilityObjectAtspi* AccessibilityObjectAtspi::activeDescendant() const
         return nullptr;
 
     if (auto* activeDescendant = m_coreObject->activeDescendant())
-        return activeDescendant->wrapper();
+        return atspiWrapper(activeDescendant);
 
     return nullptr;
 }

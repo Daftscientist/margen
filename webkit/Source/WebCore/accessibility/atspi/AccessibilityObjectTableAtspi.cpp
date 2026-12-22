@@ -153,7 +153,7 @@ AccessibilityObjectAtspi* AccessibilityObjectAtspi::cell(unsigned row, unsigned 
         return nullptr;
 
     if (auto* tableCell = m_coreObject->cellForColumnAndRow(column, row))
-        return tableCell->wrapper();
+        return atspiWrapper(tableCell);
 
     return nullptr;
 }
@@ -170,7 +170,7 @@ AccessibilityObjectAtspi* AccessibilityObjectAtspi::tableCaption() const
         if (auto caption = downcast<HTMLTableElement>(*node).caption()) {
             if (auto* renderer = caption->renderer()) {
                 if (auto* element = AccessibilityObject::firstAccessibleObjectFromNode(renderer->element()))
-                    return element->wrapper();
+                    return atspiWrapper(element);
             }
         }
     }
@@ -228,7 +228,7 @@ AccessibilityObjectAtspi* AccessibilityObjectAtspi::rowHeader(unsigned row) cons
     for (const auto& header : headers) {
         auto range = header->rowIndexRange();
         if (range.first <= row && row < range.first + range.second) {
-            if (auto* wrapper = header->wrapper())
+            if (auto* wrapper = atspiWrapper(header))
                 return wrapper;
         }
     }
@@ -245,7 +245,7 @@ AccessibilityObjectAtspi* AccessibilityObjectAtspi::columnHeader(unsigned column
     for (const auto& header : headers) {
         auto range = header->columnIndexRange();
         if (range.first <= column && column < range.first + range.second) {
-            if (auto* wrapper = header->wrapper())
+            if (auto* wrapper = atspiWrapper(header))
                 return wrapper;
         }
     }
@@ -262,7 +262,7 @@ String AccessibilityObjectAtspi::rowDescription(unsigned row) const
     bool isFirst = true;
     auto headers = m_coreObject->rowHeaders();
     for (const auto& header : headers) {
-        auto* wrapper = header->wrapper();
+        auto* wrapper = atspiWrapper(header);
         if (!wrapper)
             continue;
 
@@ -292,7 +292,7 @@ String AccessibilityObjectAtspi::columnDescription(unsigned column) const
     bool isFirst = true;
     auto headers = m_coreObject->columnHeaders();
     for (const auto& header : headers) {
-        auto* wrapper = header->wrapper();
+        auto* wrapper = atspiWrapper(header);
         if (!wrapper)
             continue;
 

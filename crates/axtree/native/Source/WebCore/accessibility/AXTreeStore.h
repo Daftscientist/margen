@@ -35,23 +35,11 @@
 #include <wtf/WeakPtr.h>
 
 namespace WebCore {
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-class AXIsolatedTree;
-#endif
 class AXObjectCache;
 
-using AXTreePtr = Variant<std::nullptr_t, WeakPtr<AXObjectCache>
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    , RefPtr<AXIsolatedTree>
-#endif
->;
+using AXTreePtr = Variant<std::nullptr_t, WeakPtr<AXObjectCache>>;
 
-using AXTreeWeakPtr = Variant<WeakPtr<AXObjectCache>
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    , ThreadSafeWeakPtr<AXIsolatedTree>
-#endif
->;
+using AXTreeWeakPtr = Variant<WeakPtr<AXObjectCache>>;
 
 AXTreePtr axTreeForID(std::optional<AXTreeID>);
 WEBCORE_EXPORT AXTreePtr findAXTree(Function<bool(AXTreePtr)>&&);
@@ -67,10 +55,6 @@ public:
     AXTreeID treeID() const { return m_id; }
     inline static WeakPtr<AXObjectCache> axObjectCacheForID(std::optional<AXTreeID>);
     inline static void forEachAXObjectCache(const Function<void(AXObjectCache&)>&);
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    static RefPtr<AXIsolatedTree> isolatedTreeForID(std::optional<AXTreeID>);
-    static void applyPendingChangesForAllIsolatedTrees();
-#endif
 
 protected:
     AXTreeStore(AXTreeID treeID = generateNewID())
@@ -87,9 +71,6 @@ protected:
     static Lock s_storeLock;
 private:
     inline static HashMap<AXTreeID, WeakPtr<AXObjectCache>>& liveTreeMap();
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    inline static HashMap<AXTreeID, ThreadSafeWeakPtr<AXIsolatedTree>>& isolatedTreeMap() WTF_REQUIRES_LOCK(s_storeLock);
-#endif
 };
 
 template<typename T>

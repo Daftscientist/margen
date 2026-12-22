@@ -95,11 +95,6 @@ public:
     AccessibilityObject* observableObject() const override;
     AccessibilityObject* titleUIElement() const final;
 
-#if ENABLE_ACCESSIBILITY_LOCAL_FRAME
-    AccessibilityObject* crossFrameParentObject() const final;
-    AccessibilityObject* crossFrameChildObject() const final;
-#endif
-
     // Should be called on the root accessibility object to kick off a hit test.
     RefPtr<AXCoreObject> accessibilityHitTest(const IntPoint&) const final;
 
@@ -116,28 +111,12 @@ public:
     String stringValue() const override;
     String textUnderElement(TextUnderElementMode = TextUnderElementMode()) const override;
     String selectedText() const final;
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    AXTextRuns textRuns() final;
-    AXTextRunLineID listMarkerLineID() const final;
-    String listMarkerText() const final;
-#endif
 
     bool isWidget() const final;
     Widget* widget() const final;
     Widget* widgetForAttachmentView() const final;
     AccessibilityChildrenVector documentLinks() final;
     ScrollView* documentFrameView() const final;
-
-#if PLATFORM(IOS_FAMILY)
-    void enterFullscreen() const;
-    void toggleMute();
-
-    String interactiveVideoDuration() const;
-    bool isPlaying() const;
-    bool isAutoplayEnabled() const;
-    bool isMuted() const;
-    bool isMediaObject() const override;
-#endif
 
     void setSelectedTextRange(CharacterRange&&) final;
     bool setValue(const String&) override;
@@ -207,27 +186,16 @@ private:
     RefPtr<AccessibilityObject> remoteSVGElementHitTest(const IntPoint&) const;
     void offsetBoundingBoxForRemoteSVGElement(LayoutRect&) const;
 
-#if USE(ATSPI)
     void addNodeOnlyChildren();
-#endif // USE(ATSPI)
     void addTextFieldChildren();
     void addImageMapChildren();
     void addAttachmentChildren();
     void addRemoteSVGChildren();
-#if PLATFORM(MAC)
-    void updateAttachmentViewParents();
-#endif
     virtual void updateRoleAfterChildrenCreation();
 
     bool inheritsPresentationalRole() const override;
 
     bool NODELETE shouldGetTextFromNode(const TextUnderElementMode&) const;
-
-#if ENABLE(APPLE_PAY)
-    bool NODELETE isApplePayButton() const;
-    ApplePayButtonType applePayButtonType() const;
-    String applePayButtonDescription() const;
-#endif
 
     bool canHavePlainText() const;
 };

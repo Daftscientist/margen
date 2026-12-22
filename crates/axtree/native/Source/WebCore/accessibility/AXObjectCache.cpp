@@ -34,10 +34,7 @@
 #include "AccessibilityNodeObjectInlines.h"
 #include "AXAttributeCacheScope.h"
 #include "AXComputedObjectAttributeCache.h"
-#include "AXIsolatedObject.h"
-#include "AXIsolatedTree.h"
 #include "AXListHelpers.h"
-#include "AXLocalFrame.h"
 #include "AXLogger.h"
 #include "AXLoggerBase.h"
 #include "AXNotifications.h"
@@ -141,38 +138,11 @@
 #include <wtf/text/AtomString.h>
 #include <wtf/text/MakeString.h>
 
-#if PLATFORM(COCOA)
-#include "AXLiveRegionManager.h"
-#include <wtf/spi/darwin/OSVariantSPI.h>
-#endif
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE) || ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-// Only the isolated tree and the local-frame proxies (both off in this port) still reach frames directly.
-#include "DocumentView.h"
-#include "LocalFrame.h"
-#include "LocalFrameInlines.h"
-#include "RemoteFrame.h"
-#include "RemoteFrameView.h"
-#endif
-
 namespace WebCore {
-
 DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(AXObjectCache);
 WTF_MAKE_TZONE_ALLOCATED_IMPL(AXObjectCache);
 
 using namespace HTMLNames;
-
-#if PLATFORM(COCOA)
-
-// Post notifications for secure fields or elements contained in secure fields at a 40hz interval to thwart analysis of typing cadence.
-static const Seconds accessibilityPasswordValueChangeNotificationInterval { 25_ms };
-
-static bool isSecureFieldOrContainedBySecureField(AccessibilityObject& object)
-{
-    return object.isSecureField() || object.isContainedBySecureField();
-}
-
-#endif // PLATFORM(COCOA)
 
 static bool NODELETE rendererNeedsDeferredUpdate(const RenderObject& renderer)
 {
@@ -225,10 +195,6 @@ std::atomic<bool> AXObjectCache::gForceDeferredSpellChecking = false;
 std::atomic<bool> AXObjectCache::gAccessibilityTextStitchingEnabled = false;
 std::atomic<bool> AXObjectCache::gAccessibilityThreadHitTestingEnabled = false;
 std::atomic<bool> AXObjectCache::gForceInitialFrameCaching = false;
-#if PLATFORM(COCOA)
-std::atomic<bool> AXObjectCache::gAccessibilityDOMIdentifiersEnabled = false;
-std::atomic<bool> AXObjectCache::gShouldRepostNotificationsForTests = false;
-#endif
 
 static AXObjectCache::SyncModeToOtherProcessesCallback& syncModeToOtherProcessesCallback()
 {
@@ -243,10 +209,8 @@ void AXObjectCache::setSyncModeToOtherProcessesCallback(SyncModeToOtherProcesses
 
 std::optional<AccessibilityMode> resolveAccessibilityModeTransition(AccessibilityMode current, AccessibilityMode requested)
 {
-#if !ENABLE(ACCESSIBILITY_ISOLATED_TREE)
     if (requested == AccessibilityMode::AXThread)
         requested = AccessibilityMode::MainThread;
-#endif
 
     if (current == requested)
         return std::nullopt;
@@ -310,71 +274,6 @@ void AXObjectCache::disableAccessibilityForTesting()
     AX_ASSERT(isAccessibilityModeOff(*newMode));
 }
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-std::optional<AccessibilityMode> AXObjectCache::transitionToAXThreadModeIfNeeded(ForceAXThreadMode forceAXThread)
-{
-    if (accessibilityMode() == AccessibilityMode::AXThread)
-        return std::nullopt;
-
-    if (platformAXThreadSupport(forceAXThread) == PlatformAXThreadSupport::NotSupported)
-        return std::nullopt;
-
-    if (forceAXThread == ForceAXThreadMode::No
-        && !DeprecatedGlobalSettings::isAccessibilityIsolatedTreeEnabled())
-        return std::nullopt;
-
-    // At this point we *must* be on the main-thread (our mode was not AXThread and
-    // thus the accessibility thread should not have been started). This is important
-    // because we call several functions that must be run on the main-thread, like
-    // attemptModeTransition which can initiate IPC (and sending IPC is main-thread only)
-    // and iterating over the AXObjectCaches in this process.
-    AX_ASSERT(isMainThread());
-
-    // Set mode before building all the isolated trees so any code
-    // triggered during tree building that checks the mode sees AXThread.
-    // Don't sync yet — we need to confirm the secondary thread starts
-    // successfully before notifying other processes.
-    auto previousMode = accessibilityMode();
-    std::optional newMode = attemptModeTransition(AccessibilityMode::AXThread, ShouldSyncToOtherProcesses::No);
-    if (!newMode || *newMode != AccessibilityMode::AXThread) {
-        // The mode change wasn't successful — do not start the secondary thread
-        // or build any isolated trees.
-        //
-        // We should either fail the transition outright (std::nullopt), or successfully
-        // transition to AXThread mode. Nothing else is expected.
-        AX_ASSERT(!newMode);
-        return newMode;
-    }
-
-    // Initialize the role map before the accessibility thread starts so that
-    // it's safe for both threads to use (the only thing that needs to be
-    // thread-safe about it is initialization since it's not modified after
-    // creation and is never destroyed).
-    Accessibility::initializeRoleMap();
-
-    if (platformStartSecondaryThread() == DidStartThread::No && !clientIsInTestMode()) {
-        // Failed to start the secondary thread. Revert to the previous mode.
-        // In test contexts, failing to start the real AX thread is expected
-        // because the test runner uses its own fake AX thread.
-        gAccessibilityMode.store(previousMode, std::memory_order_relaxed);
-        AXNotificationSink::setAccessibilityEnabled(!isAccessibilityModeOff(previousMode));
-        AXNotificationSink::setIsolatedTreeEnabled(previousMode == AccessibilityMode::AXThread);
-        return std::nullopt;
-    }
-
-    // The transition succeeded — now sync the mode to other processes.
-    if (auto& callback = syncModeToOtherProcessesCallback())
-        callback(*newMode);
-
-    // Build isolated trees for all existing AXObjectCaches.
-    forEachAXObjectCache([](AXObjectCache& cache) {
-        cache.getOrCreateIsolatedTree();
-    });
-
-    return newMode;
-}
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-
 bool AXObjectCache::accessibilityEnhancedUserInterfaceEnabled()
 {
     AX_ASSERT(isMainThread());
@@ -386,10 +285,6 @@ void AXObjectCache::setEnhancedUserInterfaceAccessibility(bool flag)
     AX_ASSERT(isMainThread());
     gAccessibilityEnhancedUserInterfaceEnabled = flag;
     AXNotificationSink::setAccessibilityEnhancedUserInterfaceEnabled(flag);
-#if PLATFORM(MAC)
-    if (flag)
-        enableAccessibility();
-#endif
 }
 
 bool AXObjectCache::isAXThreadHitTestingEnabled()
@@ -402,31 +297,13 @@ void AXObjectCache::setForceInitialFrameCaching(bool shouldForce)
     gForceInitialFrameCaching = shouldForce;
 }
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-bool AXObjectCache::shouldServeInitialCachedFrame()
-{
-    return !clientIsInTestMode() || forceInitialFrameCaching();
-}
-
-static constexpr Seconds updateTreeSnapshotTimerInterval { 100_ms };
-#endif
-
 AXObjectCache::AXObjectCache(Document& document, FrameIdentifier frameID)
     : m_document(document)
     , m_frameID(frameID)
     , m_notificationPostTimer(*this, &AXObjectCache::notificationPostTimerFired)
-#if PLATFORM(COCOA)
-    , m_passwordNotificationTimer(*this, &AXObjectCache::passwordNotificationTimerFired)
-#endif
     , m_liveRegionChangedPostTimer(*this, &AXObjectCache::liveRegionChangedNotificationPostTimerFired)
     , m_currentModalElement(nullptr)
     , m_performCacheUpdateTimer(*this, &AXObjectCache::performCacheUpdateTimerFired)
-    , m_geometryManager(AXGeometryManager::create(*this))
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    , m_buildIsolatedTreeTimer(*this, &AXObjectCache::buildIsolatedTree)
-    , m_selectedTextRangeTimer(*this, &AXObjectCache::selectedTextRangeTimerFired, platformSelectedTextRangeDebounceInterval())
-    , m_updateTreeSnapshotTimer(*this, &AXObjectCache::updateTreeSnapshotTimerFired)
-#endif
 {
     AXTRACE(makeString("AXObjectCache::AXObjectCache 0x"_s, hex(reinterpret_cast<uintptr_t>(this))));
 #ifndef NDEBUG
@@ -441,42 +318,12 @@ AXObjectCache::AXObjectCache(Document& document, FrameIdentifier frameID)
     gAccessibilityTextStitchingEnabled = DeprecatedGlobalSettings::accessibilityTextStitchingEnabled();
     gAccessibilityThreadHitTestingEnabled = DeprecatedGlobalSettings::accessibilityThreadHitTestingEnabled();
 
-#if PLATFORM(COCOA)
-    initializeUserDefaultValues();
-#endif
-
     // If loading completed before the cache was created, loading progress will have been reset to zero.
     // Consider loading progress to be 100% in this case.
     // (The page's progress and activity state are read when the runtime host is set, see setRuntimeHost.)
     m_loadingProgress = 1;
 
-#if PLATFORM(COCOA)
-    if (RefPtr document = m_document.get()) {
-        if (document->settings().isAriaLiveRegionManagementEnabled())
-            m_liveRegionManager = makeUnique<AXLiveRegionManager>(*this);
-    }
-#endif
-
     AXTreeStore::add(m_id, WeakPtr { this });
-
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-    // This is the first time this frame has its cache initialized, so it has no geometry. Kick off a request to initialize it asynchronously.
-    if (RefPtr page = document.page())
-        page->chrome().client().requestFrameScreenPosition(m_frameID);
-#endif
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (isIsolatedTreeEnabled() && !clientIsInTestMode()) {
-        // Proactively (and asynchronously) queue up the build of the isolated tree associated with this cache,
-        // guaranteeing it gets built rather than implicitly relying on something later calling getOrCreateIsolatedTree()
-        // on |this| instance. Doing this here is critical — otherwise, after navigation, nothing may actually
-        // call getOrCreateIsolatedTree() on |this|, leaving web content empty forever.
-        //
-        // Do not do this in test mode, for which we build the full tree synchronously in getOrCreateIsolatedTree()
-        // (unlike the real-AT path, where we serve a placeholder while the full tree gets built via this timer).
-        m_buildIsolatedTreeTimer.startOneShot(0_s);
-    }
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
 }
 
 AXObjectCache::~AXObjectCache()
@@ -489,25 +336,6 @@ AXObjectCache::~AXObjectCache()
 
     for (const auto& object : m_objects.values())
         object->detach(AccessibilityDetachmentType::CacheDestroyed);
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    m_buildIsolatedTreeTimer.stop();
-    m_selectedTextRangeTimer.stop();
-    m_updateTreeSnapshotTimer.stop();
-
-    RefPtr existingTree = AXIsolatedTree::treeForFrameID(m_frameID);
-    if (existingTree) {
-        existingTree->setPageActivityState({ });
-        if (existingTree->treeID() == treeID()) {
-            // Only remove the tree if it belongs to this cache. During cross-document navigation, a new
-            // AXObjectCache may have already been created for the same frameID and stored a fresh tree in
-            // treeFrameCache. We must not wipe the new cache's tree when the previous cache is finally
-            // destructed. Without this guard, the new cache's AXLocalFrame parent loses its tree mapping
-            // and AXIsolatedObject::crossFrameChildObject returns null, breaking iframe access in ITM.
-            AXIsolatedTree::removeTreeForFrameID(m_frameID);
-        }
-    }
-#endif
 
     AXTreeStore::remove(m_id);
 }
@@ -535,11 +363,6 @@ String AXNotificationWithData::debugDescription() const
         [&] (const AriaNotifyData& ariaData) {
             stream << ", data: " << ariaData.debugDescription();
         }
-#if PLATFORM(COCOA)
-        , [&] (const LiveRegionAnnouncementData& liveRegionData) {
-            stream << ", data: " << liveRegionData.debugDescription();
-        }
-#endif
     );
     stream << " }";
     return stream.release();
@@ -619,14 +442,12 @@ bool AXObjectCache::modalElementHasAccessibleContent(Element& element)
                 if (!axObject->computeIsIgnored())
                     return true;
 
-#if USE(ATSPI)
                 // When using ATSPI, an accessibility object with 'StaticText' role is ignored.
                 // Its content is exposed by its parent.
                 // Treat such elements as having accessible content.
                 // FIXME: This may not be sufficient for visibility:hidden or inert (https://bugs.webkit.org/show_bug.cgi?id=280914).
                 if (axObject->role() == AccessibilityRole::StaticText && !axObject->isAXHidden())
                     return true;
-#endif
             }
 
             // Don't descend into subtrees for non-accessible nodes — isNodeAccessible
@@ -693,11 +514,6 @@ void AXObjectCache::updateCurrentModalNode()
     m_currentModalElement = recomputeModalElement();
     if (previousModal.get() != m_currentModalElement.get()) {
         childrenChanged(protect(rootWebArea()));
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-        // Because the presence of a modal affects every element on the page,
-        // regenerate the entire isolated tree with the next cache update.
-        m_deferredRegenerateIsolatedTree = true;
-#endif
     }
 }
 
@@ -782,10 +598,6 @@ AccessibilityObject* AXObjectCache::focusedImageMapUIElement(HTMLAreaElement& ar
 
 AccessibilityObject* AXObjectCache::focusedObjectForPage(const Document& pageDocument)
 {
-#if ENABLE_ACCESSIBILITY_LOCAL_FRAME
-    return focusedObjectForLocalFrame();
-#endif
-
     AX_ASSERT(isMainThread());
 
     if (!accessibilityEnabled())
@@ -826,18 +638,6 @@ AccessibilityObject* AXObjectCache::focusedObjectForLocalFrame()
     if (!document || !host || !host->hasPage(*document))
         return nullptr;
 
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-    // If focus is in a different local (in-process) frame, return the AXLocalFrame proxying the direct
-    // child frame leading toward it (or nullptr if it isn't a descendant of this cache's frame), so this
-    // tree's focus chains into the focused subframe and assistive technologies can descend cross-frame to
-    // the real focused element (see AXIsolatedObject::focusedUIElementInAnyLocalFrame()). A null
-    // localFocusedFrame means focus is in a remote (site-isolated) frame or nowhere; fall through to the
-    // RemoteFrame branch below.
-    RefPtr localFocusedDocument = host->localFocusedFrameDocument(*document);
-    if (localFocusedDocument && localFocusedDocument != document.get())
-        return localFrameLeadingToFocusedFrame();
-#endif // ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-
     // Check if focus is in a site-isolated sub-frame. If so, return the AXRemoteFrame
     // so ATs can follow it to the remote process to get the actual focused element.
     if (RefPtr remoteFrameView = host->focusedRemoteFrameView(*document)) {
@@ -850,52 +650,6 @@ AccessibilityObject* AXObjectCache::focusedObjectForLocalFrame()
         return focusedObjectForNode(focusedElement.get());
     return focusedObjectForNode(document.get());
 }
-
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-AccessibilityObject* AXObjectCache::localFrameLeadingToFocusedFrame()
-{
-    AX_ASSERT(isMainThread());
-
-    RefPtr document = this->document();
-    if (!document)
-        return nullptr;
-
-    // focusedElementInScope() (the resolution behind Document::activeElement()) returns the frame owner
-    // element (the <iframe>) in this document on the path toward the focused subframe, walking the frame
-    // tree via focusedFrameOwnerElement(). Map that element to the AXLocalFrame proxying the child frame's
-    // content, so this cache's tree chains its focus into the focused subframe. Anything that is not a
-    // local frame owner (focus is in this document, or in a remote/non-descendant frame) yields nullptr.
-    RefPtr owner = dynamicDowncast<HTMLFrameOwnerElement>(document->focusedElementInScope());
-    RefPtr childLocalFrame = dynamicDowncast<LocalFrame>(owner ? owner->contentFrame() : nullptr);
-    RefPtr childFrameView = childLocalFrame ? childLocalFrame->view() : nullptr;
-    if (!childFrameView)
-        return nullptr;
-
-    // The AXLocalFrame lives on this (parent) cache's FrameHost scroll view for the child frame view.
-    RefPtr scrollView = dynamicDowncast<AccessibilityScrollView>(getOrCreate(childFrameView.get()));
-    return scrollView ? scrollView->localFrame() : nullptr;
-}
-#endif // ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE) && ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-void AXObjectCache::updateAncestorFramesFocusedObject()
-{
-    AX_ASSERT(isMainThread());
-
-    RefPtr document = this->document();
-    RefPtr frame = document ? document->frame() : nullptr;
-    for (RefPtr<Frame> ancestor = frame ? frame->tree().parent() : nullptr; ancestor; ancestor = ancestor->tree().parent()) {
-        RefPtr localAncestorFrame = dynamicDowncast<LocalFrame>(ancestor.get());
-        RefPtr ancestorDocument = localAncestorFrame ? localAncestorFrame->document() : nullptr;
-        // focusedObjectForLocalFrame() returns the AXLocalFrame leading toward the focused subframe
-        // for an ancestor cache, so this points each ancestor tree's focus at the correct child frame.
-        if (CheckedPtr ancestorCache = ancestorDocument ? existingAXObjectCache(*ancestorDocument) : nullptr) {
-            RefPtr ancestorFocus = ancestorCache->focusedObjectForLocalFrame();
-            ancestorCache->setIsolatedTreeFocusedObject(ancestorFocus.get());
-        }
-    }
-}
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE) && ENABLE(ACCESSIBILITY_LOCAL_FRAME)
 
 AccessibilityObject* AXObjectCache::focusedObjectForNode(Node* focusedNode)
 {
@@ -915,16 +669,6 @@ AccessibilityObject* AXObjectCache::focusedObjectForNode(Node* focusedNode)
         return focus->parentObjectUnignored();
     return focus.unsafeGet();
 }
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-void AXObjectCache::setIsolatedTreeFocusedObject(AccessibilityObject* focus)
-{
-    AX_ASSERT(isMainThread());
-
-    if (RefPtr tree = AXIsolatedTree::treeForFrameID(m_frameID))
-        tree->setFocusedNodeID(focus ? std::optional { focus->objectID() } : std::nullopt);
-}
-#endif
 
 IntPoint AXObjectCache::mapScreenPointToPagePoint(const IntPoint& screenRelativePoint) const
 {
@@ -994,7 +738,7 @@ Ref<AccessibilityNodeObject> AXObjectCache::createFromNode(Node& node)
     return AccessibilityRenderObject::create(AXID::generate(), node, *this);
 }
 
-void AXObjectCache::cacheAndInitializeWrapper(AccessibilityObject& newObject, DOMObjectVariant domObject, ShouldAttachWrapper shouldAttach)
+void AXObjectCache::cacheAndInitializeWrapper(AccessibilityObject& newObject, DOMObjectVariant domObject)
 {
     AXID axID = newObject.objectID();
 
@@ -1018,8 +762,7 @@ void AXObjectCache::cacheAndInitializeWrapper(AccessibilityObject& newObject, DO
 
     m_objects.set(axID, newObject);
     newObject.init();
-    if (shouldAttach == ShouldAttachWrapper::Yes)
-        attachWrapper(newObject);
+    attachWrapper(newObject);
 }
 
 AccessibilityObject* AXObjectCache::exportedGetOrCreate(Node* node)
@@ -1080,11 +823,6 @@ AccessibilityObject* AXObjectCache::getOrCreateSlow(Node& node, IsPartOfRelation
 {
     // `get` for this Node should've been attempted before calling this method.
     AX_ASSERT(!get(node));
-
-#if ENABLE_ACCESSIBILITY_LOCAL_FRAME
-    // Easily reproducible on most pages with ITM off.
-    AX_BROKEN_ASSERT(&node.document() == document());
-#endif
 
     bool isYouTubeReplacement = false;
     if (CheckedPtr renderer = nodeRendererIsValid(node) ? node.renderer() : nullptr) {
@@ -1186,97 +924,10 @@ AccessibilityObject* AXObjectCache::getOrCreate(RenderObject& renderer)
     return object.unsafePtr();
 }
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-RefPtr<AXIsolatedTree> AXObjectCache::getOrCreateIsolatedTree()
-{
-    AXTRACE(makeString("AXObjectCache::getOrCreateIsolatedTree 0x"_s, hex(reinterpret_cast<uintptr_t>(this))));
-    AX_ASSERT(isMainThread());
-
-    if (!isIsolatedTreeEnabled()) {
-        AX_ASSERT_NOT_REACHED();
-        return nullptr;
-    }
-
-    RefPtr tree = AXIsolatedTree::treeForFrameID(m_frameID);
-    if (tree) {
-        if (tree->treeID() == treeID())
-            return tree;
-
-        // The tree belongs to a different document (navigation occurred).
-        // Remove the old tree and create a new one.
-        AXIsolatedTree::removeTreeForFrameID(m_frameID);
-        tree = nullptr;
-    }
-
-    if (clientIsInTestMode()) [[unlikely]] {
-        // For test clients (LayoutTests / XCTests) build the whole isolated tree synchronously.
-        // This is necessary because tests assume that APIs like accessibleElementById can
-        // immediately retrieve any object. In the future, we may want to consider finding a way
-        // to remove this test-specific path (maybe by making tests wait for the isolated tree
-        // to be built via a new accessibility test harness?)
-        tree = AXIsolatedTree::create(*this);
-    } else {
-        // This method can be called as the result of a client request. Since creating the
-        // isolated tree can take long, especially for large documents, for real clients we
-        // build a temporary "empty" isolated tree consisting only of the ScrollView and the
-        // WebArea objects. Then we schedule building the entire isolated tree on a Timer.
-        tree = AXIsolatedTree::createEmpty(*this);
-        if (!m_buildIsolatedTreeTimer.isActive())
-            m_buildIsolatedTreeTimer.startOneShot(0_s);
-    }
-
-    return tree;
-}
-
-void AXObjectCache::initializeIsolatedTreeGeometry()
-{
-    // Cache the primary display's rect on the geometry manager (its height is exposed to AX clients as
-    // AXPrimaryScreenHeight) and schedule an immediate object-region paint to cache per-object rects.
-    m_geometryManager->initializePrimaryScreenRect();
-    scheduleObjectRegionsUpdate(true /* scheduleImmediately */);
-}
-
-void AXObjectCache::buildIsolatedTree()
-{
-    m_buildIsolatedTreeTimer.stop();
-
-    RefPtr tree = AXIsolatedTree::create(*this);
-
-    if (RefPtr webArea = rootWebArea()) {
-        postPlatformNotification(*webArea, AXNotification::LoadComplete);
-        postPlatformNotification(*webArea, AXNotification::FocusedUIElementChanged);
-    }
-}
-
-void AXObjectCache::setIsolatedTree(Ref<AXIsolatedTree> tree)
-{
-    AX_ASSERT(isMainThread());
-    if (RefPtr frame = m_document ? m_document->frame() : nullptr)
-        frame->loader().client().setIsolatedTree(WTF::move(tree));
-}
-#endif
-
 AXCoreObject* AXObjectCache::rootObjectForDocument(Document& document)
 {
     if (!accessibilityEnabled())
         return nullptr;
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (isIsolatedTreeEnabled()) {
-        // FIXME: getOrCreateIsolatedTree() asserts isMainThread(), and it seems
-        // expected this function (rootObjectForDocument) can be called on and off
-        // the main-thread based on the !isMainThread() branch below. We should
-        // reconcile this.
-        RefPtr tree = getOrCreateIsolatedTree();
-        if (!isMainThread()) {
-            if (tree) {
-                tree->applyPendingChanges();
-                return tree->rootNode();
-            }
-            return nullptr;
-        }
-    }
-#endif
 
     return liveTreeRootObject(document);
 }
@@ -1296,47 +947,6 @@ AccessibilityObject* AXObjectCache::liveTreeRootObject(Document& document)
     return getOrCreate(document);
 }
 
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-RefPtr<AccessibilityScrollView> AXObjectCache::scrollViewForFrame(LocalFrame& frame)
-{
-    RefPtr document = frame.document();
-    return document ? dynamicDowncast<AccessibilityScrollView>(rootObjectForDocument(*document)) : nullptr;
-}
-
-void AXObjectCache::setFrameInheritedState(LocalFrame& frame, const InheritedFrameState& state)
-{
-    RefPtr scrollView = scrollViewForFrame(frame);
-    if (!scrollView)
-        return;
-
-    scrollView->setInheritedFrameState(state);
-}
-
-void AXObjectCache::setFrameGeometry(LocalFrame& frame, const AXFrameGeometry& geometry)
-{
-    m_frameGeometry = geometry;
-
-    // Reset to zero to avoid leaving a stale value in the case of a null frame.view().
-    m_frameViewOriginScrollPosition = { };
-    if (CheckedPtr view = frame.view())
-        m_frameViewOriginScrollPosition = IntPoint(view->documentScrollPositionRelativeToViewOrigin());
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (RefPtr tree = AXIsolatedTree::treeForFrameID(m_frameID))
-        tree->setFrameGeometry(AXFrameGeometry { geometry }, m_frameViewOriginScrollPosition);
-#endif
-}
-
-const std::optional<AXFrameGeometry>& AXObjectCache::getAndUpdateFrameGeometry()
-{
-    if (RefPtr page = document()->page())
-        page->chrome().client().requestFrameScreenPosition(frameID());
-
-    return frameGeometry();
-}
-
-#endif
-
 AccessibilityObject* AXObjectCache::create(AccessibilityRole role)
 {
     RefPtr<AccessibilityObject> object;
@@ -1349,9 +959,6 @@ AccessibilityObject* AXObjectCache::create(AccessibilityRole role)
         break;
     case AccessibilityRole::RemoteFrame:
         object = AXRemoteFrame::create(AXID::generate(), *this);
-        break;
-    case AccessibilityRole::LocalFrame:
-        object = AXLocalFrame::create(AXID::generate(), *this);
         break;
     case AccessibilityRole::SliderThumb:
         object = AccessibilitySliderThumb::create(AXID::generate(), *this);
@@ -1369,11 +976,7 @@ AccessibilityObject* AXObjectCache::create(AccessibilityRole role)
     if (!object)
         return nullptr;
 
-    // AccessibilityRole::LocalFrame proxies a child frame's root web area in its parent's
-    // accessibility tree. AccessibilityScrollView::addLocalFrameChild() installs that child
-    // root's wrapper on the AXLocalFrame via setWrapperFrom(); attaching one here would
-    // immediately be discarded.
-    cacheAndInitializeWrapper(*object, /* DOMObjectVariant */ nullptr, role == AccessibilityRole::LocalFrame ? ShouldAttachWrapper::No : ShouldAttachWrapper::Yes);
+    cacheAndInitializeWrapper(*object);
     return object.unsafeGet();
 }
 
@@ -1394,31 +997,9 @@ void AXObjectCache::remove(AXID axID)
         return;
 
     SetForScope removingNode(m_isRemovingNode, true);
-#if PLATFORM(COCOA)
-    if (m_liveRegionManager)
-        m_liveRegionManager->unregisterLiveRegion(axID);
-#endif
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    unsigned liveRegionsRemoved = m_sortedLiveRegionIDs.removeAll(axID);
-    unsigned webAreasRemoved = m_sortedNonRootWebAreaIDs.removeAll(axID);
-
-    if (RefPtr tree = AXIsolatedTree::treeForFrameID(m_frameID)) {
-        tree->queueNodeRemoval(*object);
-
-        if (liveRegionsRemoved)
-            tree->sortedLiveRegionsDidChange(m_sortedLiveRegionIDs);
-        else if (webAreasRemoved)
-            tree->sortedNonRootWebAreasDidChange(m_sortedNonRootWebAreaIDs);
-    }
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
 
     removeAllRelations(axID);
     object->detach(AccessibilityDetachmentType::ElementDestroyed);
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    m_geometryManager->remove(axID);
-#endif
 }
 
 void AXObjectCache::remove(RenderObject& renderer)
@@ -1551,19 +1132,8 @@ static bool isClickEvent(const AtomString& eventType)
 
 void AXObjectCache::onDragElementChanged(Element* oldElement, Element* newElement)
 {
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (oldElement == newElement)
-        return;
-
-    if (oldElement)
-        postNotification(get(*oldElement), AXNotification::GrabbedStateChanged);
-
-    if (newElement)
-        postNotification(get(*newElement), AXNotification::GrabbedStateChanged);
-#else
     UNUSED_PARAM(oldElement);
     UNUSED_PARAM(newElement);
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
 }
 
 void AXObjectCache::onDraggingStarted(Element& dragTarget)
@@ -1614,25 +1184,11 @@ void AXObjectCache::handleClickHandlerChanged(Node& node, const AtomString& even
     // one can change its role. (An anchor with an href is a link regardless of its click handlers.)
     if (RefPtr anchor = dynamicDowncast<HTMLAnchorElement>(node); anchor && !anchor->isLink())
         object->updateRole();
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (RefPtr tree = AXIsolatedTree::treeForFrameID(m_frameID))
-        tree->queueNodeUpdate(object->objectID(), { AXProperty::HasClickHandler });
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
 }
 
 void AXObjectCache::updateLoadingProgress(double newProgressValue)
 {
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    ASSERT_WITH_MESSAGE(newProgressValue >= 0 && newProgressValue <= 1, "unexpected loading progress value: %f", newProgressValue);
-    // Sometimes the isolated tree hasn't been created by the time we get loading progress updates,
-    // so cache this value in the AXObjectCache too so we can give it to the tree upon creation.
-    m_loadingProgress = newProgressValue;
-    if (auto tree = AXIsolatedTree::treeForFrameID(m_frameID))
-        tree->updateLoadingProgress(newProgressValue);
-#else
     UNUSED_PARAM(newProgressValue);
-#endif
 }
 
 void AXObjectCache::onTopDocumentLoaded(RenderObject& renderer)
@@ -1679,12 +1235,6 @@ void AXObjectCache::onLayoutComplete(RenderObject& renderObject)
 
 void AXObjectCache::handleAllDeferredChildrenChanged()
 {
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    RefPtr<AXIsolatedTree> tree;
-    if (!m_deferredChildrenChangedList.isEmpty())
-        tree = AXIsolatedTree::treeForFrameID(m_frameID);
-#endif
-
     // Because m_deferredChildrenChangedList can be appended to while we iterate, we have to process
     // this list in two steps (repeatedly until empty) to ensure the isolated tree is updated correctly.
     // Specifically, it's possible for an entry to be appended during AXIsolatedTree::updateChildren (e.g.
@@ -1698,16 +1248,9 @@ void AXObjectCache::handleAllDeferredChildrenChanged()
         for (auto& object : deferredChildrenChangedList)
             handleChildrenChanged(object);
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-        if (tree)
-            tree->updateChildrenForObjects(deferredChildrenChangedList);
-#endif
-
-#if !PLATFORM(COCOA)
         // Neither the MAC nor IOS_FAMILY ports map AXChildrenChanged to a platform notification.
         for (auto& object : deferredChildrenChangedList)
             postPlatformNotification(object, AXNotification::ChildrenChanged);
-#endif
     }
 }
 
@@ -1732,16 +1275,6 @@ void AXObjectCache::handleChildrenChanged(AccessibilityObject& object)
     else if (auto* parentTable = dynamicDowncast<AccessibilityNodeObject>(object.parentTableIfExposedTableRow()))
         deferRecomputeTableCellSlots(*parentTable);
     else if (auto* scrollView = dynamicDowncast<AccessibilityScrollView>(object)) {
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-        if (scrollView->role() == AccessibilityRole::FrameHost) {
-            // For FrameHost scroll views, propagate childrenChanged to the parent
-            // iframe element so the ancestor chain walk runs and updates the
-            // isolated tree.
-            childrenChanged(protect(scrollView->parentObject()).get());
-            return;
-        }
-#endif // ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-
         // When the children of an iframe change, e.g., because its visibility changes,
         // then we need to dirty the web area's subtree since the scroll area doesn't
         // have a node nor renderer, thus, failing the check below and returning early.
@@ -1819,26 +1352,12 @@ void AXObjectCache::handleChildrenChanged(AccessibilityObject& object)
 void AXObjectCache::handleRecomputeCellSlots(AccessibilityNodeObject& axTable)
 {
     axTable.setCellSlotsDirty();
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    updateIsolatedTree(axTable, AXNotification::CellSlotsChanged);
-#endif
 }
 
 void AXObjectCache::onRemoteFrameInitialized(AXRemoteFrame& remoteFrame)
 {
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    updateIsolatedTree(remoteFrame, AXProperty::RemoteFramePlatformElement);
-#else
     UNUSED_PARAM(remoteFrame);
-#endif
 }
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-void AXObjectCache::handleRowspanChanged(AccessibilityNodeObject& axCell)
-{
-    updateIsolatedTree(axCell, AXNotification::RowSpanChanged);
-}
-#endif
 
 const Vector<AXStitchGroup>* AXObjectCache::stitchGroupsOwnedBy(AccessibilityObject& object)
 {
@@ -1857,30 +1376,8 @@ void AXObjectCache::setDirtyStitchGroups(const RenderBlock& renderBlock)
 {
     if (std::optional groups = m_stitchGroups.takeOptional(renderBlock)) {
         UNUSED_PARAM(groups);
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-        if (std::optional axID = getAXID(const_cast<RenderBlock&>(renderBlock))) {
-            if (RefPtr tree = AXIsolatedTree::treeForFrameID(m_frameID))
-                tree->queueNodeUpdate(*axID, { AXProperty::StitchGroups });
-        }
-#endif
     }
 }
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-void AXObjectCache::onTextRunsChanged(const RenderObject& renderer)
-{
-    if (is<RenderInline>(renderer) || is<RenderListMarker>(renderer)) {
-        // Fast-path exit for common renderers that will never produce text runs.
-        return;
-    }
-
-    if (std::optional axID = getAXID(const_cast<RenderObject&>(renderer))) {
-        if (RefPtr tree = AXIsolatedTree::treeForFrameID(m_frameID))
-            tree->queueNodeUpdate(*axID, { AXProperty::TextRuns });
-    }
-}
-#endif
 
 void AXObjectCache::handleMenuOpened(Element& element)
 {
@@ -1910,39 +1407,8 @@ void AXObjectCache::handleLiveRegionCreated(Element& element)
         RefPtr axObject = getOrCreate(element);
         if (!axObject)
             return;
-
-#if PLATFORM(COCOA)
-        if (m_liveRegionManager) {
-            m_liveRegionManager->registerLiveRegion(*axObject, true);
-        }
-#endif
-
-#if PLATFORM(MAC)
-        deferSortForNewLiveRegion(*axObject);
-#endif // PLATFORM(MAC)
-
-#if PLATFORM(COCOA)
-        if (!m_liveRegionManager)
-            postNotification(axObject.get(), protect(document()).get(), AXNotification::LiveRegionCreated);
-#endif
     }
 }
-
-#if PLATFORM(COCOA)
-void AXObjectCache::initializeLiveRegionManager()
-{
-    if (!m_liveRegionManager || m_liveRegionManagerInitialized)
-        return;
-
-    m_liveRegionManagerInitialized = true;
-
-    RefPtr current = rootWebArea();
-    while ((current = current ? downcast<AccessibilityObject>(current->nextInPreOrder()) : nullptr)) {
-        if (current->supportsLiveRegion())
-            m_liveRegionManager->registerLiveRegion(*current);
-    }
-}
-#endif
 
 void AXObjectCache::deferElementAddedOrRemoved(Element* element)
 {
@@ -1956,16 +1422,6 @@ void AXObjectCache::deferElementAddedOrRemoved(Element* element)
     if (!m_performCacheUpdateTimer.isActive())
         m_performCacheUpdateTimer.startOneShot(0_s);
 }
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-void AXObjectCache::deferAddUnconnectedNode(AccessibilityObject& axObject)
-{
-    m_deferredUnconnectedObjects.add(axObject);
-
-    if (!m_performCacheUpdateTimer.isActive())
-        m_performCacheUpdateTimer.startOneShot(0_s);
-}
-#endif
 
 AccessibilityObject* AXObjectCache::getIncludingAncestors(RenderObject& renderer) const
 {
@@ -2027,18 +1483,6 @@ void AXObjectCache::valueChanged(Element& element)
     }
 }
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-void AXObjectCache::columnIndexChanged(AccessibilityObject& object)
-{
-    postNotification(object, AXNotification::ColumnIndexChanged);
-}
-
-void AXObjectCache::rowIndexChanged(AccessibilityObject& object)
-{
-    postNotification(object, AXNotification::RowIndexChanged);
-}
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-
 void AXObjectCache::notificationPostTimerFired()
 {
     AXTRACE(makeString("AXObjectCache::notificationPostTimerFired 0x"_s, hex(reinterpret_cast<uintptr_t>(this))));
@@ -2086,33 +1530,17 @@ void AXObjectCache::notificationPostTimerFired()
         notificationsToPost.append(WTF::move(note));
     }
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    updateIsolatedTree(notificationsToPost);
-#endif
-
     for (const auto& note : notificationsToPost) {
         WTF::switchOn(note.second.data,
             [&](const AriaNotifyData& data) {
                 postPlatformARIANotifyNotification(note.first, data);
             },
-#if PLATFORM(COCOA)
-            [&](const LiveRegionAnnouncementData& data) {
-                postPlatformLiveRegionNotification(note.first, data);
-            },
-#endif
             [&](std::monostate) {
                 postPlatformNotification(note.first, note.second.notification);
             }
         );
     }
 }
-
-#if PLATFORM(COCOA)
-void AXObjectCache::setShouldRepostNotificationsForTests(bool value)
-{
-    gShouldRepostNotificationsForTests = value;
-}
-#endif
 
 void AXObjectCache::enqueueNotificationToPost(Ref<AccessibilityObject>&& object, AXNotificationWithData&& notification)
 {
@@ -2196,12 +1624,6 @@ void AXObjectCache::postNotification(AccessibilityObject* object, Document* docu
     if (!axObject)
         return;
 
-#if PLATFORM(COCOA)
-    if (notification == AXNotification::ValueChanged
-        && enqueuePasswordNotification(*axObject, { }))
-        return;
-#endif
-
     if (notification == AXNotification::LayoutComplete) {
         // To avoid needlessly accumulating large amounts of redundant layout-complete notifications,
         // e.g. from JS that forces synchronous layout in a loop, coalesce them on a per-object basis.
@@ -2220,12 +1642,6 @@ void AXObjectCache::postNotification(AccessibilityObject& object, AXNotification
     AX_ASSERT(isMainThread());
 
     stopCachingComputedObjectAttributes();
-
-#if PLATFORM(COCOA)
-    if (notification == AXNotification::ValueChanged
-        && enqueuePasswordNotification(object, { }))
-        return;
-#endif
 
     enqueueNotificationToPost(Ref { object }, WTF::move(dataNotification));
 }
@@ -2265,13 +1681,6 @@ void AXObjectCache::postARIANotifyNotification(Node& node, const String& announc
 
     enqueueNotificationToPost(Ref { *object }, AXNotificationWithData(AXNotification::ARIANotify, AriaNotifyData { announcement, priority, interruptBehavior, object->languageIncludingAncestors() }));
 }
-
-#if PLATFORM(COCOA)
-void AXObjectCache::postLiveRegionNotification(AccessibilityObject& object, LiveRegionStatus status, const AttributedString& announcement)
-{
-    enqueueNotificationToPost(Ref { object }, AXNotificationWithData(AXNotification::LiveRegionAnnouncement, LiveRegionAnnouncementData { announcement, status }));
-}
-#endif
 
 void AXObjectCache::checkedStateChanged(Element& element)
 {
@@ -2343,10 +1752,6 @@ void AXObjectCache::handleRowCountChanged(AccessibilityObject* axObject, Documen
 void AXObjectCache::onPageActivityStateChange(OptionSet<ActivityState> newState)
 {
     m_pageActivityState = newState;
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (auto tree = AXIsolatedTree::treeForFrameID(m_frameID))
-        tree->setPageActivityState(newState);
-#endif
 }
 
 static bool shouldDeferFocusChange(Element* element)
@@ -2357,16 +1762,6 @@ static bool shouldDeferFocusChange(Element* element)
     CheckedPtr renderer = element->renderer();
     if (renderer && rendererNeedsDeferredUpdate(*renderer))
         return true;
-
-#if PLATFORM(IOS_FAMILY)
-    // Date/DateTimeLocal input fields present popovers in the UI process synchronously.
-    // The web process can infer that this will happen via a DOMActivateEvent, but this may be dispatched after the focused change event.
-    // Defer the focus until after BaseDateAndTimeInputType::showPicker is called and has set the appropriate state (willPresentDatePopover) on AXObjectCache.
-    if (RefPtr input = dynamicDowncast<HTMLInputElement>(element)) {
-        if (input->isDateField() || input->isDateTimeLocalField())
-            return true;
-    }
-#endif // PLATFORM(IOS_FAMILY)
 
     // We also want to defer handling focus changes for nodes that haven't yet attached their renderer.
     if (CheckedPtr style = element->existingComputedStyle())
@@ -2438,14 +1833,7 @@ void AXObjectCache::onFocusChange(Element* oldElement, Element* newElement)
 
 void AXObjectCache::onFrameSelectionFocusedOrActiveStateChanged(Document& document)
 {
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    // Update the WebArea's IsFocusedWebArea property to reflect the current
-    // frame->selection().isFocusedAndActive() state.
-    if (RefPtr webArea = get(document))
-        updateIsolatedTree(*webArea, AXProperty::IsFocusedWebArea);
-#else
     UNUSED_PARAM(document);
-#endif
 }
 
 void AXObjectCache::onInertOrVisibilityChange(RenderElement& renderer)
@@ -2464,10 +1852,6 @@ void AXObjectCache::onInertOrVisibilityChange(RenderElement& renderer)
     // Both of these change the is-ignored state of all descendants of `renderer`, so throw away
     // the is-ignored cache.
     stopCachingComputedObjectAttributes();
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    postNotification(*axObject, AXNotification::InertOrVisibilityChanged);
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
 
 #else // !ENABLE(INCLUDE_IGNORED_IN_CORE_AX_TREE)
     if (CheckedPtr parent = renderer.parent())
@@ -2510,35 +1894,12 @@ void AXObjectCache::deferModalChange(Element& element)
 
 void AXObjectCache::handleFocusedUIElementChanged(Element* oldElement, Element* newElement, UpdateModal updateModal)
 {
-#if PLATFORM(IOS_FAMILY)
-    if (willPresentDatePopover()) {
-        setWillPresentDatePopover(false);
-        if (RefPtr inputElement = dynamicDowncast<HTMLInputElement>(newElement)) {
-            if (inputElement->isDateField() || inputElement->isDateTimeLocalField())
-                return;
-        }
-    }
-#endif
-
     if (updateModal == UpdateModal::Yes)
         updateCurrentModalNode();
     handleMenuItemSelected(newElement);
 
     // FIXME: Consider creating a new ancestor flag to only do this work when |oldNode| or |newNode| have a tab panel ancestor (the only time it is necessary)
     handleTabPanelSelected(oldElement, newElement);
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    // Use focusedObjectForLocalFrame() instead of focusedObjectForNode() to properly handle
-    // the case where focus is in a site-isolated sub-frame (returns the AXRemoteFrame).
-    setIsolatedTreeFocusedObject(focusedObjectForLocalFrame());
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-    // Only the focused frame's own cache runs this handler, so also refresh the isolated-tree focus
-    // of each ancestor local frame. This keeps an ancestor tree (e.g. the main frame's, which
-    // VoiceOver queries for the focused element) pointed at the AXLocalFrame leading toward the
-    // focused subframe, so AXIsolatedObject::focusedUIElementInAnyLocalFrame() can descend
-    // cross-frame to the real focused element.
-    updateAncestorFramesFocusedObject();
-#endif
-#endif
     platformHandleFocusedUIElementChanged(protect(getOrCreate(oldElement)), protect(getOrCreate(newElement)));
 
     // If focus landed inside an aria-hidden=true region, schedule a check for the next
@@ -2613,15 +1974,7 @@ void AXObjectCache::selectedChildrenChanged(RenderObject* renderer)
 
 void AXObjectCache::onScrollbarFrameRectChange(const Scrollbar& scrollbar)
 {
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (!isIsolatedTreeEnabled())
-        return;
-
-    if (RefPtr axScrollbar = get(const_cast<Scrollbar*>(&scrollbar)))
-        std::ignore = m_geometryManager->cacheRectIfNeeded(axScrollbar->objectID(), enclosingIntRect(axScrollbar->relativeFrame()));
-#else
     UNUSED_PARAM(scrollbar);
-#endif
 }
 
 void AXObjectCache::onSelectedOptionChanged(Element& element)
@@ -2719,11 +2072,6 @@ void AXObjectCache::handleRemoteFrameGainedFocus(Widget& remoteFrameView, Elemen
     if (!axRemoteFrame)
         return;
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    AX_ASSERT(focusedObjectForLocalFrame() == axRemoteFrame.get());
-    setIsolatedTreeFocusedObject(axRemoteFrame.get());
-#endif
-
     // Call platform handler with the old element and the new focused AXRemoteFrame.
     platformHandleFocusedUIElementChanged(protect(getOrCreate(oldFocusedElement)), axRemoteFrame.get());
 
@@ -2755,9 +2103,6 @@ void AXObjectCache::onStyleChange(Element& element, OptionSet<Style::Change> cha
             // Object's ignored state is dependent on content-visibility:hidden, so clear the is-ignored
             // cache and update the isolated tree.
             stopCachingComputedObjectAttributes();
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-            updateIsolatedTree(*object, AXNotification::InertOrVisibilityChanged);
-#endif
 #endif // ENABLE(INCLUDE_IGNORED_IN_CORE_AX_TREE)
         }
     } else if (isVisibilityHidden(*oldStyle) != isVisibilityHidden(*newStyle)) {
@@ -2765,24 +2110,6 @@ void AXObjectCache::onStyleChange(Element& element, OptionSet<Style::Change> cha
         // get a children-changed event through the render tree.
         childrenChanged(object.get());
     }
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (oldStyle->insideLink() != newStyle->insideLink())
-        postNotification(*object, AXNotification::VisitedStateChanged);
-
-    if (oldStyle->speakAs() != newStyle->speakAs())
-        postNotification(*object, AXNotification::SpeakAsChanged);
-
-    if (oldStyle->cursorType() != newStyle->cursorType())
-        postNotification(*object, AXNotification::CursorTypeChanged);
-
-    if (oldStyle->pointerEvents() != newStyle->pointerEvents())
-        postNotification(*object, AXNotification::PointerEventsChanged);
-
-    // Certain properties (e.g. AXProperty::ShowsCursorOnHover) cannot easily
-    // be diffed here so post this general notification for those.
-    updateIsolatedTree(*object, AXNotification::StyleChanged);
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
 }
 
 HashMap<AXID, LineRange> AXObjectCache::mostRecentlyPaintedText()
@@ -2795,150 +2122,17 @@ HashMap<AXID, LineRange> AXObjectCache::mostRecentlyPaintedText()
     return recentlyPaintedText;
 }
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-void AXObjectCache::onAccessibilityPaintStarted()
-{
-    m_mostRecentlyPaintedText.clear();
-}
-
-void AXObjectCache::onAccessibilityPaintFinished()
-{
-    RefPtr tree = AXIsolatedTree::treeForFrameID(m_frameID);
-    if (!tree)
-        return;
-
-    for (auto iterator = m_mostRecentlyPaintedText.begin(); iterator != m_mostRecentlyPaintedText.end(); ++iterator) {
-        CheckedRef renderText = iterator->key;
-        if (auto textBox = InlineIterator::firstTextBoxInLogicalOrderFor(renderText).first) {
-            // The line index from TextBox::lineIndex is relative to the containing block, which count lines from
-            // other renderers. The LineRange struct we have built expects the start and end line indices to be
-            // relative to just this renderer, so normalize them by getting the first line index for this renderer.
-            size_t firstLineIndexForRenderer = textBox->lineIndex();
-            AX_ASSERT(firstLineIndexForRenderer <= iterator->value.startLineIndex);
-            AX_ASSERT(firstLineIndexForRenderer <= iterator->value.endLineIndex);
-            iterator->value.startLineIndex -= firstLineIndexForRenderer;
-            iterator->value.endLineIndex -= firstLineIndexForRenderer;
-        }
-    }
-
-    tree->markMostRecentlyPaintedTextDirty();
-    startUpdateTreeSnapshotTimer();
-}
-
-bool AXObjectCache::onFontChange(Element& element, const Style::ComputedStyle* oldStyle, const Style::ComputedStyle* newStyle)
-{
-    if (!oldStyle || !newStyle)
-        return false;
-
-    RefPtr object = get(element);
-    if (!object)
-        return false;
-
-    RefPtr tree = AXIsolatedTree::treeForFrameID(m_frameID);
-    if (!tree)
-        return false;
-
-    if (!oldStyle->fontCascadeEqual(*newStyle)) {
-        postNotification(*object, AXNotification::FontChanged);
-        return true;
-    }
-
-    return false;
-}
-
-bool AXObjectCache::onTextColorChange(Element& element, const Style::ComputedStyle* oldStyle, const Style::ComputedStyle* newStyle)
-{
-    if (!oldStyle || !newStyle)
-        return false;
-
-    RefPtr object = get(element);
-    if (!object)
-        return false;
-
-    RefPtr tree = AXIsolatedTree::treeForFrameID(m_frameID);
-    if (!tree)
-        return false;
-
-    if (oldStyle->visitedDependentColor() != newStyle->visitedDependentColor()) {
-        postNotification(*object, AXNotification::TextColorChanged);
-        return true;
-    }
-
-    return false;
-}
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-
 void AXObjectCache::onStyleChange(RenderText& renderText, Style::Difference difference, const Style::ComputedStyle* oldStyle, const Style::ComputedStyle& newStyle)
 {
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (!oldStyle)
-        return;
-
-    bool speakAsChanged = oldStyle->speakAs() != newStyle.speakAs();
-
-    bool diffIsEqual = difference == Style::DifferenceResult::Equal;
-    // When speak-as changes, style difference will be Style::DifferenceResult::Equal (so "equal"
-    // is not exactly accurate). So if the styles are "equal" and speak-as hasn't changed,
-    // we have nothing to do.
-    if (diffIsEqual) {
-        if (!speakAsChanged) [[likely]]
-            return;
-    }
-
-    RefPtr tree = AXIsolatedTree::treeForFrameID(m_frameID);
-    if (!tree)
-        return;
-
-    RefPtr object = get(renderText);
-    if (!object)
-        return;
-
-    if (speakAsChanged) [[unlikely]]
-        postNotification(*object, AXNotification::SpeakAsChanged);
-
-    // The following style changes will not have a Style::DifferenceResult::Equal, so we can
-    // exit early if the diff is equal.
-    if (diffIsEqual)
-        return;
-
-    if (oldStyle->visitedDependentBackgroundColor() != newStyle.visitedDependentBackgroundColor())
-        tree->queueNodeUpdate(object->objectID(), { AXProperty::BackgroundColor });
-
-    if (oldStyle->verticalAlign() != newStyle.verticalAlign())
-        tree->queueNodeUpdate(object->objectID(), { { AXProperty::IsSuperscript, AXProperty::IsSubscript } });
-
-    if (oldStyle->textShadow().isNone() != newStyle.textShadow().isNone())
-        tree->queueNodeUpdate(object->objectID(), { AXProperty::HasTextShadow });
-
-    auto oldDecor = oldStyle->textDecorationLineInEffect();
-    auto newDecor = newStyle.textDecorationLineInEffect();
-    if (oldDecor.hasUnderline() != newDecor.hasUnderline())
-        tree->queueNodeUpdate(object->objectID(), { AXProperty::UnderlineColor });
-
-    if (oldDecor.hasLineThrough() != newDecor.hasLineThrough())
-        tree->queueNodeUpdate(object->objectID(), { AXProperty::HasLinethrough });
-
-    if (oldStyle->textDecorationColor() != newStyle.textDecorationColor())
-        tree->queueNodeUpdate(object->objectID(), { { AXProperty::LinethroughColor, AXProperty::UnderlineColor } });
-
-    if (oldStyle->pointerEvents() != newStyle.pointerEvents())
-        postNotification(*object, AXNotification::PointerEventsChanged);
-
-#else
     UNUSED_PARAM(renderText);
     UNUSED_PARAM(difference);
     UNUSED_PARAM(oldStyle);
     UNUSED_PARAM(newStyle);
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
 }
 
 void AXObjectCache::onTextSecurityChanged(HTMLInputElement& inputElement)
 {
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    postNotification(get(&inputElement), AXNotification::TextSecurityChanged);
-#else
     UNUSED_PARAM(inputElement);
-#endif
 }
 
 void AXObjectCache::onTitleChange(Document& document)
@@ -2953,42 +2147,13 @@ void AXObjectCache::onValidityChange(Element& element)
 
 void AXObjectCache::onTextCompositionChange(Node& node, CompositionState compositionState, bool valueChanged, const String& text, size_t position, bool handlingAcceptedCandidate)
 {
-#if HAVE(INLINE_PREDICTIONS)
-    RefPtr object = getOrCreate(node);
-    if (!object)
-        return;
-
-#if PLATFORM(IOS_FAMILY)
-    if (valueChanged)
-        object->setLastPresentedTextPrediction(node, compositionState, text, position, handlingAcceptedCandidate);
-#endif
-
-    if (RefPtr observableObject = object->observableObject())
-        object = WTF::move(observableObject);
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    updateIsolatedTree(object.get(), AXNotification::TextCompositionChanged);
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-
-    if (compositionState == CompositionState::Started)
-        postNotification(object.get(), protect(node.document()).ptr(), AXNotification::TextCompositionBegan);
-
-    if (valueChanged)
-        postNotification(object.get(), protect(node.document()).ptr(), AXNotification::ValueChanged);
-
-    if (compositionState == CompositionState::Ended)
-        postNotification(object.get(), protect(node.document()).ptr(), AXNotification::TextCompositionEnded);
-#else
     UNUSED_PARAM(node);
     UNUSED_PARAM(compositionState);
     UNUSED_PARAM(valueChanged);
-#endif // HAVE(INLINE_PREDICTIONS)
 
-#if !PLATFORM(IOS_FAMILY) || !HAVE(INLINE_PREDICTIONS)
     UNUSED_PARAM(text);
     UNUSED_PARAM(position);
     UNUSED_PARAM(handlingAcceptedCandidate);
-#endif
 }
 
 void AXObjectCache::setTextSelectionIntent(const AXTextStateChangeIntent& intent)
@@ -3006,15 +2171,9 @@ void AXObjectCache::postTextStateChangeNotification(Node* node, const AXTextStat
     if (!node)
         return;
 
-#if PLATFORM(COCOA) || USE(ATSPI)
     stopCachingComputedObjectAttributes();
 
     postTextStateChangeNotification(protect(getOrCreate(*node)), intent, selection);
-#else
-    postNotification(node->renderer(), AXNotification::SelectedTextChanged, PostTarget::ObservableParent);
-    UNUSED_PARAM(intent);
-    UNUSED_PARAM(selection);
-#endif
 }
 
 void AXObjectCache::postTextStateChangeNotification(const Position& position, const AXTextStateChangeIntent& intent, const VisibleSelection& selection)
@@ -3025,28 +2184,14 @@ void AXObjectCache::postTextStateChangeNotification(const Position& position, co
 
     stopCachingComputedObjectAttributes();
 
-#if PLATFORM(COCOA) || USE(ATSPI)
     RefPtr object = getOrCreate(*node);
     if (object && object->isIgnored()) {
-#if PLATFORM(COCOA)
-        if (position.atLastEditingPositionForNode()) {
-            if (RefPtr nextSibling = object->nextSiblingUnignored(1))
-                object = WTF::move(nextSibling);
-        } else if (position.atFirstEditingPositionForNode()) {
-            if (RefPtr previousSibling = object->previousSiblingUnignored(1))
-                object = WTF::move(previousSibling);
-        }
-#elif USE(ATSPI)
         // ATSPI doesn't expose text nodes, so we need the parent
         // object which is the one implementing the text interface.
         object = object->parentObjectUnignored();
-#endif
     }
 
     postTextStateChangeNotification(object.get(), intent, selection);
-#else
-    postTextStateChangeNotification(node.get(), intent, selection);
-#endif
 }
 
 void AXObjectCache::postTextStateChangeNotification(AccessibilityObject* object, const AXTextStateChangeIntent& intent, const VisibleSelection& selection)
@@ -3054,7 +2199,6 @@ void AXObjectCache::postTextStateChangeNotification(AccessibilityObject* object,
     AXTRACE(makeString("AXObjectCache::postTextStateChangeNotification 0x"_s, hex(reinterpret_cast<uintptr_t>(this))));
     stopCachingComputedObjectAttributes();
 
-#if PLATFORM(COCOA) || USE(ATSPI)
     RefPtr axObject = object;
     if (axObject) {
         if (RefPtr observableObject = axObject->observableObject())
@@ -3067,25 +2211,8 @@ void AXObjectCache::postTextStateChangeNotification(AccessibilityObject* object,
     if (axObject) {
         const AXTextStateChangeIntent& newIntent = (intent.type == AXTextStateChangeType::Unknown || (m_isSynchronizingSelection && m_textSelectionIntent.type != AXTextStateChangeType::Unknown)) ? m_textSelectionIntent : intent;
 
-#if PLATFORM(COCOA)
-        if (enqueuePasswordNotification(*axObject, { newIntent, { }, { }, selection }))
-            return;
-#endif
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-        // Update the isolated tree's selected text marker range before posting the
-        // notification, so that it is available when clients handle the notification.
-        onSelectedTextChanged(selection, axObject.get());
-#endif
-
         postTextSelectionChangePlatformNotification(axObject.get(), newIntent, selection);
     }
-
-#else // PLATFORM(COCOA) || USE(ATSPI)
-    UNUSED_PARAM(object);
-    UNUSED_PARAM(intent);
-    UNUSED_PARAM(selection);
-#endif
 
     setTextSelectionIntent(AXTextStateChangeIntent());
     setIsSynchronizingSelection(false);
@@ -3100,7 +2227,6 @@ void AXObjectCache::postTextStateChangeNotification(Node* node, AXTextEditType t
     stopCachingComputedObjectAttributes();
 
     RefPtr object = getOrCreate(node);
-#if PLATFORM(COCOA) || USE(ATSPI)
     if (object)
         object = object->observableObject();
 
@@ -3110,19 +2236,7 @@ void AXObjectCache::postTextStateChangeNotification(Node* node, AXTextEditType t
     if (!object)
         return;
 
-#if PLATFORM(COCOA)
-    if (enqueuePasswordNotification(*object, { { type }, { }, text, { position, position } }))
-        return;
-#endif
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    updateIsolatedTree(*object, AXNotification::ValueChanged);
-#endif
-
     postTextStateChangePlatformNotification(object.get(), type, text, position);
-#else // PLATFORM(COCOA) || USE(ATSPI)
-    nodeTextChangePlatformNotification(object.get(), textChangeForEditType(type), position.deepEquivalent().deprecatedEditingOffset(), text);
-#endif
 }
 
 void AXObjectCache::postTextReplacementNotification(Node* node, AXTextEditType deletionType, const String& deletedText, AXTextEditType insertionType, const String& insertedText, const VisiblePosition& position)
@@ -3137,22 +2251,12 @@ void AXObjectCache::postTextReplacementNotification(Node* node, AXTextEditType d
     stopCachingComputedObjectAttributes();
 
     RefPtr object = getOrCreate(*node);
-#if PLATFORM(COCOA) || USE(ATSPI)
     if (object)
         object = object->observableObject();
     if (!object)
         return;
 
-#if PLATFORM(COCOA)
-    if (enqueuePasswordNotification(*object, { { AXTextEditType::Replace }, deletedText, insertedText, { position, position } }))
-        return;
-#endif
-
     postTextReplacementPlatformNotification(object.get(), deletionType, deletedText, insertionType, insertedText, position);
-#else // PLATFORM(COCOA) || USE(ATSPI)
-    nodeTextChangePlatformNotification(object.get(), textChangeForEditType(deletionType), position.deepEquivalent().deprecatedEditingOffset(), deletedText);
-    nodeTextChangePlatformNotification(object.get(), textChangeForEditType(insertionType), position.deepEquivalent().deprecatedEditingOffset(), insertedText);
-#endif
 }
 
 void AXObjectCache::postTextReplacementNotificationForTextControl(HTMLTextFormControlElement& textControl, const String& deletedText, const String& insertedText)
@@ -3160,141 +2264,13 @@ void AXObjectCache::postTextReplacementNotificationForTextControl(HTMLTextFormCo
     stopCachingComputedObjectAttributes();
 
     RefPtr object = getOrCreate(textControl);
-#if PLATFORM(COCOA) || USE(ATSPI)
     if (object)
         object = object->observableObject();
     if (!object)
         return;
 
-#if PLATFORM(COCOA)
-    if (enqueuePasswordNotification(*object, { { AXTextEditType::Replace }, deletedText, insertedText, { } }))
-        return;
-#endif
-
     postTextReplacementPlatformNotificationForTextControl(object.get(), deletedText, insertedText);
-#else // PLATFORM(COCOA) || USE(ATSPI)
-    nodeTextChangePlatformNotification(object.get(), textChangeForEditType(AXTextEditType::Delete), 0, deletedText);
-    nodeTextChangePlatformNotification(object.get(), textChangeForEditType(AXTextEditType::Insert), 0, insertedText);
-#endif
 }
-
-#if PLATFORM(COCOA)
-
-static AXTextChangeContext secureContext(AccessibilityObject& object, AXTextChangeContext& context)
-{
-    AX_ASSERT(isSecureFieldOrContainedBySecureField(object));
-
-    // FIXME: Add a better way to retrieve the maskingCharacter for secure fields.
-    String value = object.secureFieldValue();
-    auto maskingCharacter = value.length() ? value[0] : bullet;
-
-    const auto& secureString = [&maskingCharacter] (String& text) {
-        if (text.isEmpty())
-            return;
-
-        std::span<char16_t> characters;
-        text = String::createUninitialized(text.length(), characters);
-        for (unsigned i = 0; i < text.length(); ++i)
-            characters[i] = maskingCharacter;
-    };
-
-    secureString(context.deletedText);
-    secureString(context.insertedText);
-    return context;
-}
-
-bool AXObjectCache::enqueuePasswordNotification(AccessibilityObject& object, AXTextChangeContext&& context)
-{
-    if (!isSecureFieldOrContainedBySecureField(object))
-        return false;
-
-    RefPtr observableObject = object.observableObject();
-    if (!observableObject) {
-        AX_ASSERT_NOT_REACHED();
-        // Return true even though the enqueue didn't happen because this is a password field and caller shouldn't post a notification unless it is queued.
-        return true;
-    }
-
-    m_passwordNotifications.append({ *observableObject, secureContext(*observableObject, context) });
-    if (!m_passwordNotificationTimer.isActive())
-        m_passwordNotificationTimer.startRepeating(accessibilityPasswordValueChangeNotificationInterval);
-
-    return true;
-}
-
-void AXObjectCache::passwordNotificationTimerFired()
-{
-    if (m_passwordNotifications.isEmpty()) {
-        m_passwordNotificationTimer.stop();
-        return;
-    }
-
-    auto notification = m_passwordNotifications.takeFirst();
-    auto& context = notification.second;
-    switch (context.intent.type) {
-    case AXTextStateChangeType::Edit:
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-        updateIsolatedTree(notification.first, AXNotification::ValueChanged);
-#endif
-        if (context.intent.editType == AXTextEditType::Replace) {
-            postTextReplacementPlatformNotification(notification.first.ptr(),
-                AXTextEditType::Delete, context.deletedText, AXTextEditType::Insert, context.insertedText, context.selection.start());
-        } else {
-            postTextStateChangePlatformNotification(notification.first.ptr(),
-                context.intent.editType, context.insertedText, context.selection.start());
-        }
-        break;
-    case AXTextStateChangeType::SelectionMove:
-    case AXTextStateChangeType::SelectionExtend:
-    case AXTextStateChangeType::SelectionBoundary:
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-        updateIsolatedTree(notification.first, AXNotification::SelectedTextChanged);
-#endif
-        postTextSelectionChangePlatformNotification(notification.first.ptr(),
-            context.intent, context.selection);
-        break;
-    case AXTextStateChangeType::Unknown:
-        // No additional context, fallback to a ValueChanged notification.
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-        updateIsolatedTree(notification.first, AXNotification::ValueChanged);
-#endif
-        postPlatformNotification(notification.first, AXNotification::ValueChanged);
-        break;
-    };
-}
-
-#endif // PLATFORM(COCOA)
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-void AXObjectCache::onSelectedTextChanged(const VisiblePositionRange& selection, AccessibilityObject* object)
-{
-    if (object) {
-        m_lastDebouncedTextRangeObject = object->objectID();
-        if (!m_selectedTextRangeTimer.isActive())
-            m_selectedTextRangeTimer.restart();
-    }
-
-    if (RefPtr tree = AXIsolatedTree::treeForFrameID(m_frameID)) {
-        if (selection.isNull())
-            tree->setSelectedTextMarkerRange({ });
-        else {
-            auto startPosition = selection.start.deepEquivalent();
-            auto endPosition = selection.end.deepEquivalent();
-
-            if (startPosition.isNull() || endPosition.isNull())
-                tree->setSelectedTextMarkerRange({ });
-            else {
-                if (RefPtr startObject = get(startPosition.anchorNode()))
-                    createIsolatedObjectIfNeeded(*startObject);
-                if (RefPtr endObject = get(endPosition.anchorNode()))
-                    createIsolatedObjectIfNeeded(*endObject);
-
-                tree->setSelectedTextMarkerRange({ selection });
-            }
-        }
-    }
-}
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
 
 void AXObjectCache::frameLoadingEventNotification(LocalFrame* frame, AXLoadingEvent loadingEvent)
 {
@@ -3311,19 +2287,11 @@ void AXObjectCache::frameLoadingEventNotification(LocalFrame* frame, AXLoadingEv
 
 unsigned AXObjectCache::liveRegionSnapshotBuildCount() const
 {
-#if PLATFORM(COCOA)
-    if (m_liveRegionManager)
-        return m_liveRegionManager->snapshotBuildCount();
-#endif
     return 0;
 }
 
 void AXObjectCache::resetLiveRegionSnapshotBuildCount()
 {
-#if PLATFORM(COCOA)
-    if (m_liveRegionManager)
-        m_liveRegionManager->resetSnapshotBuildCount();
-#endif
 }
 
 void AXObjectCache::postLiveRegionChangeNotification(AccessibilityObject& object)
@@ -3349,15 +2317,6 @@ void AXObjectCache::liveRegionChangedNotificationPostTimerFired()
 
     if (m_changedLiveRegions.isEmpty())
         return;
-
-#if PLATFORM(COCOA)
-    if (m_liveRegionManager) {
-        for (auto& object : m_changedLiveRegions)
-            m_liveRegionManager->handleLiveRegionChange(object.get());
-        m_changedLiveRegions.clear();
-        return;
-    }
-#endif
 
     for (auto& object : m_changedLiveRegions)
         postNotification(object.ptr(), protect(object->document()).get(), AXNotification::LiveRegionChanged);
@@ -3410,10 +2369,6 @@ void AXObjectCache::handleAriaHiddenChange(Element& element)
 #if ENABLE(INCLUDE_IGNORED_IN_CORE_AX_TREE)
         axObject->recomputeIsIgnoredForDescendants(/* includeSelf */ true);
 #endif
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-        if (RefPtr tree = AXIsolatedTree::treeForFrameID(m_frameID))
-            tree->queueNodeUpdate(axObject->objectID(), { AXProperty::IsARIAHidden });
-#endif
         updateCachedTextOfAssociatedObjects(*axObject);
     }
 
@@ -3436,33 +2391,18 @@ void AXObjectCache::handleActiveDescendantChange(Element& element, const AtomStr
     if (!object)
         return;
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    updateIsolatedTree(*object, AXNotification::ActiveDescendantChanged);
-#endif
-
     // Notify active descendant changes only for the focused element.
     if (element.document().focusedElement() != &element)
         return;
 
     RefPtr activeDescendant = dynamicDowncast<AccessibilityObject>(object->activeDescendant());
     if (!activeDescendant) {
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-        if (object->shouldFocusActiveDescendant()
-            && !oldValue.isEmpty() && newValue.isEmpty()) {
-            // The focused object just lost its active descendant, so set the IsolatedTree focused object back to it.
-            setIsolatedTreeFocusedObject(object.get());
-        }
-#else
         UNUSED_PARAM(oldValue);
         UNUSED_PARAM(newValue);
-#endif
         return;
     }
 
     if (object->shouldFocusActiveDescendant()) {
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-        setIsolatedTreeFocusedObject(activeDescendant.get());
-#endif
         postPlatformNotification(*activeDescendant, AXNotification::FocusedUIElementChanged);
     }
 
@@ -3483,11 +2423,6 @@ void AXObjectCache::handleActiveDescendantChange(Element& element, const AtomStr
 
     if (!target)
         return;
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (target != object)
-        updateIsolatedTree(target.get(), AXNotification::ActiveDescendantChanged);
-#endif
 
     postPlatformNotification(*target, AXNotification::ActiveDescendantChanged);
 
@@ -3525,23 +2460,12 @@ void AXObjectCache::handleRoleChanged(AccessibilityObject& axObject, Accessibili
     stopCachingComputedObjectAttributes();
     axObject.recomputeIsIgnored();
 
-#if PLATFORM(MAC)
-    if (axObject.supportsLiveRegion())
-        deferSortForNewLiveRegion(axObject);
-    else if (AXCoreObject::liveRegionStatusIsEnabled(AtomString { AXCoreObject::defaultLiveRegionStatusForRole(oldRole) }))
-        removeLiveRegion(axObject);
-#else
     UNUSED_PARAM(oldRole);
-#endif // PLATFORM(MAC)
 
     if (axObject.needsRareData()) {
         // A role change may have caused an object gain the need for rare data, so handle that here.
         axObject.ensureRareData();
     }
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    postNotification(axObject, AXNotification::RoleChanged);
-#endif
 }
 
 void AXObjectCache::handleARIARoleDescriptionChanged(Element& element)
@@ -3549,10 +2473,6 @@ void AXObjectCache::handleARIARoleDescriptionChanged(Element& element)
     RefPtr object = get(element);
     if (!object)
         return;
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    updateIsolatedTree(object.get(), AXNotification::ARIARoleDescriptionChanged);
-#endif
 }
 
 void AXObjectCache::handleInputTypeChanged(Element& element)
@@ -3560,10 +2480,6 @@ void AXObjectCache::handleInputTypeChanged(Element& element)
     RefPtr object = get(element);
     if (!object)
         return;
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    updateIsolatedTree(object.get(), AXNotification::InputTypeChanged);
-#endif
 }
 
 
@@ -3599,11 +2515,7 @@ void AXObjectCache::handleReferenceTargetChanged()
 
 void AXObjectCache::handlePageEditibilityChanged(Document& document)
 {
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    postNotification(&document, AXNotification::IsEditableWebAreaChanged);
-#else
     UNUSED_PARAM(document);
-#endif
 }
 
 bool AXObjectCache::shouldProcessAttributeChange(Element* element, const QualifiedName& attrName)
@@ -3701,26 +2613,8 @@ void AXObjectCache::handleAttributeChange(Element* element, const QualifiedName&
             if (auto* renderer = parent ? parent->renderer() : nullptr)
                 childrenChanged(*renderer);
 #endif // ENABLE(INCLUDE_IGNORED_IN_CORE_AX_TREE)
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-            postNotification(element, AXNotification::FocusableStateChanged);
-#endif
         }
     }
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    else if (attrName == draggableAttr)
-        postNotification(get(*element), AXNotification::DraggableStateChanged);
-    else if (attrName == langAttr)
-        updateIsolatedTree(get(*element), AXNotification::LanguageChanged);
-    else if (attrName == nameAttr)
-        postNotification(get(*element), AXNotification::NameChanged);
-    else if (attrName == placeholderAttr)
-        postNotification(element, AXNotification::PlaceholderChanged);
-    else if (attrName == hrefAttr || attrName == srcAttr)
-        postNotification(element, AXNotification::URLChanged);
-    else if (attrName == accesskeyAttr)
-        updateIsolatedTree(get(*element), AXNotification::AccessKeyChanged);
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
     else if (attrName == idAttr) {
         if (RefPtr axObject = get(*element)) {
             if (std::optional ownerIDs = relatedObjectIDsFor(*axObject, AXRelation::OwnedBy, UpdateRelations::No)) {
@@ -3732,11 +2626,6 @@ void AXObjectCache::handleAttributeChange(Element* element, const QualifiedName&
                 }
             }
         }
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-        if (AXIsolatedTree::shouldCacheIdentifierAttribute())
-            updateIsolatedTree(get(*element), AXNotification::IdAttributeChanged);
-#endif
     }
     else if (attrName == openAttr) {
         if (is<HTMLDetailsElement>(*element)) {
@@ -3745,11 +2634,6 @@ void AXObjectCache::handleAttributeChange(Element* element, const QualifiedName&
                 childrenChanged(object.get());
                 object->recomputeIsIgnoredForDescendants();
             }
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-            for (Ref summary : descendantsOfType<HTMLSummaryElement>(*element))
-                updateIsolatedTree(get(WTF::move(summary)), AXNotification::ExpandedChanged);
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
         }
     } else if (attrName == rowspanAttr) {
         deferRowspanChange(get(*element));
@@ -3831,15 +2715,6 @@ void AXObjectCache::handleAttributeChange(Element* element, const QualifiedName&
         postNotification(element, AXNotification::LevelChanged);
     else if (attrName == aria_liveAttr) {
         postNotification(element, AXNotification::LiveRegionStatusChanged);
-
-#if PLATFORM(MAC)
-        if (RefPtr object = getOrCreate(element)) {
-            if (object->supportsLiveRegion())
-                deferSortForNewLiveRegion(object.releaseNonNull());
-            else
-                removeLiveRegion(*object);
-        }
-#endif // PLATFORM(MAC)
     } else if (attrName == aria_placeholderAttr)
         postNotification(element, AXNotification::PlaceholderChanged);
     else if (attrName == aria_rowindexAttr) {
@@ -3918,10 +2793,6 @@ void AXObjectCache::handleAttributeChange(Element* element, const QualifiedName&
     } else if (attrName == aria_sortAttr)
         postNotification(element, AXNotification::SortDirectionChanged);
     else if (attrName == aria_ownsAttr) {
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-        if (oldValue.isEmpty() || newValue.isEmpty())
-            updateIsolatedTree(get(*element), AXProperty::SupportsARIAOwns);
-#endif
         auto updateStitchGroups = [&] (const AtomString& ariaOwnsValue) {
             // Stitch groups are computed by the containing block-flow, so loop over the owned DOM id's
             // to find the associated element's containing-block flow and mark it dirty.
@@ -3938,36 +2809,11 @@ void AXObjectCache::handleAttributeChange(Element* element, const QualifiedName&
         updateStitchGroups(oldValue);
         updateStitchGroups(newValue);
     }
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    else if (attrName == aria_braillelabelAttr)
-        postNotification(element, AXNotification::BrailleLabelChanged);
-    else if (attrName == aria_brailleroledescriptionAttr)
-        postNotification(element, AXNotification::BrailleRoleDescriptionChanged);
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
 }
 
 void AXObjectCache::updateCachedTextOfAssociatedObjects(AccessibilityObject& object)
 {
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (!isIsolatedTreeEnabled())
-        return;
-
-    RefPtr tree = AXIsolatedTree::treeForFrameID(m_frameID);
-    if (!tree)
-        return;
-
-    // Update the cached text of ancestors who may have gathered |object|s text in a
-    // text-under-element traversal.
-    for (RefPtr current = object; current; current = current->parentObject()) {
-        tree->queueNodeUpdate(current->objectID(), { AXProperty::AccessibilityText });
-
-        // Also update any object who used |current| as a label.
-        for (Ref labelledByObject : current->labelForObjects())
-            tree->queueNodeUpdate(labelledByObject->objectID(), { AXProperty::AccessibilityText });
-    }
-#else
     UNUSED_PARAM(object);
-#endif
 }
 
 static bool NODELETE hasAnyARIALabelling(Element& element)
@@ -4025,12 +2871,6 @@ void AXObjectCache::updateLabeledBy(Element* element)
 void AXObjectCache::dirtyIsolatedTreeRelations()
 {
     AXTRACE("AXObjectCache::dirtyIsolatedTreeRelations"_s);
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (RefPtr tree = AXIsolatedTree::treeForFrameID(m_frameID))
-        tree->markRelationsDirty();
-    startUpdateTreeSnapshotTimer();
-#endif
 }
 
 void AXObjectCache::recomputeIsIgnored(RenderObject& renderer)
@@ -4657,76 +3497,6 @@ std::optional<TextMarkerData> AXObjectCache::textMarkerDataForVisiblePosition(co
 
     if (isSecureField())
         return std::nullopt;
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (shouldCreateAXThreadCompatibleMarkers()) {
-        // We need to convert the DOM offset (which is offset into pre-whitespace-collapse text) into an offset into
-        // the rendered, post-whitespace-collapse text.
-        unsigned domOffset = position.deprecatedEditingOffset();
-
-        auto createFromRendererAndOffset = [&] (RenderObject& renderer, unsigned offset) -> std::optional<TextMarkerData> {
-            CheckedPtr cache = ensureAXObjectCache(renderer.document());
-            RefPtr object = cache ? cache->getOrCreate(renderer) : nullptr;
-            if (!object)
-                return std::nullopt;
-
-            // We hardcode isRedacted to false below because we early-return for secure fields above.
-            // Assert here in case the check gets moved or changed.
-            AX_ASSERT(!isSecureField());
-            return std::optional(TextMarkerData {
-                cache->treeID(),
-                object->objectID(),
-                offset,
-                Position::PositionIsOffsetInAnchor,
-                visiblePosition.affinity(),
-                0,
-                offset,
-                /* isRedacted */ false,
-                origin
-            });
-        };
-
-        if (isRendererReplacedElement(node->renderer()) || is<RenderLineBreak>(node->renderer()))
-            return createFromRendererAndOffset(*node->renderer(), domOffset);
-
-        CheckedPtr<const RenderText> renderText = nullptr;
-
-        auto boxAndOffset = visiblePosition.inlineBoxAndOffset();
-        if (boxAndOffset.box) {
-            renderText = dynamicDowncast<RenderText>(boxAndOffset.box->renderer());
-            domOffset = boxAndOffset.offset;
-        }
-
-        if (!renderText) {
-            renderText = dynamicDowncast<RenderText>(node ? node->renderer() : nullptr);
-            if (!renderText)
-                return std::nullopt;
-        }
-
-        auto [textBox, orderCache] = InlineIterator::firstTextBoxInLogicalOrderFor(*renderText);
-        if (!textBox)
-            return std::nullopt;
-
-        unsigned differenceBetweenDomAndRenderedOffsets = textBox->minimumCaretOffset();
-        unsigned previousEndDomOffset = textBox->maximumCaretOffset();
-        size_t previousLineIndex = textBox->lineIndex();
-
-        while (domOffset > textBox->maximumCaretOffset()) {
-            textBox = InlineIterator::nextTextBoxInLogicalOrder(textBox, orderCache);
-            size_t newLineIndex = textBox->lineIndex();
-            unsigned differenceToPrevious = textBox->minimumCaretOffset() - previousEndDomOffset;
-            // Just like when building AXTextRuns, we need to consider trimmed spaces between lines. So, if we find
-            // a gap between runs, subtract one from that gap to account for a trimmed space.
-            unsigned trimmedCharacterAdjustment = newLineIndex != previousLineIndex && differenceToPrevious ? 1 : 0;
-            differenceBetweenDomAndRenderedOffsets += differenceToPrevious - trimmedCharacterAdjustment;
-            previousEndDomOffset = textBox->maximumCaretOffset();
-            previousLineIndex = newLineIndex;
-        }
-        AX_ASSERT(domOffset >= differenceBetweenDomAndRenderedOffsets);
-        unsigned renderedOffset = domOffset - differenceBetweenDomAndRenderedOffsets;
-        return createFromRendererAndOffset(const_cast<RenderText&>(*renderText), renderedOffset);
-    }
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
 
     // If the visible position has an anchor type referring to a node other than the anchored node, we should
     // set the text marker data with CharacterOffset so that the offset will correspond to the node.
@@ -5483,29 +4253,11 @@ void AXObjectCache::performDeferredCacheUpdate(ForceLayout forceLayout)
     }
     m_deferredElementAddedOrRemovedList.clear();
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    AXLOGDeferredCollection("UnconnectedObjects"_s, m_deferredUnconnectedObjects);
-    if (auto tree = AXIsolatedTree::treeForFrameID(m_frameID)) {
-        m_deferredUnconnectedObjects.forEach([&tree] (auto& object) {
-            tree->addUnconnectedNode(object);
-        });
-        m_deferredUnconnectedObjects.clear();
-    }
-#endif
-
     AXLOGDeferredCollection("RecomputeTableCellSlotsList"_s, m_deferredRecomputeTableCellSlotsList);
     m_deferredRecomputeTableCellSlotsList.forEach([this] (auto& axTable) {
         handleRecomputeCellSlots(axTable);
     });
     m_deferredRecomputeTableCellSlotsList.clear();
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    AXLOGDeferredCollection("RowspanChangesList"_s, m_deferredRowspanChanges);
-    m_deferredRowspanChanges.forEach([this] (auto& axCell) {
-        handleRowspanChanged(axCell);
-    });
-    m_deferredRowspanChanges.clear();
-#endif
 
     AXLOGDeferredCollection("TextChangedList"_s, m_deferredTextChangedList);
     auto textChangedList = copyToVector(m_deferredTextChangedList);
@@ -5615,34 +4367,6 @@ void AXObjectCache::performDeferredCacheUpdate(ForceLayout forceLayout)
         handleDeferredPopoverToggle(toggledPopover);
     m_deferredToggledPopovers.clear();
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (m_deferredRegenerateIsolatedTree) {
-        if (auto tree = AXIsolatedTree::treeForFrameID(m_frameID)) {
-            // Re-generate the subtree rooted at the webarea.
-            if (RefPtr webArea = rootWebArea()) {
-                AXLOG("Regenerating isolated tree from AXObjectCache::performDeferredCacheUpdate().");
-                // m_deferredRegenerateIsolatedTree is only set when we change the active modal, which effects the ignored
-                // status of every object on the page. This means we only have to re-compute is-ignored for every object,
-                // rather than re-compute all objects entirely.
-                tree->updatePropertiesForSelfAndDescendants(*webArea, { AXProperty::IsIgnored });
-
-                // In some cases, the ID of the focus after a dialog pops up doesn't match the ID in the last focus change notification, creating a mismatch between the isolated tree cached focused object ID and the actual focused object ID.
-                // For this reason, reset the focused object ID.
-                if (RefPtr focus = focusedObjectForLocalFrame())
-                    tree->setFocusedNodeID(focus->objectID());
-            }
-        }
-    }
-    m_deferredRegenerateIsolatedTree = false;
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-
-#if PLATFORM(COCOA)
-    // Initialize the live region manager after the first cache update, so all existing
-    // live regions are registered with their initial state before any changes occur.
-    if (!m_liveRegionManagerInitialized)
-        initializeLiveRegionManager();
-#endif
-
     platformPerformDeferredCacheUpdate();
 }
 
@@ -5705,392 +4429,7 @@ void AXObjectCache::handleMenuListValueChanged(Element& element)
     if (!object)
         return;
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    updateIsolatedTree(*object, AXNotification::MenuListValueChanged);
-#endif
-
     postPlatformNotification(*object, AXNotification::MenuListValueChanged);
-}
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-void AXObjectCache::updateIsolatedTree(AccessibilityObject* object, AXNotification notification)
-{
-    if (object)
-        updateIsolatedTree(*object, notification);
-}
-
-void AXObjectCache::updateIsolatedTree(AccessibilityObject& object, AXNotification notification)
-{
-    updateIsolatedTree({ std::make_pair(Ref { object }, notification) });
-}
-
-void AXObjectCache::updateIsolatedTree(const Vector<std::pair<Ref<AccessibilityObject>, AXNotificationWithData>>& notifications)
-{
-    AXTRACE(makeString("AXObjectCache::updateIsolatedTree 0x"_s, hex(reinterpret_cast<uintptr_t>(this))));
-
-    RefPtr tree = AXIsolatedTree::treeForFrameID(m_frameID);
-    if (!tree) {
-        AXLOG("No isolated tree for m_frameID");
-        return;
-    }
-
-    HashSet<AXID> idsWithUpdatedDependentProperties;
-    auto updateDependentProperties = [&] (const Ref<AccessibilityObject>& axObject) {
-        if (idsWithUpdatedDependentProperties.add(axObject->objectID()).isNewEntry)
-            tree->updateDependentProperties(axObject.get());
-    };
-
-    for (const auto& notification : notifications) {
-        AXLOG(notification);
-        if (notification.first->isDetached())
-            continue;
-
-        switch (notification.second.notification) {
-        case AXNotification::AbbreviationChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::Abbreviation });
-            break;
-        case AXNotification::AccessKeyChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::AccessKey });
-            break;
-        case AXNotification::AutofillTypeChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::ValueAutofillButtonType });
-            break;
-        case AXNotification::ARIAColumnIndexChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::AXColumnIndex });
-            break;
-        case AXNotification::ARIAColumnIndexTextChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::AXColumnIndexText });
-            break;
-        case AXNotification::ARIARoleDescriptionChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::ARIARoleDescription });
-            break;
-        case AXNotification::ARIARowIndexChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::AXRowIndex });
-            break;
-        case AXNotification::ARIARowIndexTextChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::AXRowIndexText });
-            break;
-        case AXNotification::BrailleLabelChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::BrailleLabel });
-            break;
-        case AXNotification::BrailleRoleDescriptionChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::BrailleRoleDescription });
-            break;
-        case AXNotification::CellSlotsChanged:
-            AX_ASSERT(notification.first->isTable());
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::CellSlots });
-            break;
-        case AXNotification::CheckedStateChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::IsChecked });
-            break;
-        case AXNotification::CurrentStateChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::CurrentState });
-            break;
-        case AXNotification::CursorTypeChanged:
-            tree->updatePropertiesForSelfAndDescendants(notification.first.get(), { AXProperty::HasCursorPointer });
-            break;
-        case AXNotification::ColumnCountChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::AXColumnCount });
-            break;
-        case AXNotification::ColumnIndexChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { { AXProperty::ColumnIndexRange, AXProperty::ColumnIndex } });
-            break;
-        case AXNotification::ColumnSpanChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::ColumnIndexRange });
-            break;
-        case AXNotification::CommandChanged:
-        case AXNotification::CommandForChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { { AXProperty::SupportsExpanded, AXProperty::IsExpanded } });
-            break;
-        case AXNotification::DatetimeChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::DatetimeAttributeValue });
-            break;
-        case AXNotification::DisabledStateChanged:
-            tree->updatePropertiesForSelfAndDescendants(notification.first.get(), { { AXProperty::CanSetFocusAttribute, AXProperty::CanSetSelectedAttribute, AXProperty::IsEnabled } });
-            break;
-        case AXNotification::DraggableStateChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::SupportsDragging });
-            break;
-        case AXNotification::ExpandedChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::IsExpanded });
-            break;
-        case AXNotification::FocusedUIElementChanged: {
-            // If we're going to inform ATs that the focus has changed, use the handling
-            // of this notification to ensure the isolated tree has the latest focused node.
-            // This is especially important for ATs like VoiceOver who immediately respond
-            // to this notification with a request for the currenly focused object. If we
-            // serve stale data in this scenario, VoiceOver will never move its cursor.
-            RefPtr focus = focusedObjectForLocalFrame();
-            tree->setFocusedNodeID(focus ? std::optional { focus->objectID() } : std::nullopt);
-            break;
-        }
-        case AXNotification::ExtendedDescriptionChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { { AXProperty::AccessibilityText, AXProperty::ExtendedDescription } });
-            break;
-        case AXNotification::FocusableStateChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::CanSetFocusAttribute });
-            break;
-        case AXNotification::FontChanged:
-            tree->updatePropertiesForSelfAndDescendants(notification.first.get(), { AXProperty::Font });
-            break;
-        case AXNotification::HiddenStateChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::IsHiddenUntilFoundContainer });
-            break;
-        case AXNotification::InertOrVisibilityChanged:
-            tree->updatePropertiesForSelfAndDescendants(notification.first.get(), { AXProperty::IsIgnored });
-            break;
-        case AXNotification::InputTypeChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::InputType });
-            break;
-        case AXNotification::IsEditableWebAreaChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::IsEditableWebArea });
-            break;
-        case AXNotification::LevelChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::ARIALevel });
-            break;
-        case AXNotification::HeadingLevelChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::HeadingLevel });
-            break;
-        case AXNotification::MaximumValueChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { { AXProperty::MaxValueForRange, AXProperty::ValueForRange } });
-            break;
-        case AXNotification::MenuListItemSelected: {
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::IsSelected });
-            break;
-        }
-        case AXNotification::MinimumValueChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { { AXProperty::MinValueForRange, AXProperty::ValueForRange } });
-            break;
-        case AXNotification::NameChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::NameAttribute });
-            break;
-        case AXNotification::OrientationChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::ExplicitOrientation });
-            break;
-        case AXNotification::PositionInSetChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { { AXProperty::PosInSet, AXProperty::SupportsPosInSet } });
-            break;
-        case AXNotification::PointerEventsChanged:
-            tree->updatePropertiesForSelfAndDescendants(notification.first.get(), { { AXProperty::HasCursorPointer, AXProperty::HasPointerEventsNone } });
-            break;
-        case AXNotification::PopoverTargetChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { { AXProperty::SupportsExpanded, AXProperty::IsExpanded } });
-            break;
-        case AXNotification::SelectedTextChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::SelectedTextRange });
-            break;
-        case AXNotification::SortDirectionChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::SortDirection });
-            break;
-        case AXNotification::IdAttributeChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::IdentifierAttribute });
-            break;
-        case AXNotification::RadioGroupMembershipChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::RadioButtonGroupMembers });
-            break;
-        case AXNotification::ReadOnlyStatusChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::CanSetValueAttribute });
-            break;
-        case AXNotification::RequiredStatusChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::IsRequired });
-            break;
-        case AXNotification::RowIndexChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { { AXProperty::RowIndexRange, AXProperty::RowIndex } });
-            break;
-        case AXNotification::RowSpanChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::RowIndexRange });
-            break;
-        case AXNotification::CellScopeChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { { AXProperty::CellScope, AXProperty::IsColumnHeader, AXProperty::IsRowHeader } });
-            break;
-        //  FIXME: Contrary to the name "AXSelectedCellsChanged", this notification can be posted on a cell
-        //  who has changed selected state, not just on table or grid who has changed its selected cells.
-        case AXNotification::SelectedCellsChanged:
-        case AXNotification::SelectedStateChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::IsSelected });
-            break;
-        case AXNotification::SetSizeChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { { AXProperty::SetSize, AXProperty::SupportsSetSize } });
-            break;
-        case AXNotification::SpeakAsChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::SpeakAs });
-            break;
-        case AXNotification::StyleChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::ShowsCursorOnHover });
-            break;
-        case AXNotification::TextColorChanged:
-            tree->updatePropertiesForSelfAndDescendants(notification.first.get(), { AXProperty::TextColor });
-            break;
-        case AXNotification::TextCompositionChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::TextInputMarkedTextMarkerRange });
-            break;
-        case AXNotification::TextUnderElementChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::AccessibilityText });
-            if (notification.first->isNativeLabel() || notification.first->role() == AccessibilityRole::TextField)
-                tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::StringValue });
-            break;
-        case AXNotification::URLChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { { AXProperty::URL, AXProperty::InternalLinkElement } });
-            break;
-        case AXNotification::KeyShortcutsChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::KeyShortcuts });
-            break;
-        case AXNotification::VisibilityChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::IsVisible });
-            break;
-        case AXNotification::VisitedStateChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), { AXProperty::IsVisited });
-            break;
-        case AXNotification::ActiveDescendantChanged:
-        case AXNotification::RoleChanged:
-        case AXNotification::ControlledObjectsChanged:
-        case AXNotification::DescribedByChanged:
-        case AXNotification::DropEffectChanged:
-        case AXNotification::ElementBusyChanged:
-        case AXNotification::FlowToChanged:
-        case AXNotification::GrabbedStateChanged:
-        case AXNotification::HasPopupChanged:
-        case AXNotification::InvalidStatusChanged:
-        case AXNotification::IsAtomicChanged:
-        case AXNotification::LiveRegionStatusChanged:
-        case AXNotification::LiveRegionRelevantChanged:
-        case AXNotification::PlaceholderChanged:
-        case AXNotification::MenuListValueChanged:
-        case AXNotification::MultiSelectableStateChanged:
-        case AXNotification::PressedStateChanged:
-        case AXNotification::TextChanged:
-        case AXNotification::TextSecurityChanged:
-        case AXNotification::ValueChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), NodeUpdateOptions::nodeUpdate());
-            break;
-        case AXNotification::LabelChanged: {
-            tree->queueNodeUpdate(notification.first->objectID(), NodeUpdateOptions::nodeUpdate());
-            updateDependentProperties(notification.first);
-            break;
-        }
-        case AXNotification::LanguageChanged:
-        case AXNotification::RowCountChanged:
-            tree->queueNodeUpdate(notification.first->objectID(), NodeUpdateOptions::nodeUpdate());
-            [[fallthrough]];
-        case AXNotification::RowCollapsed:
-        case AXNotification::RowExpanded:
-            tree->queueNodeUpdate(notification.first->objectID(), NodeUpdateOptions::childrenUpdate());
-            break;
-        default:
-            break;
-        }
-    }
-}
-
-void AXObjectCache::updateIsolatedTree(AccessibilityObject* axObject, AXProperty property) const
-{
-    if (axObject)
-        updateIsolatedTree(*axObject, property);
-}
-
-void AXObjectCache::updateIsolatedTree(AccessibilityObject& axObject, AXProperty property) const
-{
-    if (RefPtr tree = AXIsolatedTree::treeForFrameID(m_frameID))
-        tree->queueNodeUpdate(axObject.objectID(), { property });
-}
-
-void AXObjectCache::startUpdateTreeSnapshotTimer()
-{
-    if (!m_updateTreeSnapshotTimer.isActive())
-        m_updateTreeSnapshotTimer.startOneShot(updateTreeSnapshotTimerInterval);
-}
-
-void AXObjectCache::onPaint(const RenderObject& renderer, IntRect&& paintRect) const
-{
-    if (std::optional axID = getAXID(const_cast<RenderObject&>(renderer))) {
-        auto paintRectOrigin = paintRect.location();
-        bool cachedNewRect = m_geometryManager->cacheRectIfNeeded(*axID, WTF::move(paintRect));
-
-        if (cachedNewRect) {
-            auto* renderImage = dynamicDowncast<RenderImage>(renderer);
-            if (RefPtr imageMap = renderImage ? renderImage->imageMap() : nullptr) {
-                // <area> elements have no renderers and thus will never be painted themselves.
-                // If the image was repainted in a new location, the associated area elements
-                // probably need new rects and paths cached too.
-                for (Ref area : descendantsOfType<HTMLAreaElement>(*imageMap)) {
-                    if (RefPtr areaObject = get(area.get())) {
-                        bool areaCachedNewRect = m_geometryManager->cacheRectIfNeeded(areaObject->objectID(), snappedIntRect(LayoutRect(areaObject->relativeFrame())));
-                        if (areaCachedNewRect)
-                            m_geometryManager->cachePathForID(areaObject->objectID(), WTF::makeUnique<Path>(areaObject->elementPath()));
-                    }
-                }
-            }
-
-            // FIXME: SVG shapes (RenderSVGShape / LegacyRenderSVGShape) never trigger
-            // AccessibilityRegionContext::takeBounds, so this onPaint is never called for
-            // them and their paths aren't cached in the geometry manager. This means
-            // AXIsolatedObject::elementPath() returns empty for SVG in isolated tree mode.
-
-            // Some assistive technologies (e.g. VoiceOver) use the path to draw their cursor.
-            // Inflating the path a bit makes the cursor look better.
-            static constexpr unsigned shapePathInflationPx = 4;
-
-            // Recompute the element path when the rect changes for border-radius or
-            // clip-path boxes. Multi-line inlines compute their path on-demand from
-            // text runs (see AXIsolatedObject::elementPath).
-            if (auto* renderBox = dynamicDowncast<RenderBox>(renderer)) {
-                if (renderBox->hasClipPath()) {
-                    WTF::switchOn(renderBox->style().clipPath(),
-                        [&](const Style::BasicShapePath& clipPath) {
-                            auto borderRect = renderBox->borderBoxRect();
-                            borderRect.inflate(shapePathInflationPx);
-                            auto referenceBox = FloatRect(WTF::move(borderRect));
-                            auto path = Style::path(clipPath.shape(), referenceBox, renderBox->style().usedZoomForLength());
-                            path.transform(AffineTransform().translate(paintRectOrigin.x(), paintRectOrigin.y()));
-                            m_geometryManager->cachePathForID(*axID, WTF::makeUnique<Path>(WTF::move(path)));
-                        },
-                        [](const auto&) { }
-                    );
-                } else if (renderBox->style().border().hasBorderRadius()) {
-                    auto borderRect = renderBox->borderBoxRect();
-                    borderRect.inflate(shapePathInflationPx);
-                    auto borderShape = BorderShape::shapeForBorderRect(renderBox->style(), WTF::move(borderRect));
-                    auto path = borderShape.pathForOuterShape(renderer.document().deviceScaleFactor());
-                    // borderBoxRect() is in local coordinates starting at (0, 0). Use the paint
-                    // rect's origin to position the path, since it's already gone through
-                    // contentsToRootView and matches the relativeFrame coordinate system.
-                    path.transform(AffineTransform().translate(paintRectOrigin.x(), paintRectOrigin.y()));
-                    m_geometryManager->cachePathForID(*axID, WTF::makeUnique<Path>(WTF::move(path)));
-                }
-            }
-        }
-    }
-}
-
-void AXObjectCache::onPaint(const Widget& widget, IntRect&& paintRect) const
-{
-    if (std::optional axID = m_widgetIdMapping.getOptional(const_cast<Widget&>(widget)))
-        std::ignore = m_geometryManager->cacheRectIfNeeded(*axID, WTF::move(paintRect));
-}
-
-void AXObjectCache::onPaint(const RenderText& renderText, size_t lineIndex)
-{
-    AX_ASSERT(isMainThread());
-
-    auto ensureResult = m_mostRecentlyPaintedText.ensure(renderText, [&] {
-        return LineRange(lineIndex, lineIndex);
-    });
-    if (!ensureResult.isNewEntry) {
-        auto iterator = ensureResult.iterator;
-        // The goal is for the LineRange we cache to store the first painted line, and last painted line.
-        // So check the |lineIndex| we were given and adjust the cached values if necessary.
-        if (iterator->value.startLineIndex > lineIndex)
-            iterator->value.startLineIndex = lineIndex;
-
-        if (iterator->value.endLineIndex < lineIndex)
-            iterator->value.endLineIndex = lineIndex;
-    }
-}
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-
-std::optional<IntRect> AXObjectCache::cachedBoundsForID(AXID axID) const
-{
-    return m_geometryManager->cachedRectForID(axID);
 }
 
 void AXObjectCache::deferRecomputeIsIgnoredIfNeeded(Element* element)
@@ -6134,17 +4473,7 @@ void AXObjectCache::deferRecomputeTableCellSlots(AccessibilityNodeObject& axTabl
 
 void AXObjectCache::deferRowspanChange(AccessibilityObject* axObject)
 {
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    RefPtr nodeObject = dynamicDowncast<AccessibilityNodeObject>(axObject);
-    if (!nodeObject || !nodeObject->isTableCell())
-        return;
-
-    m_deferredRowspanChanges.add(*nodeObject);
-    if (!m_performCacheUpdateTimer.isActive())
-        m_performCacheUpdateTimer.startOneShot(0_s);
-#else
     UNUSED_PARAM(axObject);
-#endif
 }
 
 void AXObjectCache::deferTextChangedIfNeeded(Node* node)
@@ -6255,58 +4584,6 @@ AXTreeData AXObjectCache::treeData(std::optional<OptionSet<AXStreamOptions>> add
         stream << "No root!";
 
     data.liveTree = stream.release();
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (isIsolatedTreeEnabled()) {
-        // Verify the frame-loader client (typically the web page) actually has an isolated tree set.
-        if (!m_document)
-            data.warnings.append("Couldn't verify the frame-loader client had an isolated tree because the cache has no m_document."_s);
-        else if (!m_document->frame())
-            data.warnings.append("Couldn't verify the frame-loader client had an isolated tree because the cache's document had no frame."_s);
-        else if (!m_document->frame()->loader().client().isolatedTree())
-            data.warnings.append("The frame-loader client (typically the webpage object) had no isolated tree set!"_s);
-
-        stream << "\nAXIsolatedTree:\n";
-
-        RefPtr tree = getOrCreateIsolatedTree();
-        if (tree) {
-            stream << "Loading progress: " << tree->loadingProgress() << ", isEmptyContentTree: " << (tree->isEmptyContentTree() ? "yes" : "no") << ", nodeMapSize: " << tree->nodeMapSize() << "\n";
-            if (auto focusID = tree->unsafeFocusedNodeID())
-                stream << "Focused object: ID=" << focusID->loggingString() << "\n";
-            else
-                stream << "Focused object: none\n";
-
-            stream << "Page activity state: " << tree->pageActivityState() << "\n";
-            if (RefPtr replacingTree = tree->replacingTreeForLogging())
-                stream << "Has m_replacingTree (isEmptyContentTree=" << (replacingTree->isEmptyContentTree() ? "yes" : "no") << ", nodeMapSize=" << replacingTree->nodeMapSize() << ")\n";
-        }
-
-        if (RefPtr root = tree ? tree->rootNode() : nullptr) {
-            OptionSet<AXStreamOptions> options = { AXStreamOptions::ObjectID, AXStreamOptions::ParentID, AXStreamOptions::Role };
-            if (additionalOptions)
-                options |= additionalOptions.value();
-            streamSubtree(stream, root.releaseNonNull(), options);
-        } else if (tree) {
-            // Trailing space is intentional to provide separation from the next sentence.
-            stream << "Isolated tree present, but there was no root! ";
-
-            // There's no root — maybe there's a pending ID that can't be hydrated into an actual root object?
-            if (std::optional pendingRootID = tree->pendingRootNodeID())
-                stream << "Has pending root ID " << *pendingRootID << ". Object exists for that ID in the isolated tree: " << tree->unsafeHasObjectForID(*pendingRootID) << ". ";
-            else
-                stream << "No pending root ID. ";
-
-            if (std::optional rootID = tree->unsafeRootNodeID())
-                stream << "Has root ID " << *rootID << ". Object exists for that ID in the isolated tree: " << tree->unsafeHasObjectForID(*rootID) << ".";
-            else
-                stream << "No root ID.";
-        } else
-            stream << "No isolated tree!";
-
-        data.isolatedTree = stream.release();
-    } else
-        data.isolatedTree = "Isolated tree mode was off."_s;
-#endif
 
     return data;
 }
@@ -6540,15 +4817,6 @@ bool AXObjectCache::addRelation(AccessibilityObject* origin, AccessibilityObject
         // If the IDs are still in the m_objects map, the objects should be still alive.
         if (auto symmetric = symmetricRelation(relation); symmetric != AXRelation::None)
             addRelation(target, origin, symmetric, AddSymmetricRelation::No);
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-        if (auto tree = AXIsolatedTree::treeForFrameID(m_frameID)) {
-            if (origin && origin->isIgnored())
-                deferAddUnconnectedNode(*origin);
-            if (target && target->isIgnored())
-                deferAddUnconnectedNode(*target);
-        }
-#endif
     }
 
     return true;
@@ -6904,121 +5172,24 @@ std::optional<ListHashSet<AXID>> AXObjectCache::relatedObjectIDsFor(const AXCore
     return targetsIterator->value;
 }
 
-#if PLATFORM(COCOA)
-void AXObjectCache::announce(const String& message)
-{
-    postPlatformAnnouncementNotification(message);
-}
-#else
 void AXObjectCache::announce(const String&)
 {
     // FIXME: implement in other platforms.
 }
-#endif
-
-#if !PLATFORM(COCOA) && !USE(ATSPI)
-AXTextChange AXObjectCache::textChangeForEditType(AXTextEditType type)
-{
-    switch (type) {
-    case AXTextEditType::Cut:
-    case AXTextEditType::Delete:
-        return AXTextChange::Deleted;
-    case AXTextEditType::Insert:
-    case AXTextEditType::Dictation:
-    case AXTextEditType::Typing:
-    case AXTextEditType::Paste:
-        return AXTextChange::Inserted;
-    case AXTextEditType::Replace:
-        return AXTextChange::Replaced;
-    case AXTextEditType::AttributesChange:
-        return AXTextChange::AttributesChanged;
-    case AXTextEditType::Unknown:
-        AX_ASSERT_NOT_REACHED();
-        return AXTextChange::Inserted;
-    }
-}
-#endif
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-void AXObjectCache::selectedTextRangeTimerFired()
-{
-    if (!accessibilityEnabled())
-        return;
-
-    m_selectedTextRangeTimer.stop();
-
-    if (m_lastDebouncedTextRangeObject) {
-        for (RefPtr axObject = objectForID(*m_lastDebouncedTextRangeObject); axObject; axObject = axObject->parentObject()) {
-            if (axObject->isTextControl())
-                postNotification(*axObject, AXNotification::SelectedTextChanged);
-        }
-    }
-
-    m_lastDebouncedTextRangeObject = std::nullopt;
-}
-
-void AXObjectCache::updateTreeSnapshotTimerFired()
-{
-    m_updateTreeSnapshotTimer.stop();
-    processQueuedIsolatedNodeUpdates();
-}
-
-void AXObjectCache::processQueuedIsolatedNodeUpdates()
-{
-    if (auto tree = AXIsolatedTree::treeForFrameID(m_frameID))
-        tree->processQueuedNodeUpdates();
-}
-#endif
 
 void AXObjectCache::onWidgetVisibilityChanged(RenderWidget& widget)
 {
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    postNotification(get(widget), AXNotification::VisibilityChanged);
-#else
     UNUSED_PARAM(widget);
-#endif
 }
-
-#if PLATFORM(MAC)
-bool AXObjectCache::isAppleInternalInstall()
-{
-    static bool isInternal = os_variant_allows_internal_security_policies("com.apple.Accessibility");
-    return isInternal;
-}
-#endif // PLATFORM(COCOA)
 
 void AXObjectCache::objectBecameIgnored(const AccessibilityObject& object)
 {
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (RefPtr tree = AXIsolatedTree::treeForFrameID(m_frameID))
-        tree->objectBecameIgnored(object);
-#endif
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-    if (object.isFrame()) {
-        if (RefPtr scrollView = dynamicDowncast<AccessibilityScrollView>(object.parentObject()); scrollView && scrollView->role() == AccessibilityRole::FrameHost)
-            scrollView->updateHostedFrameInheritedState();
-    }
-#endif
-#if !ENABLE(ACCESSIBILITY_ISOLATED_TREE) && !ENABLE(ACCESSIBILITY_LOCAL_FRAME)
     UNUSED_PARAM(object);
-#endif
 }
 
 void AXObjectCache::objectBecameUnignored(const AccessibilityObject& object)
 {
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (RefPtr tree = AXIsolatedTree::treeForFrameID(m_frameID))
-        tree->objectBecameUnignored(object);
-#endif
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-    if (object.isFrame()) {
-        if (RefPtr scrollView = dynamicDowncast<AccessibilityScrollView>(object.parentObject()); scrollView && scrollView->role() == AccessibilityRole::FrameHost)
-            scrollView->updateHostedFrameInheritedState();
-    }
-#endif
-#if !ENABLE(ACCESSIBILITY_ISOLATED_TREE) && !ENABLE(ACCESSIBILITY_LOCAL_FRAME)
     UNUSED_PARAM(object);
-#endif
 }
 
 void AXObjectCache::setRuntimeHost(AccessibilityRuntimeHost& host)

@@ -63,7 +63,7 @@ inline bool AccessibilityObject::anyObjectHasAriaOwns() const
 
 inline bool AccessibilityObject::isDetached() const
 {
-    return !wrapper();
+    return !isAttached();
 }
 
 inline bool AccessibilityObject::isNonNativeTextControl() const

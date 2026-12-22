@@ -35,7 +35,6 @@
 #include "ARIARoles.h"
 #include "AXAttributeCacheScope.h"
 #include "AXComputedObjectAttributeCache.h"
-#include "AXIsolatedTree.h"
 #include "AXLogger.h"
 #include "AXLoggerBase.h"
 #include "AXNotifications.h"
@@ -74,6 +73,7 @@
 #include "HTMLParserIdioms.h"
 #include "HTMLSelectElement.h"
 #include "HTMLSlotElement.h"
+#include "HTMLSpanElement.h"
 #include "HTMLTableSectionElement.h"
 #include "HTMLTextAreaElement.h"
 #include "HitTestResult.h"
@@ -86,6 +86,8 @@
 #include "NodeTraversal.h"
 #include "PositionInlines.h"
 #include "Range.h"
+#include "RenderBlock.h"
+#include "RenderChildIterator.h"
 #include "RenderElementInlines.h"
 #include "RenderImage.h"
 #include "RenderImageResource.h"
@@ -95,6 +97,7 @@
 #include "RenderListItem.h"
 #include "RenderListMarker.h"
 #include "RenderObjectInlines.h"
+#include "RenderTableCell.h"
 #include "RenderText.h"
 #include "RenderTextControl.h"
 #include "RenderTheme.h"
@@ -105,6 +108,7 @@
 #include "Settings.h"
 #include "SharedBuffer.h"
 #include "TextCheckerClient.h"
+#include "TextControlInnerElements.h"
 #include "TextIterator.h"
 #include "UserGestureIndicator.h"
 #include "VisibleSelectionLayout.h"
@@ -381,12 +385,6 @@ String AccessibilityObject::announcementText() const
     Vector<AccessibilityText> computedText;
     accessibilityText(computedText);
 
-#if PLATFORM(COCOA)
-    String descriptionText = descriptionAttributeValue(&computedText);
-    if (!descriptionText.isEmpty())
-        return descriptionText;
-#endif
-
     if (is<HTMLInputElement>(node())) {
         // Many inputs derive their accessible name from their title.
         if (String titleText = title(&computedText); !titleText.isEmpty())
@@ -574,77 +572,6 @@ FloatRect AccessibilityObject::convertFrameToSpace(const FloatRect& frameRect, A
 
     auto snappedFrameRect = snappedIntRect(IntRect(frameRect));
 
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-    if (conversionSpace == AccessibilityConversionSpace::Screen) {
-        // screenPosition is content-origin-based (shifts with scroll). Element rects are in content
-        // space (no scroll applied). These compose directly to give correct screen coordinates.
-
-        RefPtr rootScrollView = dynamicDowncast<AccessibilityScrollView>(ancestorAccessibilityScrollView(true /* includeSelf */));
-        if (!rootScrollView)
-            return snappedFrameRect;
-
-        auto geometry = rootScrollView->frameGeometry();
-
-        // The top-level page scroll view's own frame is in view/device space (the viewport). Every other
-        // object's frame is content-space. screenTransform is the content->screen page-zoom scale, so
-        // applying it to the already-device-space viewport double-scales it (viewport * pageZoom),
-        // shrinking the frame that Voice Control, Switch Control, etc. clips its set of visible elements
-        // against. Skip the transform for the top page scroll view's own frame only.
-        //
-        // Guard on "no ancestor scroll view" -- NOT isRoot(), which is also true for local iframe roots under
-        // ACCESSIBILITY_LOCAL_FRAME -- so iframe scroll views (content-space elementRect) are still scaled.
-        // No-op at page zoom 1.0 (screenTransform is identity).
-        const bool isTopPageScrollViewOwnFrame = this == rootScrollView.get() && !parentAccessibilityScrollView;
-        auto scaledRect = isTopPageScrollViewOwnFrame
-            ? FloatRect(snappedFrameRect)
-            : geometry.screenTransform.mapRect(FloatRect(snappedFrameRect));
-
-        auto screenPosition = geometry.screenPosition;
-
-        IntPoint currentScrollOffset;
-        if (RefPtr scrollView = rootScrollView->scrollView())
-            currentScrollOffset = scrollView->documentScrollPositionRelativeToViewOrigin();
-        auto currentScroll = geometry.screenTransform.mapPoint(FloatPoint(currentScrollOffset));
-
-        // This was the scroll at the time |geometry.screenPosition| was taken. The scroll
-        // may have changed since then, and we may not have gotten the corresponding AXFrameGeometry
-        // update yet. We can avoid serving stale geometry in this scenario by taking |cachedScroll|
-        // and undo'ing it from the screen position, and then applying the current-scroll offset (which we
-        // can do in this context, being on the main-thread). This prevents ATs from temporarily reading
-        // a stale value.
-        auto cachedScroll = geometry.screenTransform.mapPoint(FloatPoint(rootScrollView->frameViewOriginScrollPosition()));
-
-        // macOS uses bottom-left origin, non-macOS assumes top-left origin.
-        // FIXME: It would be cleaner to store screenPosition as one canonical value
-        // and apply the Mac transformations only as a final step.
-#if PLATFORM(MAC)
-        // accessibility/mac/webkit-scrollarea-position.html demands that we don't
-        // apply the current scroll for the root.
-        const bool applyCurrentScroll = this != rootScrollView.get();
-        constexpr int yScale = -1;
-#else
-        const bool applyCurrentScroll = true;
-        constexpr int yScale = 1;
-#endif
-        FloatPoint scrollDelta = cachedScroll;
-        if (applyCurrentScroll)
-            scrollDelta.move(-currentScroll.x(), -currentScroll.y());
-        screenPosition.move(roundToInt(scrollDelta.x()), yScale * roundToInt(scrollDelta.y()));
-
-        FloatPoint position = {
-            screenPosition.x() + scaledRect.x(),
-#if PLATFORM(MAC)
-            screenPosition.y() - scaledRect.maxY()
-#else
-            screenPosition.y() + scaledRect.y()
-#endif
-        };
-        return { position, scaledRect.size() };
-    }
-
-    // For page space geometry (somewhat deprecated with ENABLE_ACCESSIBILITY_LOCAL_FRAME), return element rects in content space (no scroll applied).
-    return snappedFrameRect;
-#else
     // Legacy behavior: contentsToRootView walks up through all frames for local frames.
     // For remote frames, the caller (e.g., relativeFrame()) adds remoteFrameOffset().
     if (parentScrollView)
@@ -665,7 +592,6 @@ FloatRect AccessibilityObject::convertFrameToSpace(const FloatRect& frameRect, A
 
         snappedFrameRect = host->rootViewToAccessibilityScreen(*document, snappedFrameRect);
     }
-#endif // ENABLE(ACCESSIBILITY_LOCAL_FRAME)
 
     return snappedFrameRect;
 }
@@ -673,9 +599,7 @@ FloatRect AccessibilityObject::convertFrameToSpace(const FloatRect& frameRect, A
 FloatRect AccessibilityObject::relativeFrame() const
 {
     auto rect = elementRect();
-#if !ENABLE(ACCESSIBILITY_LOCAL_FRAME)
     rect.moveBy(remoteFrameOffset());
-#endif
     return convertFrameToSpace(rect, AccessibilityConversionSpace::Page);
 }
 
@@ -764,7 +688,6 @@ void AccessibilityObject::insertChild(AccessibilityObject& child, unsigned index
             child.setNeedsToUpdateSubtree();
     }
 
-#if USE(ATSPI)
     // FIXME: Consider removing this ATSPI-only branch with https://bugs.webkit.org/show_bug.cgi?id=282117.
     RefPtr displayContentsParent = child.displayContentsParent();
     // To avoid double-inserting a child of a `display: contents` element, only insert if `this` is the rightful parent.
@@ -782,7 +705,6 @@ void AccessibilityObject::insertChild(AccessibilityObject& child, unsigned index
         if (!allowInsert)
             return;
     }
-#endif // USE(ATSPI)
 
     auto insert = [this] (Ref<AXCoreObject>&& object, unsigned index) {
         std::ignore = setChildIndexInParent(object.get(), index);
@@ -1595,10 +1517,6 @@ bool AccessibilityObject::press()
     UserGestureIndicator gestureIndicator(IsProcessingUserGesture::Yes, document.get());
 
     bool dispatchedEvent = false;
-#if PLATFORM(IOS_FAMILY)
-    if (hasTouchEventListener())
-        dispatchedEvent = dispatchTouchEvent();
-#endif
 
     if (dispatchedEvent)
         return true;
@@ -1681,28 +1599,11 @@ bool AccessibilityObject::pressPreservingFocus()
 
 bool AccessibilityObject::performShowMenuAction()
 {
-#if ENABLE(CONTEXT_MENUS) && USE(ACCESSIBILITY_CONTEXT_MENUS)
-    RefPtr document = this->document();
-    CheckedPtr host = runtimeHost();
-    if (!document || !host)
-        return false;
-
-    UserGestureIndicator gestureIndicator(IsProcessingUserGesture::Yes, document.get());
-    // The host uses the element's own frame rather than the main frame so that sendContextMenuEvent
-    // (which does not dispatch to subframes) hit-tests in the correct frame. This is necessary for elements inside iframes.
-    return host->showContextMenuAt(*document, roundedIntPoint(elementRect().center()));
-#else
     return false;
-#endif // ENABLE(CONTEXT_MENUS) && USE(ACCESSIBILITY_CONTEXT_MENUS)
 }
 
 bool AccessibilityObject::dispatchTouchEvent()
 {
-#if ENABLE(IOS_TOUCH_EVENTS)
-    RefPtr document = this->document();
-    if (CheckedPtr host = runtimeHost(); host && document)
-        return host->dispatchSimulatedTouchEvent(*document, clickPoint());
-#endif
     return false;
 }
 
@@ -1759,11 +1660,6 @@ VisiblePosition AccessibilityObject::visiblePositionForPoint(const IntPoint& poi
     if (!host)
         return VisiblePosition();
 
-#if PLATFORM(MAC)
-    // Screen points are converted with the view of the top document, also after the loop below has descended into a subframe.
-    RefPtr frameView = host->frameViewOfRenderView(*renderView);
-#endif
-
     RefPtr<Node> innerNode;
 
     // Locate the node containing the point
@@ -1771,11 +1667,7 @@ VisiblePosition AccessibilityObject::visiblePositionForPoint(const IntPoint& poi
     LayoutPoint pointResult;
     while (1) {
         LayoutPoint pointToUse;
-#if PLATFORM(MAC)
-        pointToUse = frameView ? frameView->screenToContents(point) : point;
-#else
         pointToUse = point;
-#endif
         constexpr OptionSet<HitTestRequest::Type> hitType { HitTestRequest::Type::ReadOnly, HitTestRequest::Type::Active };
         HitTestResult result { pointToUse };
         protect(renderView->document())->hitTest(hitType, result);
@@ -2058,16 +1950,6 @@ VisiblePositionRange AccessibilityObject::lineRangeForPosition(const VisiblePosi
     return { start, endOfLine(visiblePosition) };
 }
 
-#if PLATFORM(MAC)
-AXTextMarkerRange AccessibilityObject::selectedTextMarkerRange() const
-{
-    auto visibleRange = selectedVisiblePositionRange();
-    if (visibleRange.isNull())
-        return { };
-    return { visibleRange };
-}
-#endif // PLATFORM(MAC)
-
 bool AccessibilityObject::replacedNodeNeedsCharacter(Node& replacedNode)
 {
     // we should always be given a rendered node and a replaced node, but be safe
@@ -2306,10 +2188,8 @@ bool AccessibilityObject::dependsOnTextUnderElement() const
     case AccessibilityRole::ToggleButton:
     case AccessibilityRole::Checkbox:
     case AccessibilityRole::ListBoxOption:
-#if !PLATFORM(COCOA)
     // macOS does not expect native <li> elements to expose label information, it only expects leaf node elements to do that.
     case AccessibilityRole::ListItem:
-#endif
     case AccessibilityRole::MenuItem:
     case AccessibilityRole::MenuItemCheckbox:
     case AccessibilityRole::MenuItemRadio:
@@ -2485,24 +2365,9 @@ const AccessibilityScrollView* AccessibilityObject::ancestorAccessibilityScrollV
     }));
 }
 
-#if PLATFORM(COCOA)
-RetainPtr<RemoteAXObjectRef> AccessibilityObject::remoteParent() const
-{
-    RefPtr document = this->document();
-    CheckedPtr host = runtimeHost();
-    return document && host ? host->remoteParentObject(*document) : nullptr;
-}
-#endif
-
 IntPoint AccessibilityObject::remoteFrameOffset() const
 {
-#if PLATFORM(COCOA)
-    RefPtr document = this->document();
-    CheckedPtr host = runtimeHost();
-    return document && host ? host->remoteFrameOffset(*document) : IntPoint();
-#else
     return IntPoint();
-#endif
 }
 
 // This object or its nearest ancestor with a valid renderer or node, which is where a document and a frame view come from.
@@ -2603,7 +2468,6 @@ AXCoreObject::AccessibilityChildrenVector AccessibilityObject::disclosedRows()
 
 String AccessibilityObject::localizedActionVerb() const
 {
-#if !PLATFORM(IOS_FAMILY)
     // FIXME: Need to add verbs for select elements.
     static NeverDestroyed<const String> buttonAction(AXButtonActionVerb());
     static NeverDestroyed<const String> textFieldAction(AXTextFieldActionVerb());
@@ -2638,14 +2502,10 @@ String AccessibilityObject::localizedActionVerb() const
     default:
         return nullAtom();
     }
-#else
-    return nullAtom();
-#endif
 }
 
 String AccessibilityObject::actionVerb() const
 {
-#if !PLATFORM(IOS_FAMILY)
     // FIXME: Need to add verbs for select elements.
     switch (role()) {
     case AccessibilityRole::Button:
@@ -2668,7 +2528,6 @@ String AccessibilityObject::actionVerb() const
     default:
         break;
     }
-#endif
     return { };
 }
 
@@ -2972,12 +2831,10 @@ void AccessibilityObject::updateRole()
     }
 }
 
-#if !PLATFORM(MAC)
 String AccessibilityObject::subrolePlatformString() const
 {
     return String();
 }
-#endif
 
 String AccessibilityObject::embeddedImageDescription() const
 {
@@ -3927,11 +3784,9 @@ TextIteratorBehaviors AccessibilityObject::textIteratorBehaviorForTextRange() co
 {
     TextIteratorBehaviors behaviors { TextIteratorBehavior::IgnoresStyleVisibility, TextIteratorBehavior::IgnoresFullSizeKana };
 
-#if USE(ATSPI)
     // We need to emit replaced elements for ATSPI, and present
     // them with the 'object replacement character' (0xFFFC).
     behaviors.add(TextIteratorBehavior::EmitsObjectReplacementCharacters);
-#endif
 
     return behaviors;
 }
@@ -4060,15 +3915,6 @@ bool AccessibilityObject::isWithinHiddenWebArea() const
     if (!webArea)
         return false;
 
-#if ENABLE_ACCESSIBILITY_LOCAL_FRAME
-    if (RefPtr parentScrollView = dynamicDowncast<AccessibilityScrollView>(webArea->parentObject())) {
-        if (parentScrollView->isHostingFrameInert() || parentScrollView->isHostingFrameRenderHidden()) {
-            // The frame that hosts this web area is inert or render-hidden, so this entire frame should be hidden as well.
-            return true;
-        }
-    }
-#endif
-
     // Fallback for same-process visibility/inert check.
     CheckedPtr renderView = webArea ? dynamicDowncast<RenderView>(webArea->renderer()) : nullptr;
     CheckedPtr host = runtimeHost();
@@ -4187,23 +4033,6 @@ Vector<Ref<Element>> AccessibilityObject::elementsFromAttribute(const QualifiedN
 
     return { };
 }
-
-#if PLATFORM(COCOA)
-bool AccessibilityObject::preventKeyboardDOMEventDispatch() const
-{
-    RefPtr document = nodeDocument();
-    CheckedPtr host = runtimeHost();
-    return document && host && host->preventKeyboardDOMEventDispatch(*document);
-}
-
-void AccessibilityObject::setPreventKeyboardDOMEventDispatch(bool on)
-{
-    RefPtr document = nodeDocument();
-    CheckedPtr host = runtimeHost();
-    if (document && host)
-        host->setPreventKeyboardDOMEventDispatch(*document, on);
-}
-#endif
 
 AccessibilityObject* AccessibilityObject::radioGroupAncestor() const
 {
@@ -4362,6 +4191,131 @@ AccessibilityObject* AccessibilityObject::containingWebArea() const
     CheckedPtr cache = axObjectCache();
     RefPtr root = cache ? dynamicDowncast<AccessibilityScrollView>(cache->getOrCreate(frameView.get())) : nullptr;
     return root ? root->webAreaObject() : nullptr;
+}
+
+bool AccessibilityObject::accessibilityIgnoreAttachment() const
+{
+    return false;
+}
+
+// What the tree leaves out or keeps beyond the rules that every element follows. These are the rules of the tree that
+// WebKitGTK gives to AT-SPI, where an object holds the text of its inline content itself.
+AccessibilityObjectInclusion AccessibilityObject::accessibilityPlatformIncludesObject() const
+{
+    auto* parent = parentObject();
+    if (!parent)
+        return AccessibilityObjectInclusion::DefaultBehavior;
+
+    // If the author has provided a role, platform-specific inclusion likely doesn't apply.
+    if (ariaRoleAttribute() != AccessibilityRole::Unknown)
+        return AccessibilityObjectInclusion::DefaultBehavior;
+
+    // Never expose an unknown object, since AT's won't know what to
+    // do with them. This is what is done on the Mac as well.
+    if (role() == AccessibilityRole::Unknown)
+        return AccessibilityObjectInclusion::IgnoreObject;
+
+    // The object containing the text should implement org.a11y.atspi.Text itself.
+    if (role() == AccessibilityRole::StaticText)
+        return AccessibilityObjectInclusion::IgnoreObject;
+
+    // Entries and password fields have extraneous children which we want to ignore.
+    if (parent->isSecureField() || parent->isTextControl())
+        return AccessibilityObjectInclusion::IgnoreObject;
+
+    // We expose the slider as a whole but not its value indicator.
+    if (role() == AccessibilityRole::SliderThumb)
+        return AccessibilityObjectInclusion::IgnoreObject;
+
+    // List items inheriting presentational are ignored, but their content exposed.
+    // Since we expose text in the parent, we need to expose presentational list items
+    // with a different role (section).
+    if (role() == AccessibilityRole::ListItem && inheritsPresentationalRole())
+        return AccessibilityObjectInclusion::IncludeObject;
+
+    RenderObject* renderObject = renderer();
+    if (!renderObject)
+        return AccessibilityObjectInclusion::DefaultBehavior;
+
+    // We always want to include paragraphs that have rendered content.
+    // WebCore Accessibility does so unless there is a RenderBlock child.
+    if (role() == AccessibilityRole::Paragraph) {
+        auto child = childrenOfType<RenderBlock>(downcast<RenderElement>(*renderObject)).first();
+        return child ? AccessibilityObjectInclusion::IncludeObject : AccessibilityObjectInclusion::DefaultBehavior;
+    }
+
+    // We always want to include table cells (layout and CSS) that have rendered text content.
+    if (is<RenderTableCell>(renderObject)) {
+        for (const auto& child : childrenOfType<RenderObject>(downcast<RenderElement>(*renderObject))) {
+            if (is<RenderInline>(child) || is<RenderText>(child) || is<HTMLSpanElement>(child.node()))
+                return AccessibilityObjectInclusion::IncludeObject;
+        }
+        return AccessibilityObjectInclusion::DefaultBehavior;
+    }
+
+    if (auto* renderBlock = dynamicDowncast<RenderBlock>(renderObject); renderBlock && renderBlock->isAnonymousBlock()) {
+        // The text displayed by an ARIA menu item is exposed through the accessible name.
+        if (parent->isMenuItem())
+            return AccessibilityObjectInclusion::IgnoreObject;
+
+        // The text displayed in headings is typically exposed in the heading itself.
+        if (parent->isHeading())
+            return AccessibilityObjectInclusion::IgnoreObject;
+
+        // The text displayed in list items is typically exposed in the list item itself.
+        if (parent->isListItem())
+            return AccessibilityObjectInclusion::IgnoreObject;
+
+        // The text displayed in links is typically exposed in the link itself.
+        if (parent->isLink())
+            return AccessibilityObjectInclusion::IgnoreObject;
+
+        // FIXME: This next one needs some further consideration. But paragraphs are not
+        // typically huge (like divs). And ignoring anonymous block children of paragraphs
+        // will preserve existing behavior.
+        if (parent->role() == AccessibilityRole::Paragraph)
+            return AccessibilityObjectInclusion::IgnoreObject;
+
+        return AccessibilityObjectInclusion::DefaultBehavior;
+    }
+
+    Node* node = renderObject->node();
+    if (!node)
+        return AccessibilityObjectInclusion::DefaultBehavior;
+
+    // We don't want <span> elements to show up in the accessibility hierarchy unless
+    // we have good reasons for that (e.g. focusable or visible because of containing
+    // a meaningful accessible name, maybe set through ARIA).
+    if (is<HTMLSpanElement>(node) && !canSetFocusAttribute() && !hasAttributesRequiredForInclusion() && !supportsARIAAttributes())
+        return AccessibilityObjectInclusion::IgnoreObject;
+
+    if (is<TextControlInnerTextElement>(node))
+        return AccessibilityObjectInclusion::IgnoreObject;
+
+    return AccessibilityObjectInclusion::DefaultBehavior;
+}
+
+unsigned AccessibilityObject::getLengthForTextRange() const
+{
+    // FIXME: this should probably be in sync with the text that a platform bridge gives for the object (AccessibilityObjectAtspi::text()).
+    unsigned textLength = text().length();
+    if (textLength)
+        return textLength;
+
+    Node* node = this->node();
+    RenderObject* renderer = node ? node->renderer() : nullptr;
+    if (is<RenderText>(renderer))
+        textLength = downcast<RenderText>(*renderer).text().length();
+
+    if (!textLength && allowsTextRanges())
+        textLength = textUnderElement(TextUnderElementMode(TextUnderElementMode::Children::IncludeAllChildren)).length();
+
+    return textLength;
+}
+
+bool AccessibilityObject::allowsTextRanges() const
+{
+    return true;
 }
 
 } // namespace WebCore

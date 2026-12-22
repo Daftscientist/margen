@@ -30,7 +30,6 @@
 #pragma once
 
 #include <WebCore/AXCoreObject.h>
-#include <WebCore/AXTextRun.h>
 #include <WebCore/CharacterRange.h>
 #include <WebCore/FloatQuad.h>
 #include <WebCore/LayoutRect.h>
@@ -44,17 +43,6 @@
 #include <wtf/RefPtr.h>
 #include <wtf/RuntimeApplicationChecks.h>
 #include <wtf/Vector.h>
-
-#if PLATFORM(COCOA)
-#include <wtf/RetainPtr.h>
-
-OBJC_CLASS NSArray;
-OBJC_CLASS NSData;
-OBJC_CLASS NSMutableAttributedString;
-OBJC_CLASS NSString;
-OBJC_CLASS NSValue;
-OBJC_CLASS NSView;
-#endif
 
 namespace WebCore {
 class AXObjectRareData;
@@ -255,9 +243,6 @@ public:
     void setIsExpanded(bool) override { }
     FloatRect unobscuredContentRect() const;
     FloatRect relativeFrame() const final;
-#if PLATFORM(MAC)
-    FloatRect primaryScreenRect() const final;
-#endif
     FloatRect convertFrameToSpace(const FloatRect&, AccessibilityConversionSpace) const final;
     HashMap<String, AXEditingStyleValueVariant> resolvedEditingStyles() const;
 
@@ -376,11 +361,6 @@ public:
     AccessibilityChildrenVector findMatchingObjectsWithin(AccessibilitySearchCriteria&&) final;
     virtual bool isDescendantOfBarrenParent() const { return false; }
 
-#if ENABLE_ACCESSIBILITY_LOCAL_FRAME
-    AccessibilityObject* crossFrameParentObject() const override { return nullptr; }
-    AccessibilityObject* crossFrameChildObject() const override { return nullptr; }
-#endif
-
     bool isDescendantOfRole(AccessibilityRole) const final;
 
     // Text selection
@@ -418,9 +398,6 @@ public:
 
     std::optional<String> textContent() const final;
     bool hasTextContent() const;
-#if PLATFORM(COCOA)
-    bool hasAttributedText() const;
-#endif
     String textContentPrefixFromListMarker() const override;
 
     // Methods for determining accessibility text.
@@ -435,31 +412,6 @@ public:
     unsigned textLength() const final;
     String revealableText() const override { return nullString(); }
     bool isHiddenUntilFoundContainer() const override { return false; }
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    virtual AXTextRuns textRuns() { return { }; }
-    bool hasTextRuns() final { return textRuns().size(); }
-    TextEmissionBehavior textEmissionBehavior() const override { return TextEmissionBehavior::None; }
-    AXTextRunLineID listMarkerLineID() const override { return { }; }
-    String listMarkerText() const override { return { }; }
-    FontOrientation fontOrientation() const final;
-#endif
-#if PLATFORM(COCOA)
-    // Returns an array of strings and AXObject wrappers corresponding to the
-    // textruns and replacement nodes included in the given range.
-    RetainPtr<NSArray> contentForRange(const SimpleRange&, SpellCheck = SpellCheck::No) const;
-    RetainPtr<NSAttributedString> attributedStringForRange(const SimpleRange&, SpellCheck) const;
-    RetainPtr<NSAttributedString> attributedStringForTextMarkerRange(AXTextMarkerRange&&, SpellCheck = SpellCheck::No) const override;
-    // The following functions are PLATFORM(COCOA) because these are currently only used to power a
-    // Cocoa API (attributed strings).
-    AttributedStringStyle stylesForAttributedString() const final;
-    RetainPtr<CTFontRef> font() const final;
-    Color textColor() const final;
-    Color backgroundColor() const;
-    bool isSubscript() const;
-    bool isSuperscript() const;
-    bool hasTextShadow() const;
-    LineDecorationStyle lineDecorationStyle() const;
-#endif
     virtual String ariaLabeledByAttribute() const { return String(); }
     virtual String ariaDescribedByAttribute() const { return String(); }
     const String placeholderValue() const final;
@@ -501,15 +453,7 @@ public:
     Element* actionElement() const override { return nullptr; }
     virtual LayoutRect boundingBoxRect() const { return { }; }
     LayoutRect elementRect() const override = 0;
-#if PLATFORM(COCOA)
-    FloatPoint screenRelativePosition() const final;
-#else
     FloatPoint screenRelativePosition() const final { return convertFrameToSpace(elementRect(), AccessibilityConversionSpace::Screen).location(); }
-#endif
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-    IntPoint frameScreenPosition() const override { return IntPoint(); }
-    AffineTransform frameScreenTransform() const override { return { }; }
-#endif
     IntSize size() const final { return snappedIntRect(elementRect()).size(); }
     IntPoint clickPoint() final;
     IntPoint clickPointFromElementRect() const;
@@ -536,13 +480,6 @@ public:
     bool isPlugin() const override { return false; }
 
     IntPoint remoteFrameOffset() const final;
-#if PLATFORM(COCOA)
-    RetainPtr<RemoteAXObjectRef> remoteParent() const final;
-    FloatRect convertRectToPlatformSpace(const FloatRect&, AccessibilityConversionSpace) const final;
-    RetainPtr<id> remoteFramePlatformElement() const override { return nil; }
-    pid_t remoteFramePID() const override { return 0; }
-    std::optional<FrameIdentifier> remoteFrameID() const override { return std::nullopt; }
-#endif
     bool hasRemoteFrameChild() const override { return false; }
 
     Document* document() const override;
@@ -621,11 +558,7 @@ public:
     virtual void setNeedsToUpdateSubtree() { }
     virtual void clearChildren();
     virtual bool needsToUpdateChildren() const { return false; }
-#if PLATFORM(COCOA)
-    void detachFromParent() override;
-#else
     void detachFromParent() override { }
-#endif
     virtual bool isDetachedFromParent() { return false; }
 
     void setSelectedChildren(const AccessibilityChildrenVector&) override { }
@@ -654,9 +587,6 @@ public:
     VisiblePositionRange visiblePositionRange() const override { return { }; }
     AXTextMarkerRange textMarkerRange() const final;
 
-#if PLATFORM(COCOA)
-    std::optional<NSRange> visibleCharacterRange() const final;
-#endif
     VisiblePositionRange visiblePositionRangeForLine(unsigned) const override { return VisiblePositionRange(); }
 
     static bool replacedNodeNeedsCharacter(Node& replacedNode);
@@ -670,12 +600,6 @@ public:
     virtual VisiblePositionRange selectedVisiblePositionRange() const { return { }; }
 
     std::optional<SimpleRange> rangeForCharacterRange(const CharacterRange&) const final;
-#if PLATFORM(COCOA)
-    AXTextMarkerRange textMarkerRangeForNSRange(const NSRange&) const final;
-#endif
-#if PLATFORM(MAC)
-    AXTextMarkerRange selectedTextMarkerRange() const final;
-#endif
     static String stringForVisiblePositionRange(const VisiblePositionRange&);
     virtual IntRect boundsForVisiblePositionRange(const VisiblePositionRange&) const { return IntRect(); }
     IntRect boundsForRange(const SimpleRange&) const final;
@@ -797,40 +721,16 @@ public:
     inline bool isHidden() const;
     bool isOnScreen() const final;
 
-#if PLATFORM(MAC)
-    void overrideAttachmentParent(AccessibilityObject* parent);
-#else
     void overrideAttachmentParent(AccessibilityObject*) { }
-#endif
 
     // A platform-specific method for determining if an attachment is ignored.
     bool accessibilityIgnoreAttachment() const;
     // Gives platforms the opportunity to indicate if an object should be included.
     AccessibilityObjectInclusion accessibilityPlatformIncludesObject() const;
 
-#if PLATFORM(IOS_FAMILY)
-    unsigned accessibilitySecureFieldLength() final;
-    bool hasTouchEventListener() const final;
-#endif
-
     // allows for an AccessibilityObject to update its render tree or perform
     // other operations update type operations
     void updateBackingStore() final;
-
-#if PLATFORM(COCOA)
-    bool preventKeyboardDOMEventDispatch() const final;
-    void setPreventKeyboardDOMEventDispatch(bool) final;
-    Style::SpeakAs speakAs() const final;
-    bool hasApplePDFAnnotationAttribute() const final { return hasAttribute(HTMLNames::x_apple_pdf_annotationAttr); }
-#endif
-
-#if PLATFORM(MAC)
-    bool caretBrowsingEnabled() const final;
-    void setCaretBrowsingEnabled(bool) final;
-
-    AccessibilityChildrenVector allSortedLiveRegions() const final;
-    AccessibilityChildrenVector allSortedNonRootWebAreas() const final;
-#endif // PLATFORM(MAC)
 
     bool hasClickHandler() const override { return false; }
     bool hasCursorPointer() const override { return false; }
@@ -855,22 +755,6 @@ public:
 #if ENABLE(MODEL_ELEMENT_ACCESSIBILITY)
     ModelPlayerAccessibilityChildren modelElementChildren() final;
 #endif
-
-#if PLATFORM(IOS_FAMILY)
-    struct InlineTextPrediction {
-        String text;
-        size_t location { 0 };
-        void reset()
-        {
-            text = ""_s;
-            location = 0;
-        }
-    };
-
-    InlineTextPrediction& lastPresentedTextPrediction() LIFETIME_BOUND { return m_lastPresentedTextPrediction; }
-    InlineTextPrediction& lastPresentedTextPredictionComplete() LIFETIME_BOUND { return m_lastPresentedTextPredictionComplete; }
-    void setLastPresentedTextPrediction(Node&, CompositionState, const String&, size_t, bool);
-#endif // PLATFORM(IOS_FAMILY)
 
     virtual FloatRect localRect() const { return { }; }
     virtual bool isNonLayerSVGObject() const { return false; }
@@ -957,11 +841,7 @@ protected:
 
     void detachRemoteParts(AccessibilityDetachmentType) override;
     void detachPlatformWrapper(AccessibilityDetachmentType) final;
-#if PLATFORM(IOS_FAMILY)
-    void markPlatformWrapperIgnoredStateDirty() const;
-#else
     void markPlatformWrapperIgnoredStateDirty() const { };
-#endif
 
     void setIsIgnoredFromParentData(AccessibilityIsIgnoredFromParentData& data) { m_isIgnoredFromParentData = data; }
     bool ignoredFromPresentationalRole() const;
@@ -1017,10 +897,6 @@ protected: // FIXME: Make the data members private.
 private:
     const WeakPtr<AXObjectCache> m_axObjectCache;
     CompactUniquePtrTuple<AXObjectRareData, uint16_t> m_rareDataWithBitfields;
-#if PLATFORM(IOS_FAMILY)
-    InlineTextPrediction m_lastPresentedTextPrediction;
-    InlineTextPrediction m_lastPresentedTextPredictionComplete;
-#endif
 };
 
 inline bool AccessibilityObject::hasDisplayContents() const
@@ -1039,26 +915,12 @@ inline VisiblePosition AccessibilityObject::previousLineStartPosition(const Visi
     return previousLineStartPositionInternal(position).value_or(VisiblePosition());
 }
 
-#if !USE(ATSPI)
-inline bool AccessibilityObject::allowsTextRanges() const { return true; }
-inline unsigned AccessibilityObject::getLengthForTextRange() const { return text().length(); }
-#endif
-
 inline bool AccessibilityObject::hasTextContent() const
 {
     return isStaticText()
         || role() == AccessibilityRole::Link
         || isTextControl() || isTabItem();
 }
-
-#if PLATFORM(COCOA)
-inline bool AccessibilityObject::hasAttributedText() const
-{
-    return (isStaticText() && !isARIAStaticText())
-        || role() == AccessibilityRole::Link
-        || isTextControl() || isTabItem();
-}
-#endif
 
 AccessibilityObject* firstAccessibleObjectFromNode(const Node*, NOESCAPE const Function<bool(const AccessibilityObject&)>& isAccessible);
 
@@ -1079,13 +941,6 @@ public:
 private:
     const Ref<const AccessibilityObject> m_parent;
 }; // class AXChildIterator
-
-#if PLATFORM(COCOA)
-// Helpers to extract information from Style::ComputedStyle needed for accessibility purposes.
-RetainPtr<CTFontRef> fontFrom(const Style::ComputedStyle&);
-Color textColorFrom(const Style::ComputedStyle&);
-Color backgroundColorFrom(const Style::ComputedStyle&);
-#endif // PLATFORM(COCOA)
 
 } // namespace WebCore
 

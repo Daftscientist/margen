@@ -28,8 +28,6 @@
 
 #pragma once
 
-#include "AXGeometryManager.h"
-#include "AXIsolatedTree.h"
 #include "AXObjectCache.h"
 
 namespace WebCore {
@@ -89,19 +87,4 @@ inline AccessibilityObject* AXObjectCache::getOrCreate(Widget& widget)
         return object;
     return getOrCreateSlow(widget);
 }
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-
-inline void AXObjectCache::scheduleObjectRegionsUpdate(bool scheduleImmediately)
-{
-    m_geometryManager->scheduleObjectRegionsUpdate(scheduleImmediately);
-}
-
-inline void AXObjectCache::willUpdateObjectRegions()
-{
-    m_geometryManager->willUpdateObjectRegions();
-}
-
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-
 } // WebCore

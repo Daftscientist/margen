@@ -139,12 +139,7 @@
 #include <wtf/text/MakeString.h>
 #include <wtf/unicode/CharacterNames.h>
 
-#if ENABLE(APPLE_PAY)
-#include "ApplePayButtonPart.h"
-#endif
-
 namespace WebCore {
-
 using namespace HTMLNames;
 
 static Node* NODELETE nodeForRenderer(RenderObject& renderer)
@@ -278,11 +273,9 @@ AccessibilityObject* AccessibilityRenderObject::parentObject() const
     if (auto* ownerParent = ownerParentObject()) [[unlikely]]
         return ownerParent;
 
-#if USE(ATSPI)
     // FIXME: Consider removing this ATSPI-only branch with https://bugs.webkit.org/show_bug.cgi?id=282117.
     if (auto* displayContentsParent = this->displayContentsParent())
         return displayContentsParent;
-#endif // USE(ATSPI)
 
     if (!m_renderer)
         return AccessibilityNodeObject::parentObject();
@@ -290,24 +283,6 @@ AccessibilityObject* AccessibilityRenderObject::parentObject() const
     WeakPtr cache = axObjectCache();
     if (!cache)
         return nullptr;
-
-#if !USE(ATSPI)
-    // FIXME: This compiler directive can be removed after https://bugs.webkit.org/show_bug.cgi?id=282117 is fixed.
-    RefPtr node = this->node();
-    if (RefPtr parentNode = composedParentIgnoringDocumentFragments(node.get())) {
-        if (RefPtr parent = cache->getOrCreate(*parentNode))
-            return parent.unsafeGet();
-    }
-
-    if (CheckedPtr renderElement = dynamicDowncast<RenderElement>(m_renderer.get()); renderElement && renderElement->isBeforeOrAfterContent()) {
-        // In AccessibilityRenderObject::addChildren(), we make the generating element add ::before
-        // and ::after as children, so we must match that here by making sure ::before and ::after regard the
-        // generating element as their parent rather than their "natural" render tree parent. This avoids
-        // a parent-child mismatch which can cause issues for ATs.
-        if (RefPtr parent = cache->getOrCreate(protect(renderElement->generatingElement())))
-            return parent.unsafeGet();
-    }
-#endif // !USE(ATSPI)
 
     // Expose markers that are not direct children of a list item too.
     if (m_renderer->isRenderListMarker()) {
@@ -327,20 +302,6 @@ AccessibilityObject* AccessibilityRenderObject::parentObject() const
 
     return nullptr;
 }
-
-#if ENABLE_ACCESSIBILITY_LOCAL_FRAME
-
-AccessibilityObject* AccessibilityRenderObject::crossFrameParentObject() const
-{
-    return nullptr;
-}
-
-AccessibilityObject* AccessibilityRenderObject::crossFrameChildObject() const
-{
-    return nullptr;
-}
-
-#endif // ENABLE_ACCESSIBILITY_LOCAL_FRAME
 
 bool AccessibilityRenderObject::isAttachment() const
 {
@@ -427,10 +388,8 @@ String AccessibilityRenderObject::textUnderElement(TextUnderElementMode mode) co
     // explicitly asking for the full text under a given element.
     WeakPtr renderText = dynamicDowncast<RenderText>(*m_renderer);
     bool includeAllChildren = false;
-#if USE(ATSPI)
     // Only ATSPI ever sets IncludeAllChildren.
     includeAllChildren = mode.childrenInclusion == TextUnderElementMode::Children::IncludeAllChildren;
-#endif
     if (renderText || includeAllChildren) {
         // If possible, use a text iterator to get the text, so that whitespace
         // is handled consistently.
@@ -440,7 +399,6 @@ String AccessibilityRenderObject::textUnderElement(TextUnderElementMode mode) co
             nodeDocument = node->document();
             textRange = makeRangeSelectingNodeContents(*node);
         }
-#if USE(ATSPI)
         // FIXME: Consider removing this ATSPI-only branch with https://bugs.webkit.org/show_bug.cgi?id=282117.
         else {
             // For anonymous blocks, we work around not having a direct node to create a range from
@@ -459,7 +417,6 @@ String AccessibilityRenderObject::textUnderElement(TextUnderElementMode mode) co
                 );
             }
         }
-#endif // USE(ATSPI)
 
         if (nodeDocument && textRange) {
             if (CheckedPtr host = runtimeHost(); host && host->hasFrame(*nodeDocument)) {
@@ -491,15 +448,11 @@ bool AccessibilityRenderObject::shouldGetTextFromNode(const TextUnderElementMode
     if (!m_renderer)
         return true;
 
-#if USE(ATSPI)
     // AccessibilityRenderObject::textUnderElement() gets the text of anonymous blocks by using
     // the child nodes to define positions. CSS tables and their anonymous descendants lack
     // children with nodes.
     if (m_renderer->isAnonymous() && m_renderer->isTablePart())
         return mode.childrenInclusion == TextUnderElementMode::Children::IncludeAllChildren;
-#else
-    UNUSED_PARAM(mode);
-#endif // USE(ATSPI)
 
     // AccessibilityRenderObject::textUnderElement() calls rangeOfContents() to create the text
     // range. rangeOfContents() does not include CSS-generated content.
@@ -517,11 +470,6 @@ bool AccessibilityRenderObject::shouldGetTextFromNode(const TextUnderElementMode
 
 String AccessibilityRenderObject::stringValue() const
 {
-#if PLATFORM(IOS_FAMILY)
-    if (RefPtr element = mediaElement())
-        return localizedMediaTimeDescription(element->currentTime());
-#endif
-
     if (isNativeLabel())
         return isLabelContainingOnlyStaticText() ? textUnderElement() : AccessibilityNodeObject::stringValue();
 
@@ -555,17 +503,8 @@ String AccessibilityRenderObject::stringValue() const
         return String();
     }
 
-#if PLATFORM(COCOA)
-    if (is<RenderListItem>(m_renderer.get()))
-        return textUnderElement();
-#endif
-
     if (CheckedPtr renderListMarker = dynamicDowncast<RenderListMarker>(m_renderer.get())) {
-#if USE(ATSPI)
         return renderListMarker->textWithSuffix();
-#else
-        return renderListMarker->textWithoutSuffix();
-#endif
     }
 
     if (isWebArea())
@@ -833,54 +772,8 @@ Path AccessibilityRenderObject::elementPath() const
     return { };
 }
 
-#if ENABLE(APPLE_PAY)
-String AccessibilityRenderObject::applePayButtonDescription() const
-{
-    switch (applePayButtonType()) {
-    case ApplePayButtonType::Plain:
-        return AXApplePayPlainLabel();
-    case ApplePayButtonType::Buy:
-        return AXApplePayBuyLabel();
-    case ApplePayButtonType::SetUp:
-        return AXApplePaySetupLabel();
-    case ApplePayButtonType::Donate:
-        return AXApplePayDonateLabel();
-    case ApplePayButtonType::CheckOut:
-        return AXApplePayCheckOutLabel();
-    case ApplePayButtonType::Book:
-        return AXApplePayBookLabel();
-    case ApplePayButtonType::Subscribe:
-        return AXApplePaySubscribeLabel();
-#if ENABLE(APPLE_PAY_NEW_BUTTON_TYPES)
-    case ApplePayButtonType::Reload:
-        return AXApplePayReloadLabel();
-    case ApplePayButtonType::AddMoney:
-        return AXApplePayAddMoneyLabel();
-    case ApplePayButtonType::TopUp:
-        return AXApplePayTopUpLabel();
-    case ApplePayButtonType::Order:
-        return AXApplePayOrderLabel();
-    case ApplePayButtonType::Rent:
-        return AXApplePayRentLabel();
-    case ApplePayButtonType::Support:
-        return AXApplePaySupportLabel();
-    case ApplePayButtonType::Contribute:
-        return AXApplePayContributeLabel();
-    case ApplePayButtonType::Tip:
-        return AXApplePayTipLabel();
-#endif
-    }
-}
-#endif
-
 void AccessibilityRenderObject::labelText(Vector<AccessibilityText>& textOrder) const
 {
-#if ENABLE(APPLE_PAY)
-    if (isApplePayButton()) {
-        textOrder.append(AccessibilityText(applePayButtonDescription(), AccessibilityTextSource::Alternative));
-        return;
-    }
-#endif
     AccessibilityNodeObject::labelText(textOrder);
 }
 
@@ -1053,12 +946,6 @@ bool AccessibilityRenderObject::computeIsIgnored() const
 
 #if ENABLE(ATTACHMENT_ELEMENT)
     if (isAttachmentElement())
-        return false;
-#endif
-
-#if PLATFORM(COCOA)
-    // If this widget has an underlying AX object, don't ignore it.
-    if (widget() && protect(widget())->accessibilityObject())
         return false;
 #endif
 
@@ -1423,303 +1310,6 @@ CharacterRange AccessibilityRenderObject::selectedTextRange() const
     return documentBasedSelectedTextRange();
 }
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-// Returns true when the AX text runs for a RenderText parented by this pseudo-element type must be
-// excluded. Some pseudo-elements represent generated content as text with no backing DOM node. Such
-// content cannot be a valid text position nor be selected (with a mouse or otherwise), so emitting
-// text runs for it would make the isolated tree's text-marker strings diverge from what can actually
-// be represented on the main-thread.
-static bool shouldExcludeTextRunsForPseudoElement(std::optional<PseudoElementType> pseudoElementType)
-{
-    if (!pseudoElementType) {
-        // No pseudo type, so this function is not applicable.
-        return false;
-    }
-
-    switch (*pseudoElementType) {
-    case PseudoElementType::Before:
-    case PseudoElementType::After:
-    case PseudoElementType::Marker:
-    case PseudoElementType::Checkmark:
-    case PseudoElementType::PickerIcon:
-    case PseudoElementType::InternalWritingSuggestions:
-    // These pseudos are paint-time decorations and shouldn't generate text of their own.
-    case PseudoElementType::GrammarError:
-    case PseudoElementType::Highlight:
-    case PseudoElementType::Selection:
-    case PseudoElementType::SpellingError:
-    case PseudoElementType::TargetText:
-    // These generate a box / chrome / image that never hosts text.
-    case PseudoElementType::Backdrop:
-    case PseudoElementType::WebKitScrollbar:
-    case PseudoElementType::WebKitScrollbarThumb:
-    case PseudoElementType::WebKitScrollbarButton:
-    case PseudoElementType::WebKitScrollbarTrack:
-    case PseudoElementType::WebKitScrollbarTrackPiece:
-    case PseudoElementType::WebKitScrollbarCorner:
-    case PseudoElementType::WebKitResizer:
-    case PseudoElementType::ViewTransition:
-    case PseudoElementType::ViewTransitionGroup:
-    case PseudoElementType::ViewTransitionImagePair:
-    case PseudoElementType::ViewTransitionOld:
-    case PseudoElementType::ViewTransitionNew:
-    case PseudoElementType::UserAgentPartFallback:
-        return true;
-
-    // These relate to real, selectable DOM text, so we must not exclude their text runs.
-    case PseudoElementType::FirstLine:
-    case PseudoElementType::FirstLetter:
-        return false;
-    }
-    AX_ASSERT_NOT_REACHED();
-    return true;
-}
-
-AXTextRuns AccessibilityRenderObject::textRuns()
-{
-    constexpr std::array<uint16_t, 2> lengthOneDomOffsets = { 0, 1 };
-    CheckedPtr renderer = this->renderer();
-    if (CheckedPtr renderLineBreak = dynamicDowncast<RenderLineBreak>(renderer.get())) {
-        auto box = InlineIterator::boxFor(*renderLineBreak);
-        // If we have a real line box, use its containing block + lineIndex. Otherwise (no box),
-        // use the renderer pointer in the containing-block slot so the resulting (renderer*, 0)
-        // lineID is unique and can't collide with in-flow content. Mirrors the replaced-element
-        // branch below.
-        return AXTextRuns(
-            box ? static_cast<void*>(renderLineBreak->containingBlock()) : renderLineBreak.get(),
-            { AXTextRun(box ? box->lineIndex() : 0, /* startIndex */ 0, /* endIndex */ 1, { lengthOneDomOffsets }, { 0 }, 0, 0) },
-            makeString('\n').isolatedCopy()
-        );
-    }
-
-    if (is<SVGGraphicsElement>(element())) {
-        // Match TextIterator (and other browsers) and don't emit text positions for SVG graphics elements.
-        return { };
-    }
-
-    if (isReplacedElement()) {
-        CheckedPtr containingBlock = renderer ? renderer->containingBlock() : nullptr;
-        if (!containingBlock)
-            return { };
-
-        FloatRect rect = localRect();
-        uint16_t width = static_cast<uint16_t>(rect.width());
-        uint16_t height = static_cast<uint16_t>(rect.height());
-
-        size_t lineIndex = 0;
-        void* lineIDContainingBlock = containingBlock.get();
-        if (CheckedPtr renderBox = dynamicDowncast<RenderBox>(renderer.get())) {
-            if (renderBox->isFloatingOrOutOfFlowPositioned()) {
-                // Out-of-flow (float / position:absolute) replaced elements don't sit on a
-                // line box. Use the renderer pointer in the lineID's containing-block slot
-                // so the resulting (renderer*, 0) lineID is unique to this element and can't
-                // collide with any in-flow text run's real (containingBlock, 0) lineID.
-                lineIDContainingBlock = renderer.get();
-            } else if (auto box = InlineIterator::boxFor(*renderBox))
-                lineIndex = box->lineIndex();
-        }
-
-        return AXTextRuns(
-            lineIDContainingBlock,
-            { AXTextRun(lineIndex, /* startIndex */ 0, /* endIndex */ 1, { lengthOneDomOffsets }, { width }, height, 0) },
-            String(span(objectReplacementCharacter))
-        );
-    }
-
-    WeakPtr renderText = dynamicDowncast<RenderText>(renderer.get());
-    if (!renderText)
-        return { };
-
-    if (CheckedPtr parent = renderText->parent()) {
-        if (shouldExcludeTextRunsForPseudoElement(parent->style().pseudoElementType()))
-            return { };
-    }
-
-    // FIXME: Need to handle PseudoElementType::FirstLetter. Right now, it will be chopped off from the other
-    // other text in the line, and AccessibilityRenderObject::computeIsIgnored ignores the
-    // first-letter RenderText, meaning we can't recover it later by combining text across AX objects.
-
-    Vector<AXTextRun> runs;
-    // The string of all runs concatenated together.
-    StringBuilder fullString;
-    // The string representing a single run, which is eventually rolled up into |fullString|.
-    StringBuilder lineString;
-    Vector<uint16_t> characterWidths;
-    float distanceFromBoundsInDirection = 0;
-    bool didComputeDistanceFromBounds = false;
-    // Used to round an accumulated floating point value into an uint16, which is how we store character widths.
-    float accumulatedDistanceFromStart = 0.0;
-    float lineHeight = 0.0;
-
-    bool isHorizontal = fontOrientation() == FontOrientation::Horizontal;
-    // Appends text to the current lineString, collapsing whitespace as necessary (similar to how TextIterator::handleTextRun() does).
-    auto appendToLineString = [&] (const InlineIterator::TextBoxIterator& textBox) {
-        auto text = textBox->originalText();
-        if (text.isEmpty())
-            return;
-
-        CheckedRef textBoxStyle = textBox->style();
-        if (textBoxStyle->textTransform().contains(Style::TextTransformValue::FullSizeKana)) {
-            // We don't want to serve transformed kana text to AT since it is a visual affordance.
-            // Using the original text from the renderer provides the untransformed string.
-            text = textBox->renderer().originalText().substring(textBox->start(), textBox->length());
-        }
-
-        bool collapseTabs = textBoxStyle->collapseWhiteSpace();
-        bool collapseNewlines = !textBoxStyle->preserveNewline();
-
-        auto textRun = textBox->textRun(InlineIterator::TextRunMode::Editing);
-        auto lineBox = textBox->lineBox();
-        if (!lineBox)
-            return;
-        lineHeight = LineSelection::logicalRect(*lineBox).height();
-
-        // Compute distanceFromBoundsInDirection only for the first text box on each
-        // line. Multiple text boxes can share a line (e.g. due to inline formatting
-        // splits), and we need the offset of the first one, not subsequent ones.
-        // distanceFromBoundsInDirection is reset to 0.0 at each line change, so a
-        // non-zero value indicates it was already set by an earlier text box.
-        if (!didComputeDistanceFromBounds) {
-            didComputeDistanceFromBounds = true;
-            float containingBlockOffset = 0;
-            if (CheckedPtr containingBlock = renderText->containingBlock())
-                containingBlockOffset = isHorizontal ? containingBlock->absoluteBoundingBoxRect().x() : containingBlock->absoluteBoundingBoxRect().y();
-
-            distanceFromBoundsInDirection = isHorizontal ? textRun.xPos() + lineBox->contentLogicalLeft() + containingBlockOffset - elementRect().x() : -textRun.xPos() + containingBlockOffset - elementRect().y();
-        }
-
-        // Populate GlyphBuffer with all of the glyphs for the text runs, enabling us to measure character widths.
-        CheckedRef fontCascade = textBox->fontCascade();
-        GlyphBuffer glyphBuffer;
-        if (fontCascade->codePath(textRun) == FontCascade::CodePath::Complex) {
-            ComplexTextController complexTextController(fontCascade, textRun, true, nil);
-            complexTextController.advance(text.length(), &glyphBuffer);
-        } else {
-            WidthIterator simpleIterator(fontCascade, textRun);
-            simpleIterator.advance(text.length(), glyphBuffer);
-        }
-
-        // Iterate over the glyphs and populate characterWidths. Sometimes multiple characters correspond to just
-        // a single glyph so we might need to insert extras zeros into characterWidths for those indexes that
-        // don't correspond to a glyph.
-        characterWidths.reserveCapacity(text.length());
-        unsigned characterIndex = 0;
-        for (unsigned glyphIndex = 0; glyphIndex < glyphBuffer.size() && characterIndex < text.length(); glyphIndex++) {
-            unsigned newCharacterIndex = glyphBuffer.uncheckedStringOffsetAt(glyphIndex);
-            float characterWidth = WebCore::width(glyphBuffer.advanceAt(glyphIndex));
-            while (characterIndex + 1 < newCharacterIndex && characterIndex < text.length()) {
-                characterWidths.append(0);
-                characterIndex++;
-            }
-
-            // Round to integer widths, using the fractional part of accumulatedDistanceFromStart to avoid accumulating rounding errors.
-            characterWidths.append(static_cast<uint16_t>(characterWidth + fmod(accumulatedDistanceFromStart, 1)));
-            accumulatedDistanceFromStart += characterWidth;
-            characterIndex = newCharacterIndex;
-        }
-
-        if (!collapseTabs && !collapseNewlines) {
-            lineString.append(text);
-            return;
-        }
-
-        lineString.reserveCapacity(lineString.length() + text.length());
-        for (unsigned i = 0; i < text.length(); i++) {
-            char16_t character = text[i];
-            if (character == '\t' && collapseTabs)
-                lineString.append(' ');
-            else if (character == '\n' && collapseNewlines)
-                lineString.append(' ');
-            else
-                lineString.append(character);
-        }
-    };
-
-    auto domOffset = [] (unsigned value) -> uint16_t {
-        // It shouldn't be possible for any textbox to have more than 65535 characters.
-        AX_ASSERT(value <= std::numeric_limits<uint16_t>::max());
-        return static_cast<uint16_t>(value);
-    };
-
-    Vector<std::array<uint16_t, 2>> textRunDomOffsets;
-    auto [textBox, orderCache] = InlineIterator::firstTextBoxInLogicalOrderFor(*renderText);
-    size_t currentLineIndex = textBox ? textBox->lineIndex() : 0;
-
-    bool containsOnlyASCII = true;
-
-    auto updateContainsOnlyASCIIFromLineString = [&] {
-        if (containsOnlyASCII) {
-            StringView view = lineString;
-            containsOnlyASCII = view.containsOnlyASCII();
-        }
-    };
-
-    while (textBox) {
-        size_t newLineIndex = textBox->lineIndex();
-        uint16_t startDOMOffset = domOffset(textBox->minimumCaretOffset());
-        uint16_t endDOMOffset = domOffset(textBox->maximumCaretOffset());
-        if (newLineIndex != currentLineIndex) {
-            // The start and end (exclusive) character indices of this run.
-            unsigned startIndex = fullString.length();
-            unsigned endIndex = startIndex + lineString.length();
-
-            updateContainsOnlyASCIIFromLineString();
-
-            if (textRunDomOffsets.size() && startDOMOffset != textRunDomOffsets.last()[1]) {
-                // If a space was trimmed in this text run (i.e., there's a gap between the end
-                // of the current run's DOM offset and the start of the next), add it back.
-                lineString.append(' ');
-                ++endIndex;
-                characterWidths.append(0);
-                // We also need to account for this in the DOM offset itself, as otherwise we'll
-                // compute the wrong value when going from rendered-text offset to DOM offset
-                // (e.g. via AXTextRuns::domOffset()).
-                textRunDomOffsets.last()[1] += 1;
-            }
-            runs.append({ currentLineIndex, startIndex, endIndex, { std::exchange(textRunDomOffsets, { }) }, std::exchange(characterWidths, { }), lineHeight, distanceFromBoundsInDirection });
-
-            currentLineIndex = newLineIndex;
-            // Reset variables used in appendToLineString().
-            fullString.append(lineString.toString());
-            lineString.clear();
-            accumulatedDistanceFromStart = 0.0;
-            lineHeight = 0.0;
-            distanceFromBoundsInDirection = 0.0;
-            didComputeDistanceFromBounds = false;
-        }
-        appendToLineString(textBox);
-
-        // Within each iteration of this loop, we are looking at the *next* text box to compare to the current.
-        // So, we need to set the textRunDomOffsets after the line index comparison, in order to assign the right DOM offsets per text box.
-        textBox = InlineIterator::nextTextBoxInLogicalOrder(textBox, orderCache);
-        textRunDomOffsets.append({ startDOMOffset, endDOMOffset });
-    }
-
-    if (!lineString.isEmpty()) {
-        updateContainsOnlyASCIIFromLineString();
-
-        unsigned startIndex = fullString.length();
-        unsigned endIndex = startIndex + lineString.length();
-        runs.append({ currentLineIndex, startIndex, endIndex, WTF::move(textRunDomOffsets), std::exchange(characterWidths, { }), lineHeight, distanceFromBoundsInDirection });
-
-        fullString.append(lineString.toString());
-    }
-    return { renderText->containingBlock(), WTF::move(runs), fullString.toString().isolatedCopy(), containsOnlyASCII };
-}
-
-AXTextRunLineID AccessibilityRenderObject::listMarkerLineID() const
-{
-    AX_ASSERT(role() == AccessibilityRole::ListMarker);
-    return { renderer() ? renderer()->containingBlock() : nullptr, 0 };
-}
-
-String AccessibilityRenderObject::listMarkerText() const
-{
-    CheckedPtr marker = dynamicDowncast<RenderListMarker>(renderer());
-    return marker ? marker->textWithSuffix() : String();
-}
-#endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-
 int AccessibilityRenderObject::insertionPointLineNumber() const
 {
     AX_ASSERT(isTextControl());
@@ -1842,14 +1432,6 @@ bool AccessibilityRenderObject::setValue(const String& string)
 
 bool AccessibilityRenderObject::press()
 {
-#if PLATFORM(IOS_FAMILY)
-    if (RefPtr mediaElement = this->mediaElement()) {
-        // We can safely call the internal togglePlayState method, which doesn't check restrictions,
-        // because this method is only called from user interaction.
-        return AccessibilityMediaHelpers::press(*mediaElement);
-    }
-#endif
-
     if (RefPtr selectElement = dynamicDowncast<HTMLSelectElement>(element()); selectElement && selectElement->usesBaseAppearancePicker()) {
         // Base-appearance selects need explicit picker toggling since they no longer use
         // AccessibilityMenuList which had its own press() override.
@@ -2302,10 +1884,8 @@ RefPtr<AXCoreObject> AccessibilityRenderObject::accessibilityHitTest(const IntPo
         return nullptr;
 
     IntPoint adjustedPoint = point;
-#if !ENABLE(ACCESSIBILITY_LOCAL_FRAME)
     // Adjust point for the remoteFrameOffset.
     adjustedPoint.moveBy(-remoteFrameOffset());
-#endif
 
     constexpr OptionSet<HitTestRequest::Type> hitType { HitTestRequest::Type::ReadOnly, HitTestRequest::Type::Active, HitTestRequest::Type::AccessibilityHitTest };
     HitTestResult hitTestResult { adjustedPoint };
@@ -2421,11 +2001,6 @@ AccessibilityRole AccessibilityRenderObject::determineAccessibilityRole()
     if (m_renderer->isRenderText())
         return AccessibilityRole::StaticText;
 
-#if ENABLE(APPLE_PAY)
-    if (isApplePayButton())
-        return AccessibilityRole::Button;
-#endif
-
 #if ENABLE(ATTACHMENT_ELEMENT)
     if (isAttachmentElement())
         return AccessibilityRole::Button;
@@ -2508,13 +2083,11 @@ AccessibilityRole AccessibilityRenderObject::determineAccessibilityRole()
         break;
     }
 
-#if USE(ATSPI)
     // Non-USE(ATSPI) platforms walk the DOM to build the accessibility tree, and thus never encounter these ignorable
     // anonymous renderers.
     // FIXME: Consider removing this ATSPI-only branch with https://bugs.webkit.org/show_bug.cgi?id=282117.
     if (m_renderer->isAnonymous() && (is<RenderTableCell>(m_renderer.get()) || is<RenderTableRow>(m_renderer.get()) || is<RenderTable>(m_renderer.get())))
         return AccessibilityRole::Ignored;
-#endif // USE(ATSPI)
 
     if (m_renderer->isRenderTableSection())
         return AccessibilityRole::Ignored;
@@ -2533,11 +2106,9 @@ AccessibilityRole AccessibilityRenderObject::determineAccessibilityRole()
     if (roleFromNode != AccessibilityRole::Unknown)
         return roleFromNode;
 
-#if !PLATFORM(COCOA)
     // This block should be deleted for all platforms, but doing so causes a lot of test failures that need to be sorted out.
     if (CheckedPtr blockRenderer = dynamicDowncast<RenderBlockFlow>(m_renderer.get()))
         return blockRenderer->isAnonymousBlock() ? AccessibilityRole::TextGroup : AccessibilityRole::Generic;
-#endif
 
     // InlineRole is the final fallback before assigning AccessibilityRole::Unknown to an object. It makes it
     // possible to distinguish truly unknown objects from non-focusable inline text elements
@@ -2750,7 +2321,6 @@ void AccessibilityRenderObject::addAttachmentChildren()
         addChild(protect(cache->getOrCreate(*widget)));
 }
 
-#if USE(ATSPI)
 // Some elements don't have an associated render object, meaning they won't be picked up by a walk of the render tree.
 // For example, elements with `display: contents`, or aria-hidden=true elements that are focused.
 // This function will find and add these elements to the AX tree.
@@ -2819,17 +2389,6 @@ void AccessibilityRenderObject::addNodeOnlyChildren()
         insertionIndex += (m_children.size() - previousSize);
     }
 }
-#endif // USE(ATSPI)
-
-#if PLATFORM(MAC)
-void AccessibilityRenderObject::updateAttachmentViewParents()
-{
-    // updateChildrenIfNeeded == false because this is called right after we've added children, so we know
-    // they're clean and don't need updating.
-    for (const auto& child : children(/* updateChildrenIfNeeded */ false))
-        downcast<AccessibilityObject>(child)->overrideAttachmentParent(this);
-}
-#endif // PLATFORM(MAC)
 
 RenderObject* AccessibilityRenderObject::markerRenderer() const
 {
@@ -2911,11 +2470,9 @@ void AccessibilityRenderObject::addChildren()
 #endif
 
     auto addChildIfNeeded = [this](AccessibilityObject& object) {
-#if USE(ATSPI)
         // FIXME: Consider removing this ATSPI-only branch with https://bugs.webkit.org/show_bug.cgi?id=282117.
         if (object.renderer() && object.renderer()->isRenderListMarker())
             return;
-#endif
         addChild(object);
     };
 
@@ -2939,52 +2496,6 @@ void AccessibilityRenderObject::addChildren()
 
     RefPtr node = dynamicDowncast<ContainerNode>(this->node());
 
-#if !USE(ATSPI)
-    // Non-ATSPI platforms walk the DOM to build the accessibility tree.
-    // Ideally this would be the case for all platforms, but there are GLib tests that rely on anonymous renderers
-    // being part of the accessibility tree.
-    RefPtr element = dynamicDowncast<Element>(node);
-
-    // ::before and ::after pseudos should be the first and last children of the element
-    // that generates them (rather than being siblings to the generating element).
-    if (RefPtr beforePseudo = element ? element->beforePseudoElement() : nullptr) {
-        if (RefPtr pseudoObject = cache ? cache->getOrCreate(*beforePseudo) : nullptr)
-            addChildIfNeeded(*pseudoObject);
-    }
-
-    // If |this| has an associated list marker, it should be the first child (or second if |this| has a ::before pseudo).
-    addListItemMarker();
-
-    if (node && !(element && element->isPseudoElement()) && cache) {
-        if (addListBoxChildrenIfNecessary(*node))
-            return;
-
-        // If we have a DOM node, use the DOM to find accessible children.
-        //
-        // The ComposedTreeIterator is extremely large by default, and will cause a stack
-        // overflow when building the accessibility tree from a deep DOM. Specify that we
-        // do not want its internal vector to allocate any space on the stack, in turn
-        // ensuring its contents go on the heap. We should consider rewriting our algorithm
-        // to build the accessibility tree to be iterative rather than recursive.
-        for (Ref child : composedTreeChildren</* InlineContextCapacity */ 0>(*node)) {
-            if (RefPtr childObject = cache->getOrCreate(child.get()))
-                addChildIfNeeded(*childObject);
-        }
-    } else {
-        if (CheckedPtr blockRenderer = dynamicDowncast<RenderBlock>(m_renderer.get()); blockRenderer && blockRenderer->isAnonymousBlock())
-            return;
-        // If we are a valid anonymous renderer (pseudo-element, list marker), use
-        // AXChildIterator to walk the render tree / DOM (we may walk between the
-        // two — reference AccessibilityObject::iterator documentation for more information).
-        for (Ref object : AXChildIterator(*this))
-            addChildIfNeeded(WTF::move(object));
-    }
-
-    if (RefPtr afterPseudo = element ? element->afterPseudoElement() : nullptr) {
-        if (RefPtr pseudoObject = cache ? cache->getOrCreate(*afterPseudo) : nullptr)
-            addChildIfNeeded(*pseudoObject);
-    }
-#else
     // USE(ATPSI) within this block. Walk the render tree (primarily -- see comments for AccessibilityObject::iterator)
     addListItemMarker();
     // to build the accessibility tree.
@@ -2996,15 +2507,11 @@ void AccessibilityRenderObject::addChildren()
         addChildIfNeeded(object);
 
     addNodeOnlyChildren();
-#endif // !USE(ATSPI)
 
     addAttachmentChildren();
     addImageMapChildren();
     addTextFieldChildren();
     addRemoteSVGChildren();
-#if PLATFORM(MAC)
-    updateAttachmentViewParents();
-#endif
     updateOwnedChildrenIfNecessary();
 
     // Handle aria-colindex for all table rows (whether using owned objects or not).
@@ -3082,22 +2589,6 @@ bool AccessibilityRenderObject::hasSameFont(AXCoreObject& object)
 
     return m_renderer->style().fontDescription().families() == renderer->style().fontDescription().families();
 }
-
-#if ENABLE(APPLE_PAY)
-bool AccessibilityRenderObject::isApplePayButton() const
-{
-    if (!m_renderer)
-        return false;
-    return m_renderer->style().usedAppearance() == StyleAppearance::ApplePayButton;
-}
-
-ApplePayButtonType AccessibilityRenderObject::applePayButtonType() const
-{
-    if (CheckedPtr renderElement = dynamicDowncast<RenderElement>(renderer()))
-        return renderElement->style().applePayButtonType();
-    return ApplePayButtonType::Plain;
-}
-#endif
 
 bool AccessibilityRenderObject::hasSameFontColor(AXCoreObject& object)
 {
@@ -3184,42 +2675,5 @@ bool AccessibilityRenderObject::isIgnoredElementWithinMathTree() const
     return m_renderer && m_renderer->isAnonymous() && m_renderer->parent() && is<RenderMathMLBlock>(m_renderer->parent());
 }
 #endif
-
-#if PLATFORM(IOS_FAMILY)
-String AccessibilityRenderObject::interactiveVideoDuration() const
-{
-    return AccessibilityMediaHelpers::interactiveVideoDuration(protect(mediaElement()));
-}
-
-void AccessibilityRenderObject::toggleMute()
-{
-    AccessibilityMediaHelpers::toggleMute(protect(mediaElement()));
-}
-
-bool AccessibilityRenderObject::isPlaying() const
-{
-    return AccessibilityMediaHelpers::isPlaying(protect(mediaElement()));
-}
-
-bool AccessibilityRenderObject::isMuted() const
-{
-    return AccessibilityMediaHelpers::isMuted(protect(mediaElement()));
-}
-
-bool AccessibilityRenderObject::isMediaObject() const
-{
-    return is<HTMLMediaElement>(node());
-}
-
-bool AccessibilityRenderObject::isAutoplayEnabled() const
-{
-    return AccessibilityMediaHelpers::isAutoplayEnabled(protect(mediaElement()));
-}
-
-void AccessibilityRenderObject::enterFullscreen() const
-{
-    AccessibilityMediaHelpers::enterFullscreen(protect(videoElement()));
-}
-#endif // PLATFORM(IOS_FAMILY)
 
 } // namespace WebCore

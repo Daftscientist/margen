@@ -72,20 +72,11 @@ void AccessibilityTableColumn::setColumnIndex(unsigned columnIndex)
     if (m_columnIndex == columnIndex)
         return;
     m_columnIndex = columnIndex;
-
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (CheckedPtr cache = axObjectCache())
-        cache->columnIndexChanged(*this);
-#endif
 }
 
 bool AccessibilityTableColumn::computeIsIgnored() const
 {
-#if PLATFORM(IOS_FAMILY) || USE(ATSPI)
     return true;
-#else
-    return !m_parent || RefPtr { *m_parent }->isIgnored();
-#endif
 }
 
 void AccessibilityTableColumn::addChildren()

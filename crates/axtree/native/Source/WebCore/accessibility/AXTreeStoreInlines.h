@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include <WebCore/AXIsolatedTree.h>
+#include <WebCore/AXObjectCache.h>
 
 namespace WebCore {
 
@@ -37,12 +37,6 @@ inline void AXTreeStore<T>::set(AXTreeID treeID, const AXTreeWeakPtr& tree)
         [&] (const WeakPtr<AXObjectCache>& typedTree) {
             liveTreeMap().set(treeID, typedTree);
         }
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-        , [&] (const ThreadSafeWeakPtr<AXIsolatedTree>& typedTree) {
-            Locker locker { s_storeLock };
-            isolatedTreeMap().set(treeID, typedTree.get());
-        }
-#endif
     );
 }
 
@@ -55,12 +49,6 @@ inline void AXTreeStore<T>::add(AXTreeID treeID, const AXTreeWeakPtr& tree)
         [&] (const WeakPtr<AXObjectCache>& typedTree) {
             liveTreeMap().add(treeID, typedTree);
         }
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-        , [&] (const ThreadSafeWeakPtr<AXIsolatedTree>& typedTree) {
-            Locker locker { s_storeLock };
-            isolatedTreeMap().add(treeID, typedTree.get());
-        }
-#endif
     );
 }
 
@@ -71,10 +59,6 @@ inline void AXTreeStore<T>::remove(AXTreeID treeID)
         liveTreeMap().remove(treeID);
         return;
     }
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    Locker locker { s_storeLock };
-    isolatedTreeMap().remove(treeID);
-#endif
 }
 
 template<typename T>
@@ -82,10 +66,6 @@ inline bool AXTreeStore<T>::contains(AXTreeID treeID)
 {
     if (isMainThread())
         return liveTreeMap().contains(treeID);
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    Locker locker { s_storeLock };
-    return isolatedTreeMap().contains(treeID);
-#endif
 }
 
 template<typename T>
@@ -105,18 +85,6 @@ inline void AXTreeStore<T>::forEachAXObjectCache(const Function<void(AXObjectCac
     }
 }
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-template<typename T>
-inline RefPtr<AXIsolatedTree> AXTreeStore<T>::isolatedTreeForID(std::optional<AXTreeID> treeID)
-{
-    if (!treeID)
-        return nullptr;
-
-    Locker locker { s_storeLock };
-    return isolatedTreeMap().get(*treeID).get();
-}
-#endif
-
 template<typename T>
 inline HashMap<AXTreeID, WeakPtr<AXObjectCache>>& AXTreeStore<T>::liveTreeMap()
 {
@@ -126,24 +94,11 @@ inline HashMap<AXTreeID, WeakPtr<AXObjectCache>>& AXTreeStore<T>::liveTreeMap()
     return map;
 }
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-template<typename T>
-inline HashMap<AXTreeID, ThreadSafeWeakPtr<AXIsolatedTree>>& AXTreeStore<T>::isolatedTreeMap()
-{
-    static NeverDestroyed<HashMap<AXTreeID, ThreadSafeWeakPtr<AXIsolatedTree>>> map;
-    return map;
-}
-#endif
-
 template<typename T>
 Lock AXTreeStore<T>::s_storeLock;
 
 inline AXTreePtr axTreeForID(std::optional<AXTreeID> treeID)
 {
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (!isMainThread())
-        return AXTreeStore<AXIsolatedTree>::isolatedTreeForID(treeID);
-#endif
     return AXTreeStore<AXObjectCache>::axObjectCacheForID(treeID);
 }
 

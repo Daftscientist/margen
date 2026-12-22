@@ -121,10 +121,6 @@ bool AXSearchManager::matchForSearchKeyAtIndex(Ref<AXCoreObject> axObject, const
         return axObject->isLandmark();
     case AccessibilitySearchKey::Link: {
         bool isLink = axObject->isLink();
-#if PLATFORM(IOS_FAMILY)
-        if (!isLink)
-            isLink = axObject->isDescendantOfRole(AccessibilityRole::Link);
-#endif
         return isLink;
     }
     case AccessibilitySearchKey::List:
@@ -198,23 +194,6 @@ static void appendAccessibilityObject(Ref<AXCoreObject> object, AccessibilityObj
     else if (RefPtr axObject = dynamicDowncast<AccessibilityObject>(object)) {
         // Find the next descendant of this attachment object so search can continue through frames.
         RefPtr widget = axObject->widgetForAttachmentView();
-
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-        if (widget && widget->isRemoteFrameView()) {
-            // For an out-of-process (site-isolated) iframe, the content lives in another process, so we can't
-            // descend into it. Append the AXRemoteFrame placeholder instead so the search records the iframe in
-            // tree order; the client descends into it via the placeholder's platform element (AXRemoteElement).
-            CheckedPtr cache = axObject->axObjectCache();
-            if (RefPtr remoteFrameHost = cache ? cache->getOrCreate(*widget) : nullptr) {
-                remoteFrameHost->updateChildrenIfNecessary();
-                if (RefPtr scrollView = dynamicDowncast<AccessibilityScrollView>(*remoteFrameHost)) {
-                    if (RefPtr remoteFrame = scrollView->remoteFrame())
-                        results.append(remoteFrame.releaseNonNull());
-                }
-            }
-            return;
-        }
-#endif // ENABLE(ACCESSIBILITY_LOCAL_FRAME)
 
         // Only a local frame view has a document here: the host answers for it, and for nothing else.
         CheckedPtr cache = axObject->axObjectCache();
@@ -313,18 +292,11 @@ DidTimeout AXSearchManager::revealHiddenMatchWithTimeout(AXCoreObject& matchedOb
         for (RefPtr ancestor = object; ancestor; ancestor = downcast<AccessibilityObject>(ancestor->parentObjectIncludingCrossFrame())) {
             if (RefPtr document = ancestor->document(); document && needsLayoutOrStyleRecalc(*document)) {
                 document->updateLayoutIgnorePendingStylesheets();
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-                cache->scheduleObjectRegionsUpdate(/* scheduleImmediately */ true);
-#endif
             }
             ancestor->recomputeIsIgnored();
         }
 
         cache->performDeferredCacheUpdate(ForceLayout::Yes);
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-        if (RefPtr tree = AXTreeStore<AXIsolatedTree>::isolatedTreeForID(treeID))
-            tree->processQueuedNodeUpdates();
-#endif
     };
 
     if (lastRevealAttemptTimedOut()) {
@@ -412,24 +384,6 @@ AccessibilitySearchResultStream AXSearchManager::findMatchingObjectsInternalAsSt
 
     bool isForward = criteria.searchDirection == AccessibilitySearchDirection::Next;
 
-#if PLATFORM(COCOA)
-    // For backward search starting from a remote frame, we need to handle that frame first so its
-    // content isn't skipped (otherwise the backward search would only see elements before it in the parent).
-    if (!isForward && startObject != anchorObject && startObject->isRemoteFrame()) {
-        if (std::optional frameID = startObject->remoteFrameID(); frameID && startObject->remoteFramePID()) {
-#if PLATFORM(IOS_FAMILY)
-            // iOS returns the remote frame's AXRemoteElement placeholder inline; VoiceOver descends into it.
-            stream.appendRemoteFrame(*frameID, startObject);
-#else
-            // macOS forwards the search into the remote frame via IPC.
-            stream.appendRemoteFrame(*frameID);
-            if (remoteFrameCallback)
-                remoteFrameCallback(*frameID, stream.entryCount(), localResultCount);
-#endif
-        }
-    }
-#endif // PLATFORM(COCOA)
-
     // Handle the case where the startObject we received is ignored, because the search algorithm only
     // walks the unignored tree. This happens when the start becomes ignored after a dynamic update,
     // for example in response to a focus handler the assistive technology triggered by moving onto a
@@ -481,32 +435,7 @@ AccessibilitySearchResultStream AXSearchManager::findMatchingObjectsInternalAsSt
         while (!searchStack.isEmpty()) {
             Ref searchObject = searchStack.takeLast();
 
-#if PLATFORM(COCOA)
-            // Check if this is a remote frame - if so, record it in the stream to maintain tree order.
-            if (searchObject->isRemoteFrame()) {
-                std::optional frameID = searchObject->remoteFrameID();
-#if PLATFORM(IOS_FAMILY)
-                // iOS returns the remote frame's AXRemoteElement placeholder inline and lets VoiceOver
-                // descend into it; there's no in-WebProcess cross-process coordination like on macOS.
-                if (frameID && searchObject->remoteFramePID())
-                    stream.appendRemoteFrame(*frameID, RefPtr { searchObject.ptr() });
-                UNUSED_PARAM(remoteFrameCallback);
-#else // !PLATFORM(IOS_FAMILY)
-                // macOS forwards the search into the remote frame via IPC.
-                if (frameID && searchObject->remoteFramePID()) {
-                    stream.appendRemoteFrame(*frameID);
-                    // Invoke callback to allow eager IPC dispatch while search continues.
-                    if (remoteFrameCallback)
-                        remoteFrameCallback(*frameID, stream.entryCount(), localResultCount);
-                }
-#endif // PLATFORM(IOS_FAMILY)
-                // Don't descend into remote frames - we'll forward the search to them
-                // via IPC in |remoteFrameCallback|.
-                continue;
-            }
-#else // !PLATFORM(COCOA)
             UNUSED_PARAM(remoteFrameCallback);
-#endif // PLATFORM(COCOA)
 
             if (addMatchToStream(searchObject))
                 break;

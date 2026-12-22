@@ -32,8 +32,6 @@
 #include <WebCore/ScrollView.h>
 
 namespace WebCore {
-
-class AXLocalFrame;
 class AXRemoteFrame;
 class AccessibilityScrollbar;
 class Scrollbar;
@@ -56,36 +54,6 @@ public:
     String extraDebugInfo() const final;
 
     AccessibilityObject* parentObject() const final;
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-    AccessibilityObject* crossFrameParentObject() const final;
-    AccessibilityObject* crossFrameChildObject() const final;
-
-    // The AXLocalFrame that proxies this hosted (iframe) frame's content in the parent frame's
-    // accessibility tree. Only non-null on a FrameHost scroll view (i.e. when !isRoot()).
-    AXLocalFrame* localFrame() const { return m_localFrame.get(); }
-
-    // Returns the screen position and transform for this frame.
-    // Reads from the AXObjectCache's cached value, populated asynchronously via IPC.
-    // On first access when cache is empty, fires an async requestFrameScreenPosition.
-    AXFrameGeometry frameGeometry() const;
-    IntPoint frameScreenPosition() const final { return frameGeometry().screenPosition; }
-    AffineTransform frameScreenTransform() const final { return frameGeometry().screenTransform; }
-    IntPoint frameViewOriginScrollPosition() const;
-
-    bool isFrameGeometryInitialized() const final;
-
-    void setInheritedFrameState(InheritedFrameState);
-    const InheritedFrameState& inheritedFrameState() const LIFETIME_BOUND { return m_inheritedFrameState; }
-    bool isARIAHidden() const final;
-    void updateHostedFrameInheritedState();
-
-    // Returns true if the iframe element (or ancestors) cause the content to be hidden.
-    // We can't use isIgnored() because FrameHost scroll views are always ignored (see computeIsIgnored).
-    bool isHostingFrameHidden() const { return isAXHidden(); }
-    bool isHostingFrameInert() const;
-    bool isHostingFrameRenderHidden() const;
-    bool isIgnoredFromHostingFrame() const { return isHostingFrameHidden() || isHostingFrameInert() || isHostingFrameRenderHidden(); }
-#endif // ENABLE(ACCESSIBLITY_LOCAL_FRAME)
 
 private:
     explicit AccessibilityScrollView(AXID, ScrollView&, AXObjectCache&);
@@ -113,7 +81,6 @@ private:
     void setFocused(bool) final;
     bool canSetFocusAttribute() const final;
     bool isFocused() const final;
-    void addLocalFrameChild();
     void addRemoteFrameChild();
     const AccessibilityScrollView* frameRootScrollView() const;
 
@@ -136,10 +103,6 @@ private:
     WeakPtr<HTMLFrameOwnerElement, WeakPtrImplWithEventTargetData> m_frameOwnerElement;
     RefPtr<AccessibilityObject> m_horizontalScrollbar;
     RefPtr<AccessibilityObject> m_verticalScrollbar;
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-    RefPtr<AXLocalFrame> m_localFrame;
-    InheritedFrameState m_inheritedFrameState;
-#endif
     RefPtr<AXRemoteFrame> m_remoteFrame;
 };
 

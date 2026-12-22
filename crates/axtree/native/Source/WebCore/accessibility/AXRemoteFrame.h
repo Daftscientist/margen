@@ -36,15 +36,6 @@ class AXRemoteFrame final : public AccessibilityMockObject {
 public:
     static Ref<AXRemoteFrame> create(AXID, AXObjectCache&);
 
-#if PLATFORM(COCOA)
-    void initializePlatformElementWithRemoteToken(AccessibilityRemoteToken, int);
-    AccessibilityRemoteToken generateRemoteToken() const;
-    RetainPtr<id> remoteFramePlatformElement() const final { return m_remoteFramePlatformElement; }
-    pid_t remoteFramePID() const final { return m_processIdentifier; }
-    std::optional<FrameIdentifier> remoteFrameID() const final { return m_frameID; }
-    void setFrameID(FrameIdentifier frameID) { m_frameID = frameID; }
-#endif
-
 private:
     virtual ~AXRemoteFrame() = default;
     explicit AXRemoteFrame(AXID, AXObjectCache&);
@@ -53,12 +44,6 @@ private:
     bool computeIsIgnored() const final;
     bool isAXRemoteFrame() const final { return true; }
     LayoutRect elementRect() const final;
-
-#if PLATFORM(COCOA)
-    RetainPtr<id> m_remoteFramePlatformElement;
-    pid_t m_processIdentifier { 0 };
-    std::optional<FrameIdentifier> m_frameID { };
-#endif
 };
 
 } // namespace WebCore

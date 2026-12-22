@@ -478,36 +478,6 @@ AXCoreObject::AccessibilityChildrenVector AXCoreObject::crossFrameUnignoredChild
 {
     AXCoreObject::AccessibilityChildrenVector result = stitchedUnignoredChildren();
 
-#if ENABLE_ACCESSIBILITY_LOCAL_FRAME
-    // When a cross-frame child (i.e. a local frame's root) is ignored, e.g. via
-    // role="presentation", hoist its content rather than returning the ignored root,
-    // which would cause parent-child mismatches in the AT-exposed accessibility tree.
-    // crossFrameParentObjectUnignored() is the matching parent-side hoist that keeps the
-    // hoisted content reciprocal.
-    auto appendCrossFrameContent = [](AccessibilityChildrenVector& out, AXCoreObject& crossFrameChild) {
-        if (crossFrameChild.isIgnored()) {
-            for (auto& grandchild : crossFrameChild.stitchedUnignoredChildren())
-                out.append(grandchild);
-        } else
-            out.append(crossFrameChild);
-    };
-
-    if (result.isEmpty()) {
-        if (RefPtr crossFrameChild = crossFrameChildObject())
-            appendCrossFrameContent(result, *crossFrameChild);
-    } else {
-        AccessibilityChildrenVector splicedResult;
-        splicedResult.reserveInitialCapacity(result.size());
-        for (size_t i = 0; i < result.size(); i++) {
-            if (RefPtr crossFrameChild = protect(result[i])->crossFrameChildObject())
-                appendCrossFrameContent(splicedResult, *crossFrameChild);
-            else
-                splicedResult.append(WTF::move(result[i]));
-        }
-        result = WTF::move(splicedResult);
-    }
-#endif
-
     return result;
 }
 
@@ -521,13 +491,8 @@ size_t AXCoreObject::crossFrameUnignoredChildrenCount()
 
 std::optional<bool> AXCoreObject::cachedHasCrossFrameChild()
 {
-#if ENABLE_ACCESSIBILITY_LOCAL_FRAME
-    // The base (live) tree has no cached has-cross-frame-child flag, so it can't answer cheaply.
-    return std::nullopt;
-#else
     // Cross-frame children only exist with ACCESSIBILITY_LOCAL_FRAME.
     return false;
-#endif
 }
 
 AXCoreObject* AXCoreObject::crossFrameParentObjectUnignored() const
@@ -543,15 +508,7 @@ AXCoreObject* AXCoreObject::crossFrameParentObjectUnignored() const
     for (RefPtr ancestor = parentObject(); ancestor; ancestor = ancestor->parentObject()) {
         if (!ancestor->isIgnored())
             return ancestor.unsafeGet();
-#if ENABLE_ACCESSIBILITY_LOCAL_FRAME
-        if (auto* crossParent = ancestor->crossFrameParentObject())
-            return crossParent;
-#endif
     }
-
-#if ENABLE_ACCESSIBILITY_LOCAL_FRAME
-    return crossFrameParentObject();
-#endif
 
     return nullptr;
 }
@@ -559,13 +516,6 @@ AXCoreObject* AXCoreObject::crossFrameParentObjectUnignored() const
 AXCoreObject::AccessibilityChildrenVector AXCoreObject::crossFrameChildrenIncludingIgnored(bool updateChildrenIfNeeded)
 {
     AXCoreObject::AccessibilityChildrenVector result = childrenIncludingIgnored(updateChildrenIfNeeded);
-
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-    if (result.isEmpty()) {
-        if (RefPtr crossFrameChild = crossFrameChildObject())
-            result.append(crossFrameChild.releaseNonNull());
-    }
-#endif // ENABLE(ACCESSIBILITY_LOCAL_FRAME)
 
     return result;
 }
@@ -586,11 +536,7 @@ AXCoreObject* AXCoreObject::parentObjectIncludingCrossFrame() const
 {
     if (SUPPRESS_UNCOUNTED_LOCAL auto* parent = parentObject())
         return parent;
-#if ENABLE_ACCESSIBILITY_LOCAL_FRAME
-    return crossFrameParentObject();
-#else
     return nullptr;
-#endif
 }
 
 AXCoreObject* AXCoreObject::nextSiblingUnignored() const
@@ -1017,9 +963,7 @@ bool AXCoreObject::canHaveSelectedChildren() const
     case AccessibilityRole::Menu:
     case AccessibilityRole::MenuBar:
     case AccessibilityRole::ComboBox:
-#if USE(ATSPI)
     case AccessibilityRole::MenuListPopup:
-#endif
         return true;
     default:
         return false;
@@ -1819,129 +1763,6 @@ String AXCoreObject::languageIncludingAncestors() const
     return parent ? parent->languageIncludingAncestors() : nullAtom();
 }
 
-#if PLATFORM(COCOA)
-static bool NODELETE isVisibleText(AccessibilityTextSource textSource)
-{
-    switch (textSource) {
-    case AccessibilityTextSource::Visible:
-    case AccessibilityTextSource::Children:
-    case AccessibilityTextSource::LabelByElement:
-    case AccessibilityTextSource::Heading:
-        return true;
-    case AccessibilityTextSource::Alternative:
-    case AccessibilityTextSource::Summary:
-    case AccessibilityTextSource::Help:
-    case AccessibilityTextSource::TitleTag:
-    case AccessibilityTextSource::Placeholder:
-    case AccessibilityTextSource::Title:
-    case AccessibilityTextSource::Subtitle:
-    case AccessibilityTextSource::Action:
-        return false;
-    }
-}
-
-static bool NODELETE isDescriptiveText(AccessibilityTextSource textSource)
-{
-    switch (textSource) {
-    case AccessibilityTextSource::Alternative:
-    case AccessibilityTextSource::Visible:
-    case AccessibilityTextSource::Children:
-    case AccessibilityTextSource::LabelByElement:
-        return true;
-    case AccessibilityTextSource::Summary:
-    case AccessibilityTextSource::Help:
-    case AccessibilityTextSource::TitleTag:
-    case AccessibilityTextSource::Placeholder:
-    case AccessibilityTextSource::Title:
-    case AccessibilityTextSource::Subtitle:
-    case AccessibilityTextSource::Action:
-    case AccessibilityTextSource::Heading:
-        return false;
-    }
-}
-
-String AXCoreObject::descriptionAttributeValue(Vector<AccessibilityText>* computedText) const
-{
-    if (isStaticText()) {
-        // Static text objects shouldn't return a description. Their content is communicated via AXValue.
-        return { };
-    }
-
-    Vector<AccessibilityText> textOrder;
-    if (!computedText) {
-        accessibilityText(textOrder);
-        computedText = &textOrder;
-    }
-
-    // Determine if any visible text is available, which influences our usage of title tag.
-    bool visibleTextAvailable = false;
-    for (const auto& text : *computedText) {
-        if (isVisibleText(text.textSource) && !text.text.isEmpty()) {
-            visibleTextAvailable = true;
-            break;
-        }
-    }
-
-    StringBuilder returnText;
-    for (const auto& text : *computedText) {
-        if (text.textSource == AccessibilityTextSource::Alternative || text.textSource == AccessibilityTextSource::Heading) {
-            returnText.append(text.text);
-            break;
-        }
-
-        switch (text.textSource) {
-        // These are sub-components of one element (Attachment) that are re-combined in OSX and iOS.
-        case AccessibilityTextSource::Title:
-        case AccessibilityTextSource::Subtitle:
-        case AccessibilityTextSource::Action: {
-            if (!text.text.length())
-                break;
-            if (returnText.length())
-                returnText.append(", "_s);
-            returnText.append(text.text);
-            break;
-        }
-        default:
-            break;
-        }
-
-        if (text.textSource == AccessibilityTextSource::TitleTag && !visibleTextAvailable) {
-            returnText.append(text.text);
-            break;
-        }
-    }
-
-    return returnText.toString();
-}
-
-String AXCoreObject::helpTextAttributeValue() const
-{
-    Vector<AccessibilityText> textOrder;
-    accessibilityText(textOrder);
-
-    // Determine if any descriptive text is available, which influences our usage of title tag.
-    bool descriptiveTextAvailable = false;
-    for (const auto& text : textOrder) {
-        if (isDescriptiveText(text.textSource) && !text.text.isEmpty()) {
-            descriptiveTextAvailable = true;
-            break;
-        }
-    }
-
-    for (const auto& text : textOrder) {
-        if (text.textSource == AccessibilityTextSource::Help || text.textSource == AccessibilityTextSource::Summary)
-            return text.text;
-
-        // If an element does NOT have other descriptive text the title tag should be used as its descriptive text.
-        // But, if those ARE available, then the title tag should be used for help text instead.
-        if (text.textSource == AccessibilityTextSource::TitleTag && descriptiveTextAvailable)
-            return text.text;
-    }
-
-    return { };
-}
-#endif // PLATFORM(COCOA)
-
 String AXCoreObject::title(Vector<AccessibilityText>* computedText) const
 {
     if (isWebArea()) {
@@ -1998,13 +1819,7 @@ String AXCoreObject::title(Vector<AccessibilityText>* computedText) const
 AXCoreObject* AXCoreObject::titleUIElement() const
 {
     auto labels = relatedObjects(AXRelation::LabeledBy);
-#if PLATFORM(COCOA)
-    // We impose the restriction that if there is more than one label, then we should return none.
-    // FIXME: the behavior should be the same in all platforms.
-    return labels.size() == 1 ? labels.first().unsafePtr() : nullptr;
-#else
     return labels.size() ? labels.first().unsafePtr() : nullptr;
-#endif
 }
 
 String AXCoreObject::expandedTextValue() const
@@ -2281,26 +2096,11 @@ AXCoreObject::AccessibilityChildrenVector AXCoreObject::findMatchingObjectsWithi
             results.append(object.releaseNonNull());
             continue;
         }
-#if PLATFORM(IOS_FAMILY)
-        // iOS surfaces the remote frame placeholder inline so makeNSArray() emits its AXRemoteElement and
-        // ATs can descend into the out-of-process iframe. Skip it if there's no platform element.
-        // On other platforms, remote frame entries are ignored since callers expect only local objects.
-        if (RefPtr remoteFrameObject = entry.remoteFrameObject()) {
-            if (remoteFrameObject->remoteFramePlatformElement())
-                results.append(remoteFrameObject.releaseNonNull());
-        }
-#endif
     }
     return results;
 }
 
 namespace Accessibility {
-
-#if !PLATFORM(MAC) && !USE(ATSPI)
-// FIXME: implement in other platforms.
-PlatformRoleMap createPlatformRoleMap() { return PlatformRoleMap(); }
-#endif
-
 void initializeRoleMap()
 {
     roleToPlatformString(AccessibilityRole::Button);

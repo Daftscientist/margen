@@ -152,10 +152,8 @@ public:
     void NODELETE resetEffectiveRowSpan();
     void setAXColIndexFromRow(int);
     void setColumnIndex(unsigned);
-#if USE(ATSPI)
     int axColumnSpan() const;
     int axRowSpan() const;
-#endif
     // End table-cell-related methods.
 
     void setFocused(bool) override;
@@ -237,10 +235,6 @@ public:
     bool isLabelContainingOnlyStaticText() const;
     bool isNativeLabel() const override;
 
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    TextEmissionBehavior textEmissionBehavior() const final;
-#endif
-
     bool usesAltForTextComputation() const;
     bool hasTextAlternative() const;
     String ariaAccessibilityDescription() const;
@@ -317,10 +311,6 @@ protected:
     AccessibilityObject* captionForFigure() const;
     virtual void labelText(Vector<AccessibilityText>&) const;
 
-#if PLATFORM(IOS_FAMILY)
-    HTMLMediaElement* mediaElement() const;
-    HTMLVideoElement* videoElement() const;
-#endif
     void addTableChildrenAndCellSlots();
 
     // Start of table-cell-related methods.

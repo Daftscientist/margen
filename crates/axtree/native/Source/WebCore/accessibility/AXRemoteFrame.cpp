@@ -43,10 +43,6 @@ Ref<AXRemoteFrame> AXRemoteFrame::create(AXID axID, AXObjectCache& cache)
 
 bool AXRemoteFrame::computeIsIgnored() const
 {
-#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-    if (RefPtr hostingScrollView = dynamicDowncast<AccessibilityScrollView>(parentObject()))
-        return hostingScrollView->isIgnoredFromHostingFrame();
-#endif
     return false;
 }
 
