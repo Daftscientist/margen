@@ -29,6 +29,7 @@
 
 #include "CSSMarkup.h"
 #include "CSSPrimitiveNumericTypes+Serialization.h"
+#include <wtf/text/MakeString.h>
 #include <wtf/text/StringBuilder.h>
 
 namespace WebCore {
