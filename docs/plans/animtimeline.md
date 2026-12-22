@@ -14,6 +14,16 @@ The crate exists (`crates/animtimeline`) and passes its tests on its own (`marge
 
 Not done yet, from "Tests to add": implicit keyframes, custom property registration during an animation, and the test without the crate. Scope left out of the first part is in [STUBS.md](../STUBS.md) ("animtimeline").
 
+## Status 2026-12-21: animations made by the host, `@starting-style`, the cascade after animations
+
+Done on top of the first part ([DECISIONS.md](../DECISIONS.md), "animtimeline: animations made by the host, and the style change event of the composer"; limits in [STUBS.md](../STUBS.md), "animtimeline (2026-12-21)"):
+
+- **The Web Animations API for a host without a script engine.** `animate()`, `new_animation()` and the `Animation` methods for effect timing, keyframes, playback rate, start time, `reverse()`, the replace state, `persist()` and `commitStyles()` (`src/web_animations.rs`, `shim/animtimeline_ffi.cpp`, `KeyframeEffect::setKeyframesFromHost`). 13 tests in `tests/web_animations.rs` run the real engine code.
+- **`advance(document, ms)`**, the step `Window.advance(ms)` is to call.
+- **The renderer-free style change event** now makes the starting style (`@starting-style` transitions) and applies the cascade after animations, as `Style::TreeResolver::createAnimatedElementUpdate` does.
+
+Left, and who has it: the animation tests of the web-platform-tests (`css/css-animations`, `css/css-transitions`, `web-animations`) in the engine job (the lists are in `scripts/verify/` and `scripts/reftest-manifest.py`); a `Window` crate (and the engine's `Page`) that calls `advance`; a pseudo-element computed-value API in `cssstyle`, which animations on pseudo-elements need to be read without resolving on demand; the match result passed through `DOMAnimationLayer` (it saves the second resolution this crate makes); scroll and view timelines and compositing, which wait for `rendertree`.
+
 ## Purpose
 
 `animtimeline` is the running part of animation: CSS animations, CSS transitions and the Web Animations API (`Animation`, `KeyframeEffect`, `DocumentTimeline`, `ScrollTimeline`, `ViewTimeline`, `getAnimations()`). It decides which animations exist for each element, how far along each one is at a given time, which value each animated property has at that moment, and which animation events fire.

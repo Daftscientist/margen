@@ -138,7 +138,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 | 1. Document | `htmlparse`, `markdom`, `domtree`, `svgdom` | **Done** (2026-12-17). Parse, query, change and serialize HTML with no style or layout code linked. SVG elements and their attributes, no SVG drawing yet |
 | 2. Style | `cssparse` | **Done.** Style sheets, rules, selectors and values |
 | | `cssstyle` | **First part.** Selector matching, the cascade and computed style, measured against the screen you give (viewport, zoom, pixel ratio, dark or print) and kept up to date with CSSOM edits |
-| | `animtimeline` | **First part.** CSS animations and transitions, stepped by the time your program gives |
+| | `animtimeline` | **First part.** CSS animations and transitions, and animations your program makes (`animate()`), stepped by the time your program gives |
 | | `stylecompose` | Planned |
 | 3. Layout | `boxlayout` | **First part.** Block and inline layout, floats and line breaking, without a render tree. Tables, flex and grid are not built yet |
 | | `rendertree` | **First part.** The contract between the render stages; the box tree itself is not in it yet |
