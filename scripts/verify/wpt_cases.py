@@ -23,6 +23,12 @@ SELECTORS_PARSING_DIR = "css/selectors/parsing"
 ANIMATIONS_AREA = "Animations and transitions"
 ANIMATION_MODULES = ["css-animations", "css-transitions"]
 
+# The README's name for the SVG area: the reftests of svg/ and the parsing and computed-value tests of SVG's own
+# properties (fill, stroke, the geometry properties, markers, gradients, text) in its subdirectories.
+SVG_AREA = "SVG"
+SVG_PARSING_DIRS = ["svg/geometry/parsing", "svg/interact/parsing", "svg/painting/parsing", "svg/path/parsing",
+                    "svg/pservers/parsing", "svg/text/parsing"]
+
 # The CSS modules whose parsing/ tests are read for the CSSOM (specified values) and computed-style areas.
 CSS_PARSING_MODULES = [
     "CSS2", "css-align", "css-animations", "css-backgrounds", "css-box", "css-cascade", "css-color", "css-conditional",
@@ -276,13 +282,15 @@ def css_helper_cases(wpt):
         full = os.path.join(wpt, directory)
         if not os.path.isdir(full):
             return []
-        return sorted(os.path.join(directory, f) for f in os.listdir(full) if f.endswith((".html", ".htm")))
+        return sorted(os.path.join(directory, f) for f in os.listdir(full) if f.endswith((".html", ".htm", ".svg")))
 
     property_area = lambda kind: "Cascade and computed style" if kind == "computed" else "CSSOM"
     animation_area = lambda kind: ANIMATIONS_AREA
-    for module in CSS_PARSING_MODULES:
-        area_for = animation_area if module in ANIMATION_MODULES else property_area
-        for path in files("css/%s/parsing" % module):
+    directories = [("css/%s/parsing" % module, animation_area if module in ANIMATION_MODULES else property_area)
+                   for module in CSS_PARSING_MODULES]
+    directories += [(directory, lambda kind: SVG_AREA) for directory in SVG_PARSING_DIRS]
+    for directory, area_for in directories:
+        for path in files(directory):
             text = open(os.path.join(wpt, path), encoding="utf-8", errors="replace").read()
             if "/css/support/parsing-testcommon.js" not in text and "/css/support/computed-testcommon.js" not in text:
                 continue
