@@ -139,7 +139,7 @@ Measured on 2026-12-22 at commit [`ca509a15`](https://github.com/Daftscientist/m
   <!-- readme-stats:begin -->
   <img alt="38 crates" src="https://img.shields.io/badge/crates-38-536F0A?labelColor=181B17">
   <img alt="923 test functions in the crates" src="https://img.shields.io/badge/tests-923-536F0A?labelColor=181B17">
-  <img alt="1,179,089 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C179%2C089-536F0A?labelColor=181B17">
+  <img alt="1,179,654 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C179%2C654-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-22" src="https://img.shields.io/badge/counted-2026--12--22-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>
