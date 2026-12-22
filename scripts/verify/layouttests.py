@@ -38,7 +38,8 @@ BUILD_DIR = os.path.join(ROOT, os.environ.get("BUILD_DIR") or os.path.join("buil
 LIST = os.path.join(ROOT, "tests", "layouttests", "tests.tsv")
 EXCLUDED = os.path.join(ROOT, "tests", "layouttests", "excluded.tsv")
 BASELINE = os.path.join(ROOT, "tests", "layouttests", "pass.txt")
-DIRECTORIES = ["fast/block", "fast/inline", "fast/css", "fast/selectors", "fast/text"]
+DIRECTORIES = ["fast/block", "fast/inline", "fast/css", "fast/selectors", "fast/text", "fast/css-generated-content",
+               "fast/lists", "fast/dynamic"]
 EXTENSIONS = (".html", ".htm", ".xhtml", ".xht", ".svg")
 CHUNK = 200
 EDGE_TIMEOUT = 40.0

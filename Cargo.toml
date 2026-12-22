@@ -16,6 +16,7 @@ members = [
     "crates/paintlist",
     "crates/pixpaint",
     "crates/rendertree",
+    "crates/stylecompose",
     "crates/svgdom",
     "crates/support/*",
     "crates/internal/*",

@@ -229,6 +229,15 @@ WEBKIT_EXECUTABLE(margen_g4_p11_plumbing)
 set_target_properties(margen_g4_p11_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
 target_compile_options(margen_g4_p11_plumbing PRIVATE -Wall -Wextra -Werror)
 
+# The style composer's check (crates/stylecompose): a page stays live through the web's API, and a change restyles only what it can affect.
+set(margen_stylecompose_plumbing_SOURCES stylecompose_plumbing.cpp ${margen_COMMON_SOURCES})
+set(margen_stylecompose_plumbing_FRAMEWORKS ${margen_FRAMEWORKS})
+set(margen_stylecompose_plumbing_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+WEBKIT_EXECUTABLE_DECLARE(margen_stylecompose_plumbing)
+WEBKIT_EXECUTABLE(margen_stylecompose_plumbing)
+set_target_properties(margen_stylecompose_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
+target_compile_options(margen_stylecompose_plumbing PRIVATE -Wall -Wextra -Werror)
+
 if (NOT MARGEN_PROFILE_CORE)
     # Scriptable driver for poking at a page (development tool).
     set(margen_drive_SOURCES drive.cpp ${margen_COMMON_SOURCES})
