@@ -29,9 +29,9 @@
   <img alt="Compiler: clang 20" src="https://img.shields.io/badge/clang-20-353C2D?logo=llvm&logoColor=white&labelColor=181B17">
   <br>
   <!-- readme-stats:begin -->
-  <img alt="30 crates" src="https://img.shields.io/badge/crates-30-536F0A?labelColor=181B17">
-  <img alt="621 test functions in the crates" src="https://img.shields.io/badge/tests-621-536F0A?labelColor=181B17">
-  <img alt="942,685 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-942%2C685-536F0A?labelColor=181B17">
+  <img alt="31 crates" src="https://img.shields.io/badge/crates-31-536F0A?labelColor=181B17">
+  <img alt="625 test functions in the crates" src="https://img.shields.io/badge/tests-625-536F0A?labelColor=181B17">
+  <img alt="952,441 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-952%2C441-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-22" src="https://img.shields.io/badge/counted-2026--12--22-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
   <br>
@@ -51,10 +51,10 @@
 </p>
 
 <p align="center">
-  <sub><a href="crates/htmlparse/README.md">htmlparse</a> · <a href="crates/markdom/README.md">markdom</a> · <a href="crates/domtree/README.md">domtree</a> · <a href="crates/svgdom/README.md">svgdom</a> · <a href="crates/cssparse/README.md">cssparse</a> · <a href="crates/cssstyle/README.md">cssstyle</a> · <a href="crates/animtimeline/README.md">animtimeline</a> · <a href="crates/rendertree/README.md">rendertree</a> · <a href="crates/boxlayout/README.md">boxlayout</a> · <a href="crates/boxpaint/README.md">boxpaint</a> · <a href="crates/paintlist/README.md">paintlist</a> · <a href="crates/pixpaint/README.md">pixpaint</a> · <a href="crates/docshot/README.md">docshot</a></sub>
+  <sub><a href="crates/htmlparse/README.md">htmlparse</a> · <a href="crates/markdom/README.md">markdom</a> · <a href="crates/domtree/README.md">domtree</a> · <a href="crates/svgdom/README.md">svgdom</a> · <a href="crates/cssparse/README.md">cssparse</a> · <a href="crates/cssstyle/README.md">cssstyle</a> · <a href="crates/animtimeline/README.md">animtimeline</a> · <a href="crates/stylecompose/README.md">stylecompose</a> · <a href="crates/rendertree/README.md">rendertree</a> · <a href="crates/boxlayout/README.md">boxlayout</a> · <a href="crates/boxpaint/README.md">boxpaint</a> · <a href="crates/paintlist/README.md">paintlist</a> · <a href="crates/pixpaint/README.md">pixpaint</a> · <a href="crates/docshot/README.md">docshot</a></sub>
 </p>
 
-> **Early development, not released.** 30 crates exist, 2 of them platform hosts. The DOM works on its own, the first parts of style, layout, animation and drawing work, and simple pages already go all the way from HTML to a PNG ([example](examples/html-to-png/README.md)). Painting every kind of page and live interaction are still planned. No language binding runs on the engine yet: the packages for Bun, Node, Python, Go, C# and Swift are tested in CI against a test double. Margen is meant to be used from Rust, C, C++, Python and Bun. See [Status](#status).
+> **Early development, not released.** 31 crates exist, 2 of them platform hosts. The DOM works on its own, the first parts of style, layout, animation and drawing work, and simple pages already go all the way from HTML to a PNG ([example](examples/html-to-png/README.md)). Painting every kind of page and live interaction are still planned. No language binding runs on the engine yet: the packages for Bun, Node, Python, Go, C# and Swift are tested in CI against a test double. Margen is meant to be used from Rust, C, C++, Python and Bun. See [Status](#status).
 
 ## Contents
 
@@ -135,7 +135,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 
 ## Status
 
-30 crates exist today (13 crates you use; the rest are support crates, internal plumbing and tools, and the 2 platform hosts in [`crates/hosts/`](crates/hosts/README.md)); 4 more crates are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
+31 crates exist today (14 crates you use; the rest are support crates, internal plumbing and tools, and the 2 platform hosts in [`crates/hosts/`](crates/hosts/README.md)); 3 more crates are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
 
 | Crates | State |
 |---|---|
@@ -143,7 +143,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 | **2. Style**<br>`cssparse` | **Done.** Style sheets, rules, selectors and values |
 | `cssstyle` | **First part.** Selector matching, the cascade and computed style, measured against the screen you give (viewport, zoom, pixel ratio, dark or print) and kept up to date with CSSOM edits |
 | `animtimeline` | **First part.** CSS animations and transitions, and animations your program makes (`animate()`), stepped by the time your program gives |
-| `stylecompose` | Planned |
+| `stylecompose` | **In the whole engine** (2026-12-22). WebKit's own restyling: after a change to the document or a style sheet, only what changed is restyled and its boxes rebuilt, so the next read of geometry is up to date. The crate owns this code and tests its boundary; the code is built and tested with the whole engine by the engine job. It cannot be built on its own until `rendertree` holds the box tree, so a program made from the crates stays correct after a change but redoes the work |
 | **3. Layout**<br>`boxlayout` | **First part.** Block and inline layout, floats and line breaking, without a render tree. Tables, flex and grid are not built yet |
 | `rendertree` | **First part.** The contract between the render stages; the box tree itself is not in it yet |
 | **4. Paint**<br>`boxpaint` | **First part** (2026-12-21). New code in safe Rust: the boxes `boxlayout` lays out become drawing commands in CSS painting order (backgrounds, borders, text, floats, `z-index`, clipping). With it, simple pages render from an HTML string to a PNG: the [html-to-png example](examples/html-to-png/README.md) |
@@ -248,7 +248,7 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 | [`cssparse`](crates/cssparse/README.md) | CSS text | A parsed stylesheet; serialization back to CSS |
 | [`cssstyle`](crates/cssstyle/README.md) | A document, its CSS, and the screen: viewport, zoom, pixel ratio, colour scheme, media type | The computed style of every element |
 | [`animtimeline`](crates/animtimeline/README.md) | Computed styles and a time | Animated values |
-| `stylecompose` (planned) | A document | Style and the box tree kept up to date together as the document changes |
+| [`stylecompose`](crates/stylecompose/README.md) | A document in which something changed | Style and the box tree brought up to date together, for what changed only. Runs in the whole engine today; on its own once `rendertree` holds the box tree |
 
 ### 3. Styles into boxes
 

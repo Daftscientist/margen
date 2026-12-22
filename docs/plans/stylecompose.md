@@ -6,7 +6,7 @@
 
 The crate `crates/stylecompose` exists. It owns the composer's 31 files (15 translation units, about 9,100 lines), moved with `git mv` from `webkit/Source/WebCore/stylecompose` to the same paths under `crates/stylecompose/native`, with their records. The decision is in [DECISIONS.md](../DECISIONS.md), "2026-12-22: stylecompose is a crate now"; it replaces the first point of the decision of 2026-12-18 below (no crate before the renderers) and keeps the rest.
 
-What changed since 2026-12-18 is how the code is built and tested. The crates are the source of truth, `webkit/` holds only code no crate has claimed, and the engine job builds every crate's files with the rest of the engine and tests the result on every pull request. So the composer is compiled and tested from its crate today, and what waits for the renderers is only the crate's own Cargo build.
+What changed since 2026-12-18 is how the code is built and tested. The crates are the source of truth, `webkit/` holds only code no crate has claimed, and the engine job, which every change must keep green, builds every crate's files with the rest of the engine and tests the result. So the composer is compiled and tested from its crate today, and what waits for the renderers is only the crate's own Cargo build.
 
 **What works** (the brief: WebKit's own `Style::TreeResolver`, `RenderTreeUpdater` and invalidation, no Stylo; a change restyles only what changed and updates the render tree):
 
@@ -15,7 +15,7 @@ What changed since 2026-12-18 is how the code is built and tested. The crates ar
 
 **What does not work yet**, with the reason ([STUBS.md](../STUBS.md), "stylecompose (2026-12-22)"):
 
-- `cargo build -p stylecompose` compiles none of the C++, and the crate has no Rust API. The composer's includes reach 38 headers that no crate owns: 36 are renderer and render tree builder headers under `rendering/`, one is `platform/ScrollAnimator.h`, one `Modules/highlight/AppHighlightStorage.h`. Linking needs the renderer classes themselves (287 `.cpp` under `rendering/`, of which the G5 packages are splitting the layout and paint halves off).
+- `cargo build -p stylecompose` compiles none of the C++, and the crate has no Rust API. The composer's includes reach 38 headers that no crate owns: 36 are renderer and render tree builder headers under `rendering/`, one is `platform/ScrollAnimator.h`, one `Modules/highlight/AppHighlightStorage.h`. Linking needs the renderer classes themselves (288 `.cpp` under `rendering/`, of which the G5 packages are splitting the layout and paint halves off).
 - A program built from the crates is therefore live in the correct but not the incremental way: `cssstyle`'s renderer-free driver resolves style when it is read and drops what it cached when the document changes, and `boxlayout` lays the document out anew on each call. WebKit's invalidation cannot be used without a render tree: `Node::invalidateStyle` returns at once unless the document has a living render tree.
 - The engine test's build target is not in the engine's build list yet, and the area's reference tests are not in the engine job's lists; both lists are outside this package (see "Outside this package" below).
 
