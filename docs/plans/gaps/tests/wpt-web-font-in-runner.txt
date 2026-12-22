@@ -1,0 +1,3 @@
+wpt-case	css/css-fonts/parsing/font-size-adjust-computed.html | Property font-size-adjust value 'cap-height from-font'
+wpt-case	css/css-fonts/parsing/font-size-adjust-computed.html | Property font-size-adjust value 'ex-height from-font'
+wpt-case	css/css-fonts/parsing/font-size-adjust-computed.html | Property font-size-adjust value 'from-font'

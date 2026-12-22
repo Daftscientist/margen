@@ -1,4 +1,7 @@
 wpt-reftest	css/CSS2/floats-clear/float-replaced-height-002.xht
+wpt-reftest	css/CSS2/margin-padding-clear/margin-em-inherit-001.xht
+wpt-reftest	css/CSS2/margin-padding-clear/margin-percentage-inherit-001.xht
+wpt-reftest	css/CSS2/margin-padding-clear/padding-em-inherit-001.xht
 wpt-reftest	css/CSS2/normal-flow/block-replaced-height-002.xht
 wpt-reftest	css/CSS2/normal-flow/inline-block-replaced-height-002.xht
 wpt-reftest	css/CSS2/normal-flow/inline-replaced-height-002.xht

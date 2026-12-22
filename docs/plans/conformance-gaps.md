@@ -47,7 +47,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 13 | [Element.animate() and updateTiming(): the argument checks that JavaScript bindings do](gaps/wa-input-validation.md) | 40 | 40 |  |  | 1.5 | 26.7 | style | animtimeline | checked |
 | 14 | [font-language-override](gaps/css-font-language-override.md) | 21 | 21 |  |  | 1 | 21.0 | style | cssparse, cssstyle, textshape | checked |
 | 15 | [CSS Sizing 4: size, min-size and max-size](gaps/css-size-shorthands.md) | 38 | 38 |  |  | 2 | 19.0 | style | cssparse, cssstyle | checked |
-| 16 | [Inline content sits one pixel low with the default serif font](gaps/wpt-ref-default-font-strut.md) | 35 |  | 35 |  | 2 | 17.5 | layout | boxlayout, textshape | probable |
+| 16 | [Inline content sits one pixel low with the default serif font](gaps/wpt-ref-default-font-strut.md) | 38 |  | 38 |  | 2 | 19.0 | layout | boxlayout, textshape | probable |
 | 17 | [fit-content(&lt;length-percentage>) and stretch() as sizes](gaps/css-fit-content-function.md) | 46 | 46 |  |  | 3 | 15.3 | style | cssparse, cssstyle, boxlayout | checked |
 | 18 | [CSS Text 4: hyphenate-limit-chars and hyphenate-limit-lines](gaps/css-hyphenate-limits.md) | 30 | 30 |  |  | 2 | 15.0 | style | cssparse, cssstyle | checked |
 | 19 | [font-synthesis: position and oblique-only](gaps/css-font-synthesis-position.md) | 29 | 29 |  |  | 2 | 14.5 | style | cssparse, cssstyle, textshape | checked |
@@ -70,7 +70,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 36 | [HTML parser: U+0000 and U+FFFD handling and the frameset-ok flag](gaps/html-nul-and-frameset-ok.md) | 13 | 13 |  |  | 2 | 6.5 | document | htmlparse, markdom | probable |
 | 37 | [Selectors: :has-slotted](gaps/sel-has-slotted.md) **(done: 19 pass; needs the pseudo-class entry, see the brief)** | 19 | 19 |  |  | 3 | 6.3 | document | cssparse, domtree | checked |
 | 38 | [Web animations: image values animate discretely, not as cross-fades](gaps/wa-discrete-image.md) | 12 | 12 |  |  | 2 | 6.0 | style | animtimeline, cssstyle | probable |
-| 39 | [Computed values that keep a keyword or an angle](gaps/css-computed-value-keywords.md) | 9 | 9 |  |  | 1.5 | 6.0 | style | cssstyle, cssparse | checked |
+| 39 | [Computed values that keep a keyword or an angle](gaps/css-computed-value-keywords.md) | 6 | 6 |  |  | 1.5 | 4.0 | style | cssstyle, cssparse, fontcore, boxlayout | checked |
 | 40 | [System font keywords (caption, icon, menu, message-box, small-caption, status-bar) and -webkit-*-control](gaps/lt-system-font-keywords.md) | 9 |  |  | 9 | 1.5 | 6.0 | style | textshape, cssstyle | unconfirmed |
 | 41 | [overflow: clip with a scrolling axis stays clip](gaps/css-overflow-clip-keyword.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssstyle | checked |
 | 42 | [SVG pathLength as a CSS property](gaps/svg-path-length.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssparse, cssstyle, svgdom | checked |
@@ -108,7 +108,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 74 | [Paint order of floats against overflow scrollers and positioned boxes](gaps/wpt-ref-float-paint-order.md) | 4 |  | 4 |  | 2 | 2.0 | paint | boxpaint | unconfirmed |
 | 75 | [width: -webkit-fill-available and height: fill-available](gaps/lt-fill-available.md) | 3 |  |  | 3 | 1.5 | 2.0 | layout | cssparse, boxlayout | unconfirmed |
 | 76 | [Kana voiced sound marks and Vietnamese NFD](gaps/lt-text-normalization.md) | 3 |  |  | 3 | 1.5 | 2.0 | paint | textshape | unconfirmed |
-| 77 | [em and percentage lengths inherited as computed values](gaps/wpt-ref-inherited-em-lengths.md) | 3 |  | 3 |  | 1.5 | 2.0 | style | cssstyle | unconfirmed |
+| 77 | [em and percentage lengths inherited as computed values](gaps/wpt-ref-inherited-em-lengths.md) | 3 |  | 3 |  | 1.5 | 2.0 | style | cssstyle | checked |
 | 78 | [Reftests that need script to reach their final state](gaps/wpt-ref-needs-script.md) | 2 |  | 2 |  | 1 | 2.0 | harness issue | - | checked |
 | 79 | [Block and inline layout singletons](gaps/lt-block-inline-layout-edge-cases.md) | 5 |  |  | 5 | 3 | 1.7 | layout | boxlayout | unconfirmed |
 | 80 | [text-box-edge and text-box-trim](gaps/lt-text-box-trim.md) | 4 |  |  | 4 | 2.5 | 1.6 | layout | boxlayout | probable |
@@ -124,6 +124,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 90 | [line-clamp, max-lines, block-ellipsis and continue: the current draft](gaps/css-line-clamp-current-draft.md) (opened 2026-12-22) | 38 | 37 |  | 1 | 2 | 19.0 | style | cssparse, cssstyle, svgdom | checked |
 | 91 | [overflow-clip-margin: negative lengths](gaps/css-overflow-clip-margin-negative.md) (opened 2026-12-22) | 8 | 8 |  |  | 0.5 | 16.0 | style | cssparse, svgdom | checked |
 | 92 | [text-spacing-trim: normal, space-first, trim-start and trim-both](gaps/css-text-spacing-trim-values.md) (opened 2026-12-22) | 13 | 13 |  |  | 1.5 | 8.7 | style | cssparse, cssstyle, textshape | checked |
+| 93 | [font-size-adjust: from-font reads the fallback font in the WPT runner](gaps/wpt-web-font-in-runner.md) (opened 2026-12-22) | 3 | 3 |  |  | 1.5 | 2.0 | harness issue | - | probable |
 | | **All 89 groups** | **1752** | **1461** | **120** | **171** | **170.5** | | | | |
 
 The totals above are those of the first triage. Groups 90 to 92 hold tests of group 1 that still fail for a new cause; they are not new failures, so they are not added to the totals.
@@ -411,16 +412,16 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 
 ### 16. Inline content sits one pixel low with the default serif font
 
-- **Tests:** 35 (35 WPT reftests). List: [gaps/tests/wpt-ref-default-font-strut.txt](gaps/tests/wpt-ref-default-font-strut.txt).
+- **Tests:** 38 (38 WPT reftests). List: [gaps/tests/wpt-ref-default-font-strut.txt](gaps/tests/wpt-ref-default-font-strut.txt).
 - **Examples:**
   - WPT reftest: `css/CSS2/floats-clear/float-replaced-height-002.xht`
   - WPT reftest: `css/CSS2/text/white-space-processing-001.xht`
   - WPT reftest: `css/CSS2/text/white-space-processing-055.xht`
-- **Cause:** In the 35 tests the blocks use the browser default font; on the CI machine its ascent is 17px where the tests were made with 16px or less, so every inline-block and image in the line lands one pixel lower than its reference (a 1px shift of a 32px square: 64 or 128 pixels differ).
+- **Cause:** In the 35 tests the blocks use the browser default font; on the CI machine its ascent is 17px where the tests were made with 16px or less, so every inline-block and image in the line lands one pixel lower than its reference (a 1px shift of a 32px square: 64 or 128 pixels differ). Three more tests, moved here from group 77 on 2026-12-22, show it from the other side: the CI machine's `serif` is Noto Serif, so the line box under an inline image is one or two pixel rows taller than the tests assume, and the green box ends that much too low.
 - **Crates:** `boxlayout`, `textshape`
 - **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`; `webkit/Source/WebCore/rendering/RenderBlockFlow.cpp`; `tests/wpt/README.md`
-- **Stage:** layout. **Effort:** 2 days; 17.5 tests per day. **Cause is:** probable.
-- **Also fails in WebKit:** 0 of 35 reftests.
+- **Stage:** layout. **Effort:** 2 days; 19.0 tests per day. **Cause is:** probable.
+- **Also fails in WebKit:** 0 of 38 reftests.
 - **Brief:** [gaps/wpt-ref-default-font-strut.md](gaps/wpt-ref-default-font-strut.md)
 
 ### 17. fit-content(&lt;length-percentage>) and stretch() as sizes
@@ -736,15 +737,15 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 
 ### 39. Computed values that keep a keyword or an angle
 
-- **Tests:** 9 (9 WPT cases). List: [gaps/tests/css-computed-value-keywords.txt](gaps/tests/css-computed-value-keywords.txt).
+- **Tests:** 6 of the 9 first listed (6 WPT cases). List: [gaps/tests/css-computed-value-keywords.txt](gaps/tests/css-computed-value-keywords.txt).
 - **Examples:**
-  - WPT case: `css/css-backgrounds/parsing/background-position-x-computed.html \| Property background-position-x value 'x-en...`
-  - WPT case: `css/css-fonts/parsing/font-size-adjust-computed.html \| Property font-size-adjust value 'cap-height from-font'`
+  - WPT case: `css/css-backgrounds/parsing/background-position-x-computed.html \| Property background-position-x value 'x-end'`
+  - WPT case: `css/css-fonts/parsing/font-style-computed.html \| Property font-style value 'oblique 14deg'`
   - WPT case: `css/css-text/parsing/text-align-last-computed.html \| Property text-align-last value 'match-parent'`
-- **Cause:** Four properties resolve to the wrong form: font-size-adjust: from-font should stay "from-font" (and "ex-height from-font" / "cap-height from-font" keep their keyword) but gives a number, font-style: oblique 14deg gives "oblique", background-position-x/y keep x-start, x-end, y-start and y-end but the engine resolves them to a percentage, text-align-last: match-parent gives "auto".
-- **Crates:** `cssstyle`, `cssparse`
-- **Files:** `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`; `crates/cssstyle/native/Source/WebCore/style/StyleBuilderCustom.h`
-- **Stage:** style. **Effort:** 1.5 days; 6.0 tests per day. **Cause is:** checked.
+- **Cause:** The first reading (the extractor resolves four properties to the wrong form) was wrong for every case. The three `font-size-adjust: from-font` cases read the fallback font because the runner loads no web font (moved to group 93). The four `background-position-x` and `-y` cases with a lone logical keyword contradict the same file, which expects the same keyword in a list to resolve; the engine resolves it, so they stay failing. `font-style: oblique 14deg` computes to "oblique" because the value type does not remember that an angle was written, and `text-align-last: match-parent` is resolved against the parent when the style is built, where the test expects the keyword.
+- **Crates:** `cssstyle`, `cssparse`, `fontcore`, `boxlayout`
+- **Files:** `crates/cssparse/native/Source/WebCore/style/values/fonts/StyleFontStyle.h`; `crates/cssstyle/native/Source/WebCore/style/conversion/StyleFontStyle+Conversion.cpp`; `crates/cssparse/native/Source/WebCore/style/values/text/StyleTextAlignLast.h`; `crates/cssstyle/native/Source/WebCore/style/values/text/StyleTextAlignLast.cpp`; `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
+- **Stage:** style. **Effort:** 1.5 days; 4.0 tests per day. **Cause is:** checked. **Status:** not done; the changes are outside the files of the package that read the group (`gap-style-builder`) and are written out in the brief. Nothing passes that did not; the list lost the three `from-font` cases (group 93) and keeps the six that still fail. The choice for background-position is in [DECISIONS.md](../DECISIONS.md#2026-12-22-overflow-clip-stays-clip-next-to-a-scrolling-axis-and-what-three-computed-value-groups-turned-out-to-be-gap-style-builder).
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-computed-value-keywords.md](gaps/css-computed-value-keywords.md)
 
@@ -772,7 +773,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** The style adjuster turns clip into hidden when the other axis is scrollable; the test expects "auto clip", "clip scroll" and the like to keep both values (CSS Overflow 4 changed this).
 - **Crates:** `cssstyle`
 - **Files:** `crates/cssstyle/native/Source/WebCore/style/StyleBuilderCustom.h`; `crates/cssstyle/native/Source/WebCore/style/StyleAdjuster.cpp`
-- **Stage:** style. **Effort:** 1 days; 6.0 tests per day. **Cause is:** checked.
+- **Stage:** style. **Effort:** 1 days; 6.0 tests per day. **Cause is:** checked. **Status:** done (2026-12-22). All 6 tests pass in the engine job: web-platform-tests 14,789 to 14,795 of 16,112 (+6), LayoutTests unchanged at 926 of 1,108, no regression. The style adjuster keeps `clip` next to a scrolling axis; the one reader that assumed otherwise (`RenderElement::hasPotentiallyScrollableOverflow`, in `svgdom`) is written out in the brief and in [STUBS.md](../STUBS.md#cssstyle-overflow-clip-next-to-a-scrolling-axis-2026-12-22). The choice is in [DECISIONS.md](../DECISIONS.md#2026-12-22-overflow-clip-stays-clip-next-to-a-scrolling-axis-and-what-three-computed-value-groups-turned-out-to-be-gap-style-builder). The list is emptied.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-overflow-clip-keyword.md](gaps/css-overflow-clip-keyword.md)
 
@@ -1277,7 +1278,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** margin and padding in em, or in percent, set on a parent and inherited with the keyword inherit are resolved against the wrong font size or width in the child.
 - **Crates:** `cssstyle`
 - **Files:** `crates/cssstyle/native/Source/WebCore/style/StyleBuilderCustom.h`
-- **Stage:** style. **Effort:** 1.5 days; 2.0 tests per day. **Cause is:** unconfirmed.
+- **Stage:** style. **Effort:** 1.5 days; 2.0 tests per day. **Cause is:** checked. **Status:** the cause above was wrong (2026-12-22). The inherited lengths are computed correctly and every edge of the boxes matches the references except the bottom one, which is one or two pixel rows too low because of the descent of the default serif font under an inline image. The three tests moved to group 16; the list is emptied, and a cssstyle test pins the inherited values.
 - **Also fails in WebKit:** 0 of 3 reftests.
 - **Brief:** [gaps/wpt-ref-inherited-em-lengths.md](gaps/wpt-ref-inherited-em-lengths.md)
 
@@ -1478,3 +1479,15 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/support/textshape/native/Source/WebCore/platform/text/TextSpacing.h`
 - **Stage:** style. **Effort:** 1.5 days; 8.7 tests per day. **Cause is:** checked.
 - **Brief:** [gaps/css-text-spacing-trim-values.md](gaps/css-text-spacing-trim-values.md)
+
+### 93. font-size-adjust: from-font reads the fallback font in the WPT runner
+
+- **Tests:** 3 (3 WPT cases). List: [gaps/tests/wpt-web-font-in-runner.txt](gaps/tests/wpt-web-font-in-runner.txt). Opened 2026-12-22 from group 39.
+- **Examples:**
+  - WPT case: `css/css-fonts/parsing/font-size-adjust-computed.html \| Property font-size-adjust value 'from-font'`
+  - WPT case: `css/css-fonts/parsing/font-size-adjust-computed.html \| Property font-size-adjust value 'cap-height from-font'`
+- **Cause:** The test declares a web font (`ahem-ex-500.otf`, ex-height and cap-height 0.5em) and expects `from-font` to compute to its metrics. `margen_wpt` starts no font load, so the default font answers: "0.536" where the test expects "0.5", "cap-height 0.714" where it expects "cap-height 0.5". The engine's resolution of `from-font` is right.
+- **Crates:** none (the test runner or the test lists)
+- **Files:** `webkit/Source/Margen/wpt.cpp`; `scripts/verify/wpt_cases.py`
+- **Stage:** harness issue. **Effort:** 1.5 days; 2.0 tests per day. **Cause is:** probable.
+- **Brief:** [gaps/wpt-web-font-in-runner.md](gaps/wpt-web-font-in-runner.md)
