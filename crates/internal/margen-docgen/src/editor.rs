@@ -1230,8 +1230,8 @@ pub fn extract_examples(docs: &Docs) -> Result<Vec<File>, String> {
                         r.vars
                             .iter()
                             .filter(|v| v.free)
-                            // Variables are in snake case in every language but JavaScript (see Example::render).
-                            .map(|v| (if lang == Lang::Bun { v.name.clone() } else { naming::c_ident(&v.name) }, v.ty.inner().clone()))
+                            // Named as Example::render names them in this language.
+                            .map(|v| (crate::example::var_ident(lang, &v.name), v.ty.inner().clone()))
                             .collect()
                     })
                     .unwrap_or_default();
@@ -1293,7 +1293,7 @@ fn wrap_example(api: &Api, lang: Lang, base: &str, code: &str, free: &[(String, 
                 let mut free: Vec<(String, Ty)> = free.to_vec();
                 if hand {
                     for i in api.interfaces.values().filter(|i| i.kind == IfaceKind::Interface) {
-                        let var = naming::c_ident(&i.name);
+                        let var = crate::example::var_ident(Lang::Cpp, &i.name);
                         if !free.iter().any(|(n, _)| *n == var) && uses_undeclared(code, &var) {
                             free.push((var, Ty::Interface(i.name.clone())));
                         }

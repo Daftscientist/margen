@@ -1276,7 +1276,38 @@ margen_string margen_css_scope_rule_end(margen_css_scope_rule* self);
 
 /**
  * @struct margen_css_style_declaration
- * The `CSSStyleDeclaration` interface, as the specification defines it.
+ * A block of CSS declarations: property names with their values and `!important` flags. You meet it in two places.
+ *
+ * - `element.style` is the element's inline style, the `style` attribute. It needs no engine: reading and writing it
+ *   only edits the attribute. It holds only what was set there, not the element's final style.
+ * - `window.getComputedStyle(element)` is the element's resolved style after the cascade, read-only and live. It needs
+ *   the `Style` engine.
+ *
+ * Property names are the CSS names (`background-color`, `--my-variable`), passed to `getPropertyValue`, `setProperty`
+ * and `removeProperty`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_css_style_properties* style = NULL;
+ *     margen_string color = { NULL, 0 };
+ *
+ *     style = margen_html_element_style(element);
+ *     status = margen_css_style_declaration_set_property(margen_css_style_properties_as_css_style_declaration(style), margen_str_from_cstr("color"), margen_str_from_cstr("rebeccapurple"), margen_str_from_cstr(NULL));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     status = margen_css_style_declaration_get_property_value(margen_css_style_properties_as_css_style_declaration(style), margen_str_from_cstr("color"), &color);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(color);
+ *     margen_css_style_properties_release(style);
+ *     return status;
+ * }
+ * ```
  *
  * @see https://daftscientist.github.io/margen/c/reference/CSSStyleDeclaration.html
  * @see https://drafts.csswg.org/cssom/#interface-cssstyledeclaration
@@ -1284,7 +1315,8 @@ margen_string margen_css_scope_rule_end(margen_css_scope_rule* self);
  */
 
 /**
- * The `cssText` property of `CSSStyleDeclaration`, as the specification defines it.
+ * All the declarations as one string, in CSS syntax (`color: red; margin: 0px;`). Setting it replaces every declaration
+ * with those parsed from the string; anything that does not parse is dropped, as in a style sheet.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -1292,13 +1324,38 @@ margen_string margen_css_scope_rule_end(margen_css_scope_rule* self);
  *
  * @note Never fails.
  *
+ * @return the declarations as text.
+ *
+ * @par Errors
+ * `NoModificationAllowedError` (`MARGEN_NO_MODIFICATION_ALLOWED_ERR`) when setting it on a computed style, which is read-only.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_css_style_declaration* style)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string text = { NULL, 0 };
+ *
+ *     text = margen_css_style_declaration_css_text(style);
+ *     status = margen_css_style_declaration_set_css_text(style, margen_str_from_cstr("color: red; margin: 0"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(text);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/CSSStyleDeclaration.html#cssText
  * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-csstext
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/cssText
  */
 margen_string margen_css_style_declaration_css_text(margen_css_style_declaration* self);
 
 /**
- * The `cssText` property of `CSSStyleDeclaration`, as the specification defines it.
+ * All the declarations as one string, in CSS syntax (`color: red; margin: 0px;`). Setting it replaces every declaration
+ * with those parsed from the string; anything that does not parse is dropped, as in a style sheet.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1306,13 +1363,37 @@ margen_string margen_css_style_declaration_css_text(margen_css_style_declaration
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the declarations as text.
+ *
+ * @par Errors
+ * `NoModificationAllowedError` (`MARGEN_NO_MODIFICATION_ALLOWED_ERR`) when setting it on a computed style, which is read-only.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_css_style_declaration* style)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string text = { NULL, 0 };
+ *
+ *     text = margen_css_style_declaration_css_text(style);
+ *     status = margen_css_style_declaration_set_css_text(style, margen_str_from_cstr("color: red; margin: 0"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(text);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/CSSStyleDeclaration.html#cssText
  * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-csstext
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/cssText
  */
 margen_status margen_css_style_declaration_set_css_text(margen_css_style_declaration* self, margen_str value);
 
 /**
- * The `cssRules` property of `CSSStyleDeclaration`, as the specification defines it.
+ * Not part of any standard: always null in WebKit, and kept only for compatibility. Do not use it.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -1320,25 +1401,58 @@ margen_status margen_css_style_declaration_set_css_text(margen_css_style_declara
  *
  * @note Never fails.
  *
+ * @return always null.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_css_style_declaration* style)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_css_rule_list* rules = NULL;
+ *
+ *     rules = margen_css_style_declaration_css_rules(style);
+ *
+ *     margen_css_rule_list_release(rules);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/CSSStyleDeclaration.html#cssRules
- * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-cssrules
+ * @see https://drafts.csswg.org/cssom/#the-cssstyledeclaration-interface
  */
 margen_css_rule_list* margen_css_style_declaration_css_rules(margen_css_style_declaration* self);
 
 /**
- * The `length` property of `CSSStyleDeclaration`, as the specification defines it.
+ * The number of properties declared. Shorthands count as the longhands they set: `margin: 0` counts as four.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return a whole number.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_css_style_declaration* style)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     uint32_t count = 0;
+ *
+ *     count = margen_css_style_declaration_length(style);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/CSSStyleDeclaration.html#length
  * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-length
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/length
  */
 uint32_t margen_css_style_declaration_length(margen_css_style_declaration* self);
 
 /**
- * The `item` method of `CSSStyleDeclaration`, as the specification defines it.
+ * The name of the property at a position, counting from 0, in the order the properties were declared (longhands for
+ * shorthands).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1346,13 +1460,33 @@ uint32_t margen_css_style_declaration_length(margen_css_style_declaration* self)
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the property name, or the empty string when the index is past the end.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_css_style_declaration* style)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string name = { NULL, 0 };
+ *
+ *     status = margen_css_style_declaration_item(style, 0, &name);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(name);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/CSSStyleDeclaration.html#item
  * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-item
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/item
  */
 margen_status margen_css_style_declaration_item(margen_css_style_declaration* self, uint32_t index, margen_string* result);
 
 /**
- * The `getPropertyValue` method of `CSSStyleDeclaration`, as the specification defines it.
+ * The value of a property, serialized as CSS. Shorthands are put together from their longhands when they can be.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1362,13 +1496,33 @@ margen_status margen_css_style_declaration_item(margen_css_style_declaration* se
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the value, or the empty string if the property is not declared.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_css_style_declaration* style)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string color = { NULL, 0 };
+ *
+ *     status = margen_css_style_declaration_get_property_value(style, margen_str_from_cstr("color"), &color);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(color);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/CSSStyleDeclaration.html#getPropertyValue
  * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-getpropertyvalue
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/getPropertyValue
  */
 margen_status margen_css_style_declaration_get_property_value(margen_css_style_declaration* self, margen_str property, margen_string* result);
 
 /**
- * The `getPropertyPriority` method of `CSSStyleDeclaration`, as the specification defines it.
+ * Whether a property is declared `!important`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1378,13 +1532,36 @@ margen_status margen_css_style_declaration_get_property_value(margen_css_style_d
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return `"important"` if it is, otherwise the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_css_style_declaration* style)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string priority = { NULL, 0 };
+ *
+ *     status = margen_css_style_declaration_get_property_priority(style, margen_str_from_cstr("color"), &priority);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(priority);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/CSSStyleDeclaration.html#getPropertyPriority
  * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-getpropertypriority
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/getPropertyPriority
  */
 margen_status margen_css_style_declaration_get_property_priority(margen_css_style_declaration* self, margen_str property, margen_string* result);
 
 /**
- * The `setProperty` method of `CSSStyleDeclaration`, as the specification defines it.
+ * Declares a property: its name, its value as CSS text, and optionally `"important"` as the priority. An empty value
+ * removes the property. A value that does not parse for the property is ignored, and the declaration stays as it was.
+ *
+ * @note custom properties (`--name`) accept any value and keep it as written.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1392,13 +1569,35 @@ margen_status margen_css_style_declaration_get_property_priority(margen_css_styl
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `NoModificationAllowedError` (`MARGEN_NO_MODIFICATION_ALLOWED_ERR`) on a computed style, which is read-only.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_css_style_declaration* style)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_css_style_declaration_set_property(style, margen_str_from_cstr("color"), margen_str_from_cstr("rebeccapurple"), margen_str_from_cstr(NULL));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     status = margen_css_style_declaration_set_property(style, margen_str_from_cstr("margin-top"), margen_str_from_cstr("8px"), margen_str_from_cstr("important"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/CSSStyleDeclaration.html#setProperty
  * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-setproperty
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/setProperty
  */
 margen_status margen_css_style_declaration_set_property(margen_css_style_declaration* self, margen_str property, margen_str value, margen_str priority);
 
 /**
- * The `removeProperty` method of `CSSStyleDeclaration`, as the specification defines it.
+ * Removes a property's declaration. A shorthand removes all its longhands.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1408,13 +1607,37 @@ margen_status margen_css_style_declaration_set_property(margen_css_style_declara
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the value the property had, or the empty string if it was not declared.
+ *
+ * @par Errors
+ * `NoModificationAllowedError` (`MARGEN_NO_MODIFICATION_ALLOWED_ERR`) on a computed style, which is read-only.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_css_style_declaration* style)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string old = { NULL, 0 };
+ *
+ *     status = margen_css_style_declaration_remove_property(style, margen_str_from_cstr("color"), &old);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(old);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/CSSStyleDeclaration.html#removeProperty
  * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-removeproperty
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/removeProperty
  */
 margen_status margen_css_style_declaration_remove_property(margen_css_style_declaration* self, margen_str property, margen_string* result);
 
 /**
- * The `parentRule` property of `CSSStyleDeclaration`, as the specification defines it.
+ * The style rule the declarations belong to, when they come from a style sheet (`selector { ... }`). For inline and
+ * computed styles there is none.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -1422,8 +1645,25 @@ margen_status margen_css_style_declaration_remove_property(margen_css_style_decl
  *
  * @note Never fails.
  *
+ * @return the rule, or null.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_css_style_declaration* style)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_css_rule* rule = NULL;
+ *
+ *     rule = margen_css_style_declaration_parent_rule(style);
+ *
+ *     margen_css_rule_release(rule);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/CSSStyleDeclaration.html#parentRule
  * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-parentrule
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/parentRule
  */
 margen_css_rule* margen_css_style_declaration_parent_rule(margen_css_style_declaration* self);
 

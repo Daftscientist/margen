@@ -16,38 +16,96 @@ extern "C" {
 #endif
 
 /**
- * The `setPointerCapture` method of `Element`, as the specification defines it.
+ * Sends all further events of one pointer to this element until it is released, wherever the pointer moves: what a
+ * slider or drag handle needs.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) if `pointerId` is not an active pointer; `InvalidStateError` (`MARGEN_INVALID_STATE_ERR`) if the element is not connected.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_pointer_capture(element, 1);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#setPointerCapture
  * @see https://w3c.github.io/pointerevents/#dom-element-setpointercapture
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/setPointerCapture
  */
 margen_status margen_element_set_pointer_capture(margen_element* self, int32_t pointer_id);
 
 /**
- * The `releasePointerCapture` method of `Element`, as the specification defines it.
+ * Ends a pointer capture set with `setPointerCapture`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) if `pointerId` is not an active pointer.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_release_pointer_capture(element, 1);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#releasePointerCapture
  * @see https://w3c.github.io/pointerevents/#dom-element-releasepointercapture
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/releasePointerCapture
  */
 margen_status margen_element_release_pointer_capture(margen_element* self, int32_t pointer_id);
 
 /**
- * The `hasPointerCapture` method of `Element`, as the specification defines it.
+ * Whether this element has captured a pointer.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return true if it holds the capture of `pointerId`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool captured = false;
+ *
+ *     status = margen_element_has_pointer_capture(element, 1, &captured);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#hasPointerCapture
  * @see https://w3c.github.io/pointerevents/#dom-element-haspointercapture
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/hasPointerCapture
  */
 margen_status margen_element_has_pointer_capture(margen_element* self, int32_t pointer_id, bool* result);
 

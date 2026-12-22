@@ -1989,7 +1989,49 @@ margen_status margen_document_type_remove(margen_document_type* self);
 
 /**
  * @struct margen_element
- * The `Element` interface, as the specification defines it.
+ * An element of the document: `<div>`, `<a href>`, `<svg>` and every other tag. On top of what every `Node` does, an
+ * element has a name (`tagName`, `localName`), attributes, a class list, a shadow root if one was attached, and the
+ * selector, HTML and geometry members you use most: `querySelector`, `closest`, `innerHTML`, `getBoundingClientRect`.
+ *
+ * HTML elements are `HTMLElement` (and its subclasses such as `HTMLAnchorElement`), which adds `style`, `hidden`,
+ * `dataset` and the other members of the HTML Standard; SVG and MathML elements have their own interfaces.
+ *
+ * Members for geometry and scrolling (`getBoundingClientRect`, `clientWidth`, `scrollTop`) need the `Layout` engine.
+ * Everything else works on a DOM-only window.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* card = NULL;
+ *     margen_dom_token_list* classes = NULL;
+ *     margen_element* link = NULL;
+ *
+ *     status = margen_document_query_selector(document, margen_str_from_cstr(".card"), &card);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     if (card == NULL)
+ *         goto done; // null: nothing matched
+ *     status = margen_element_set_attribute(card, margen_str_from_cstr("data-state"), margen_str_from_cstr("open"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     classes = margen_element_class_list(card);
+ *     margen_str tokens_items[] = { margen_str_from_cstr("active") };
+ *     status = margen_dom_token_list_add(classes, (margen_str_slice){ tokens_items, 1 });
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     status = margen_element_query_selector(card, margen_str_from_cstr("a"), &link);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_element_release(link);
+ *     margen_dom_token_list_release(classes);
+ *     margen_element_release(card);
+ *     return status;
+ * }
+ * ```
  *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html
  * @see https://dom.spec.whatwg.org/#interface-element
@@ -1997,7 +2039,8 @@ margen_status margen_document_type_remove(margen_document_type* self);
  */
 
 /**
- * The `namespaceURI` property of `Element`, as the specification defines it.
+ * The namespace the element is in: `http://www.w3.org/1999/xhtml` for HTML, `http://www.w3.org/2000/svg` for SVG,
+ * `http://www.w3.org/1998/Math/MathML` for MathML.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2005,13 +2048,30 @@ margen_status margen_document_type_remove(margen_document_type* self);
  *
  * @note Never fails.
  *
+ * @return the namespace URI, or null for an element in no namespace.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string ns = { NULL, 0 };
+ *
+ *     ns = margen_element_namespace_uri(element);
+ *
+ *     margen_string_free(ns);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#namespaceURI
  * @see https://dom.spec.whatwg.org/#dom-element-namespaceuri
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/namespaceURI
  */
 margen_string margen_element_namespace_uri(margen_element* self);
 
 /**
- * The `prefix` property of `Element`, as the specification defines it.
+ * The namespace prefix the element was written with in XML (`svg` for `<svg:rect>`).
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2019,13 +2079,31 @@ margen_string margen_element_namespace_uri(margen_element* self);
  *
  * @note Never fails.
  *
+ * @return the prefix, or null if it has none, as in every HTML document.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string prefix = { NULL, 0 };
+ *
+ *     prefix = margen_element_prefix(element);
+ *
+ *     margen_string_free(prefix);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#prefix
  * @see https://dom.spec.whatwg.org/#dom-element-prefix
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/prefix
  */
 margen_string margen_element_prefix(margen_element* self);
 
 /**
- * The `localName` property of `Element`, as the specification defines it.
+ * The element's name without any prefix, in the case it was created with: lower case for HTML (`"div"`), mixed case
+ * where SVG uses it (`"foreignObject"`).
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2033,13 +2111,30 @@ margen_string margen_element_prefix(margen_element* self);
  *
  * @note Never fails.
  *
+ * @return the local name.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string name = { NULL, 0 };
+ *
+ *     name = margen_element_local_name(element);
+ *
+ *     margen_string_free(name);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#localName
  * @see https://dom.spec.whatwg.org/#dom-element-localname
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/localName
  */
 margen_string margen_element_local_name(margen_element* self);
 
 /**
- * The `tagName` property of `Element`, as the specification defines it.
+ * The element's qualified name, upper-cased for HTML elements in HTML documents (`"DIV"`), as written otherwise.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2047,13 +2142,30 @@ margen_string margen_element_local_name(margen_element* self);
  *
  * @note Never fails.
  *
+ * @return the tag name.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string tag = { NULL, 0 };
+ *
+ *     tag = margen_element_tag_name(element);
+ *
+ *     margen_string_free(tag);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#tagName
  * @see https://dom.spec.whatwg.org/#dom-element-tagname
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/tagName
  */
 margen_string margen_element_tag_name(margen_element* self);
 
 /**
- * The `id` property of `Element`, as the specification defines it.
+ * The `id` attribute. Setting it sets the attribute; `getElementById` and `#id` selectors find the element by it.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2061,13 +2173,34 @@ margen_string margen_element_tag_name(margen_element* self);
  *
  * @note Never fails.
  *
+ * @return the id, or the empty string if there is none.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string id = { NULL, 0 };
+ *
+ *     id = margen_element_id(element);
+ *     status = margen_element_set_id(element, margen_str_from_cstr("main"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(id);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#id
  * @see https://dom.spec.whatwg.org/#dom-element-id
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/id
  */
 margen_string margen_element_id(margen_element* self);
 
 /**
- * The `id` property of `Element`, as the specification defines it.
+ * The `id` attribute. Setting it sets the attribute; `getElementById` and `#id` selectors find the element by it.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2075,13 +2208,35 @@ margen_string margen_element_id(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the id, or the empty string if there is none.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string id = { NULL, 0 };
+ *
+ *     id = margen_element_id(element);
+ *     status = margen_element_set_id(element, margen_str_from_cstr("main"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(id);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#id
  * @see https://dom.spec.whatwg.org/#dom-element-id
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/id
  */
 margen_status margen_element_set_id(margen_element* self, margen_str value);
 
 /**
- * The `className` property of `Element`, as the specification defines it.
+ * The `class` attribute as one string. To add or remove one class, `classList` is simpler and does not disturb the
+ * others.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2089,13 +2244,35 @@ margen_status margen_element_set_id(margen_element* self, margen_str value);
  *
  * @note Never fails.
  *
+ * @return the class attribute, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string classes = { NULL, 0 };
+ *
+ *     classes = margen_element_class_name(element);
+ *     status = margen_element_set_class_name(element, margen_str_from_cstr("card active"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(classes);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#className
  * @see https://dom.spec.whatwg.org/#dom-element-classname
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/className
  */
 margen_string margen_element_class_name(margen_element* self);
 
 /**
- * The `className` property of `Element`, as the specification defines it.
+ * The `class` attribute as one string. To add or remove one class, `classList` is simpler and does not disturb the
+ * others.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2103,13 +2280,35 @@ margen_string margen_element_class_name(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the class attribute, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string classes = { NULL, 0 };
+ *
+ *     classes = margen_element_class_name(element);
+ *     status = margen_element_set_class_name(element, margen_str_from_cstr("card active"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(classes);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#className
  * @see https://dom.spec.whatwg.org/#dom-element-classname
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/className
  */
 margen_status margen_element_set_class_name(margen_element* self, margen_str value);
 
 /**
- * The `classList` property of `Element`, as the specification defines it.
+ * The element's classes as a live `DOMTokenList` over the `class` attribute: `add`, `remove`, `toggle` and `contains`
+ * work on single classes.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2117,13 +2316,36 @@ margen_status margen_element_set_class_name(margen_element* self, margen_str val
  *
  * @note Never fails.
  *
+ * @return the element's class list (always the same object).
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_dom_token_list* classes = NULL;
+ *     bool toggle_result = false;
+ *
+ *     classes = margen_element_class_list(element);
+ *     status = margen_dom_token_list_toggle(classes, margen_str_from_cstr("active"), (margen_optional_bool){ .has_value = false }, &toggle_result);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_dom_token_list_release(classes);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#classList
  * @see https://dom.spec.whatwg.org/#dom-element-classlist
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/classList
  */
 margen_dom_token_list* margen_element_class_list(margen_element* self);
 
 /**
- * The `slot` property of `Element`, as the specification defines it.
+ * The `slot` attribute: the name of the slot this element goes into when its parent has a shadow root with named
+ * `<slot>` elements.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2131,13 +2353,32 @@ margen_dom_token_list* margen_element_class_list(margen_element* self);
  *
  * @note Never fails.
  *
+ * @return the slot name, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_slot(element, margen_str_from_cstr("header"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#slot
  * @see https://dom.spec.whatwg.org/#dom-element-slot
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/slot
  */
 margen_string margen_element_slot(margen_element* self);
 
 /**
- * The `slot` property of `Element`, as the specification defines it.
+ * The `slot` attribute: the name of the slot this element goes into when its parent has a shadow root with named
+ * `<slot>` elements.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2145,13 +2386,32 @@ margen_string margen_element_slot(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the slot name, or the empty string.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_slot(element, margen_str_from_cstr("header"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#slot
  * @see https://dom.spec.whatwg.org/#dom-element-slot
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/slot
  */
 margen_status margen_element_set_slot(margen_element* self, margen_str value);
 
 /**
- * The `part` property of `Element`, as the specification defines it.
+ * The element's `part` attribute as a live `DOMTokenList`: the names by which styles outside its shadow tree can target
+ * it with `::part()`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2159,25 +2419,68 @@ margen_status margen_element_set_slot(margen_element* self, margen_str value);
  *
  * @note Never fails.
  *
+ * @return the part list.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_dom_token_list* parts = NULL;
+ *
+ *     parts = margen_element_part(element);
+ *     margen_str tokens_items[] = { margen_str_from_cstr("label") };
+ *     status = margen_dom_token_list_add(parts, (margen_str_slice){ tokens_items, 1 });
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_dom_token_list_release(parts);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#part
  * @see https://dom.spec.whatwg.org/#dom-element-part
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/part
  */
 margen_dom_token_list* margen_element_part(margen_element* self);
 
 /**
- * The `hasAttributes` method of `Element`, as the specification defines it.
+ * Whether the element has any attributes at all.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return true if it has at least one.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool has = false;
+ *
+ *     status = margen_element_has_attributes(element, &has);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#hasAttributes
  * @see https://dom.spec.whatwg.org/#dom-element-hasattributes
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/hasAttributes
  */
 margen_status margen_element_has_attributes(margen_element* self, bool* result);
 
 /**
- * The `attributes` property of `Element`, as the specification defines it.
+ * All the element's attributes, as a live `NamedNodeMap` of `Attr` nodes, in the order they were set.
+ *
+ * @note `getAttributeNames` and `getAttribute` are simpler when you only need names and values.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2185,13 +2488,32 @@ margen_status margen_element_has_attributes(margen_element* self, bool* result);
  *
  * @note Never fails.
  *
+ * @return the attribute map.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_named_node_map* attrs = NULL;
+ *     uint32_t count = 0;
+ *
+ *     attrs = margen_element_attributes(element);
+ *     count = margen_named_node_map_length(attrs);
+ *
+ *     margen_named_node_map_release(attrs);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#attributes
  * @see https://dom.spec.whatwg.org/#dom-element-attributes
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/attributes
  */
 margen_named_node_map* margen_element_attributes(margen_element* self);
 
 /**
- * The `getAttributeNames` method of `Element`, as the specification defines it.
+ * The names of all the element's attributes, in the order they were set.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2199,13 +2521,36 @@ margen_named_node_map* margen_element_attributes(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a list of strings; empty if there are none.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string_array names = { NULL, 0 };
+ *
+ *     status = margen_element_get_attribute_names(element, &names);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_array_free(names);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#getAttributeNames
  * @see https://dom.spec.whatwg.org/#dom-element-getattributenames
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNames
  */
 margen_status margen_element_get_attribute_names(margen_element* self, margen_string_array* result);
 
 /**
- * The `getAttribute` method of `Element`, as the specification defines it.
+ * The value of an attribute, by name. In an HTML document, the name is matched in lower case for HTML elements, so
+ * `getAttribute("HREF")` finds `href`.
+ *
+ * @note an attribute's value and the matching property can differ: `getAttribute("href")` gives what was written (`"/about"`), while `link.href` gives the resolved URL.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2215,13 +2560,40 @@ margen_status margen_element_get_attribute_names(margen_element* self, margen_st
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the value as written, or null if the element has no such attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* link = NULL;
+ *     margen_string href = { NULL, 0 };
+ *
+ *     status = margen_document_query_selector(document, margen_str_from_cstr("a"), &link);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     if (link == NULL)
+ *         goto done; // null: nothing matched
+ *     status = margen_element_get_attribute(link, margen_str_from_cstr("href"), &href);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(href);
+ *     margen_element_release(link);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#getAttribute
  * @see https://dom.spec.whatwg.org/#dom-element-getattribute
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttribute
  */
 margen_status margen_element_get_attribute(margen_element* self, margen_str qualified_name, margen_string* result);
 
 /**
- * The `getAttributeNS` method of `Element`, as the specification defines it.
+ * The value of an attribute by namespace and local name, for XML and SVG attributes such as `xlink:href`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2231,13 +2603,34 @@ margen_status margen_element_get_attribute(margen_element* self, margen_str qual
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the value, or null if there is no such attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string href = { NULL, 0 };
+ *
+ *     status = margen_element_get_attribute_ns(element, margen_str_from_cstr("http://www.w3.org/1999/xlink"), margen_str_from_cstr("href"), &href);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(href);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#getAttributeNS
  * @see https://dom.spec.whatwg.org/#dom-element-getattributens
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNS
  */
 margen_status margen_element_get_attribute_ns(margen_element* self, margen_str namespace_uri, margen_str local_name, margen_string* result);
 
 /**
- * The `setAttribute` method of `Element`, as the specification defines it.
+ * Sets an attribute's value, adding the attribute if it is missing. In an HTML document the name is lowered for HTML
+ * elements.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2245,13 +2638,32 @@ margen_status margen_element_get_attribute_ns(margen_element* self, margen_str n
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if the name is not a valid attribute name (it is empty or contains spaces, quotes, `=`, `>` or `/`).
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_attribute(element, margen_str_from_cstr("data-state"), margen_str_from_cstr("open"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#setAttribute
  * @see https://dom.spec.whatwg.org/#dom-element-setattribute
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttribute
  */
 margen_status margen_element_set_attribute(margen_element* self, margen_str qualified_name, margen_str value);
 
 /**
- * The `setAttributeNS` method of `Element`, as the specification defines it.
+ * Sets an attribute in a namespace. `qualifiedName` may have a prefix (`xlink:href`).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2259,13 +2671,32 @@ margen_status margen_element_set_attribute(margen_element* self, margen_str qual
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if the name is not valid; `NamespaceError` (`MARGEN_NAMESPACE_ERR`) if the prefix and namespace do not fit together (a prefix with no namespace, or `xml`/`xmlns` with the wrong one).
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_attribute_ns(element, margen_str_from_cstr("http://www.w3.org/1999/xlink"), margen_str_from_cstr("xlink:href"), margen_str_from_cstr("#icon"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#setAttributeNS
  * @see https://dom.spec.whatwg.org/#dom-element-setattributens
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttributeNS
  */
 margen_status margen_element_set_attribute_ns(margen_element* self, margen_str namespace_uri, margen_str qualified_name, margen_str value);
 
 /**
- * The `removeAttribute` method of `Element`, as the specification defines it.
+ * Removes an attribute by name. Removing one that is not there does nothing.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2273,13 +2704,29 @@ margen_status margen_element_set_attribute_ns(margen_element* self, margen_str n
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_remove_attribute(element, margen_str_from_cstr("disabled"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#removeAttribute
  * @see https://dom.spec.whatwg.org/#dom-element-removeattribute
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/removeAttribute
  */
 margen_status margen_element_remove_attribute(margen_element* self, margen_str qualified_name);
 
 /**
- * The `removeAttributeNS` method of `Element`, as the specification defines it.
+ * Removes an attribute by namespace and local name. Removing one that is not there does nothing.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2287,13 +2734,30 @@ margen_status margen_element_remove_attribute(margen_element* self, margen_str q
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_remove_attribute_ns(element, margen_str_from_cstr("http://www.w3.org/1999/xlink"), margen_str_from_cstr("href"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#removeAttributeNS
  * @see https://dom.spec.whatwg.org/#dom-element-removeattributens
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/removeAttributeNS
  */
 margen_status margen_element_remove_attribute_ns(margen_element* self, margen_str namespace_uri, margen_str local_name);
 
 /**
- * The `toggleAttribute` method of `Element`, as the specification defines it.
+ * Adds a boolean attribute (with an empty value) if it is missing and removes it if it is present. With `force`, it only
+ * ever adds (`true`) or only ever removes (`false`).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2301,13 +2765,35 @@ margen_status margen_element_remove_attribute_ns(margen_element* self, margen_st
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return true if the attribute is present afterwards.
+ *
+ * @par Errors
+ * `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if the name is not a valid attribute name.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool hidden = false;
+ *
+ *     status = margen_element_toggle_attribute(element, margen_str_from_cstr("hidden"), (margen_optional_bool){ .has_value = false }, &hidden);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#toggleAttribute
  * @see https://dom.spec.whatwg.org/#dom-element-toggleattribute
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/toggleAttribute
  */
 margen_status margen_element_toggle_attribute(margen_element* self, margen_str qualified_name, margen_optional_bool force, bool* result);
 
 /**
- * The `hasAttribute` method of `Element`, as the specification defines it.
+ * Whether the element has an attribute with this name.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2315,13 +2801,32 @@ margen_status margen_element_toggle_attribute(margen_element* self, margen_str q
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return true if it does.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool disabled = false;
+ *
+ *     status = margen_element_has_attribute(element, margen_str_from_cstr("disabled"), &disabled);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#hasAttribute
  * @see https://dom.spec.whatwg.org/#dom-element-hasattribute
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/hasAttribute
  */
 margen_status margen_element_has_attribute(margen_element* self, margen_str qualified_name, bool* result);
 
 /**
- * The `hasAttributeNS` method of `Element`, as the specification defines it.
+ * Whether the element has an attribute with this namespace and local name.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2329,13 +2834,32 @@ margen_status margen_element_has_attribute(margen_element* self, margen_str qual
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return true if it does.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool has = false;
+ *
+ *     status = margen_element_has_attribute_ns(element, margen_str_from_cstr("http://www.w3.org/1999/xlink"), margen_str_from_cstr("href"), &has);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#hasAttributeNS
  * @see https://dom.spec.whatwg.org/#dom-element-hasattributens
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/hasAttributeNS
  */
 margen_status margen_element_has_attribute_ns(margen_element* self, margen_str namespace_uri, margen_str local_name, bool* result);
 
 /**
- * The `getAttributeNode` method of `Element`, as the specification defines it.
+ * An attribute as an `Attr` node, by name. Most code needs only the value, from `getAttribute`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2345,13 +2869,33 @@ margen_status margen_element_has_attribute_ns(margen_element* self, margen_str n
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute node, or null.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_attr* attr = NULL;
+ *
+ *     status = margen_element_get_attribute_node(element, margen_str_from_cstr("href"), &attr);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_attr_release(attr);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#getAttributeNode
  * @see https://dom.spec.whatwg.org/#dom-element-getattributenode
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNode
  */
 margen_status margen_element_get_attribute_node(margen_element* self, margen_str qualified_name, margen_attr** result);
 
 /**
- * The `getAttributeNodeNS` method of `Element`, as the specification defines it.
+ * An attribute as an `Attr` node, by namespace and local name.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2361,13 +2905,33 @@ margen_status margen_element_get_attribute_node(margen_element* self, margen_str
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute node, or null.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_attr* attr = NULL;
+ *
+ *     status = margen_element_get_attribute_node_ns(element, margen_str_from_cstr("http://www.w3.org/1999/xlink"), margen_str_from_cstr("href"), &attr);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_attr_release(attr);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#getAttributeNodeNS
  * @see https://dom.spec.whatwg.org/#dom-element-getattributenodens
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNodeNS
  */
 margen_status margen_element_get_attribute_node_ns(margen_element* self, margen_str namespace_uri, margen_str local_name, margen_attr** result);
 
 /**
- * The `setAttributeNode` method of `Element`, as the specification defines it.
+ * Adds an `Attr` node to the element, replacing an attribute with the same name.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2377,13 +2941,36 @@ margen_status margen_element_get_attribute_node_ns(margen_element* self, margen_
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute node it replaced, or null.
+ *
+ * @par Errors
+ * `InUseAttributeError` (`MARGEN_INUSE_ATTRIBUTE_ERR`) if the attribute belongs to another element.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element, margen_attr* attr)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_attr* old = NULL;
+ *
+ *     status = margen_element_set_attribute_node(element, attr, &old);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_attr_release(old);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#setAttributeNode
  * @see https://dom.spec.whatwg.org/#dom-element-setattributenode
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttributeNode
  */
 margen_status margen_element_set_attribute_node(margen_element* self, margen_attr* attr, margen_attr** result);
 
 /**
- * The `setAttributeNodeNS` method of `Element`, as the specification defines it.
+ * Adds an `Attr` node to the element, replacing an attribute with the same namespace and local name.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2393,13 +2980,36 @@ margen_status margen_element_set_attribute_node(margen_element* self, margen_att
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute node it replaced, or null.
+ *
+ * @par Errors
+ * `InUseAttributeError` (`MARGEN_INUSE_ATTRIBUTE_ERR`) if the attribute belongs to another element.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element, margen_attr* attr)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_attr* old = NULL;
+ *
+ *     status = margen_element_set_attribute_node_ns(element, attr, &old);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_attr_release(old);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#setAttributeNodeNS
  * @see https://dom.spec.whatwg.org/#dom-element-setattributenodens
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttributeNodeNS
  */
 margen_status margen_element_set_attribute_node_ns(margen_element* self, margen_attr* attr, margen_attr** result);
 
 /**
- * The `removeAttributeNode` method of `Element`, as the specification defines it.
+ * Removes an `Attr` node from the element.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2409,13 +3019,38 @@ margen_status margen_element_set_attribute_node_ns(margen_element* self, margen_
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the removed attribute node.
+ *
+ * @par Errors
+ * `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) if the attribute is not one of this element's.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element, margen_attr* attr)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_attr* removed = NULL;
+ *
+ *     status = margen_element_remove_attribute_node(element, attr, &removed);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_attr_release(removed);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#removeAttributeNode
  * @see https://dom.spec.whatwg.org/#dom-element-removeattributenode
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/removeAttributeNode
  */
 margen_status margen_element_remove_attribute_node(margen_element* self, margen_attr* attr, margen_attr** result);
 
 /**
- * The `attachShadow` method of `Element`, as the specification defines it.
+ * Gives the element a shadow root: a separate tree, rendered in place of the element's children, whose styles and ids
+ * do not leak out. `init` sets its `mode` (`"open"` makes it reachable through `shadowRoot`, `"closed"` does not), and
+ * optionally `delegatesFocus`, `slotAssignment`, `clonable` and `serializable`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2425,13 +3060,30 @@ margen_status margen_element_remove_attribute_node(margen_element* self, margen_
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the new shadow root.
+ *
+ * @par Errors
+ * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if the element cannot host a shadow root (only custom elements and a fixed list of HTML elements such as `div`, `span`, `article` and `section` can) or already has one.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* host, margen_shadow_root** out)
+ * {
+ *     margen_shadow_root_init init;
+ *     margen_shadow_root_init_default(&init);
+ *     init.mode = MARGEN_SHADOW_ROOT_MODE_OPEN;
+ *     return margen_element_attach_shadow(host, &init, out);
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#attachShadow
  * @see https://dom.spec.whatwg.org/#dom-element-attachshadow
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/attachShadow
  */
 margen_status margen_element_attach_shadow(margen_element* self, const margen_shadow_root_init* init, margen_shadow_root** result);
 
 /**
- * The `shadowRoot` property of `Element`, as the specification defines it.
+ * The element's shadow root, if one was attached in `open` mode.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2439,13 +3091,31 @@ margen_status margen_element_attach_shadow(margen_element* self, const margen_sh
  *
  * @note Never fails.
  *
+ * @return the shadow root, or null if there is none or it is closed.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_shadow_root* root = NULL;
+ *
+ *     root = margen_element_shadow_root(element);
+ *
+ *     margen_shadow_root_release(root);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#shadowRoot
  * @see https://dom.spec.whatwg.org/#dom-element-shadowroot
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/shadowRoot
  */
 margen_shadow_root* margen_element_shadow_root(margen_element* self);
 
 /**
- * The `openOrClosedShadowRoot` property of `Element`, as the specification defines it.
+ * The element's shadow root whatever its mode, open or closed. Browsers give this only to extensions; Margen's host
+ * code has the same access.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2453,13 +3123,29 @@ margen_shadow_root* margen_element_shadow_root(margen_element* self);
  *
  * @note Never fails.
  *
+ * @return the shadow root, or null if none was attached.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_shadow_root* root = NULL;
+ *
+ *     root = margen_element_open_or_closed_shadow_root(element);
+ *
+ *     margen_shadow_root_release(root);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#openOrClosedShadowRoot
- * @see https://dom.spec.whatwg.org/#dom-element-openorclosedshadowroot
+ * @see https://dom.spec.whatwg.org/#concept-element-shadow-root
  */
 margen_shadow_root* margen_element_open_or_closed_shadow_root(margen_element* self);
 
 /**
- * The `closest` method of `Element`, as the specification defines it.
+ * The nearest element, starting with this one and going up through its ancestors, that matches a CSS selector.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2469,13 +3155,36 @@ margen_shadow_root* margen_element_open_or_closed_shadow_root(margen_element* se
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the matching element, or null if neither it nor any ancestor matches.
+ *
+ * @par Errors
+ * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if the selector is not valid CSS.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* card = NULL;
+ *
+ *     status = margen_element_closest(element, margen_str_from_cstr(".card"), &card);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_element_release(card);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#closest
  * @see https://dom.spec.whatwg.org/#dom-element-closest
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/closest
  */
 margen_status margen_element_closest(margen_element* self, margen_str selectors, margen_element** result);
 
 /**
- * The `matches` method of `Element`, as the specification defines it.
+ * Whether the element matches a CSS selector.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2483,13 +3192,35 @@ margen_status margen_element_closest(margen_element* self, margen_str selectors,
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return true if it matches.
+ *
+ * @par Errors
+ * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if the selector is not valid CSS.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool active = false;
+ *
+ *     status = margen_element_matches(element, margen_str_from_cstr(".card.active"), &active);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#matches
  * @see https://dom.spec.whatwg.org/#dom-element-matches
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/matches
  */
 margen_status margen_element_matches(margen_element* self, margen_str selectors, bool* result);
 
 /**
- * The `webkitMatchesSelector` method of `Element`, as the specification defines it.
+ * An old name for `matches`, kept for compatibility. Prefer `matches`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2497,13 +3228,36 @@ margen_status margen_element_matches(margen_element* self, margen_str selectors,
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return true if the element matches.
+ *
+ * @par Errors
+ * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if the selector is not valid CSS.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool active = false;
+ *
+ *     status = margen_element_webkit_matches_selector(element, margen_str_from_cstr(".active"), &active);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#webkitMatchesSelector
  * @see https://dom.spec.whatwg.org/#dom-element-webkitmatchesselector
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/webkitMatchesSelector
  */
 margen_status margen_element_webkit_matches_selector(margen_element* self, margen_str selectors, bool* result);
 
 /**
- * The `getElementsByTagName` method of `Element`, as the specification defines it.
+ * All descendant elements with a tag name, as a live collection in document order. `"*"` gives every descendant
+ * element.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2513,13 +3267,33 @@ margen_status margen_element_webkit_matches_selector(margen_element* self, marge
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a live `HTMLCollection`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_collection* links = NULL;
+ *
+ *     status = margen_element_get_elements_by_tag_name(element, margen_str_from_cstr("a"), &links);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_html_collection_release(links);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#getElementsByTagName
  * @see https://dom.spec.whatwg.org/#dom-element-getelementsbytagname
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getElementsByTagName
  */
 margen_status margen_element_get_elements_by_tag_name(margen_element* self, margen_str qualified_name, margen_html_collection** result);
 
 /**
- * The `getElementsByTagNameNS` method of `Element`, as the specification defines it.
+ * All descendant elements with a namespace and local name, as a live collection. `"*"` matches any namespace or name.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2529,13 +3303,33 @@ margen_status margen_element_get_elements_by_tag_name(margen_element* self, marg
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a live `HTMLCollection`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_collection* circles = NULL;
+ *
+ *     status = margen_element_get_elements_by_tag_name_ns(element, margen_str_from_cstr("http://www.w3.org/2000/svg"), margen_str_from_cstr("circle"), &circles);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_html_collection_release(circles);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#getElementsByTagNameNS
  * @see https://dom.spec.whatwg.org/#dom-element-getelementsbytagnamens
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getElementsByTagNameNS
  */
 margen_status margen_element_get_elements_by_tag_name_ns(margen_element* self, margen_str namespace_uri, margen_str local_name, margen_html_collection** result);
 
 /**
- * The `getElementsByClassName` method of `Element`, as the specification defines it.
+ * All descendant elements that have every class in a space-separated list, as a live collection.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2545,13 +3339,34 @@ margen_status margen_element_get_elements_by_tag_name_ns(margen_element* self, m
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a live `HTMLCollection`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_collection* cards = NULL;
+ *
+ *     status = margen_element_get_elements_by_class_name(element, margen_str_from_cstr("card active"), &cards);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_html_collection_release(cards);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#getElementsByClassName
  * @see https://dom.spec.whatwg.org/#dom-element-getelementsbyclassname
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getElementsByClassName
  */
 margen_status margen_element_get_elements_by_class_name(margen_element* self, margen_str name, margen_html_collection** result);
 
 /**
- * The `insertAdjacentElement` method of `Element`, as the specification defines it.
+ * Inserts an element relative to this one: `"beforebegin"` (before it, as a sibling), `"afterbegin"` (as its first
+ * child), `"beforeend"` (as its last child) or `"afterend"` (after it, as a sibling).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2561,13 +3376,41 @@ margen_status margen_element_get_elements_by_class_name(margen_element* self, ma
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the inserted element, or null if it could not be placed (before or after an element with no parent).
+ *
+ * @par Errors
+ * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if `where` is not one of the four positions.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document, margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* badge = NULL;
+ *     margen_element* insert_adjacent_element_result = NULL;
+ *
+ *     status = margen_document_create_element(document, margen_str_from_cstr("span"), NULL, &badge);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     status = margen_element_insert_adjacent_element(element, margen_str_from_cstr("afterbegin"), badge, &insert_adjacent_element_result);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_element_release(insert_adjacent_element_result);
+ *     margen_element_release(badge);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#insertAdjacentElement
  * @see https://dom.spec.whatwg.org/#dom-element-insertadjacentelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentElement
  */
 margen_status margen_element_insert_adjacent_element(margen_element* self, margen_str where, margen_element* element, margen_element** result);
 
 /**
- * The `insertAdjacentText` method of `Element`, as the specification defines it.
+ * Inserts text relative to this element, at one of the same four positions as `insertAdjacentElement`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2575,13 +3418,33 @@ margen_status margen_element_insert_adjacent_element(margen_element* self, marge
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if `where` is not one of the four positions.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_insert_adjacent_text(element, margen_str_from_cstr("beforeend"), margen_str_from_cstr(" (new)"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#insertAdjacentText
  * @see https://dom.spec.whatwg.org/#dom-element-insertadjacenttext
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentText
  */
 margen_status margen_element_insert_adjacent_text(margen_element* self, margen_str where, margen_str data);
 
 /**
- * The `ariaNotify` method of `Element`, as the specification defines it.
+ * Asks assistive technology to announce a message, as if a live region had changed. The options set its `priority`
+ * (`"normal"` or `"high"`).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2589,13 +3452,30 @@ margen_status margen_element_insert_adjacent_text(margen_element* self, margen_s
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_aria_notify(element, margen_str_from_cstr("Saved"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaNotify
  * @see https://dom.spec.whatwg.org/#dom-element-arianotify
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaNotify
  */
 margen_status margen_element_aria_notify(margen_element* self, margen_str announcement);
 
 /**
- * The `ariaNotify` method of `Element`, as the specification defines it.
+ * Asks assistive technology to announce a message, as if a live region had changed. The options set its `priority`
+ * (`"normal"` or `"high"`).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2603,13 +3483,30 @@ margen_status margen_element_aria_notify(margen_element* self, margen_str announ
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_aria_notify(element, margen_str_from_cstr("Saved"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaNotify
  * @see https://dom.spec.whatwg.org/#dom-element-arianotify
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaNotify
  */
 margen_status margen_element_aria_notify_announcement_options(margen_element* self, margen_str announcement, const margen_aria_notify_options* options);
 
 /**
- * The `role` property of `Element`, as the specification defines it.
+ * The `role` attribute: the ARIA role that tells assistive technology what the element is, when its tag does not say it
+ * (`"button"` on a `<div>`).
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2617,13 +3514,32 @@ margen_status margen_element_aria_notify_announcement_options(margen_element* se
  *
  * @note Never fails.
  *
+ * @return the role, or null if the attribute is not set. Setting null removes it.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_role(element, margen_str_from_cstr("button"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#role
  * @see https://w3c.github.io/aria/#dom-ariamixin-role
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/role
  */
 margen_string margen_element_role(margen_element* self);
 
 /**
- * The `role` property of `Element`, as the specification defines it.
+ * The `role` attribute: the ARIA role that tells assistive technology what the element is, when its tag does not say it
+ * (`"button"` on a `<div>`).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2631,13 +3547,31 @@ margen_string margen_element_role(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the role, or null if the attribute is not set. Setting null removes it.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_role(element, margen_str_from_cstr("button"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#role
  * @see https://w3c.github.io/aria/#dom-ariamixin-role
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/role
  */
 margen_status margen_element_set_role(margen_element* self, margen_str value);
 
 /**
- * The `ariaActiveDescendantElement` property of `Element`, as the specification defines it.
+ * The element that has the active descendant focus within this composite widget (a listbox or grid), set as an element rather than an id. It reflects the `aria-activedescendant` relationship.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2645,13 +3579,30 @@ margen_status margen_element_set_role(margen_element* self, margen_str value);
  *
  * @note Never fails.
  *
+ * @return the element, or null.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* selected = NULL;
+ *
+ *     selected = margen_element_aria_active_descendant_element(element);
+ *
+ *     margen_element_release(selected);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaActiveDescendantElement
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaactivedescendantelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaActiveDescendantElement
  */
 margen_element* margen_element_aria_active_descendant_element(margen_element* self);
 
 /**
- * The `ariaActiveDescendantElement` property of `Element`, as the specification defines it.
+ * The element that has the active descendant focus within this composite widget (a listbox or grid), set as an element rather than an id. It reflects the `aria-activedescendant` relationship.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2659,13 +3610,30 @@ margen_element* margen_element_aria_active_descendant_element(margen_element* se
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the element, or null.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* selected = NULL;
+ *
+ *     selected = margen_element_aria_active_descendant_element(element);
+ *
+ *     margen_element_release(selected);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaActiveDescendantElement
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaactivedescendantelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaActiveDescendantElement
  */
 margen_status margen_element_set_aria_active_descendant_element(margen_element* self, margen_element* value);
 
 /**
- * The `ariaAtomic` property of `Element`, as the specification defines it.
+ * The `aria-atomic` attribute. Whether assistive technology should read the whole live region (`"true"`) or only what changed (`"false"`) when part of it changes.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2673,13 +3641,31 @@ margen_status margen_element_set_aria_active_descendant_element(margen_element* 
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_atomic(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaAtomic
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaatomic
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaAtomic
  */
 margen_string margen_element_aria_atomic(margen_element* self);
 
 /**
- * The `ariaAtomic` property of `Element`, as the specification defines it.
+ * The `aria-atomic` attribute. Whether assistive technology should read the whole live region (`"true"`) or only what changed (`"false"`) when part of it changes.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2687,13 +3673,31 @@ margen_string margen_element_aria_atomic(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_atomic(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaAtomic
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaatomic
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaAtomic
  */
 margen_status margen_element_set_aria_atomic(margen_element* self, margen_str value);
 
 /**
- * The `ariaAutoComplete` property of `Element`, as the specification defines it.
+ * The `aria-autocomplete` attribute. Whether typing in the element shows suggestions, and how: `"none"`, `"inline"`, `"list"` or `"both"`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2701,13 +3705,31 @@ margen_status margen_element_set_aria_atomic(margen_element* self, margen_str va
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_auto_complete(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaAutoComplete
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaautocomplete
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaAutoComplete
  */
 margen_string margen_element_aria_auto_complete(margen_element* self);
 
 /**
- * The `ariaAutoComplete` property of `Element`, as the specification defines it.
+ * The `aria-autocomplete` attribute. Whether typing in the element shows suggestions, and how: `"none"`, `"inline"`, `"list"` or `"both"`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2715,13 +3737,31 @@ margen_string margen_element_aria_auto_complete(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_auto_complete(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaAutoComplete
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaautocomplete
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaAutoComplete
  */
 margen_status margen_element_set_aria_auto_complete(margen_element* self, margen_str value);
 
 /**
- * The `ariaBrailleLabel` property of `Element`, as the specification defines it.
+ * The `aria-braillelabel` attribute. A label written for braille displays, used instead of the accessible name there.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2729,13 +3769,31 @@ margen_status margen_element_set_aria_auto_complete(margen_element* self, margen
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_braille_label(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaBrailleLabel
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariabraillelabel
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBrailleLabel
  */
 margen_string margen_element_aria_braille_label(margen_element* self);
 
 /**
- * The `ariaBrailleLabel` property of `Element`, as the specification defines it.
+ * The `aria-braillelabel` attribute. A label written for braille displays, used instead of the accessible name there.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2743,13 +3801,31 @@ margen_string margen_element_aria_braille_label(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_braille_label(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaBrailleLabel
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariabraillelabel
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBrailleLabel
  */
 margen_status margen_element_set_aria_braille_label(margen_element* self, margen_str value);
 
 /**
- * The `ariaBrailleRoleDescription` property of `Element`, as the specification defines it.
+ * The `aria-brailleroledescription` attribute. A description of the role written for braille displays.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2757,13 +3833,31 @@ margen_status margen_element_set_aria_braille_label(margen_element* self, margen
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_braille_role_description(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaBrailleRoleDescription
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariabrailleroledescription
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBrailleRoleDescription
  */
 margen_string margen_element_aria_braille_role_description(margen_element* self);
 
 /**
- * The `ariaBrailleRoleDescription` property of `Element`, as the specification defines it.
+ * The `aria-brailleroledescription` attribute. A description of the role written for braille displays.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2771,13 +3865,31 @@ margen_string margen_element_aria_braille_role_description(margen_element* self)
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_braille_role_description(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaBrailleRoleDescription
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariabrailleroledescription
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBrailleRoleDescription
  */
 margen_status margen_element_set_aria_braille_role_description(margen_element* self, margen_str value);
 
 /**
- * The `ariaBusy` property of `Element`, as the specification defines it.
+ * The `aria-busy` attribute. Whether the element is being updated (`"true"`), so assistive technology waits before announcing it.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2785,13 +3897,31 @@ margen_status margen_element_set_aria_braille_role_description(margen_element* s
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_busy(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaBusy
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariabusy
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBusy
  */
 margen_string margen_element_aria_busy(margen_element* self);
 
 /**
- * The `ariaBusy` property of `Element`, as the specification defines it.
+ * The `aria-busy` attribute. Whether the element is being updated (`"true"`), so assistive technology waits before announcing it.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2799,13 +3929,31 @@ margen_string margen_element_aria_busy(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_busy(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaBusy
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariabusy
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBusy
  */
 margen_status margen_element_set_aria_busy(margen_element* self, margen_str value);
 
 /**
- * The `ariaChecked` property of `Element`, as the specification defines it.
+ * The `aria-checked` attribute. The checked state of a checkbox, radio or switch: `"true"`, `"false"` or `"mixed"`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2813,13 +3961,31 @@ margen_status margen_element_set_aria_busy(margen_element* self, margen_str valu
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_checked(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaChecked
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariachecked
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaChecked
  */
 margen_string margen_element_aria_checked(margen_element* self);
 
 /**
- * The `ariaChecked` property of `Element`, as the specification defines it.
+ * The `aria-checked` attribute. The checked state of a checkbox, radio or switch: `"true"`, `"false"` or `"mixed"`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2827,13 +3993,31 @@ margen_string margen_element_aria_checked(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_checked(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaChecked
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariachecked
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaChecked
  */
 margen_status margen_element_set_aria_checked(margen_element* self, margen_str value);
 
 /**
- * The `ariaColCount` property of `Element`, as the specification defines it.
+ * The `aria-colcount` attribute. The total number of columns in a table or grid when only some are in the document.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2841,13 +4025,31 @@ margen_status margen_element_set_aria_checked(margen_element* self, margen_str v
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_col_count(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaColCount
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariacolcount
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColCount
  */
 margen_string margen_element_aria_col_count(margen_element* self);
 
 /**
- * The `ariaColCount` property of `Element`, as the specification defines it.
+ * The `aria-colcount` attribute. The total number of columns in a table or grid when only some are in the document.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2855,13 +4057,31 @@ margen_string margen_element_aria_col_count(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_col_count(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaColCount
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariacolcount
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColCount
  */
 margen_status margen_element_set_aria_col_count(margen_element* self, margen_str value);
 
 /**
- * The `ariaColIndex` property of `Element`, as the specification defines it.
+ * The `aria-colindex` attribute. The position of a cell or row's column in the whole table, counting from 1.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2869,13 +4089,31 @@ margen_status margen_element_set_aria_col_count(margen_element* self, margen_str
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_col_index(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaColIndex
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariacolindex
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColIndex
  */
 margen_string margen_element_aria_col_index(margen_element* self);
 
 /**
- * The `ariaColIndex` property of `Element`, as the specification defines it.
+ * The `aria-colindex` attribute. The position of a cell or row's column in the whole table, counting from 1.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2883,13 +4121,31 @@ margen_string margen_element_aria_col_index(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_col_index(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaColIndex
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariacolindex
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColIndex
  */
 margen_status margen_element_set_aria_col_index(margen_element* self, margen_str value);
 
 /**
- * The `ariaColIndexText` property of `Element`, as the specification defines it.
+ * The `aria-colindextext` attribute. A readable version of `aria-colindex`, such as a column letter.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2897,13 +4153,31 @@ margen_status margen_element_set_aria_col_index(margen_element* self, margen_str
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_col_index_text(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaColIndexText
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariacolindextext
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColIndexText
  */
 margen_string margen_element_aria_col_index_text(margen_element* self);
 
 /**
- * The `ariaColIndexText` property of `Element`, as the specification defines it.
+ * The `aria-colindextext` attribute. A readable version of `aria-colindex`, such as a column letter.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2911,13 +4185,31 @@ margen_string margen_element_aria_col_index_text(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_col_index_text(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaColIndexText
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariacolindextext
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColIndexText
  */
 margen_status margen_element_set_aria_col_index_text(margen_element* self, margen_str value);
 
 /**
- * The `ariaColSpan` property of `Element`, as the specification defines it.
+ * The `aria-colspan` attribute. How many columns a cell spans.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2925,13 +4217,31 @@ margen_status margen_element_set_aria_col_index_text(margen_element* self, marge
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_col_span(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaColSpan
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariacolspan
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColSpan
  */
 margen_string margen_element_aria_col_span(margen_element* self);
 
 /**
- * The `ariaColSpan` property of `Element`, as the specification defines it.
+ * The `aria-colspan` attribute. How many columns a cell spans.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2939,13 +4249,31 @@ margen_string margen_element_aria_col_span(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_col_span(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaColSpan
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariacolspan
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColSpan
  */
 margen_status margen_element_set_aria_col_span(margen_element* self, margen_str value);
 
 /**
- * The `ariaCurrent` property of `Element`, as the specification defines it.
+ * The `aria-current` attribute. Which item of a set is the current one: `"page"`, `"step"`, `"location"`, `"date"`, `"time"`, `"true"` or `"false"`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2953,13 +4281,31 @@ margen_status margen_element_set_aria_col_span(margen_element* self, margen_str 
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_current(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaCurrent
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariacurrent
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaCurrent
  */
 margen_string margen_element_aria_current(margen_element* self);
 
 /**
- * The `ariaCurrent` property of `Element`, as the specification defines it.
+ * The `aria-current` attribute. Which item of a set is the current one: `"page"`, `"step"`, `"location"`, `"date"`, `"time"`, `"true"` or `"false"`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2967,13 +4313,31 @@ margen_string margen_element_aria_current(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_current(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaCurrent
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariacurrent
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaCurrent
  */
 margen_status margen_element_set_aria_current(margen_element* self, margen_str value);
 
 /**
- * The `ariaDescription` property of `Element`, as the specification defines it.
+ * The `aria-description` attribute. A description of the element, read after its name.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2981,13 +4345,31 @@ margen_status margen_element_set_aria_current(margen_element* self, margen_str v
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_description(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaDescription
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariadescription
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDescription
  */
 margen_string margen_element_aria_description(margen_element* self);
 
 /**
- * The `ariaDescription` property of `Element`, as the specification defines it.
+ * The `aria-description` attribute. A description of the element, read after its name.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2995,13 +4377,31 @@ margen_string margen_element_aria_description(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_description(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaDescription
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariadescription
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDescription
  */
 margen_status margen_element_set_aria_description(margen_element* self, margen_str value);
 
 /**
- * The `ariaDisabled` property of `Element`, as the specification defines it.
+ * The `aria-disabled` attribute. Whether the element is shown as disabled: perceivable but not operable.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3009,13 +4409,31 @@ margen_status margen_element_set_aria_description(margen_element* self, margen_s
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_disabled(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaDisabled
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariadisabled
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDisabled
  */
 margen_string margen_element_aria_disabled(margen_element* self);
 
 /**
- * The `ariaDisabled` property of `Element`, as the specification defines it.
+ * The `aria-disabled` attribute. Whether the element is shown as disabled: perceivable but not operable.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3023,13 +4441,31 @@ margen_string margen_element_aria_disabled(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_disabled(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaDisabled
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariadisabled
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDisabled
  */
 margen_status margen_element_set_aria_disabled(margen_element* self, margen_str value);
 
 /**
- * The `ariaExpanded` property of `Element`, as the specification defines it.
+ * The `aria-expanded` attribute. Whether the element, or what it controls, is expanded (`"true"`) or collapsed (`"false"`).
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3037,13 +4473,31 @@ margen_status margen_element_set_aria_disabled(margen_element* self, margen_str 
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_expanded(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaExpanded
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaexpanded
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaExpanded
  */
 margen_string margen_element_aria_expanded(margen_element* self);
 
 /**
- * The `ariaExpanded` property of `Element`, as the specification defines it.
+ * The `aria-expanded` attribute. Whether the element, or what it controls, is expanded (`"true"`) or collapsed (`"false"`).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3051,13 +4505,31 @@ margen_string margen_element_aria_expanded(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_expanded(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaExpanded
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaexpanded
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaExpanded
  */
 margen_status margen_element_set_aria_expanded(margen_element* self, margen_str value);
 
 /**
- * The `ariaHasPopup` property of `Element`, as the specification defines it.
+ * The `aria-haspopup` attribute. Whether the element opens a popup, and what kind: `"menu"`, `"listbox"`, `"tree"`, `"grid"`, `"dialog"` or `"true"`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3065,13 +4537,31 @@ margen_status margen_element_set_aria_expanded(margen_element* self, margen_str 
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_has_popup(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaHasPopup
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariahaspopup
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaHasPopup
  */
 margen_string margen_element_aria_has_popup(margen_element* self);
 
 /**
- * The `ariaHasPopup` property of `Element`, as the specification defines it.
+ * The `aria-haspopup` attribute. Whether the element opens a popup, and what kind: `"menu"`, `"listbox"`, `"tree"`, `"grid"`, `"dialog"` or `"true"`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3079,13 +4569,31 @@ margen_string margen_element_aria_has_popup(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_has_popup(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaHasPopup
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariahaspopup
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaHasPopup
  */
 margen_status margen_element_set_aria_has_popup(margen_element* self, margen_str value);
 
 /**
- * The `ariaHidden` property of `Element`, as the specification defines it.
+ * The `aria-hidden` attribute. Whether the element and its descendants are hidden from assistive technology (`"true"`).
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3093,13 +4601,31 @@ margen_status margen_element_set_aria_has_popup(margen_element* self, margen_str
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_hidden(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaHidden
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariahidden
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaHidden
  */
 margen_string margen_element_aria_hidden(margen_element* self);
 
 /**
- * The `ariaHidden` property of `Element`, as the specification defines it.
+ * The `aria-hidden` attribute. Whether the element and its descendants are hidden from assistive technology (`"true"`).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3107,13 +4633,31 @@ margen_string margen_element_aria_hidden(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_hidden(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaHidden
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariahidden
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaHidden
  */
 margen_status margen_element_set_aria_hidden(margen_element* self, margen_str value);
 
 /**
- * The `ariaInvalid` property of `Element`, as the specification defines it.
+ * The `aria-invalid` attribute. Whether the value entered is invalid: `"true"`, `"false"`, `"grammar"` or `"spelling"`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3121,13 +4665,31 @@ margen_status margen_element_set_aria_hidden(margen_element* self, margen_str va
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_invalid(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaInvalid
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariainvalid
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaInvalid
  */
 margen_string margen_element_aria_invalid(margen_element* self);
 
 /**
- * The `ariaInvalid` property of `Element`, as the specification defines it.
+ * The `aria-invalid` attribute. Whether the value entered is invalid: `"true"`, `"false"`, `"grammar"` or `"spelling"`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3135,13 +4697,31 @@ margen_string margen_element_aria_invalid(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_invalid(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaInvalid
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariainvalid
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaInvalid
  */
 margen_status margen_element_set_aria_invalid(margen_element* self, margen_str value);
 
 /**
- * The `ariaKeyShortcuts` property of `Element`, as the specification defines it.
+ * The `aria-keyshortcuts` attribute. The keyboard shortcuts that activate or focus the element, such as `"Control+S"`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3149,13 +4729,31 @@ margen_status margen_element_set_aria_invalid(margen_element* self, margen_str v
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_key_shortcuts(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaKeyShortcuts
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariakeyshortcuts
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaKeyShortcuts
  */
 margen_string margen_element_aria_key_shortcuts(margen_element* self);
 
 /**
- * The `ariaKeyShortcuts` property of `Element`, as the specification defines it.
+ * The `aria-keyshortcuts` attribute. The keyboard shortcuts that activate or focus the element, such as `"Control+S"`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3163,13 +4761,31 @@ margen_string margen_element_aria_key_shortcuts(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_key_shortcuts(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaKeyShortcuts
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariakeyshortcuts
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaKeyShortcuts
  */
 margen_status margen_element_set_aria_key_shortcuts(margen_element* self, margen_str value);
 
 /**
- * The `ariaLabel` property of `Element`, as the specification defines it.
+ * The `aria-label` attribute. The element's accessible name, when no visible text gives it one.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3177,13 +4793,31 @@ margen_status margen_element_set_aria_key_shortcuts(margen_element* self, margen
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_label(element, margen_str_from_cstr("Close"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaLabel
  * @see https://w3c.github.io/aria/#dom-ariamixin-arialabel
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLabel
  */
 margen_string margen_element_aria_label(margen_element* self);
 
 /**
- * The `ariaLabel` property of `Element`, as the specification defines it.
+ * The `aria-label` attribute. The element's accessible name, when no visible text gives it one.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3191,13 +4825,31 @@ margen_string margen_element_aria_label(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_label(element, margen_str_from_cstr("Close"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaLabel
  * @see https://w3c.github.io/aria/#dom-ariamixin-arialabel
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLabel
  */
 margen_status margen_element_set_aria_label(margen_element* self, margen_str value);
 
 /**
- * The `ariaLevel` property of `Element`, as the specification defines it.
+ * The `aria-level` attribute. The level of a heading, or of an item in a tree, counting from 1.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3205,13 +4857,31 @@ margen_status margen_element_set_aria_label(margen_element* self, margen_str val
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_level(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaLevel
  * @see https://w3c.github.io/aria/#dom-ariamixin-arialevel
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLevel
  */
 margen_string margen_element_aria_level(margen_element* self);
 
 /**
- * The `ariaLevel` property of `Element`, as the specification defines it.
+ * The `aria-level` attribute. The level of a heading, or of an item in a tree, counting from 1.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3219,13 +4889,31 @@ margen_string margen_element_aria_level(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_level(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaLevel
  * @see https://w3c.github.io/aria/#dom-ariamixin-arialevel
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLevel
  */
 margen_status margen_element_set_aria_level(margen_element* self, margen_str value);
 
 /**
- * The `ariaLive` property of `Element`, as the specification defines it.
+ * The `aria-live` attribute. How updates to the region are announced: `"off"`, `"polite"` (when the user is idle) or `"assertive"` (at once).
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3233,13 +4921,31 @@ margen_status margen_element_set_aria_level(margen_element* self, margen_str val
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_live(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaLive
  * @see https://w3c.github.io/aria/#dom-ariamixin-arialive
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLive
  */
 margen_string margen_element_aria_live(margen_element* self);
 
 /**
- * The `ariaLive` property of `Element`, as the specification defines it.
+ * The `aria-live` attribute. How updates to the region are announced: `"off"`, `"polite"` (when the user is idle) or `"assertive"` (at once).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3247,13 +4953,31 @@ margen_string margen_element_aria_live(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_live(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaLive
  * @see https://w3c.github.io/aria/#dom-ariamixin-arialive
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLive
  */
 margen_status margen_element_set_aria_live(margen_element* self, margen_str value);
 
 /**
- * The `ariaModal` property of `Element`, as the specification defines it.
+ * The `aria-modal` attribute. Whether the element is a modal dialog that makes everything outside it inert.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3261,13 +4985,31 @@ margen_status margen_element_set_aria_live(margen_element* self, margen_str valu
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_modal(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaModal
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariamodal
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaModal
  */
 margen_string margen_element_aria_modal(margen_element* self);
 
 /**
- * The `ariaModal` property of `Element`, as the specification defines it.
+ * The `aria-modal` attribute. Whether the element is a modal dialog that makes everything outside it inert.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3275,13 +5017,31 @@ margen_string margen_element_aria_modal(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_modal(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaModal
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariamodal
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaModal
  */
 margen_status margen_element_set_aria_modal(margen_element* self, margen_str value);
 
 /**
- * The `ariaMultiLine` property of `Element`, as the specification defines it.
+ * The `aria-multiline` attribute. Whether a text box accepts more than one line.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3289,13 +5049,31 @@ margen_status margen_element_set_aria_modal(margen_element* self, margen_str val
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_multi_line(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaMultiLine
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariamultiline
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaMultiLine
  */
 margen_string margen_element_aria_multi_line(margen_element* self);
 
 /**
- * The `ariaMultiLine` property of `Element`, as the specification defines it.
+ * The `aria-multiline` attribute. Whether a text box accepts more than one line.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3303,13 +5081,31 @@ margen_string margen_element_aria_multi_line(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_multi_line(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaMultiLine
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariamultiline
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaMultiLine
  */
 margen_status margen_element_set_aria_multi_line(margen_element* self, margen_str value);
 
 /**
- * The `ariaMultiSelectable` property of `Element`, as the specification defines it.
+ * The `aria-multiselectable` attribute. Whether more than one item can be selected in a listbox, grid or tree.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3317,13 +5113,31 @@ margen_status margen_element_set_aria_multi_line(margen_element* self, margen_st
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_multi_selectable(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaMultiSelectable
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariamultiselectable
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaMultiSelectable
  */
 margen_string margen_element_aria_multi_selectable(margen_element* self);
 
 /**
- * The `ariaMultiSelectable` property of `Element`, as the specification defines it.
+ * The `aria-multiselectable` attribute. Whether more than one item can be selected in a listbox, grid or tree.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3331,13 +5145,31 @@ margen_string margen_element_aria_multi_selectable(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_multi_selectable(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaMultiSelectable
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariamultiselectable
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaMultiSelectable
  */
 margen_status margen_element_set_aria_multi_selectable(margen_element* self, margen_str value);
 
 /**
- * The `ariaOrientation` property of `Element`, as the specification defines it.
+ * The `aria-orientation` attribute. Whether the element is laid out `"horizontal"`ly or `"vertical"`ly (a slider, a toolbar, a scroll bar).
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3345,13 +5177,31 @@ margen_status margen_element_set_aria_multi_selectable(margen_element* self, mar
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_orientation(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaOrientation
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaorientation
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaOrientation
  */
 margen_string margen_element_aria_orientation(margen_element* self);
 
 /**
- * The `ariaOrientation` property of `Element`, as the specification defines it.
+ * The `aria-orientation` attribute. Whether the element is laid out `"horizontal"`ly or `"vertical"`ly (a slider, a toolbar, a scroll bar).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3359,13 +5209,31 @@ margen_string margen_element_aria_orientation(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_orientation(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaOrientation
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaorientation
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaOrientation
  */
 margen_status margen_element_set_aria_orientation(margen_element* self, margen_str value);
 
 /**
- * The `ariaPlaceholder` property of `Element`, as the specification defines it.
+ * The `aria-placeholder` attribute. A short hint shown in an empty text box.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3373,13 +5241,31 @@ margen_status margen_element_set_aria_orientation(margen_element* self, margen_s
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_placeholder(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaPlaceholder
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaplaceholder
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPlaceholder
  */
 margen_string margen_element_aria_placeholder(margen_element* self);
 
 /**
- * The `ariaPlaceholder` property of `Element`, as the specification defines it.
+ * The `aria-placeholder` attribute. A short hint shown in an empty text box.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3387,13 +5273,31 @@ margen_string margen_element_aria_placeholder(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_placeholder(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaPlaceholder
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaplaceholder
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPlaceholder
  */
 margen_status margen_element_set_aria_placeholder(margen_element* self, margen_str value);
 
 /**
- * The `ariaPosInSet` property of `Element`, as the specification defines it.
+ * The `aria-posinset` attribute. The item's position in its set, counting from 1, when not every item is in the document.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3401,13 +5305,31 @@ margen_status margen_element_set_aria_placeholder(margen_element* self, margen_s
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_pos_in_set(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaPosInSet
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaposinset
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPosInSet
  */
 margen_string margen_element_aria_pos_in_set(margen_element* self);
 
 /**
- * The `ariaPosInSet` property of `Element`, as the specification defines it.
+ * The `aria-posinset` attribute. The item's position in its set, counting from 1, when not every item is in the document.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3415,13 +5337,31 @@ margen_string margen_element_aria_pos_in_set(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_pos_in_set(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaPosInSet
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaposinset
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPosInSet
  */
 margen_status margen_element_set_aria_pos_in_set(margen_element* self, margen_str value);
 
 /**
- * The `ariaPressed` property of `Element`, as the specification defines it.
+ * The `aria-pressed` attribute. The state of a toggle button: `"true"`, `"false"` or `"mixed"`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3429,13 +5369,31 @@ margen_status margen_element_set_aria_pos_in_set(margen_element* self, margen_st
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_pressed(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaPressed
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariapressed
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPressed
  */
 margen_string margen_element_aria_pressed(margen_element* self);
 
 /**
- * The `ariaPressed` property of `Element`, as the specification defines it.
+ * The `aria-pressed` attribute. The state of a toggle button: `"true"`, `"false"` or `"mixed"`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3443,13 +5401,31 @@ margen_string margen_element_aria_pressed(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_pressed(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaPressed
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariapressed
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPressed
  */
 margen_status margen_element_set_aria_pressed(margen_element* self, margen_str value);
 
 /**
- * The `ariaReadOnly` property of `Element`, as the specification defines it.
+ * The `aria-readonly` attribute. Whether the element's value can be read but not changed.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3457,13 +5433,31 @@ margen_status margen_element_set_aria_pressed(margen_element* self, margen_str v
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_read_only(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaReadOnly
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariareadonly
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaReadOnly
  */
 margen_string margen_element_aria_read_only(margen_element* self);
 
 /**
- * The `ariaReadOnly` property of `Element`, as the specification defines it.
+ * The `aria-readonly` attribute. Whether the element's value can be read but not changed.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3471,13 +5465,31 @@ margen_string margen_element_aria_read_only(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_read_only(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaReadOnly
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariareadonly
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaReadOnly
  */
 margen_status margen_element_set_aria_read_only(margen_element* self, margen_str value);
 
 /**
- * The `ariaRelevant` property of `Element`, as the specification defines it.
+ * The `aria-relevant` attribute. Which changes to a live region are announced: any of `"additions"`, `"removals"`, `"text"`, or `"all"`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3485,13 +5497,31 @@ margen_status margen_element_set_aria_read_only(margen_element* self, margen_str
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_relevant(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaRelevant
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariarelevant
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRelevant
  */
 margen_string margen_element_aria_relevant(margen_element* self);
 
 /**
- * The `ariaRelevant` property of `Element`, as the specification defines it.
+ * The `aria-relevant` attribute. Which changes to a live region are announced: any of `"additions"`, `"removals"`, `"text"`, or `"all"`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3499,13 +5529,31 @@ margen_string margen_element_aria_relevant(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_relevant(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaRelevant
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariarelevant
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRelevant
  */
 margen_status margen_element_set_aria_relevant(margen_element* self, margen_str value);
 
 /**
- * The `ariaRequired` property of `Element`, as the specification defines it.
+ * The `aria-required` attribute. Whether a value must be entered before a form can be submitted.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3513,13 +5561,31 @@ margen_status margen_element_set_aria_relevant(margen_element* self, margen_str 
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_required(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaRequired
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariarequired
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRequired
  */
 margen_string margen_element_aria_required(margen_element* self);
 
 /**
- * The `ariaRequired` property of `Element`, as the specification defines it.
+ * The `aria-required` attribute. Whether a value must be entered before a form can be submitted.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3527,13 +5593,31 @@ margen_string margen_element_aria_required(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_required(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaRequired
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariarequired
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRequired
  */
 margen_status margen_element_set_aria_required(margen_element* self, margen_str value);
 
 /**
- * The `ariaRoleDescription` property of `Element`, as the specification defines it.
+ * The `aria-roledescription` attribute. A human-readable description of the role, replacing the standard one ("slide" instead of "group").
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3541,13 +5625,31 @@ margen_status margen_element_set_aria_required(margen_element* self, margen_str 
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_role_description(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaRoleDescription
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaroledescription
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRoleDescription
  */
 margen_string margen_element_aria_role_description(margen_element* self);
 
 /**
- * The `ariaRoleDescription` property of `Element`, as the specification defines it.
+ * The `aria-roledescription` attribute. A human-readable description of the role, replacing the standard one ("slide" instead of "group").
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3555,13 +5657,31 @@ margen_string margen_element_aria_role_description(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_role_description(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaRoleDescription
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaroledescription
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRoleDescription
  */
 margen_status margen_element_set_aria_role_description(margen_element* self, margen_str value);
 
 /**
- * The `ariaRowCount` property of `Element`, as the specification defines it.
+ * The `aria-rowcount` attribute. The total number of rows in a table or grid when only some are in the document.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3569,13 +5689,31 @@ margen_status margen_element_set_aria_role_description(margen_element* self, mar
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_row_count(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaRowCount
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariarowcount
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowCount
  */
 margen_string margen_element_aria_row_count(margen_element* self);
 
 /**
- * The `ariaRowCount` property of `Element`, as the specification defines it.
+ * The `aria-rowcount` attribute. The total number of rows in a table or grid when only some are in the document.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3583,13 +5721,31 @@ margen_string margen_element_aria_row_count(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_row_count(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaRowCount
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariarowcount
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowCount
  */
 margen_status margen_element_set_aria_row_count(margen_element* self, margen_str value);
 
 /**
- * The `ariaRowIndex` property of `Element`, as the specification defines it.
+ * The `aria-rowindex` attribute. The position of a row, or a cell's row, in the whole table, counting from 1.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3597,13 +5753,31 @@ margen_status margen_element_set_aria_row_count(margen_element* self, margen_str
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_row_index(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaRowIndex
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariarowindex
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowIndex
  */
 margen_string margen_element_aria_row_index(margen_element* self);
 
 /**
- * The `ariaRowIndex` property of `Element`, as the specification defines it.
+ * The `aria-rowindex` attribute. The position of a row, or a cell's row, in the whole table, counting from 1.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3611,13 +5785,31 @@ margen_string margen_element_aria_row_index(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_row_index(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaRowIndex
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariarowindex
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowIndex
  */
 margen_status margen_element_set_aria_row_index(margen_element* self, margen_str value);
 
 /**
- * The `ariaRowIndexText` property of `Element`, as the specification defines it.
+ * The `aria-rowindextext` attribute. A readable version of `aria-rowindex`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3625,13 +5817,31 @@ margen_status margen_element_set_aria_row_index(margen_element* self, margen_str
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_row_index_text(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaRowIndexText
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariarowindextext
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowIndexText
  */
 margen_string margen_element_aria_row_index_text(margen_element* self);
 
 /**
- * The `ariaRowIndexText` property of `Element`, as the specification defines it.
+ * The `aria-rowindextext` attribute. A readable version of `aria-rowindex`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3639,13 +5849,31 @@ margen_string margen_element_aria_row_index_text(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_row_index_text(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaRowIndexText
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariarowindextext
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowIndexText
  */
 margen_status margen_element_set_aria_row_index_text(margen_element* self, margen_str value);
 
 /**
- * The `ariaRowSpan` property of `Element`, as the specification defines it.
+ * The `aria-rowspan` attribute. How many rows a cell spans.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3653,13 +5881,31 @@ margen_status margen_element_set_aria_row_index_text(margen_element* self, marge
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_row_span(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaRowSpan
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariarowspan
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowSpan
  */
 margen_string margen_element_aria_row_span(margen_element* self);
 
 /**
- * The `ariaRowSpan` property of `Element`, as the specification defines it.
+ * The `aria-rowspan` attribute. How many rows a cell spans.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3667,13 +5913,31 @@ margen_string margen_element_aria_row_span(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_row_span(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaRowSpan
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariarowspan
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowSpan
  */
 margen_status margen_element_set_aria_row_span(margen_element* self, margen_str value);
 
 /**
- * The `ariaSelected` property of `Element`, as the specification defines it.
+ * The `aria-selected` attribute. Whether the item is selected, in a listbox, grid, tab list or tree.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3681,13 +5945,31 @@ margen_status margen_element_set_aria_row_span(margen_element* self, margen_str 
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_selected(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaSelected
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaselected
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSelected
  */
 margen_string margen_element_aria_selected(margen_element* self);
 
 /**
- * The `ariaSelected` property of `Element`, as the specification defines it.
+ * The `aria-selected` attribute. Whether the item is selected, in a listbox, grid, tab list or tree.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3695,13 +5977,31 @@ margen_string margen_element_aria_selected(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_selected(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaSelected
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaselected
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSelected
  */
 margen_status margen_element_set_aria_selected(margen_element* self, margen_str value);
 
 /**
- * The `ariaSetSize` property of `Element`, as the specification defines it.
+ * The `aria-setsize` attribute. The number of items in the set the element belongs to, when not every item is in the document.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3709,13 +6009,31 @@ margen_status margen_element_set_aria_selected(margen_element* self, margen_str 
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_set_size(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaSetSize
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariasetsize
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSetSize
  */
 margen_string margen_element_aria_set_size(margen_element* self);
 
 /**
- * The `ariaSetSize` property of `Element`, as the specification defines it.
+ * The `aria-setsize` attribute. The number of items in the set the element belongs to, when not every item is in the document.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3723,13 +6041,31 @@ margen_string margen_element_aria_set_size(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_set_size(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaSetSize
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariasetsize
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSetSize
  */
 margen_status margen_element_set_aria_set_size(margen_element* self, margen_str value);
 
 /**
- * The `ariaSort` property of `Element`, as the specification defines it.
+ * The `aria-sort` attribute. How a column header's column is sorted: `"ascending"`, `"descending"`, `"other"` or `"none"`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3737,13 +6073,31 @@ margen_status margen_element_set_aria_set_size(margen_element* self, margen_str 
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_sort(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaSort
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariasort
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSort
  */
 margen_string margen_element_aria_sort(margen_element* self);
 
 /**
- * The `ariaSort` property of `Element`, as the specification defines it.
+ * The `aria-sort` attribute. How a column header's column is sorted: `"ascending"`, `"descending"`, `"other"` or `"none"`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3751,13 +6105,31 @@ margen_string margen_element_aria_sort(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_sort(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaSort
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariasort
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSort
  */
 margen_status margen_element_set_aria_sort(margen_element* self, margen_str value);
 
 /**
- * The `ariaValueMax` property of `Element`, as the specification defines it.
+ * The `aria-valuemax` attribute. The largest value of a range widget such as a slider.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3765,13 +6137,31 @@ margen_status margen_element_set_aria_sort(margen_element* self, margen_str valu
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_value_max(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaValueMax
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariavaluemax
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueMax
  */
 margen_string margen_element_aria_value_max(margen_element* self);
 
 /**
- * The `ariaValueMax` property of `Element`, as the specification defines it.
+ * The `aria-valuemax` attribute. The largest value of a range widget such as a slider.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3779,13 +6169,31 @@ margen_string margen_element_aria_value_max(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_value_max(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaValueMax
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariavaluemax
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueMax
  */
 margen_status margen_element_set_aria_value_max(margen_element* self, margen_str value);
 
 /**
- * The `ariaValueMin` property of `Element`, as the specification defines it.
+ * The `aria-valuemin` attribute. The smallest value of a range widget.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3793,13 +6201,31 @@ margen_status margen_element_set_aria_value_max(margen_element* self, margen_str
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_value_min(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaValueMin
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariavaluemin
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueMin
  */
 margen_string margen_element_aria_value_min(margen_element* self);
 
 /**
- * The `ariaValueMin` property of `Element`, as the specification defines it.
+ * The `aria-valuemin` attribute. The smallest value of a range widget.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3807,13 +6233,31 @@ margen_string margen_element_aria_value_min(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_value_min(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaValueMin
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariavaluemin
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueMin
  */
 margen_status margen_element_set_aria_value_min(margen_element* self, margen_str value);
 
 /**
- * The `ariaValueNow` property of `Element`, as the specification defines it.
+ * The `aria-valuenow` attribute. The current value of a range widget.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3821,13 +6265,31 @@ margen_status margen_element_set_aria_value_min(margen_element* self, margen_str
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_value_now(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaValueNow
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariavaluenow
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueNow
  */
 margen_string margen_element_aria_value_now(margen_element* self);
 
 /**
- * The `ariaValueNow` property of `Element`, as the specification defines it.
+ * The `aria-valuenow` attribute. The current value of a range widget.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3835,13 +6297,31 @@ margen_string margen_element_aria_value_now(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_value_now(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaValueNow
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariavaluenow
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueNow
  */
 margen_status margen_element_set_aria_value_now(margen_element* self, margen_str value);
 
 /**
- * The `ariaValueText` property of `Element`, as the specification defines it.
+ * The `aria-valuetext` attribute. A readable version of the current value ("Medium" for 2).
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3849,13 +6329,31 @@ margen_status margen_element_set_aria_value_now(margen_element* self, margen_str
  *
  * @note Never fails.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_value_text(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaValueText
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariavaluetext
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueText
  */
 margen_string margen_element_aria_value_text(margen_element* self);
 
 /**
- * The `ariaValueText` property of `Element`, as the specification defines it.
+ * The `aria-valuetext` attribute. A readable version of the current value ("Medium" for 2).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3863,13 +6361,31 @@ margen_string margen_element_aria_value_text(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_aria_value_text(element, margen_str_from_cstr("true"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaValueText
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariavaluetext
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueText
  */
 margen_status margen_element_set_aria_value_text(margen_element* self, margen_str value);
 
 /**
- * The `before` method of `Element`, as the specification defines it.
+ * Inserts nodes, or strings as text, just before this element, as siblings.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3877,13 +6393,33 @@ margen_status margen_element_set_aria_value_text(margen_element* self, margen_st
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if a node cannot go there.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     margen_node_or_string nodes_items[] = { { .tag = MARGEN_NODE_OR_STRING_STRING, .value.string = margen_str_from_cstr("Note: ") } };
+ *     status = margen_element_before(element, (margen_node_or_string_slice){ nodes_items, 1 });
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#before
  * @see https://dom.spec.whatwg.org/#dom-childnode-before
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/before
  */
 margen_status margen_element_before(margen_element* self, margen_node_or_string_slice nodes);
 
 /**
- * The `after` method of `Element`, as the specification defines it.
+ * Inserts nodes, or strings as text, just after this element, as siblings.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3891,13 +6427,38 @@ margen_status margen_element_before(margen_element* self, margen_node_or_string_
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if a node cannot go there.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document, margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* hint = NULL;
+ *
+ *     status = margen_document_create_element(document, margen_str_from_cstr("small"), NULL, &hint);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     margen_node_or_string nodes_items[] = { { .tag = MARGEN_NODE_OR_STRING_NODE, .value.node = margen_element_as_node(hint) } };
+ *     status = margen_element_after(element, (margen_node_or_string_slice){ nodes_items, 1 });
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_element_release(hint);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#after
  * @see https://dom.spec.whatwg.org/#dom-childnode-after
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/after
  */
 margen_status margen_element_after(margen_element* self, margen_node_or_string_slice nodes);
 
 /**
- * The `replaceWith` method of `Element`, as the specification defines it.
+ * Replaces this element, in its parent, with nodes or strings (as text).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -3905,25 +6466,61 @@ margen_status margen_element_after(margen_element* self, margen_node_or_string_s
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if a node cannot go there.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     margen_node_or_string nodes_items[] = { { .tag = MARGEN_NODE_OR_STRING_STRING, .value.string = margen_str_from_cstr("Removed") } };
+ *     status = margen_element_replace_with(element, (margen_node_or_string_slice){ nodes_items, 1 });
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#replaceWith
  * @see https://dom.spec.whatwg.org/#dom-childnode-replacewith
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/replaceWith
  */
 margen_status margen_element_replace_with(margen_element* self, margen_node_or_string_slice nodes);
 
 /**
- * The `remove` method of `Element`, as the specification defines it.
+ * Removes the element from its parent. It stays valid, and can be inserted again. With no parent, it does nothing.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_remove(element);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#remove
  * @see https://dom.spec.whatwg.org/#dom-childnode-remove
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/remove
  */
 margen_status margen_element_remove(margen_element* self);
 
 /**
- * The `previousElementSibling` property of `Element`, as the specification defines it.
+ * The element just before this one under the same parent, skipping text and comments.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3931,13 +6528,30 @@ margen_status margen_element_remove(margen_element* self);
  *
  * @note Never fails.
  *
+ * @return the previous element, or null if there is none.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* before = NULL;
+ *
+ *     before = margen_element_previous_element_sibling(element);
+ *
+ *     margen_element_release(before);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#previousElementSibling
  * @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-previouselementsibling
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/previousElementSibling
  */
 margen_element* margen_element_previous_element_sibling(margen_element* self);
 
 /**
- * The `nextElementSibling` property of `Element`, as the specification defines it.
+ * The element just after this one under the same parent, skipping text and comments.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3945,13 +6559,30 @@ margen_element* margen_element_previous_element_sibling(margen_element* self);
  *
  * @note Never fails.
  *
+ * @return the next element, or null if there is none.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* after = NULL;
+ *
+ *     after = margen_element_next_element_sibling(element);
+ *
+ *     margen_element_release(after);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#nextElementSibling
  * @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-nextelementsibling
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/nextElementSibling
  */
 margen_element* margen_element_next_element_sibling(margen_element* self);
 
 /**
- * The `children` property of `Element`, as the specification defines it.
+ * The element's child elements, as a live `HTMLCollection`: only elements, not text or comments.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3959,13 +6590,32 @@ margen_element* margen_element_next_element_sibling(margen_element* self);
  *
  * @note Never fails.
  *
+ * @return the live collection.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_collection* items = NULL;
+ *     uint32_t count = 0;
+ *
+ *     items = margen_element_children(element);
+ *     count = margen_html_collection_length(items);
+ *
+ *     margen_html_collection_release(items);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#children
  * @see https://dom.spec.whatwg.org/#dom-parentnode-children
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/children
  */
 margen_html_collection* margen_element_children(margen_element* self);
 
 /**
- * The `firstElementChild` property of `Element`, as the specification defines it.
+ * The element's first child element, skipping text and comments.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3973,13 +6623,30 @@ margen_html_collection* margen_element_children(margen_element* self);
  *
  * @note Never fails.
  *
+ * @return the first child element, or null if there is none.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* first = NULL;
+ *
+ *     first = margen_element_first_element_child(element);
+ *
+ *     margen_element_release(first);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#firstElementChild
  * @see https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/firstElementChild
  */
 margen_element* margen_element_first_element_child(margen_element* self);
 
 /**
- * The `lastElementChild` property of `Element`, as the specification defines it.
+ * The element's last child element, skipping text and comments.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3987,25 +6654,58 @@ margen_element* margen_element_first_element_child(margen_element* self);
  *
  * @note Never fails.
  *
+ * @return the last child element, or null if there is none.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* last = NULL;
+ *
+ *     last = margen_element_last_element_child(element);
+ *
+ *     margen_element_release(last);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#lastElementChild
  * @see https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/lastElementChild
  */
 margen_element* margen_element_last_element_child(margen_element* self);
 
 /**
- * The `childElementCount` property of `Element`, as the specification defines it.
+ * The number of child elements.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return a whole number.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     uint32_t count = 0;
+ *
+ *     count = margen_element_child_element_count(element);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#childElementCount
  * @see https://dom.spec.whatwg.org/#dom-parentnode-childelementcount
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/childElementCount
  */
 uint32_t margen_element_child_element_count(margen_element* self);
 
 /**
- * The `prepend` method of `Element`, as the specification defines it.
+ * Inserts nodes, or strings as text, before the element's first child.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4013,13 +6713,34 @@ uint32_t margen_element_child_element_count(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if a node cannot go there.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     margen_node_or_string nodes_items[] = { { .tag = MARGEN_NODE_OR_STRING_STRING, .value.string = margen_str_from_cstr("Step 1: ") } };
+ *     status = margen_element_prepend(element, (margen_node_or_string_slice){ nodes_items, 1 });
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#prepend
  * @see https://dom.spec.whatwg.org/#dom-parentnode-prepend
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/prepend
  */
 margen_status margen_element_prepend(margen_element* self, margen_node_or_string_slice nodes);
 
 /**
- * The `append` method of `Element`, as the specification defines it.
+ * Inserts nodes, or strings as text, after the element's last child. Unlike `appendChild`, it takes any number of
+ * arguments and plain strings.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4027,13 +6748,38 @@ margen_status margen_element_prepend(margen_element* self, margen_node_or_string
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if a node cannot go there.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document, margen_element* list)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* item = NULL;
+ *
+ *     status = margen_document_create_element(document, margen_str_from_cstr("li"), NULL, &item);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     margen_node_or_string nodes_items[] = { { .tag = MARGEN_NODE_OR_STRING_NODE, .value.node = margen_element_as_node(item) }, { .tag = MARGEN_NODE_OR_STRING_STRING, .value.string = margen_str_from_cstr("and text") } };
+ *     status = margen_element_append(list, (margen_node_or_string_slice){ nodes_items, 2 });
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_element_release(item);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#append
  * @see https://dom.spec.whatwg.org/#dom-parentnode-append
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/append
  */
 margen_status margen_element_append(margen_element* self, margen_node_or_string_slice nodes);
 
 /**
- * The `replaceChildren` method of `Element`, as the specification defines it.
+ * Replaces all the element's children with nodes or strings (as text). With no arguments it removes every child.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4041,13 +6787,34 @@ margen_status margen_element_append(margen_element* self, margen_node_or_string_
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if a node cannot go there.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     margen_node_or_string nodes_items[] = { { .tag = MARGEN_NODE_OR_STRING_STRING, .value.string = margen_str_from_cstr("Empty") } };
+ *     status = margen_element_replace_children(element, (margen_node_or_string_slice){ nodes_items, 1 });
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#replaceChildren
  * @see https://dom.spec.whatwg.org/#dom-parentnode-replacechildren
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/replaceChildren
  */
 margen_status margen_element_replace_children(margen_element* self, margen_node_or_string_slice nodes);
 
 /**
- * The `moveBefore` method of `Element`, as the specification defines it.
+ * Moves a node to just before `child` inside this element (to the end with `child` null), keeping its state: unlike
+ * removing and inserting it, it does not reset focus, animations or iframes.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4055,13 +6822,33 @@ margen_status margen_element_replace_children(margen_element* self, margen_node_
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if the move is not allowed, including moving between documents; `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) if `child` is not a child of this element.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* list, margen_node* item)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_move_before(list, item, NULL);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#moveBefore
  * @see https://dom.spec.whatwg.org/#dom-parentnode-movebefore
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore
  */
 margen_status margen_element_move_before(margen_element* self, margen_node* node, margen_node* child);
 
 /**
- * The `querySelector` method of `Element`, as the specification defines it.
+ * The first element inside this one, in document order, that matches a CSS selector. The element itself is not a
+ * candidate.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4071,13 +6858,37 @@ margen_status margen_element_move_before(margen_element* self, margen_node* node
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the first match, or null.
+ *
+ * @par Errors
+ * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if the selector is not valid CSS.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* link = NULL;
+ *
+ *     status = margen_element_query_selector(element, margen_str_from_cstr("a[href]"), &link);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_element_release(link);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#querySelector
  * @see https://dom.spec.whatwg.org/#dom-parentnode-queryselector
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/querySelector
  */
 margen_status margen_element_query_selector(margen_element* self, margen_str selectors, margen_element** result);
 
 /**
- * The `querySelectorAll` method of `Element`, as the specification defines it.
+ * All the elements inside this one that match a CSS selector, as a static list: later changes to the document do not
+ * change it.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4087,14 +6898,65 @@ margen_status margen_element_query_selector(margen_element* self, margen_str sel
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a `NodeList` in document order; empty if nothing matches.
+ *
+ * @par Errors
+ * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if the selector is not valid CSS.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_node_list* items = NULL;
+ *     uint32_t count = 0;
+ *
+ *     status = margen_element_query_selector_all(element, margen_str_from_cstr("li.done"), &items);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     count = margen_node_list_length(items);
+ *
+ * done:
+ *     margen_node_list_release(items);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#querySelectorAll
  * @see https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/querySelectorAll
  */
 margen_status margen_element_query_selector_all(margen_element* self, margen_str selectors, margen_node_list** result);
 
 /**
  * @struct margen_event
- * The `Event` interface, as the specification defines it.
+ * Something that happened, delivered to listeners: a click, a key press, a change of focus, or an event you make and
+ * dispatch yourself. Every event has a `type` (its name, such as `"click"`), a `target` (where it was dispatched) and
+ * flags that say whether it bubbles and whether it can be cancelled. More specific events (`MouseEvent`, `KeyboardEvent`,
+ * `CustomEvent` and others) inherit from it.
+ *
+ * An event travels in three phases: capture (from the window down to the target's parent), at the target, and bubble
+ * (back up, if it bubbles). `eventPhase` and `currentTarget` tell a listener where the event is now.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(void)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_event* event = NULL;
+ *     margen_string type = { NULL, 0 };
+ *
+ *     status = margen_event_new(margen_str_from_cstr("refresh"), NULL, &event);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     type = margen_event_type(event);
+ *
+ * done:
+ *     margen_string_free(type);
+ *     margen_event_release(event);
+ *     return status;
+ * }
+ * ```
  *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html
  * @see https://dom.spec.whatwg.org/#interface-event
@@ -4102,7 +6964,8 @@ margen_status margen_element_query_selector_all(margen_element* self, margen_str
  */
 
 /**
- * The `constructor` constructor of `Event`, as the specification defines it.
+ * Makes an event of a type, ready to dispatch. The optional `EventInit` sets `bubbles`, `cancelable` and `composed`, all
+ * false by default. An event you make has `isTrusted` false.
  *
  * @note type, event_init_dict are borrowed for the duration of the call; nothing you pass is kept or freed.
  *
@@ -4110,13 +6973,33 @@ margen_status margen_element_query_selector_all(margen_element* self, margen_str
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a new event, not yet dispatched.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(void)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_event* event = NULL;
+ *
+ *     status = margen_event_new(margen_str_from_cstr("refresh"), NULL, &event);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_event_release(event);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#constructor
  * @see https://dom.spec.whatwg.org/#dom-event-event
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/Event
  */
 margen_status margen_event_new(margen_str type, const margen_event_init* event_init_dict, margen_event** result);
 
 /**
- * The `type` property of `Event`, as the specification defines it.
+ * The event's name, such as `"click"` or `"input"`. Listeners are matched by it.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -4124,13 +7007,30 @@ margen_status margen_event_new(margen_str type, const margen_event_init* event_i
  *
  * @note Never fails.
  *
+ * @return the name.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_event* event)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string type = { NULL, 0 };
+ *
+ *     type = margen_event_type(event);
+ *
+ *     margen_string_free(type);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#type
  * @see https://dom.spec.whatwg.org/#dom-event-type
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/type
  */
 margen_string margen_event_type(margen_event* self);
 
 /**
- * The `target` property of `Event`, as the specification defines it.
+ * The object the event was dispatched to. For a click, the innermost element under the pointer.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -4138,13 +7038,31 @@ margen_string margen_event_type(margen_event* self);
  *
  * @note Never fails.
  *
+ * @return the target, or null before the event is dispatched.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_event* event)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_event_target* target = NULL;
+ *
+ *     target = margen_event_get_target(event);
+ *
+ *     margen_event_target_release(target);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#target
  * @see https://dom.spec.whatwg.org/#dom-event-target
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/target
  */
 margen_event_target* margen_event_get_target(margen_event* self);
 
 /**
- * The `currentTarget` property of `Event`, as the specification defines it.
+ * The object whose listener is running now: the target itself, or one of its ancestors while the event captures or
+ * bubbles. Outside a listener it is null.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -4152,145 +7070,350 @@ margen_event_target* margen_event_get_target(margen_event* self);
  *
  * @note Never fails.
  *
+ * @return the current target, or null.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_event* event)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_event_target* current = NULL;
+ *
+ *     current = margen_event_current_target(event);
+ *
+ *     margen_event_target_release(current);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#currentTarget
  * @see https://dom.spec.whatwg.org/#dom-event-currenttarget
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/currentTarget
  */
 margen_event_target* margen_event_current_target(margen_event* self);
 
 /**
- * The `eventPhase` property of `Event`, as the specification defines it.
+ * Which phase the event is in: one of the constants `NONE` (0, not being dispatched), `CAPTURING_PHASE` (1), `AT_TARGET`
+ * (2) and `BUBBLING_PHASE` (3).
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the phase number.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_event* event)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     uint16_t phase = 0;
+ *
+ *     phase = margen_event_event_phase(event);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#eventPhase
  * @see https://dom.spec.whatwg.org/#dom-event-eventphase
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/eventPhase
  */
 uint16_t margen_event_event_phase(margen_event* self);
 
 /**
- * The `stopPropagation` method of `Event`, as the specification defines it.
+ * Stops the event from reaching any further objects on its path. Listeners on the current object still run.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_event* event)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_event_stop_propagation(event);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#stopPropagation
  * @see https://dom.spec.whatwg.org/#dom-event-stoppropagation
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/stopPropagation
  */
 margen_status margen_event_stop_propagation(margen_event* self);
 
 /**
- * The `cancelBubble` property of `Event`, as the specification defines it.
+ * An old way to stop propagation: setting it to true does what `stopPropagation` does. Reading it tells whether
+ * propagation has been stopped.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return true if propagation was stopped.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_event* event)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_event_set_cancel_bubble(event, true);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#cancelBubble
  * @see https://dom.spec.whatwg.org/#dom-event-cancelbubble
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/cancelBubble
  */
 bool margen_event_cancel_bubble(margen_event* self);
 
 /**
- * The `cancelBubble` property of `Event`, as the specification defines it.
+ * An old way to stop propagation: setting it to true does what `stopPropagation` does. Reading it tells whether
+ * propagation has been stopped.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return true if propagation was stopped.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_event* event)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_event_set_cancel_bubble(event, true);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#cancelBubble
  * @see https://dom.spec.whatwg.org/#dom-event-cancelbubble
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/cancelBubble
  */
 margen_status margen_event_set_cancel_bubble(margen_event* self, bool value);
 
 /**
- * The `stopImmediatePropagation` method of `Event`, as the specification defines it.
+ * Stops the event at once: no further object on the path receives it, and no further listener on the current object
+ * runs.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_event* event)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_event_stop_immediate_propagation(event);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#stopImmediatePropagation
  * @see https://dom.spec.whatwg.org/#dom-event-stopimmediatepropagation
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/stopImmediatePropagation
  */
 margen_status margen_event_stop_immediate_propagation(margen_event* self);
 
 /**
- * The `bubbles` property of `Event`, as the specification defines it.
+ * Whether the event travels back up through the target's ancestors after reaching it.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return true for bubbling events.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_event* event)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool bubbles = false;
+ *
+ *     bubbles = margen_event_bubbles(event);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#bubbles
  * @see https://dom.spec.whatwg.org/#dom-event-bubbles
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/bubbles
  */
 bool margen_event_bubbles(margen_event* self);
 
 /**
- * The `cancelable` property of `Event`, as the specification defines it.
+ * Whether `preventDefault` has any effect on this event.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return true if the event can be cancelled.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_event* event)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool cancelable = false;
+ *
+ *     cancelable = margen_event_cancelable(event);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#cancelable
  * @see https://dom.spec.whatwg.org/#dom-event-cancelable
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/cancelable
  */
 bool margen_event_cancelable(margen_event* self);
 
 /**
- * The `preventDefault` method of `Event`, as the specification defines it.
+ * Cancels the event, if it is `cancelable`: the action the engine would take next (following a link, checking a box,
+ * submitting a form) does not happen, and `dispatchEvent` returns false. On an event that is not cancelable, or from a
+ * passive listener, it does nothing.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_event* event)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_event_prevent_default(event);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#preventDefault
  * @see https://dom.spec.whatwg.org/#dom-event-preventdefault
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault
  */
 margen_status margen_event_prevent_default(margen_event* self);
 
 /**
- * The `defaultPrevented` property of `Event`, as the specification defines it.
+ * Whether a listener has cancelled the event with `preventDefault` (only possible when it is `cancelable`).
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return true if the event was cancelled.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_event* event)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool prevented = false;
+ *
+ *     prevented = margen_event_default_prevented(event);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#defaultPrevented
  * @see https://dom.spec.whatwg.org/#dom-event-defaultprevented
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/defaultPrevented
  */
 bool margen_event_default_prevented(margen_event* self);
 
 /**
- * The `composed` property of `Event`, as the specification defines it.
+ * Whether the event crosses shadow-root boundaries on its way up, reaching listeners outside the shadow tree it started
+ * in.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return true for composed events.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_event* event)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool composed = false;
+ *
+ *     composed = margen_event_composed(event);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#composed
  * @see https://dom.spec.whatwg.org/#dom-event-composed
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/composed
  */
 bool margen_event_composed(margen_event* self);
 
 /**
- * The `isTrusted` property of `Event`, as the specification defines it.
+ * Whether the engine made the event (for example from the window's `pointer` or `key` input), rather than your code with
+ * the constructor and `dispatchEvent`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return true for events the engine dispatched itself.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_event* event)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool trusted = false;
+ *
+ *     trusted = margen_event_is_trusted(event);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#isTrusted
  * @see https://dom.spec.whatwg.org/#dom-event-istrusted
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/isTrusted
  */
 bool margen_event_is_trusted(margen_event* self);
 
 /**
- * The `timeStamp` property of `Event`, as the specification defines it.
+ * When the event was made, in milliseconds on the window's clock (the time `advance` moves).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4298,13 +7421,33 @@ bool margen_event_is_trusted(margen_event* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the time in milliseconds.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_event* event, margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     double time = 0;
+ *
+ *     status = margen_event_time_stamp(document, event, &time);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#timeStamp
  * @see https://dom.spec.whatwg.org/#dom-event-timestamp
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/timeStamp
  */
 margen_status margen_event_time_stamp(margen_document* document, margen_event* self, double* result);
 
 /**
- * The `initEvent` method of `Event`, as the specification defines it.
+ * The old way to set up an event made with `document.createEvent`: sets its type and its `bubbles` and `cancelable`
+ * flags. It does nothing while the event is being dispatched. Prefer the constructor.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4312,13 +7455,29 @@ margen_status margen_event_time_stamp(margen_document* document, margen_event* s
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_event* event)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_event_init_event(event, margen_str_from_cstr("refresh"), true, false);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#initEvent
  * @see https://dom.spec.whatwg.org/#dom-event-initevent
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/initEvent
  */
 margen_status margen_event_init_event(margen_event* self, margen_str type, bool bubbles, bool cancelable);
 
 /**
- * The `srcElement` property of `Event`, as the specification defines it.
+ * An old name for `target`. Prefer `target`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -4326,38 +7485,99 @@ margen_status margen_event_init_event(margen_event* self, margen_str type, bool 
  *
  * @note Never fails.
  *
+ * @return the same object as `target`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_event* event)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_event_target* target = NULL;
+ *
+ *     target = margen_event_src_element(event);
+ *
+ *     margen_event_target_release(target);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#srcElement
  * @see https://dom.spec.whatwg.org/#dom-event-srcelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/srcElement
  */
 margen_event_target* margen_event_src_element(margen_event* self);
 
 /**
- * The `returnValue` property of `Event`, as the specification defines it.
+ * An old way to cancel an event: setting it to false does what `preventDefault` does. Reading it gives false once the
+ * event has been cancelled. Prefer `preventDefault` and `defaultPrevented`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return false if the event was cancelled, true otherwise.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_event* event)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_event_set_return_value(event, false);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#returnValue
  * @see https://dom.spec.whatwg.org/#dom-event-returnvalue
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/returnValue
  */
 bool margen_event_return_value(margen_event* self);
 
 /**
- * The `returnValue` property of `Event`, as the specification defines it.
+ * An old way to cancel an event: setting it to false does what `preventDefault` does. Reading it gives false once the
+ * event has been cancelled. Prefer `preventDefault` and `defaultPrevented`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return false if the event was cancelled, true otherwise.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_event* event)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_event_set_return_value(event, false);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#returnValue
  * @see https://dom.spec.whatwg.org/#dom-event-returnvalue
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/returnValue
  */
 margen_status margen_event_set_return_value(margen_event* self, bool value);
 
 /**
  * @struct margen_event_target
- * The `EventTarget` interface, as the specification defines it.
+ * Anything that can receive events: every node (and so every document and element), the window, and objects such as
+ * `AbortSignal`. It keeps a list of listeners per event type and calls them when an event of that type is dispatched to
+ * it, or passes through it on the way to a descendant.
+ *
+ * Events in Margen are the web's: the same types, the same capture and bubble phases, the same order of listeners. They
+ * run synchronously on the window's thread, from inside the call that caused them (`dispatchEvent`, `click()`, or the
+ * window's `pointer` and `key` input).
  *
  * @see https://daftscientist.github.io/margen/c/reference/EventTarget.html
  * @see https://dom.spec.whatwg.org/#interface-eventtarget
@@ -4365,7 +7585,7 @@ margen_status margen_event_set_return_value(margen_event* self, bool value);
  */
 
 /**
- * The `constructor` constructor of `EventTarget`, as the specification defines it.
+ * Makes a plain event target that is not part of any document, to use your own objects with the event system.
  *
  * @note document is borrowed: the document the new object belongs to.
  *
@@ -4373,13 +7593,43 @@ margen_status margen_event_set_return_value(margen_event* self, bool value);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a new `EventTarget` with no listeners.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_event_target* target = NULL;
+ *
+ *     status = margen_event_target_new(document, &target);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_event_target_release(target);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/EventTarget.html#constructor
  * @see https://dom.spec.whatwg.org/#dom-eventtarget-eventtarget
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/EventTarget
  */
 margen_status margen_event_target_new(margen_document* document, margen_event_target** result);
 
 /**
- * The `addEventListener` method of `EventTarget`, as the specification defines it.
+ * Registers a listener for an event type. The listener is called with the event each time one of that type reaches this
+ * target. Adding the same listener for the same type and phase twice does nothing the second time.
+ *
+ * `options` is either a boolean, meaning `capture`, or an options dictionary: `capture` (run during the capture phase,
+ * on the way down, instead of the bubble phase), `once` (remove the listener after its first call), `passive` (the
+ * listener promises not to call `preventDefault`) and `signal` (an `AbortSignal` that removes the listener when it is
+ * aborted).
+ *
+ * @note a listener is a function in Python, Rust, C++ and JavaScript, or an object with a `handleEvent` method in JavaScript. In C it is a `margen_event_listener` handle made with `margen_event_listener_new` from a function pointer and user data; the engine calls `free_user_data` once when it lets go of the listener.
+ *
+ * @note an exception or panic inside a listener is reported and does not reach the engine or the caller of `dispatchEvent`, as on the web.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4387,13 +7637,37 @@ margen_status margen_event_target_new(margen_document* document, margen_event_ta
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static void on_click(void* user_data, margen_event* event)
+ * {
+ *     (void)user_data;
+ *     margen_string type = margen_event_type(event);
+ *     printf("%.*s\n", (int)type.len, type.data);
+ *     margen_string_free(type);
+ * }
+ *
+ * static margen_status listen(margen_element* button)
+ * {
+ *     margen_event_listener* listener = margen_event_listener_new(on_click, NULL, NULL);
+ *     margen_status status = margen_event_target_add_event_listener(margen_element_as_event_target(button), margen_str_from_cstr("click"), listener, NULL);
+ *     // The target keeps the listener; our reference is released either way.
+ *     margen_event_listener_release(listener);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/EventTarget.html#addEventListener
  * @see https://dom.spec.whatwg.org/#dom-eventtarget-addeventlistener
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
  */
 margen_status margen_event_target_add_event_listener(margen_event_target* self, margen_str type, margen_event_listener* listener, const margen_add_event_listener_options_or_bool* options);
 
 /**
- * The `removeEventListener` method of `EventTarget`, as the specification defines it.
+ * Removes a listener added with `addEventListener`. It must be the same listener, for the same type, with the same
+ * `capture` setting; the other options do not matter. Removing a listener that was never added does nothing.
+ *
+ * @note in Python, Rust and C++ keep the listener object you added to remove it later; a new closure is a different listener.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4401,13 +7675,24 @@ margen_status margen_event_target_add_event_listener(margen_event_target* self, 
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status stop_listening(margen_element* button, margen_event_listener* listener)
+ * {
+ *     return margen_event_target_remove_event_listener(margen_element_as_event_target(button), margen_str_from_cstr("click"), listener, NULL);
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/EventTarget.html#removeEventListener
  * @see https://dom.spec.whatwg.org/#dom-eventtarget-removeeventlistener
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/removeEventListener
  */
 margen_status margen_event_target_remove_event_listener(margen_event_target* self, margen_str type, margen_event_listener* listener, const margen_event_listener_options_or_bool* options);
 
 /**
- * The `dispatchEvent` method of `EventTarget`, as the specification defines it.
+ * Sends an event to this target: it travels down from the window through each ancestor (capture), reaches the target,
+ * then travels back up (bubble) if the event `bubbles`. Each listener on the path runs in turn. The call returns when
+ * every listener has run.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4415,14 +7700,60 @@ margen_status margen_event_target_remove_event_listener(margen_event_target* sel
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return false if a listener called `preventDefault` on a cancelable event, true otherwise.
+ *
+ * @par Errors
+ * `InvalidStateError` (`MARGEN_INVALID_STATE_ERR`) if the event is already being dispatched, or was never initialised.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_event* event = NULL;
+ *     bool handled = false;
+ *
+ *     status = margen_event_new(margen_str_from_cstr("refresh"), NULL, &event);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     status = margen_event_target_dispatch_event(margen_element_as_event_target(element), event, &handled);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_event_release(event);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/EventTarget.html#dispatchEvent
  * @see https://dom.spec.whatwg.org/#dom-eventtarget-dispatchevent
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/dispatchEvent
  */
 margen_status margen_event_target_dispatch_event(margen_event_target* self, margen_event* event, bool* result);
 
 /**
  * @struct margen_html_collection
- * The `HTMLCollection` interface, as the specification defines it.
+ * A live, ordered list of elements, such as an element's `children`, `document.forms` or the result of
+ * `getElementsByClassName`. Live means it always reflects the document: an element added to the document that fits the
+ * collection appears in it straight away. To keep a fixed list while you change the document, copy it first, or use
+ * `querySelectorAll`, which returns a snapshot.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_collection* children = NULL;
+ *     uint32_t count = 0;
+ *
+ *     children = margen_element_children(element);
+ *     count = margen_html_collection_length(children);
+ *
+ *     margen_html_collection_release(children);
+ *     return status;
+ * }
+ * ```
  *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLCollection.html
  * @see https://dom.spec.whatwg.org/#interface-htmlcollection
@@ -4430,19 +7761,35 @@ margen_status margen_event_target_dispatch_event(margen_event_target* self, marg
  */
 
 /**
- * The `length` property of `HTMLCollection`, as the specification defines it.
+ * The number of elements in the collection now.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return a whole number.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_collection* collection)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     uint32_t count = 0;
+ *
+ *     count = margen_html_collection_length(collection);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLCollection.html#length
  * @see https://dom.spec.whatwg.org/#dom-htmlcollection-length
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLCollection/length
  */
 uint32_t margen_html_collection_length(margen_html_collection* self);
 
 /**
- * The `item` method of `HTMLCollection`, as the specification defines it.
+ * The element at a position, counting from 0, in document order.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4450,13 +7797,34 @@ uint32_t margen_html_collection_length(margen_html_collection* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the element, or null when the index is past the end.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_collection* collection)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* first = NULL;
+ *
+ *     status = margen_html_collection_item(collection, 0, &first);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_element_release(first);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLCollection.html#item
  * @see https://dom.spec.whatwg.org/#dom-htmlcollection-item
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLCollection/item
  */
 margen_status margen_html_collection_item(margen_html_collection* self, uint32_t index, margen_element** result);
 
 /**
- * The `namedItem` method of `HTMLCollection`, as the specification defines it.
+ * The first element in the collection whose `id` is `name`, or, for elements that can have one (forms, images, links
+ * and a few others), whose `name` attribute is `name`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4466,8 +7834,28 @@ margen_status margen_html_collection_item(margen_html_collection* self, uint32_t
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the element, or null if none matches.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_html_collection* collection)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* login = NULL;
+ *
+ *     status = margen_html_collection_named_item(collection, margen_str_from_cstr("login"), &login);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_element_release(login);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLCollection.html#namedItem
  * @see https://dom.spec.whatwg.org/#dom-htmlcollection-nameditem
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLCollection/namedItem
  */
 margen_status margen_html_collection_named_item(margen_html_collection* self, margen_str name, margen_element** result);
 
@@ -4804,7 +8192,45 @@ margen_status margen_named_node_map_remove_named_item_ns(margen_named_node_map* 
 
 /**
  * @struct margen_node
- * The `Node` interface, as the specification defines it.
+ * The base of everything in the document tree: the document itself, elements, text, comments, document fragments and a
+ * few rarer kinds. A node has a parent (except the document and nodes not yet inserted), an ordered list of children,
+ * and siblings. `Node` gives you the tree: walking it (`parentNode`, `firstChild`, `nextSibling`), changing it
+ * (`appendChild`, `insertBefore`, `removeChild`), and comparing and copying nodes.
+ *
+ * `nodeType` says which kind a node is; each kind is its own interface (`Element`, `Text`, `Comment`, `Document`) that
+ * inherits from `Node`.
+ *
+ * A node belongs to one document (`ownerDocument`) for as long as it exists, unless it is adopted into another. Nodes
+ * removed from the tree stay valid while you hold them, and can be inserted again.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* list = NULL;
+ *     margen_element* item = NULL;
+ *     margen_node* append_child_result = NULL;
+ *
+ *     status = margen_document_query_selector(document, margen_str_from_cstr("ul"), &list);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     if (list == NULL)
+ *         goto done; // null: nothing matched
+ *     status = margen_document_create_element(document, margen_str_from_cstr("li"), NULL, &item);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     status = margen_node_append_child(margen_element_as_node(list), margen_element_as_node(item), &append_child_result);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_node_release(append_child_result);
+ *     margen_element_release(item);
+ *     margen_element_release(list);
+ *     return status;
+ * }
+ * ```
  *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html
  * @see https://dom.spec.whatwg.org/#interface-node
@@ -4812,19 +8238,37 @@ margen_status margen_named_node_map_remove_named_item_ns(margen_named_node_map* 
  */
 
 /**
- * The `nodeType` property of `Node`, as the specification defines it.
+ * Which kind of node this is, as one of the `*_NODE` constants: `ELEMENT_NODE` (1), `TEXT_NODE` (3), `COMMENT_NODE`
+ * (8), `DOCUMENT_NODE` (9), `DOCUMENT_FRAGMENT_NODE` (11) and the rest.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the kind's number.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     uint16_t kind = 0;
+ *
+ *     kind = margen_node_node_type(node);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#nodeType
  * @see https://dom.spec.whatwg.org/#dom-node-nodetype
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeType
  */
 uint16_t margen_node_node_type(margen_node* self);
 
 /**
- * The `nodeName` property of `Node`, as the specification defines it.
+ * A name for the node that depends on its kind: the tag name in upper case for HTML elements (`"DIV"`), `"#text"` for
+ * text, `"#comment"` for comments, `"#document"` for the document.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -4832,13 +8276,31 @@ uint16_t margen_node_node_type(margen_node* self);
  *
  * @note Never fails.
  *
+ * @return the name.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string name = { NULL, 0 };
+ *
+ *     name = margen_node_node_name(node);
+ *
+ *     margen_string_free(name);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#nodeName
  * @see https://dom.spec.whatwg.org/#dom-node-nodename
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeName
  */
 margen_string margen_node_node_name(margen_node* self);
 
 /**
- * The `baseURI` property of `Node`, as the specification defines it.
+ * The absolute URL relative links in this node's document are resolved against: the document's `<base href>` if it has
+ * one, otherwise the window's `baseURL`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -4846,25 +8308,58 @@ margen_string margen_node_node_name(margen_node* self);
  *
  * @note Never fails.
  *
+ * @return the URL.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string base = { NULL, 0 };
+ *
+ *     base = margen_node_base_uri(node);
+ *
+ *     margen_string_free(base);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#baseURI
  * @see https://dom.spec.whatwg.org/#dom-node-baseuri
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/baseURI
  */
 margen_string margen_node_base_uri(margen_node* self);
 
 /**
- * The `isConnected` property of `Node`, as the specification defines it.
+ * Whether the node is in a document: its root, following parents (and shadow hosts), is a document.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return true if it is connected.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool connected = false;
+ *
+ *     connected = margen_node_is_connected(node);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#isConnected
  * @see https://dom.spec.whatwg.org/#dom-node-isconnected
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/isConnected
  */
 bool margen_node_is_connected(margen_node* self);
 
 /**
- * The `ownerDocument` property of `Node`, as the specification defines it.
+ * The document this node belongs to.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -4872,13 +8367,31 @@ bool margen_node_is_connected(margen_node* self);
  *
  * @note Never fails.
  *
+ * @return the document; null for a document itself.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_document* owner = NULL;
+ *
+ *     owner = margen_node_owner_document(node);
+ *
+ *     margen_document_release(owner);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#ownerDocument
  * @see https://dom.spec.whatwg.org/#dom-node-ownerdocument
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/ownerDocument
  */
 margen_document* margen_node_owner_document(margen_node* self);
 
 /**
- * The `getRootNode` method of `Node`, as the specification defines it.
+ * The topmost node above this one: the document for a connected node, the shadow root for a node in a shadow tree, or
+ * the top of a detached subtree. With `composed` set in the options, it keeps going past shadow roots to the document.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4888,13 +8401,33 @@ margen_document* margen_node_owner_document(margen_node* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the root node.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_node* root = NULL;
+ *
+ *     status = margen_node_get_root_node(node, NULL, &root);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_node_release(root);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#getRootNode
  * @see https://dom.spec.whatwg.org/#dom-node-getrootnode
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/getRootNode
  */
 margen_status margen_node_get_root_node(margen_node* self, const margen_get_root_node_options* options, margen_node** result);
 
 /**
- * The `parentNode` property of `Node`, as the specification defines it.
+ * The node's parent: an element, a document or a document fragment.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -4902,13 +8435,30 @@ margen_status margen_node_get_root_node(margen_node* self, const margen_get_root
  *
  * @note Never fails.
  *
+ * @return the parent, or null for the document and for nodes that are not inserted anywhere.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_node* parent = NULL;
+ *
+ *     parent = margen_node_parent_node(node);
+ *
+ *     margen_node_release(parent);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#parentNode
  * @see https://dom.spec.whatwg.org/#dom-node-parentnode
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/parentNode
  */
 margen_node* margen_node_parent_node(margen_node* self);
 
 /**
- * The `parentElement` property of `Node`, as the specification defines it.
+ * The node's parent if it is an element.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -4916,25 +8466,62 @@ margen_node* margen_node_parent_node(margen_node* self);
  *
  * @note Never fails.
  *
+ * @return the parent element, or null if the parent is not an element (for example the document) or there is none.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* parent = NULL;
+ *
+ *     parent = margen_node_parent_element(node);
+ *
+ *     margen_element_release(parent);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#parentElement
  * @see https://dom.spec.whatwg.org/#dom-node-parentelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/parentElement
  */
 margen_element* margen_node_parent_element(margen_node* self);
 
 /**
- * The `hasChildNodes` method of `Node`, as the specification defines it.
+ * Whether the node has any children.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return true if it has at least one child.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool has = false;
+ *
+ *     status = margen_node_has_child_nodes(node, &has);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#hasChildNodes
  * @see https://dom.spec.whatwg.org/#dom-node-haschildnodes
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/hasChildNodes
  */
 margen_status margen_node_has_child_nodes(margen_node* self, bool* result);
 
 /**
- * The `childNodes` property of `Node`, as the specification defines it.
+ * The node's children, as a live list: it changes as children are added and removed. It includes text and comment nodes,
+ * not only elements; `children` gives elements alone.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -4942,13 +8529,30 @@ margen_status margen_node_has_child_nodes(margen_node* self, bool* result);
  *
  * @note Never fails.
  *
+ * @return a live `NodeList`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_node_list* children = NULL;
+ *
+ *     children = margen_node_child_nodes(node);
+ *
+ *     margen_node_list_release(children);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#childNodes
  * @see https://dom.spec.whatwg.org/#dom-node-childnodes
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/childNodes
  */
 margen_node_list* margen_node_child_nodes(margen_node* self);
 
 /**
- * The `firstChild` property of `Node`, as the specification defines it.
+ * The node's first child, of any kind.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -4956,13 +8560,30 @@ margen_node_list* margen_node_child_nodes(margen_node* self);
  *
  * @note Never fails.
  *
+ * @return the first child, or null if the node has none.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_node* first = NULL;
+ *
+ *     first = margen_node_first_child(node);
+ *
+ *     margen_node_release(first);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#firstChild
  * @see https://dom.spec.whatwg.org/#dom-node-firstchild
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/firstChild
  */
 margen_node* margen_node_first_child(margen_node* self);
 
 /**
- * The `lastChild` property of `Node`, as the specification defines it.
+ * The node's last child, of any kind.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -4970,13 +8591,30 @@ margen_node* margen_node_first_child(margen_node* self);
  *
  * @note Never fails.
  *
+ * @return the last child, or null if the node has none.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_node* last = NULL;
+ *
+ *     last = margen_node_last_child(node);
+ *
+ *     margen_node_release(last);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#lastChild
  * @see https://dom.spec.whatwg.org/#dom-node-lastchild
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/lastChild
  */
 margen_node* margen_node_last_child(margen_node* self);
 
 /**
- * The `previousSibling` property of `Node`, as the specification defines it.
+ * The node just before this one under the same parent.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -4984,13 +8622,30 @@ margen_node* margen_node_last_child(margen_node* self);
  *
  * @note Never fails.
  *
+ * @return the previous sibling, or null for a first child or a node with no parent.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_node* before = NULL;
+ *
+ *     before = margen_node_previous_sibling(node);
+ *
+ *     margen_node_release(before);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#previousSibling
  * @see https://dom.spec.whatwg.org/#dom-node-previoussibling
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/previousSibling
  */
 margen_node* margen_node_previous_sibling(margen_node* self);
 
 /**
- * The `nextSibling` property of `Node`, as the specification defines it.
+ * The node just after this one under the same parent.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -4998,13 +8653,31 @@ margen_node* margen_node_previous_sibling(margen_node* self);
  *
  * @note Never fails.
  *
+ * @return the next sibling, or null for a last child or a node with no parent.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_node* after = NULL;
+ *
+ *     after = margen_node_next_sibling(node);
+ *
+ *     margen_node_release(after);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#nextSibling
  * @see https://dom.spec.whatwg.org/#dom-node-nextsibling
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/nextSibling
  */
 margen_node* margen_node_next_sibling(margen_node* self);
 
 /**
- * The `nodeValue` property of `Node`, as the specification defines it.
+ * The text of text, comment and processing-instruction nodes (and the value of attribute nodes). For other nodes it is
+ * null, and setting it does nothing.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -5012,13 +8685,31 @@ margen_node* margen_node_next_sibling(margen_node* self);
  *
  * @note Never fails.
  *
+ * @return the text, or null.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string value = { NULL, 0 };
+ *
+ *     value = margen_node_node_value(node);
+ *
+ *     margen_string_free(value);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#nodeValue
  * @see https://dom.spec.whatwg.org/#dom-node-nodevalue
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeValue
  */
 margen_string margen_node_node_value(margen_node* self);
 
 /**
- * The `nodeValue` property of `Node`, as the specification defines it.
+ * The text of text, comment and processing-instruction nodes (and the value of attribute nodes). For other nodes it is
+ * null, and setting it does nothing.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5026,13 +8717,34 @@ margen_string margen_node_node_value(margen_node* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the text, or null.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string value = { NULL, 0 };
+ *
+ *     value = margen_node_node_value(node);
+ *
+ *     margen_string_free(value);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#nodeValue
  * @see https://dom.spec.whatwg.org/#dom-node-nodevalue
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeValue
  */
 margen_status margen_node_set_node_value(margen_node* self, margen_str value);
 
 /**
- * The `textContent` property of `Node`, as the specification defines it.
+ * All the text inside the node. For an element or fragment, the text of every descendant text node, joined in document
+ * order, with no markup; for text and comments, their own text. Setting it replaces all the node's children with one
+ * text node holding the new string (or with nothing, for the empty string).
+ *
+ * @note unlike `innerText`, it ignores styling: hidden text is included and no line breaks are added. It needs no engine.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -5040,13 +8752,38 @@ margen_status margen_node_set_node_value(margen_node* self, margen_str value);
  *
  * @note Never fails.
  *
+ * @return the text; null for documents and doctypes.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string text = { NULL, 0 };
+ *
+ *     text = margen_node_text_content(margen_element_as_node(element));
+ *     status = margen_node_set_text_content(margen_element_as_node(element), margen_str_from_cstr("Saved"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(text);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#textContent
  * @see https://dom.spec.whatwg.org/#dom-node-textcontent
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent
  */
 margen_string margen_node_text_content(margen_node* self);
 
 /**
- * The `textContent` property of `Node`, as the specification defines it.
+ * All the text inside the node. For an element or fragment, the text of every descendant text node, joined in document
+ * order, with no markup; for text and comments, their own text. Setting it replaces all the node's children with one
+ * text node holding the new string (or with nothing, for the empty string).
+ *
+ * @note unlike `innerText`, it ignores styling: hidden text is included and no line breaks are added. It needs no engine.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5054,25 +8791,65 @@ margen_string margen_node_text_content(margen_node* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the text; null for documents and doctypes.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string text = { NULL, 0 };
+ *
+ *     text = margen_node_text_content(margen_element_as_node(element));
+ *     status = margen_node_set_text_content(margen_element_as_node(element), margen_str_from_cstr("Saved"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(text);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#textContent
  * @see https://dom.spec.whatwg.org/#dom-node-textcontent
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent
  */
 margen_status margen_node_set_text_content(margen_node* self, margen_str value);
 
 /**
- * The `normalize` method of `Node`, as the specification defines it.
+ * Tidies the text in the subtree: removes empty text nodes and joins adjacent text nodes into one. The text you see does
+ * not change.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_node_normalize(node);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#normalize
  * @see https://dom.spec.whatwg.org/#dom-node-normalize
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/normalize
  */
 margen_status margen_node_normalize(margen_node* self);
 
 /**
- * The `cloneNode` method of `Node`, as the specification defines it.
+ * Copies the node. A shallow copy (the default) copies the node itself with its attributes but no children; with `deep`
+ * true it copies the whole subtree. The copy belongs to the same document but is not inserted anywhere. Event listeners
+ * are not copied.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5080,13 +8857,37 @@ margen_status margen_node_normalize(margen_node* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the copy.
+ *
+ * @par Errors
+ * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) for a shadow root, which cannot be cloned this way.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_node* copy = NULL;
+ *
+ *     status = margen_node_clone_node(node, true, &copy);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_node_release(copy);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#cloneNode
  * @see https://dom.spec.whatwg.org/#dom-node-clonenode
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/cloneNode
  */
 margen_status margen_node_clone_node(margen_node* self, bool deep, margen_node** result);
 
 /**
- * The `isEqualNode` method of `Node`, as the specification defines it.
+ * Whether another node has the same structure: same kind, same name, same attributes and values, same text, and equal
+ * children in the same order. They do not have to be the same node.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5094,13 +8895,33 @@ margen_status margen_node_clone_node(margen_node* self, bool deep, margen_node**
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return true if they are equal; false for null.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node, margen_node* other)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool same = false;
+ *
+ *     status = margen_node_is_equal_node(node, other, &same);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#isEqualNode
  * @see https://dom.spec.whatwg.org/#dom-node-isequalnode
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/isEqualNode
  */
 margen_status margen_node_is_equal_node(margen_node* self, margen_node* other, bool* result);
 
 /**
- * The `isSameNode` method of `Node`, as the specification defines it.
+ * Whether another node is this very node. It is the same as comparing the two with `is`, `===` or `==`, which works in
+ * every language because a node always has one wrapper.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5108,13 +8929,34 @@ margen_status margen_node_is_equal_node(margen_node* self, margen_node* other, b
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return true if it is the same node.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node, margen_node* other)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool same = false;
+ *
+ *     status = margen_node_is_same_node(node, other, &same);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#isSameNode
  * @see https://dom.spec.whatwg.org/#dom-node-issamenode
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/isSameNode
  */
 margen_status margen_node_is_same_node(margen_node* self, margen_node* other, bool* result);
 
 /**
- * The `compareDocumentPosition` method of `Node`, as the specification defines it.
+ * Where another node is relative to this one, as a bit mask of the `DOCUMENT_POSITION_*` constants: `PRECEDING` (other
+ * comes first in document order), `FOLLOWING`, `CONTAINS` (other is an ancestor), `CONTAINED_BY` (other is a
+ * descendant), and `DISCONNECTED` when they are in different trees.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5122,13 +8964,32 @@ margen_status margen_node_is_same_node(margen_node* self, margen_node* other, bo
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the bit mask; 0 if it is the same node.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node, margen_node* other)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     uint16_t position = 0;
+ *
+ *     status = margen_node_compare_document_position(node, other, &position);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#compareDocumentPosition
  * @see https://dom.spec.whatwg.org/#dom-node-comparedocumentposition
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/compareDocumentPosition
  */
 margen_status margen_node_compare_document_position(margen_node* self, margen_node* other, uint16_t* result);
 
 /**
- * The `contains` method of `Node`, as the specification defines it.
+ * Whether another node is this node or one of its descendants.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5136,13 +8997,32 @@ margen_status margen_node_compare_document_position(margen_node* self, margen_no
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return true if it is inside this node (or is this node); false for null.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* list, margen_node* item)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool inside = false;
+ *
+ *     status = margen_node_contains(list, item, &inside);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#contains
  * @see https://dom.spec.whatwg.org/#dom-node-contains
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/contains
  */
 margen_status margen_node_contains(margen_node* self, margen_node* other, bool* result);
 
 /**
- * The `lookupPrefix` method of `Node`, as the specification defines it.
+ * The namespace prefix declared for a namespace URI, looking at this node and its ancestors (`xmlns:svg="..."`).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5152,13 +9032,33 @@ margen_status margen_node_contains(margen_node* self, margen_node* other, bool* 
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the prefix, or null if none is declared.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string prefix = { NULL, 0 };
+ *
+ *     status = margen_node_lookup_prefix(node, margen_str_from_cstr("http://www.w3.org/2000/svg"), &prefix);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(prefix);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#lookupPrefix
  * @see https://dom.spec.whatwg.org/#dom-node-lookupprefix
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/lookupPrefix
  */
 margen_status margen_node_lookup_prefix(margen_node* self, margen_str namespace_uri, margen_string* result);
 
 /**
- * The `lookupNamespaceURI` method of `Node`, as the specification defines it.
+ * The namespace URI declared for a prefix, looking at this node and its ancestors. Null asks for the default namespace.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5168,13 +9068,33 @@ margen_status margen_node_lookup_prefix(margen_node* self, margen_str namespace_
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the namespace URI, or null if none is declared.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string uri = { NULL, 0 };
+ *
+ *     status = margen_node_lookup_namespace_uri(node, margen_str_from_cstr("svg"), &uri);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(uri);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#lookupNamespaceURI
  * @see https://dom.spec.whatwg.org/#dom-node-lookupnamespaceuri
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/lookupNamespaceURI
  */
 margen_status margen_node_lookup_namespace_uri(margen_node* self, margen_str prefix, margen_string* result);
 
 /**
- * The `isDefaultNamespace` method of `Node`, as the specification defines it.
+ * Whether a namespace URI is the default namespace at this node.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5182,13 +9102,34 @@ margen_status margen_node_lookup_namespace_uri(margen_node* self, margen_str pre
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return true if it is.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* node)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool is_default = false;
+ *
+ *     status = margen_node_is_default_namespace(node, margen_str_from_cstr("http://www.w3.org/1999/xhtml"), &is_default);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#isDefaultNamespace
  * @see https://dom.spec.whatwg.org/#dom-node-isdefaultnamespace
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/isDefaultNamespace
  */
 margen_status margen_node_is_default_namespace(margen_node* self, margen_str namespace_uri, bool* result);
 
 /**
- * The `insertBefore` method of `Node`, as the specification defines it.
+ * Inserts a node as a child of this one, just before `child`; with `child` null it goes at the end, like `appendChild`.
+ * If the node is already somewhere in a tree it is moved, not copied. A document fragment inserts all its children
+ * instead of itself and is left empty.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5198,13 +9139,42 @@ margen_status margen_node_is_default_namespace(margen_node* self, margen_str nam
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the inserted node.
+ *
+ * @par Errors
+ * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if the insertion would make an invalid tree (a node inside itself, a second root element in a document, text directly in a document); `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) if `child` is not a child of this node.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* list, margen_node* item)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_node* first = NULL;
+ *     margen_node* insert_before_result = NULL;
+ *
+ *     first = margen_node_first_child(list);
+ *     if (first == NULL)
+ *         goto done; // null: nothing matched
+ *     status = margen_node_insert_before(list, item, first, &insert_before_result);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_node_release(insert_before_result);
+ *     margen_node_release(first);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#insertBefore
  * @see https://dom.spec.whatwg.org/#dom-node-insertbefore
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/insertBefore
  */
 margen_status margen_node_insert_before(margen_node* self, margen_node* node, margen_node* child, margen_node** result);
 
 /**
- * The `appendChild` method of `Node`, as the specification defines it.
+ * Adds a node as the last child of this one, moving it if it is already in a tree. A document fragment adds all its
+ * children and is left empty.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5214,13 +9184,42 @@ margen_status margen_node_insert_before(margen_node* self, margen_node* node, ma
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the added node.
+ *
+ * @par Errors
+ * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if the result would be an invalid tree, such as a node inside itself or a second root element in a document.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document, margen_node* list)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* item = NULL;
+ *     margen_node* append_child_result = NULL;
+ *
+ *     status = margen_document_create_element(document, margen_str_from_cstr("li"), NULL, &item);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     status = margen_node_append_child(list, margen_element_as_node(item), &append_child_result);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_node_release(append_child_result);
+ *     margen_element_release(item);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#appendChild
  * @see https://dom.spec.whatwg.org/#dom-node-appendchild
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/appendChild
  */
 margen_status margen_node_append_child(margen_node* self, margen_node* node, margen_node** result);
 
 /**
- * The `replaceChild` method of `Node`, as the specification defines it.
+ * Replaces `child`, one of this node's children, with `node`, in the same position. `node` is moved if it is already in
+ * a tree.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5230,13 +9229,36 @@ margen_status margen_node_append_child(margen_node* self, margen_node* node, mar
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the replaced child, now detached.
+ *
+ * @par Errors
+ * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if the result would be an invalid tree; `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) if `child` is not a child of this node.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* list, margen_node* item, margen_node* old_item)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_node* old = NULL;
+ *
+ *     status = margen_node_replace_child(list, item, old_item, &old);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_node_release(old);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#replaceChild
  * @see https://dom.spec.whatwg.org/#dom-node-replacechild
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/replaceChild
  */
 margen_status margen_node_replace_child(margen_node* self, margen_node* node, margen_node* child, margen_node** result);
 
 /**
- * The `removeChild` method of `Node`, as the specification defines it.
+ * Removes a child from this node. The removed node keeps its own children and stays valid; you can insert it again.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5246,8 +9268,31 @@ margen_status margen_node_replace_child(margen_node* self, margen_node* node, ma
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the removed child.
+ *
+ * @par Errors
+ * `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) if it is not a child of this node.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node* list, margen_node* item)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_node* removed = NULL;
+ *
+ *     status = margen_node_remove_child(list, item, &removed);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_node_release(removed);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Node.html#removeChild
  * @see https://dom.spec.whatwg.org/#dom-node-removechild
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/removeChild
  */
 margen_status margen_node_remove_child(margen_node* self, margen_node* child, margen_node** result);
 
@@ -5354,7 +9399,34 @@ margen_status margen_node_iterator_detach(margen_node_iterator* self);
 
 /**
  * @struct margen_node_list
- * The `NodeList` interface, as the specification defines it.
+ * An ordered list of nodes. `childNodes` gives a live list, which always reflects the node's current children;
+ * `querySelectorAll` gives a static one, a snapshot of the matches at the time of the call that later changes to the
+ * document do not affect.
+ *
+ * Read it by index with `item` (or indexing and iteration where the language has them: `list[0]` and `for node in list`
+ * in Python and JavaScript).
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_node_list* children = NULL;
+ *     uint32_t count = 0;
+ *     margen_node* first = NULL;
+ *
+ *     children = margen_node_child_nodes(margen_element_as_node(element));
+ *     count = margen_node_list_length(children);
+ *     status = margen_node_list_item(children, 0, &first);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_node_release(first);
+ *     margen_node_list_release(children);
+ *     return status;
+ * }
+ * ```
  *
  * @see https://daftscientist.github.io/margen/c/reference/NodeList.html
  * @see https://dom.spec.whatwg.org/#interface-nodelist
@@ -5362,7 +9434,7 @@ margen_status margen_node_iterator_detach(margen_node_iterator* self);
  */
 
 /**
- * The `item` method of `NodeList`, as the specification defines it.
+ * The node at a position, counting from 0.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5370,20 +9442,56 @@ margen_status margen_node_iterator_detach(margen_node_iterator* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the node, or null when the index is past the end.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node_list* list)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_node* first = NULL;
+ *
+ *     status = margen_node_list_item(list, 0, &first);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_node_release(first);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/NodeList.html#item
  * @see https://dom.spec.whatwg.org/#dom-nodelist-item
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/NodeList/item
  */
 margen_status margen_node_list_item(margen_node_list* self, uint32_t index, margen_node** result);
 
 /**
- * The `length` property of `NodeList`, as the specification defines it.
+ * The number of nodes in the list.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return a whole number.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_node_list* list)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     uint32_t count = 0;
+ *
+ *     count = margen_node_list_length(list);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/NodeList.html#length
  * @see https://dom.spec.whatwg.org/#dom-nodelist-length
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/NodeList/length
  */
 uint32_t margen_node_list_length(margen_node_list* self);
 

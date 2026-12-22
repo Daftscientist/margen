@@ -143,7 +143,22 @@ class CSSRuleList:
         ...
 
 class CSSStyleDeclaration:
-    """The `CSSStyleDeclaration` interface, as the specification defines it.
+    """A block of CSS declarations: property names with their values and `!important` flags. You meet it in two places.
+
+    - `element.style` is the element's inline style, the `style` attribute. It needs no engine: reading and writing it
+      only edits the attribute. It holds only what was set there, not the element's final style.
+    - `window.getComputedStyle(element)` is the element's resolved style after the cascade, read-only and live. It needs
+      the `Style` engine.
+
+    Property names are the CSS names (`background-color`, `--my-variable`), passed to `getPropertyValue`, `setProperty`
+    and `removeProperty`.
+
+    Example:
+    ```python
+    style = element.style
+    style.set_property("color", "rebeccapurple")
+    color = style.get_property_value("color")
+    ```
 
     See: https://daftscientist.github.io/margen/python/reference/CSSStyleDeclaration.html
     See: https://drafts.csswg.org/cssom/#interface-cssstyledeclaration
@@ -151,10 +166,22 @@ class CSSStyleDeclaration:
     """
     @property
     def css_text(self) -> str:
-        """The `cssText` property of `CSSStyleDeclaration`, as the specification defines it.
+        """All the declarations as one string, in CSS syntax (`color: red; margin: 0px;`). Setting it replaces every declaration
+        with those parsed from the string; anything that does not parse is dropped, as in a style sheet.
+
+        Returns: the declarations as text.
+
+        Raises: `NoModificationAllowedError` (`margen.NoModificationAllowedError`) when setting it on a computed style, which is read-only.
+
+        Example:
+        ```python
+        text = style.css_text
+        style.css_text = "color: red; margin: 0"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/CSSStyleDeclaration.html#cssText
         See: https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-csstext
+        See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/cssText
         """
         ...
     @css_text.setter
@@ -162,61 +189,132 @@ class CSSStyleDeclaration:
         ...
     @property
     def css_rules(self) -> CSSRuleList | None:
-        """The `cssRules` property of `CSSStyleDeclaration`, as the specification defines it.
+        """Not part of any standard: always null in WebKit, and kept only for compatibility. Do not use it.
+
+        Returns: always null.
+
+        Example:
+        ```python
+        rules = style.css_rules
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/CSSStyleDeclaration.html#cssRules
-        See: https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-cssrules
+        See: https://drafts.csswg.org/cssom/#the-cssstyledeclaration-interface
         """
         ...
     @property
     def length(self) -> int:
-        """The `length` property of `CSSStyleDeclaration`, as the specification defines it.
+        """The number of properties declared. Shorthands count as the longhands they set: `margin: 0` counts as four.
+
+        Returns: a whole number.
+
+        Example:
+        ```python
+        count = style.length
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/CSSStyleDeclaration.html#length
         See: https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-length
+        See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/length
         """
         ...
     def item(self, index: int) -> str:
-        """The `item` method of `CSSStyleDeclaration`, as the specification defines it.
+        """The name of the property at a position, counting from 0, in the order the properties were declared (longhands for
+        shorthands).
+
+        Returns: the property name, or the empty string when the index is past the end.
+
+        Example:
+        ```python
+        name = style.item(0)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/CSSStyleDeclaration.html#item
         See: https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-item
+        See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/item
         """
         ...
     def get_property_value(self, property: str) -> str:
-        """The `getPropertyValue` method of `CSSStyleDeclaration`, as the specification defines it.
+        """The value of a property, serialized as CSS. Shorthands are put together from their longhands when they can be.
+
+        Returns: the value, or the empty string if the property is not declared.
+
+        Example:
+        ```python
+        color = style.get_property_value("color")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/CSSStyleDeclaration.html#getPropertyValue
         See: https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-getpropertyvalue
+        See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/getPropertyValue
         """
         ...
     def get_property_priority(self, property: str) -> str:
-        """The `getPropertyPriority` method of `CSSStyleDeclaration`, as the specification defines it.
+        """Whether a property is declared `!important`.
+
+        Returns: `"important"` if it is, otherwise the empty string.
+
+        Example:
+        ```python
+        priority = style.get_property_priority("color")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/CSSStyleDeclaration.html#getPropertyPriority
         See: https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-getpropertypriority
+        See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/getPropertyPriority
         """
         ...
     def set_property(self, property: str, value: str, priority: str | None = None) -> None:
-        """The `setProperty` method of `CSSStyleDeclaration`, as the specification defines it.
+        """Declares a property: its name, its value as CSS text, and optionally `"important"` as the priority. An empty value
+        removes the property. A value that does not parse for the property is ignored, and the declaration stays as it was.
+
+        Note: custom properties (`--name`) accept any value and keep it as written.
+
+        Raises: `NoModificationAllowedError` (`margen.NoModificationAllowedError`) on a computed style, which is read-only.
+
+        Example:
+        ```python
+        style.set_property("color", "rebeccapurple")
+        style.set_property("margin-top", "8px", "important")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/CSSStyleDeclaration.html#setProperty
         See: https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-setproperty
+        See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/setProperty
         """
         ...
     def remove_property(self, property: str) -> str:
-        """The `removeProperty` method of `CSSStyleDeclaration`, as the specification defines it.
+        """Removes a property's declaration. A shorthand removes all its longhands.
+
+        Returns: the value the property had, or the empty string if it was not declared.
+
+        Raises: `NoModificationAllowedError` (`margen.NoModificationAllowedError`) on a computed style, which is read-only.
+
+        Example:
+        ```python
+        old = style.remove_property("color")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/CSSStyleDeclaration.html#removeProperty
         See: https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-removeproperty
+        See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/removeProperty
         """
         ...
     @property
     def parent_rule(self) -> CSSRule | None:
-        """The `parentRule` property of `CSSStyleDeclaration`, as the specification defines it.
+        """The style rule the declarations belong to, when they come from a style sheet (`selector { ... }`). For inline and
+        computed styles there is none.
+
+        Returns: the rule, or null.
+
+        Example:
+        ```python
+        rule = style.parent_rule
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/CSSStyleDeclaration.html#parentRule
         See: https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-parentrule
+        See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/parentRule
         """
         ...
 

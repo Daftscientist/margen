@@ -581,7 +581,10 @@ margen_status margen_document_get_animations(margen_document* self, margen_anima
 margen_status margen_document_timeline_new(margen_document* document, const margen_document_timeline_options* options, margen_document_timeline** result);
 
 /**
- * The `getAnimations` method of `Element`, as the specification defines it.
+ * The element's running CSS animations, CSS transitions and script animations; with `subtree` in the options, those of
+ * its descendants too.
+ *
+ * Needs the Style engine in the window.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -591,8 +594,28 @@ margen_status margen_document_timeline_new(margen_document* document, const marg
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a list of `Animation` objects.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_animation_array animations = { NULL, 0 };
+ *
+ *     status = margen_element_get_animations(element, NULL, &animations);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_animation_array_free(animations);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#getAnimations
  * @see https://drafts.csswg.org/web-animations-1/#dom-animatable-getanimations
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getAnimations
  */
 margen_status margen_element_get_animations(margen_element* self, const margen_get_animations_options* options, margen_animation_array* result);
 

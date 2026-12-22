@@ -347,14 +347,14 @@ MARGEN_API margen_status margen_window_new(const margen_window_init* init, marge
  * static margen_status example(margen_window* window)
  * {
  *     margen_status status = MARGEN_OK;
- *     margen_document* document_ = NULL;
+ *     margen_document* document = NULL;
  *     margen_string title = { NULL, 0 };
  *
- *     document_ = margen_window_document(window);
- *     title = margen_document_title(document_);
+ *     document = margen_window_document(window);
+ *     title = margen_document_title(document);
  *
  *     margen_string_free(title);
- *     margen_document_release(document_);
+ *     margen_document_release(document);
  *     return status;
  * }
  * ```
@@ -512,14 +512,14 @@ MARGEN_API double margen_window_device_pixel_ratio(margen_window* self);
  *
  * @par Example
  * ```c
- * static margen_status example(margen_document* document_, margen_window* window)
+ * static margen_status example(margen_document* document, margen_window* window)
  * {
  *     margen_status status = MARGEN_OK;
  *     margen_element* heading = NULL;
  *     margen_css_style_declaration* style = NULL;
  *     margen_string size = { NULL, 0 };
  *
- *     status = margen_document_query_selector(document_, margen_str_from_cstr("h1"), &heading);
+ *     status = margen_document_query_selector(document, margen_str_from_cstr("h1"), &heading);
  *     if (status != MARGEN_OK)
  *         goto done;
  *     if (heading == NULL)

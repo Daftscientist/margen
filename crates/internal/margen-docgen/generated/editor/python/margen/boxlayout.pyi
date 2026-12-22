@@ -731,109 +731,199 @@ class DOMRectList:
         ...
 
 class DOMRectReadOnly:
-    """The `DOMRectReadOnly` interface, as the specification defines it.
+    """A rectangle that cannot be changed: a position (`x`, `y`) and a size (`width`, `height`) in CSS pixels, plus the
+    edges worked out from them (`top`, `right`, `bottom`, `left`). `DOMRect`, which geometry members return, adds setters.
+
+    The width and height can be negative, which flips the rectangle: `left` is always the smaller of `x` and `x + width`,
+    and `top` the smaller of `y` and `y + height`.
+
+    Example:
+    ```python
+    rect = DOMRectReadOnly(10, 20, 100, 50)
+    right = rect.right
+    ```
 
     See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html
     See: https://drafts.fxtf.org/geometry/#interface-domrectreadonly
     See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly
     """
     def __init__(self, x: float = 0, y: float = 0, width: float = 0, height: float = 0) -> None:
-        """The `constructor` constructor of `DOMRectReadOnly`, as the specification defines it.
+        """Makes a rectangle from its position and size. Every argument is optional and defaults to 0.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: a new rectangle.
+
+        Example:
+        ```python
+        rect = DOMRectReadOnly(10, 20, 100, 50)
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html#constructor
         See: https://drafts.fxtf.org/geometry/#dom-domrectreadonly-domrectreadonly
+        See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/DOMRectReadOnly
         """
         ...
     @staticmethod
     def from_rect(*, x: float = 0, y: float = 0, width: float = 0, height: float = 0) -> DOMRectReadOnly:
-        """The `fromRect` method of `DOMRectReadOnly`, as the specification defines it.
+        """Makes a rectangle from a `DOMRectInit` dictionary (`x`, `y`, `width`, `height`, each 0 when left out).
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: a new rectangle.
+
+        Example:
+        ```python
+        rect = DOMRectReadOnly.from_rect({"x": 10, "y": 20, "width": 100, "height": 50})
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html#fromRect
         See: https://drafts.fxtf.org/geometry/#dom-domrectreadonly-fromrect
+        See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/fromRect
         """
         ...
     @property
     def x(self) -> float:
-        """The `x` property of `DOMRectReadOnly`, as the specification defines it.
+        """The horizontal position of the rectangle's origin, in CSS pixels.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: the position.
+
+        Example:
+        ```python
+        x = rect.x
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html#x
         See: https://drafts.fxtf.org/geometry/#dom-domrectreadonly-x
+        See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/x
         """
         ...
     @property
     def y(self) -> float:
-        """The `y` property of `DOMRectReadOnly`, as the specification defines it.
+        """The vertical position of the rectangle's origin, in CSS pixels.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: the position.
+
+        Example:
+        ```python
+        y = rect.y
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html#y
         See: https://drafts.fxtf.org/geometry/#dom-domrectreadonly-y
+        See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/y
         """
         ...
     @property
     def width(self) -> float:
-        """The `width` property of `DOMRectReadOnly`, as the specification defines it.
+        """The width in CSS pixels; negative if the rectangle extends left of its origin.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: the width.
+
+        Example:
+        ```python
+        width = rect.width
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html#width
         See: https://drafts.fxtf.org/geometry/#dom-domrectreadonly-width
+        See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/width
         """
         ...
     @property
     def height(self) -> float:
-        """The `height` property of `DOMRectReadOnly`, as the specification defines it.
+        """The height in CSS pixels; negative if the rectangle extends above its origin.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: the height.
+
+        Example:
+        ```python
+        height = rect.height
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html#height
         See: https://drafts.fxtf.org/geometry/#dom-domrectreadonly-height
+        See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/height
         """
         ...
     @property
     def top(self) -> float:
-        """The `top` property of `DOMRectReadOnly`, as the specification defines it.
+        """The top edge: the smaller of `y` and `y + height`.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: the edge's position.
+
+        Example:
+        ```python
+        top = rect.top
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html#top
         See: https://drafts.fxtf.org/geometry/#dom-domrectreadonly-top
+        See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/top
         """
         ...
     @property
     def right(self) -> float:
-        """The `right` property of `DOMRectReadOnly`, as the specification defines it.
+        """The right edge: the larger of `x` and `x + width`.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: the edge's position.
+
+        Example:
+        ```python
+        right = rect.right
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html#right
         See: https://drafts.fxtf.org/geometry/#dom-domrectreadonly-right
+        See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/right
         """
         ...
     @property
     def bottom(self) -> float:
-        """The `bottom` property of `DOMRectReadOnly`, as the specification defines it.
+        """The bottom edge: the larger of `y` and `y + height`.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: the edge's position.
+
+        Example:
+        ```python
+        bottom = rect.bottom
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html#bottom
         See: https://drafts.fxtf.org/geometry/#dom-domrectreadonly-bottom
+        See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/bottom
         """
         ...
     @property
     def left(self) -> float:
-        """The `left` property of `DOMRectReadOnly`, as the specification defines it.
+        """The left edge: the smaller of `x` and `x + width`.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: the edge's position.
+
+        Example:
+        ```python
+        left = rect.left
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html#left
         See: https://drafts.fxtf.org/geometry/#dom-domrectreadonly-left
+        See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/left
         """
         ...
 
@@ -1363,39 +1453,73 @@ class DOMPoint(DOMPointReadOnly):
         ...
 
 class DOMRect(DOMRectReadOnly):
-    """The `DOMRect` interface, as the specification defines it.
+    """A rectangle you can change: a `DOMRectReadOnly` whose `x`, `y`, `width` and `height` can be set. It is what geometry
+    members such as `getBoundingClientRect` return, in CSS pixels relative to the viewport. The edges (`top`, `right`,
+    `bottom`, `left`) are inherited and follow the new values.
+
+    The rectangle is a copy: changing it does not move the element it was measured from.
+
+    Example:
+    ```python
+    rect = DOMRect(0, 0, 100, 50)
+    rect.width = 200
+    ```
 
     See: https://daftscientist.github.io/margen/python/reference/DOMRect.html
     See: https://drafts.fxtf.org/geometry/#interface-domrect
     See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRect
     """
     def __init__(self, x: float = 0, y: float = 0, width: float = 0, height: float = 0) -> None:
-        """The `constructor` constructor of `DOMRect`, as the specification defines it.
+        """Makes a rectangle from its position and size. Every argument is optional and defaults to 0.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: a new rectangle.
+
+        Example:
+        ```python
+        rect = DOMRect(0, 0, 100, 50)
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/DOMRect.html#constructor
         See: https://drafts.fxtf.org/geometry/#dom-domrect-domrect
+        See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/DOMRect
         """
         ...
     @staticmethod
     def from_rect(*, x: float = 0, y: float = 0, width: float = 0, height: float = 0) -> DOMRect:
-        """The `fromRect` method of `DOMRect`, as the specification defines it.
+        """Makes a rectangle from a `DOMRectInit` dictionary (`x`, `y`, `width`, `height`, each 0 when left out).
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: a new rectangle.
+
+        Example:
+        ```python
+        rect = DOMRect.from_rect({"width": 100, "height": 50})
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/DOMRect.html#fromRect
         See: https://drafts.fxtf.org/geometry/#dom-domrect-fromrect
+        See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/fromRect
         """
         ...
     @property
     def x(self) -> float:
-        """The `x` property of `DOMRect`, as the specification defines it.
+        """The horizontal position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: the position.
+
+        Example:
+        ```python
+        rect.x = 10
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/DOMRect.html#x
         See: https://drafts.fxtf.org/geometry/#dom-domrect-x
+        See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/x
         """
         ...
     @x.setter
@@ -1403,12 +1527,20 @@ class DOMRect(DOMRectReadOnly):
         ...
     @property
     def y(self) -> float:
-        """The `y` property of `DOMRect`, as the specification defines it.
+        """The vertical position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: the position.
+
+        Example:
+        ```python
+        rect.y = 10
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/DOMRect.html#y
         See: https://drafts.fxtf.org/geometry/#dom-domrect-y
+        See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/y
         """
         ...
     @y.setter
@@ -1416,12 +1548,20 @@ class DOMRect(DOMRectReadOnly):
         ...
     @property
     def width(self) -> float:
-        """The `width` property of `DOMRect`, as the specification defines it.
+        """The width in CSS pixels. Setting it keeps `x` and moves the right edge.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: the width.
+
+        Example:
+        ```python
+        rect.width = 200
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/DOMRect.html#width
         See: https://drafts.fxtf.org/geometry/#dom-domrect-width
+        See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/width
         """
         ...
     @width.setter
@@ -1429,12 +1569,20 @@ class DOMRect(DOMRectReadOnly):
         ...
     @property
     def height(self) -> float:
-        """The `height` property of `DOMRect`, as the specification defines it.
+        """The height in CSS pixels. Setting it keeps `y` and moves the bottom edge.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: the height.
+
+        Example:
+        ```python
+        rect.height = 80
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/DOMRect.html#height
         See: https://drafts.fxtf.org/geometry/#dom-domrect-height
+        See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/height
         """
         ...
     @height.setter

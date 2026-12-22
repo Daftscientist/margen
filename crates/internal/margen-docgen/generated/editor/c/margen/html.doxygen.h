@@ -763,7 +763,8 @@ margen_status margen_document_capture_events(margen_document* self);
 margen_status margen_document_release_events(margen_document* self);
 
 /**
- * The `outerHTML` property of `Element`, as the specification defines it.
+ * The element itself with everything inside it, serialized as HTML. Setting it replaces the element, in its parent,
+ * with the nodes parsed from the string.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -771,13 +772,34 @@ margen_status margen_document_release_events(margen_document* self);
  *
  * @note Never fails.
  *
+ * @return the HTML.
+ *
+ * @par Errors
+ * `NoModificationAllowedError` (`MARGEN_NO_MODIFICATION_ALLOWED_ERR`) when setting it on an element whose parent is the document.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string html = { NULL, 0 };
+ *
+ *     html = margen_element_outer_html(element);
+ *
+ *     margen_string_free(html);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#outerHTML
  * @see https://html.spec.whatwg.org/#dom-element-outerhtml
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/outerHTML
  */
 margen_string margen_element_outer_html(margen_element* self);
 
 /**
- * The `outerHTML` property of `Element`, as the specification defines it.
+ * The element itself with everything inside it, serialized as HTML. Setting it replaces the element, in its parent,
+ * with the nodes parsed from the string.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -785,13 +807,34 @@ margen_string margen_element_outer_html(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the HTML.
+ *
+ * @par Errors
+ * `NoModificationAllowedError` (`MARGEN_NO_MODIFICATION_ALLOWED_ERR`) when setting it on an element whose parent is the document.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string html = { NULL, 0 };
+ *
+ *     html = margen_element_outer_html(element);
+ *
+ *     margen_string_free(html);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#outerHTML
  * @see https://html.spec.whatwg.org/#dom-element-outerhtml
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/outerHTML
  */
 margen_status margen_element_set_outer_html(margen_element* self, margen_str value);
 
 /**
- * The `insertAdjacentHTML` method of `Element`, as the specification defines it.
+ * Parses a string as HTML and inserts the result relative to this element, at one of the four positions of
+ * `insertAdjacentElement`, without touching the element's existing children.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -799,13 +842,32 @@ margen_status margen_element_set_outer_html(margen_element* self, margen_str val
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if `position` is not one of the four positions; `NoModificationAllowedError` (`MARGEN_NO_MODIFICATION_ALLOWED_ERR`) for `"beforebegin"` or `"afterend"` when the element's parent is the document.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* list)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_insert_adjacent_html(list, margen_str_from_cstr("beforeend"), margen_str_from_cstr("<li>New</li>"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#insertAdjacentHTML
  * @see https://html.spec.whatwg.org/#dom-element-insertadjacenthtml
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentHTML
  */
 margen_status margen_element_insert_adjacent_html(margen_element* self, margen_str position, margen_str text);
 
 /**
- * The `assignedSlot` property of `Element`, as the specification defines it.
+ * The `<slot>` this element is shown in, when its parent has a shadow root and the slot is in an open shadow tree.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -813,13 +875,31 @@ margen_status margen_element_insert_adjacent_html(margen_element* self, margen_s
  *
  * @note Never fails.
  *
+ * @return the slot element, or null.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_html_slot_element* slot = NULL;
+ *
+ *     slot = margen_element_assigned_slot(element);
+ *
+ *     margen_html_slot_element_release(slot);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#assignedSlot
  * @see https://dom.spec.whatwg.org/#dom-slottable-assignedslot
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/assignedSlot
  */
 margen_html_slot_element* margen_element_assigned_slot(margen_element* self);
 
 /**
- * The `setHTMLUnsafe` method of `Element`, as the specification defines it.
+ * Parses a string as HTML, including declarative shadow roots (`<template shadowrootmode>`), and replaces the
+ * element's children with the result. "Unsafe" means nothing is sanitized: only pass HTML you trust.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -827,13 +907,29 @@ margen_html_slot_element* margen_element_assigned_slot(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_html_unsafe(element, margen_str_from_cstr("<p>Hello</p>"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#setHTMLUnsafe
  * @see https://html.spec.whatwg.org/#dom-element-sethtmlunsafe
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/setHTMLUnsafe
  */
 margen_status margen_element_set_html_unsafe(margen_element* self, margen_str html);
 
 /**
- * The `getHTML` method of `Element`, as the specification defines it.
+ * The element's content serialized as HTML, like `innerHTML`, with options to include shadow roots (`serializableShadowRoots`, `shadowRoots`).
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -843,13 +939,37 @@ margen_status margen_element_set_html_unsafe(margen_element* self, margen_str ht
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the HTML.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string html = { NULL, 0 };
+ *
+ *     status = margen_element_get_html(element, NULL, &html);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(html);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#getHTML
  * @see https://html.spec.whatwg.org/#dom-element-gethtml
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getHTML
  */
 margen_status margen_element_get_html(margen_element* self, const margen_get_html_options* options, margen_string* result);
 
 /**
- * The `innerHTML` property of `Element`, as the specification defines it.
+ * Everything inside the element, serialized as HTML. Setting it parses the string as HTML (as the element's content, so
+ * `<td>` works inside a `<tr>`) and replaces all the element's children with the result. Scripts in the string do not
+ * run.
+ *
+ * @note setting it discards the old children and any listeners on them. To add without replacing, use `insertAdjacentHTML` or build nodes with `createElement`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -857,13 +977,38 @@ margen_status margen_element_get_html(margen_element* self, const margen_get_htm
  *
  * @note Never fails.
  *
+ * @return the HTML of the element's children.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string html = { NULL, 0 };
+ *
+ *     html = margen_element_inner_html(element);
+ *     status = margen_element_set_inner_html(element, margen_str_from_cstr("<p>Saved</p>"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(html);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#innerHTML
  * @see https://html.spec.whatwg.org/#dom-element-innerhtml
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML
  */
 margen_string margen_element_inner_html(margen_element* self);
 
 /**
- * The `innerHTML` property of `Element`, as the specification defines it.
+ * Everything inside the element, serialized as HTML. Setting it parses the string as HTML (as the element's content, so
+ * `<td>` works inside a `<tr>`) and replaces all the element's children with the result. Scripts in the string do not
+ * run.
+ *
+ * @note setting it discards the old children and any listeners on them. To add without replacing, use `insertAdjacentHTML` or build nodes with `createElement`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -871,8 +1016,29 @@ margen_string margen_element_inner_html(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the HTML of the element's children.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_string html = { NULL, 0 };
+ *
+ *     html = margen_element_inner_html(element);
+ *     status = margen_element_set_inner_html(element, margen_str_from_cstr("<p>Saved</p>"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_string_free(html);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#innerHTML
  * @see https://html.spec.whatwg.org/#dom-element-innerhtml
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML
  */
 margen_status margen_element_set_inner_html(margen_element* self, margen_str value);
 

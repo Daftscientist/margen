@@ -212,10 +212,11 @@ impl Example {
                 }
                 Stmt::Expr(expr) => Line::Do { call: r.resolve_expr(api, iface, expr)? },
                 Stmt::Set { recv, member, value } => {
-                    let rt = r.receiver(api, iface, recv)?;
+                    let rt = r.receiver(api, iface, recv, Some(member))?;
                     let (owner, m) = api.find_member(&rt, member).ok_or_else(|| format!("{rt} has no member {member}"))?;
                     let f = m.setter().ok_or_else(|| format!("{}.{member} cannot be set", owner.name))?.clone();
                     usable(m, &owner.name)?;
+                    r.document_arg(api, &f)?;
                     let args = r.args(api, &f, std::slice::from_ref(value))?;
                     Line::Do {
                         call: Call { recv: Some(recv.clone()), recv_ty: rt, iface: owner.name.clone(), member: member.clone(), f, args, result: Ty::Undefined },
@@ -247,6 +248,8 @@ pub struct ResolvedArg {
     pub var_ty: Option<Ty>,
     /// The variadic arguments gathered into one sequence.
     pub rest: Vec<Arg>,
+    /// The types of the variables among `rest`.
+    pub rest_tys: Vec<Option<Ty>>,
 }
 
 #[derive(Clone, Debug)]
@@ -303,18 +306,35 @@ impl Resolved {
         self.vars.iter().find(|v| v.name == name)
     }
 
-    fn receiver(&mut self, api: &Api, iface: &str, recv: &str) -> Result<String, String> {
+    /// The interface of a receiver. A variable used for the first time is an object the reader already has: one named
+    /// after an interface (`document`, `element`, `event`) is that interface, or the first interface inheriting from it
+    /// that has `member` (`element.style` is an `HTMLElement`); any other name is the page's interface.
+    fn receiver(&mut self, api: &Api, iface: &str, recv: &str, member: Option<&str>) -> Result<String, String> {
         if let Some(v) = self.var(recv) {
             return match v.ty.inner() {
                 Ty::Interface(n) => Ok(n.clone()),
                 other => Err(format!("{recv} is a {other}, not an object")),
             };
         }
-        let ty = match recv {
-            "document" => "Document".to_string(),
-            "window" => "Window".to_string(),
-            // A variable named after an interface is one (`element`, `node`, `event`); any other is the page's.
-            other => api.interfaces.keys().find(|n| n.eq_ignore_ascii_case(other)).cloned().unwrap_or_else(|| iface.to_string()),
+        let named = api.interfaces.keys().find(|n| n.eq_ignore_ascii_case(recv)).cloned();
+        let has = |n: &str| member.is_none_or(|m| api.find_member(n, m).is_some());
+        let ty = match named {
+            Some(n) if has(&n) => n,
+            Some(n) if !has(iface) => {
+                // Breadth first through the interfaces that inherit from it.
+                let mut queue = api.children(&n);
+                let mut found = None;
+                while !queue.is_empty() {
+                    let next = queue.remove(0);
+                    if has(&next) {
+                        found = Some(next);
+                        break;
+                    }
+                    queue.extend(api.children(&next));
+                }
+                found.unwrap_or(n)
+            }
+            _ => iface.to_string(),
         };
         if !api.interfaces.contains_key(&ty) {
             return Err(format!("no interface {ty}"));
@@ -335,16 +355,17 @@ impl Resolved {
                 Ok(Call { recv: None, recv_ty: target.clone(), iface: target.clone(), member: "constructor".into(), result: Ty::Interface(target.clone()), f, args })
             }
             Expr::Get { recv, member } => {
-                let rt = self.receiver(api, iface, recv)?;
+                let rt = self.receiver(api, iface, recv, Some(member))?;
                 let (owner, m) = api.find_member(&rt, member).ok_or_else(|| format!("{rt} has no member {member}"))?;
                 usable(m, &owner.name)?;
                 let f = m.getter().ok_or_else(|| format!("{}.{member} is a method; call it with ()", owner.name))?.clone();
+                self.document_arg(api, &f)?;
                 Ok(Call { recv: Some(recv.clone()), recv_ty: rt, iface: owner.name.clone(), member: member.clone(), result: f.ret.clone(), f, args: Vec::new() })
             }
             Expr::Call { recv, member, args } => {
                 // An interface name as receiver: a static member or a namespace function.
                 let is_static = self.var(recv).is_none() && api.interfaces.contains_key(recv) && recv != "document" && recv != "window";
-                let rt = if is_static { recv.clone() } else { self.receiver(api, iface, recv)? };
+                let rt = if is_static { recv.clone() } else { self.receiver(api, iface, recv, Some(member))? };
                 let (owner, m) = api.find_member(&rt, member).ok_or_else(|| format!("{rt} has no member {member}"))?;
                 usable(m, &owner.name)?;
                 if is_static != m.kind.is_static() {
@@ -372,7 +393,7 @@ impl Resolved {
     /// Functions that take an explicit document use the reader's `document`.
     fn document_arg(&mut self, api: &Api, f: &Function) -> Result<(), String> {
         if f.explicit_document && self.var("document").is_none() {
-            self.receiver(api, "Document", "document")?;
+            self.receiver(api, "Document", "document", None)?;
         }
         Ok(())
     }
@@ -383,18 +404,19 @@ impl Resolved {
         for p in &f.params {
             if p.variadic {
                 let rest: Vec<Arg> = it.by_ref().cloned().collect();
+                let mut rest_tys = Vec::new();
                 for a in &rest {
-                    self.check_arg(api, p, a, true)?;
+                    rest_tys.push(self.check_arg(api, p, a, true)?);
                 }
-                out.push(ResolvedArg { param: p.clone(), arg: None, var_ty: None, rest });
+                out.push(ResolvedArg { param: p.clone(), arg: None, var_ty: None, rest, rest_tys });
                 break;
             }
             match it.next() {
                 Some(a) => {
                     let var_ty = self.check_arg(api, p, a, false)?;
-                    out.push(ResolvedArg { param: p.clone(), arg: Some(a.clone()), var_ty, rest: Vec::new() });
+                    out.push(ResolvedArg { param: p.clone(), arg: Some(a.clone()), var_ty, rest: Vec::new(), rest_tys: Vec::new() });
                 }
-                None if p.optional => out.push(ResolvedArg { param: p.clone(), arg: None, var_ty: None, rest: Vec::new() }),
+                None if p.optional => out.push(ResolvedArg { param: p.clone(), arg: None, var_ty: None, rest: Vec::new(), rest_tys: Vec::new() }),
                 None => return Err(format!("{} needs the argument {}", f.idl_name, p.idl_name)),
             }
         }
@@ -447,12 +469,20 @@ impl Resolved {
                 self.vars.push(Var { name: v.clone(), ty: t.clone(), free: true });
                 Ok(Some(t.clone()))
             }
-            // An object passed where a union of interfaces is expected (`boxes(window)`): it must be one of them.
-            (Arg::Var(v), Ty::Union(u)) if u.members.iter().all(|m| matches!(m, Ty::Interface(_))) => {
+            // A string where a union with a string member is expected (`element.append("text")`).
+            (Arg::Str(_), Ty::Union(u)) if u.members.iter().any(|m| matches!(m, Ty::Str { .. })) => Ok(None),
+            // An object passed where a union with interfaces is expected (`boxes(window)`): it must be one of them.
+            (Arg::Var(v), Ty::Union(u)) if u.members.iter().any(|m| matches!(m, Ty::Interface(_))) && u.members.iter().all(|m| matches!(m, Ty::Interface(_) | Ty::Str { .. })) => {
                 let have = match self.var(v) {
                     Some(var) => var.ty.inner().clone(),
                     None => {
-                        let named = u.members.iter().find(|m| matches!(m, Ty::Interface(n) if n.eq_ignore_ascii_case(v))).or(u.members.first()).cloned().unwrap_or(Ty::Undefined);
+                        let named = u
+                            .members
+                            .iter()
+                            .find(|m| matches!(m, Ty::Interface(n) if n.eq_ignore_ascii_case(v)))
+                            .or(u.members.iter().find(|m| matches!(m, Ty::Interface(_))))
+                            .cloned()
+                            .unwrap_or(Ty::Undefined);
                         self.vars.push(Var { name: v.clone(), ty: named.clone(), free: true });
                         named
                     }
@@ -511,14 +541,11 @@ impl Resolved {
     /// The example in one language. Variables are written in the web's camel case and keep it in JavaScript; the other
     /// languages get them in snake case, as their own code would name them.
     pub fn render(&self, api: &Api, lang: Lang) -> String {
-        if lang != Lang::Bun {
-            let snake = self.renamed(|v| naming::c_ident(&naming::snake(v)));
-            if lang == Lang::C {
-                return render_c(&snake, api);
-            }
-            return snake.render_lines(api, lang);
+        let named = self.renamed(|v| var_ident(lang, v));
+        if lang == Lang::C {
+            return render_c(&named, api);
         }
-        self.render_lines(api, lang)
+        named.render_lines(api, lang)
     }
 
     fn render_lines(&self, api: &Api, lang: Lang) -> String {
@@ -579,6 +606,7 @@ fn literal(lang: Lang, a: &Arg, p: &Param, ty: &Ty, var_ty: Option<&Ty>) -> Stri
             _ => n.clone(),
         }),
         Arg::Str(s) => match (lang, ty.inner()) {
+            (Lang::Rust, Ty::Union(u)) => format!("{}::String(\"{s}\".into())", lang::rust_union(u)),
             (Lang::Rust, Ty::Enum(e)) => wrap_some(format!("{}::{}", lang::type_name(lang, e), naming::enum_value_rust(s))),
             (Lang::Cpp, Ty::Enum(e)) => format!("margen::{}::{}", lang::type_name(lang, e), naming::enum_value_rust(s)),
             _ => wrap_some(format!("\"{s}\"")),
@@ -587,7 +615,15 @@ fn literal(lang: Lang, a: &Arg, p: &Param, ty: &Ty, var_ty: Option<&Ty>) -> Stri
             (Lang::Rust, t) if t.is_plain() => wrap_some(v.clone()),
             (Lang::Rust, Ty::Union(u)) => {
                 let member = union_member(u, var_ty);
-                format!("&{}::{}({v}.clone())", lang::rust_union(u), lang::type_name(Lang::Rust, &member))
+                let mty = lang::type_name(Lang::Rust, &member);
+                // A variable of a derived interface is converted through Deref (`Node::clone(&element)`).
+                let value = match var_ty.map(|t| t.inner()) {
+                    Some(Ty::Interface(h)) if *h != member => format!("{mty}::clone(&{v})"),
+                    _ => format!("{v}.clone()"),
+                };
+                // A variadic item is a value in a slice; a single argument is passed by reference.
+                let amp = if p.variadic { "" } else { "&" };
+                format!("{amp}{}::{mty}({value})", lang::rust_union(u))
             }
             (Lang::Rust, _) => wrap_some(format!("&{v}")),
             (Lang::Cpp, Ty::Union(_)) => format!("&{v}"),
@@ -608,10 +644,34 @@ fn omitted_rust(p: &Param) -> Option<String> {
     })
 }
 
+/// A variable's name in a language: the web's camel case in JavaScript, snake case elsewhere, with `_` added to a word
+/// the language reserves (`type` in Rust, `class` in Python and C++, `default` in JavaScript), so the example compiles.
+pub fn var_ident(lang: Lang, web_name: &str) -> String {
+    const RUST: &[&str] = &["as", "async", "await", "box", "break", "const", "continue", "crate", "dyn", "else", "enum", "extern", "false", "fn", "for", "if", "impl", "in", "let", "loop", "match", "mod", "move", "mut", "pub", "ref", "return", "self", "static", "struct", "super", "trait", "true", "try", "type", "unsafe", "use", "where", "while", "yield"];
+    const PYTHON: &[&str] = &["and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del", "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while", "with", "yield"];
+    const C: &[&str] = &["auto", "bool", "break", "case", "char", "const", "continue", "default", "do", "double", "else", "enum", "extern", "false", "float", "for", "goto", "if", "inline", "int", "long", "register", "restrict", "return", "short", "signed", "sizeof", "static", "struct", "switch", "true", "typedef", "union", "unsigned", "void", "volatile", "while"];
+    const CPP: &[&str] = &["class", "delete", "explicit", "export", "friend", "mutable", "namespace", "new", "operator", "private", "protected", "public", "template", "this", "throw", "typeid", "typename", "using", "virtual"];
+    const JS: &[&str] = &["break", "case", "catch", "class", "const", "continue", "debugger", "default", "delete", "do", "else", "enum", "export", "extends", "false", "finally", "for", "function", "if", "import", "in", "instanceof", "let", "new", "null", "return", "super", "switch", "this", "throw", "true", "try", "typeof", "var", "void", "while", "with", "yield"];
+    let name = if lang == Lang::Bun { web_name.to_string() } else { naming::snake(web_name) };
+    let reserved = match lang {
+        Lang::Rust => RUST.contains(&name.as_str()),
+        Lang::Python => PYTHON.contains(&name.as_str()),
+        Lang::C => C.contains(&name.as_str()),
+        Lang::Cpp => C.contains(&name.as_str()) || CPP.contains(&name.as_str()),
+        Lang::Bun => JS.contains(&name.as_str()),
+    };
+    if reserved {
+        format!("{name}_")
+    } else {
+        name
+    }
+}
+
 fn call_args(lang: Lang, call: &Call) -> String {
     let mut parts: Vec<String> = Vec::new();
     if call.f.explicit_document {
-        parts.push(if lang == Lang::Rust { "&document".into() } else { "document".into() });
+        let document = var_ident(lang, "document");
+        parts.push(if lang == Lang::Rust { format!("&{document}") } else { document });
     }
     for ra in &call.args {
         if ra.param.variadic {
@@ -619,7 +679,7 @@ fn call_args(lang: Lang, call: &Call) -> String {
                 Ty::Sequence(e) => (**e).clone(),
                 t => t.clone(),
             };
-            let items: Vec<String> = ra.rest.iter().map(|a| literal(lang, a, &ra.param, &e, None)).collect();
+            let items: Vec<String> = ra.rest.iter().zip(ra.rest_tys.iter()).map(|(a, t)| literal(lang, a, &ra.param, &e, t.as_ref())).collect();
             match lang {
                 Lang::Rust => parts.push(format!("&[{}]", items.join(", "))),
                 Lang::Cpp => parts.push(format!("{{{}}}", items.join(", "))),
@@ -769,18 +829,28 @@ fn c_arg(r: &Resolved, ra: &ResolvedArg, pre: &mut Vec<String>, n: &mut usize) -
         let items: Vec<String> = ra
             .rest
             .iter()
-            .map(|a| match a {
-                Arg::Str(s) => format!("margen_str_from_cstr(\"{s}\")"),
-                Arg::Var(v) => {
+            .map(|a| match (a, e.inner()) {
+                (Arg::Str(s), Ty::Union(u)) => {
+                    let st = Ty::Str { atom: false, null_to_empty: false };
+                    let m = u.members.iter().find(|m| matches!(m, Ty::Str { .. })).unwrap_or(&st);
+                    format!("{{ .tag = {}, .value.{} = margen_str_from_cstr(\"{s}\") }}", abi::union_tag_value(u, m), abi::union_field(m))
+                }
+                (Arg::Str(s), _) => format!("margen_str_from_cstr(\"{s}\")"),
+                (Arg::Var(v), _) => {
                     let have = r.var(v).map(|x| x.ty.inner().clone());
                     match (have, e.inner()) {
                         (Some(Ty::Interface(h)), Ty::Interface(w)) => c_cast(v, &h, w),
+                        (Some(Ty::Interface(h)), Ty::Union(u)) => {
+                            let member = union_member(u, Some(&Ty::Interface(h.clone())));
+                            let mt = Ty::Interface(member.clone());
+                            format!("{{ .tag = {}, .value.{} = {} }}", abi::union_tag_value(u, &mt), abi::union_field(&mt), c_cast(v, &h, &member))
+                        }
                         _ => v.clone(),
                     }
                 }
-                Arg::Num(x) => x.clone(),
-                Arg::Bool(b) => b.to_string(),
-                Arg::Null => "NULL".into(),
+                (Arg::Num(x), _) => x.clone(),
+                (Arg::Bool(b), _) => b.to_string(),
+                (Arg::Null, _) => "NULL".into(),
             })
             .collect();
         if items.is_empty() {
@@ -789,6 +859,7 @@ fn c_arg(r: &Resolved, ra: &ResolvedArg, pre: &mut Vec<String>, n: &mut usize) -
         let elem = match e.inner() {
             Ty::Str { .. } => "margen_str".to_string(),
             Ty::Interface(w) => format!("{}* const", c_handle(w)),
+            Ty::Union(u) => abi::union_c(u),
             t => abi::scalar(t),
         };
         let name = format!("{}_items", naming::snake(&p.idl_name));
@@ -876,7 +947,7 @@ fn render_c(r: &Resolved, api: &Api) -> String {
                 let mut pre = Vec::new();
                 let mut args: Vec<String> = Vec::new();
                 if call.f.explicit_document {
-                    args.push("document".into());
+                    args.push(var_ident(Lang::C, "document"));
                 }
                 let has_self = !call.f.is_static && call.f.kind != FnKind::Constructor;
                 if has_self {

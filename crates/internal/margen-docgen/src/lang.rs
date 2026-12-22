@@ -494,7 +494,10 @@ pub fn cpp_signature(api: &Api, iface: &Interface, f: &Function) -> String {
     let class = rty(&iface.name);
     match f.kind {
         FnKind::Constructor => format!("{}{class}({})", if params.len() == 1 { "explicit " } else { "" }, params.join(", ")),
-        FnKind::Getter => format!("{}{} {}()", if f.is_static { "static " } else { "" }, cpp_out(api, &f.ret), cpp_ident(&f.idl_name)),
+        // Reading an attribute does not change the handle, so a getter can be called on a `const` one (an event
+        // passed to a listener as `const Event&`).
+        FnKind::Getter if f.is_static => format!("static {} {}()", cpp_out(api, &f.ret), cpp_ident(&f.idl_name)),
+        FnKind::Getter => format!("{} {}() const", cpp_out(api, &f.ret), cpp_ident(&f.idl_name)),
         FnKind::Setter => format!("{}void set_{}({})", if f.is_static { "static " } else { "" }, cpp_ident(&f.idl_name), params.join(", ")),
         FnKind::Operation => {
             let name = if f.idl_name == "toString" { "to_string".into() } else { cpp_ident(&f.idl_name) };

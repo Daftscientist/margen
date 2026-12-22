@@ -514,41 +514,87 @@ class Engine:
         ...
 
 class Event:
-    """The `Event` interface, as the specification defines it.
+    """Something that happened, delivered to listeners: a click, a key press, a change of focus, or an event you make and
+    dispatch yourself. Every event has a `type` (its name, such as `"click"`), a `target` (where it was dispatched) and
+    flags that say whether it bubbles and whether it can be cancelled. More specific events (`MouseEvent`, `KeyboardEvent`,
+    `CustomEvent` and others) inherit from it.
+
+    An event travels in three phases: capture (from the window down to the target's parent), at the target, and bubble
+    (back up, if it bubbles). `eventPhase` and `currentTarget` tell a listener where the event is now.
+
+    Example:
+    ```python
+    event = Event("refresh")
+    type = event.type
+    ```
 
     See: https://daftscientist.github.io/margen/python/reference/Event.html
     See: https://dom.spec.whatwg.org/#interface-event
     See: https://developer.mozilla.org/en-US/docs/Web/API/Event
     """
     def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False) -> None:
-        """The `constructor` constructor of `Event`, as the specification defines it.
+        """Makes an event of a type, ready to dispatch. The optional `EventInit` sets `bubbles`, `cancelable` and `composed`, all
+        false by default. An event you make has `isTrusted` false.
+
+        Returns: a new event, not yet dispatched.
+
+        Example:
+        ```python
+        event = Event("refresh")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Event.html#constructor
         See: https://dom.spec.whatwg.org/#dom-event-event
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Event/Event
         """
         ...
     @property
     def type(self) -> str:
-        """The `type` property of `Event`, as the specification defines it.
+        """The event's name, such as `"click"` or `"input"`. Listeners are matched by it.
+
+        Returns: the name.
+
+        Example:
+        ```python
+        type = event.type
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Event.html#type
         See: https://dom.spec.whatwg.org/#dom-event-type
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Event/type
         """
         ...
     @property
     def target(self) -> EventTarget | None:
-        """The `target` property of `Event`, as the specification defines it.
+        """The object the event was dispatched to. For a click, the innermost element under the pointer.
+
+        Returns: the target, or null before the event is dispatched.
+
+        Example:
+        ```python
+        target = event.target
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Event.html#target
         See: https://dom.spec.whatwg.org/#dom-event-target
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Event/target
         """
         ...
     @property
     def current_target(self) -> EventTarget | None:
-        """The `currentTarget` property of `Event`, as the specification defines it.
+        """The object whose listener is running now: the target itself, or one of its ancestors while the event captures or
+        bubbles. Outside a listener it is null.
+
+        Returns: the current target, or null.
+
+        Example:
+        ```python
+        current = event.current_target
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Event.html#currentTarget
         See: https://dom.spec.whatwg.org/#dom-event-currenttarget
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Event/currentTarget
         """
         ...
     NONE: Final = 0
@@ -557,113 +603,226 @@ class Event:
     BUBBLING_PHASE: Final = 3
     @property
     def event_phase(self) -> int:
-        """The `eventPhase` property of `Event`, as the specification defines it.
+        """Which phase the event is in: one of the constants `NONE` (0, not being dispatched), `CAPTURING_PHASE` (1), `AT_TARGET`
+        (2) and `BUBBLING_PHASE` (3).
+
+        Returns: the phase number.
+
+        Example:
+        ```python
+        phase = event.event_phase
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Event.html#eventPhase
         See: https://dom.spec.whatwg.org/#dom-event-eventphase
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Event/eventPhase
         """
         ...
     def stop_propagation(self) -> None:
-        """The `stopPropagation` method of `Event`, as the specification defines it.
+        """Stops the event from reaching any further objects on its path. Listeners on the current object still run.
+
+        Example:
+        ```python
+        event.stop_propagation()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Event.html#stopPropagation
         See: https://dom.spec.whatwg.org/#dom-event-stoppropagation
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Event/stopPropagation
         """
         ...
     @property
     def cancel_bubble(self) -> bool:
-        """The `cancelBubble` property of `Event`, as the specification defines it.
+        """An old way to stop propagation: setting it to true does what `stopPropagation` does. Reading it tells whether
+        propagation has been stopped.
+
+        Returns: true if propagation was stopped.
+
+        Example:
+        ```python
+        event.cancel_bubble = True
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Event.html#cancelBubble
         See: https://dom.spec.whatwg.org/#dom-event-cancelbubble
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Event/cancelBubble
         """
         ...
     @cancel_bubble.setter
     def cancel_bubble(self, value: bool) -> None:
         ...
     def stop_immediate_propagation(self) -> None:
-        """The `stopImmediatePropagation` method of `Event`, as the specification defines it.
+        """Stops the event at once: no further object on the path receives it, and no further listener on the current object
+        runs.
+
+        Example:
+        ```python
+        event.stop_immediate_propagation()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Event.html#stopImmediatePropagation
         See: https://dom.spec.whatwg.org/#dom-event-stopimmediatepropagation
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Event/stopImmediatePropagation
         """
         ...
     @property
     def bubbles(self) -> bool:
-        """The `bubbles` property of `Event`, as the specification defines it.
+        """Whether the event travels back up through the target's ancestors after reaching it.
+
+        Returns: true for bubbling events.
+
+        Example:
+        ```python
+        bubbles = event.bubbles
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Event.html#bubbles
         See: https://dom.spec.whatwg.org/#dom-event-bubbles
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Event/bubbles
         """
         ...
     @property
     def cancelable(self) -> bool:
-        """The `cancelable` property of `Event`, as the specification defines it.
+        """Whether `preventDefault` has any effect on this event.
+
+        Returns: true if the event can be cancelled.
+
+        Example:
+        ```python
+        cancelable = event.cancelable
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Event.html#cancelable
         See: https://dom.spec.whatwg.org/#dom-event-cancelable
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Event/cancelable
         """
         ...
     def prevent_default(self) -> None:
-        """The `preventDefault` method of `Event`, as the specification defines it.
+        """Cancels the event, if it is `cancelable`: the action the engine would take next (following a link, checking a box,
+        submitting a form) does not happen, and `dispatchEvent` returns false. On an event that is not cancelable, or from a
+        passive listener, it does nothing.
+
+        Example:
+        ```python
+        event.prevent_default()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Event.html#preventDefault
         See: https://dom.spec.whatwg.org/#dom-event-preventdefault
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault
         """
         ...
     @property
     def default_prevented(self) -> bool:
-        """The `defaultPrevented` property of `Event`, as the specification defines it.
+        """Whether a listener has cancelled the event with `preventDefault` (only possible when it is `cancelable`).
+
+        Returns: true if the event was cancelled.
+
+        Example:
+        ```python
+        prevented = event.default_prevented
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Event.html#defaultPrevented
         See: https://dom.spec.whatwg.org/#dom-event-defaultprevented
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Event/defaultPrevented
         """
         ...
     @property
     def composed(self) -> bool:
-        """The `composed` property of `Event`, as the specification defines it.
+        """Whether the event crosses shadow-root boundaries on its way up, reaching listeners outside the shadow tree it started
+        in.
+
+        Returns: true for composed events.
+
+        Example:
+        ```python
+        composed = event.composed
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Event.html#composed
         See: https://dom.spec.whatwg.org/#dom-event-composed
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Event/composed
         """
         ...
     @property
     def is_trusted(self) -> bool:
-        """The `isTrusted` property of `Event`, as the specification defines it.
+        """Whether the engine made the event (for example from the window's `pointer` or `key` input), rather than your code with
+        the constructor and `dispatchEvent`.
+
+        Returns: true for events the engine dispatched itself.
+
+        Example:
+        ```python
+        trusted = event.is_trusted
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Event.html#isTrusted
         See: https://dom.spec.whatwg.org/#dom-event-istrusted
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Event/isTrusted
         """
         ...
     @property
     def time_stamp(self) -> float:
-        """The `timeStamp` property of `Event`, as the specification defines it.
+        """When the event was made, in milliseconds on the window's clock (the time `advance` moves).
+
+        Returns: the time in milliseconds.
+
+        Example:
+        ```python
+        time = event.time_stamp
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Event.html#timeStamp
         See: https://dom.spec.whatwg.org/#dom-event-timestamp
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Event/timeStamp
         """
         ...
     def init_event(self, type: str, bubbles: bool = False, cancelable: bool = False) -> None:
-        """The `initEvent` method of `Event`, as the specification defines it.
+        """The old way to set up an event made with `document.createEvent`: sets its type and its `bubbles` and `cancelable`
+        flags. It does nothing while the event is being dispatched. Prefer the constructor.
+
+        Example:
+        ```python
+        event.init_event("refresh", True, False)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Event.html#initEvent
         See: https://dom.spec.whatwg.org/#dom-event-initevent
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Event/initEvent
         """
         ...
     @property
     def src_element(self) -> EventTarget | None:
-        """The `srcElement` property of `Event`, as the specification defines it.
+        """An old name for `target`. Prefer `target`.
+
+        Returns: the same object as `target`.
+
+        Example:
+        ```python
+        target = event.src_element
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Event.html#srcElement
         See: https://dom.spec.whatwg.org/#dom-event-srcelement
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Event/srcElement
         """
         ...
     @property
     def return_value(self) -> bool:
-        """The `returnValue` property of `Event`, as the specification defines it.
+        """An old way to cancel an event: setting it to false does what `preventDefault` does. Reading it gives false once the
+        event has been cancelled. Prefer `preventDefault` and `defaultPrevented`.
+
+        Returns: false if the event was cancelled, true otherwise.
+
+        Example:
+        ```python
+        event.return_value = False
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Event.html#returnValue
         See: https://dom.spec.whatwg.org/#dom-event-returnvalue
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Event/returnValue
         """
         ...
     @return_value.setter
@@ -671,38 +830,94 @@ class Event:
         ...
 
 class EventTarget:
-    """The `EventTarget` interface, as the specification defines it.
+    """Anything that can receive events: every node (and so every document and element), the window, and objects such as
+    `AbortSignal`. It keeps a list of listeners per event type and calls them when an event of that type is dispatched to
+    it, or passes through it on the way to a descendant.
+
+    Events in Margen are the web's: the same types, the same capture and bubble phases, the same order of listeners. They
+    run synchronously on the window's thread, from inside the call that caused them (`dispatchEvent`, `click()`, or the
+    window's `pointer` and `key` input).
 
     See: https://daftscientist.github.io/margen/python/reference/EventTarget.html
     See: https://dom.spec.whatwg.org/#interface-eventtarget
     See: https://developer.mozilla.org/en-US/docs/Web/API/EventTarget
     """
     def __init__(self, document: Document) -> None:
-        """The `constructor` constructor of `EventTarget`, as the specification defines it.
+        """Makes a plain event target that is not part of any document, to use your own objects with the event system.
+
+        Returns: a new `EventTarget` with no listeners.
+
+        Example:
+        ```python
+        target = EventTarget(document)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/EventTarget.html#constructor
         See: https://dom.spec.whatwg.org/#dom-eventtarget-eventtarget
+        See: https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/EventTarget
         """
         ...
     def add_event_listener(self, type: str, listener: Callable[[Event], None] | None, options: AddEventListenerOptions | bool | None = None) -> None:
-        """The `addEventListener` method of `EventTarget`, as the specification defines it.
+        """Registers a listener for an event type. The listener is called with the event each time one of that type reaches this
+        target. Adding the same listener for the same type and phase twice does nothing the second time.
+
+        `options` is either a boolean, meaning `capture`, or an options dictionary: `capture` (run during the capture phase,
+        on the way down, instead of the bubble phase), `once` (remove the listener after its first call), `passive` (the
+        listener promises not to call `preventDefault`) and `signal` (an `AbortSignal` that removes the listener when it is
+        aborted).
+
+        Note: a listener is a function in Python, Rust, C++ and JavaScript, or an object with a `handleEvent` method in JavaScript. In C it is a `margen_event_listener` handle made with `margen_event_listener_new` from a function pointer and user data; the engine calls `free_user_data` once when it lets go of the listener.
+
+        Note: an exception or panic inside a listener is reported and does not reach the engine or the caller of `dispatchEvent`, as on the web.
+
+        Example:
+        ```python
+        def on_click(event):
+            print("clicked", event.target)
+
+        button.add_event_listener("click", on_click)
+        button.add_event_listener("click", on_click, {"once": True})
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/EventTarget.html#addEventListener
         See: https://dom.spec.whatwg.org/#dom-eventtarget-addeventlistener
+        See: https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
         """
         ...
     def remove_event_listener(self, type: str, listener: Callable[[Event], None] | None, options: EventListenerOptions | bool | None = None) -> None:
-        """The `removeEventListener` method of `EventTarget`, as the specification defines it.
+        """Removes a listener added with `addEventListener`. It must be the same listener, for the same type, with the same
+        `capture` setting; the other options do not matter. Removing a listener that was never added does nothing.
+
+        Note: in Python, Rust and C++ keep the listener object you added to remove it later; a new closure is a different listener.
+
+        Example:
+        ```python
+        button.remove_event_listener("click", on_click)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/EventTarget.html#removeEventListener
         See: https://dom.spec.whatwg.org/#dom-eventtarget-removeeventlistener
+        See: https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/removeEventListener
         """
         ...
     def dispatch_event(self, event: Event) -> bool:
-        """The `dispatchEvent` method of `EventTarget`, as the specification defines it.
+        """Sends an event to this target: it travels down from the window through each ancestor (capture), reaches the target,
+        then travels back up (bubble) if the event `bubbles`. Each listener on the path runs in turn. The call returns when
+        every listener has run.
+
+        Returns: false if a listener called `preventDefault` on a cancelable event, true otherwise.
+
+        Raises: `InvalidStateError` (`margen.InvalidStateError`) if the event is already being dispatched, or was never initialised.
+
+        Example:
+        ```python
+        event = Event("refresh")
+        handled = element.dispatch_event(event)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/EventTarget.html#dispatchEvent
         See: https://dom.spec.whatwg.org/#dom-eventtarget-dispatchevent
+        See: https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/dispatchEvent
         """
         ...
 
@@ -750,7 +965,16 @@ class FormData:
         ...
 
 class HTMLCollection:
-    """The `HTMLCollection` interface, as the specification defines it.
+    """A live, ordered list of elements, such as an element's `children`, `document.forms` or the result of
+    `getElementsByClassName`. Live means it always reflects the document: an element added to the document that fits the
+    collection appears in it straight away. To keep a fixed list while you change the document, copy it first, or use
+    `querySelectorAll`, which returns a snapshot.
+
+    Example:
+    ```python
+    children = element.children
+    count = children.length
+    ```
 
     See: https://daftscientist.github.io/margen/python/reference/HTMLCollection.html
     See: https://dom.spec.whatwg.org/#interface-htmlcollection
@@ -758,24 +982,49 @@ class HTMLCollection:
     """
     @property
     def length(self) -> int:
-        """The `length` property of `HTMLCollection`, as the specification defines it.
+        """The number of elements in the collection now.
+
+        Returns: a whole number.
+
+        Example:
+        ```python
+        count = collection.length
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLCollection.html#length
         See: https://dom.spec.whatwg.org/#dom-htmlcollection-length
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLCollection/length
         """
         ...
     def item(self, index: int) -> Element | None:
-        """The `item` method of `HTMLCollection`, as the specification defines it.
+        """The element at a position, counting from 0, in document order.
+
+        Returns: the element, or null when the index is past the end.
+
+        Example:
+        ```python
+        first = collection.item(0)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLCollection.html#item
         See: https://dom.spec.whatwg.org/#dom-htmlcollection-item
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLCollection/item
         """
         ...
     def named_item(self, name: str) -> Element | None:
-        """The `namedItem` method of `HTMLCollection`, as the specification defines it.
+        """The first element in the collection whose `id` is `name`, or, for elements that can have one (forms, images, links
+        and a few others), whose `name` attribute is `name`.
+
+        Returns: the element, or null if none matches.
+
+        Example:
+        ```python
+        login = collection.named_item("login")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLCollection.html#namedItem
         See: https://dom.spec.whatwg.org/#dom-htmlcollection-nameditem
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLCollection/namedItem
         """
         ...
 
@@ -1022,25 +1271,53 @@ class NodeIterator:
         ...
 
 class NodeList:
-    """The `NodeList` interface, as the specification defines it.
+    """An ordered list of nodes. `childNodes` gives a live list, which always reflects the node's current children;
+    `querySelectorAll` gives a static one, a snapshot of the matches at the time of the call that later changes to the
+    document do not affect.
+
+    Read it by index with `item` (or indexing and iteration where the language has them: `list[0]` and `for node in list`
+    in Python and JavaScript).
+
+    Example:
+    ```python
+    children = element.child_nodes
+    count = children.length
+    first = children.item(0)
+    ```
 
     See: https://daftscientist.github.io/margen/python/reference/NodeList.html
     See: https://dom.spec.whatwg.org/#interface-nodelist
     See: https://developer.mozilla.org/en-US/docs/Web/API/NodeList
     """
     def item(self, index: int) -> Node | None:
-        """The `item` method of `NodeList`, as the specification defines it.
+        """The node at a position, counting from 0.
+
+        Returns: the node, or null when the index is past the end.
+
+        Example:
+        ```python
+        first = list.item(0)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/NodeList.html#item
         See: https://dom.spec.whatwg.org/#dom-nodelist-item
+        See: https://developer.mozilla.org/en-US/docs/Web/API/NodeList/item
         """
         ...
     @property
     def length(self) -> int:
-        """The `length` property of `NodeList`, as the specification defines it.
+        """The number of nodes in the list.
+
+        Returns: a whole number.
+
+        Example:
+        ```python
+        count = list.length
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/NodeList.html#length
         See: https://dom.spec.whatwg.org/#dom-nodelist-length
+        See: https://developer.mozilla.org/en-US/docs/Web/API/NodeList/length
         """
         ...
 
@@ -1375,7 +1652,23 @@ class HTMLOptionsCollection(HTMLCollection):
         ...
 
 class Node(EventTarget):
-    """The `Node` interface, as the specification defines it.
+    """The base of everything in the document tree: the document itself, elements, text, comments, document fragments and a
+    few rarer kinds. A node has a parent (except the document and nodes not yet inserted), an ordered list of children,
+    and siblings. `Node` gives you the tree: walking it (`parentNode`, `firstChild`, `nextSibling`), changing it
+    (`appendChild`, `insertBefore`, `removeChild`), and comparing and copying nodes.
+
+    `nodeType` says which kind a node is; each kind is its own interface (`Element`, `Text`, `Comment`, `Document`) that
+    inherits from `Node`.
+
+    A node belongs to one document (`ownerDocument`) for as long as it exists, unless it is adopted into another. Nodes
+    removed from the tree stay valid while you hold them, and can be inserted again.
+
+    Example:
+    ```python
+    list = document.query_selector("ul")
+    item = document.create_element("li")
+    list.append_child(item)
+    ```
 
     See: https://daftscientist.github.io/margen/python/reference/Node.html
     See: https://dom.spec.whatwg.org/#interface-node
@@ -1395,120 +1688,246 @@ class Node(EventTarget):
     NOTATION_NODE: Final = 12
     @property
     def node_type(self) -> int:
-        """The `nodeType` property of `Node`, as the specification defines it.
+        """Which kind of node this is, as one of the `*_NODE` constants: `ELEMENT_NODE` (1), `TEXT_NODE` (3), `COMMENT_NODE`
+        (8), `DOCUMENT_NODE` (9), `DOCUMENT_FRAGMENT_NODE` (11) and the rest.
+
+        Returns: the kind's number.
+
+        Example:
+        ```python
+        kind = node.node_type
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#nodeType
         See: https://dom.spec.whatwg.org/#dom-node-nodetype
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeType
         """
         ...
     @property
     def node_name(self) -> str:
-        """The `nodeName` property of `Node`, as the specification defines it.
+        """A name for the node that depends on its kind: the tag name in upper case for HTML elements (`"DIV"`), `"#text"` for
+        text, `"#comment"` for comments, `"#document"` for the document.
+
+        Returns: the name.
+
+        Example:
+        ```python
+        name = node.node_name
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#nodeName
         See: https://dom.spec.whatwg.org/#dom-node-nodename
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeName
         """
         ...
     @property
     def base_uri(self) -> str:
-        """The `baseURI` property of `Node`, as the specification defines it.
+        """The absolute URL relative links in this node's document are resolved against: the document's `<base href>` if it has
+        one, otherwise the window's `baseURL`.
+
+        Returns: the URL.
+
+        Example:
+        ```python
+        base = node.base_uri
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#baseURI
         See: https://dom.spec.whatwg.org/#dom-node-baseuri
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/baseURI
         """
         ...
     @property
     def is_connected(self) -> bool:
-        """The `isConnected` property of `Node`, as the specification defines it.
+        """Whether the node is in a document: its root, following parents (and shadow hosts), is a document.
+
+        Returns: true if it is connected.
+
+        Example:
+        ```python
+        connected = node.is_connected
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#isConnected
         See: https://dom.spec.whatwg.org/#dom-node-isconnected
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/isConnected
         """
         ...
     @property
     def owner_document(self) -> Document | None:
-        """The `ownerDocument` property of `Node`, as the specification defines it.
+        """The document this node belongs to.
+
+        Returns: the document; null for a document itself.
+
+        Example:
+        ```python
+        owner = node.owner_document
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#ownerDocument
         See: https://dom.spec.whatwg.org/#dom-node-ownerdocument
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/ownerDocument
         """
         ...
     def get_root_node(self, *, composed: bool = False) -> Node:
-        """The `getRootNode` method of `Node`, as the specification defines it.
+        """The topmost node above this one: the document for a connected node, the shadow root for a node in a shadow tree, or
+        the top of a detached subtree. With `composed` set in the options, it keeps going past shadow roots to the document.
+
+        Returns: the root node.
+
+        Example:
+        ```python
+        root = node.get_root_node()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#getRootNode
         See: https://dom.spec.whatwg.org/#dom-node-getrootnode
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/getRootNode
         """
         ...
     @property
     def parent_node(self) -> Node | None:
-        """The `parentNode` property of `Node`, as the specification defines it.
+        """The node's parent: an element, a document or a document fragment.
+
+        Returns: the parent, or null for the document and for nodes that are not inserted anywhere.
+
+        Example:
+        ```python
+        parent = node.parent_node
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#parentNode
         See: https://dom.spec.whatwg.org/#dom-node-parentnode
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/parentNode
         """
         ...
     @property
     def parent_element(self) -> Element | None:
-        """The `parentElement` property of `Node`, as the specification defines it.
+        """The node's parent if it is an element.
+
+        Returns: the parent element, or null if the parent is not an element (for example the document) or there is none.
+
+        Example:
+        ```python
+        parent = node.parent_element
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#parentElement
         See: https://dom.spec.whatwg.org/#dom-node-parentelement
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/parentElement
         """
         ...
     def has_child_nodes(self) -> bool:
-        """The `hasChildNodes` method of `Node`, as the specification defines it.
+        """Whether the node has any children.
+
+        Returns: true if it has at least one child.
+
+        Example:
+        ```python
+        has = node.has_child_nodes()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#hasChildNodes
         See: https://dom.spec.whatwg.org/#dom-node-haschildnodes
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/hasChildNodes
         """
         ...
     @property
     def child_nodes(self) -> NodeList:
-        """The `childNodes` property of `Node`, as the specification defines it.
+        """The node's children, as a live list: it changes as children are added and removed. It includes text and comment nodes,
+        not only elements; `children` gives elements alone.
+
+        Returns: a live `NodeList`.
+
+        Example:
+        ```python
+        children = node.child_nodes
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#childNodes
         See: https://dom.spec.whatwg.org/#dom-node-childnodes
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/childNodes
         """
         ...
     @property
     def first_child(self) -> Node | None:
-        """The `firstChild` property of `Node`, as the specification defines it.
+        """The node's first child, of any kind.
+
+        Returns: the first child, or null if the node has none.
+
+        Example:
+        ```python
+        first = node.first_child
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#firstChild
         See: https://dom.spec.whatwg.org/#dom-node-firstchild
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/firstChild
         """
         ...
     @property
     def last_child(self) -> Node | None:
-        """The `lastChild` property of `Node`, as the specification defines it.
+        """The node's last child, of any kind.
+
+        Returns: the last child, or null if the node has none.
+
+        Example:
+        ```python
+        last = node.last_child
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#lastChild
         See: https://dom.spec.whatwg.org/#dom-node-lastchild
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/lastChild
         """
         ...
     @property
     def previous_sibling(self) -> Node | None:
-        """The `previousSibling` property of `Node`, as the specification defines it.
+        """The node just before this one under the same parent.
+
+        Returns: the previous sibling, or null for a first child or a node with no parent.
+
+        Example:
+        ```python
+        before = node.previous_sibling
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#previousSibling
         See: https://dom.spec.whatwg.org/#dom-node-previoussibling
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/previousSibling
         """
         ...
     @property
     def next_sibling(self) -> Node | None:
-        """The `nextSibling` property of `Node`, as the specification defines it.
+        """The node just after this one under the same parent.
+
+        Returns: the next sibling, or null for a last child or a node with no parent.
+
+        Example:
+        ```python
+        after = node.next_sibling
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#nextSibling
         See: https://dom.spec.whatwg.org/#dom-node-nextsibling
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/nextSibling
         """
         ...
     @property
     def node_value(self) -> str | None:
-        """The `nodeValue` property of `Node`, as the specification defines it.
+        """The text of text, comment and processing-instruction nodes (and the value of attribute nodes). For other nodes it is
+        null, and setting it does nothing.
+
+        Returns: the text, or null.
+
+        Example:
+        ```python
+        value = node.node_value
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#nodeValue
         See: https://dom.spec.whatwg.org/#dom-node-nodevalue
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeValue
         """
         ...
     @node_value.setter
@@ -1516,41 +1935,91 @@ class Node(EventTarget):
         ...
     @property
     def text_content(self) -> str | None:
-        """The `textContent` property of `Node`, as the specification defines it.
+        """All the text inside the node. For an element or fragment, the text of every descendant text node, joined in document
+        order, with no markup; for text and comments, their own text. Setting it replaces all the node's children with one
+        text node holding the new string (or with nothing, for the empty string).
+
+        Note: unlike `innerText`, it ignores styling: hidden text is included and no line breaks are added. It needs no engine.
+
+        Returns: the text; null for documents and doctypes.
+
+        Example:
+        ```python
+        text = element.text_content
+        element.text_content = "Saved"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#textContent
         See: https://dom.spec.whatwg.org/#dom-node-textcontent
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent
         """
         ...
     @text_content.setter
     def text_content(self, value: str | None) -> None:
         ...
     def normalize(self) -> None:
-        """The `normalize` method of `Node`, as the specification defines it.
+        """Tidies the text in the subtree: removes empty text nodes and joins adjacent text nodes into one. The text you see does
+        not change.
+
+        Example:
+        ```python
+        node.normalize()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#normalize
         See: https://dom.spec.whatwg.org/#dom-node-normalize
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/normalize
         """
         ...
     def clone_node(self, deep: bool = False) -> Node:
-        """The `cloneNode` method of `Node`, as the specification defines it.
+        """Copies the node. A shallow copy (the default) copies the node itself with its attributes but no children; with `deep`
+        true it copies the whole subtree. The copy belongs to the same document but is not inserted anywhere. Event listeners
+        are not copied.
+
+        Returns: the copy.
+
+        Raises: `NotSupportedError` (`margen.NotSupportedError`) for a shadow root, which cannot be cloned this way.
+
+        Example:
+        ```python
+        copy = node.clone_node(True)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#cloneNode
         See: https://dom.spec.whatwg.org/#dom-node-clonenode
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/cloneNode
         """
         ...
     def is_equal_node(self, other: Node | None) -> bool:
-        """The `isEqualNode` method of `Node`, as the specification defines it.
+        """Whether another node has the same structure: same kind, same name, same attributes and values, same text, and equal
+        children in the same order. They do not have to be the same node.
+
+        Returns: true if they are equal; false for null.
+
+        Example:
+        ```python
+        same = node.is_equal_node(other)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#isEqualNode
         See: https://dom.spec.whatwg.org/#dom-node-isequalnode
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/isEqualNode
         """
         ...
     def is_same_node(self, other: Node | None) -> bool:
-        """The `isSameNode` method of `Node`, as the specification defines it.
+        """Whether another node is this very node. It is the same as comparing the two with `is`, `===` or `==`, which works in
+        every language because a node always has one wrapper.
+
+        Returns: true if it is the same node.
+
+        Example:
+        ```python
+        same = node.is_same_node(other)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#isSameNode
         See: https://dom.spec.whatwg.org/#dom-node-issamenode
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/isSameNode
         """
         ...
     DOCUMENT_POSITION_DISCONNECTED: Final = 1
@@ -1560,66 +2029,154 @@ class Node(EventTarget):
     DOCUMENT_POSITION_CONTAINED_BY: Final = 16
     DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC: Final = 32
     def compare_document_position(self, other: Node) -> int:
-        """The `compareDocumentPosition` method of `Node`, as the specification defines it.
+        """Where another node is relative to this one, as a bit mask of the `DOCUMENT_POSITION_*` constants: `PRECEDING` (other
+        comes first in document order), `FOLLOWING`, `CONTAINS` (other is an ancestor), `CONTAINED_BY` (other is a
+        descendant), and `DISCONNECTED` when they are in different trees.
+
+        Returns: the bit mask; 0 if it is the same node.
+
+        Example:
+        ```python
+        position = node.compare_document_position(other)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#compareDocumentPosition
         See: https://dom.spec.whatwg.org/#dom-node-comparedocumentposition
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/compareDocumentPosition
         """
         ...
     def contains(self, other: Node | None) -> bool:
-        """The `contains` method of `Node`, as the specification defines it.
+        """Whether another node is this node or one of its descendants.
+
+        Returns: true if it is inside this node (or is this node); false for null.
+
+        Example:
+        ```python
+        inside = list.contains(item)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#contains
         See: https://dom.spec.whatwg.org/#dom-node-contains
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/contains
         """
         ...
     def lookup_prefix(self, namespace_uri: str | None) -> str | None:
-        """The `lookupPrefix` method of `Node`, as the specification defines it.
+        """The namespace prefix declared for a namespace URI, looking at this node and its ancestors (`xmlns:svg="..."`).
+
+        Returns: the prefix, or null if none is declared.
+
+        Example:
+        ```python
+        prefix = node.lookup_prefix("http://www.w3.org/2000/svg")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#lookupPrefix
         See: https://dom.spec.whatwg.org/#dom-node-lookupprefix
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/lookupPrefix
         """
         ...
     def lookup_namespace_uri(self, prefix: str | None) -> str | None:
-        """The `lookupNamespaceURI` method of `Node`, as the specification defines it.
+        """The namespace URI declared for a prefix, looking at this node and its ancestors. Null asks for the default namespace.
+
+        Returns: the namespace URI, or null if none is declared.
+
+        Example:
+        ```python
+        uri = node.lookup_namespace_uri("svg")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#lookupNamespaceURI
         See: https://dom.spec.whatwg.org/#dom-node-lookupnamespaceuri
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/lookupNamespaceURI
         """
         ...
     def is_default_namespace(self, namespace_uri: str | None) -> bool:
-        """The `isDefaultNamespace` method of `Node`, as the specification defines it.
+        """Whether a namespace URI is the default namespace at this node.
+
+        Returns: true if it is.
+
+        Example:
+        ```python
+        is_default = node.is_default_namespace("http://www.w3.org/1999/xhtml")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#isDefaultNamespace
         See: https://dom.spec.whatwg.org/#dom-node-isdefaultnamespace
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/isDefaultNamespace
         """
         ...
     def insert_before(self, node: Node, child: Node | None) -> Node:
-        """The `insertBefore` method of `Node`, as the specification defines it.
+        """Inserts a node as a child of this one, just before `child`; with `child` null it goes at the end, like `appendChild`.
+        If the node is already somewhere in a tree it is moved, not copied. A document fragment inserts all its children
+        instead of itself and is left empty.
+
+        Returns: the inserted node.
+
+        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if the insertion would make an invalid tree (a node inside itself, a second root element in a document, text directly in a document); `NotFoundError` (`margen.NotFoundError`) if `child` is not a child of this node.
+
+        Example:
+        ```python
+        first = list.first_child
+        list.insert_before(item, first)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#insertBefore
         See: https://dom.spec.whatwg.org/#dom-node-insertbefore
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/insertBefore
         """
         ...
     def append_child(self, node: Node) -> Node:
-        """The `appendChild` method of `Node`, as the specification defines it.
+        """Adds a node as the last child of this one, moving it if it is already in a tree. A document fragment adds all its
+        children and is left empty.
+
+        Returns: the added node.
+
+        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if the result would be an invalid tree, such as a node inside itself or a second root element in a document.
+
+        Example:
+        ```python
+        item = document.create_element("li")
+        list.append_child(item)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#appendChild
         See: https://dom.spec.whatwg.org/#dom-node-appendchild
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/appendChild
         """
         ...
     def replace_child(self, node: Node, child: Node) -> Node:
-        """The `replaceChild` method of `Node`, as the specification defines it.
+        """Replaces `child`, one of this node's children, with `node`, in the same position. `node` is moved if it is already in
+        a tree.
+
+        Returns: the replaced child, now detached.
+
+        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if the result would be an invalid tree; `NotFoundError` (`margen.NotFoundError`) if `child` is not a child of this node.
+
+        Example:
+        ```python
+        old = list.replace_child(item, old_item)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#replaceChild
         See: https://dom.spec.whatwg.org/#dom-node-replacechild
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/replaceChild
         """
         ...
     def remove_child(self, child: Node) -> Node:
-        """The `removeChild` method of `Node`, as the specification defines it.
+        """Removes a child from this node. The removed node keeps its own children and stays valid; you can insert it again.
+
+        Returns: the removed child.
+
+        Raises: `NotFoundError` (`margen.NotFoundError`) if it is not a child of this node.
+
+        Example:
+        ```python
+        removed = list.remove_child(item)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Node.html#removeChild
         See: https://dom.spec.whatwg.org/#dom-node-removechild
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Node/removeChild
         """
         ...
 
@@ -2006,8 +2563,8 @@ class Window(EventTarget):
 
         Example:
         ```python
-        document_ = window.document
-        title = document_.title
+        document = window.document
+        title = document.title
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Window.html#document
@@ -2102,7 +2659,7 @@ class Window(EventTarget):
 
         Example:
         ```python
-        heading = document_.query_selector("h1")
+        heading = document.query_selector("h1")
         style = window.get_computed_style(heading)
         size = style.get_property_value("font-size")
         ```
@@ -3310,7 +3867,24 @@ class DocumentType(Node):
         ...
 
 class Element(Node):
-    """The `Element` interface, as the specification defines it.
+    """An element of the document: `<div>`, `<a href>`, `<svg>` and every other tag. On top of what every `Node` does, an
+    element has a name (`tagName`, `localName`), attributes, a class list, a shadow root if one was attached, and the
+    selector, HTML and geometry members you use most: `querySelector`, `closest`, `innerHTML`, `getBoundingClientRect`.
+
+    HTML elements are `HTMLElement` (and its subclasses such as `HTMLAnchorElement`), which adds `style`, `hidden`,
+    `dataset` and the other members of the HTML Standard; SVG and MathML elements have their own interfaces.
+
+    Members for geometry and scrolling (`getBoundingClientRect`, `clientWidth`, `scrollTop`) need the `Layout` engine.
+    Everything else works on a DOM-only window.
+
+    Example:
+    ```python
+    card = document.query_selector(".card")
+    card.set_attribute("data-state", "open")
+    classes = card.class_list
+    classes.add("active")
+    link = card.query_selector("a")
+    ```
 
     See: https://daftscientist.github.io/margen/python/reference/Element.html
     See: https://dom.spec.whatwg.org/#interface-element
@@ -3318,42 +3892,85 @@ class Element(Node):
     """
     @property
     def namespace_uri(self) -> str | None:
-        """The `namespaceURI` property of `Element`, as the specification defines it.
+        """The namespace the element is in: `http://www.w3.org/1999/xhtml` for HTML, `http://www.w3.org/2000/svg` for SVG,
+        `http://www.w3.org/1998/Math/MathML` for MathML.
+
+        Returns: the namespace URI, or null for an element in no namespace.
+
+        Example:
+        ```python
+        ns = element.namespace_uri
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#namespaceURI
         See: https://dom.spec.whatwg.org/#dom-element-namespaceuri
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/namespaceURI
         """
         ...
     @property
     def prefix(self) -> str | None:
-        """The `prefix` property of `Element`, as the specification defines it.
+        """The namespace prefix the element was written with in XML (`svg` for `<svg:rect>`).
+
+        Returns: the prefix, or null if it has none, as in every HTML document.
+
+        Example:
+        ```python
+        prefix = element.prefix
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#prefix
         See: https://dom.spec.whatwg.org/#dom-element-prefix
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/prefix
         """
         ...
     @property
     def local_name(self) -> str:
-        """The `localName` property of `Element`, as the specification defines it.
+        """The element's name without any prefix, in the case it was created with: lower case for HTML (`"div"`), mixed case
+        where SVG uses it (`"foreignObject"`).
+
+        Returns: the local name.
+
+        Example:
+        ```python
+        name = element.local_name
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#localName
         See: https://dom.spec.whatwg.org/#dom-element-localname
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/localName
         """
         ...
     @property
     def tag_name(self) -> str:
-        """The `tagName` property of `Element`, as the specification defines it.
+        """The element's qualified name, upper-cased for HTML elements in HTML documents (`"DIV"`), as written otherwise.
+
+        Returns: the tag name.
+
+        Example:
+        ```python
+        tag = element.tag_name
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#tagName
         See: https://dom.spec.whatwg.org/#dom-element-tagname
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/tagName
         """
         ...
     @property
     def id(self) -> str:
-        """The `id` property of `Element`, as the specification defines it.
+        """The `id` attribute. Setting it sets the attribute; `getElementById` and `#id` selectors find the element by it.
+
+        Returns: the id, or the empty string if there is none.
+
+        Example:
+        ```python
+        id = element.id
+        element.id = "main"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#id
         See: https://dom.spec.whatwg.org/#dom-element-id
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/id
         """
         ...
     @id.setter
@@ -3361,10 +3978,20 @@ class Element(Node):
         ...
     @property
     def class_name(self) -> str:
-        """The `className` property of `Element`, as the specification defines it.
+        """The `class` attribute as one string. To add or remove one class, `classList` is simpler and does not disturb the
+        others.
+
+        Returns: the class attribute, or the empty string.
+
+        Example:
+        ```python
+        classes = element.class_name
+        element.class_name = "card active"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#className
         See: https://dom.spec.whatwg.org/#dom-element-classname
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/className
         """
         ...
     @class_name.setter
@@ -3372,18 +3999,37 @@ class Element(Node):
         ...
     @property
     def class_list(self) -> DOMTokenList:
-        """The `classList` property of `Element`, as the specification defines it.
+        """The element's classes as a live `DOMTokenList` over the `class` attribute: `add`, `remove`, `toggle` and `contains`
+        work on single classes.
+
+        Returns: the element's class list (always the same object).
+
+        Example:
+        ```python
+        classes = element.class_list
+        classes.toggle("active")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#classList
         See: https://dom.spec.whatwg.org/#dom-element-classlist
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/classList
         """
         ...
     @property
     def slot(self) -> str:
-        """The `slot` property of `Element`, as the specification defines it.
+        """The `slot` attribute: the name of the slot this element goes into when its parent has a shadow root with named
+        `<slot>` elements.
+
+        Returns: the slot name, or the empty string.
+
+        Example:
+        ```python
+        element.slot = "header"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#slot
         See: https://dom.spec.whatwg.org/#dom-element-slot
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/slot
         """
         ...
     @slot.setter
@@ -3391,331 +4037,692 @@ class Element(Node):
         ...
     @property
     def part(self) -> DOMTokenList:
-        """The `part` property of `Element`, as the specification defines it.
+        """The element's `part` attribute as a live `DOMTokenList`: the names by which styles outside its shadow tree can target
+        it with `::part()`.
+
+        Returns: the part list.
+
+        Example:
+        ```python
+        parts = element.part
+        parts.add("label")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#part
         See: https://dom.spec.whatwg.org/#dom-element-part
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/part
         """
         ...
     def has_attributes(self) -> bool:
-        """The `hasAttributes` method of `Element`, as the specification defines it.
+        """Whether the element has any attributes at all.
+
+        Returns: true if it has at least one.
+
+        Example:
+        ```python
+        has = element.has_attributes()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#hasAttributes
         See: https://dom.spec.whatwg.org/#dom-element-hasattributes
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/hasAttributes
         """
         ...
     @property
     def attributes(self) -> NamedNodeMap:
-        """The `attributes` property of `Element`, as the specification defines it.
+        """All the element's attributes, as a live `NamedNodeMap` of `Attr` nodes, in the order they were set.
+
+        Note: `getAttributeNames` and `getAttribute` are simpler when you only need names and values.
+
+        Returns: the attribute map.
+
+        Example:
+        ```python
+        attrs = element.attributes
+        count = attrs.length
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#attributes
         See: https://dom.spec.whatwg.org/#dom-element-attributes
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/attributes
         """
         ...
     def get_attribute_names(self) -> list[str]:
-        """The `getAttributeNames` method of `Element`, as the specification defines it.
+        """The names of all the element's attributes, in the order they were set.
+
+        Returns: a list of strings; empty if there are none.
+
+        Example:
+        ```python
+        names = element.get_attribute_names()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#getAttributeNames
         See: https://dom.spec.whatwg.org/#dom-element-getattributenames
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNames
         """
         ...
     def get_attribute(self, qualified_name: str) -> str | None:
-        """The `getAttribute` method of `Element`, as the specification defines it.
+        """The value of an attribute, by name. In an HTML document, the name is matched in lower case for HTML elements, so
+        `getAttribute("HREF")` finds `href`.
+
+        Note: an attribute's value and the matching property can differ: `getAttribute("href")` gives what was written (`"/about"`), while `link.href` gives the resolved URL.
+
+        Returns: the value as written, or null if the element has no such attribute.
+
+        Example:
+        ```python
+        link = document.query_selector("a")
+        href = link.get_attribute("href")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#getAttribute
         See: https://dom.spec.whatwg.org/#dom-element-getattribute
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttribute
         """
         ...
     def get_attribute_ns(self, namespace_uri: str | None, local_name: str) -> str | None:
-        """The `getAttributeNS` method of `Element`, as the specification defines it.
+        """The value of an attribute by namespace and local name, for XML and SVG attributes such as `xlink:href`.
+
+        Returns: the value, or null if there is no such attribute.
+
+        Example:
+        ```python
+        href = element.get_attribute_ns("http://www.w3.org/1999/xlink", "href")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#getAttributeNS
         See: https://dom.spec.whatwg.org/#dom-element-getattributens
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNS
         """
         ...
     def set_attribute(self, qualified_name: str, value: str) -> None:
-        """The `setAttribute` method of `Element`, as the specification defines it.
+        """Sets an attribute's value, adding the attribute if it is missing. In an HTML document the name is lowered for HTML
+        elements.
+
+        Raises: `InvalidCharacterError` (`margen.InvalidCharacterError`) if the name is not a valid attribute name (it is empty or contains spaces, quotes, `=`, `>` or `/`).
+
+        Example:
+        ```python
+        element.set_attribute("data-state", "open")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#setAttribute
         See: https://dom.spec.whatwg.org/#dom-element-setattribute
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttribute
         """
         ...
     def set_attribute_ns(self, namespace_uri: str | None, qualified_name: str, value: str) -> None:
-        """The `setAttributeNS` method of `Element`, as the specification defines it.
+        """Sets an attribute in a namespace. `qualifiedName` may have a prefix (`xlink:href`).
+
+        Raises: `InvalidCharacterError` (`margen.InvalidCharacterError`) if the name is not valid; `NamespaceError` (`margen.NamespaceError`) if the prefix and namespace do not fit together (a prefix with no namespace, or `xml`/`xmlns` with the wrong one).
+
+        Example:
+        ```python
+        element.set_attribute_ns("http://www.w3.org/1999/xlink", "xlink:href", "#icon")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#setAttributeNS
         See: https://dom.spec.whatwg.org/#dom-element-setattributens
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttributeNS
         """
         ...
     def remove_attribute(self, qualified_name: str) -> None:
-        """The `removeAttribute` method of `Element`, as the specification defines it.
+        """Removes an attribute by name. Removing one that is not there does nothing.
+
+        Example:
+        ```python
+        element.remove_attribute("disabled")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#removeAttribute
         See: https://dom.spec.whatwg.org/#dom-element-removeattribute
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/removeAttribute
         """
         ...
     def remove_attribute_ns(self, namespace_uri: str | None, local_name: str) -> None:
-        """The `removeAttributeNS` method of `Element`, as the specification defines it.
+        """Removes an attribute by namespace and local name. Removing one that is not there does nothing.
+
+        Example:
+        ```python
+        element.remove_attribute_ns("http://www.w3.org/1999/xlink", "href")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#removeAttributeNS
         See: https://dom.spec.whatwg.org/#dom-element-removeattributens
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/removeAttributeNS
         """
         ...
     def toggle_attribute(self, qualified_name: str, force: bool | None = None) -> bool:
-        """The `toggleAttribute` method of `Element`, as the specification defines it.
+        """Adds a boolean attribute (with an empty value) if it is missing and removes it if it is present. With `force`, it only
+        ever adds (`true`) or only ever removes (`false`).
+
+        Returns: true if the attribute is present afterwards.
+
+        Raises: `InvalidCharacterError` (`margen.InvalidCharacterError`) if the name is not a valid attribute name.
+
+        Example:
+        ```python
+        hidden = element.toggle_attribute("hidden")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#toggleAttribute
         See: https://dom.spec.whatwg.org/#dom-element-toggleattribute
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/toggleAttribute
         """
         ...
     def has_attribute(self, qualified_name: str) -> bool:
-        """The `hasAttribute` method of `Element`, as the specification defines it.
+        """Whether the element has an attribute with this name.
+
+        Returns: true if it does.
+
+        Example:
+        ```python
+        disabled = element.has_attribute("disabled")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#hasAttribute
         See: https://dom.spec.whatwg.org/#dom-element-hasattribute
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/hasAttribute
         """
         ...
     def has_attribute_ns(self, namespace_uri: str | None, local_name: str) -> bool:
-        """The `hasAttributeNS` method of `Element`, as the specification defines it.
+        """Whether the element has an attribute with this namespace and local name.
+
+        Returns: true if it does.
+
+        Example:
+        ```python
+        has = element.has_attribute_ns("http://www.w3.org/1999/xlink", "href")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#hasAttributeNS
         See: https://dom.spec.whatwg.org/#dom-element-hasattributens
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/hasAttributeNS
         """
         ...
     def get_attribute_node(self, qualified_name: str) -> Attr | None:
-        """The `getAttributeNode` method of `Element`, as the specification defines it.
+        """An attribute as an `Attr` node, by name. Most code needs only the value, from `getAttribute`.
+
+        Returns: the attribute node, or null.
+
+        Example:
+        ```python
+        attr = element.get_attribute_node("href")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#getAttributeNode
         See: https://dom.spec.whatwg.org/#dom-element-getattributenode
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNode
         """
         ...
     def get_attribute_node_ns(self, namespace_uri: str | None, local_name: str) -> Attr | None:
-        """The `getAttributeNodeNS` method of `Element`, as the specification defines it.
+        """An attribute as an `Attr` node, by namespace and local name.
+
+        Returns: the attribute node, or null.
+
+        Example:
+        ```python
+        attr = element.get_attribute_node_ns("http://www.w3.org/1999/xlink", "href")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#getAttributeNodeNS
         See: https://dom.spec.whatwg.org/#dom-element-getattributenodens
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNodeNS
         """
         ...
     def set_attribute_node(self, attr: Attr) -> Attr | None:
-        """The `setAttributeNode` method of `Element`, as the specification defines it.
+        """Adds an `Attr` node to the element, replacing an attribute with the same name.
+
+        Returns: the attribute node it replaced, or null.
+
+        Raises: `InUseAttributeError` (`margen.InUseAttributeError`) if the attribute belongs to another element.
+
+        Example:
+        ```python
+        old = element.set_attribute_node(attr)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#setAttributeNode
         See: https://dom.spec.whatwg.org/#dom-element-setattributenode
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttributeNode
         """
         ...
     def set_attribute_node_ns(self, attr: Attr) -> Attr | None:
-        """The `setAttributeNodeNS` method of `Element`, as the specification defines it.
+        """Adds an `Attr` node to the element, replacing an attribute with the same namespace and local name.
+
+        Returns: the attribute node it replaced, or null.
+
+        Raises: `InUseAttributeError` (`margen.InUseAttributeError`) if the attribute belongs to another element.
+
+        Example:
+        ```python
+        old = element.set_attribute_node_ns(attr)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#setAttributeNodeNS
         See: https://dom.spec.whatwg.org/#dom-element-setattributenodens
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttributeNodeNS
         """
         ...
     def remove_attribute_node(self, attr: Attr) -> Attr:
-        """The `removeAttributeNode` method of `Element`, as the specification defines it.
+        """Removes an `Attr` node from the element.
+
+        Returns: the removed attribute node.
+
+        Raises: `NotFoundError` (`margen.NotFoundError`) if the attribute is not one of this element's.
+
+        Example:
+        ```python
+        removed = element.remove_attribute_node(attr)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#removeAttributeNode
         See: https://dom.spec.whatwg.org/#dom-element-removeattributenode
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/removeAttributeNode
         """
         ...
     def attach_shadow(self, init: ShadowRootInit) -> ShadowRoot:
-        """The `attachShadow` method of `Element`, as the specification defines it.
+        """Gives the element a shadow root: a separate tree, rendered in place of the element's children, whose styles and ids
+        do not leak out. `init` sets its `mode` (`"open"` makes it reachable through `shadowRoot`, `"closed"` does not), and
+        optionally `delegatesFocus`, `slotAssignment`, `clonable` and `serializable`.
+
+        Returns: the new shadow root.
+
+        Raises: `NotSupportedError` (`margen.NotSupportedError`) if the element cannot host a shadow root (only custom elements and a fixed list of HTML elements such as `div`, `span`, `article` and `section` can) or already has one.
+
+        Example:
+        ```python
+        root = host.attach_shadow({"mode": "open"})
+        root.inner_html = "<slot></slot>"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#attachShadow
         See: https://dom.spec.whatwg.org/#dom-element-attachshadow
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/attachShadow
         """
         ...
     @property
     def shadow_root(self) -> ShadowRoot | None:
-        """The `shadowRoot` property of `Element`, as the specification defines it.
+        """The element's shadow root, if one was attached in `open` mode.
+
+        Returns: the shadow root, or null if there is none or it is closed.
+
+        Example:
+        ```python
+        root = element.shadow_root
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#shadowRoot
         See: https://dom.spec.whatwg.org/#dom-element-shadowroot
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/shadowRoot
         """
         ...
     @property
     def open_or_closed_shadow_root(self) -> ShadowRoot | None:
-        """The `openOrClosedShadowRoot` property of `Element`, as the specification defines it.
+        """The element's shadow root whatever its mode, open or closed. Browsers give this only to extensions; Margen's host
+        code has the same access.
+
+        Returns: the shadow root, or null if none was attached.
+
+        Example:
+        ```python
+        root = element.open_or_closed_shadow_root
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#openOrClosedShadowRoot
-        See: https://dom.spec.whatwg.org/#dom-element-openorclosedshadowroot
+        See: https://dom.spec.whatwg.org/#concept-element-shadow-root
         """
         ...
     def closest(self, selectors: str) -> Element | None:
-        """The `closest` method of `Element`, as the specification defines it.
+        """The nearest element, starting with this one and going up through its ancestors, that matches a CSS selector.
+
+        Returns: the matching element, or null if neither it nor any ancestor matches.
+
+        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if the selector is not valid CSS.
+
+        Example:
+        ```python
+        card = element.closest(".card")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#closest
         See: https://dom.spec.whatwg.org/#dom-element-closest
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/closest
         """
         ...
     def matches(self, selectors: str) -> bool:
-        """The `matches` method of `Element`, as the specification defines it.
+        """Whether the element matches a CSS selector.
+
+        Returns: true if it matches.
+
+        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if the selector is not valid CSS.
+
+        Example:
+        ```python
+        active = element.matches(".card.active")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#matches
         See: https://dom.spec.whatwg.org/#dom-element-matches
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/matches
         """
         ...
     def webkit_matches_selector(self, selectors: str) -> bool:
-        """The `webkitMatchesSelector` method of `Element`, as the specification defines it.
+        """An old name for `matches`, kept for compatibility. Prefer `matches`.
+
+        Returns: true if the element matches.
+
+        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if the selector is not valid CSS.
+
+        Example:
+        ```python
+        active = element.webkit_matches_selector(".active")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#webkitMatchesSelector
         See: https://dom.spec.whatwg.org/#dom-element-webkitmatchesselector
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/webkitMatchesSelector
         """
         ...
     def get_elements_by_tag_name(self, qualified_name: str) -> HTMLCollection:
-        """The `getElementsByTagName` method of `Element`, as the specification defines it.
+        """All descendant elements with a tag name, as a live collection in document order. `"*"` gives every descendant
+        element.
+
+        Returns: a live `HTMLCollection`.
+
+        Example:
+        ```python
+        links = element.get_elements_by_tag_name("a")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#getElementsByTagName
         See: https://dom.spec.whatwg.org/#dom-element-getelementsbytagname
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getElementsByTagName
         """
         ...
     def get_elements_by_tag_name_ns(self, namespace_uri: str | None, local_name: str) -> HTMLCollection:
-        """The `getElementsByTagNameNS` method of `Element`, as the specification defines it.
+        """All descendant elements with a namespace and local name, as a live collection. `"*"` matches any namespace or name.
+
+        Returns: a live `HTMLCollection`.
+
+        Example:
+        ```python
+        circles = element.get_elements_by_tag_name_ns("http://www.w3.org/2000/svg", "circle")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#getElementsByTagNameNS
         See: https://dom.spec.whatwg.org/#dom-element-getelementsbytagnamens
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getElementsByTagNameNS
         """
         ...
     def get_elements_by_class_name(self, name: str) -> HTMLCollection:
-        """The `getElementsByClassName` method of `Element`, as the specification defines it.
+        """All descendant elements that have every class in a space-separated list, as a live collection.
+
+        Returns: a live `HTMLCollection`.
+
+        Example:
+        ```python
+        cards = element.get_elements_by_class_name("card active")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#getElementsByClassName
         See: https://dom.spec.whatwg.org/#dom-element-getelementsbyclassname
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getElementsByClassName
         """
         ...
     def insert_adjacent_element(self, where: str, element: Element) -> Element | None:
-        """The `insertAdjacentElement` method of `Element`, as the specification defines it.
+        """Inserts an element relative to this one: `"beforebegin"` (before it, as a sibling), `"afterbegin"` (as its first
+        child), `"beforeend"` (as its last child) or `"afterend"` (after it, as a sibling).
+
+        Returns: the inserted element, or null if it could not be placed (before or after an element with no parent).
+
+        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if `where` is not one of the four positions.
+
+        Example:
+        ```python
+        badge = document.create_element("span")
+        element.insert_adjacent_element("afterbegin", badge)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#insertAdjacentElement
         See: https://dom.spec.whatwg.org/#dom-element-insertadjacentelement
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentElement
         """
         ...
     def insert_adjacent_text(self, where: str, data: str) -> None:
-        """The `insertAdjacentText` method of `Element`, as the specification defines it.
+        """Inserts text relative to this element, at one of the same four positions as `insertAdjacentElement`.
+
+        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if `where` is not one of the four positions.
+
+        Example:
+        ```python
+        element.insert_adjacent_text("beforeend", " (new)")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#insertAdjacentText
         See: https://dom.spec.whatwg.org/#dom-element-insertadjacenttext
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentText
         """
         ...
     @overload
     def aria_notify(self, announcement: str) -> None:
-        """The `ariaNotify` method of `Element`, as the specification defines it.
+        """Asks assistive technology to announce a message, as if a live region had changed. The options set its `priority`
+        (`"normal"` or `"high"`).
+
+        Example:
+        ```python
+        element.aria_notify("Saved")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaNotify
         See: https://dom.spec.whatwg.org/#dom-element-arianotify
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaNotify
         """
         ...
     @overload
     def aria_notify(self, announcement: str, options: AriaNotifyOptions) -> None:
-        """The `ariaNotify` method of `Element`, as the specification defines it.
+        """Asks assistive technology to announce a message, as if a live region had changed. The options set its `priority`
+        (`"normal"` or `"high"`).
+
+        Example:
+        ```python
+        element.aria_notify("Saved")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaNotify
         See: https://dom.spec.whatwg.org/#dom-element-arianotify
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaNotify
         """
         ...
     def get_client_rects(self) -> DOMRectList:
-        """The `getClientRects` method of `Element`, as the specification defines it.
+        """The rectangles of the element's boxes, in CSS pixels relative to the viewport: one for most elements, one per line
+        for an inline element that wraps.
 
         Needs the Layout engine (and Style) in the window.
+
+        Returns: a `DOMRectList`; empty for an element with no box.
+
+        Example:
+        ```python
+        rects = element.get_client_rects()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#getClientRects
         See: https://drafts.csswg.org/cssom-view/#dom-element-getclientrects
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getClientRects
         """
         ...
     def get_bounding_client_rect(self) -> DOMRect:
-        """The `getBoundingClientRect` method of `Element`, as the specification defines it.
+        """The smallest rectangle that contains all of the element's boxes, including borders, in CSS pixels relative to the
+        viewport. Add `window.scrollX` and `scrollY` for coordinates relative to the document.
 
         Needs the Layout engine (and Style) in the window.
+
+        Returns: a `DOMRect`; all zeros for an element with no box (`display: none` or not in the document).
+
+        Example:
+        ```python
+        rect = element.get_bounding_client_rect()
+        width = rect.width
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#getBoundingClientRect
         See: https://drafts.csswg.org/cssom-view/#dom-element-getboundingclientrect
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect
         """
         ...
     def check_visibility(self, *, opacity_property: bool = False, visibility_property: bool = False, content_visibility_auto: bool = False, check_opacity: bool = False, check_visibility_css: bool = False) -> bool:
-        """The `checkVisibility` method of `Element`, as the specification defines it.
+        """Whether the element is rendered: false if it or an ancestor has `display: none`, or (when the options ask) if it is
+        hidden by `visibility`, `opacity: 0` or `content-visibility`.
 
-        Needs the Layout engine (and Style) in the window.
+        Needs the Style engine in the window.
+
+        Returns: true if the element is visible by the checks asked for.
+
+        Example:
+        ```python
+        visible = element.check_visibility()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#checkVisibility
         See: https://drafts.csswg.org/cssom-view/#dom-element-checkvisibility
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/checkVisibility
         """
         ...
     def scroll_into_view(self, arg: bool | ScrollIntoViewOptions | None = None) -> None:
-        """The `scrollIntoView` method of `Element`, as the specification defines it.
+        """Scrolls the element's scrollable ancestors, and the viewport, so that the element is in view. `true` (the default)
+        aligns its top with the top of the visible area, `false` its bottom; the options form sets `block`, `inline` and
+        `behavior`.
 
         Needs the Layout engine (and Style) in the window.
 
+        Example:
+        ```python
+        element.scroll_into_view()
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollIntoView
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollintoview
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView
         """
         ...
     @overload
     def scroll(self, *, behavior: ScrollBehavior = "auto", left: float | None = None, top: float | None = None) -> None:
-        """The `scroll` method of `Element`, as the specification defines it.
+        """Scrolls the element's content to a position: `x` and `y` in CSS pixels, or the options form with `left`, `top` and
+        `behavior`. It is the same as `scrollTo`.
 
         Needs the Layout engine (and Style) in the window.
 
+        Example:
+        ```python
+        element.scroll(0, 400)
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/Element.html#scroll
         See: https://drafts.csswg.org/cssom-view/#dom-element-scroll
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scroll
         """
         ...
     @overload
     def scroll(self, x: float, y: float) -> None:
-        """The `scroll` method of `Element`, as the specification defines it.
+        """Scrolls the element's content to a position: `x` and `y` in CSS pixels, or the options form with `left`, `top` and
+        `behavior`. It is the same as `scrollTo`.
 
         Needs the Layout engine (and Style) in the window.
 
+        Example:
+        ```python
+        element.scroll(0, 400)
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/Element.html#scroll
         See: https://drafts.csswg.org/cssom-view/#dom-element-scroll
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scroll
         """
         ...
     @overload
     def scroll_to(self, *, behavior: ScrollBehavior = "auto", left: float | None = None, top: float | None = None) -> None:
-        """The `scrollTo` method of `Element`, as the specification defines it.
+        """Scrolls the element's content to a position, like `scroll`.
 
         Needs the Layout engine (and Style) in the window.
 
+        Example:
+        ```python
+        element.scroll_to(0, 0)
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollTo
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollto
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
         """
         ...
     @overload
     def scroll_to(self, x: float, y: float) -> None:
-        """The `scrollTo` method of `Element`, as the specification defines it.
+        """Scrolls the element's content to a position, like `scroll`.
 
         Needs the Layout engine (and Style) in the window.
 
+        Example:
+        ```python
+        element.scroll_to(0, 0)
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollTo
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollto
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
         """
         ...
     @overload
     def scroll_by(self, *, behavior: ScrollBehavior = "auto", left: float | None = None, top: float | None = None) -> None:
-        """The `scrollBy` method of `Element`, as the specification defines it.
+        """Scrolls the element's content by an amount, relative to where it is now.
 
         Needs the Layout engine (and Style) in the window.
 
+        Example:
+        ```python
+        element.scroll_by(0, 100)
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollBy
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollby
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollBy
         """
         ...
     @overload
     def scroll_by(self, x: float, y: float) -> None:
-        """The `scrollBy` method of `Element`, as the specification defines it.
+        """Scrolls the element's content by an amount, relative to where it is now.
 
         Needs the Layout engine (and Style) in the window.
 
+        Example:
+        ```python
+        element.scroll_by(0, 100)
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollBy
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollby
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollBy
         """
         ...
     @property
     def scroll_top(self) -> int:
-        """The `scrollTop` property of `Element`, as the specification defines it.
+        """How far the element's content is scrolled down, in CSS pixels. Setting it scrolls the element, clamped to the
+        scrollable range.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: the scroll offset; 0 for an element that does not scroll.
+
+        Example:
+        ```python
+        offset = element.scroll_top
+        element.scroll_top = 0
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollTop
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrolltop
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTop
         """
         ...
     @scroll_top.setter
@@ -3723,12 +4730,21 @@ class Element(Node):
         ...
     @property
     def scroll_left(self) -> int:
-        """The `scrollLeft` property of `Element`, as the specification defines it.
+        """How far the element's content is scrolled to the side, in CSS pixels. Setting it scrolls the element, clamped to the
+        scrollable range.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: the scroll offset; 0 for an element that does not scroll.
+
+        Example:
+        ```python
+        element.scroll_left = 120
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollLeft
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollleft
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollLeft
         """
         ...
     @scroll_left.setter
@@ -3736,128 +4752,247 @@ class Element(Node):
         ...
     @property
     def scroll_width(self) -> int:
-        """The `scrollWidth` property of `Element`, as the specification defines it.
+        """The width of the element's content, including the part hidden by overflow, in CSS pixels (rounded to an integer).
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: the width; the same as `clientWidth` when nothing overflows.
+
+        Example:
+        ```python
+        width = element.scroll_width
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollWidth
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollwidth
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollWidth
         """
         ...
     @property
     def scroll_height(self) -> int:
-        """The `scrollHeight` property of `Element`, as the specification defines it.
+        """The height of the element's content, including the part hidden by overflow, in CSS pixels (rounded to an integer).
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: the height; the same as `clientHeight` when nothing overflows.
+
+        Example:
+        ```python
+        height = element.scroll_height
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollHeight
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollheight
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollHeight
         """
         ...
     @property
     def client_top(self) -> int:
-        """The `clientTop` property of `Element`, as the specification defines it.
+        """The width of the element's top border, in CSS pixels (rounded to an integer).
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: the border width; 0 for inline elements.
+
+        Example:
+        ```python
+        border = element.client_top
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/Element.html#clientTop
         See: https://drafts.csswg.org/cssom-view/#dom-element-clienttop
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/clientTop
         """
         ...
     @property
     def client_left(self) -> int:
-        """The `clientLeft` property of `Element`, as the specification defines it.
+        """The width of the element's left border (plus a scroll bar on the left, where there is one), in CSS pixels.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: the width; 0 for inline elements.
+
+        Example:
+        ```python
+        border = element.client_left
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/Element.html#clientLeft
         See: https://drafts.csswg.org/cssom-view/#dom-element-clientleft
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/clientLeft
         """
         ...
     @property
     def client_width(self) -> int:
-        """The `clientWidth` property of `Element`, as the specification defines it.
+        """The inner width of the element: its content and padding, without borders or scroll bars, in CSS pixels (rounded to an
+        integer). For the root element it is the viewport's width.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: the width; 0 for inline elements and elements with no box.
+
+        Example:
+        ```python
+        width = element.client_width
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/Element.html#clientWidth
         See: https://drafts.csswg.org/cssom-view/#dom-element-clientwidth
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/clientWidth
         """
         ...
     @property
     def client_height(self) -> int:
-        """The `clientHeight` property of `Element`, as the specification defines it.
+        """The inner height of the element: its content and padding, without borders or scroll bars, in CSS pixels (rounded to
+        an integer). For the root element it is the viewport's height.
 
         Needs the Layout engine (and Style) in the window.
 
+        Returns: the height; 0 for inline elements and elements with no box.
+
+        Example:
+        ```python
+        height = element.client_height
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/Element.html#clientHeight
         See: https://drafts.csswg.org/cssom-view/#dom-element-clientheight
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/clientHeight
         """
         ...
     @property
     def current_css_zoom(self) -> float:
-        """The `currentCSSZoom` property of `Element`, as the specification defines it.
+        """The effective CSS `zoom` of the element: the product of its own `zoom` and its ancestors'.
 
-        Needs the Layout engine (and Style) in the window.
+        Needs the Style engine in the window.
+
+        Returns: the zoom factor, 1 when nothing is zoomed.
+
+        Example:
+        ```python
+        zoom = element.current_css_zoom
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#currentCSSZoom
         See: https://drafts.csswg.org/cssom-view/#dom-element-currentcsszoom
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/currentCSSZoom
         """
         ...
     def scroll_into_view_if_needed(self, center_if_needed: bool = True) -> None:
-        """The `scrollIntoViewIfNeeded` method of `Element`, as the specification defines it.
+        """WebKit's older form of `scrollIntoView`: scrolls only if the element is not already visible, centring it if
+        `centerIfNeeded` is true (the default). Prefer `scrollIntoView`.
 
         Needs the Layout engine (and Style) in the window.
 
+        Example:
+        ```python
+        element.scroll_into_view_if_needed()
+        ```
+
         See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollIntoViewIfNeeded
-        See: https://drafts.csswg.org/cssom-view/#dom-element-scrollintoviewifneeded
+        See: https://drafts.csswg.org/cssom-view/#dom-element-scrollintoview
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoViewIfNeeded
         """
         ...
     @property
     def outer_html(self) -> str:
-        """The `outerHTML` property of `Element`, as the specification defines it.
+        """The element itself with everything inside it, serialized as HTML. Setting it replaces the element, in its parent,
+        with the nodes parsed from the string.
+
+        Returns: the HTML.
+
+        Raises: `NoModificationAllowedError` (`margen.NoModificationAllowedError`) when setting it on an element whose parent is the document.
+
+        Example:
+        ```python
+        html = element.outer_html
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#outerHTML
         See: https://html.spec.whatwg.org/#dom-element-outerhtml
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/outerHTML
         """
         ...
     @outer_html.setter
     def outer_html(self, value: str) -> None:
         ...
     def insert_adjacent_html(self, position: str, text: str) -> None:
-        """The `insertAdjacentHTML` method of `Element`, as the specification defines it.
+        """Parses a string as HTML and inserts the result relative to this element, at one of the four positions of
+        `insertAdjacentElement`, without touching the element's existing children.
+
+        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if `position` is not one of the four positions; `NoModificationAllowedError` (`margen.NoModificationAllowedError`) for `"beforebegin"` or `"afterend"` when the element's parent is the document.
+
+        Example:
+        ```python
+        list.insert_adjacent_html("beforeend", "<li>New</li>")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#insertAdjacentHTML
         See: https://html.spec.whatwg.org/#dom-element-insertadjacenthtml
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentHTML
         """
         ...
     def set_pointer_capture(self, pointer_id: int) -> None:
-        """The `setPointerCapture` method of `Element`, as the specification defines it.
+        """Sends all further events of one pointer to this element until it is released, wherever the pointer moves: what a
+        slider or drag handle needs.
+
+        Raises: `NotFoundError` (`margen.NotFoundError`) if `pointerId` is not an active pointer; `InvalidStateError` (`margen.InvalidStateError`) if the element is not connected.
+
+        Example:
+        ```python
+        element.set_pointer_capture(1)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#setPointerCapture
         See: https://w3c.github.io/pointerevents/#dom-element-setpointercapture
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/setPointerCapture
         """
         ...
     def release_pointer_capture(self, pointer_id: int) -> None:
-        """The `releasePointerCapture` method of `Element`, as the specification defines it.
+        """Ends a pointer capture set with `setPointerCapture`.
+
+        Raises: `NotFoundError` (`margen.NotFoundError`) if `pointerId` is not an active pointer.
+
+        Example:
+        ```python
+        element.release_pointer_capture(1)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#releasePointerCapture
         See: https://w3c.github.io/pointerevents/#dom-element-releasepointercapture
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/releasePointerCapture
         """
         ...
     def has_pointer_capture(self, pointer_id: int) -> bool:
-        """The `hasPointerCapture` method of `Element`, as the specification defines it.
+        """Whether this element has captured a pointer.
+
+        Returns: true if it holds the capture of `pointerId`.
+
+        Example:
+        ```python
+        captured = element.has_pointer_capture(1)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#hasPointerCapture
         See: https://w3c.github.io/pointerevents/#dom-element-haspointercapture
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/hasPointerCapture
         """
         ...
     @property
     def role(self) -> str | None:
-        """The `role` property of `Element`, as the specification defines it.
+        """The `role` attribute: the ARIA role that tells assistive technology what the element is, when its tag does not say it
+        (`"button"` on a `<div>`).
+
+        Returns: the role, or null if the attribute is not set. Setting null removes it.
+
+        Example:
+        ```python
+        element.role = "button"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#role
         See: https://w3c.github.io/aria/#dom-ariamixin-role
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/role
         """
         ...
     @role.setter
@@ -3865,10 +5000,18 @@ class Element(Node):
         ...
     @property
     def aria_active_descendant_element(self) -> Element | None:
-        """The `ariaActiveDescendantElement` property of `Element`, as the specification defines it.
+        """The element that has the active descendant focus within this composite widget (a listbox or grid), set as an element rather than an id. It reflects the `aria-activedescendant` relationship.
+
+        Returns: the element, or null.
+
+        Example:
+        ```python
+        selected = element.aria_active_descendant_element
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaActiveDescendantElement
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaactivedescendantelement
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaActiveDescendantElement
         """
         ...
     @aria_active_descendant_element.setter
@@ -3876,10 +5019,18 @@ class Element(Node):
         ...
     @property
     def aria_atomic(self) -> str | None:
-        """The `ariaAtomic` property of `Element`, as the specification defines it.
+        """The `aria-atomic` attribute. Whether assistive technology should read the whole live region (`"true"`) or only what changed (`"false"`) when part of it changes.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_atomic = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaAtomic
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaatomic
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaAtomic
         """
         ...
     @aria_atomic.setter
@@ -3887,10 +5038,18 @@ class Element(Node):
         ...
     @property
     def aria_auto_complete(self) -> str | None:
-        """The `ariaAutoComplete` property of `Element`, as the specification defines it.
+        """The `aria-autocomplete` attribute. Whether typing in the element shows suggestions, and how: `"none"`, `"inline"`, `"list"` or `"both"`.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_auto_complete = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaAutoComplete
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaautocomplete
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaAutoComplete
         """
         ...
     @aria_auto_complete.setter
@@ -3898,10 +5057,18 @@ class Element(Node):
         ...
     @property
     def aria_braille_label(self) -> str | None:
-        """The `ariaBrailleLabel` property of `Element`, as the specification defines it.
+        """The `aria-braillelabel` attribute. A label written for braille displays, used instead of the accessible name there.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_braille_label = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaBrailleLabel
         See: https://w3c.github.io/aria/#dom-ariamixin-ariabraillelabel
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBrailleLabel
         """
         ...
     @aria_braille_label.setter
@@ -3909,10 +5076,18 @@ class Element(Node):
         ...
     @property
     def aria_braille_role_description(self) -> str | None:
-        """The `ariaBrailleRoleDescription` property of `Element`, as the specification defines it.
+        """The `aria-brailleroledescription` attribute. A description of the role written for braille displays.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_braille_role_description = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaBrailleRoleDescription
         See: https://w3c.github.io/aria/#dom-ariamixin-ariabrailleroledescription
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBrailleRoleDescription
         """
         ...
     @aria_braille_role_description.setter
@@ -3920,10 +5095,18 @@ class Element(Node):
         ...
     @property
     def aria_busy(self) -> str | None:
-        """The `ariaBusy` property of `Element`, as the specification defines it.
+        """The `aria-busy` attribute. Whether the element is being updated (`"true"`), so assistive technology waits before announcing it.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_busy = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaBusy
         See: https://w3c.github.io/aria/#dom-ariamixin-ariabusy
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBusy
         """
         ...
     @aria_busy.setter
@@ -3931,10 +5114,18 @@ class Element(Node):
         ...
     @property
     def aria_checked(self) -> str | None:
-        """The `ariaChecked` property of `Element`, as the specification defines it.
+        """The `aria-checked` attribute. The checked state of a checkbox, radio or switch: `"true"`, `"false"` or `"mixed"`.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_checked = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaChecked
         See: https://w3c.github.io/aria/#dom-ariamixin-ariachecked
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaChecked
         """
         ...
     @aria_checked.setter
@@ -3942,10 +5133,18 @@ class Element(Node):
         ...
     @property
     def aria_col_count(self) -> str | None:
-        """The `ariaColCount` property of `Element`, as the specification defines it.
+        """The `aria-colcount` attribute. The total number of columns in a table or grid when only some are in the document.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_col_count = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaColCount
         See: https://w3c.github.io/aria/#dom-ariamixin-ariacolcount
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColCount
         """
         ...
     @aria_col_count.setter
@@ -3953,10 +5152,18 @@ class Element(Node):
         ...
     @property
     def aria_col_index(self) -> str | None:
-        """The `ariaColIndex` property of `Element`, as the specification defines it.
+        """The `aria-colindex` attribute. The position of a cell or row's column in the whole table, counting from 1.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_col_index = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaColIndex
         See: https://w3c.github.io/aria/#dom-ariamixin-ariacolindex
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColIndex
         """
         ...
     @aria_col_index.setter
@@ -3964,10 +5171,18 @@ class Element(Node):
         ...
     @property
     def aria_col_index_text(self) -> str | None:
-        """The `ariaColIndexText` property of `Element`, as the specification defines it.
+        """The `aria-colindextext` attribute. A readable version of `aria-colindex`, such as a column letter.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_col_index_text = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaColIndexText
         See: https://w3c.github.io/aria/#dom-ariamixin-ariacolindextext
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColIndexText
         """
         ...
     @aria_col_index_text.setter
@@ -3975,10 +5190,18 @@ class Element(Node):
         ...
     @property
     def aria_col_span(self) -> str | None:
-        """The `ariaColSpan` property of `Element`, as the specification defines it.
+        """The `aria-colspan` attribute. How many columns a cell spans.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_col_span = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaColSpan
         See: https://w3c.github.io/aria/#dom-ariamixin-ariacolspan
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColSpan
         """
         ...
     @aria_col_span.setter
@@ -3986,10 +5209,18 @@ class Element(Node):
         ...
     @property
     def aria_current(self) -> str | None:
-        """The `ariaCurrent` property of `Element`, as the specification defines it.
+        """The `aria-current` attribute. Which item of a set is the current one: `"page"`, `"step"`, `"location"`, `"date"`, `"time"`, `"true"` or `"false"`.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_current = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaCurrent
         See: https://w3c.github.io/aria/#dom-ariamixin-ariacurrent
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaCurrent
         """
         ...
     @aria_current.setter
@@ -3997,10 +5228,18 @@ class Element(Node):
         ...
     @property
     def aria_description(self) -> str | None:
-        """The `ariaDescription` property of `Element`, as the specification defines it.
+        """The `aria-description` attribute. A description of the element, read after its name.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_description = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaDescription
         See: https://w3c.github.io/aria/#dom-ariamixin-ariadescription
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDescription
         """
         ...
     @aria_description.setter
@@ -4008,10 +5247,18 @@ class Element(Node):
         ...
     @property
     def aria_disabled(self) -> str | None:
-        """The `ariaDisabled` property of `Element`, as the specification defines it.
+        """The `aria-disabled` attribute. Whether the element is shown as disabled: perceivable but not operable.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_disabled = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaDisabled
         See: https://w3c.github.io/aria/#dom-ariamixin-ariadisabled
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDisabled
         """
         ...
     @aria_disabled.setter
@@ -4019,10 +5266,18 @@ class Element(Node):
         ...
     @property
     def aria_expanded(self) -> str | None:
-        """The `ariaExpanded` property of `Element`, as the specification defines it.
+        """The `aria-expanded` attribute. Whether the element, or what it controls, is expanded (`"true"`) or collapsed (`"false"`).
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_expanded = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaExpanded
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaexpanded
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaExpanded
         """
         ...
     @aria_expanded.setter
@@ -4030,10 +5285,18 @@ class Element(Node):
         ...
     @property
     def aria_has_popup(self) -> str | None:
-        """The `ariaHasPopup` property of `Element`, as the specification defines it.
+        """The `aria-haspopup` attribute. Whether the element opens a popup, and what kind: `"menu"`, `"listbox"`, `"tree"`, `"grid"`, `"dialog"` or `"true"`.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_has_popup = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaHasPopup
         See: https://w3c.github.io/aria/#dom-ariamixin-ariahaspopup
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaHasPopup
         """
         ...
     @aria_has_popup.setter
@@ -4041,10 +5304,18 @@ class Element(Node):
         ...
     @property
     def aria_hidden(self) -> str | None:
-        """The `ariaHidden` property of `Element`, as the specification defines it.
+        """The `aria-hidden` attribute. Whether the element and its descendants are hidden from assistive technology (`"true"`).
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_hidden = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaHidden
         See: https://w3c.github.io/aria/#dom-ariamixin-ariahidden
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaHidden
         """
         ...
     @aria_hidden.setter
@@ -4052,10 +5323,18 @@ class Element(Node):
         ...
     @property
     def aria_invalid(self) -> str | None:
-        """The `ariaInvalid` property of `Element`, as the specification defines it.
+        """The `aria-invalid` attribute. Whether the value entered is invalid: `"true"`, `"false"`, `"grammar"` or `"spelling"`.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_invalid = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaInvalid
         See: https://w3c.github.io/aria/#dom-ariamixin-ariainvalid
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaInvalid
         """
         ...
     @aria_invalid.setter
@@ -4063,10 +5342,18 @@ class Element(Node):
         ...
     @property
     def aria_key_shortcuts(self) -> str | None:
-        """The `ariaKeyShortcuts` property of `Element`, as the specification defines it.
+        """The `aria-keyshortcuts` attribute. The keyboard shortcuts that activate or focus the element, such as `"Control+S"`.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_key_shortcuts = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaKeyShortcuts
         See: https://w3c.github.io/aria/#dom-ariamixin-ariakeyshortcuts
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaKeyShortcuts
         """
         ...
     @aria_key_shortcuts.setter
@@ -4074,10 +5361,18 @@ class Element(Node):
         ...
     @property
     def aria_label(self) -> str | None:
-        """The `ariaLabel` property of `Element`, as the specification defines it.
+        """The `aria-label` attribute. The element's accessible name, when no visible text gives it one.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_label = "Close"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaLabel
         See: https://w3c.github.io/aria/#dom-ariamixin-arialabel
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLabel
         """
         ...
     @aria_label.setter
@@ -4085,10 +5380,18 @@ class Element(Node):
         ...
     @property
     def aria_level(self) -> str | None:
-        """The `ariaLevel` property of `Element`, as the specification defines it.
+        """The `aria-level` attribute. The level of a heading, or of an item in a tree, counting from 1.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_level = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaLevel
         See: https://w3c.github.io/aria/#dom-ariamixin-arialevel
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLevel
         """
         ...
     @aria_level.setter
@@ -4096,10 +5399,18 @@ class Element(Node):
         ...
     @property
     def aria_live(self) -> str | None:
-        """The `ariaLive` property of `Element`, as the specification defines it.
+        """The `aria-live` attribute. How updates to the region are announced: `"off"`, `"polite"` (when the user is idle) or `"assertive"` (at once).
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_live = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaLive
         See: https://w3c.github.io/aria/#dom-ariamixin-arialive
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLive
         """
         ...
     @aria_live.setter
@@ -4107,10 +5418,18 @@ class Element(Node):
         ...
     @property
     def aria_modal(self) -> str | None:
-        """The `ariaModal` property of `Element`, as the specification defines it.
+        """The `aria-modal` attribute. Whether the element is a modal dialog that makes everything outside it inert.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_modal = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaModal
         See: https://w3c.github.io/aria/#dom-ariamixin-ariamodal
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaModal
         """
         ...
     @aria_modal.setter
@@ -4118,10 +5437,18 @@ class Element(Node):
         ...
     @property
     def aria_multi_line(self) -> str | None:
-        """The `ariaMultiLine` property of `Element`, as the specification defines it.
+        """The `aria-multiline` attribute. Whether a text box accepts more than one line.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_multi_line = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaMultiLine
         See: https://w3c.github.io/aria/#dom-ariamixin-ariamultiline
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaMultiLine
         """
         ...
     @aria_multi_line.setter
@@ -4129,10 +5456,18 @@ class Element(Node):
         ...
     @property
     def aria_multi_selectable(self) -> str | None:
-        """The `ariaMultiSelectable` property of `Element`, as the specification defines it.
+        """The `aria-multiselectable` attribute. Whether more than one item can be selected in a listbox, grid or tree.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_multi_selectable = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaMultiSelectable
         See: https://w3c.github.io/aria/#dom-ariamixin-ariamultiselectable
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaMultiSelectable
         """
         ...
     @aria_multi_selectable.setter
@@ -4140,10 +5475,18 @@ class Element(Node):
         ...
     @property
     def aria_orientation(self) -> str | None:
-        """The `ariaOrientation` property of `Element`, as the specification defines it.
+        """The `aria-orientation` attribute. Whether the element is laid out `"horizontal"`ly or `"vertical"`ly (a slider, a toolbar, a scroll bar).
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_orientation = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaOrientation
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaorientation
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaOrientation
         """
         ...
     @aria_orientation.setter
@@ -4151,10 +5494,18 @@ class Element(Node):
         ...
     @property
     def aria_placeholder(self) -> str | None:
-        """The `ariaPlaceholder` property of `Element`, as the specification defines it.
+        """The `aria-placeholder` attribute. A short hint shown in an empty text box.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_placeholder = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaPlaceholder
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaplaceholder
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPlaceholder
         """
         ...
     @aria_placeholder.setter
@@ -4162,10 +5513,18 @@ class Element(Node):
         ...
     @property
     def aria_pos_in_set(self) -> str | None:
-        """The `ariaPosInSet` property of `Element`, as the specification defines it.
+        """The `aria-posinset` attribute. The item's position in its set, counting from 1, when not every item is in the document.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_pos_in_set = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaPosInSet
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaposinset
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPosInSet
         """
         ...
     @aria_pos_in_set.setter
@@ -4173,10 +5532,18 @@ class Element(Node):
         ...
     @property
     def aria_pressed(self) -> str | None:
-        """The `ariaPressed` property of `Element`, as the specification defines it.
+        """The `aria-pressed` attribute. The state of a toggle button: `"true"`, `"false"` or `"mixed"`.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_pressed = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaPressed
         See: https://w3c.github.io/aria/#dom-ariamixin-ariapressed
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPressed
         """
         ...
     @aria_pressed.setter
@@ -4184,10 +5551,18 @@ class Element(Node):
         ...
     @property
     def aria_read_only(self) -> str | None:
-        """The `ariaReadOnly` property of `Element`, as the specification defines it.
+        """The `aria-readonly` attribute. Whether the element's value can be read but not changed.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_read_only = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaReadOnly
         See: https://w3c.github.io/aria/#dom-ariamixin-ariareadonly
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaReadOnly
         """
         ...
     @aria_read_only.setter
@@ -4195,10 +5570,18 @@ class Element(Node):
         ...
     @property
     def aria_relevant(self) -> str | None:
-        """The `ariaRelevant` property of `Element`, as the specification defines it.
+        """The `aria-relevant` attribute. Which changes to a live region are announced: any of `"additions"`, `"removals"`, `"text"`, or `"all"`.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_relevant = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaRelevant
         See: https://w3c.github.io/aria/#dom-ariamixin-ariarelevant
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRelevant
         """
         ...
     @aria_relevant.setter
@@ -4206,10 +5589,18 @@ class Element(Node):
         ...
     @property
     def aria_required(self) -> str | None:
-        """The `ariaRequired` property of `Element`, as the specification defines it.
+        """The `aria-required` attribute. Whether a value must be entered before a form can be submitted.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_required = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaRequired
         See: https://w3c.github.io/aria/#dom-ariamixin-ariarequired
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRequired
         """
         ...
     @aria_required.setter
@@ -4217,10 +5608,18 @@ class Element(Node):
         ...
     @property
     def aria_role_description(self) -> str | None:
-        """The `ariaRoleDescription` property of `Element`, as the specification defines it.
+        """The `aria-roledescription` attribute. A human-readable description of the role, replacing the standard one ("slide" instead of "group").
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_role_description = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaRoleDescription
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaroledescription
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRoleDescription
         """
         ...
     @aria_role_description.setter
@@ -4228,10 +5627,18 @@ class Element(Node):
         ...
     @property
     def aria_row_count(self) -> str | None:
-        """The `ariaRowCount` property of `Element`, as the specification defines it.
+        """The `aria-rowcount` attribute. The total number of rows in a table or grid when only some are in the document.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_row_count = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaRowCount
         See: https://w3c.github.io/aria/#dom-ariamixin-ariarowcount
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowCount
         """
         ...
     @aria_row_count.setter
@@ -4239,10 +5646,18 @@ class Element(Node):
         ...
     @property
     def aria_row_index(self) -> str | None:
-        """The `ariaRowIndex` property of `Element`, as the specification defines it.
+        """The `aria-rowindex` attribute. The position of a row, or a cell's row, in the whole table, counting from 1.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_row_index = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaRowIndex
         See: https://w3c.github.io/aria/#dom-ariamixin-ariarowindex
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowIndex
         """
         ...
     @aria_row_index.setter
@@ -4250,10 +5665,18 @@ class Element(Node):
         ...
     @property
     def aria_row_index_text(self) -> str | None:
-        """The `ariaRowIndexText` property of `Element`, as the specification defines it.
+        """The `aria-rowindextext` attribute. A readable version of `aria-rowindex`.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_row_index_text = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaRowIndexText
         See: https://w3c.github.io/aria/#dom-ariamixin-ariarowindextext
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowIndexText
         """
         ...
     @aria_row_index_text.setter
@@ -4261,10 +5684,18 @@ class Element(Node):
         ...
     @property
     def aria_row_span(self) -> str | None:
-        """The `ariaRowSpan` property of `Element`, as the specification defines it.
+        """The `aria-rowspan` attribute. How many rows a cell spans.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_row_span = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaRowSpan
         See: https://w3c.github.io/aria/#dom-ariamixin-ariarowspan
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowSpan
         """
         ...
     @aria_row_span.setter
@@ -4272,10 +5703,18 @@ class Element(Node):
         ...
     @property
     def aria_selected(self) -> str | None:
-        """The `ariaSelected` property of `Element`, as the specification defines it.
+        """The `aria-selected` attribute. Whether the item is selected, in a listbox, grid, tab list or tree.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_selected = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaSelected
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaselected
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSelected
         """
         ...
     @aria_selected.setter
@@ -4283,10 +5722,18 @@ class Element(Node):
         ...
     @property
     def aria_set_size(self) -> str | None:
-        """The `ariaSetSize` property of `Element`, as the specification defines it.
+        """The `aria-setsize` attribute. The number of items in the set the element belongs to, when not every item is in the document.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_set_size = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaSetSize
         See: https://w3c.github.io/aria/#dom-ariamixin-ariasetsize
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSetSize
         """
         ...
     @aria_set_size.setter
@@ -4294,10 +5741,18 @@ class Element(Node):
         ...
     @property
     def aria_sort(self) -> str | None:
-        """The `ariaSort` property of `Element`, as the specification defines it.
+        """The `aria-sort` attribute. How a column header's column is sorted: `"ascending"`, `"descending"`, `"other"` or `"none"`.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_sort = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaSort
         See: https://w3c.github.io/aria/#dom-ariamixin-ariasort
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSort
         """
         ...
     @aria_sort.setter
@@ -4305,10 +5760,18 @@ class Element(Node):
         ...
     @property
     def aria_value_max(self) -> str | None:
-        """The `ariaValueMax` property of `Element`, as the specification defines it.
+        """The `aria-valuemax` attribute. The largest value of a range widget such as a slider.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_value_max = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaValueMax
         See: https://w3c.github.io/aria/#dom-ariamixin-ariavaluemax
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueMax
         """
         ...
     @aria_value_max.setter
@@ -4316,10 +5779,18 @@ class Element(Node):
         ...
     @property
     def aria_value_min(self) -> str | None:
-        """The `ariaValueMin` property of `Element`, as the specification defines it.
+        """The `aria-valuemin` attribute. The smallest value of a range widget.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_value_min = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaValueMin
         See: https://w3c.github.io/aria/#dom-ariamixin-ariavaluemin
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueMin
         """
         ...
     @aria_value_min.setter
@@ -4327,10 +5798,18 @@ class Element(Node):
         ...
     @property
     def aria_value_now(self) -> str | None:
-        """The `ariaValueNow` property of `Element`, as the specification defines it.
+        """The `aria-valuenow` attribute. The current value of a range widget.
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_value_now = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaValueNow
         See: https://w3c.github.io/aria/#dom-ariamixin-ariavaluenow
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueNow
         """
         ...
     @aria_value_now.setter
@@ -4338,168 +5817,361 @@ class Element(Node):
         ...
     @property
     def aria_value_text(self) -> str | None:
-        """The `ariaValueText` property of `Element`, as the specification defines it.
+        """The `aria-valuetext` attribute. A readable version of the current value ("Medium" for 2).
+
+        Returns: the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.aria_value_text = "true"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaValueText
         See: https://w3c.github.io/aria/#dom-ariamixin-ariavaluetext
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueText
         """
         ...
     @aria_value_text.setter
     def aria_value_text(self, value: str | None) -> None:
         ...
     def get_animations(self, *, subtree: bool = False) -> list[Animation]:
-        """The `getAnimations` method of `Element`, as the specification defines it.
+        """The element's running CSS animations, CSS transitions and script animations; with `subtree` in the options, those of
+        its descendants too.
+
+        Needs the Style engine in the window.
+
+        Returns: a list of `Animation` objects.
+
+        Example:
+        ```python
+        animations = element.get_animations()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#getAnimations
         See: https://drafts.csswg.org/web-animations-1/#dom-animatable-getanimations
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getAnimations
         """
         ...
     def before(self, *nodes: Node | str) -> None:
-        """The `before` method of `Element`, as the specification defines it.
+        """Inserts nodes, or strings as text, just before this element, as siblings.
+
+        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if a node cannot go there.
+
+        Example:
+        ```python
+        element.before("Note: ")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#before
         See: https://dom.spec.whatwg.org/#dom-childnode-before
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/before
         """
         ...
     def after(self, *nodes: Node | str) -> None:
-        """The `after` method of `Element`, as the specification defines it.
+        """Inserts nodes, or strings as text, just after this element, as siblings.
+
+        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if a node cannot go there.
+
+        Example:
+        ```python
+        hint = document.create_element("small")
+        element.after(hint)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#after
         See: https://dom.spec.whatwg.org/#dom-childnode-after
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/after
         """
         ...
     def replace_with(self, *nodes: Node | str) -> None:
-        """The `replaceWith` method of `Element`, as the specification defines it.
+        """Replaces this element, in its parent, with nodes or strings (as text).
+
+        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if a node cannot go there.
+
+        Example:
+        ```python
+        element.replace_with("Removed")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#replaceWith
         See: https://dom.spec.whatwg.org/#dom-childnode-replacewith
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/replaceWith
         """
         ...
     def remove(self) -> None:
-        """The `remove` method of `Element`, as the specification defines it.
+        """Removes the element from its parent. It stays valid, and can be inserted again. With no parent, it does nothing.
+
+        Example:
+        ```python
+        element.remove()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#remove
         See: https://dom.spec.whatwg.org/#dom-childnode-remove
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/remove
         """
         ...
     @property
     def previous_element_sibling(self) -> Element | None:
-        """The `previousElementSibling` property of `Element`, as the specification defines it.
+        """The element just before this one under the same parent, skipping text and comments.
+
+        Returns: the previous element, or null if there is none.
+
+        Example:
+        ```python
+        before = element.previous_element_sibling
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#previousElementSibling
         See: https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-previouselementsibling
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/previousElementSibling
         """
         ...
     @property
     def next_element_sibling(self) -> Element | None:
-        """The `nextElementSibling` property of `Element`, as the specification defines it.
+        """The element just after this one under the same parent, skipping text and comments.
+
+        Returns: the next element, or null if there is none.
+
+        Example:
+        ```python
+        after = element.next_element_sibling
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#nextElementSibling
         See: https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-nextelementsibling
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/nextElementSibling
         """
         ...
     @property
     def children(self) -> HTMLCollection:
-        """The `children` property of `Element`, as the specification defines it.
+        """The element's child elements, as a live `HTMLCollection`: only elements, not text or comments.
+
+        Returns: the live collection.
+
+        Example:
+        ```python
+        items = element.children
+        count = items.length
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#children
         See: https://dom.spec.whatwg.org/#dom-parentnode-children
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/children
         """
         ...
     @property
     def first_element_child(self) -> Element | None:
-        """The `firstElementChild` property of `Element`, as the specification defines it.
+        """The element's first child element, skipping text and comments.
+
+        Returns: the first child element, or null if there is none.
+
+        Example:
+        ```python
+        first = element.first_element_child
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#firstElementChild
         See: https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/firstElementChild
         """
         ...
     @property
     def last_element_child(self) -> Element | None:
-        """The `lastElementChild` property of `Element`, as the specification defines it.
+        """The element's last child element, skipping text and comments.
+
+        Returns: the last child element, or null if there is none.
+
+        Example:
+        ```python
+        last = element.last_element_child
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#lastElementChild
         See: https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/lastElementChild
         """
         ...
     @property
     def child_element_count(self) -> int:
-        """The `childElementCount` property of `Element`, as the specification defines it.
+        """The number of child elements.
+
+        Returns: a whole number.
+
+        Example:
+        ```python
+        count = element.child_element_count
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#childElementCount
         See: https://dom.spec.whatwg.org/#dom-parentnode-childelementcount
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/childElementCount
         """
         ...
     def prepend(self, *nodes: Node | str) -> None:
-        """The `prepend` method of `Element`, as the specification defines it.
+        """Inserts nodes, or strings as text, before the element's first child.
+
+        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if a node cannot go there.
+
+        Example:
+        ```python
+        element.prepend("Step 1: ")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#prepend
         See: https://dom.spec.whatwg.org/#dom-parentnode-prepend
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/prepend
         """
         ...
     def append(self, *nodes: Node | str) -> None:
-        """The `append` method of `Element`, as the specification defines it.
+        """Inserts nodes, or strings as text, after the element's last child. Unlike `appendChild`, it takes any number of
+        arguments and plain strings.
+
+        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if a node cannot go there.
+
+        Example:
+        ```python
+        item = document.create_element("li")
+        list.append(item, "and text")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#append
         See: https://dom.spec.whatwg.org/#dom-parentnode-append
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/append
         """
         ...
     def replace_children(self, *nodes: Node | str) -> None:
-        """The `replaceChildren` method of `Element`, as the specification defines it.
+        """Replaces all the element's children with nodes or strings (as text). With no arguments it removes every child.
+
+        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if a node cannot go there.
+
+        Example:
+        ```python
+        element.replace_children("Empty")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#replaceChildren
         See: https://dom.spec.whatwg.org/#dom-parentnode-replacechildren
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/replaceChildren
         """
         ...
     def move_before(self, node: Node, child: Node | None) -> None:
-        """The `moveBefore` method of `Element`, as the specification defines it.
+        """Moves a node to just before `child` inside this element (to the end with `child` null), keeping its state: unlike
+        removing and inserting it, it does not reset focus, animations or iframes.
+
+        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if the move is not allowed, including moving between documents; `NotFoundError` (`margen.NotFoundError`) if `child` is not a child of this element.
+
+        Example:
+        ```python
+        list.move_before(item, None)
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#moveBefore
         See: https://dom.spec.whatwg.org/#dom-parentnode-movebefore
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore
         """
         ...
     def query_selector(self, selectors: str) -> Element | None:
-        """The `querySelector` method of `Element`, as the specification defines it.
+        """The first element inside this one, in document order, that matches a CSS selector. The element itself is not a
+        candidate.
+
+        Returns: the first match, or null.
+
+        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if the selector is not valid CSS.
+
+        Example:
+        ```python
+        link = element.query_selector("a[href]")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#querySelector
         See: https://dom.spec.whatwg.org/#dom-parentnode-queryselector
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/querySelector
         """
         ...
     def query_selector_all(self, selectors: str) -> NodeList:
-        """The `querySelectorAll` method of `Element`, as the specification defines it.
+        """All the elements inside this one that match a CSS selector, as a static list: later changes to the document do not
+        change it.
+
+        Returns: a `NodeList` in document order; empty if nothing matches.
+
+        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if the selector is not valid CSS.
+
+        Example:
+        ```python
+        items = element.query_selector_all("li.done")
+        count = items.length
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#querySelectorAll
         See: https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/querySelectorAll
         """
         ...
     @property
     def assigned_slot(self) -> HTMLSlotElement | None:
-        """The `assignedSlot` property of `Element`, as the specification defines it.
+        """The `<slot>` this element is shown in, when its parent has a shadow root and the slot is in an open shadow tree.
+
+        Returns: the slot element, or null.
+
+        Example:
+        ```python
+        slot = element.assigned_slot
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#assignedSlot
         See: https://dom.spec.whatwg.org/#dom-slottable-assignedslot
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/assignedSlot
         """
         ...
     def set_html_unsafe(self, html: str) -> None:
-        """The `setHTMLUnsafe` method of `Element`, as the specification defines it.
+        """Parses a string as HTML, including declarative shadow roots (`<template shadowrootmode>`), and replaces the
+        element's children with the result. "Unsafe" means nothing is sanitized: only pass HTML you trust.
+
+        Example:
+        ```python
+        element.set_html_unsafe("<p>Hello</p>")
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#setHTMLUnsafe
         See: https://html.spec.whatwg.org/#dom-element-sethtmlunsafe
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/setHTMLUnsafe
         """
         ...
     def get_html(self, *, serializable_shadow_roots: bool = False, shadow_roots: Sequence[ShadowRoot] = ()) -> str:
-        """The `getHTML` method of `Element`, as the specification defines it.
+        """The element's content serialized as HTML, like `innerHTML`, with options to include shadow roots (`serializableShadowRoots`, `shadowRoots`).
+
+        Returns: the HTML.
+
+        Example:
+        ```python
+        html = element.get_html()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#getHTML
         See: https://html.spec.whatwg.org/#dom-element-gethtml
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getHTML
         """
         ...
     @property
     def inner_html(self) -> str:
-        """The `innerHTML` property of `Element`, as the specification defines it.
+        """Everything inside the element, serialized as HTML. Setting it parses the string as HTML (as the element's content, so
+        `<td>` works inside a `<tr>`) and replaces all the element's children with the result. Scripts in the string do not
+        run.
+
+        Note: setting it discards the old children and any listeners on them. To add without replacing, use `insertAdjacentHTML` or build nodes with `createElement`.
+
+        Returns: the HTML of the element's children.
+
+        Example:
+        ```python
+        html = element.inner_html
+        element.inner_html = "<p>Saved</p>"
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#innerHTML
         See: https://html.spec.whatwg.org/#dom-element-innerhtml
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML
         """
         ...
     @inner_html.setter

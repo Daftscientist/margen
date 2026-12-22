@@ -1900,7 +1900,31 @@ margen_status margen_dom_quad_get_bounds(margen_dom_quad* self, margen_dom_rect*
 
 /**
  * @struct margen_dom_rect
- * The `DOMRect` interface, as the specification defines it.
+ * A rectangle you can change: a `DOMRectReadOnly` whose `x`, `y`, `width` and `height` can be set. It is what geometry
+ * members such as `getBoundingClientRect` return, in CSS pixels relative to the viewport. The edges (`top`, `right`,
+ * `bottom`, `left`) are inherited and follow the new values.
+ *
+ * The rectangle is a copy: changing it does not move the element it was measured from.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(void)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_dom_rect* rect = NULL;
+ *
+ *     status = margen_dom_rect_new(0, 0, 100, 50, &rect);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     status = margen_dom_rect_set_width(rect, 200);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_dom_rect_release(rect);
+ *     return status;
+ * }
+ * ```
  *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html
  * @see https://drafts.fxtf.org/geometry/#interface-domrect
@@ -1908,7 +1932,7 @@ margen_status margen_dom_quad_get_bounds(margen_dom_quad* self, margen_dom_rect*
  */
 
 /**
- * The `constructor` constructor of `DOMRect`, as the specification defines it.
+ * Makes a rectangle from its position and size. Every argument is optional and defaults to 0.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -1916,13 +1940,33 @@ margen_status margen_dom_quad_get_bounds(margen_dom_quad* self, margen_dom_rect*
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a new rectangle.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(void)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_dom_rect* rect = NULL;
+ *
+ *     status = margen_dom_rect_new(0, 0, 100, 50, &rect);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_dom_rect_release(rect);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html#constructor
  * @see https://drafts.fxtf.org/geometry/#dom-domrect-domrect
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/DOMRect
  */
 margen_status margen_dom_rect_new(double x, double y, double width, double height, margen_dom_rect** result);
 
 /**
- * The `fromRect` method of `DOMRect`, as the specification defines it.
+ * Makes a rectangle from a `DOMRectInit` dictionary (`x`, `y`, `width`, `height`, each 0 when left out).
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -1932,13 +1976,28 @@ margen_status margen_dom_rect_new(double x, double y, double width, double heigh
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a new rectangle.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_dom_rect** out)
+ * {
+ *     margen_dom_rect_init init;
+ *     margen_dom_rect_init_default(&init);
+ *     init.width = 100;
+ *     init.height = 50;
+ *     return margen_dom_rect_from_rect(&init, out);
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html#fromRect
  * @see https://drafts.fxtf.org/geometry/#dom-domrect-fromrect
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/fromRect
  */
 margen_status margen_dom_rect_from_rect(const margen_dom_rect_init* other, margen_dom_rect** result);
 
 /**
- * The `x` property of `DOMRect`, as the specification defines it.
+ * The horizontal position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -1946,13 +2005,31 @@ margen_status margen_dom_rect_from_rect(const margen_dom_rect_init* other, marge
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the position.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_dom_rect* rect)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_dom_rect_set_x(rect, 10);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html#x
  * @see https://drafts.fxtf.org/geometry/#dom-domrect-x
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/x
  */
 double margen_dom_rect_x(margen_dom_rect* self);
 
 /**
- * The `x` property of `DOMRect`, as the specification defines it.
+ * The horizontal position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -1960,13 +2037,31 @@ double margen_dom_rect_x(margen_dom_rect* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the position.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_dom_rect* rect)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_dom_rect_set_x(rect, 10);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html#x
  * @see https://drafts.fxtf.org/geometry/#dom-domrect-x
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/x
  */
 margen_status margen_dom_rect_set_x(margen_dom_rect* self, double value);
 
 /**
- * The `y` property of `DOMRect`, as the specification defines it.
+ * The vertical position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -1974,13 +2069,31 @@ margen_status margen_dom_rect_set_x(margen_dom_rect* self, double value);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the position.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_dom_rect* rect)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_dom_rect_set_y(rect, 10);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html#y
  * @see https://drafts.fxtf.org/geometry/#dom-domrect-y
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/y
  */
 double margen_dom_rect_y(margen_dom_rect* self);
 
 /**
- * The `y` property of `DOMRect`, as the specification defines it.
+ * The vertical position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -1988,13 +2101,31 @@ double margen_dom_rect_y(margen_dom_rect* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the position.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_dom_rect* rect)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_dom_rect_set_y(rect, 10);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html#y
  * @see https://drafts.fxtf.org/geometry/#dom-domrect-y
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/y
  */
 margen_status margen_dom_rect_set_y(margen_dom_rect* self, double value);
 
 /**
- * The `width` property of `DOMRect`, as the specification defines it.
+ * The width in CSS pixels. Setting it keeps `x` and moves the right edge.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2002,13 +2133,31 @@ margen_status margen_dom_rect_set_y(margen_dom_rect* self, double value);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the width.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_dom_rect* rect)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_dom_rect_set_width(rect, 200);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html#width
  * @see https://drafts.fxtf.org/geometry/#dom-domrect-width
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/width
  */
 double margen_dom_rect_width(margen_dom_rect* self);
 
 /**
- * The `width` property of `DOMRect`, as the specification defines it.
+ * The width in CSS pixels. Setting it keeps `x` and moves the right edge.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2016,13 +2165,31 @@ double margen_dom_rect_width(margen_dom_rect* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the width.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_dom_rect* rect)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_dom_rect_set_width(rect, 200);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html#width
  * @see https://drafts.fxtf.org/geometry/#dom-domrect-width
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/width
  */
 margen_status margen_dom_rect_set_width(margen_dom_rect* self, double value);
 
 /**
- * The `height` property of `DOMRect`, as the specification defines it.
+ * The height in CSS pixels. Setting it keeps `y` and moves the bottom edge.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2030,13 +2197,31 @@ margen_status margen_dom_rect_set_width(margen_dom_rect* self, double value);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the height.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_dom_rect* rect)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_dom_rect_set_height(rect, 80);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html#height
  * @see https://drafts.fxtf.org/geometry/#dom-domrect-height
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/height
  */
 double margen_dom_rect_height(margen_dom_rect* self);
 
 /**
- * The `height` property of `DOMRect`, as the specification defines it.
+ * The height in CSS pixels. Setting it keeps `y` and moves the bottom edge.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2044,8 +2229,26 @@ double margen_dom_rect_height(margen_dom_rect* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the height.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_dom_rect* rect)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_dom_rect_set_height(rect, 80);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html#height
  * @see https://drafts.fxtf.org/geometry/#dom-domrect-height
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/height
  */
 margen_status margen_dom_rect_set_height(margen_dom_rect* self, double value);
 
@@ -2090,7 +2293,30 @@ margen_status margen_dom_rect_list_item(margen_dom_rect_list* self, uint32_t ind
 
 /**
  * @struct margen_dom_rect_read_only
- * The `DOMRectReadOnly` interface, as the specification defines it.
+ * A rectangle that cannot be changed: a position (`x`, `y`) and a size (`width`, `height`) in CSS pixels, plus the
+ * edges worked out from them (`top`, `right`, `bottom`, `left`). `DOMRect`, which geometry members return, adds setters.
+ *
+ * The width and height can be negative, which flips the rectangle: `left` is always the smaller of `x` and `x + width`,
+ * and `top` the smaller of `y` and `y + height`.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(void)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_dom_rect_read_only* rect = NULL;
+ *     double right = 0;
+ *
+ *     status = margen_dom_rect_read_only_new(10, 20, 100, 50, &rect);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     right = margen_dom_rect_read_only_right(rect);
+ *
+ * done:
+ *     margen_dom_rect_read_only_release(rect);
+ *     return status;
+ * }
+ * ```
  *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html
  * @see https://drafts.fxtf.org/geometry/#interface-domrectreadonly
@@ -2098,7 +2324,7 @@ margen_status margen_dom_rect_list_item(margen_dom_rect_list* self, uint32_t ind
  */
 
 /**
- * The `constructor` constructor of `DOMRectReadOnly`, as the specification defines it.
+ * Makes a rectangle from its position and size. Every argument is optional and defaults to 0.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2106,13 +2332,33 @@ margen_status margen_dom_rect_list_item(margen_dom_rect_list* self, uint32_t ind
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a new rectangle.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(void)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_dom_rect_read_only* rect = NULL;
+ *
+ *     status = margen_dom_rect_read_only_new(10, 20, 100, 50, &rect);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_dom_rect_read_only_release(rect);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html#constructor
  * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-domrectreadonly
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/DOMRectReadOnly
  */
 margen_status margen_dom_rect_read_only_new(double x, double y, double width, double height, margen_dom_rect_read_only** result);
 
 /**
- * The `fromRect` method of `DOMRectReadOnly`, as the specification defines it.
+ * Makes a rectangle from a `DOMRectInit` dictionary (`x`, `y`, `width`, `height`, each 0 when left out).
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2122,13 +2368,30 @@ margen_status margen_dom_rect_read_only_new(double x, double y, double width, do
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a new rectangle.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_dom_rect_read_only** out)
+ * {
+ *     margen_dom_rect_init init;
+ *     margen_dom_rect_init_default(&init);
+ *     init.x = 10;
+ *     init.y = 20;
+ *     init.width = 100;
+ *     init.height = 50;
+ *     return margen_dom_rect_read_only_from_rect(&init, out);
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html#fromRect
  * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-fromrect
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/fromRect
  */
 margen_status margen_dom_rect_read_only_from_rect(const margen_dom_rect_init* other, margen_dom_rect_read_only** result);
 
 /**
- * The `x` property of `DOMRectReadOnly`, as the specification defines it.
+ * The horizontal position of the rectangle's origin, in CSS pixels.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2136,13 +2399,29 @@ margen_status margen_dom_rect_read_only_from_rect(const margen_dom_rect_init* ot
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the position.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_dom_rect_read_only* rect)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     double x = 0;
+ *
+ *     x = margen_dom_rect_read_only_x(rect);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html#x
  * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-x
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/x
  */
 double margen_dom_rect_read_only_x(margen_dom_rect_read_only* self);
 
 /**
- * The `y` property of `DOMRectReadOnly`, as the specification defines it.
+ * The vertical position of the rectangle's origin, in CSS pixels.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2150,13 +2429,29 @@ double margen_dom_rect_read_only_x(margen_dom_rect_read_only* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the position.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_dom_rect_read_only* rect)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     double y = 0;
+ *
+ *     y = margen_dom_rect_read_only_y(rect);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html#y
  * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-y
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/y
  */
 double margen_dom_rect_read_only_y(margen_dom_rect_read_only* self);
 
 /**
- * The `width` property of `DOMRectReadOnly`, as the specification defines it.
+ * The width in CSS pixels; negative if the rectangle extends left of its origin.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2164,13 +2459,29 @@ double margen_dom_rect_read_only_y(margen_dom_rect_read_only* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the width.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_dom_rect_read_only* rect)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     double width = 0;
+ *
+ *     width = margen_dom_rect_read_only_width(rect);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html#width
  * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-width
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/width
  */
 double margen_dom_rect_read_only_width(margen_dom_rect_read_only* self);
 
 /**
- * The `height` property of `DOMRectReadOnly`, as the specification defines it.
+ * The height in CSS pixels; negative if the rectangle extends above its origin.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2178,13 +2489,29 @@ double margen_dom_rect_read_only_width(margen_dom_rect_read_only* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the height.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_dom_rect_read_only* rect)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     double height = 0;
+ *
+ *     height = margen_dom_rect_read_only_height(rect);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html#height
  * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-height
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/height
  */
 double margen_dom_rect_read_only_height(margen_dom_rect_read_only* self);
 
 /**
- * The `top` property of `DOMRectReadOnly`, as the specification defines it.
+ * The top edge: the smaller of `y` and `y + height`.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2192,13 +2519,29 @@ double margen_dom_rect_read_only_height(margen_dom_rect_read_only* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the edge's position.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_dom_rect_read_only* rect)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     double top = 0;
+ *
+ *     top = margen_dom_rect_read_only_top(rect);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html#top
  * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-top
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/top
  */
 double margen_dom_rect_read_only_top(margen_dom_rect_read_only* self);
 
 /**
- * The `right` property of `DOMRectReadOnly`, as the specification defines it.
+ * The right edge: the larger of `x` and `x + width`.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2206,13 +2549,29 @@ double margen_dom_rect_read_only_top(margen_dom_rect_read_only* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the edge's position.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_dom_rect_read_only* rect)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     double right = 0;
+ *
+ *     right = margen_dom_rect_read_only_right(rect);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html#right
  * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-right
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/right
  */
 double margen_dom_rect_read_only_right(margen_dom_rect_read_only* self);
 
 /**
- * The `bottom` property of `DOMRectReadOnly`, as the specification defines it.
+ * The bottom edge: the larger of `y` and `y + height`.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2220,13 +2579,29 @@ double margen_dom_rect_read_only_right(margen_dom_rect_read_only* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the edge's position.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_dom_rect_read_only* rect)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     double bottom = 0;
+ *
+ *     bottom = margen_dom_rect_read_only_bottom(rect);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html#bottom
  * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-bottom
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/bottom
  */
 double margen_dom_rect_read_only_bottom(margen_dom_rect_read_only* self);
 
 /**
- * The `left` property of `DOMRectReadOnly`, as the specification defines it.
+ * The left edge: the smaller of `x` and `x + width`.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2234,8 +2609,24 @@ double margen_dom_rect_read_only_bottom(margen_dom_rect_read_only* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the edge's position.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_dom_rect_read_only* rect)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     double left = 0;
+ *
+ *     left = margen_dom_rect_read_only_left(rect);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html#left
  * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-left
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/left
  */
 double margen_dom_rect_read_only_left(margen_dom_rect_read_only* self);
 
@@ -2274,7 +2665,8 @@ margen_element* margen_document_scrolling_element(margen_document* self);
 margen_status margen_document_caret_position_from_point(margen_document* self, double x, double y, const margen_caret_position_from_point_options* options, margen_caret_position** result);
 
 /**
- * The `getClientRects` method of `Element`, as the specification defines it.
+ * The rectangles of the element's boxes, in CSS pixels relative to the viewport: one for most elements, one per line
+ * for an inline element that wraps.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2284,13 +2676,34 @@ margen_status margen_document_caret_position_from_point(margen_document* self, d
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a `DOMRectList`; empty for an element with no box.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_dom_rect_list* rects = NULL;
+ *
+ *     status = margen_element_get_client_rects(element, &rects);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_dom_rect_list_release(rects);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#getClientRects
  * @see https://drafts.csswg.org/cssom-view/#dom-element-getclientrects
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getClientRects
  */
 margen_status margen_element_get_client_rects(margen_element* self, margen_dom_rect_list** result);
 
 /**
- * The `getBoundingClientRect` method of `Element`, as the specification defines it.
+ * The smallest rectangle that contains all of the element's boxes, including borders, in CSS pixels relative to the
+ * viewport. Add `window.scrollX` and `scrollY` for coordinates relative to the document.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2300,15 +2713,38 @@ margen_status margen_element_get_client_rects(margen_element* self, margen_dom_r
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a `DOMRect`; all zeros for an element with no box (`display: none` or not in the document).
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_dom_rect* rect = NULL;
+ *     double width = 0;
+ *
+ *     status = margen_element_get_bounding_client_rect(element, &rect);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     width = margen_dom_rect_width(rect);
+ *
+ * done:
+ *     margen_dom_rect_release(rect);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#getBoundingClientRect
  * @see https://drafts.csswg.org/cssom-view/#dom-element-getboundingclientrect
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect
  */
 margen_status margen_element_get_bounding_client_rect(margen_element* self, margen_dom_rect** result);
 
 /**
- * The `checkVisibility` method of `Element`, as the specification defines it.
+ * Whether the element is rendered: false if it or an ancestor has `display: none`, or (when the options ask) if it is
+ * hidden by `visibility`, `opacity: 0` or `content-visibility`.
  *
- * Needs the Layout engine (and Style) in the window.
+ * Needs the Style engine in the window.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2316,13 +2752,34 @@ margen_status margen_element_get_bounding_client_rect(margen_element* self, marg
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return true if the element is visible by the checks asked for.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     bool visible = false;
+ *
+ *     status = margen_element_check_visibility(element, NULL, &visible);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#checkVisibility
  * @see https://drafts.csswg.org/cssom-view/#dom-element-checkvisibility
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/checkVisibility
  */
 margen_status margen_element_check_visibility(margen_element* self, const margen_check_visibility_options* options, bool* result);
 
 /**
- * The `scrollIntoView` method of `Element`, as the specification defines it.
+ * Scrolls the element's scrollable ancestors, and the viewport, so that the element is in view. `true` (the default)
+ * aligns its top with the top of the visible area, `false` its bottom; the options form sets `block`, `inline` and
+ * `behavior`.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2332,13 +2789,30 @@ margen_status margen_element_check_visibility(margen_element* self, const margen
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_scroll_into_view(element, NULL);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollIntoView
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollintoview
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView
  */
 margen_status margen_element_scroll_into_view(margen_element* self, const margen_bool_or_scroll_into_view_options* arg);
 
 /**
- * The `scroll` method of `Element`, as the specification defines it.
+ * Scrolls the element's content to a position: `x` and `y` in CSS pixels, or the options form with `left`, `top` and
+ * `behavior`. It is the same as `scrollTo`.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2348,13 +2822,30 @@ margen_status margen_element_scroll_into_view(margen_element* self, const margen
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_scroll_x_y(element, 0, 400);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#scroll
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scroll
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scroll
  */
 margen_status margen_element_scroll(margen_element* self, const margen_scroll_to_options* options);
 
 /**
- * The `scroll` method of `Element`, as the specification defines it.
+ * Scrolls the element's content to a position: `x` and `y` in CSS pixels, or the options form with `left`, `top` and
+ * `behavior`. It is the same as `scrollTo`.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2362,13 +2853,29 @@ margen_status margen_element_scroll(margen_element* self, const margen_scroll_to
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_scroll_x_y(element, 0, 400);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#scroll
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scroll
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scroll
  */
 margen_status margen_element_scroll_x_y(margen_element* self, double x, double y);
 
 /**
- * The `scrollTo` method of `Element`, as the specification defines it.
+ * Scrolls the element's content to a position, like `scroll`.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2378,13 +2885,29 @@ margen_status margen_element_scroll_x_y(margen_element* self, double x, double y
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_scroll_to_x_y(element, 0, 0);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollTo
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollto
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
  */
 margen_status margen_element_scroll_to(margen_element* self, const margen_scroll_to_options* options);
 
 /**
- * The `scrollTo` method of `Element`, as the specification defines it.
+ * Scrolls the element's content to a position, like `scroll`.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2392,13 +2915,29 @@ margen_status margen_element_scroll_to(margen_element* self, const margen_scroll
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_scroll_to_x_y(element, 0, 0);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollTo
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollto
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
  */
 margen_status margen_element_scroll_to_x_y(margen_element* self, double x, double y);
 
 /**
- * The `scrollBy` method of `Element`, as the specification defines it.
+ * Scrolls the element's content by an amount, relative to where it is now.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2408,13 +2947,29 @@ margen_status margen_element_scroll_to_x_y(margen_element* self, double x, doubl
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_scroll_by_x_y(element, 0, 100);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollBy
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollby
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollBy
  */
 margen_status margen_element_scroll_by(margen_element* self, const margen_scroll_to_options* options);
 
 /**
- * The `scrollBy` method of `Element`, as the specification defines it.
+ * Scrolls the element's content by an amount, relative to where it is now.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2422,13 +2977,30 @@ margen_status margen_element_scroll_by(margen_element* self, const margen_scroll
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_scroll_by_x_y(element, 0, 100);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollBy
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollby
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollBy
  */
 margen_status margen_element_scroll_by_x_y(margen_element* self, double x, double y);
 
 /**
- * The `scrollTop` property of `Element`, as the specification defines it.
+ * How far the element's content is scrolled down, in CSS pixels. Setting it scrolls the element, clamped to the
+ * scrollable range.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2436,13 +3008,34 @@ margen_status margen_element_scroll_by_x_y(margen_element* self, double x, doubl
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the scroll offset; 0 for an element that does not scroll.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     int32_t offset = 0;
+ *
+ *     offset = margen_element_scroll_top(element);
+ *     status = margen_element_set_scroll_top(element, 0);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollTop
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrolltop
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTop
  */
 int32_t margen_element_scroll_top(margen_element* self);
 
 /**
- * The `scrollTop` property of `Element`, as the specification defines it.
+ * How far the element's content is scrolled down, in CSS pixels. Setting it scrolls the element, clamped to the
+ * scrollable range.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2450,13 +3043,34 @@ int32_t margen_element_scroll_top(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the scroll offset; 0 for an element that does not scroll.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     int32_t offset = 0;
+ *
+ *     offset = margen_element_scroll_top(element);
+ *     status = margen_element_set_scroll_top(element, 0);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollTop
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrolltop
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTop
  */
 margen_status margen_element_set_scroll_top(margen_element* self, int32_t value);
 
 /**
- * The `scrollLeft` property of `Element`, as the specification defines it.
+ * How far the element's content is scrolled to the side, in CSS pixels. Setting it scrolls the element, clamped to the
+ * scrollable range.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2464,13 +3078,32 @@ margen_status margen_element_set_scroll_top(margen_element* self, int32_t value)
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the scroll offset; 0 for an element that does not scroll.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_scroll_left(element, 120);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollLeft
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollleft
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollLeft
  */
 int32_t margen_element_scroll_left(margen_element* self);
 
 /**
- * The `scrollLeft` property of `Element`, as the specification defines it.
+ * How far the element's content is scrolled to the side, in CSS pixels. Setting it scrolls the element, clamped to the
+ * scrollable range.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2478,13 +3111,31 @@ int32_t margen_element_scroll_left(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return the scroll offset; 0 for an element that does not scroll.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_set_scroll_left(element, 120);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollLeft
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollleft
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollLeft
  */
 margen_status margen_element_set_scroll_left(margen_element* self, int32_t value);
 
 /**
- * The `scrollWidth` property of `Element`, as the specification defines it.
+ * The width of the element's content, including the part hidden by overflow, in CSS pixels (rounded to an integer).
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2492,13 +3143,29 @@ margen_status margen_element_set_scroll_left(margen_element* self, int32_t value
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the width; the same as `clientWidth` when nothing overflows.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     int32_t width = 0;
+ *
+ *     width = margen_element_scroll_width(element);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollWidth
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollwidth
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollWidth
  */
 int32_t margen_element_scroll_width(margen_element* self);
 
 /**
- * The `scrollHeight` property of `Element`, as the specification defines it.
+ * The height of the element's content, including the part hidden by overflow, in CSS pixels (rounded to an integer).
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2506,13 +3173,29 @@ int32_t margen_element_scroll_width(margen_element* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the height; the same as `clientHeight` when nothing overflows.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     int32_t height = 0;
+ *
+ *     height = margen_element_scroll_height(element);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollHeight
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollheight
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollHeight
  */
 int32_t margen_element_scroll_height(margen_element* self);
 
 /**
- * The `clientTop` property of `Element`, as the specification defines it.
+ * The width of the element's top border, in CSS pixels (rounded to an integer).
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2520,13 +3203,29 @@ int32_t margen_element_scroll_height(margen_element* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the border width; 0 for inline elements.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     int32_t border = 0;
+ *
+ *     border = margen_element_client_top(element);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#clientTop
  * @see https://drafts.csswg.org/cssom-view/#dom-element-clienttop
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientTop
  */
 int32_t margen_element_client_top(margen_element* self);
 
 /**
- * The `clientLeft` property of `Element`, as the specification defines it.
+ * The width of the element's left border (plus a scroll bar on the left, where there is one), in CSS pixels.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2534,13 +3233,30 @@ int32_t margen_element_client_top(margen_element* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the width; 0 for inline elements.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     int32_t border = 0;
+ *
+ *     border = margen_element_client_left(element);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#clientLeft
  * @see https://drafts.csswg.org/cssom-view/#dom-element-clientleft
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientLeft
  */
 int32_t margen_element_client_left(margen_element* self);
 
 /**
- * The `clientWidth` property of `Element`, as the specification defines it.
+ * The inner width of the element: its content and padding, without borders or scroll bars, in CSS pixels (rounded to an
+ * integer). For the root element it is the viewport's width.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2548,13 +3264,30 @@ int32_t margen_element_client_left(margen_element* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the width; 0 for inline elements and elements with no box.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     int32_t width = 0;
+ *
+ *     width = margen_element_client_width(element);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#clientWidth
  * @see https://drafts.csswg.org/cssom-view/#dom-element-clientwidth
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientWidth
  */
 int32_t margen_element_client_width(margen_element* self);
 
 /**
- * The `clientHeight` property of `Element`, as the specification defines it.
+ * The inner height of the element: its content and padding, without borders or scroll bars, in CSS pixels (rounded to
+ * an integer). For the root element it is the viewport's height.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2562,27 +3295,63 @@ int32_t margen_element_client_width(margen_element* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
+ * @return the height; 0 for inline elements and elements with no box.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     int32_t height = 0;
+ *
+ *     height = margen_element_client_height(element);
+ *
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#clientHeight
  * @see https://drafts.csswg.org/cssom-view/#dom-element-clientheight
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientHeight
  */
 int32_t margen_element_client_height(margen_element* self);
 
 /**
- * The `currentCSSZoom` property of `Element`, as the specification defines it.
+ * The effective CSS `zoom` of the element: the product of its own `zoom` and its ancestors'.
  *
- * Needs the Layout engine (and Style) in the window.
+ * Needs the Style engine in the window.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return the zoom factor, 1 when nothing is zoomed.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     double zoom = 0;
+ *
+ *     status = margen_element_current_css_zoom(element, &zoom);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#currentCSSZoom
  * @see https://drafts.csswg.org/cssom-view/#dom-element-currentcsszoom
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/currentCSSZoom
  */
 margen_status margen_element_current_css_zoom(margen_element* self, double* result);
 
 /**
- * The `scrollIntoViewIfNeeded` method of `Element`, as the specification defines it.
+ * WebKit's older form of `scrollIntoView`: scrolls only if the element is not already visible, centring it if
+ * `centerIfNeeded` is true (the default). Prefer `scrollIntoView`.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2590,8 +3359,24 @@ margen_status margen_element_current_css_zoom(margen_element* self, double* resu
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *
+ *     status = margen_element_scroll_into_view_if_needed(element, true);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollIntoViewIfNeeded
- * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollintoviewifneeded
+ * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollintoview
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoViewIfNeeded
  */
 margen_status margen_element_scroll_into_view_if_needed(margen_element* self, bool center_if_needed);
 

@@ -551,7 +551,19 @@ declare module "margen" {
     }
 
     /**
-     * The `Event` interface, as the specification defines it.
+     * Something that happened, delivered to listeners: a click, a key press, a change of focus, or an event you make and
+     * dispatch yourself. Every event has a `type` (its name, such as `"click"`), a `target` (where it was dispatched) and
+     * flags that say whether it bubbles and whether it can be cancelled. More specific events (`MouseEvent`, `KeyboardEvent`,
+     * `CustomEvent` and others) inherit from it.
+     *
+     * An event travels in three phases: capture (from the window down to the target's parent), at the target, and bubble
+     * (back up, if it bubbles). `eventPhase` and `currentTarget` tell a listener where the event is now.
+     *
+     * @example
+     * ```ts
+     * const event = new Event("refresh");
+     * const type = event.type;
+     * ```
      *
      * @see https://daftscientist.github.io/margen/bun/reference/Event.html
      * @see https://dom.spec.whatwg.org/#interface-event
@@ -559,157 +571,308 @@ declare module "margen" {
      */
     export class Event {
         /**
-         * The `constructor` constructor of `Event`, as the specification defines it.
+         * Makes an event of a type, ready to dispatch. The optional `EventInit` sets `bubbles`, `cancelable` and `composed`, all
+         * false by default. An event you make has `isTrusted` false.
+         *
+         * @returns a new event, not yet dispatched.
+         *
+         * @example
+         * ```ts
+         * const event = new Event("refresh");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#constructor
          * @see https://dom.spec.whatwg.org/#dom-event-event
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/Event
          */
         constructor(type: string, eventInitDict?: EventInit);
         /**
-         * The `type` property of `Event`, as the specification defines it.
+         * The event's name, such as `"click"` or `"input"`. Listeners are matched by it.
+         *
+         * @returns the name.
+         *
+         * @example
+         * ```ts
+         * const type = event.type;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#type
          * @see https://dom.spec.whatwg.org/#dom-event-type
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/type
          */
         readonly type: string;
         /**
-         * The `target` property of `Event`, as the specification defines it.
+         * The object the event was dispatched to. For a click, the innermost element under the pointer.
+         *
+         * @returns the target, or null before the event is dispatched.
+         *
+         * @example
+         * ```ts
+         * const target = event.target;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#target
          * @see https://dom.spec.whatwg.org/#dom-event-target
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/target
          */
         readonly target: EventTarget | null;
         /**
-         * The `currentTarget` property of `Event`, as the specification defines it.
+         * The object whose listener is running now: the target itself, or one of its ancestors while the event captures or
+         * bubbles. Outside a listener it is null.
+         *
+         * @returns the current target, or null.
+         *
+         * @example
+         * ```ts
+         * const current = event.currentTarget;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#currentTarget
          * @see https://dom.spec.whatwg.org/#dom-event-currenttarget
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/currentTarget
          */
         readonly currentTarget: EventTarget | null;
         /**
-         * The `NONE` constant of `Event`, as the specification defines it.
+         * The value of `eventPhase` (0) when the event is not being dispatched.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#NONE
          * @see https://dom.spec.whatwg.org/#dom-event-none
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event
          */
         readonly NONE: 0;
         /**
-         * The `CAPTURING_PHASE` constant of `Event`, as the specification defines it.
+         * The value of `eventPhase` (1) while the event travels down through the target's ancestors.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#CAPTURING_PHASE
          * @see https://dom.spec.whatwg.org/#dom-event-capturing_phase
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event
          */
         readonly CAPTURING_PHASE: 1;
         /**
-         * The `AT_TARGET` constant of `Event`, as the specification defines it.
+         * The value of `eventPhase` (2) while listeners on the target itself run.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#AT_TARGET
          * @see https://dom.spec.whatwg.org/#dom-event-at_target
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event
          */
         readonly AT_TARGET: 2;
         /**
-         * The `BUBBLING_PHASE` constant of `Event`, as the specification defines it.
+         * The value of `eventPhase` (3) while the event travels back up through the target's ancestors.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#BUBBLING_PHASE
          * @see https://dom.spec.whatwg.org/#dom-event-bubbling_phase
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event
          */
         readonly BUBBLING_PHASE: 3;
         /**
-         * The `eventPhase` property of `Event`, as the specification defines it.
+         * Which phase the event is in: one of the constants `NONE` (0, not being dispatched), `CAPTURING_PHASE` (1), `AT_TARGET`
+         * (2) and `BUBBLING_PHASE` (3).
+         *
+         * @returns the phase number.
+         *
+         * @example
+         * ```ts
+         * const phase = event.eventPhase;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#eventPhase
          * @see https://dom.spec.whatwg.org/#dom-event-eventphase
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/eventPhase
          */
         readonly eventPhase: number;
         /**
-         * The `stopPropagation` method of `Event`, as the specification defines it.
+         * Stops the event from reaching any further objects on its path. Listeners on the current object still run.
+         *
+         * @example
+         * ```ts
+         * event.stopPropagation();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#stopPropagation
          * @see https://dom.spec.whatwg.org/#dom-event-stoppropagation
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/stopPropagation
          */
         stopPropagation(): void;
         /**
-         * The `cancelBubble` property of `Event`, as the specification defines it.
+         * An old way to stop propagation: setting it to true does what `stopPropagation` does. Reading it tells whether
+         * propagation has been stopped.
+         *
+         * @returns true if propagation was stopped.
+         *
+         * @example
+         * ```ts
+         * event.cancelBubble = true;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#cancelBubble
          * @see https://dom.spec.whatwg.org/#dom-event-cancelbubble
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/cancelBubble
          */
         cancelBubble: boolean;
         /**
-         * The `stopImmediatePropagation` method of `Event`, as the specification defines it.
+         * Stops the event at once: no further object on the path receives it, and no further listener on the current object
+         * runs.
+         *
+         * @example
+         * ```ts
+         * event.stopImmediatePropagation();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#stopImmediatePropagation
          * @see https://dom.spec.whatwg.org/#dom-event-stopimmediatepropagation
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/stopImmediatePropagation
          */
         stopImmediatePropagation(): void;
         /**
-         * The `bubbles` property of `Event`, as the specification defines it.
+         * Whether the event travels back up through the target's ancestors after reaching it.
+         *
+         * @returns true for bubbling events.
+         *
+         * @example
+         * ```ts
+         * const bubbles = event.bubbles;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#bubbles
          * @see https://dom.spec.whatwg.org/#dom-event-bubbles
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/bubbles
          */
         readonly bubbles: boolean;
         /**
-         * The `cancelable` property of `Event`, as the specification defines it.
+         * Whether `preventDefault` has any effect on this event.
+         *
+         * @returns true if the event can be cancelled.
+         *
+         * @example
+         * ```ts
+         * const cancelable = event.cancelable;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#cancelable
          * @see https://dom.spec.whatwg.org/#dom-event-cancelable
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/cancelable
          */
         readonly cancelable: boolean;
         /**
-         * The `preventDefault` method of `Event`, as the specification defines it.
+         * Cancels the event, if it is `cancelable`: the action the engine would take next (following a link, checking a box,
+         * submitting a form) does not happen, and `dispatchEvent` returns false. On an event that is not cancelable, or from a
+         * passive listener, it does nothing.
+         *
+         * @example
+         * ```ts
+         * event.preventDefault();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#preventDefault
          * @see https://dom.spec.whatwg.org/#dom-event-preventdefault
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault
          */
         preventDefault(): void;
         /**
-         * The `defaultPrevented` property of `Event`, as the specification defines it.
+         * Whether a listener has cancelled the event with `preventDefault` (only possible when it is `cancelable`).
+         *
+         * @returns true if the event was cancelled.
+         *
+         * @example
+         * ```ts
+         * const prevented = event.defaultPrevented;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#defaultPrevented
          * @see https://dom.spec.whatwg.org/#dom-event-defaultprevented
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/defaultPrevented
          */
         readonly defaultPrevented: boolean;
         /**
-         * The `composed` property of `Event`, as the specification defines it.
+         * Whether the event crosses shadow-root boundaries on its way up, reaching listeners outside the shadow tree it started
+         * in.
+         *
+         * @returns true for composed events.
+         *
+         * @example
+         * ```ts
+         * const composed = event.composed;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#composed
          * @see https://dom.spec.whatwg.org/#dom-event-composed
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/composed
          */
         readonly composed: boolean;
         /**
-         * The `isTrusted` property of `Event`, as the specification defines it.
+         * Whether the engine made the event (for example from the window's `pointer` or `key` input), rather than your code with
+         * the constructor and `dispatchEvent`.
+         *
+         * @returns true for events the engine dispatched itself.
+         *
+         * @example
+         * ```ts
+         * const trusted = event.isTrusted;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#isTrusted
          * @see https://dom.spec.whatwg.org/#dom-event-istrusted
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/isTrusted
          */
         readonly isTrusted: boolean;
         /**
-         * The `timeStamp` property of `Event`, as the specification defines it.
+         * When the event was made, in milliseconds on the window's clock (the time `advance` moves).
+         *
+         * @returns the time in milliseconds.
+         *
+         * @example
+         * ```ts
+         * const time = event.timeStamp;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#timeStamp
          * @see https://dom.spec.whatwg.org/#dom-event-timestamp
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/timeStamp
          */
         readonly timeStamp: number;
         /**
-         * The `initEvent` method of `Event`, as the specification defines it.
+         * The old way to set up an event made with `document.createEvent`: sets its type and its `bubbles` and `cancelable`
+         * flags. It does nothing while the event is being dispatched. Prefer the constructor.
+         *
+         * @example
+         * ```ts
+         * event.initEvent("refresh", true, false);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#initEvent
          * @see https://dom.spec.whatwg.org/#dom-event-initevent
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/initEvent
          */
         initEvent(type: string, bubbles?: boolean, cancelable?: boolean): void;
         /**
-         * The `srcElement` property of `Event`, as the specification defines it.
+         * An old name for `target`. Prefer `target`.
+         *
+         * @returns the same object as `target`.
+         *
+         * @example
+         * ```ts
+         * const target = event.srcElement;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#srcElement
          * @see https://dom.spec.whatwg.org/#dom-event-srcelement
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/srcElement
          */
         readonly srcElement: EventTarget | null;
         /**
-         * The `returnValue` property of `Event`, as the specification defines it.
+         * An old way to cancel an event: setting it to false does what `preventDefault` does. Reading it gives false once the
+         * event has been cancelled. Prefer `preventDefault` and `defaultPrevented`.
+         *
+         * @returns false if the event was cancelled, true otherwise.
+         *
+         * @example
+         * ```ts
+         * event.returnValue = false;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#returnValue
          * @see https://dom.spec.whatwg.org/#dom-event-returnvalue
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/returnValue
          */
         returnValue: boolean;
     }
@@ -724,7 +887,13 @@ declare module "margen" {
     export type EventListener = ((event: Event) => void) | { handleEvent(event: Event): void };
 
     /**
-     * The `EventTarget` interface, as the specification defines it.
+     * Anything that can receive events: every node (and so every document and element), the window, and objects such as
+     * `AbortSignal`. It keeps a list of listeners per event type and calls them when an event of that type is dispatched to
+     * it, or passes through it on the way to a descendant.
+     *
+     * Events in Margen are the web's: the same types, the same capture and bubble phases, the same order of listeners. They
+     * run synchronously on the window's thread, from inside the call that caused them (`dispatchEvent`, `click()`, or the
+     * window's `pointer` and `key` input).
      *
      * @see https://daftscientist.github.io/margen/bun/reference/EventTarget.html
      * @see https://dom.spec.whatwg.org/#interface-eventtarget
@@ -732,31 +901,78 @@ declare module "margen" {
      */
     export class EventTarget {
         /**
-         * The `constructor` constructor of `EventTarget`, as the specification defines it.
+         * Makes a plain event target that is not part of any document, to use your own objects with the event system.
+         *
+         * @returns a new `EventTarget` with no listeners.
+         *
+         * @example
+         * ```ts
+         * const target = new EventTarget(document);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/EventTarget.html#constructor
          * @see https://dom.spec.whatwg.org/#dom-eventtarget-eventtarget
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/EventTarget
          */
         constructor(document: Document);
         /**
-         * The `addEventListener` method of `EventTarget`, as the specification defines it.
+         * Registers a listener for an event type. The listener is called with the event each time one of that type reaches this
+         * target. Adding the same listener for the same type and phase twice does nothing the second time.
+         *
+         * `options` is either a boolean, meaning `capture`, or an options dictionary: `capture` (run during the capture phase,
+         * on the way down, instead of the bubble phase), `once` (remove the listener after its first call), `passive` (the
+         * listener promises not to call `preventDefault`) and `signal` (an `AbortSignal` that removes the listener when it is
+         * aborted).
+         *
+         * Note: a listener is a function in Python, Rust, C++ and JavaScript, or an object with a `handleEvent` method in JavaScript. In C it is a `margen_event_listener` handle made with `margen_event_listener_new` from a function pointer and user data; the engine calls `free_user_data` once when it lets go of the listener.
+         *
+         * Note: an exception or panic inside a listener is reported and does not reach the engine or the caller of `dispatchEvent`, as on the web.
+         *
+         * @example
+         * ```ts
+         * button.addEventListener("click", (event) => console.log("clicked", event.target));
+         * button.addEventListener("click", () => console.log("only once"), { once: true });
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/EventTarget.html#addEventListener
          * @see https://dom.spec.whatwg.org/#dom-eventtarget-addeventlistener
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
          */
         addEventListener(type: string, listener: EventListener | null, options?: AddEventListenerOptions | boolean): void;
         /**
-         * The `removeEventListener` method of `EventTarget`, as the specification defines it.
+         * Removes a listener added with `addEventListener`. It must be the same listener, for the same type, with the same
+         * `capture` setting; the other options do not matter. Removing a listener that was never added does nothing.
+         *
+         * Note: in Python, Rust and C++ keep the listener object you added to remove it later; a new closure is a different listener.
+         *
+         * @example
+         * ```ts
+         * button.removeEventListener("click", onClick);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/EventTarget.html#removeEventListener
          * @see https://dom.spec.whatwg.org/#dom-eventtarget-removeeventlistener
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/removeEventListener
          */
         removeEventListener(type: string, listener: EventListener | null, options?: EventListenerOptions | boolean): void;
         /**
-         * The `dispatchEvent` method of `EventTarget`, as the specification defines it.
+         * Sends an event to this target: it travels down from the window through each ancestor (capture), reaches the target,
+         * then travels back up (bubble) if the event `bubbles`. Each listener on the path runs in turn. The call returns when
+         * every listener has run.
+         *
+         * @returns false if a listener called `preventDefault` on a cancelable event, true otherwise.
+         *
+         * @throws `InvalidStateError` (`DOMException` named `InvalidStateError`) if the event is already being dispatched, or was never initialised.
+         *
+         * @example
+         * ```ts
+         * const event = new Event("refresh");
+         * const handled = element.dispatchEvent(event);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/EventTarget.html#dispatchEvent
          * @see https://dom.spec.whatwg.org/#dom-eventtarget-dispatchevent
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/dispatchEvent
          */
         dispatchEvent(event: Event): boolean;
     }
@@ -807,7 +1023,16 @@ declare module "margen" {
     }
 
     /**
-     * The `HTMLCollection` interface, as the specification defines it.
+     * A live, ordered list of elements, such as an element's `children`, `document.forms` or the result of
+     * `getElementsByClassName`. Live means it always reflects the document: an element added to the document that fits the
+     * collection appears in it straight away. To keep a fixed list while you change the document, copy it first, or use
+     * `querySelectorAll`, which returns a snapshot.
+     *
+     * @example
+     * ```ts
+     * const children = element.children;
+     * const count = children.length;
+     * ```
      *
      * @see https://daftscientist.github.io/margen/bun/reference/HTMLCollection.html
      * @see https://dom.spec.whatwg.org/#interface-htmlcollection
@@ -815,24 +1040,49 @@ declare module "margen" {
      */
     export class HTMLCollection {
         /**
-         * The `length` property of `HTMLCollection`, as the specification defines it.
+         * The number of elements in the collection now.
+         *
+         * @returns a whole number.
+         *
+         * @example
+         * ```ts
+         * const count = collection.length;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLCollection.html#length
          * @see https://dom.spec.whatwg.org/#dom-htmlcollection-length
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLCollection/length
          */
         readonly length: number;
         /**
-         * The `item` method of `HTMLCollection`, as the specification defines it.
+         * The element at a position, counting from 0, in document order.
+         *
+         * @returns the element, or null when the index is past the end.
+         *
+         * @example
+         * ```ts
+         * const first = collection.item(0);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLCollection.html#item
          * @see https://dom.spec.whatwg.org/#dom-htmlcollection-item
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLCollection/item
          */
         item(index: number): Element | null;
         /**
-         * The `namedItem` method of `HTMLCollection`, as the specification defines it.
+         * The first element in the collection whose `id` is `name`, or, for elements that can have one (forms, images, links
+         * and a few others), whose `name` attribute is `name`.
+         *
+         * @returns the element, or null if none matches.
+         *
+         * @example
+         * ```ts
+         * const login = collection.namedItem("login");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLCollection.html#namedItem
          * @see https://dom.spec.whatwg.org/#dom-htmlcollection-nameditem
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLCollection/namedItem
          */
         namedItem(name: string): Element | null;
     }
@@ -1083,7 +1333,19 @@ declare module "margen" {
     }
 
     /**
-     * The `NodeList` interface, as the specification defines it.
+     * An ordered list of nodes. `childNodes` gives a live list, which always reflects the node's current children;
+     * `querySelectorAll` gives a static one, a snapshot of the matches at the time of the call that later changes to the
+     * document do not affect.
+     *
+     * Read it by index with `item` (or indexing and iteration where the language has them: `list[0]` and `for node in list`
+     * in Python and JavaScript).
+     *
+     * @example
+     * ```ts
+     * const children = element.childNodes;
+     * const count = children.length;
+     * const first = children.item(0);
+     * ```
      *
      * @see https://daftscientist.github.io/margen/bun/reference/NodeList.html
      * @see https://dom.spec.whatwg.org/#interface-nodelist
@@ -1091,17 +1353,33 @@ declare module "margen" {
      */
     export class NodeList {
         /**
-         * The `item` method of `NodeList`, as the specification defines it.
+         * The node at a position, counting from 0.
+         *
+         * @returns the node, or null when the index is past the end.
+         *
+         * @example
+         * ```ts
+         * const first = list.item(0);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/NodeList.html#item
          * @see https://dom.spec.whatwg.org/#dom-nodelist-item
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/NodeList/item
          */
         item(index: number): Node | null;
         /**
-         * The `length` property of `NodeList`, as the specification defines it.
+         * The number of nodes in the list.
+         *
+         * @returns a whole number.
+         *
+         * @example
+         * ```ts
+         * const count = list.length;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/NodeList.html#length
          * @see https://dom.spec.whatwg.org/#dom-nodelist-length
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/NodeList/length
          */
         readonly length: number;
     }
@@ -1425,7 +1703,23 @@ declare module "margen" {
     }
 
     /**
-     * The `Node` interface, as the specification defines it.
+     * The base of everything in the document tree: the document itself, elements, text, comments, document fragments and a
+     * few rarer kinds. A node has a parent (except the document and nodes not yet inserted), an ordered list of children,
+     * and siblings. `Node` gives you the tree: walking it (`parentNode`, `firstChild`, `nextSibling`), changing it
+     * (`appendChild`, `insertBefore`, `removeChild`), and comparing and copying nodes.
+     *
+     * `nodeType` says which kind a node is; each kind is its own interface (`Element`, `Text`, `Comment`, `Document`) that
+     * inherits from `Node`.
+     *
+     * A node belongs to one document (`ownerDocument`) for as long as it exists, unless it is adopted into another. Nodes
+     * removed from the tree stay valid while you hold them, and can be inserted again.
+     *
+     * @example
+     * ```ts
+     * const list = document.querySelector("ul")!;
+     * const item = document.createElement("li");
+     * list.appendChild(item);
+     * ```
      *
      * @see https://daftscientist.github.io/margen/bun/reference/Node.html
      * @see https://dom.spec.whatwg.org/#interface-node
@@ -1433,332 +1727,615 @@ declare module "margen" {
      */
     export class Node extends EventTarget {
         /**
-         * The `ELEMENT_NODE` constant of `Node`, as the specification defines it.
+         * `nodeType` of an element (1).
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#ELEMENT_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-element_node
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
         readonly ELEMENT_NODE: 1;
         /**
-         * The `ATTRIBUTE_NODE` constant of `Node`, as the specification defines it.
+         * `nodeType` of an attribute node (2), as `getAttributeNode` returns.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#ATTRIBUTE_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-attribute_node
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
         readonly ATTRIBUTE_NODE: 2;
         /**
-         * The `TEXT_NODE` constant of `Node`, as the specification defines it.
+         * `nodeType` of a text node (3).
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#TEXT_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-text_node
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
         readonly TEXT_NODE: 3;
         /**
-         * The `CDATA_SECTION_NODE` constant of `Node`, as the specification defines it.
+         * `nodeType` of a CDATA section (4), which only XML documents have.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#CDATA_SECTION_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-cdata_section_node
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
         readonly CDATA_SECTION_NODE: 4;
         /**
-         * The `ENTITY_REFERENCE_NODE` constant of `Node`, as the specification defines it.
+         * A historical `nodeType` (5) that no node has any more.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#ENTITY_REFERENCE_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-entity_reference_node
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
         readonly ENTITY_REFERENCE_NODE: 5;
         /**
-         * The `ENTITY_NODE` constant of `Node`, as the specification defines it.
+         * A historical `nodeType` (6) that no node has any more.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#ENTITY_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-entity_node
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
         readonly ENTITY_NODE: 6;
         /**
-         * The `PROCESSING_INSTRUCTION_NODE` constant of `Node`, as the specification defines it.
+         * `nodeType` of a processing instruction such as `<?xml-stylesheet ...?>` (7).
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#PROCESSING_INSTRUCTION_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-processing_instruction_node
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
         readonly PROCESSING_INSTRUCTION_NODE: 7;
         /**
-         * The `COMMENT_NODE` constant of `Node`, as the specification defines it.
+         * `nodeType` of a comment (8).
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#COMMENT_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-comment_node
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
         readonly COMMENT_NODE: 8;
         /**
-         * The `DOCUMENT_NODE` constant of `Node`, as the specification defines it.
+         * `nodeType` of a document (9).
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#DOCUMENT_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-document_node
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
         readonly DOCUMENT_NODE: 9;
         /**
-         * The `DOCUMENT_TYPE_NODE` constant of `Node`, as the specification defines it.
+         * `nodeType` of a doctype such as `<!doctype html>` (10).
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#DOCUMENT_TYPE_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-document_type_node
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
         readonly DOCUMENT_TYPE_NODE: 10;
         /**
-         * The `DOCUMENT_FRAGMENT_NODE` constant of `Node`, as the specification defines it.
+         * `nodeType` of a document fragment or a shadow root (11).
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#DOCUMENT_FRAGMENT_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-document_fragment_node
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
         readonly DOCUMENT_FRAGMENT_NODE: 11;
         /**
-         * The `NOTATION_NODE` constant of `Node`, as the specification defines it.
+         * A historical `nodeType` (12) that no node has any more.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#NOTATION_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-notation_node
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
         readonly NOTATION_NODE: 12;
         /**
-         * The `nodeType` property of `Node`, as the specification defines it.
+         * Which kind of node this is, as one of the `*_NODE` constants: `ELEMENT_NODE` (1), `TEXT_NODE` (3), `COMMENT_NODE`
+         * (8), `DOCUMENT_NODE` (9), `DOCUMENT_FRAGMENT_NODE` (11) and the rest.
+         *
+         * @returns the kind's number.
+         *
+         * @example
+         * ```ts
+         * const kind = node.nodeType;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#nodeType
          * @see https://dom.spec.whatwg.org/#dom-node-nodetype
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeType
          */
         readonly nodeType: number;
         /**
-         * The `nodeName` property of `Node`, as the specification defines it.
+         * A name for the node that depends on its kind: the tag name in upper case for HTML elements (`"DIV"`), `"#text"` for
+         * text, `"#comment"` for comments, `"#document"` for the document.
+         *
+         * @returns the name.
+         *
+         * @example
+         * ```ts
+         * const name = node.nodeName;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#nodeName
          * @see https://dom.spec.whatwg.org/#dom-node-nodename
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeName
          */
         readonly nodeName: string;
         /**
-         * The `baseURI` property of `Node`, as the specification defines it.
+         * The absolute URL relative links in this node's document are resolved against: the document's `<base href>` if it has
+         * one, otherwise the window's `baseURL`.
+         *
+         * @returns the URL.
+         *
+         * @example
+         * ```ts
+         * const base = node.baseURI;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#baseURI
          * @see https://dom.spec.whatwg.org/#dom-node-baseuri
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/baseURI
          */
         readonly baseURI: string;
         /**
-         * The `isConnected` property of `Node`, as the specification defines it.
+         * Whether the node is in a document: its root, following parents (and shadow hosts), is a document.
+         *
+         * @returns true if it is connected.
+         *
+         * @example
+         * ```ts
+         * const connected = node.isConnected;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#isConnected
          * @see https://dom.spec.whatwg.org/#dom-node-isconnected
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/isConnected
          */
         readonly isConnected: boolean;
         /**
-         * The `ownerDocument` property of `Node`, as the specification defines it.
+         * The document this node belongs to.
+         *
+         * @returns the document; null for a document itself.
+         *
+         * @example
+         * ```ts
+         * const owner = node.ownerDocument;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#ownerDocument
          * @see https://dom.spec.whatwg.org/#dom-node-ownerdocument
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/ownerDocument
          */
         readonly ownerDocument: Document | null;
         /**
-         * The `getRootNode` method of `Node`, as the specification defines it.
+         * The topmost node above this one: the document for a connected node, the shadow root for a node in a shadow tree, or
+         * the top of a detached subtree. With `composed` set in the options, it keeps going past shadow roots to the document.
+         *
+         * @returns the root node.
+         *
+         * @example
+         * ```ts
+         * const root = node.getRootNode();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#getRootNode
          * @see https://dom.spec.whatwg.org/#dom-node-getrootnode
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/getRootNode
          */
         getRootNode(options?: GetRootNodeOptions): Node;
         /**
-         * The `parentNode` property of `Node`, as the specification defines it.
+         * The node's parent: an element, a document or a document fragment.
+         *
+         * @returns the parent, or null for the document and for nodes that are not inserted anywhere.
+         *
+         * @example
+         * ```ts
+         * const parent = node.parentNode;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#parentNode
          * @see https://dom.spec.whatwg.org/#dom-node-parentnode
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/parentNode
          */
         readonly parentNode: Node | null;
         /**
-         * The `parentElement` property of `Node`, as the specification defines it.
+         * The node's parent if it is an element.
+         *
+         * @returns the parent element, or null if the parent is not an element (for example the document) or there is none.
+         *
+         * @example
+         * ```ts
+         * const parent = node.parentElement;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#parentElement
          * @see https://dom.spec.whatwg.org/#dom-node-parentelement
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/parentElement
          */
         readonly parentElement: Element | null;
         /**
-         * The `hasChildNodes` method of `Node`, as the specification defines it.
+         * Whether the node has any children.
+         *
+         * @returns true if it has at least one child.
+         *
+         * @example
+         * ```ts
+         * const has = node.hasChildNodes();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#hasChildNodes
          * @see https://dom.spec.whatwg.org/#dom-node-haschildnodes
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/hasChildNodes
          */
         hasChildNodes(): boolean;
         /**
-         * The `childNodes` property of `Node`, as the specification defines it.
+         * The node's children, as a live list: it changes as children are added and removed. It includes text and comment nodes,
+         * not only elements; `children` gives elements alone.
+         *
+         * @returns a live `NodeList`.
+         *
+         * @example
+         * ```ts
+         * const children = node.childNodes;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#childNodes
          * @see https://dom.spec.whatwg.org/#dom-node-childnodes
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/childNodes
          */
         readonly childNodes: NodeList;
         /**
-         * The `firstChild` property of `Node`, as the specification defines it.
+         * The node's first child, of any kind.
+         *
+         * @returns the first child, or null if the node has none.
+         *
+         * @example
+         * ```ts
+         * const first = node.firstChild;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#firstChild
          * @see https://dom.spec.whatwg.org/#dom-node-firstchild
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/firstChild
          */
         readonly firstChild: Node | null;
         /**
-         * The `lastChild` property of `Node`, as the specification defines it.
+         * The node's last child, of any kind.
+         *
+         * @returns the last child, or null if the node has none.
+         *
+         * @example
+         * ```ts
+         * const last = node.lastChild;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#lastChild
          * @see https://dom.spec.whatwg.org/#dom-node-lastchild
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/lastChild
          */
         readonly lastChild: Node | null;
         /**
-         * The `previousSibling` property of `Node`, as the specification defines it.
+         * The node just before this one under the same parent.
+         *
+         * @returns the previous sibling, or null for a first child or a node with no parent.
+         *
+         * @example
+         * ```ts
+         * const before = node.previousSibling;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#previousSibling
          * @see https://dom.spec.whatwg.org/#dom-node-previoussibling
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/previousSibling
          */
         readonly previousSibling: Node | null;
         /**
-         * The `nextSibling` property of `Node`, as the specification defines it.
+         * The node just after this one under the same parent.
+         *
+         * @returns the next sibling, or null for a last child or a node with no parent.
+         *
+         * @example
+         * ```ts
+         * const after = node.nextSibling;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#nextSibling
          * @see https://dom.spec.whatwg.org/#dom-node-nextsibling
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/nextSibling
          */
         readonly nextSibling: Node | null;
         /**
-         * The `nodeValue` property of `Node`, as the specification defines it.
+         * The text of text, comment and processing-instruction nodes (and the value of attribute nodes). For other nodes it is
+         * null, and setting it does nothing.
+         *
+         * @returns the text, or null.
+         *
+         * @example
+         * ```ts
+         * const value = node.nodeValue;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#nodeValue
          * @see https://dom.spec.whatwg.org/#dom-node-nodevalue
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeValue
          */
         nodeValue: string | null;
         /**
-         * The `textContent` property of `Node`, as the specification defines it.
+         * All the text inside the node. For an element or fragment, the text of every descendant text node, joined in document
+         * order, with no markup; for text and comments, their own text. Setting it replaces all the node's children with one
+         * text node holding the new string (or with nothing, for the empty string).
+         *
+         * Note: unlike `innerText`, it ignores styling: hidden text is included and no line breaks are added. It needs no engine.
+         *
+         * @returns the text; null for documents and doctypes.
+         *
+         * @example
+         * ```ts
+         * const text = element.textContent;
+         * element.textContent = "Saved";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#textContent
          * @see https://dom.spec.whatwg.org/#dom-node-textcontent
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent
          */
         textContent: string | null;
         /**
-         * The `normalize` method of `Node`, as the specification defines it.
+         * Tidies the text in the subtree: removes empty text nodes and joins adjacent text nodes into one. The text you see does
+         * not change.
+         *
+         * @example
+         * ```ts
+         * node.normalize();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#normalize
          * @see https://dom.spec.whatwg.org/#dom-node-normalize
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/normalize
          */
         normalize(): void;
         /**
-         * The `cloneNode` method of `Node`, as the specification defines it.
+         * Copies the node. A shallow copy (the default) copies the node itself with its attributes but no children; with `deep`
+         * true it copies the whole subtree. The copy belongs to the same document but is not inserted anywhere. Event listeners
+         * are not copied.
+         *
+         * @returns the copy.
+         *
+         * @throws `NotSupportedError` (`DOMException` named `NotSupportedError`) for a shadow root, which cannot be cloned this way.
+         *
+         * @example
+         * ```ts
+         * const copy = node.cloneNode(true);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#cloneNode
          * @see https://dom.spec.whatwg.org/#dom-node-clonenode
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/cloneNode
          */
         cloneNode(deep?: boolean): Node;
         /**
-         * The `isEqualNode` method of `Node`, as the specification defines it.
+         * Whether another node has the same structure: same kind, same name, same attributes and values, same text, and equal
+         * children in the same order. They do not have to be the same node.
+         *
+         * @returns true if they are equal; false for null.
+         *
+         * @example
+         * ```ts
+         * const same = node.isEqualNode(other);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#isEqualNode
          * @see https://dom.spec.whatwg.org/#dom-node-isequalnode
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/isEqualNode
          */
         isEqualNode(other: Node | null): boolean;
         /**
-         * The `isSameNode` method of `Node`, as the specification defines it.
+         * Whether another node is this very node. It is the same as comparing the two with `is`, `===` or `==`, which works in
+         * every language because a node always has one wrapper.
+         *
+         * @returns true if it is the same node.
+         *
+         * @example
+         * ```ts
+         * const same = node.isSameNode(other);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#isSameNode
          * @see https://dom.spec.whatwg.org/#dom-node-issamenode
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/isSameNode
          */
         isSameNode(other: Node | null): boolean;
         /**
-         * The `DOCUMENT_POSITION_DISCONNECTED` constant of `Node`, as the specification defines it.
+         * Bit 1 of `compareDocumentPosition`: the two nodes are in different trees.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#DOCUMENT_POSITION_DISCONNECTED
          * @see https://dom.spec.whatwg.org/#dom-node-document_position_disconnected
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
         readonly DOCUMENT_POSITION_DISCONNECTED: 1;
         /**
-         * The `DOCUMENT_POSITION_PRECEDING` constant of `Node`, as the specification defines it.
+         * Bit 2 of `compareDocumentPosition`: the other node comes before this one.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#DOCUMENT_POSITION_PRECEDING
          * @see https://dom.spec.whatwg.org/#dom-node-document_position_preceding
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
         readonly DOCUMENT_POSITION_PRECEDING: 2;
         /**
-         * The `DOCUMENT_POSITION_FOLLOWING` constant of `Node`, as the specification defines it.
+         * Bit 4 of `compareDocumentPosition`: the other node comes after this one.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#DOCUMENT_POSITION_FOLLOWING
          * @see https://dom.spec.whatwg.org/#dom-node-document_position_following
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
         readonly DOCUMENT_POSITION_FOLLOWING: 4;
         /**
-         * The `DOCUMENT_POSITION_CONTAINS` constant of `Node`, as the specification defines it.
+         * Bit 8 of `compareDocumentPosition`: the other node is an ancestor of this one.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#DOCUMENT_POSITION_CONTAINS
          * @see https://dom.spec.whatwg.org/#dom-node-document_position_contains
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
         readonly DOCUMENT_POSITION_CONTAINS: 8;
         /**
-         * The `DOCUMENT_POSITION_CONTAINED_BY` constant of `Node`, as the specification defines it.
+         * Bit 16 of `compareDocumentPosition`: the other node is a descendant of this one.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#DOCUMENT_POSITION_CONTAINED_BY
          * @see https://dom.spec.whatwg.org/#dom-node-document_position_contained_by
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
         readonly DOCUMENT_POSITION_CONTAINED_BY: 16;
         /**
-         * The `DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC` constant of `Node`, as the specification defines it.
+         * Bit 32 of `compareDocumentPosition`, set with `PRECEDING` or `FOLLOWING` when the order of disconnected nodes is
+         * arbitrary but consistent.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC
          * @see https://dom.spec.whatwg.org/#dom-node-document_position_implementation_specific
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
         readonly DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC: 32;
         /**
-         * The `compareDocumentPosition` method of `Node`, as the specification defines it.
+         * Where another node is relative to this one, as a bit mask of the `DOCUMENT_POSITION_*` constants: `PRECEDING` (other
+         * comes first in document order), `FOLLOWING`, `CONTAINS` (other is an ancestor), `CONTAINED_BY` (other is a
+         * descendant), and `DISCONNECTED` when they are in different trees.
+         *
+         * @returns the bit mask; 0 if it is the same node.
+         *
+         * @example
+         * ```ts
+         * const position = node.compareDocumentPosition(other);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#compareDocumentPosition
          * @see https://dom.spec.whatwg.org/#dom-node-comparedocumentposition
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/compareDocumentPosition
          */
         compareDocumentPosition(other: Node): number;
         /**
-         * The `contains` method of `Node`, as the specification defines it.
+         * Whether another node is this node or one of its descendants.
+         *
+         * @returns true if it is inside this node (or is this node); false for null.
+         *
+         * @example
+         * ```ts
+         * const inside = list.contains(item);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#contains
          * @see https://dom.spec.whatwg.org/#dom-node-contains
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/contains
          */
         contains(other: Node | null): boolean;
         /**
-         * The `lookupPrefix` method of `Node`, as the specification defines it.
+         * The namespace prefix declared for a namespace URI, looking at this node and its ancestors (`xmlns:svg="..."`).
+         *
+         * @returns the prefix, or null if none is declared.
+         *
+         * @example
+         * ```ts
+         * const prefix = node.lookupPrefix("http://www.w3.org/2000/svg");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#lookupPrefix
          * @see https://dom.spec.whatwg.org/#dom-node-lookupprefix
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/lookupPrefix
          */
         lookupPrefix(namespaceURI: string | null): string | null;
         /**
-         * The `lookupNamespaceURI` method of `Node`, as the specification defines it.
+         * The namespace URI declared for a prefix, looking at this node and its ancestors. Null asks for the default namespace.
+         *
+         * @returns the namespace URI, or null if none is declared.
+         *
+         * @example
+         * ```ts
+         * const uri = node.lookupNamespaceURI("svg");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#lookupNamespaceURI
          * @see https://dom.spec.whatwg.org/#dom-node-lookupnamespaceuri
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/lookupNamespaceURI
          */
         lookupNamespaceURI(prefix: string | null): string | null;
         /**
-         * The `isDefaultNamespace` method of `Node`, as the specification defines it.
+         * Whether a namespace URI is the default namespace at this node.
+         *
+         * @returns true if it is.
+         *
+         * @example
+         * ```ts
+         * const isDefault = node.isDefaultNamespace("http://www.w3.org/1999/xhtml");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#isDefaultNamespace
          * @see https://dom.spec.whatwg.org/#dom-node-isdefaultnamespace
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/isDefaultNamespace
          */
         isDefaultNamespace(namespaceURI: string | null): boolean;
         /**
-         * The `insertBefore` method of `Node`, as the specification defines it.
+         * Inserts a node as a child of this one, just before `child`; with `child` null it goes at the end, like `appendChild`.
+         * If the node is already somewhere in a tree it is moved, not copied. A document fragment inserts all its children
+         * instead of itself and is left empty.
+         *
+         * @returns the inserted node.
+         *
+         * @throws `HierarchyRequestError` (`DOMException` named `HierarchyRequestError`) if the insertion would make an invalid tree (a node inside itself, a second root element in a document, text directly in a document); `NotFoundError` (`DOMException` named `NotFoundError`) if `child` is not a child of this node.
+         *
+         * @example
+         * ```ts
+         * const first = list.firstChild!;
+         * list.insertBefore(item, first);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#insertBefore
          * @see https://dom.spec.whatwg.org/#dom-node-insertbefore
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/insertBefore
          */
         insertBefore(node: Node, child: Node | null): Node;
         /**
-         * The `appendChild` method of `Node`, as the specification defines it.
+         * Adds a node as the last child of this one, moving it if it is already in a tree. A document fragment adds all its
+         * children and is left empty.
+         *
+         * @returns the added node.
+         *
+         * @throws `HierarchyRequestError` (`DOMException` named `HierarchyRequestError`) if the result would be an invalid tree, such as a node inside itself or a second root element in a document.
+         *
+         * @example
+         * ```ts
+         * const item = document.createElement("li");
+         * list.appendChild(item);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#appendChild
          * @see https://dom.spec.whatwg.org/#dom-node-appendchild
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/appendChild
          */
         appendChild(node: Node): Node;
         /**
-         * The `replaceChild` method of `Node`, as the specification defines it.
+         * Replaces `child`, one of this node's children, with `node`, in the same position. `node` is moved if it is already in
+         * a tree.
+         *
+         * @returns the replaced child, now detached.
+         *
+         * @throws `HierarchyRequestError` (`DOMException` named `HierarchyRequestError`) if the result would be an invalid tree; `NotFoundError` (`DOMException` named `NotFoundError`) if `child` is not a child of this node.
+         *
+         * @example
+         * ```ts
+         * const old = list.replaceChild(item, oldItem);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#replaceChild
          * @see https://dom.spec.whatwg.org/#dom-node-replacechild
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/replaceChild
          */
         replaceChild(node: Node, child: Node): Node;
         /**
-         * The `removeChild` method of `Node`, as the specification defines it.
+         * Removes a child from this node. The removed node keeps its own children and stays valid; you can insert it again.
+         *
+         * @returns the removed child.
+         *
+         * @throws `NotFoundError` (`DOMException` named `NotFoundError`) if it is not a child of this node.
+         *
+         * @example
+         * ```ts
+         * const removed = list.removeChild(item);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Node.html#removeChild
          * @see https://dom.spec.whatwg.org/#dom-node-removechild
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/removeChild
          */
         removeChild(child: Node): Node;
     }
@@ -3393,7 +3970,24 @@ declare module "margen" {
     }
 
     /**
-     * The `Element` interface, as the specification defines it.
+     * An element of the document: `<div>`, `<a href>`, `<svg>` and every other tag. On top of what every `Node` does, an
+     * element has a name (`tagName`, `localName`), attributes, a class list, a shadow root if one was attached, and the
+     * selector, HTML and geometry members you use most: `querySelector`, `closest`, `innerHTML`, `getBoundingClientRect`.
+     *
+     * HTML elements are `HTMLElement` (and its subclasses such as `HTMLAnchorElement`), which adds `style`, `hidden`,
+     * `dataset` and the other members of the HTML Standard; SVG and MathML elements have their own interfaces.
+     *
+     * Members for geometry and scrolling (`getBoundingClientRect`, `clientWidth`, `scrollTop`) need the `Layout` engine.
+     * Everything else works on a DOM-only window.
+     *
+     * @example
+     * ```ts
+     * const card = document.querySelector(".card")!;
+     * card.setAttribute("data-state", "open");
+     * const classes = card.classList;
+     * classes.add("active");
+     * const link = card.querySelector("a");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/bun/reference/Element.html
      * @see https://dom.spec.whatwg.org/#interface-element
@@ -3401,953 +3995,2051 @@ declare module "margen" {
      */
     export class Element extends Node {
         /**
-         * The `namespaceURI` property of `Element`, as the specification defines it.
+         * The namespace the element is in: `http://www.w3.org/1999/xhtml` for HTML, `http://www.w3.org/2000/svg` for SVG,
+         * `http://www.w3.org/1998/Math/MathML` for MathML.
+         *
+         * @returns the namespace URI, or null for an element in no namespace.
+         *
+         * @example
+         * ```ts
+         * const ns = element.namespaceURI;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#namespaceURI
          * @see https://dom.spec.whatwg.org/#dom-element-namespaceuri
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/namespaceURI
          */
         readonly namespaceURI: string | null;
         /**
-         * The `prefix` property of `Element`, as the specification defines it.
+         * The namespace prefix the element was written with in XML (`svg` for `<svg:rect>`).
+         *
+         * @returns the prefix, or null if it has none, as in every HTML document.
+         *
+         * @example
+         * ```ts
+         * const prefix = element.prefix;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#prefix
          * @see https://dom.spec.whatwg.org/#dom-element-prefix
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/prefix
          */
         readonly prefix: string | null;
         /**
-         * The `localName` property of `Element`, as the specification defines it.
+         * The element's name without any prefix, in the case it was created with: lower case for HTML (`"div"`), mixed case
+         * where SVG uses it (`"foreignObject"`).
+         *
+         * @returns the local name.
+         *
+         * @example
+         * ```ts
+         * const name = element.localName;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#localName
          * @see https://dom.spec.whatwg.org/#dom-element-localname
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/localName
          */
         readonly localName: string;
         /**
-         * The `tagName` property of `Element`, as the specification defines it.
+         * The element's qualified name, upper-cased for HTML elements in HTML documents (`"DIV"`), as written otherwise.
+         *
+         * @returns the tag name.
+         *
+         * @example
+         * ```ts
+         * const tag = element.tagName;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#tagName
          * @see https://dom.spec.whatwg.org/#dom-element-tagname
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/tagName
          */
         readonly tagName: string;
         /**
-         * The `id` property of `Element`, as the specification defines it.
+         * The `id` attribute. Setting it sets the attribute; `getElementById` and `#id` selectors find the element by it.
+         *
+         * @returns the id, or the empty string if there is none.
+         *
+         * @example
+         * ```ts
+         * const id = element.id;
+         * element.id = "main";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#id
          * @see https://dom.spec.whatwg.org/#dom-element-id
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/id
          */
         id: string;
         /**
-         * The `className` property of `Element`, as the specification defines it.
+         * The `class` attribute as one string. To add or remove one class, `classList` is simpler and does not disturb the
+         * others.
+         *
+         * @returns the class attribute, or the empty string.
+         *
+         * @example
+         * ```ts
+         * const classes = element.className;
+         * element.className = "card active";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#className
          * @see https://dom.spec.whatwg.org/#dom-element-classname
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/className
          */
         className: string;
         /**
-         * The `classList` property of `Element`, as the specification defines it.
+         * The element's classes as a live `DOMTokenList` over the `class` attribute: `add`, `remove`, `toggle` and `contains`
+         * work on single classes.
+         *
+         * @returns the element's class list (always the same object).
+         *
+         * @example
+         * ```ts
+         * const classes = element.classList;
+         * classes.toggle("active");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#classList
          * @see https://dom.spec.whatwg.org/#dom-element-classlist
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/classList
          */
         readonly classList: DOMTokenList;
         /**
-         * The `slot` property of `Element`, as the specification defines it.
+         * The `slot` attribute: the name of the slot this element goes into when its parent has a shadow root with named
+         * `<slot>` elements.
+         *
+         * @returns the slot name, or the empty string.
+         *
+         * @example
+         * ```ts
+         * element.slot = "header";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#slot
          * @see https://dom.spec.whatwg.org/#dom-element-slot
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/slot
          */
         slot: string;
         /**
-         * The `part` property of `Element`, as the specification defines it.
+         * The element's `part` attribute as a live `DOMTokenList`: the names by which styles outside its shadow tree can target
+         * it with `::part()`.
+         *
+         * @returns the part list.
+         *
+         * @example
+         * ```ts
+         * const parts = element.part;
+         * parts.add("label");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#part
          * @see https://dom.spec.whatwg.org/#dom-element-part
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/part
          */
         readonly part: DOMTokenList;
         /**
-         * The `hasAttributes` method of `Element`, as the specification defines it.
+         * Whether the element has any attributes at all.
+         *
+         * @returns true if it has at least one.
+         *
+         * @example
+         * ```ts
+         * const has = element.hasAttributes();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#hasAttributes
          * @see https://dom.spec.whatwg.org/#dom-element-hasattributes
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/hasAttributes
          */
         hasAttributes(): boolean;
         /**
-         * The `attributes` property of `Element`, as the specification defines it.
+         * All the element's attributes, as a live `NamedNodeMap` of `Attr` nodes, in the order they were set.
+         *
+         * Note: `getAttributeNames` and `getAttribute` are simpler when you only need names and values.
+         *
+         * @returns the attribute map.
+         *
+         * @example
+         * ```ts
+         * const attrs = element.attributes;
+         * const count = attrs.length;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#attributes
          * @see https://dom.spec.whatwg.org/#dom-element-attributes
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/attributes
          */
         readonly attributes: NamedNodeMap;
         /**
-         * The `getAttributeNames` method of `Element`, as the specification defines it.
+         * The names of all the element's attributes, in the order they were set.
+         *
+         * @returns a list of strings; empty if there are none.
+         *
+         * @example
+         * ```ts
+         * const names = element.getAttributeNames();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getAttributeNames
          * @see https://dom.spec.whatwg.org/#dom-element-getattributenames
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNames
          */
         getAttributeNames(): string[];
         /**
-         * The `getAttribute` method of `Element`, as the specification defines it.
+         * The value of an attribute, by name. In an HTML document, the name is matched in lower case for HTML elements, so
+         * `getAttribute("HREF")` finds `href`.
+         *
+         * Note: an attribute's value and the matching property can differ: `getAttribute("href")` gives what was written (`"/about"`), while `link.href` gives the resolved URL.
+         *
+         * @returns the value as written, or null if the element has no such attribute.
+         *
+         * @example
+         * ```ts
+         * const link = document.querySelector("a")!;
+         * const href = link.getAttribute("href");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getAttribute
          * @see https://dom.spec.whatwg.org/#dom-element-getattribute
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttribute
          */
         getAttribute(qualifiedName: string): string | null;
         /**
-         * The `getAttributeNS` method of `Element`, as the specification defines it.
+         * The value of an attribute by namespace and local name, for XML and SVG attributes such as `xlink:href`.
+         *
+         * @returns the value, or null if there is no such attribute.
+         *
+         * @example
+         * ```ts
+         * const href = element.getAttributeNS("http://www.w3.org/1999/xlink", "href");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getAttributeNS
          * @see https://dom.spec.whatwg.org/#dom-element-getattributens
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNS
          */
         getAttributeNS(namespaceURI: string | null, localName: string): string | null;
         /**
-         * The `setAttribute` method of `Element`, as the specification defines it.
+         * Sets an attribute's value, adding the attribute if it is missing. In an HTML document the name is lowered for HTML
+         * elements.
+         *
+         * @throws `InvalidCharacterError` (`DOMException` named `InvalidCharacterError`) if the name is not a valid attribute name (it is empty or contains spaces, quotes, `=`, `>` or `/`).
+         *
+         * @example
+         * ```ts
+         * element.setAttribute("data-state", "open");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#setAttribute
          * @see https://dom.spec.whatwg.org/#dom-element-setattribute
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttribute
          */
         setAttribute(qualifiedName: string, value: string): void;
         /**
-         * The `setAttributeNS` method of `Element`, as the specification defines it.
+         * Sets an attribute in a namespace. `qualifiedName` may have a prefix (`xlink:href`).
+         *
+         * @throws `InvalidCharacterError` (`DOMException` named `InvalidCharacterError`) if the name is not valid; `NamespaceError` (`DOMException` named `NamespaceError`) if the prefix and namespace do not fit together (a prefix with no namespace, or `xml`/`xmlns` with the wrong one).
+         *
+         * @example
+         * ```ts
+         * element.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", "#icon");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#setAttributeNS
          * @see https://dom.spec.whatwg.org/#dom-element-setattributens
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttributeNS
          */
         setAttributeNS(namespaceURI: string | null, qualifiedName: string, value: string): void;
         /**
-         * The `removeAttribute` method of `Element`, as the specification defines it.
+         * Removes an attribute by name. Removing one that is not there does nothing.
+         *
+         * @example
+         * ```ts
+         * element.removeAttribute("disabled");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#removeAttribute
          * @see https://dom.spec.whatwg.org/#dom-element-removeattribute
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/removeAttribute
          */
         removeAttribute(qualifiedName: string): void;
         /**
-         * The `removeAttributeNS` method of `Element`, as the specification defines it.
+         * Removes an attribute by namespace and local name. Removing one that is not there does nothing.
+         *
+         * @example
+         * ```ts
+         * element.removeAttributeNS("http://www.w3.org/1999/xlink", "href");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#removeAttributeNS
          * @see https://dom.spec.whatwg.org/#dom-element-removeattributens
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/removeAttributeNS
          */
         removeAttributeNS(namespaceURI: string | null, localName: string): void;
         /**
-         * The `toggleAttribute` method of `Element`, as the specification defines it.
+         * Adds a boolean attribute (with an empty value) if it is missing and removes it if it is present. With `force`, it only
+         * ever adds (`true`) or only ever removes (`false`).
+         *
+         * @returns true if the attribute is present afterwards.
+         *
+         * @throws `InvalidCharacterError` (`DOMException` named `InvalidCharacterError`) if the name is not a valid attribute name.
+         *
+         * @example
+         * ```ts
+         * const hidden = element.toggleAttribute("hidden");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#toggleAttribute
          * @see https://dom.spec.whatwg.org/#dom-element-toggleattribute
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/toggleAttribute
          */
         toggleAttribute(qualifiedName: string, force?: boolean): boolean;
         /**
-         * The `hasAttribute` method of `Element`, as the specification defines it.
+         * Whether the element has an attribute with this name.
+         *
+         * @returns true if it does.
+         *
+         * @example
+         * ```ts
+         * const disabled = element.hasAttribute("disabled");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#hasAttribute
          * @see https://dom.spec.whatwg.org/#dom-element-hasattribute
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/hasAttribute
          */
         hasAttribute(qualifiedName: string): boolean;
         /**
-         * The `hasAttributeNS` method of `Element`, as the specification defines it.
+         * Whether the element has an attribute with this namespace and local name.
+         *
+         * @returns true if it does.
+         *
+         * @example
+         * ```ts
+         * const has = element.hasAttributeNS("http://www.w3.org/1999/xlink", "href");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#hasAttributeNS
          * @see https://dom.spec.whatwg.org/#dom-element-hasattributens
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/hasAttributeNS
          */
         hasAttributeNS(namespaceURI: string | null, localName: string): boolean;
         /**
-         * The `getAttributeNode` method of `Element`, as the specification defines it.
+         * An attribute as an `Attr` node, by name. Most code needs only the value, from `getAttribute`.
+         *
+         * @returns the attribute node, or null.
+         *
+         * @example
+         * ```ts
+         * const attr = element.getAttributeNode("href");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getAttributeNode
          * @see https://dom.spec.whatwg.org/#dom-element-getattributenode
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNode
          */
         getAttributeNode(qualifiedName: string): Attr | null;
         /**
-         * The `getAttributeNodeNS` method of `Element`, as the specification defines it.
+         * An attribute as an `Attr` node, by namespace and local name.
+         *
+         * @returns the attribute node, or null.
+         *
+         * @example
+         * ```ts
+         * const attr = element.getAttributeNodeNS("http://www.w3.org/1999/xlink", "href");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getAttributeNodeNS
          * @see https://dom.spec.whatwg.org/#dom-element-getattributenodens
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNodeNS
          */
         getAttributeNodeNS(namespaceURI: string | null, localName: string): Attr | null;
         /**
-         * The `setAttributeNode` method of `Element`, as the specification defines it.
+         * Adds an `Attr` node to the element, replacing an attribute with the same name.
+         *
+         * @returns the attribute node it replaced, or null.
+         *
+         * @throws `InUseAttributeError` (`DOMException` named `InUseAttributeError`) if the attribute belongs to another element.
+         *
+         * @example
+         * ```ts
+         * const old = element.setAttributeNode(attr);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#setAttributeNode
          * @see https://dom.spec.whatwg.org/#dom-element-setattributenode
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttributeNode
          */
         setAttributeNode(attr: Attr): Attr | null;
         /**
-         * The `setAttributeNodeNS` method of `Element`, as the specification defines it.
+         * Adds an `Attr` node to the element, replacing an attribute with the same namespace and local name.
+         *
+         * @returns the attribute node it replaced, or null.
+         *
+         * @throws `InUseAttributeError` (`DOMException` named `InUseAttributeError`) if the attribute belongs to another element.
+         *
+         * @example
+         * ```ts
+         * const old = element.setAttributeNodeNS(attr);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#setAttributeNodeNS
          * @see https://dom.spec.whatwg.org/#dom-element-setattributenodens
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttributeNodeNS
          */
         setAttributeNodeNS(attr: Attr): Attr | null;
         /**
-         * The `removeAttributeNode` method of `Element`, as the specification defines it.
+         * Removes an `Attr` node from the element.
+         *
+         * @returns the removed attribute node.
+         *
+         * @throws `NotFoundError` (`DOMException` named `NotFoundError`) if the attribute is not one of this element's.
+         *
+         * @example
+         * ```ts
+         * const removed = element.removeAttributeNode(attr);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#removeAttributeNode
          * @see https://dom.spec.whatwg.org/#dom-element-removeattributenode
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/removeAttributeNode
          */
         removeAttributeNode(attr: Attr): Attr;
         /**
-         * The `attachShadow` method of `Element`, as the specification defines it.
+         * Gives the element a shadow root: a separate tree, rendered in place of the element's children, whose styles and ids
+         * do not leak out. `init` sets its `mode` (`"open"` makes it reachable through `shadowRoot`, `"closed"` does not), and
+         * optionally `delegatesFocus`, `slotAssignment`, `clonable` and `serializable`.
+         *
+         * @returns the new shadow root.
+         *
+         * @throws `NotSupportedError` (`DOMException` named `NotSupportedError`) if the element cannot host a shadow root (only custom elements and a fixed list of HTML elements such as `div`, `span`, `article` and `section` can) or already has one.
+         *
+         * @example
+         * ```ts
+         * const root = host.attachShadow({ mode: "open" });
+         * root.innerHTML = "<slot></slot>";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#attachShadow
          * @see https://dom.spec.whatwg.org/#dom-element-attachshadow
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/attachShadow
          */
         attachShadow(init: ShadowRootInit): ShadowRoot;
         /**
-         * The `shadowRoot` property of `Element`, as the specification defines it.
+         * The element's shadow root, if one was attached in `open` mode.
+         *
+         * @returns the shadow root, or null if there is none or it is closed.
+         *
+         * @example
+         * ```ts
+         * const root = element.shadowRoot;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#shadowRoot
          * @see https://dom.spec.whatwg.org/#dom-element-shadowroot
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/shadowRoot
          */
         readonly shadowRoot: ShadowRoot | null;
         /**
-         * The `openOrClosedShadowRoot` property of `Element`, as the specification defines it.
+         * The element's shadow root whatever its mode, open or closed. Browsers give this only to extensions; Margen's host
+         * code has the same access.
+         *
+         * @returns the shadow root, or null if none was attached.
+         *
+         * @example
+         * ```ts
+         * const root = element.openOrClosedShadowRoot;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#openOrClosedShadowRoot
-         * @see https://dom.spec.whatwg.org/#dom-element-openorclosedshadowroot
+         * @see https://dom.spec.whatwg.org/#concept-element-shadow-root
          */
         readonly openOrClosedShadowRoot: ShadowRoot | null;
         /**
-         * The `closest` method of `Element`, as the specification defines it.
+         * The nearest element, starting with this one and going up through its ancestors, that matches a CSS selector.
+         *
+         * @returns the matching element, or null if neither it nor any ancestor matches.
+         *
+         * @throws `SyntaxError` (`DOMException` named `SyntaxError`) if the selector is not valid CSS.
+         *
+         * @example
+         * ```ts
+         * const card = element.closest(".card");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#closest
          * @see https://dom.spec.whatwg.org/#dom-element-closest
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/closest
          */
         closest(selectors: string): Element | null;
         /**
-         * The `matches` method of `Element`, as the specification defines it.
+         * Whether the element matches a CSS selector.
+         *
+         * @returns true if it matches.
+         *
+         * @throws `SyntaxError` (`DOMException` named `SyntaxError`) if the selector is not valid CSS.
+         *
+         * @example
+         * ```ts
+         * const active = element.matches(".card.active");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#matches
          * @see https://dom.spec.whatwg.org/#dom-element-matches
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/matches
          */
         matches(selectors: string): boolean;
         /**
-         * The `webkitMatchesSelector` method of `Element`, as the specification defines it.
+         * An old name for `matches`, kept for compatibility. Prefer `matches`.
+         *
+         * @returns true if the element matches.
+         *
+         * @throws `SyntaxError` (`DOMException` named `SyntaxError`) if the selector is not valid CSS.
+         *
+         * @example
+         * ```ts
+         * const active = element.webkitMatchesSelector(".active");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#webkitMatchesSelector
          * @see https://dom.spec.whatwg.org/#dom-element-webkitmatchesselector
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/webkitMatchesSelector
          */
         webkitMatchesSelector(selectors: string): boolean;
         /**
-         * The `getElementsByTagName` method of `Element`, as the specification defines it.
+         * All descendant elements with a tag name, as a live collection in document order. `"*"` gives every descendant
+         * element.
+         *
+         * @returns a live `HTMLCollection`.
+         *
+         * @example
+         * ```ts
+         * const links = element.getElementsByTagName("a");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getElementsByTagName
          * @see https://dom.spec.whatwg.org/#dom-element-getelementsbytagname
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getElementsByTagName
          */
         getElementsByTagName(qualifiedName: string): HTMLCollection;
         /**
-         * The `getElementsByTagNameNS` method of `Element`, as the specification defines it.
+         * All descendant elements with a namespace and local name, as a live collection. `"*"` matches any namespace or name.
+         *
+         * @returns a live `HTMLCollection`.
+         *
+         * @example
+         * ```ts
+         * const circles = element.getElementsByTagNameNS("http://www.w3.org/2000/svg", "circle");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getElementsByTagNameNS
          * @see https://dom.spec.whatwg.org/#dom-element-getelementsbytagnamens
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getElementsByTagNameNS
          */
         getElementsByTagNameNS(namespaceURI: string | null, localName: string): HTMLCollection;
         /**
-         * The `getElementsByClassName` method of `Element`, as the specification defines it.
+         * All descendant elements that have every class in a space-separated list, as a live collection.
+         *
+         * @returns a live `HTMLCollection`.
+         *
+         * @example
+         * ```ts
+         * const cards = element.getElementsByClassName("card active");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getElementsByClassName
          * @see https://dom.spec.whatwg.org/#dom-element-getelementsbyclassname
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getElementsByClassName
          */
         getElementsByClassName(name: string): HTMLCollection;
         /**
-         * The `insertAdjacentElement` method of `Element`, as the specification defines it.
+         * Inserts an element relative to this one: `"beforebegin"` (before it, as a sibling), `"afterbegin"` (as its first
+         * child), `"beforeend"` (as its last child) or `"afterend"` (after it, as a sibling).
+         *
+         * @returns the inserted element, or null if it could not be placed (before or after an element with no parent).
+         *
+         * @throws `SyntaxError` (`DOMException` named `SyntaxError`) if `where` is not one of the four positions.
+         *
+         * @example
+         * ```ts
+         * const badge = document.createElement("span");
+         * element.insertAdjacentElement("afterbegin", badge);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#insertAdjacentElement
          * @see https://dom.spec.whatwg.org/#dom-element-insertadjacentelement
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentElement
          */
         insertAdjacentElement(where: string, element: Element): Element | null;
         /**
-         * The `insertAdjacentText` method of `Element`, as the specification defines it.
+         * Inserts text relative to this element, at one of the same four positions as `insertAdjacentElement`.
+         *
+         * @throws `SyntaxError` (`DOMException` named `SyntaxError`) if `where` is not one of the four positions.
+         *
+         * @example
+         * ```ts
+         * element.insertAdjacentText("beforeend", " (new)");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#insertAdjacentText
          * @see https://dom.spec.whatwg.org/#dom-element-insertadjacenttext
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentText
          */
         insertAdjacentText(where: string, data: string): void;
         /**
-         * The `ariaNotify` method of `Element`, as the specification defines it.
+         * Asks assistive technology to announce a message, as if a live region had changed. The options set its `priority`
+         * (`"normal"` or `"high"`).
+         *
+         * @example
+         * ```ts
+         * element.ariaNotify("Saved");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaNotify
          * @see https://dom.spec.whatwg.org/#dom-element-arianotify
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaNotify
          */
         ariaNotify(announcement: string): void;
         /**
-         * The `ariaNotify` method of `Element`, as the specification defines it.
+         * Asks assistive technology to announce a message, as if a live region had changed. The options set its `priority`
+         * (`"normal"` or `"high"`).
+         *
+         * @example
+         * ```ts
+         * element.ariaNotify("Saved");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaNotify
          * @see https://dom.spec.whatwg.org/#dom-element-arianotify
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaNotify
          */
         ariaNotify(announcement: string, options: AriaNotifyOptions): void;
         /**
-         * The `getClientRects` method of `Element`, as the specification defines it.
+         * The rectangles of the element's boxes, in CSS pixels relative to the viewport: one for most elements, one per line
+         * for an inline element that wraps.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns a `DOMRectList`; empty for an element with no box.
+         *
+         * @example
+         * ```ts
+         * const rects = element.getClientRects();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getClientRects
          * @see https://drafts.csswg.org/cssom-view/#dom-element-getclientrects
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getClientRects
          */
         getClientRects(): DOMRectList;
         /**
-         * The `getBoundingClientRect` method of `Element`, as the specification defines it.
+         * The smallest rectangle that contains all of the element's boxes, including borders, in CSS pixels relative to the
+         * viewport. Add `window.scrollX` and `scrollY` for coordinates relative to the document.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns a `DOMRect`; all zeros for an element with no box (`display: none` or not in the document).
+         *
+         * @example
+         * ```ts
+         * const rect = element.getBoundingClientRect();
+         * const width = rect.width;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getBoundingClientRect
          * @see https://drafts.csswg.org/cssom-view/#dom-element-getboundingclientrect
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect
          */
         getBoundingClientRect(): DOMRect;
         /**
-         * The `checkVisibility` method of `Element`, as the specification defines it.
+         * Whether the element is rendered: false if it or an ancestor has `display: none`, or (when the options ask) if it is
+         * hidden by `visibility`, `opacity: 0` or `content-visibility`.
          *
-         * Needs the Layout engine (and Style) in the window.
+         * Needs the Style engine in the window.
+         *
+         * @returns true if the element is visible by the checks asked for.
+         *
+         * @example
+         * ```ts
+         * const visible = element.checkVisibility();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#checkVisibility
          * @see https://drafts.csswg.org/cssom-view/#dom-element-checkvisibility
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/checkVisibility
          */
         checkVisibility(options?: CheckVisibilityOptions): boolean;
         /**
-         * The `scrollIntoView` method of `Element`, as the specification defines it.
+         * Scrolls the element's scrollable ancestors, and the viewport, so that the element is in view. `true` (the default)
+         * aligns its top with the top of the visible area, `false` its bottom; the options form sets `block`, `inline` and
+         * `behavior`.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @example
+         * ```ts
+         * element.scrollIntoView();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scrollIntoView
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollintoview
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView
          */
         scrollIntoView(arg?: boolean | ScrollIntoViewOptions): void;
         /**
-         * The `scroll` method of `Element`, as the specification defines it.
+         * Scrolls the element's content to a position: `x` and `y` in CSS pixels, or the options form with `left`, `top` and
+         * `behavior`. It is the same as `scrollTo`.
          *
          * Needs the Layout engine (and Style) in the window.
          *
+         * @example
+         * ```ts
+         * element.scroll(0, 400);
+         * ```
+         *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scroll
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scroll
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scroll
          */
         scroll(options?: ScrollToOptions): void;
         /**
-         * The `scroll` method of `Element`, as the specification defines it.
+         * Scrolls the element's content to a position: `x` and `y` in CSS pixels, or the options form with `left`, `top` and
+         * `behavior`. It is the same as `scrollTo`.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @example
+         * ```ts
+         * element.scroll(0, 400);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scroll
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scroll
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scroll
          */
         scroll(x: number, y: number): void;
         /**
-         * The `scrollTo` method of `Element`, as the specification defines it.
+         * Scrolls the element's content to a position, like `scroll`.
          *
          * Needs the Layout engine (and Style) in the window.
          *
+         * @example
+         * ```ts
+         * element.scrollTo(0, 0);
+         * ```
+         *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scrollTo
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollto
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
          */
         scrollTo(options?: ScrollToOptions): void;
         /**
-         * The `scrollTo` method of `Element`, as the specification defines it.
+         * Scrolls the element's content to a position, like `scroll`.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @example
+         * ```ts
+         * element.scrollTo(0, 0);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scrollTo
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollto
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
          */
         scrollTo(x: number, y: number): void;
         /**
-         * The `scrollBy` method of `Element`, as the specification defines it.
+         * Scrolls the element's content by an amount, relative to where it is now.
          *
          * Needs the Layout engine (and Style) in the window.
          *
+         * @example
+         * ```ts
+         * element.scrollBy(0, 100);
+         * ```
+         *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scrollBy
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollby
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollBy
          */
         scrollBy(options?: ScrollToOptions): void;
         /**
-         * The `scrollBy` method of `Element`, as the specification defines it.
+         * Scrolls the element's content by an amount, relative to where it is now.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @example
+         * ```ts
+         * element.scrollBy(0, 100);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scrollBy
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollby
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollBy
          */
         scrollBy(x: number, y: number): void;
         /**
-         * The `scrollTop` property of `Element`, as the specification defines it.
+         * How far the element's content is scrolled down, in CSS pixels. Setting it scrolls the element, clamped to the
+         * scrollable range.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns the scroll offset; 0 for an element that does not scroll.
+         *
+         * @example
+         * ```ts
+         * const offset = element.scrollTop;
+         * element.scrollTop = 0;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scrollTop
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scrolltop
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTop
          */
         scrollTop: number;
         /**
-         * The `scrollLeft` property of `Element`, as the specification defines it.
+         * How far the element's content is scrolled to the side, in CSS pixels. Setting it scrolls the element, clamped to the
+         * scrollable range.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns the scroll offset; 0 for an element that does not scroll.
+         *
+         * @example
+         * ```ts
+         * element.scrollLeft = 120;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scrollLeft
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollleft
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollLeft
          */
         scrollLeft: number;
         /**
-         * The `scrollWidth` property of `Element`, as the specification defines it.
+         * The width of the element's content, including the part hidden by overflow, in CSS pixels (rounded to an integer).
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns the width; the same as `clientWidth` when nothing overflows.
+         *
+         * @example
+         * ```ts
+         * const width = element.scrollWidth;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scrollWidth
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollwidth
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollWidth
          */
         readonly scrollWidth: number;
         /**
-         * The `scrollHeight` property of `Element`, as the specification defines it.
+         * The height of the element's content, including the part hidden by overflow, in CSS pixels (rounded to an integer).
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns the height; the same as `clientHeight` when nothing overflows.
+         *
+         * @example
+         * ```ts
+         * const height = element.scrollHeight;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scrollHeight
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollheight
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollHeight
          */
         readonly scrollHeight: number;
         /**
-         * The `clientTop` property of `Element`, as the specification defines it.
+         * The width of the element's top border, in CSS pixels (rounded to an integer).
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns the border width; 0 for inline elements.
+         *
+         * @example
+         * ```ts
+         * const border = element.clientTop;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#clientTop
          * @see https://drafts.csswg.org/cssom-view/#dom-element-clienttop
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientTop
          */
         readonly clientTop: number;
         /**
-         * The `clientLeft` property of `Element`, as the specification defines it.
+         * The width of the element's left border (plus a scroll bar on the left, where there is one), in CSS pixels.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns the width; 0 for inline elements.
+         *
+         * @example
+         * ```ts
+         * const border = element.clientLeft;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#clientLeft
          * @see https://drafts.csswg.org/cssom-view/#dom-element-clientleft
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientLeft
          */
         readonly clientLeft: number;
         /**
-         * The `clientWidth` property of `Element`, as the specification defines it.
+         * The inner width of the element: its content and padding, without borders or scroll bars, in CSS pixels (rounded to an
+         * integer). For the root element it is the viewport's width.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns the width; 0 for inline elements and elements with no box.
+         *
+         * @example
+         * ```ts
+         * const width = element.clientWidth;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#clientWidth
          * @see https://drafts.csswg.org/cssom-view/#dom-element-clientwidth
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientWidth
          */
         readonly clientWidth: number;
         /**
-         * The `clientHeight` property of `Element`, as the specification defines it.
+         * The inner height of the element: its content and padding, without borders or scroll bars, in CSS pixels (rounded to
+         * an integer). For the root element it is the viewport's height.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns the height; 0 for inline elements and elements with no box.
+         *
+         * @example
+         * ```ts
+         * const height = element.clientHeight;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#clientHeight
          * @see https://drafts.csswg.org/cssom-view/#dom-element-clientheight
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientHeight
          */
         readonly clientHeight: number;
         /**
-         * The `currentCSSZoom` property of `Element`, as the specification defines it.
+         * The effective CSS `zoom` of the element: the product of its own `zoom` and its ancestors'.
          *
-         * Needs the Layout engine (and Style) in the window.
+         * Needs the Style engine in the window.
+         *
+         * @returns the zoom factor, 1 when nothing is zoomed.
+         *
+         * @example
+         * ```ts
+         * const zoom = element.currentCSSZoom;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#currentCSSZoom
          * @see https://drafts.csswg.org/cssom-view/#dom-element-currentcsszoom
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/currentCSSZoom
          */
         readonly currentCSSZoom: number;
         /**
-         * The `scrollIntoViewIfNeeded` method of `Element`, as the specification defines it.
+         * WebKit's older form of `scrollIntoView`: scrolls only if the element is not already visible, centring it if
+         * `centerIfNeeded` is true (the default). Prefer `scrollIntoView`.
          *
          * Needs the Layout engine (and Style) in the window.
          *
+         * @example
+         * ```ts
+         * element.scrollIntoViewIfNeeded();
+         * ```
+         *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scrollIntoViewIfNeeded
-         * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollintoviewifneeded
+         * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollintoview
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoViewIfNeeded
          */
         scrollIntoViewIfNeeded(centerIfNeeded?: boolean): void;
         /**
-         * The `outerHTML` property of `Element`, as the specification defines it.
+         * The element itself with everything inside it, serialized as HTML. Setting it replaces the element, in its parent,
+         * with the nodes parsed from the string.
+         *
+         * @returns the HTML.
+         *
+         * @throws `NoModificationAllowedError` (`DOMException` named `NoModificationAllowedError`) when setting it on an element whose parent is the document.
+         *
+         * @example
+         * ```ts
+         * const html = element.outerHTML;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#outerHTML
          * @see https://html.spec.whatwg.org/#dom-element-outerhtml
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/outerHTML
          */
         outerHTML: string;
         /**
-         * The `insertAdjacentHTML` method of `Element`, as the specification defines it.
+         * Parses a string as HTML and inserts the result relative to this element, at one of the four positions of
+         * `insertAdjacentElement`, without touching the element's existing children.
+         *
+         * @throws `SyntaxError` (`DOMException` named `SyntaxError`) if `position` is not one of the four positions; `NoModificationAllowedError` (`DOMException` named `NoModificationAllowedError`) for `"beforebegin"` or `"afterend"` when the element's parent is the document.
+         *
+         * @example
+         * ```ts
+         * list.insertAdjacentHTML("beforeend", "<li>New</li>");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#insertAdjacentHTML
          * @see https://html.spec.whatwg.org/#dom-element-insertadjacenthtml
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentHTML
          */
         insertAdjacentHTML(position: string, text: string): void;
         /**
-         * The `setPointerCapture` method of `Element`, as the specification defines it.
+         * Sends all further events of one pointer to this element until it is released, wherever the pointer moves: what a
+         * slider or drag handle needs.
+         *
+         * @throws `NotFoundError` (`DOMException` named `NotFoundError`) if `pointerId` is not an active pointer; `InvalidStateError` (`DOMException` named `InvalidStateError`) if the element is not connected.
+         *
+         * @example
+         * ```ts
+         * element.setPointerCapture(1);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#setPointerCapture
          * @see https://w3c.github.io/pointerevents/#dom-element-setpointercapture
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/setPointerCapture
          */
         setPointerCapture(pointerId: number): void;
         /**
-         * The `releasePointerCapture` method of `Element`, as the specification defines it.
+         * Ends a pointer capture set with `setPointerCapture`.
+         *
+         * @throws `NotFoundError` (`DOMException` named `NotFoundError`) if `pointerId` is not an active pointer.
+         *
+         * @example
+         * ```ts
+         * element.releasePointerCapture(1);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#releasePointerCapture
          * @see https://w3c.github.io/pointerevents/#dom-element-releasepointercapture
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/releasePointerCapture
          */
         releasePointerCapture(pointerId: number): void;
         /**
-         * The `hasPointerCapture` method of `Element`, as the specification defines it.
+         * Whether this element has captured a pointer.
+         *
+         * @returns true if it holds the capture of `pointerId`.
+         *
+         * @example
+         * ```ts
+         * const captured = element.hasPointerCapture(1);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#hasPointerCapture
          * @see https://w3c.github.io/pointerevents/#dom-element-haspointercapture
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/hasPointerCapture
          */
         hasPointerCapture(pointerId: number): boolean;
         /**
-         * The `role` property of `Element`, as the specification defines it.
+         * The `role` attribute: the ARIA role that tells assistive technology what the element is, when its tag does not say it
+         * (`"button"` on a `<div>`).
+         *
+         * @returns the role, or null if the attribute is not set. Setting null removes it.
+         *
+         * @example
+         * ```ts
+         * element.role = "button";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#role
          * @see https://w3c.github.io/aria/#dom-ariamixin-role
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/role
          */
         role: string | null;
         /**
-         * The `ariaActiveDescendantElement` property of `Element`, as the specification defines it.
+         * The element that has the active descendant focus within this composite widget (a listbox or grid), set as an element rather than an id. It reflects the `aria-activedescendant` relationship.
+         *
+         * @returns the element, or null.
+         *
+         * @example
+         * ```ts
+         * const selected = element.ariaActiveDescendantElement;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaActiveDescendantElement
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaactivedescendantelement
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaActiveDescendantElement
          */
         ariaActiveDescendantElement: Element | null;
         /**
-         * The `ariaAtomic` property of `Element`, as the specification defines it.
+         * The `aria-atomic` attribute. Whether assistive technology should read the whole live region (`"true"`) or only what changed (`"false"`) when part of it changes.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaAtomic = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaAtomic
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaatomic
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaAtomic
          */
         ariaAtomic: string | null;
         /**
-         * The `ariaAutoComplete` property of `Element`, as the specification defines it.
+         * The `aria-autocomplete` attribute. Whether typing in the element shows suggestions, and how: `"none"`, `"inline"`, `"list"` or `"both"`.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaAutoComplete = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaAutoComplete
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaautocomplete
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaAutoComplete
          */
         ariaAutoComplete: string | null;
         /**
-         * The `ariaBrailleLabel` property of `Element`, as the specification defines it.
+         * The `aria-braillelabel` attribute. A label written for braille displays, used instead of the accessible name there.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaBrailleLabel = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaBrailleLabel
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariabraillelabel
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBrailleLabel
          */
         ariaBrailleLabel: string | null;
         /**
-         * The `ariaBrailleRoleDescription` property of `Element`, as the specification defines it.
+         * The `aria-brailleroledescription` attribute. A description of the role written for braille displays.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaBrailleRoleDescription = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaBrailleRoleDescription
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariabrailleroledescription
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBrailleRoleDescription
          */
         ariaBrailleRoleDescription: string | null;
         /**
-         * The `ariaBusy` property of `Element`, as the specification defines it.
+         * The `aria-busy` attribute. Whether the element is being updated (`"true"`), so assistive technology waits before announcing it.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaBusy = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaBusy
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariabusy
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBusy
          */
         ariaBusy: string | null;
         /**
-         * The `ariaChecked` property of `Element`, as the specification defines it.
+         * The `aria-checked` attribute. The checked state of a checkbox, radio or switch: `"true"`, `"false"` or `"mixed"`.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaChecked = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaChecked
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariachecked
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaChecked
          */
         ariaChecked: string | null;
         /**
-         * The `ariaColCount` property of `Element`, as the specification defines it.
+         * The `aria-colcount` attribute. The total number of columns in a table or grid when only some are in the document.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaColCount = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaColCount
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariacolcount
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColCount
          */
         ariaColCount: string | null;
         /**
-         * The `ariaColIndex` property of `Element`, as the specification defines it.
+         * The `aria-colindex` attribute. The position of a cell or row's column in the whole table, counting from 1.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaColIndex = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaColIndex
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariacolindex
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColIndex
          */
         ariaColIndex: string | null;
         /**
-         * The `ariaColIndexText` property of `Element`, as the specification defines it.
+         * The `aria-colindextext` attribute. A readable version of `aria-colindex`, such as a column letter.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaColIndexText = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaColIndexText
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariacolindextext
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColIndexText
          */
         ariaColIndexText: string | null;
         /**
-         * The `ariaColSpan` property of `Element`, as the specification defines it.
+         * The `aria-colspan` attribute. How many columns a cell spans.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaColSpan = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaColSpan
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariacolspan
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColSpan
          */
         ariaColSpan: string | null;
         /**
-         * The `ariaCurrent` property of `Element`, as the specification defines it.
+         * The `aria-current` attribute. Which item of a set is the current one: `"page"`, `"step"`, `"location"`, `"date"`, `"time"`, `"true"` or `"false"`.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaCurrent = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaCurrent
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariacurrent
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaCurrent
          */
         ariaCurrent: string | null;
         /**
-         * The `ariaDescription` property of `Element`, as the specification defines it.
+         * The `aria-description` attribute. A description of the element, read after its name.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaDescription = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaDescription
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariadescription
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDescription
          */
         ariaDescription: string | null;
         /**
-         * The `ariaDisabled` property of `Element`, as the specification defines it.
+         * The `aria-disabled` attribute. Whether the element is shown as disabled: perceivable but not operable.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaDisabled = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaDisabled
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariadisabled
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDisabled
          */
         ariaDisabled: string | null;
         /**
-         * The `ariaExpanded` property of `Element`, as the specification defines it.
+         * The `aria-expanded` attribute. Whether the element, or what it controls, is expanded (`"true"`) or collapsed (`"false"`).
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaExpanded = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaExpanded
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaexpanded
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaExpanded
          */
         ariaExpanded: string | null;
         /**
-         * The `ariaHasPopup` property of `Element`, as the specification defines it.
+         * The `aria-haspopup` attribute. Whether the element opens a popup, and what kind: `"menu"`, `"listbox"`, `"tree"`, `"grid"`, `"dialog"` or `"true"`.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaHasPopup = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaHasPopup
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariahaspopup
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaHasPopup
          */
         ariaHasPopup: string | null;
         /**
-         * The `ariaHidden` property of `Element`, as the specification defines it.
+         * The `aria-hidden` attribute. Whether the element and its descendants are hidden from assistive technology (`"true"`).
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaHidden = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaHidden
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariahidden
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaHidden
          */
         ariaHidden: string | null;
         /**
-         * The `ariaInvalid` property of `Element`, as the specification defines it.
+         * The `aria-invalid` attribute. Whether the value entered is invalid: `"true"`, `"false"`, `"grammar"` or `"spelling"`.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaInvalid = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaInvalid
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariainvalid
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaInvalid
          */
         ariaInvalid: string | null;
         /**
-         * The `ariaKeyShortcuts` property of `Element`, as the specification defines it.
+         * The `aria-keyshortcuts` attribute. The keyboard shortcuts that activate or focus the element, such as `"Control+S"`.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaKeyShortcuts = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaKeyShortcuts
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariakeyshortcuts
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaKeyShortcuts
          */
         ariaKeyShortcuts: string | null;
         /**
-         * The `ariaLabel` property of `Element`, as the specification defines it.
+         * The `aria-label` attribute. The element's accessible name, when no visible text gives it one.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaLabel = "Close";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaLabel
          * @see https://w3c.github.io/aria/#dom-ariamixin-arialabel
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLabel
          */
         ariaLabel: string | null;
         /**
-         * The `ariaLevel` property of `Element`, as the specification defines it.
+         * The `aria-level` attribute. The level of a heading, or of an item in a tree, counting from 1.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaLevel = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaLevel
          * @see https://w3c.github.io/aria/#dom-ariamixin-arialevel
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLevel
          */
         ariaLevel: string | null;
         /**
-         * The `ariaLive` property of `Element`, as the specification defines it.
+         * The `aria-live` attribute. How updates to the region are announced: `"off"`, `"polite"` (when the user is idle) or `"assertive"` (at once).
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaLive = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaLive
          * @see https://w3c.github.io/aria/#dom-ariamixin-arialive
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLive
          */
         ariaLive: string | null;
         /**
-         * The `ariaModal` property of `Element`, as the specification defines it.
+         * The `aria-modal` attribute. Whether the element is a modal dialog that makes everything outside it inert.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaModal = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaModal
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariamodal
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaModal
          */
         ariaModal: string | null;
         /**
-         * The `ariaMultiLine` property of `Element`, as the specification defines it.
+         * The `aria-multiline` attribute. Whether a text box accepts more than one line.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaMultiLine = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaMultiLine
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariamultiline
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaMultiLine
          */
         ariaMultiLine: string | null;
         /**
-         * The `ariaMultiSelectable` property of `Element`, as the specification defines it.
+         * The `aria-multiselectable` attribute. Whether more than one item can be selected in a listbox, grid or tree.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaMultiSelectable = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaMultiSelectable
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariamultiselectable
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaMultiSelectable
          */
         ariaMultiSelectable: string | null;
         /**
-         * The `ariaOrientation` property of `Element`, as the specification defines it.
+         * The `aria-orientation` attribute. Whether the element is laid out `"horizontal"`ly or `"vertical"`ly (a slider, a toolbar, a scroll bar).
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaOrientation = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaOrientation
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaorientation
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaOrientation
          */
         ariaOrientation: string | null;
         /**
-         * The `ariaPlaceholder` property of `Element`, as the specification defines it.
+         * The `aria-placeholder` attribute. A short hint shown in an empty text box.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaPlaceholder = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaPlaceholder
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaplaceholder
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPlaceholder
          */
         ariaPlaceholder: string | null;
         /**
-         * The `ariaPosInSet` property of `Element`, as the specification defines it.
+         * The `aria-posinset` attribute. The item's position in its set, counting from 1, when not every item is in the document.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaPosInSet = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaPosInSet
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaposinset
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPosInSet
          */
         ariaPosInSet: string | null;
         /**
-         * The `ariaPressed` property of `Element`, as the specification defines it.
+         * The `aria-pressed` attribute. The state of a toggle button: `"true"`, `"false"` or `"mixed"`.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaPressed = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaPressed
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariapressed
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPressed
          */
         ariaPressed: string | null;
         /**
-         * The `ariaReadOnly` property of `Element`, as the specification defines it.
+         * The `aria-readonly` attribute. Whether the element's value can be read but not changed.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaReadOnly = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaReadOnly
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariareadonly
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaReadOnly
          */
         ariaReadOnly: string | null;
         /**
-         * The `ariaRelevant` property of `Element`, as the specification defines it.
+         * The `aria-relevant` attribute. Which changes to a live region are announced: any of `"additions"`, `"removals"`, `"text"`, or `"all"`.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaRelevant = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaRelevant
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariarelevant
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRelevant
          */
         ariaRelevant: string | null;
         /**
-         * The `ariaRequired` property of `Element`, as the specification defines it.
+         * The `aria-required` attribute. Whether a value must be entered before a form can be submitted.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaRequired = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaRequired
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariarequired
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRequired
          */
         ariaRequired: string | null;
         /**
-         * The `ariaRoleDescription` property of `Element`, as the specification defines it.
+         * The `aria-roledescription` attribute. A human-readable description of the role, replacing the standard one ("slide" instead of "group").
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaRoleDescription = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaRoleDescription
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaroledescription
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRoleDescription
          */
         ariaRoleDescription: string | null;
         /**
-         * The `ariaRowCount` property of `Element`, as the specification defines it.
+         * The `aria-rowcount` attribute. The total number of rows in a table or grid when only some are in the document.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaRowCount = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaRowCount
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariarowcount
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowCount
          */
         ariaRowCount: string | null;
         /**
-         * The `ariaRowIndex` property of `Element`, as the specification defines it.
+         * The `aria-rowindex` attribute. The position of a row, or a cell's row, in the whole table, counting from 1.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaRowIndex = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaRowIndex
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariarowindex
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowIndex
          */
         ariaRowIndex: string | null;
         /**
-         * The `ariaRowIndexText` property of `Element`, as the specification defines it.
+         * The `aria-rowindextext` attribute. A readable version of `aria-rowindex`.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaRowIndexText = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaRowIndexText
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariarowindextext
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowIndexText
          */
         ariaRowIndexText: string | null;
         /**
-         * The `ariaRowSpan` property of `Element`, as the specification defines it.
+         * The `aria-rowspan` attribute. How many rows a cell spans.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaRowSpan = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaRowSpan
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariarowspan
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowSpan
          */
         ariaRowSpan: string | null;
         /**
-         * The `ariaSelected` property of `Element`, as the specification defines it.
+         * The `aria-selected` attribute. Whether the item is selected, in a listbox, grid, tab list or tree.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaSelected = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaSelected
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaselected
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSelected
          */
         ariaSelected: string | null;
         /**
-         * The `ariaSetSize` property of `Element`, as the specification defines it.
+         * The `aria-setsize` attribute. The number of items in the set the element belongs to, when not every item is in the document.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaSetSize = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaSetSize
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariasetsize
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSetSize
          */
         ariaSetSize: string | null;
         /**
-         * The `ariaSort` property of `Element`, as the specification defines it.
+         * The `aria-sort` attribute. How a column header's column is sorted: `"ascending"`, `"descending"`, `"other"` or `"none"`.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaSort = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaSort
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariasort
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSort
          */
         ariaSort: string | null;
         /**
-         * The `ariaValueMax` property of `Element`, as the specification defines it.
+         * The `aria-valuemax` attribute. The largest value of a range widget such as a slider.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaValueMax = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaValueMax
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariavaluemax
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueMax
          */
         ariaValueMax: string | null;
         /**
-         * The `ariaValueMin` property of `Element`, as the specification defines it.
+         * The `aria-valuemin` attribute. The smallest value of a range widget.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaValueMin = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaValueMin
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariavaluemin
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueMin
          */
         ariaValueMin: string | null;
         /**
-         * The `ariaValueNow` property of `Element`, as the specification defines it.
+         * The `aria-valuenow` attribute. The current value of a range widget.
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaValueNow = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaValueNow
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariavaluenow
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueNow
          */
         ariaValueNow: string | null;
         /**
-         * The `ariaValueText` property of `Element`, as the specification defines it.
+         * The `aria-valuetext` attribute. A readable version of the current value ("Medium" for 2).
+         *
+         * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.ariaValueText = "true";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaValueText
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariavaluetext
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueText
          */
         ariaValueText: string | null;
         /**
-         * The `getAnimations` method of `Element`, as the specification defines it.
+         * The element's running CSS animations, CSS transitions and script animations; with `subtree` in the options, those of
+         * its descendants too.
+         *
+         * Needs the Style engine in the window.
+         *
+         * @returns a list of `Animation` objects.
+         *
+         * @example
+         * ```ts
+         * const animations = element.getAnimations();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getAnimations
          * @see https://drafts.csswg.org/web-animations-1/#dom-animatable-getanimations
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getAnimations
          */
         getAnimations(options?: GetAnimationsOptions): Animation[];
         /**
-         * The `before` method of `Element`, as the specification defines it.
+         * Inserts nodes, or strings as text, just before this element, as siblings.
+         *
+         * @throws `HierarchyRequestError` (`DOMException` named `HierarchyRequestError`) if a node cannot go there.
+         *
+         * @example
+         * ```ts
+         * element.before("Note: ");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#before
          * @see https://dom.spec.whatwg.org/#dom-childnode-before
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/before
          */
         before(...nodes: (Node | string)[]): void;
         /**
-         * The `after` method of `Element`, as the specification defines it.
+         * Inserts nodes, or strings as text, just after this element, as siblings.
+         *
+         * @throws `HierarchyRequestError` (`DOMException` named `HierarchyRequestError`) if a node cannot go there.
+         *
+         * @example
+         * ```ts
+         * const hint = document.createElement("small");
+         * element.after(hint);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#after
          * @see https://dom.spec.whatwg.org/#dom-childnode-after
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/after
          */
         after(...nodes: (Node | string)[]): void;
         /**
-         * The `replaceWith` method of `Element`, as the specification defines it.
+         * Replaces this element, in its parent, with nodes or strings (as text).
+         *
+         * @throws `HierarchyRequestError` (`DOMException` named `HierarchyRequestError`) if a node cannot go there.
+         *
+         * @example
+         * ```ts
+         * element.replaceWith("Removed");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#replaceWith
          * @see https://dom.spec.whatwg.org/#dom-childnode-replacewith
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/replaceWith
          */
         replaceWith(...nodes: (Node | string)[]): void;
         /**
-         * The `remove` method of `Element`, as the specification defines it.
+         * Removes the element from its parent. It stays valid, and can be inserted again. With no parent, it does nothing.
+         *
+         * @example
+         * ```ts
+         * element.remove();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#remove
          * @see https://dom.spec.whatwg.org/#dom-childnode-remove
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/remove
          */
         remove(): void;
         /**
-         * The `previousElementSibling` property of `Element`, as the specification defines it.
+         * The element just before this one under the same parent, skipping text and comments.
+         *
+         * @returns the previous element, or null if there is none.
+         *
+         * @example
+         * ```ts
+         * const before = element.previousElementSibling;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#previousElementSibling
          * @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-previouselementsibling
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/previousElementSibling
          */
         readonly previousElementSibling: Element | null;
         /**
-         * The `nextElementSibling` property of `Element`, as the specification defines it.
+         * The element just after this one under the same parent, skipping text and comments.
+         *
+         * @returns the next element, or null if there is none.
+         *
+         * @example
+         * ```ts
+         * const after = element.nextElementSibling;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#nextElementSibling
          * @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-nextelementsibling
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/nextElementSibling
          */
         readonly nextElementSibling: Element | null;
         /**
-         * The `children` property of `Element`, as the specification defines it.
+         * The element's child elements, as a live `HTMLCollection`: only elements, not text or comments.
+         *
+         * @returns the live collection.
+         *
+         * @example
+         * ```ts
+         * const items = element.children;
+         * const count = items.length;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#children
          * @see https://dom.spec.whatwg.org/#dom-parentnode-children
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/children
          */
         readonly children: HTMLCollection;
         /**
-         * The `firstElementChild` property of `Element`, as the specification defines it.
+         * The element's first child element, skipping text and comments.
+         *
+         * @returns the first child element, or null if there is none.
+         *
+         * @example
+         * ```ts
+         * const first = element.firstElementChild;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#firstElementChild
          * @see https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/firstElementChild
          */
         readonly firstElementChild: Element | null;
         /**
-         * The `lastElementChild` property of `Element`, as the specification defines it.
+         * The element's last child element, skipping text and comments.
+         *
+         * @returns the last child element, or null if there is none.
+         *
+         * @example
+         * ```ts
+         * const last = element.lastElementChild;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#lastElementChild
          * @see https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/lastElementChild
          */
         readonly lastElementChild: Element | null;
         /**
-         * The `childElementCount` property of `Element`, as the specification defines it.
+         * The number of child elements.
+         *
+         * @returns a whole number.
+         *
+         * @example
+         * ```ts
+         * const count = element.childElementCount;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#childElementCount
          * @see https://dom.spec.whatwg.org/#dom-parentnode-childelementcount
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/childElementCount
          */
         readonly childElementCount: number;
         /**
-         * The `prepend` method of `Element`, as the specification defines it.
+         * Inserts nodes, or strings as text, before the element's first child.
+         *
+         * @throws `HierarchyRequestError` (`DOMException` named `HierarchyRequestError`) if a node cannot go there.
+         *
+         * @example
+         * ```ts
+         * element.prepend("Step 1: ");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#prepend
          * @see https://dom.spec.whatwg.org/#dom-parentnode-prepend
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/prepend
          */
         prepend(...nodes: (Node | string)[]): void;
         /**
-         * The `append` method of `Element`, as the specification defines it.
+         * Inserts nodes, or strings as text, after the element's last child. Unlike `appendChild`, it takes any number of
+         * arguments and plain strings.
+         *
+         * @throws `HierarchyRequestError` (`DOMException` named `HierarchyRequestError`) if a node cannot go there.
+         *
+         * @example
+         * ```ts
+         * const item = document.createElement("li");
+         * list.append(item, "and text");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#append
          * @see https://dom.spec.whatwg.org/#dom-parentnode-append
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/append
          */
         append(...nodes: (Node | string)[]): void;
         /**
-         * The `replaceChildren` method of `Element`, as the specification defines it.
+         * Replaces all the element's children with nodes or strings (as text). With no arguments it removes every child.
+         *
+         * @throws `HierarchyRequestError` (`DOMException` named `HierarchyRequestError`) if a node cannot go there.
+         *
+         * @example
+         * ```ts
+         * element.replaceChildren("Empty");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#replaceChildren
          * @see https://dom.spec.whatwg.org/#dom-parentnode-replacechildren
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/replaceChildren
          */
         replaceChildren(...nodes: (Node | string)[]): void;
         /**
-         * The `moveBefore` method of `Element`, as the specification defines it.
+         * Moves a node to just before `child` inside this element (to the end with `child` null), keeping its state: unlike
+         * removing and inserting it, it does not reset focus, animations or iframes.
+         *
+         * @throws `HierarchyRequestError` (`DOMException` named `HierarchyRequestError`) if the move is not allowed, including moving between documents; `NotFoundError` (`DOMException` named `NotFoundError`) if `child` is not a child of this element.
+         *
+         * @example
+         * ```ts
+         * list.moveBefore(item, null);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#moveBefore
          * @see https://dom.spec.whatwg.org/#dom-parentnode-movebefore
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore
          */
         moveBefore(node: Node, child: Node | null): void;
         /**
-         * The `querySelector` method of `Element`, as the specification defines it.
+         * The first element inside this one, in document order, that matches a CSS selector. The element itself is not a
+         * candidate.
+         *
+         * @returns the first match, or null.
+         *
+         * @throws `SyntaxError` (`DOMException` named `SyntaxError`) if the selector is not valid CSS.
+         *
+         * @example
+         * ```ts
+         * const link = element.querySelector("a[href]");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#querySelector
          * @see https://dom.spec.whatwg.org/#dom-parentnode-queryselector
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/querySelector
          */
         querySelector(selectors: string): Element | null;
         /**
-         * The `querySelectorAll` method of `Element`, as the specification defines it.
+         * All the elements inside this one that match a CSS selector, as a static list: later changes to the document do not
+         * change it.
+         *
+         * @returns a `NodeList` in document order; empty if nothing matches.
+         *
+         * @throws `SyntaxError` (`DOMException` named `SyntaxError`) if the selector is not valid CSS.
+         *
+         * @example
+         * ```ts
+         * const items = element.querySelectorAll("li.done");
+         * const count = items.length;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#querySelectorAll
          * @see https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/querySelectorAll
          */
         querySelectorAll(selectors: string): NodeList;
         /**
-         * The `assignedSlot` property of `Element`, as the specification defines it.
+         * The `<slot>` this element is shown in, when its parent has a shadow root and the slot is in an open shadow tree.
+         *
+         * @returns the slot element, or null.
+         *
+         * @example
+         * ```ts
+         * const slot = element.assignedSlot;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#assignedSlot
          * @see https://dom.spec.whatwg.org/#dom-slottable-assignedslot
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/assignedSlot
          */
         readonly assignedSlot: HTMLSlotElement | null;
         /**
-         * The `setHTMLUnsafe` method of `Element`, as the specification defines it.
+         * Parses a string as HTML, including declarative shadow roots (`<template shadowrootmode>`), and replaces the
+         * element's children with the result. "Unsafe" means nothing is sanitized: only pass HTML you trust.
+         *
+         * @example
+         * ```ts
+         * element.setHTMLUnsafe("<p>Hello</p>");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#setHTMLUnsafe
          * @see https://html.spec.whatwg.org/#dom-element-sethtmlunsafe
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/setHTMLUnsafe
          */
         setHTMLUnsafe(html: string): void;
         /**
-         * The `getHTML` method of `Element`, as the specification defines it.
+         * The element's content serialized as HTML, like `innerHTML`, with options to include shadow roots (`serializableShadowRoots`, `shadowRoots`).
+         *
+         * @returns the HTML.
+         *
+         * @example
+         * ```ts
+         * const html = element.getHTML();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getHTML
          * @see https://html.spec.whatwg.org/#dom-element-gethtml
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getHTML
          */
         getHTML(options?: GetHTMLOptions): string;
         /**
-         * The `innerHTML` property of `Element`, as the specification defines it.
+         * Everything inside the element, serialized as HTML. Setting it parses the string as HTML (as the element's content, so
+         * `<td>` works inside a `<tr>`) and replaces all the element's children with the result. Scripts in the string do not
+         * run.
+         *
+         * Note: setting it discards the old children and any listeners on them. To add without replacing, use `insertAdjacentHTML` or build nodes with `createElement`.
+         *
+         * @returns the HTML of the element's children.
+         *
+         * @example
+         * ```ts
+         * const html = element.innerHTML;
+         * element.innerHTML = "<p>Saved</p>";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#innerHTML
          * @see https://html.spec.whatwg.org/#dom-element-innerhtml
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML
          */
         innerHTML: string;
     }
@@ -9887,7 +11579,17 @@ declare module "@margen/boxlayout" {
     }
 
     /**
-     * The `DOMRectReadOnly` interface, as the specification defines it.
+     * A rectangle that cannot be changed: a position (`x`, `y`) and a size (`width`, `height`) in CSS pixels, plus the
+     * edges worked out from them (`top`, `right`, `bottom`, `left`). `DOMRect`, which geometry members return, adds setters.
+     *
+     * The width and height can be negative, which flips the rectangle: `left` is always the smaller of `x` and `x + width`,
+     * and `top` the smaller of `y` and `y + height`.
+     *
+     * @example
+     * ```ts
+     * const rect = new DOMRectReadOnly(10, 20, 100, 50);
+     * const right = rect.right;
+     * ```
      *
      * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html
      * @see https://drafts.fxtf.org/geometry/#interface-domrectreadonly
@@ -9895,93 +11597,173 @@ declare module "@margen/boxlayout" {
      */
     export class DOMRectReadOnly {
         /**
-         * The `constructor` constructor of `DOMRectReadOnly`, as the specification defines it.
+         * Makes a rectangle from its position and size. Every argument is optional and defaults to 0.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns a new rectangle.
+         *
+         * @example
+         * ```ts
+         * const rect = new DOMRectReadOnly(10, 20, 100, 50);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html#constructor
          * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-domrectreadonly
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/DOMRectReadOnly
          */
         constructor(x?: number, y?: number, width?: number, height?: number);
         /**
-         * The `fromRect` method of `DOMRectReadOnly`, as the specification defines it.
+         * Makes a rectangle from a `DOMRectInit` dictionary (`x`, `y`, `width`, `height`, each 0 when left out).
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns a new rectangle.
+         *
+         * @example
+         * ```ts
+         * const rect = DOMRectReadOnly.fromRect({ x: 10, y: 20, width: 100, height: 50 });
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html#fromRect
          * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-fromrect
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/fromRect
          */
         static fromRect(other?: DOMRectInit): DOMRectReadOnly;
         /**
-         * The `x` property of `DOMRectReadOnly`, as the specification defines it.
+         * The horizontal position of the rectangle's origin, in CSS pixels.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns the position.
+         *
+         * @example
+         * ```ts
+         * const x = rect.x;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html#x
          * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-x
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/x
          */
         readonly x: number;
         /**
-         * The `y` property of `DOMRectReadOnly`, as the specification defines it.
+         * The vertical position of the rectangle's origin, in CSS pixels.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns the position.
+         *
+         * @example
+         * ```ts
+         * const y = rect.y;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html#y
          * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-y
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/y
          */
         readonly y: number;
         /**
-         * The `width` property of `DOMRectReadOnly`, as the specification defines it.
+         * The width in CSS pixels; negative if the rectangle extends left of its origin.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns the width.
+         *
+         * @example
+         * ```ts
+         * const width = rect.width;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html#width
          * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-width
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/width
          */
         readonly width: number;
         /**
-         * The `height` property of `DOMRectReadOnly`, as the specification defines it.
+         * The height in CSS pixels; negative if the rectangle extends above its origin.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns the height.
+         *
+         * @example
+         * ```ts
+         * const height = rect.height;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html#height
          * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-height
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/height
          */
         readonly height: number;
         /**
-         * The `top` property of `DOMRectReadOnly`, as the specification defines it.
+         * The top edge: the smaller of `y` and `y + height`.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns the edge's position.
+         *
+         * @example
+         * ```ts
+         * const top = rect.top;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html#top
          * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-top
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/top
          */
         readonly top: number;
         /**
-         * The `right` property of `DOMRectReadOnly`, as the specification defines it.
+         * The right edge: the larger of `x` and `x + width`.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns the edge's position.
+         *
+         * @example
+         * ```ts
+         * const right = rect.right;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html#right
          * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-right
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/right
          */
         readonly right: number;
         /**
-         * The `bottom` property of `DOMRectReadOnly`, as the specification defines it.
+         * The bottom edge: the larger of `y` and `y + height`.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns the edge's position.
+         *
+         * @example
+         * ```ts
+         * const bottom = rect.bottom;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html#bottom
          * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-bottom
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/bottom
          */
         readonly bottom: number;
         /**
-         * The `left` property of `DOMRectReadOnly`, as the specification defines it.
+         * The left edge: the smaller of `x` and `x + width`.
          *
          * Needs the Layout engine (and Style) in the window.
          *
+         * @returns the edge's position.
+         *
+         * @example
+         * ```ts
+         * const left = rect.left;
+         * ```
+         *
          * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html#left
          * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-left
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/left
          */
         readonly left: number;
     }
@@ -10422,7 +12204,17 @@ declare module "@margen/boxlayout" {
     }
 
     /**
-     * The `DOMRect` interface, as the specification defines it.
+     * A rectangle you can change: a `DOMRectReadOnly` whose `x`, `y`, `width` and `height` can be set. It is what geometry
+     * members such as `getBoundingClientRect` return, in CSS pixels relative to the viewport. The edges (`top`, `right`,
+     * `bottom`, `left`) are inherited and follow the new values.
+     *
+     * The rectangle is a copy: changing it does not move the element it was measured from.
+     *
+     * @example
+     * ```ts
+     * const rect = new DOMRect(0, 0, 100, 50);
+     * rect.width = 200;
+     * ```
      *
      * @see https://daftscientist.github.io/margen/bun/reference/DOMRect.html
      * @see https://drafts.fxtf.org/geometry/#interface-domrect
@@ -10430,57 +12222,105 @@ declare module "@margen/boxlayout" {
      */
     export class DOMRect extends DOMRectReadOnly {
         /**
-         * The `constructor` constructor of `DOMRect`, as the specification defines it.
+         * Makes a rectangle from its position and size. Every argument is optional and defaults to 0.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns a new rectangle.
+         *
+         * @example
+         * ```ts
+         * const rect = new DOMRect(0, 0, 100, 50);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/DOMRect.html#constructor
          * @see https://drafts.fxtf.org/geometry/#dom-domrect-domrect
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/DOMRect
          */
         constructor(x?: number, y?: number, width?: number, height?: number);
         /**
-         * The `fromRect` method of `DOMRect`, as the specification defines it.
+         * Makes a rectangle from a `DOMRectInit` dictionary (`x`, `y`, `width`, `height`, each 0 when left out).
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns a new rectangle.
+         *
+         * @example
+         * ```ts
+         * const rect = DOMRect.fromRect({ width: 100, height: 50 });
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/DOMRect.html#fromRect
          * @see https://drafts.fxtf.org/geometry/#dom-domrect-fromrect
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/fromRect
          */
         static fromRect(other?: DOMRectInit): DOMRect;
         /**
-         * The `x` property of `DOMRect`, as the specification defines it.
+         * The horizontal position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns the position.
+         *
+         * @example
+         * ```ts
+         * rect.x = 10;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/DOMRect.html#x
          * @see https://drafts.fxtf.org/geometry/#dom-domrect-x
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/x
          */
         x: number;
         /**
-         * The `y` property of `DOMRect`, as the specification defines it.
+         * The vertical position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns the position.
+         *
+         * @example
+         * ```ts
+         * rect.y = 10;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/DOMRect.html#y
          * @see https://drafts.fxtf.org/geometry/#dom-domrect-y
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/y
          */
         y: number;
         /**
-         * The `width` property of `DOMRect`, as the specification defines it.
+         * The width in CSS pixels. Setting it keeps `x` and moves the right edge.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @returns the width.
+         *
+         * @example
+         * ```ts
+         * rect.width = 200;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/DOMRect.html#width
          * @see https://drafts.fxtf.org/geometry/#dom-domrect-width
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/width
          */
         width: number;
         /**
-         * The `height` property of `DOMRect`, as the specification defines it.
+         * The height in CSS pixels. Setting it keeps `y` and moves the bottom edge.
          *
          * Needs the Layout engine (and Style) in the window.
          *
+         * @returns the height.
+         *
+         * @example
+         * ```ts
+         * rect.height = 80;
+         * ```
+         *
          * @see https://daftscientist.github.io/margen/bun/reference/DOMRect.html#height
          * @see https://drafts.fxtf.org/geometry/#dom-domrect-height
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/height
          */
         height: number;
     }
@@ -10730,7 +12570,22 @@ declare module "@margen/cssstyle" {
     }
 
     /**
-     * The `CSSStyleDeclaration` interface, as the specification defines it.
+     * A block of CSS declarations: property names with their values and `!important` flags. You meet it in two places.
+     *
+     * - `element.style` is the element's inline style, the `style` attribute. It needs no engine: reading and writing it
+     *   only edits the attribute. It holds only what was set there, not the element's final style.
+     * - `window.getComputedStyle(element)` is the element's resolved style after the cascade, read-only and live. It needs
+     *   the `Style` engine.
+     *
+     * Property names are the CSS names (`background-color`, `--my-variable`), passed to `getPropertyValue`, `setProperty`
+     * and `removeProperty`.
+     *
+     * @example
+     * ```ts
+     * const style = element.style;
+     * style.setProperty("color", "rebeccapurple");
+     * const color = style.getPropertyValue("color");
+     * ```
      *
      * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleDeclaration.html
      * @see https://drafts.csswg.org/cssom/#interface-cssstyledeclaration
@@ -10738,66 +12593,149 @@ declare module "@margen/cssstyle" {
      */
     export class CSSStyleDeclaration {
         /**
-         * The `cssText` property of `CSSStyleDeclaration`, as the specification defines it.
+         * All the declarations as one string, in CSS syntax (`color: red; margin: 0px;`). Setting it replaces every declaration
+         * with those parsed from the string; anything that does not parse is dropped, as in a style sheet.
+         *
+         * @returns the declarations as text.
+         *
+         * @throws `NoModificationAllowedError` (`DOMException` named `NoModificationAllowedError`) when setting it on a computed style, which is read-only.
+         *
+         * @example
+         * ```ts
+         * const text = style.cssText;
+         * style.cssText = "color: red; margin: 0";
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleDeclaration.html#cssText
          * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-csstext
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/cssText
          */
         cssText: string;
         /**
-         * The `cssRules` property of `CSSStyleDeclaration`, as the specification defines it.
+         * Not part of any standard: always null in WebKit, and kept only for compatibility. Do not use it.
+         *
+         * @returns always null.
+         *
+         * @example
+         * ```ts
+         * const rules = style.cssRules;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleDeclaration.html#cssRules
-         * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-cssrules
+         * @see https://drafts.csswg.org/cssom/#the-cssstyledeclaration-interface
          */
         readonly cssRules: CSSRuleList | null;
         /**
-         * The `length` property of `CSSStyleDeclaration`, as the specification defines it.
+         * The number of properties declared. Shorthands count as the longhands they set: `margin: 0` counts as four.
+         *
+         * @returns a whole number.
+         *
+         * @example
+         * ```ts
+         * const count = style.length;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleDeclaration.html#length
          * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-length
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/length
          */
         readonly length: number;
         /**
-         * The `item` method of `CSSStyleDeclaration`, as the specification defines it.
+         * The name of the property at a position, counting from 0, in the order the properties were declared (longhands for
+         * shorthands).
+         *
+         * @returns the property name, or the empty string when the index is past the end.
+         *
+         * @example
+         * ```ts
+         * const name = style.item(0);
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleDeclaration.html#item
          * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-item
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/item
          */
         item(index: number): string;
         /**
-         * The `getPropertyValue` method of `CSSStyleDeclaration`, as the specification defines it.
+         * The value of a property, serialized as CSS. Shorthands are put together from their longhands when they can be.
+         *
+         * @returns the value, or the empty string if the property is not declared.
+         *
+         * @example
+         * ```ts
+         * const color = style.getPropertyValue("color");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleDeclaration.html#getPropertyValue
          * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-getpropertyvalue
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/getPropertyValue
          */
         getPropertyValue(property: string): string;
         /**
-         * The `getPropertyPriority` method of `CSSStyleDeclaration`, as the specification defines it.
+         * Whether a property is declared `!important`.
+         *
+         * @returns `"important"` if it is, otherwise the empty string.
+         *
+         * @example
+         * ```ts
+         * const priority = style.getPropertyPriority("color");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleDeclaration.html#getPropertyPriority
          * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-getpropertypriority
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/getPropertyPriority
          */
         getPropertyPriority(property: string): string;
         /**
-         * The `setProperty` method of `CSSStyleDeclaration`, as the specification defines it.
+         * Declares a property: its name, its value as CSS text, and optionally `"important"` as the priority. An empty value
+         * removes the property. A value that does not parse for the property is ignored, and the declaration stays as it was.
+         *
+         * Note: custom properties (`--name`) accept any value and keep it as written.
+         *
+         * @throws `NoModificationAllowedError` (`DOMException` named `NoModificationAllowedError`) on a computed style, which is read-only.
+         *
+         * @example
+         * ```ts
+         * style.setProperty("color", "rebeccapurple");
+         * style.setProperty("margin-top", "8px", "important");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleDeclaration.html#setProperty
          * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-setproperty
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/setProperty
          */
         setProperty(property: string, value: string, priority?: string): void;
         /**
-         * The `removeProperty` method of `CSSStyleDeclaration`, as the specification defines it.
+         * Removes a property's declaration. A shorthand removes all its longhands.
+         *
+         * @returns the value the property had, or the empty string if it was not declared.
+         *
+         * @throws `NoModificationAllowedError` (`DOMException` named `NoModificationAllowedError`) on a computed style, which is read-only.
+         *
+         * @example
+         * ```ts
+         * const old = style.removeProperty("color");
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleDeclaration.html#removeProperty
          * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-removeproperty
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/removeProperty
          */
         removeProperty(property: string): string;
         /**
-         * The `parentRule` property of `CSSStyleDeclaration`, as the specification defines it.
+         * The style rule the declarations belong to, when they come from a style sheet (`selector { ... }`). For inline and
+         * computed styles there is none.
+         *
+         * @returns the rule, or null.
+         *
+         * @example
+         * ```ts
+         * const rule = style.parentRule;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleDeclaration.html#parentRule
          * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-parentrule
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/parentRule
          */
         readonly parentRule: CSSRule | null;
     }
