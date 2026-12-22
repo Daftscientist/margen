@@ -779,7 +779,7 @@ These values parse, compute and serialize as the specifications say, and the web
 | What | Status |
 |---|---|
 | `fit-content(<length-percentage>)` in the sizing properties and `flex-basis`, `stretch(<length-percentage>)` in `flex-basis` | Laid out as the keywords `fit-content` and `stretch`: the argument is kept for the computed value only. Removed by [gap group 100](plans/gaps/fit-content-function-layout.md). |
-| `hyphenate-limit-chars` | Hyphenation reads `-webkit-hyphenate-limit-before` and `-webkit-hyphenate-limit-after`, not this. The engine has no hyphenation dictionary, so `hyphens: auto` hyphenates nothing either way ([gap group](plans/gaps/lt-hyphenation.md)). Removed with it. |
+| `hyphenate-limit-chars` | Hyphenation reads `-webkit-hyphenate-limit-before` and `-webkit-hyphenate-limit-after`, not this, so the value does not change where a word breaks, also in English text, which is [hyphenated](#hyphenation-2026-12-22). Removed when the line breaker reads it. |
 | `font-synthesis-position` | Superscript and subscript glyphs are not synthesized for a font that lacks them, whatever the value. Removed when `textshape` synthesizes them. |
 | `scroll-marker-group`, `scroll-target-group`, `scroll-axis-lock` | No scroll markers, no `::scroll-marker` or `::scroll-marker-group` boxes, no target groups, and scrolling does not lock to an axis. Removed when the features are built. |
 | `text-fit` | Text keeps its font size; no line is grown or shrunk to its container. Removed when inline layout fits lines. |
@@ -794,6 +794,6 @@ These values parse, compute and serialize as the specifications say, and the web
 
 | What | Status |
 |---|---|
-| `hyphens: auto` in English text | Works with `lang="en"` and `lang="en-US"`. The patterns are for American English, so `en-GB` and other regions are not hyphenated. A word breaks after two letters at the earliest and before three at the latest, unless the page sets other limits. |
+| `hyphens: auto` in English text | Works with `lang="en"` and `lang="en-US"`, and with `-webkit-locale` set to `en`, `en-US` or `en_US`. The patterns are for American English, so `en-GB` and other regions are not hyphenated. A word breaks after two letters at the earliest and before three at the latest, unless the page sets other limits. |
 | `hyphens: auto` in any other language | Does nothing, as in a browser without a dictionary for the language. `hyphens: manual` and soft hyphens work in every language. Removed when a host can supply patterns, or when more languages are built in ([DECISIONS.md](DECISIONS.md#2026-12-22-hyphenation-with-the-tex-patterns-for-english-built-in)). |
 | Line breaks equal to those of macOS | Not a goal. Four LayoutTests have them written into the reference and still fail ([group 66](plans/gaps/lt-hyphenation.md#result)). |

@@ -1763,6 +1763,7 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 
 - The patterns are in the source, because a crate reads no files ([ARCHITECTURE.md](ARCHITECTURE.md)) and a page should break its lines the same way on every machine.
 - Only `en`, `en-US` and `en_US` use them. British English breaks words elsewhere, so `en-GB` stays without hyphenation instead of getting wrong breaks.
+- Letter case does not matter, as in TeX: "Republic" breaks like "republic". libhyphen compares letters as they are, so WebKitGTK does not find the breaks of a word that need its capital letter. One render tree dump test shows the difference (`fast/text/hyphenate-limit-lines.html`).
 - The exceptions are stored as a bit for each position, not as strings, so that layouts on several threads can look them up without sharing a reference count.
 
 **Alternatives.**

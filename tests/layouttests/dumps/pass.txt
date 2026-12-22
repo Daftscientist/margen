@@ -903,6 +903,11 @@ fast/text/firstline/002.html
 fast/text/firstline/003.html
 fast/text/fixed-pitch-control-characters.html
 fast/text/format-control.html
+fast/text/hyphenate-avoid-orphaned-word.html
+fast/text/hyphenate-character.html
+fast/text/hyphenate-first-word.html
+fast/text/hyphenate-limit-before-after.html
+fast/text/hyphens.html
 fast/text/indic.html
 fast/text/international/001.html
 fast/text/international/002.html
