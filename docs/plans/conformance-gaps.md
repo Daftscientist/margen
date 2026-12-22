@@ -160,7 +160,7 @@ Decided for the groups below; the package that builds the group records each one
 
 1. **CSS flags that WebKit ships off.** The engine turns on a flag when the parser and the computed value are complete, and every flag whose layout or paint is not built goes in `docs/STUBS.md` (group *Turn on the CSS properties WebKit ships switched off*).
 2. **Apple-only LayoutTests.** The 55 tests of Apple Pay buttons, `-webkit-named-image` and the `-apple-system` fonts are skipped with a reason, as WebKit's GTK expectations do; they are reported as skipped, never as passing.
-3. **Reftests that need script.** The two reftests that change the page from an onload handler are listed as script-only and left out of the totals, since the engine runs no script.
+3. **Reftests that need script.** The two reftests that change the page from an onload handler are listed as script-only (`tests/reftests/needs-script.tsv`) and left out of the totals, since the engine runs no script. Done 2026-12-22.
 4. **Specification drafts.** The target is the pinned WPT revision: where its tests expect a newer draft than WebKit 2.54.3 (the `flow-start` and `flow-end` keywords of Align, 103 tests; the processing-instruction nodes of the HTML parser, 88 tests), the engine follows the tests.
 
 Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in [gaps/tests/](gaps/tests/) hold each failing test of the latest engine result exactly once. After a group is built, run the engine job, then the script; move the tests that still fail to the group of their new cause, or open a new group.
@@ -639,7 +639,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** The four tests render pixel-identical to their references, but each reference lists the test itself or a sibling as its own match reference, and the runner treats any cycle as a failure.
 - **Crates:** none (the test runner or the test lists)
 - **Files:** `scripts/run-reftests.py`
-- **Stage:** harness issue. **Effort:** 0.5 days; 8.0 tests per day. **Cause is:** checked.
+- **Stage:** harness issue. **Effort:** 0.5 days; 8.0 tests per day. **Cause is:** checked. **Status:** done (2026-12-22): all 4 tests pass in the engine job; the WPT subset gains 4 passes. The list is emptied.
 - **Also fails in WebKit:** 0 of 4 reftests.
 - **Brief:** [gaps/wpt-ref-cyclic-references.md](gaps/wpt-ref-cyclic-references.md)
 
@@ -1253,7 +1253,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** any-link-attribute-removal.html and letter-spacing-102.xht change the page from an onload handler; the engine has no JavaScript, so the page is rendered in its start state.
 - **Crates:** none (the test runner or the test lists)
 - **Files:** `scripts/run-reftests.py`; `webkit/Source/Margen/reftest.cpp`
-- **Stage:** harness issue. **Effort:** 1 days; 2.0 tests per day. **Cause is:** checked.
+- **Stage:** harness issue. **Effort:** 1 days; 2.0 tests per day. **Cause is:** checked. **Status:** done (2026-12-22): the 2 tests are left out of the totals as needing script (the first outcome the brief proposed); no pass is gained. The list is emptied.
 - **Also fails in WebKit:** 0 of 2 reftests.
 - **Brief:** [gaps/wpt-ref-needs-script.md](gaps/wpt-ref-needs-script.md)
 
