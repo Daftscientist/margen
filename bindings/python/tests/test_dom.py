@@ -331,7 +331,7 @@ class CallbackTests(Common):
 
 
 class ThreadTests(Common):
-    def test_dropping_on_another_thread_queues_the_release(self):
+    def test_dropping_on_another_thread_releases_at_once(self):
         document = margen.Window().document
         div = document.create_element("div")
         self.assertEqual(live_objects(), 2)
@@ -345,11 +345,9 @@ class ThreadTests(Common):
         worker = threading.Thread(target=drop)
         worker.start()
         worker.join()
-        self.assertEqual(_td.margen_testing_pending_releases(), 1, "queued, not released on the wrong thread")
-        self.assertEqual(live_objects(), 2)
-        margen.drain_release_queue()
-        self.assertEqual(_td.margen_testing_pending_releases(), 0)
-        self.assertEqual(live_objects(), 1, "the queued release ran on this thread: only the document is left")
+        self.assertEqual(_td.margen_testing_pending_releases(), 0, "nothing is queued: the release was handed over")
+        self.assertEqual(live_objects(), 1, "the element is gone: only the document is left")
+        self.assertEqual(margen.drain_release_queue(), 0)
         del document
         self.assertEqual(live_objects(), 0)
 
