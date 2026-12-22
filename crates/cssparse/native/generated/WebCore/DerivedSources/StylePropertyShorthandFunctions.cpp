@@ -112,11 +112,13 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyColumnCount,
         CSSPropertyID::CSSPropertyColumnFill,
         CSSPropertyID::CSSPropertyColumnGap,
+        CSSPropertyID::CSSPropertyColumnHeight,
         CSSPropertyID::CSSPropertyColumnRuleColor,
         CSSPropertyID::CSSPropertyColumnRuleStyle,
         CSSPropertyID::CSSPropertyColumnRuleWidth,
         CSSPropertyID::CSSPropertyColumnSpan,
         CSSPropertyID::CSSPropertyColumnWidth,
+        CSSPropertyID::CSSPropertyColumnWrap,
         CSSPropertyID::CSSPropertyContain,
         CSSPropertyID::CSSPropertyContainerName,
         CSSPropertyID::CSSPropertyContainerType,
@@ -148,6 +150,7 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyFloodOpacity,
         CSSPropertyID::CSSPropertyFlowTolerance,
         CSSPropertyID::CSSPropertyFontLanguageOverride,
+        CSSPropertyID::CSSPropertyFontSynthesisPosition,
         CSSPropertyID::CSSPropertyGlyphOrientationVertical,
         CSSPropertyID::CSSPropertyGridAutoColumns,
         CSSPropertyID::CSSPropertyGridAutoFlow,
@@ -161,10 +164,13 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyGridTemplateRows,
         CSSPropertyID::CSSPropertyHangingPunctuation,
         CSSPropertyID::CSSPropertyHyphenateCharacter,
+        CSSPropertyID::CSSPropertyHyphenateLimitChars,
+        CSSPropertyID::CSSPropertyHyphenateLimitLines,
         CSSPropertyID::CSSPropertyHyphens,
         CSSPropertyID::CSSPropertyImageOrientation,
         CSSPropertyID::CSSPropertyImageRendering,
         CSSPropertyID::CSSPropertyInputSecurity,
+        CSSPropertyID::CSSPropertyInteractivity,
         CSSPropertyID::CSSPropertyIsolation,
         CSSPropertyID::CSSPropertyJustifyContent,
         CSSPropertyID::CSSPropertyJustifyItems,
@@ -237,10 +243,13 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyRx,
         CSSPropertyID::CSSPropertyRy,
         CSSPropertyID::CSSPropertyScale,
+        CSSPropertyID::CSSPropertyScrollAxisLock,
         CSSPropertyID::CSSPropertyScrollBehavior,
+        CSSPropertyID::CSSPropertyScrollMarkerGroup,
         CSSPropertyID::CSSPropertyScrollSnapAlign,
         CSSPropertyID::CSSPropertyScrollSnapStop,
         CSSPropertyID::CSSPropertyScrollSnapType,
+        CSSPropertyID::CSSPropertyScrollTargetGroup,
         CSSPropertyID::CSSPropertyScrollTimelineAxis,
         CSSPropertyID::CSSPropertyScrollTimelineName,
         CSSPropertyID::CSSPropertyScrollbarColor,
@@ -279,6 +288,7 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyTextEmphasisColor,
         CSSPropertyID::CSSPropertyTextEmphasisPosition,
         CSSPropertyID::CSSPropertyTextEmphasisStyle,
+        CSSPropertyID::CSSPropertyTextFit,
         CSSPropertyID::CSSPropertyTextGroupAlign,
         CSSPropertyID::CSSPropertyTextIndent,
         CSSPropertyID::CSSPropertyTextJustify,
@@ -310,6 +320,7 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyTransitionTimingFunction,
         CSSPropertyID::CSSPropertyTranslate,
         CSSPropertyID::CSSPropertyTriggerScope,
+        CSSPropertyID::CSSPropertyUserSelect,
         CSSPropertyID::CSSPropertyVectorEffect,
         CSSPropertyID::CSSPropertyVerticalAlign,
         CSSPropertyID::CSSPropertyViewTimelineAxis,
@@ -323,6 +334,7 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyWidows,
         CSSPropertyID::CSSPropertyWillChange,
         CSSPropertyID::CSSPropertyWordBreak,
+        CSSPropertyID::CSSPropertyWordSpaceTransform,
         CSSPropertyID::CSSPropertyWrapInside,
         CSSPropertyID::CSSPropertyX,
         CSSPropertyID::CSSPropertyY,
@@ -350,7 +362,6 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyWebkitFontSizeDelta,
         CSSPropertyID::CSSPropertyWebkitHyphenateLimitAfter,
         CSSPropertyID::CSSPropertyWebkitHyphenateLimitBefore,
-        CSSPropertyID::CSSPropertyWebkitHyphenateLimitLines,
         CSSPropertyID::CSSPropertyWebkitInitialLetter,
         CSSPropertyID::CSSPropertyWebkitLineAlign,
         CSSPropertyID::CSSPropertyWebkitLineBoxContain,
@@ -379,7 +390,6 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyWebkitTextStrokeWidth,
         CSSPropertyID::CSSPropertyWebkitUserDrag,
         CSSPropertyID::CSSPropertyWebkitUserModify,
-        CSSPropertyID::CSSPropertyWebkitUserSelect,
         CSSPropertyID::CSSPropertyBorderBottomColor,
         CSSPropertyID::CSSPropertyBorderBottomLeftRadius,
         CSSPropertyID::CSSPropertyBorderBottomRightRadius,
@@ -970,6 +980,7 @@ StylePropertyShorthand fontSynthesisShorthand()
         CSSPropertyID::CSSPropertyFontSynthesisWeight,
         CSSPropertyID::CSSPropertyFontSynthesisStyle,
         CSSPropertyID::CSSPropertyFontSynthesisSmallCaps,
+        CSSPropertyID::CSSPropertyFontSynthesisPosition,
     };
     return StylePropertyShorthand(CSSPropertyID::CSSPropertyFontSynthesis, std::span { fontSynthesisProperties });
 }
@@ -1402,6 +1413,14 @@ StylePropertyShorthand scrollTimelineShorthand()
     return StylePropertyShorthand(CSSPropertyID::CSSPropertyScrollTimeline, std::span { scrollTimelineProperties });
 }
 
+StylePropertyShorthand textAlignAllShorthand()
+{
+    static const CSSPropertyID textAlignAllProperties[] = {
+        CSSPropertyID::CSSPropertyTextAlign,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyTextAlignAll, std::span { textAlignAllProperties });
+}
+
 StylePropertyShorthand textBoxShorthand()
 {
     static const CSSPropertyID textBoxProperties[] = {
@@ -1804,6 +1823,8 @@ StylePropertyShorthand shorthandForProperty(CSSPropertyID id)
         return scrollPaddingInlineShorthand();
     case CSSPropertyID::CSSPropertyScrollTimeline:
         return scrollTimelineShorthand();
+    case CSSPropertyID::CSSPropertyTextAlignAll:
+        return textAlignAllShorthand();
     case CSSPropertyID::CSSPropertyTextBox:
         return textBoxShorthand();
     case CSSPropertyID::CSSPropertyTextDecoration:
@@ -2006,6 +2027,7 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyFontWidth:
     case CSSPropertyID::CSSPropertyLineHeight:
         return StylePropertyShorthandVector{allShorthand(), fontShorthand()};
+    case CSSPropertyID::CSSPropertyFontSynthesisPosition:
     case CSSPropertyID::CSSPropertyFontSynthesisSmallCaps:
     case CSSPropertyID::CSSPropertyFontSynthesisStyle:
     case CSSPropertyID::CSSPropertyFontSynthesisWeight:
@@ -2158,6 +2180,8 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyScrollTimelineAxis:
     case CSSPropertyID::CSSPropertyScrollTimelineName:
         return StylePropertyShorthandVector{allShorthand(), scrollTimelineShorthand()};
+    case CSSPropertyID::CSSPropertyTextAlign:
+        return StylePropertyShorthandVector{allShorthand(), textAlignAllShorthand()};
     case CSSPropertyID::CSSPropertyTextBoxEdge:
     case CSSPropertyID::CSSPropertyTextBoxTrim:
         return StylePropertyShorthandVector{allShorthand(), textBoxShorthand()};
@@ -2229,7 +2253,6 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyWebkitFontSmoothing:
     case CSSPropertyID::CSSPropertyWebkitHyphenateLimitAfter:
     case CSSPropertyID::CSSPropertyWebkitHyphenateLimitBefore:
-    case CSSPropertyID::CSSPropertyWebkitHyphenateLimitLines:
     case CSSPropertyID::CSSPropertyWebkitInitialLetter:
     case CSSPropertyID::CSSPropertyWebkitLineAlign:
     case CSSPropertyID::CSSPropertyWebkitLineBoxContain:
@@ -2254,7 +2277,6 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyWebkitTextZoom:
     case CSSPropertyID::CSSPropertyWebkitUserDrag:
     case CSSPropertyID::CSSPropertyWebkitUserModify:
-    case CSSPropertyID::CSSPropertyWebkitUserSelect:
     case CSSPropertyID::CSSPropertyAccentColor:
     case CSSPropertyID::CSSPropertyAlignmentBaseline:
     case CSSPropertyID::CSSPropertyAnchorName:
@@ -2288,7 +2310,9 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyColorInterpolationFilters:
     case CSSPropertyID::CSSPropertyColorScheme:
     case CSSPropertyID::CSSPropertyColumnFill:
+    case CSSPropertyID::CSSPropertyColumnHeight:
     case CSSPropertyID::CSSPropertyColumnSpan:
+    case CSSPropertyID::CSSPropertyColumnWrap:
     case CSSPropertyID::CSSPropertyContain:
     case CSSPropertyID::CSSPropertyContainIntrinsicBlockSize:
     case CSSPropertyID::CSSPropertyContainIntrinsicInlineSize:
@@ -2320,11 +2344,14 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyHangingPunctuation:
     case CSSPropertyID::CSSPropertyHeight:
     case CSSPropertyID::CSSPropertyHyphenateCharacter:
+    case CSSPropertyID::CSSPropertyHyphenateLimitChars:
+    case CSSPropertyID::CSSPropertyHyphenateLimitLines:
     case CSSPropertyID::CSSPropertyHyphens:
     case CSSPropertyID::CSSPropertyImageOrientation:
     case CSSPropertyID::CSSPropertyImageRendering:
     case CSSPropertyID::CSSPropertyInlineSize:
     case CSSPropertyID::CSSPropertyInputSecurity:
+    case CSSPropertyID::CSSPropertyInteractivity:
     case CSSPropertyID::CSSPropertyIsolation:
     case CSSPropertyID::CSSPropertyLetterSpacing:
     case CSSPropertyID::CSSPropertyLightingColor:
@@ -2372,10 +2399,13 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyRx:
     case CSSPropertyID::CSSPropertyRy:
     case CSSPropertyID::CSSPropertyScale:
+    case CSSPropertyID::CSSPropertyScrollAxisLock:
     case CSSPropertyID::CSSPropertyScrollBehavior:
+    case CSSPropertyID::CSSPropertyScrollMarkerGroup:
     case CSSPropertyID::CSSPropertyScrollSnapAlign:
     case CSSPropertyID::CSSPropertyScrollSnapStop:
     case CSSPropertyID::CSSPropertyScrollSnapType:
+    case CSSPropertyID::CSSPropertyScrollTargetGroup:
     case CSSPropertyID::CSSPropertyScrollbarColor:
     case CSSPropertyID::CSSPropertyScrollbarGutter:
     case CSSPropertyID::CSSPropertyScrollbarWidth:
@@ -2397,13 +2427,13 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyStrokeWidth:
     case CSSPropertyID::CSSPropertyTabSize:
     case CSSPropertyID::CSSPropertyTableLayout:
-    case CSSPropertyID::CSSPropertyTextAlign:
     case CSSPropertyID::CSSPropertyTextAlignLast:
     case CSSPropertyID::CSSPropertyTextAnchor:
     case CSSPropertyID::CSSPropertyTextAutospace:
     case CSSPropertyID::CSSPropertyTextCombineUpright:
     case CSSPropertyID::CSSPropertyTextDecorationInset:
     case CSSPropertyID::CSSPropertyTextEmphasisPosition:
+    case CSSPropertyID::CSSPropertyTextFit:
     case CSSPropertyID::CSSPropertyTextGroupAlign:
     case CSSPropertyID::CSSPropertyTextIndent:
     case CSSPropertyID::CSSPropertyTextJustify:
@@ -2423,6 +2453,7 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyTransformStyle:
     case CSSPropertyID::CSSPropertyTranslate:
     case CSSPropertyID::CSSPropertyTriggerScope:
+    case CSSPropertyID::CSSPropertyUserSelect:
     case CSSPropertyID::CSSPropertyVectorEffect:
     case CSSPropertyID::CSSPropertyVerticalAlign:
     case CSSPropertyID::CSSPropertyViewTransitionClass:
@@ -2433,6 +2464,7 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyWidth:
     case CSSPropertyID::CSSPropertyWillChange:
     case CSSPropertyID::CSSPropertyWordBreak:
+    case CSSPropertyID::CSSPropertyWordSpaceTransform:
     case CSSPropertyID::CSSPropertyWordSpacing:
     case CSSPropertyID::CSSPropertyWrapInside:
     case CSSPropertyID::CSSPropertyWritingMode:

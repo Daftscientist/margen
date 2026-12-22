@@ -65,7 +65,6 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyMaxBlockSize:
     case CSSPropertyID::CSSPropertyMaxHeight:
     case CSSPropertyID::CSSPropertyMaxInlineSize:
-    case CSSPropertyID::CSSPropertyMaxLines:
     case CSSPropertyID::CSSPropertyMaxWidth:
     case CSSPropertyID::CSSPropertyObjectViewBox:
     case CSSPropertyID::CSSPropertyOffsetPath:
@@ -76,8 +75,10 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyResize:
     case CSSPropertyID::CSSPropertyRotate:
     case CSSPropertyID::CSSPropertyScale:
+    case CSSPropertyID::CSSPropertyScrollMarkerGroup:
     case CSSPropertyID::CSSPropertyScrollSnapAlign:
     case CSSPropertyID::CSSPropertyScrollSnapType:
+    case CSSPropertyID::CSSPropertyScrollTargetGroup:
     case CSSPropertyID::CSSPropertyScrollTimelineName:
     case CSSPropertyID::CSSPropertyShapeOutside:
     case CSSPropertyID::CSSPropertyStroke:
@@ -86,6 +87,7 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyTextCombineUpright:
     case CSSPropertyID::CSSPropertyTextDecorationLine:
     case CSSPropertyID::CSSPropertyTextEmphasisStyle:
+    case CSSPropertyID::CSSPropertyTextFit:
     case CSSPropertyID::CSSPropertyTextGroupAlign:
     case CSSPropertyID::CSSPropertyTextShadow:
     case CSSPropertyID::CSSPropertyTextTransform:
@@ -109,6 +111,7 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyWebkitTextDecorationsInEffect:
     case CSSPropertyID::CSSPropertyWebkitTextSecurity:
     case CSSPropertyID::CSSPropertyWhiteSpaceTrim:
+    case CSSPropertyID::CSSPropertyWordSpaceTransform:
         return CSSValueNone;
     case CSSPropertyID::CSSPropertyAlignContent:
     case CSSPropertyID::CSSPropertyAlignItems:
@@ -120,6 +123,7 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyColumnGap:
     case CSSPropertyID::CSSPropertyContainerType:
     case CSSPropertyID::CSSPropertyContent:
+    case CSSPropertyID::CSSPropertyContinue:
     case CSSPropertyID::CSSPropertyFlowTolerance:
     case CSSPropertyID::CSSPropertyFontFeatureSettings:
     case CSSPropertyID::CSSPropertyFontLanguageOverride:
@@ -200,13 +204,15 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyCaretColor:
     case CSSPropertyID::CSSPropertyClip:
     case CSSPropertyID::CSSPropertyColumnCount:
+    case CSSPropertyID::CSSPropertyColumnHeight:
     case CSSPropertyID::CSSPropertyColumnWidth:
-    case CSSPropertyID::CSSPropertyContinue:
+    case CSSPropertyID::CSSPropertyColumnWrap:
     case CSSPropertyID::CSSPropertyCursor:
     case CSSPropertyID::CSSPropertyDominantBaseline:
     case CSSPropertyID::CSSPropertyFlexBasis:
     case CSSPropertyID::CSSPropertyFontKerning:
     case CSSPropertyID::CSSPropertyFontOpticalSizing:
+    case CSSPropertyID::CSSPropertyFontSynthesisPosition:
     case CSSPropertyID::CSSPropertyFontSynthesisSmallCaps:
     case CSSPropertyID::CSSPropertyFontSynthesisStyle:
     case CSSPropertyID::CSSPropertyFontSynthesisWeight:
@@ -219,6 +225,7 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyGridRowStart:
     case CSSPropertyID::CSSPropertyHeight:
     case CSSPropertyID::CSSPropertyHyphenateCharacter:
+    case CSSPropertyID::CSSPropertyHyphenateLimitChars:
     case CSSPropertyID::CSSPropertyImageRendering:
     case CSSPropertyID::CSSPropertyInlineSize:
     case CSSPropertyID::CSSPropertyInputSecurity:
@@ -226,12 +233,14 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyInsetBlockStart:
     case CSSPropertyID::CSSPropertyInsetInlineEnd:
     case CSSPropertyID::CSSPropertyInsetInlineStart:
+    case CSSPropertyID::CSSPropertyInteractivity:
     case CSSPropertyID::CSSPropertyIsolation:
     case CSSPropertyID::CSSPropertyJustifySelf:
     case CSSPropertyID::CSSPropertyLeft:
     case CSSPropertyID::CSSPropertyLineBreak:
     case CSSPropertyID::CSSPropertyMaskBorderWidth:
     case CSSPropertyID::CSSPropertyMaskSize:
+    case CSSPropertyID::CSSPropertyMaxLines:
     case CSSPropertyID::CSSPropertyMinHeight:
     case CSSPropertyID::CSSPropertyMinWidth:
     case CSSPropertyID::CSSPropertyOffsetAnchor:
@@ -248,6 +257,7 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyRubyOverhang:
     case CSSPropertyID::CSSPropertyRx:
     case CSSPropertyID::CSSPropertyRy:
+    case CSSPropertyID::CSSPropertyScrollAxisLock:
     case CSSPropertyID::CSSPropertyScrollBehavior:
     case CSSPropertyID::CSSPropertyScrollPaddingBlockEnd:
     case CSSPropertyID::CSSPropertyScrollPaddingBlockStart:
@@ -274,6 +284,7 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyTimelineTriggerSource:
     case CSSPropertyID::CSSPropertyTop:
     case CSSPropertyID::CSSPropertyTouchAction:
+    case CSSPropertyID::CSSPropertyUserSelect:
     case CSSPropertyID::CSSPropertyViewTimelineInset:
     case CSSPropertyID::CSSPropertyWebkitColumnAxis:
     case CSSPropertyID::CSSPropertyWebkitCursorVisibility:
@@ -459,7 +470,7 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyY:
         return CSSPrimitiveValue::Raw { CSSUnitType::CSS_PX, 0 };
     case CSSPropertyID::CSSPropertyDynamicRangeLimit:
-    case CSSPropertyID::CSSPropertyWebkitHyphenateLimitLines:
+    case CSSPropertyID::CSSPropertyHyphenateLimitLines:
         return CSSValueNoLimit;
     case CSSPropertyID::CSSPropertyEmptyCells:
         return CSSValueShow;
@@ -553,8 +564,6 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
         return CSSValueBefore;
     case CSSPropertyID::CSSPropertyWebkitUserModify:
         return CSSValueReadOnly;
-    case CSSPropertyID::CSSPropertyWebkitUserSelect:
-        return CSSValueText;
     case CSSPropertyID::CSSPropertyCornerBottomLeftShape:
     case CSSPropertyID::CSSPropertyCornerBottomRightShape:
     case CSSPropertyID::CSSPropertyCornerEndEndShape:

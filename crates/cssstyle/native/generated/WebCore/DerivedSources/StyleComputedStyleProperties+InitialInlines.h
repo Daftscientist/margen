@@ -401,6 +401,11 @@ inline Style::GapGutter ComputedStyleProperties::initialColumnGap()
     return CSS::Keyword::Normal { };
 }
 
+constexpr Style::ColumnHeight ComputedStyleProperties::initialColumnHeight()
+{
+    return CSS::Keyword::Auto { };
+}
+
 inline Style::Color ComputedStyleProperties::initialColumnRuleColor()
 {
     return CSS::Keyword::Currentcolor { };
@@ -419,6 +424,11 @@ constexpr ColumnSpan ComputedStyleProperties::initialColumnSpan()
 constexpr Style::ColumnWidth ComputedStyleProperties::initialColumnWidth()
 {
     return CSS::Keyword::Auto { };
+}
+
+constexpr ColumnWrap ComputedStyleProperties::initialColumnWrap()
+{
+    return ColumnWrap::Auto;
 }
 
 constexpr Style::Contain ComputedStyleProperties::initialContain()
@@ -448,7 +458,7 @@ constexpr ContentVisibility ComputedStyleProperties::initialContentVisibility()
 
 constexpr OverflowContinue ComputedStyleProperties::initialOverflowContinue()
 {
-    return OverflowContinue::Auto;
+    return OverflowContinue::Normal;
 }
 
 inline Style::CounterIncrement ComputedStyleProperties::initialCounterIncrement()
@@ -582,6 +592,11 @@ inline Style::FontLanguageOverride ComputedStyleProperties::initialFontLanguageO
     return CSS::Keyword::Normal { };
 }
 
+constexpr FontSynthesisLonghandValue ComputedStyleProperties::initialFontSynthesisPosition()
+{
+    return FontSynthesisLonghandValue::Auto;
+}
+
 constexpr Style::SVGGlyphOrientationVertical ComputedStyleProperties::initialGlyphOrientationVertical()
 {
     return Style::SVGGlyphOrientationVertical::Auto;
@@ -647,6 +662,16 @@ inline Style::HyphenateCharacter ComputedStyleProperties::initialHyphenateCharac
     return CSS::Keyword::Auto { };
 }
 
+constexpr Style::HyphenateLimitChars ComputedStyleProperties::initialHyphenateLimitChars()
+{
+    return CSS::Keyword::Auto { };
+}
+
+constexpr Style::HyphenateLimitLines ComputedStyleProperties::initialHyphenateLimitLines()
+{
+    return CSS::Keyword::NoLimit { };
+}
+
 constexpr Hyphens ComputedStyleProperties::initialHyphens()
 {
     return Hyphens::Manual;
@@ -665,6 +690,11 @@ constexpr ImageRendering ComputedStyleProperties::initialImageRendering()
 constexpr InputSecurity ComputedStyleProperties::initialInputSecurity()
 {
     return InputSecurity::Auto;
+}
+
+constexpr Interactivity ComputedStyleProperties::initialInteractivity()
+{
+    return Interactivity::Auto;
 }
 
 constexpr Isolation ComputedStyleProperties::initialIsolation()
@@ -786,7 +816,7 @@ constexpr MathStyle ComputedStyleProperties::initialMathStyle()
 
 constexpr Style::MaximumLines ComputedStyleProperties::initialMaxLines()
 {
-    return CSS::Keyword::None { };
+    return CSS::Keyword::Auto { };
 }
 
 constexpr BlendMode ComputedStyleProperties::initialBlendMode()
@@ -993,9 +1023,19 @@ inline Style::Scale ComputedStyleProperties::initialScale()
     return CSS::Keyword::None { };
 }
 
+constexpr ScrollAxisLock ComputedStyleProperties::initialScrollAxisLock()
+{
+    return ScrollAxisLock::Auto;
+}
+
 constexpr Style::ScrollBehavior ComputedStyleProperties::initialScrollBehavior()
 {
     return Style::ScrollBehavior::Auto;
+}
+
+constexpr ScrollMarkerGroup ComputedStyleProperties::initialScrollMarkerGroup()
+{
+    return ScrollMarkerGroup::None;
 }
 
 constexpr Style::ScrollSnapAlign ComputedStyleProperties::initialScrollSnapAlign()
@@ -1011,6 +1051,11 @@ constexpr ScrollSnapStop ComputedStyleProperties::initialScrollSnapStop()
 constexpr Style::ScrollSnapType ComputedStyleProperties::initialScrollSnapType()
 {
     return CSS::Keyword::None { };
+}
+
+constexpr ScrollTargetGroup ComputedStyleProperties::initialScrollTargetGroup()
+{
+    return ScrollTargetGroup::None;
 }
 
 inline Style::ScrollbarColor ComputedStyleProperties::initialScrollbarColor()
@@ -1197,6 +1242,11 @@ inline Style::TextEmphasisStyle ComputedStyleProperties::initialTextEmphasisStyl
     return CSS::Keyword::None { };
 }
 
+constexpr Style::TextFit ComputedStyleProperties::initialTextFit()
+{
+    return CSS::Keyword::None { };
+}
+
 constexpr TextGroupAlign ComputedStyleProperties::initialTextGroupAlign()
 {
     return TextGroupAlign::None;
@@ -1306,6 +1356,11 @@ constexpr UnicodeBidi ComputedStyleProperties::initialUnicodeBidi()
     return UnicodeBidi::Normal;
 }
 
+constexpr UserSelect ComputedStyleProperties::initialUserSelect()
+{
+    return UserSelect::Auto;
+}
+
 constexpr VectorEffect ComputedStyleProperties::initialVectorEffect()
 {
     return VectorEffect::None;
@@ -1354,6 +1409,11 @@ inline Style::WillChange ComputedStyleProperties::initialWillChange()
 constexpr WordBreak ComputedStyleProperties::initialWordBreak()
 {
     return WordBreak::Normal;
+}
+
+constexpr WordSpaceTransform ComputedStyleProperties::initialWordSpaceTransform()
+{
+    return WordSpaceTransform::None;
 }
 
 constexpr WrapInside ComputedStyleProperties::initialWrapInside()
@@ -1473,11 +1533,6 @@ constexpr Style::HyphenateLimitEdge ComputedStyleProperties::initialHyphenateLim
     return CSS::Keyword::Auto { };
 }
 
-constexpr Style::HyphenateLimitLines ComputedStyleProperties::initialHyphenateLimitLines()
-{
-    return CSS::Keyword::NoLimit { };
-}
-
 constexpr Style::WebkitInitialLetter ComputedStyleProperties::initialInitialLetter()
 {
     return CSS::Keyword::Normal { };
@@ -1574,11 +1629,6 @@ constexpr UserDrag ComputedStyleProperties::initialUserDrag()
 constexpr UserModify ComputedStyleProperties::initialUserModify()
 {
     return UserModify::ReadOnly;
-}
-
-constexpr UserSelect ComputedStyleProperties::initialUserSelect()
-{
-    return UserSelect::Text;
 }
 
 inline Style::Color ComputedStyleProperties::initialBorderBottomColor()
