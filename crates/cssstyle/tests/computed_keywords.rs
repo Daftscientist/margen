@@ -93,3 +93,23 @@ fn overflow_clip_stays_clip_next_to_a_scrolling_axis() {
         ("overflow", "hidden visible", "hidden auto"),
     ]);
 }
+
+#[test]
+fn anchor_center_is_a_value_of_the_self_properties_only() {
+    // css/css-align/parsing/align-items-invalid.html and justify-items-invalid.html. The cssparse crate parses without the
+    // anchor positioning setting, which turns the keyword off everywhere, so this is checked on a document.
+    check(&[
+        ("align-self", "anchor-center", "anchor-center"),
+        ("align-self", "safe anchor-center", "safe anchor-center"),
+        ("justify-self", "anchor-center", "anchor-center"),
+        ("justify-self", "unsafe anchor-center", "unsafe anchor-center"),
+        ("align-items", "safe center", "safe center"),
+        ("justify-items", "safe center", "safe center"),
+    ]);
+    for property in ["align-items", "justify-items"] {
+        let initial = computed(property, "");
+        for value in ["anchor-center", "safe anchor-center", "unsafe anchor-center"] {
+            assert_eq!(computed(property, value), initial, "{property}: {value}");
+        }
+    }
+}

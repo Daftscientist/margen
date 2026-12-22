@@ -52,6 +52,10 @@ auto Blending<FontStyle>::blend(const FontStyle& a, const FontStyle& b, const Bl
     if (!a.platformSlope() && !b.platformSlope())
         return CSS::Keyword::Normal { };
 
+    // Blending goes through the angle, which would turn the keyword `oblique` into `oblique 14deg`.
+    if (a == b && context.isReplace())
+        return a;
+
     return Style::blend(a.angle().value_or(FontStyle::Angle { 0 }), b.angle().value_or(FontStyle::Angle { 0 }), context);
 }
 

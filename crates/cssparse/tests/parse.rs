@@ -483,3 +483,9 @@ fn values_the_newer_drafts_leave_out() {
     assert_rejects("cursor", &["radial-gradient(red, blue), pointer", "light-dark(linear-gradient(red), none), pointer"]);
     assert_rejects("opacity", &["auto"]);
 }
+
+#[test]
+fn content_alignment_takes_a_baseline_across_the_block_axis_only() {
+    assert_round_trips("align-content", &["baseline", "last baseline"]);
+    assert_rejects("justify-content", &["baseline", "first baseline", "last baseline"]);
+}
