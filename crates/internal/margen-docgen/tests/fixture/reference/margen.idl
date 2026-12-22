@@ -1,0 +1,55 @@
+// Test input: a few Margen-only interfaces in the shape of docs/reference/margen.idl.
+
+enum ColorScheme { "light", "dark" };
+
+dictionary WindowInit {
+    DOMString html;
+    USVString url;
+    DOMString contentType = "text/html";
+    unsigned long width = 1280;
+    ColorScheme colorScheme = "light";
+    sequence<Engine> engines = [];
+};
+
+[Package=margen] interface Window : EventTarget {
+    constructor(WindowInit init);
+    readonly attribute Document document;
+    readonly attribute long innerWidth;
+    undefined advance(double ms);
+};
+
+[Package=margen] interface Engine {
+    readonly attribute DOMString name;
+};
+
+[Package=margen-cssstyle] interface Style : Engine {
+    constructor();
+};
+
+dictionary LoadRequest {
+    required USVString url;
+};
+
+dictionary LoadResponse {
+    unsigned short status = 200;
+    sequence<octet> body = [];
+};
+
+callback LoadHook = LoadResponse (LoadRequest request);
+
+dictionary LoadOptions {
+    boolean cors = true;
+    boolean csp = true;
+};
+
+[Package=margen] interface Load : Engine {
+    constructor(LoadHook hook, optional LoadOptions options = {});
+};
+
+[Package=margen-paintlist] interface DisplayList {
+    readonly attribute unsigned long length;
+};
+
+[Package=margen-paintlist] namespace paintlist {
+    DisplayList record((Window or Element) target);
+};
