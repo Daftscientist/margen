@@ -2030,3 +2030,28 @@ Fixes that also change normal grids. The first four and the last were each confi
 **A byte order mark is not text.** `Page::loadHTML` decoded the three bytes at the start of a file as a character, which opened the body before the DOCTYPE. 22 test files (21 of flexbox) start with one. The mark is now removed, as the [Encoding Standard](https://encoding.spec.whatwg.org/#utf-8-decode) says.
 
 **Result.** 471 more tests of `css/css-grid` pass (2,540 of 2,601) and 23 of `css/css-flexbox`. The 61 that remain are in groups 110 to 114 of the [gap list](plans/conformance-gaps.md).
+
+## 2026-12-22: block layout next to floats (gap-block-floats)
+
+**Problem.** A block beside a float has to choose its width, its position and whether it fits, and these three used three different rules for margins. Clearance was decided before all collapsing margins were known. Several web-platform-tests in this area contradict browsers, LayoutTests or each other.
+
+**Decision.**
+
+- **One rule for margins beside floats.** On each side the float and the margin overlap, and the larger one counts. A negative margin pulls the box out of its container only on a side without a float. A float without width counts as a float there, but only while the box makes room for another float; when no float takes room, margins work as if there were none. The three places call the same two functions.
+- **A box without width stays beside a float that leaves no room, unless it has a negative margin.** The specification leaves this to the browser. Chrome does the same. It holds on both sides and also when the float is wider than the container.
+- **Clearance follows CSS 2.2, 9.5.2.** The position of a block is estimated from every margin that collapses with it, through empty siblings and cleared descendants. A cleared descendant whose margins do not take it past the float gets clearance, and its margins no longer count. There is one exception in the estimate: when only the descendant's own negative margin takes it above the end of the float, the margin stays in, because the first layout of the block has to start above the end of the float to see it.
+- **A test that no browser passes does not change WebKit's behaviour when a LayoutTest or real pages depend on it:**
+
+| Web-platform-tests that fail | What they want | Why Margen does not |
+|---|---|---|
+| `css/CSS2/floats/floats-rule3-outside-left-002.xht`, `-right-002.xht` | A float wider than its container moves below a float outside of the container | `fast/block/float/non-intrusive-float-overlap.html` has the same boxes and wants the overlap; WebKit added it for a real page |
+| `css/CSS2/floats/floats-rule7-outside-left-001.xht`, `-right-001.xht` | A float that is too wide moves down although it is at the edge of its container | CSS 2.2, 9.5.1 rule 7 allows it to stick out there |
+| `css/CSS2/floats/floats-wrap-bfc-with-margin-008.tentative.html`, `-009` | A box that overflows its container moves below a float outside of the container | Every browser lets it overlap, and the tests are tentative |
+
+- **`max-height` does not stop margins from collapsing.** `max-height-separates-margin.html` and `margin-collapse-038.xht` want opposite things. The second one passes today, and a baseline only improves. WebKit trunk, Chrome and Firefox chose the first. To follow them, replace `<=` with `==` in `undoBottomMarginCollapsingIfNeeded` (`RenderBlockFlowLayout.cpp`), and record the test that stops passing in [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
+
+**Alternatives.**
+- Laying out a block a second time when the clearance of a descendant turns out wrong. Rejected: the first, wrong layout confirms itself, because clearance removes the margin that would have shown the mistake.
+- Moving wide floats and boxes below every float they touch, as the text of the specification can be read. Rejected for the reasons in the table.
+
+**Result.** 8 more web-platform-tests (20,074 to 20,082 of 21,756) and 2 more LayoutTests (1,440 to 1,442 of 1,682) pass, with no regression, and the render tree dumps are unchanged. Seven fixes of WebKit after 2.54.3 are in, in whole or in part: `327784@main` and `327832@main` (floats without room and with fractional heights), `327697@main` and `327709@main` (floats in lines; the second one with an addition: a float that sticks out of its container still may not pass a float of the other side, CSS 2.2, 9.5.1 rule 3), and the parts of `328905@main`, `328929@main` and `328950@main` that concern `min-height` and `aspect-ratio`.

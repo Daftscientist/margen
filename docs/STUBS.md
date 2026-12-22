@@ -863,3 +863,12 @@ Grid lanes (`display: grid-lanes`, CSS Grid 3) lay out as the draft of the pinne
 | The `grid-lanes` shorthand | Not parsed. The longhands `grid-template-columns`, `grid-template-rows`, `grid-lanes-direction` and `grid-lanes-pack` are. Its tests are in `css/css-grid/tentative/parsing/`, which the runner does not read. Removed when the shorthand is added to `CSSProperties.json`. |
 | A check box or radio button as a stretched grid item | Keeps its 12px: the theme writes the size into the computed style. Removed by [gap group 112](plans/gaps/grid-form-control-items.md). |
 | Vertical text in a grid with a fixed height | The minimum content width of the grid is computed as if the height had no limit, so the text does not wrap there. It wraps in the layout itself. Removed by [gap group 113](plans/gaps/grid-track-sizing-cycles.md). |
+
+## Block layout next to floats (2026-12-22)
+
+| What | Status |
+|---|---|
+| Bottom margin of the last child of a box that `max-height` makes shorter | Collapses through the box, as in WebKit 2.54.3. Chrome, Firefox and WebKit trunk keep it inside. Two web-platform-tests contradict each other here ([DECISIONS.md](DECISIONS.md#2026-12-22-block-layout-next-to-floats-gap-block-floats)). |
+| A float inside an inline box with `position: relative`, or with a layer (a filter, for example) | Laid out in the right place and painted without the offset or the filter, as in WebKit. Removed when blocks paint such floats with their inline box ([group 83](plans/gaps/wpt-ref-block-in-inline.md#result)). |
+| List marker of an item whose text is in a flex container | Placed from the start of the container in the first layout, because the position of the flex item is not known yet. Wrong when the first flex item is not at the start (`justify-content: center`, for example). |
+| `line-fit-edge` | Off, as in WebKit. `text-box-edge` has an effect with `text-box-trim` only, as the current draft says. |

@@ -8,7 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | layout |
 | Crates | `boxlayout` |
 | Effort estimate | 2.5 days |
-| How sure the cause is | probable (test and failure line read; engine code not traced to the line) |
+| How sure the cause is | checked (every test rendered next to its reference; see the result below) |
 
 ### Cause
 
@@ -19,6 +19,16 @@ The trim of the first and last line is computed from the font metrics of the tex
 1. Diff the 4 renders; fix the edge metrics.
 
 Start by running the tests of this group in the engine job (`scripts/margen-engine --steps build,wpt,layouttests`) and reading the first failure line of three of them, to confirm the cause above before you change code.
+
+### Result
+
+Done on 2026-12-22 (package `gap-block-floats`): 0 of 4 pass, and none of the four shows a fault of the trim itself.
+
+| Test | Cause | State |
+|---|---|---|
+| `text-box-trim-with-underline3` | The reference has the trim of a macOS font written into it (6px). DejaVu Sans Mono, the monospace font here, is trimmed by 5px. With every line of the reference 1px lower, 16 pixels differ, which is inside the difference the test allows. | Fails. The layout is right for this font. |
+| `text-box-edge-no-half-leading-simple`, `text-box-edge-no-half-leading-with-line-height-simple` | They ask for a difference that an older draft gave: `text-box-edge` alone changed the line box. In the current draft that is the job of `line-fit-edge`, and `text-box-edge` does nothing without `text-box-trim`. | Fail; WebKit skips them. |
+| `text-box-edge-with-margin-padding-border-simple` | Asks for a difference too, from `line-fit-edge`. The property is switched off, as in WebKit ([282024](https://webkit.org/b/282024)). | Fails, also in WebKit trunk. |
 
 ### Done when
 

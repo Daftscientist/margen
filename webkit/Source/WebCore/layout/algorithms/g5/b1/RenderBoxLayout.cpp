@@ -366,36 +366,16 @@ LayoutUnit RenderBox::constrainContentBoxLogicalHeightByMinMax(LayoutUnit logica
 
 LayoutUnit RenderBox::shrinkLogicalWidthToAvoidFloats(LayoutUnit childMarginStart, LayoutUnit childMarginEnd, const RenderBlock& containingBlock, std::optional<LayoutUnit> logicalHeight) const
 {
-    LayoutUnit logicalTopPosition = logicalTop();
+    auto availableLogicalWidth = containingBlock.availableLogicalWidthForContent();
+    CheckedPtr blockFlow = dynamicDowncast<RenderBlockFlow>(containingBlock);
+    if (!blockFlow)
+        return availableLogicalWidth - childMarginStart - childMarginEnd;
+
+    // On each side the margin and the float overlap, so the larger one decides how much room is left for the border box.
     auto resolvedLogicalHeight = logicalHeight.value_or(containingBlock.logicalHeightForChild(*this));
-    LayoutUnit result = containingBlock.availableLogicalWidthForLine(logicalTopPosition, resolvedLogicalHeight) - childMarginStart - childMarginEnd;
-
-    // We need to see if margins on either the start side or the end side can contain the floats in question. If they can,
-    // then just using the line width is inaccurate. In the case where a float completely fits, we don't need to use the line
-    // offset at all, but can instead push all the way to the content edge of the containing block. In the case where the float
-    // doesn't fit, we can use the line offset, but we need to grow it by the margin to reflect the fact that the margin was
-    // "consumed" by the float. Negative margins aren't consumed by the float, and so we ignore them.
-    if (childMarginStart > 0) {
-        LayoutUnit startContentSide = containingBlock.startOffsetForContent();
-        LayoutUnit startContentSideWithMargin = startContentSide + childMarginStart;
-        LayoutUnit startOffset = containingBlock.startOffsetForLine(logicalTopPosition, resolvedLogicalHeight);
-        if (startOffset > startContentSideWithMargin)
-            result += childMarginStart;
-        else
-            result += startOffset - startContentSide;
-    }
-
-    if (childMarginEnd > 0) {
-        LayoutUnit endContentSide = containingBlock.endOffsetForContent();
-        LayoutUnit endContentSideWithMargin = endContentSide + childMarginEnd;
-        LayoutUnit endOffset = containingBlock.endOffsetForLine(logicalTopPosition, resolvedLogicalHeight);
-        if (endOffset > endContentSideWithMargin)
-            result += childMarginEnd;
-        else
-            result += endOffset - endContentSide;
-    }
-
-    return result;
+    auto startInset = blockFlow->startInsetForFloatAvoider(childMarginStart, logicalTop(), resolvedLogicalHeight);
+    auto endInset = blockFlow->endInsetForFloatAvoider(childMarginEnd, logicalTop(), resolvedLogicalHeight);
+    return std::max(0_lu, availableLogicalWidth - startInset - endInset);
 }
 
 LayoutUnit RenderBox::containingBlockLogicalHeightForContent(AvailableLogicalHeightType heightType) const
@@ -1027,12 +1007,15 @@ void RenderBox::computeInlineDirectionMargins(const RenderBlock& containingBlock
         // Case Three: The object is being pushed to the end of the containing block's available logical width.
         auto pushToEndFromTextAlign = justifySelfYieldsToTextAlign && !marginEndLength.isAuto() && ((!containingBlockStyle.writingMode().isBidiLTR() && containingBlockStyle.textAlign() == Style::TextAlign::WebKitLeft)
             || (containingBlockStyle.writingMode().isBidiLTR() && containingBlockStyle.textAlign() == Style::TextAlign::WebKitRight));
-        if ((marginStartLength.isAuto() || pushToEndFromTextAlign) && childWidth < containerWidthForMarginAuto) {
+        // The start margin takes up all the space that the box and its end margin leave, but it never becomes negative (CSS 2.2, 10.3.3).
+        auto startMarginAbsorbsFreeSpace = marginStartLength.isAuto() && !marginEndLength.isAuto();
+        if (startMarginAbsorbsFreeSpace || (pushToEndFromTextAlign && childWidth < containerWidthForMarginAuto)) {
             marginEnd = computeOrTrimInlineMargin(containingBlock, Style::MarginTrimSide::InlineEnd, [&] {
                 return Style::evaluate<LayoutUnit>(marginEndLength, containerWidthForMarginAuto, zoomFactor);
             });
             marginStart = computeOrTrimInlineMargin(containingBlock, Style::MarginTrimSide::InlineStart, [&] {
-                return containerWidthForMarginAuto - childWidth - marginEnd;
+                auto freeSpace = containerWidthForMarginAuto - childWidth - marginEnd;
+                return startMarginAbsorbsFreeSpace ? std::max(0_lu, freeSpace) : freeSpace;
             });
             return true;
         }

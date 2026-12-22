@@ -24,14 +24,16 @@ Start by running the tests of this group in the engine job (`scripts/margen-engi
 
 ### Result
 
-Done on 2026-12-22 (package `gap-inline-floats`): 0 of 6 pass. The cause was right for five tests, the files were not: the code is `computedClearDeltaForChild` and `clearFloatsIfNeeded` (`webkit/Source/WebCore/layout/algorithms/g5/b4/RenderBlockFlowLayout.cpp`) and `RenderBox::shrinkLogicalWidthToAvoidFloats`, outside this package. WebKit trunk fails all six. The list keeps the 6 tests that do not pass in this tree.
+Done on 2026-12-22 (package `gap-block-floats`): 3 of 6 pass. The code is in `RenderBlockFlow` and `RenderBox`, not in the layout core: `startInsetForFloatAvoider` and `endInsetForFloatAvoider` (`webkit/Source/WebCore/layout/algorithms/g5/b4/RenderBlockFlowLayout.cpp`) say how far the box is from each edge of its container, and the width, the position and the test whether the box fits all use them. The list keeps the 3 tests that do not pass.
 
 | Test | Cause | State |
 |---|---|---|
-| `new-fc-beside-float-with-margin-rtl` | A negative margin on the side of the float still makes the box wider (`shrinkLogicalWidthToAvoidFloats` subtracts it from the free width), so the box does not fit beside the float and moves below it. | Fails, also in WebKit trunk. |
-| `floats-wrap-bfc-006` | The floats are right. The table grows to the width of its caption (190px), the reference keeps the table at the width of its cell (100px). | Fails, also in WebKit trunk. Table layout, not floats. |
-| `floats-wrap-bfc-with-margin-006`, `-007` | `computedClearDeltaForChild` compares the border box with the room inside the container. A negative margin on the side without a float gives more room, which is not counted, so the box moves below the float. | Fail, also in WebKit trunk. |
-| `floats-wrap-bfc-with-margin-008`, `-009` | The float only covers the margin of the parent, so the container has its full width free and the function returns before it looks at the box, which overflows onto the float. | Fail, also in WebKit trunk. |
+| `new-fc-beside-float-with-margin-rtl` | A negative margin on the side of the float made the box wider, so it did not fit beside the float. A float takes up the margin next to it, negative or not. | Passes. |
+| `floats-wrap-bfc-with-margin-006`, `-007` | A negative margin on the side without a float gives the box more room, which was not counted. | Pass. No current browser passes them. |
+| `floats-wrap-bfc-006` | The floats are right. The table grows to the width of its caption (190px), the reference keeps the table at the width of its cell (100px). | Fails, also in Chrome and Safari. Table layout, not floats. |
+| `floats-wrap-bfc-with-margin-008`, `-009` | The float covers only the margin of the parent, so the container has its full width free, and the box overflows its container onto the float. | Fail, also in Chrome, Firefox and Safari. Kept as browsers have it ([DECISIONS.md](../../DECISIONS.md#2026-12-22-block-layout-next-to-floats-gap-block-floats)). |
+
+The same change fixed `css/css-display/display-flow-root-002.html` (a box without width between two floats that overlap its line) and the LayoutTest `fast/block/float/float-avoider-with-negative-margin.html` of [group 54](lt-floats-legacy.md#result).
 
 ### Done when
 

@@ -84,7 +84,6 @@ public:
     };
     using List = Vector<Item>;
     const List& list() const LIFETIME_BOUND { return m_list; }
-    const Item* last() const LIFETIME_BOUND { return list().isEmpty() ? nullptr : &m_list.last(); }
 
     void add(Item);
     bool remove(const Box&);
@@ -96,10 +95,14 @@ public:
 
     std::optional<LayoutUnit> highestPositionOnBlockAxis() const;
     std::optional<LayoutUnit> lowestPositionOnBlockAxis(Clear = Clear::Both) const;
+    // A new float cannot start above it. It is not necessarily the top of the last item in the list (see add()).
+    std::optional<LayoutUnit> lowestTopPositionOnBlockAxis() const { return m_lowestTopPositionOnBlockAxis; }
 
     void shrinkToFit();
 
 private:
+    void computeLowestTopPositionOnBlockAxis();
+
     CheckedRef<const ElementBox> m_blockFormattingContextRoot;
     List m_list;
     enum class PositionType : bool {
@@ -107,14 +110,18 @@ private:
         End
     };
     EnumSet<PositionType> m_positionTypes;
+    std::optional<LayoutUnit> m_lowestTopPositionOnBlockAxis;
     WritingMode m_writingMode;
 };
 
 inline bool PlacedFloats::remove(const Box& floatBox)
 {
-    return m_list.removeFirstMatching([&floatBox](auto& placedFloatItem) {
+    auto hasRemoved = m_list.removeFirstMatching([&floatBox](auto& placedFloatItem) {
         return placedFloatItem.layoutBox() == &floatBox;
     });
+    if (hasRemoved)
+        computeLowestTopPositionOnBlockAxis();
+    return hasRemoved;
 }
 
 inline bool PlacedFloats::hasStartPositioned() const
