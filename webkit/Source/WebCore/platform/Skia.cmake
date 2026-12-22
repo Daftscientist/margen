@@ -26,6 +26,7 @@ list(APPEND WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/skia/SkiaGPUAtlas.h
     platform/graphics/skia/SkiaGPUBridge.h
     platform/graphics/skia/SkiaGPUTypes.h
+    platform/graphics/skia/SkiaFontBackend.h
     platform/graphics/skia/SkiaHarfBuzzFont.h
     platform/graphics/skia/SkiaHarfBuzzFontCache.h
     platform/graphics/skia/SkiaImageAtlasLayout.h

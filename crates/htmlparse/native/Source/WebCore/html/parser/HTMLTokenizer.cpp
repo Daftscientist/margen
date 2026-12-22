@@ -41,7 +41,7 @@ using namespace HTMLNames;
 // The character the input stream preprocessor hands out at the end of closed input: a null character, which
 // InputStreamPreprocessor only lets through at the end of the file. Upstream borrows the CSS tokenizer's constant of the
 // same name and value (CSSTokenizerInputStream.h); the HTML tokenizer has its own so that it does not need the CSS parser.
-static constexpr char16_t kEndOfFileMarker = 0;
+static constexpr char16_t kHTMLTokenizerEndOfFile = 0;
 
 // https://html.spec.whatwg.org/multipage/parsing.html#data-state
 // In the Data state, '<' switches to TagOpenState, '&' switches to a character
@@ -110,7 +110,7 @@ HTMLTokenizer::HTMLTokenizer(const HTMLParserOptions& options)
 
 inline void HTMLTokenizer::bufferASCIICharacter(char16_t character)
 {
-    ASSERT(character != kEndOfFileMarker);
+    ASSERT(character != kHTMLTokenizerEndOfFile);
     ASSERT(isASCII(character));
     Latin1Character narrowedCharacter = character;
     m_token.appendToCharacter(narrowedCharacter);
@@ -118,7 +118,7 @@ inline void HTMLTokenizer::bufferASCIICharacter(char16_t character)
 
 inline void HTMLTokenizer::bufferCharacter(char16_t character)
 {
-    ASSERT(character != kEndOfFileMarker);
+    ASSERT(character != kHTMLTokenizerEndOfFile);
     m_token.appendToCharacter(character);
 }
 
@@ -127,7 +127,7 @@ inline void HTMLTokenizer::bufferCharacters(std::span<const CharacterType> chara
 {
 #if ASSERT_ENABLED
     for (auto character : characters)
-        ASSERT(character != kEndOfFileMarker);
+        ASSERT(character != kHTMLTokenizerEndOfFile);
 #endif
     m_token.appendToCharacter(characters);
 }
@@ -253,7 +253,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
                 RETURN_IN_CURRENT_STATE(true);
             ADVANCE_PAST_NON_NEWLINE_TO(TagOpenState);
         }
-        if (character == kEndOfFileMarker)
+        if (character == kHTMLTokenizerEndOfFile)
             return emitEndOfFile(source);
         bufferCharacter(character);
         // Optimization: scan ahead for a run of plain-text characters in the
@@ -294,7 +294,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             ADVANCE_PAST_NON_NEWLINE_TO(CharacterReferenceInRCDATAState);
         if (character == '<')
             ADVANCE_PAST_NON_NEWLINE_TO(RCDATALessThanSignState);
-        if (character == kEndOfFileMarker)
+        if (character == kHTMLTokenizerEndOfFile)
             RECONSUME_IN(DataState);
         bufferCharacter(character);
         ADVANCE_TO(RCDATAState);
@@ -309,7 +309,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
     BEGIN_STATE(RAWTEXTState)
         if (character == '<')
             ADVANCE_PAST_NON_NEWLINE_TO(RAWTEXTLessThanSignState);
-        if (character == kEndOfFileMarker)
+        if (character == kHTMLTokenizerEndOfFile)
             RECONSUME_IN(DataState);
         bufferCharacter(character);
         ADVANCE_TO(RAWTEXTState);
@@ -318,14 +318,14 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
     BEGIN_STATE(ScriptDataState)
         if (character == '<')
             ADVANCE_PAST_NON_NEWLINE_TO(ScriptDataLessThanSignState);
-        if (character == kEndOfFileMarker)
+        if (character == kHTMLTokenizerEndOfFile)
             RECONSUME_IN(DataState);
         bufferCharacter(character);
         ADVANCE_TO(ScriptDataState);
     END_STATE()
 
     BEGIN_STATE(PLAINTEXTState)
-        if (character == kEndOfFileMarker)
+        if (character == kHTMLTokenizerEndOfFile)
             RECONSUME_IN(DataState);
         bufferCharacter(character);
         ADVANCE_TO(PLAINTEXTState);
@@ -362,7 +362,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             parseError();
             ADVANCE_PAST_NON_NEWLINE_TO(DataState);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             bufferCharacters("</"_s);
             RECONSUME_IN(DataState);
@@ -380,7 +380,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             return emitAndResumeInDataState(source);
         if (m_options.usePreHTML5ParserQuirks && character == '<')
             return emitAndReconsumeInDataState();
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             RECONSUME_IN(DataState);
         }
@@ -562,7 +562,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
         }
         if (character == '<')
             ADVANCE_PAST_NON_NEWLINE_TO(ScriptDataEscapedLessThanSignState);
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             RECONSUME_IN(DataState);
         }
@@ -577,7 +577,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
         }
         if (character == '<')
             ADVANCE_PAST_NON_NEWLINE_TO(ScriptDataEscapedLessThanSignState);
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             RECONSUME_IN(DataState);
         }
@@ -596,7 +596,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             bufferASCIICharacter('>');
             ADVANCE_PAST_NON_NEWLINE_TO(ScriptDataState);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             RECONSUME_IN(DataState);
         }
@@ -685,7 +685,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             bufferASCIICharacter('<');
             ADVANCE_PAST_NON_NEWLINE_TO(ScriptDataDoubleEscapedLessThanSignState);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             RECONSUME_IN(DataState);
         }
@@ -702,7 +702,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             bufferASCIICharacter('<');
             ADVANCE_PAST_NON_NEWLINE_TO(ScriptDataDoubleEscapedLessThanSignState);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             RECONSUME_IN(DataState);
         }
@@ -723,7 +723,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             bufferASCIICharacter('>');
             ADVANCE_PAST_NON_NEWLINE_TO(ScriptDataState);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             RECONSUME_IN(DataState);
         }
@@ -765,7 +765,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             return emitAndResumeInDataState(source);
         if (m_options.usePreHTML5ParserQuirks && character == '<')
             return emitAndReconsumeInDataState();
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             RECONSUME_IN(DataState);
         }
@@ -787,7 +787,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             return emitAndResumeInDataState(source);
         if (m_options.usePreHTML5ParserQuirks && character == '<')
             return emitAndReconsumeInDataState();
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             RECONSUME_IN(DataState);
         }
@@ -808,7 +808,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             return emitAndResumeInDataState(source);
         if (m_options.usePreHTML5ParserQuirks && character == '<')
             return emitAndReconsumeInDataState();
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             RECONSUME_IN(DataState);
         }
@@ -832,7 +832,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             parseError();
             return emitAndResumeInDataState(source);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             RECONSUME_IN(DataState);
         }
@@ -851,7 +851,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             m_additionalAllowedCharacter = '"';
             ADVANCE_PAST_NON_NEWLINE_TO(CharacterReferenceInAttributeValueState);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             m_token.endAttribute();
             RECONSUME_IN(DataState);
@@ -888,7 +888,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             m_additionalAllowedCharacter = '\'';
             ADVANCE_PAST_NON_NEWLINE_TO(CharacterReferenceInAttributeValueState);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             m_token.endAttribute();
             RECONSUME_IN(DataState);
@@ -929,7 +929,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             m_token.endAttribute();
             return emitAndResumeInDataState(source);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             m_token.endAttribute();
             RECONSUME_IN(DataState);
@@ -969,7 +969,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             return emitAndResumeInDataState(source);
         if (m_options.usePreHTML5ParserQuirks && character == '<')
             return emitAndReconsumeInDataState();
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             RECONSUME_IN(DataState);
         }
@@ -982,7 +982,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             m_token.setSelfClosing();
             return emitAndResumeInDataState(source);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             RECONSUME_IN(DataState);
         }
@@ -998,7 +998,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
     BEGIN_STATE(ContinueBogusCommentState)
         if (character == '>')
             return emitAndResumeInDataState(source);
-        if (character == kEndOfFileMarker)
+        if (character == kHTMLTokenizerEndOfFile)
             return emitAndReconsumeInDataState();
         m_token.appendToComment(character);
         ADVANCE_TO(ContinueBogusCommentState);
@@ -1037,7 +1037,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             parseError();
             return emitAndResumeInDataState(source);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             return emitAndReconsumeInDataState();
         }
@@ -1052,7 +1052,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             parseError();
             return emitAndResumeInDataState(source);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             return emitAndReconsumeInDataState();
         }
@@ -1064,7 +1064,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
     BEGIN_STATE(CommentState)
         if (character == '-')
             ADVANCE_PAST_NON_NEWLINE_TO(CommentEndDashState);
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             return emitAndReconsumeInDataState();
         }
@@ -1075,7 +1075,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
     BEGIN_STATE(CommentEndDashState)
         if (character == '-')
             ADVANCE_PAST_NON_NEWLINE_TO(CommentEndState);
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             return emitAndReconsumeInDataState();
         }
@@ -1096,7 +1096,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             m_token.appendToComment('-');
             ADVANCE_PAST_NON_NEWLINE_TO(CommentEndState);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             return emitAndReconsumeInDataState();
         }
@@ -1113,7 +1113,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
         }
         if (character == '>')
             return emitAndResumeInDataState(source);
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             return emitAndReconsumeInDataState();
         }
@@ -1125,7 +1125,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
     BEGIN_STATE(DOCTYPEState)
         if (isTokenizerWhitespace(character))
             ADVANCE_TO(BeforeDOCTYPENameState);
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             m_token.beginDOCTYPE();
             m_token.setForceQuirks();
@@ -1144,7 +1144,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             m_token.setForceQuirks();
             return emitAndResumeInDataState(source);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             m_token.beginDOCTYPE();
             m_token.setForceQuirks();
@@ -1159,7 +1159,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             ADVANCE_TO(AfterDOCTYPENameState);
         if (character == '>')
             return emitAndResumeInDataState(source);
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             m_token.setForceQuirks();
             return emitAndReconsumeInDataState();
@@ -1173,7 +1173,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             ADVANCE_TO(AfterDOCTYPENameState);
         if (character == '>')
             return emitAndResumeInDataState(source);
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             m_token.setForceQuirks();
             return emitAndReconsumeInDataState();
@@ -1214,7 +1214,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             m_token.setForceQuirks();
             return emitAndResumeInDataState(source);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             m_token.setForceQuirks();
             return emitAndReconsumeInDataState();
@@ -1240,7 +1240,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             m_token.setForceQuirks();
             return emitAndResumeInDataState(source);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             m_token.setForceQuirks();
             return emitAndReconsumeInDataState();
@@ -1258,7 +1258,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             m_token.setForceQuirks();
             return emitAndResumeInDataState(source);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             m_token.setForceQuirks();
             return emitAndReconsumeInDataState();
@@ -1275,7 +1275,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             m_token.setForceQuirks();
             return emitAndResumeInDataState(source);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             m_token.setForceQuirks();
             return emitAndReconsumeInDataState();
@@ -1299,7 +1299,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             m_token.setSystemIdentifierToEmptyString();
             ADVANCE_PAST_NON_NEWLINE_TO(DOCTYPESystemIdentifierSingleQuotedState);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             m_token.setForceQuirks();
             return emitAndReconsumeInDataState();
@@ -1322,7 +1322,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             m_token.setSystemIdentifierToEmptyString();
             ADVANCE_PAST_NON_NEWLINE_TO(DOCTYPESystemIdentifierSingleQuotedState);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             m_token.setForceQuirks();
             return emitAndReconsumeInDataState();
@@ -1350,7 +1350,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             m_token.setForceQuirks();
             return emitAndResumeInDataState(source);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             m_token.setForceQuirks();
             return emitAndReconsumeInDataState();
@@ -1376,7 +1376,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             m_token.setForceQuirks();
             return emitAndResumeInDataState(source);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             m_token.setForceQuirks();
             return emitAndReconsumeInDataState();
@@ -1394,7 +1394,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             m_token.setForceQuirks();
             return emitAndResumeInDataState(source);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             m_token.setForceQuirks();
             return emitAndReconsumeInDataState();
@@ -1411,7 +1411,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             m_token.setForceQuirks();
             return emitAndResumeInDataState(source);
         }
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             m_token.setForceQuirks();
             return emitAndReconsumeInDataState();
@@ -1425,7 +1425,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             ADVANCE_TO(AfterDOCTYPESystemIdentifierState);
         if (character == '>')
             return emitAndResumeInDataState(source);
-        if (character == kEndOfFileMarker) {
+        if (character == kHTMLTokenizerEndOfFile) {
             parseError();
             m_token.setForceQuirks();
             return emitAndReconsumeInDataState();
@@ -1437,7 +1437,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
     BEGIN_STATE(BogusDOCTYPEState)
         if (character == '>')
             return emitAndResumeInDataState(source);
-        if (character == kEndOfFileMarker)
+        if (character == kHTMLTokenizerEndOfFile)
             return emitAndReconsumeInDataState();
         ADVANCE_TO(BogusDOCTYPEState);
     END_STATE()
@@ -1445,7 +1445,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
     BEGIN_STATE(CDATASectionState)
         if (character == ']')
             ADVANCE_PAST_NON_NEWLINE_TO(CDATASectionRightSquareBracketState);
-        if (character == kEndOfFileMarker)
+        if (character == kHTMLTokenizerEndOfFile)
             RECONSUME_IN(DataState);
         bufferCharacter(character);
         ADVANCE_TO(CDATASectionState);

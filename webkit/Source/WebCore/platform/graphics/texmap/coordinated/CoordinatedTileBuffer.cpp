@@ -33,6 +33,7 @@
 
 #if USE(SKIA)
 #include "FontRenderOptions.h"
+#include "FontRenderOptionsSkia.h"
 #include "GLContext.h"
 #include "GLFence.h"
 #include "PlatformDisplay.h"
@@ -137,7 +138,7 @@ SkCanvas* CoordinatedUnacceleratedTileBuffer::canvas()
         auto alphaType = supportsAlpha() ? kPremul_SkAlphaType : kOpaque_SkAlphaType;
         auto imageInfo = SkImageInfo::Make(m_size.width(), m_size.height(), kBGRA_8888_SkColorType, alphaType, SkColorSpace::MakeSRGB());
         // FIXME: ref buffer and unref on release proc?
-        auto properties = FontRenderOptions::singleton().createSurfaceProps();
+        auto properties = createSurfaceProps(FontRenderOptions::singleton());
         m_surface = SkSurfaces::WrapPixels(imageInfo, data(), imageInfo.minRowBytes64(), &properties);
     }
     return m_surface->getCanvas();
@@ -163,7 +164,7 @@ Ref<CoordinatedTileBuffer> CoordinatedAcceleratedTileBuffer::create(const sk_sp<
     auto imageInfo = SkImageInfo::Make(size.width(), size.height(), kRGBA_8888_SkColorType, alphaType, SkColorSpace::MakeSRGB());
     auto backendFormat = threadSafeGrContext->defaultBackendFormat(kRGBA_8888_SkColorType, GrRenderable::kYes);
     ASSERT(backendFormat.isValid());
-    auto properties = FontRenderOptions::singleton().createSurfaceProps();
+    auto properties = createSurfaceProps(FontRenderOptions::singleton());
     auto maxResourceCacheBytes = PlatformDisplay::sharedDisplay().maxSkiaResourceCacheBytes();
     auto characterization = threadSafeGrContext->createCharacterization(maxResourceCacheBytes, imageInfo, backendFormat, 0, kTopLeft_GrSurfaceOrigin, properties, skgpu::Mipmapped::kNo);
     return adoptRef(*new CoordinatedAcceleratedTileBuffer(WTF::move(characterization), flags));
