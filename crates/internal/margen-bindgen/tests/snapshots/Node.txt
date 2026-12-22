@@ -179,13 +179,13 @@ MARGEN_API uint16_t margen_node_node_type(margen_node* self)
 MARGEN_API margen_string margen_node_node_name(margen_node* self)
 {
     auto& impl = fromHandle<margen_node>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.nodeName(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.nodeName(); }));
 }
 
 MARGEN_API margen_string margen_node_base_uri(margen_node* self)
 {
     auto& impl = fromHandle<margen_node>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.baseURI(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.baseURI(); }));
 }
 
 MARGEN_API bool margen_node_is_connected(margen_node* self)
@@ -500,8 +500,8 @@ impl Node {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
-            check(ffi::margen_node_get_root_node(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            check(ffi::margen_node_get_root_node(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -535,7 +535,7 @@ impl Node {
     /// `Node.boolean hasChildNodes()`
     pub fn has_child_nodes(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_node_has_child_nodes(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -658,7 +658,7 @@ impl Node {
     /// `Node.Node cloneNode(optional boolean deep = false)`
     pub fn clone_node(&self, deep: bool) -> Result<Node, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
             check(ffi::margen_node_clone_node(self.as_raw(), deep, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -671,8 +671,8 @@ impl Node {
     /// `Node.boolean isEqualNode(Node? other)`
     pub fn is_equal_node(&self, other: Option<&Node>) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
-            check(ffi::margen_node_is_equal_node(self.as_raw(), other.map_or(std::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_node_is_equal_node(self.as_raw(), other.map_or(core::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
         }
@@ -684,8 +684,8 @@ impl Node {
     /// `Node.boolean isSameNode(Node? other)`
     pub fn is_same_node(&self, other: Option<&Node>) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
-            check(ffi::margen_node_is_same_node(self.as_raw(), other.map_or(std::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_node_is_same_node(self.as_raw(), other.map_or(core::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
         }
@@ -697,7 +697,7 @@ impl Node {
     /// `Node.unsigned short compareDocumentPosition(Node other)`
     pub fn compare_document_position(&self, other: &Node) -> Result<u16, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<u16>::uninit();
+            let mut result = core::mem::MaybeUninit::<u16>::uninit();
             check(ffi::margen_node_compare_document_position(self.as_raw(), other.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -710,8 +710,8 @@ impl Node {
     /// `Node.boolean contains(Node? other)`
     pub fn contains(&self, other: Option<&Node>) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
-            check(ffi::margen_node_contains(self.as_raw(), other.map_or(std::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_node_contains(self.as_raw(), other.map_or(core::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
         }
@@ -723,7 +723,7 @@ impl Node {
     /// `Node.DOMString? lookupPrefix(DOMString? namespaceURI)`
     pub fn lookup_prefix(&self, namespace_uri: Option<&str>) -> Result<Option<String>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_node_lookup_prefix(self.as_raw(), opt_str_arg(namespace_uri), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result))
@@ -736,7 +736,7 @@ impl Node {
     /// `Node.DOMString? lookupNamespaceURI(DOMString? prefix)`
     pub fn lookup_namespace_uri(&self, prefix: Option<&str>) -> Result<Option<String>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_node_lookup_namespace_uri(self.as_raw(), opt_str_arg(prefix), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result))
@@ -749,7 +749,7 @@ impl Node {
     /// `Node.boolean isDefaultNamespace(DOMString? namespaceURI)`
     pub fn is_default_namespace(&self, namespace_uri: Option<&str>) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_node_is_default_namespace(self.as_raw(), opt_str_arg(namespace_uri), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -762,8 +762,8 @@ impl Node {
     /// `Node.Node insertBefore(Node node, Node? child)`
     pub fn insert_before(&self, node: &Node, child: Option<&Node>) -> Result<Node, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
-            check(ffi::margen_node_insert_before(self.as_raw(), node.as_raw(), child.map_or(std::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            check(ffi::margen_node_insert_before(self.as_raw(), node.as_raw(), child.map_or(core::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -775,7 +775,7 @@ impl Node {
     /// `Node.Node appendChild(Node node)`
     pub fn append_child(&self, node: &Node) -> Result<Node, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
             check(ffi::margen_node_append_child(self.as_raw(), node.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -788,7 +788,7 @@ impl Node {
     /// `Node.Node replaceChild(Node node, Node child)`
     pub fn replace_child(&self, node: &Node, child: &Node) -> Result<Node, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
             check(ffi::margen_node_replace_child(self.as_raw(), node.as_raw(), child.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -801,7 +801,7 @@ impl Node {
     /// `Node.Node removeChild(Node child)`
     pub fn remove_child(&self, child: &Node) -> Result<Node, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
             check(ffi::margen_node_remove_child(self.as_raw(), child.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result).expect("the engine returned null for a non-nullable object"))

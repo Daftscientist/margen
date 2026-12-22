@@ -954,31 +954,34 @@ MARGEN_API margen_status margen_css_escape(margen_str ident, margen_string* resu
     auto v_1 = fromC(ident);
     if (!result)
         return nullArgument("result");
-    return callResult<margen_string>([&]() -> decltype(auto) { return WebCore::DOMCSSNamespace::escape(WTF::move(v_1)); }, result);
+    if (auto s = callResult<margen_string>([&]() -> decltype(auto) { return WebCore::DOMCSSNamespace::escape(WTF::move(v_1)); }, result))
+        return s;
+    *result = nonNull(*result);
+    return MARGEN_OK;
 }
 
 MARGEN_API margen_string margen_css_condition_rule_condition_text(margen_css_condition_rule* self)
 {
     auto& impl = fromHandle<margen_css_condition_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.conditionText(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.conditionText(); }));
 }
 
 MARGEN_API margen_string margen_css_container_rule_container_name(margen_css_container_rule* self)
 {
     auto& impl = fromHandle<margen_css_container_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.containerName(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.containerName(); }));
 }
 
 MARGEN_API margen_string margen_css_container_rule_container_query(margen_css_container_rule* self)
 {
     auto& impl = fromHandle<margen_css_container_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.containerQuery(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.containerQuery(); }));
 }
 
 MARGEN_API margen_string margen_css_counter_style_rule_name(margen_css_counter_style_rule* self)
 {
     auto& impl = fromHandle<margen_css_counter_style_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.name(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.name(); }));
 }
 
 MARGEN_API margen_status margen_css_counter_style_rule_set_name(margen_css_counter_style_rule* self, margen_str value)
@@ -992,7 +995,7 @@ MARGEN_API margen_status margen_css_counter_style_rule_set_name(margen_css_count
 MARGEN_API margen_string margen_css_counter_style_rule_system(margen_css_counter_style_rule* self)
 {
     auto& impl = fromHandle<margen_css_counter_style_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.system(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.system(); }));
 }
 
 MARGEN_API margen_status margen_css_counter_style_rule_set_system(margen_css_counter_style_rule* self, margen_str value)
@@ -1006,7 +1009,7 @@ MARGEN_API margen_status margen_css_counter_style_rule_set_system(margen_css_cou
 MARGEN_API margen_string margen_css_counter_style_rule_symbols(margen_css_counter_style_rule* self)
 {
     auto& impl = fromHandle<margen_css_counter_style_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.symbols(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.symbols(); }));
 }
 
 MARGEN_API margen_status margen_css_counter_style_rule_set_symbols(margen_css_counter_style_rule* self, margen_str value)
@@ -1020,7 +1023,7 @@ MARGEN_API margen_status margen_css_counter_style_rule_set_symbols(margen_css_co
 MARGEN_API margen_string margen_css_counter_style_rule_additive_symbols(margen_css_counter_style_rule* self)
 {
     auto& impl = fromHandle<margen_css_counter_style_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.additiveSymbols(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.additiveSymbols(); }));
 }
 
 MARGEN_API margen_status margen_css_counter_style_rule_set_additive_symbols(margen_css_counter_style_rule* self, margen_str value)
@@ -1034,7 +1037,7 @@ MARGEN_API margen_status margen_css_counter_style_rule_set_additive_symbols(marg
 MARGEN_API margen_string margen_css_counter_style_rule_negative(margen_css_counter_style_rule* self)
 {
     auto& impl = fromHandle<margen_css_counter_style_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.negative(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.negative(); }));
 }
 
 MARGEN_API margen_status margen_css_counter_style_rule_set_negative(margen_css_counter_style_rule* self, margen_str value)
@@ -1048,7 +1051,7 @@ MARGEN_API margen_status margen_css_counter_style_rule_set_negative(margen_css_c
 MARGEN_API margen_string margen_css_counter_style_rule_prefix(margen_css_counter_style_rule* self)
 {
     auto& impl = fromHandle<margen_css_counter_style_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.prefix(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.prefix(); }));
 }
 
 MARGEN_API margen_status margen_css_counter_style_rule_set_prefix(margen_css_counter_style_rule* self, margen_str value)
@@ -1062,7 +1065,7 @@ MARGEN_API margen_status margen_css_counter_style_rule_set_prefix(margen_css_cou
 MARGEN_API margen_string margen_css_counter_style_rule_suffix(margen_css_counter_style_rule* self)
 {
     auto& impl = fromHandle<margen_css_counter_style_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.suffix(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.suffix(); }));
 }
 
 MARGEN_API margen_status margen_css_counter_style_rule_set_suffix(margen_css_counter_style_rule* self, margen_str value)
@@ -1076,7 +1079,7 @@ MARGEN_API margen_status margen_css_counter_style_rule_set_suffix(margen_css_cou
 MARGEN_API margen_string margen_css_counter_style_rule_range(margen_css_counter_style_rule* self)
 {
     auto& impl = fromHandle<margen_css_counter_style_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.range(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.range(); }));
 }
 
 MARGEN_API margen_status margen_css_counter_style_rule_set_range(margen_css_counter_style_rule* self, margen_str value)
@@ -1090,7 +1093,7 @@ MARGEN_API margen_status margen_css_counter_style_rule_set_range(margen_css_coun
 MARGEN_API margen_string margen_css_counter_style_rule_pad(margen_css_counter_style_rule* self)
 {
     auto& impl = fromHandle<margen_css_counter_style_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.pad(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.pad(); }));
 }
 
 MARGEN_API margen_status margen_css_counter_style_rule_set_pad(margen_css_counter_style_rule* self, margen_str value)
@@ -1104,7 +1107,7 @@ MARGEN_API margen_status margen_css_counter_style_rule_set_pad(margen_css_counte
 MARGEN_API margen_string margen_css_counter_style_rule_speak_as(margen_css_counter_style_rule* self)
 {
     auto& impl = fromHandle<margen_css_counter_style_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.speakAs(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.speakAs(); }));
 }
 
 MARGEN_API margen_status margen_css_counter_style_rule_set_speak_as(margen_css_counter_style_rule* self, margen_str value)
@@ -1118,7 +1121,7 @@ MARGEN_API margen_status margen_css_counter_style_rule_set_speak_as(margen_css_c
 MARGEN_API margen_string margen_css_counter_style_rule_fallback(margen_css_counter_style_rule* self)
 {
     auto& impl = fromHandle<margen_css_counter_style_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.fallback(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.fallback(); }));
 }
 
 MARGEN_API margen_status margen_css_counter_style_rule_set_fallback(margen_css_counter_style_rule* self, margen_str value)
@@ -1138,7 +1141,7 @@ MARGEN_API margen_css_font_face_descriptors* margen_css_font_face_rule_style(mar
 MARGEN_API margen_string margen_css_font_feature_values_rule_font_family(margen_css_font_feature_values_rule* self)
 {
     auto& impl = fromHandle<margen_css_font_feature_values_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.fontFamily(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.fontFamily(); }));
 }
 
 MARGEN_API margen_status margen_css_font_feature_values_rule_set_font_family(margen_css_font_feature_values_rule* self, margen_str value)
@@ -1152,25 +1155,25 @@ MARGEN_API margen_status margen_css_font_feature_values_rule_set_font_family(mar
 MARGEN_API margen_string margen_css_font_palette_values_rule_name(margen_css_font_palette_values_rule* self)
 {
     auto& impl = fromHandle<margen_css_font_palette_values_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.name(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.name(); }));
 }
 
 MARGEN_API margen_string margen_css_font_palette_values_rule_font_family(margen_css_font_palette_values_rule* self)
 {
     auto& impl = fromHandle<margen_css_font_palette_values_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.fontFamily(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.fontFamily(); }));
 }
 
 MARGEN_API margen_string margen_css_font_palette_values_rule_base_palette(margen_css_font_palette_values_rule* self)
 {
     auto& impl = fromHandle<margen_css_font_palette_values_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.basePalette(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.basePalette(); }));
 }
 
 MARGEN_API margen_string margen_css_font_palette_values_rule_override_colors(margen_css_font_palette_values_rule* self)
 {
     auto& impl = fromHandle<margen_css_font_palette_values_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.overrideColors(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.overrideColors(); }));
 }
 
 MARGEN_API margen_css_rule_list* margen_css_grouping_rule_css_rules(margen_css_grouping_rule* self)
@@ -1201,7 +1204,7 @@ MARGEN_API margen_status margen_css_grouping_rule_delete_rule(margen_css_groupin
 MARGEN_API margen_string margen_css_import_rule_href(margen_css_import_rule* self)
 {
     auto& impl = fromHandle<margen_css_import_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.href(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.href(); }));
 }
 
 MARGEN_API margen_media_list* margen_css_import_rule_media(margen_css_import_rule* self)
@@ -1231,7 +1234,7 @@ MARGEN_API margen_string margen_css_import_rule_supports_text(margen_css_import_
 MARGEN_API margen_string margen_css_keyframe_rule_key_text(margen_css_keyframe_rule* self)
 {
     auto& impl = fromHandle<margen_css_keyframe_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.keyText(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.keyText(); }));
 }
 
 MARGEN_API margen_status margen_css_keyframe_rule_set_key_text(margen_css_keyframe_rule* self, margen_str value)
@@ -1251,7 +1254,7 @@ MARGEN_API margen_css_style_properties* margen_css_keyframe_rule_style(margen_cs
 MARGEN_API margen_string margen_css_keyframes_rule_name(margen_css_keyframes_rule* self)
 {
     auto& impl = fromHandle<margen_css_keyframes_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.name(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.name(); }));
 }
 
 MARGEN_API margen_status margen_css_keyframes_rule_set_name(margen_css_keyframes_rule* self, margen_str value)
@@ -1313,7 +1316,7 @@ MARGEN_API margen_status margen_css_keyframes_rule_find_rule(margen_css_keyframe
 MARGEN_API margen_string margen_css_layer_block_rule_name(margen_css_layer_block_rule* self)
 {
     auto& impl = fromHandle<margen_css_layer_block_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.name(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.name(); }));
 }
 
 MARGEN_API margen_string_array margen_css_layer_statement_rule_name_list(margen_css_layer_statement_rule* self)
@@ -1331,13 +1334,13 @@ MARGEN_API margen_media_list* margen_css_media_rule_media(margen_css_media_rule*
 MARGEN_API margen_string margen_css_namespace_rule_namespace_uri(margen_css_namespace_rule* self)
 {
     auto& impl = fromHandle<margen_css_namespace_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.namespaceURI(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.namespaceURI(); }));
 }
 
 MARGEN_API margen_string margen_css_namespace_rule_prefix(margen_css_namespace_rule* self)
 {
     auto& impl = fromHandle<margen_css_namespace_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.prefix(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.prefix(); }));
 }
 
 MARGEN_API margen_css_style_properties* margen_css_nested_declarations_style(margen_css_nested_declarations* self)
@@ -1349,7 +1352,7 @@ MARGEN_API margen_css_style_properties* margen_css_nested_declarations_style(mar
 MARGEN_API margen_string margen_css_page_rule_selector_text(margen_css_page_rule* self)
 {
     auto& impl = fromHandle<margen_css_page_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.selectorText(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.selectorText(); }));
 }
 
 MARGEN_API margen_status margen_css_page_rule_set_selector_text(margen_css_page_rule* self, margen_str value)
@@ -1369,13 +1372,13 @@ MARGEN_API margen_css_page_descriptors* margen_css_page_rule_style(margen_css_pa
 MARGEN_API margen_string margen_css_property_rule_name(margen_css_property_rule* self)
 {
     auto& impl = fromHandle<margen_css_property_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.name(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.name(); }));
 }
 
 MARGEN_API margen_string margen_css_property_rule_syntax(margen_css_property_rule* self)
 {
     auto& impl = fromHandle<margen_css_property_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.syntax(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.syntax(); }));
 }
 
 MARGEN_API bool margen_css_property_rule_inherits(margen_css_property_rule* self)
@@ -1393,7 +1396,7 @@ MARGEN_API margen_string margen_css_property_rule_initial_value(margen_css_prope
 MARGEN_API margen_string margen_css_rule_css_text(margen_css_rule* self)
 {
     auto& impl = fromHandle<margen_css_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.cssText(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.cssText(); }));
 }
 
 MARGEN_API margen_status margen_css_rule_set_css_text(margen_css_rule* self, margen_str value)
@@ -1453,7 +1456,7 @@ MARGEN_API margen_string margen_css_scope_rule_end(margen_css_scope_rule* self)
 MARGEN_API margen_string margen_css_style_declaration_css_text(margen_css_style_declaration* self)
 {
     auto& impl = fromHandle<margen_css_style_declaration>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.cssText(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.cssText(); }));
 }
 
 MARGEN_API margen_status margen_css_style_declaration_set_css_text(margen_css_style_declaration* self, margen_str value)
@@ -1483,7 +1486,10 @@ MARGEN_API margen_status margen_css_style_declaration_item(margen_css_style_decl
     auto v_1 = index;
     if (!result)
         return nullArgument("result");
-    return callResult<margen_string>([&]() -> decltype(auto) { return impl.item(v_1); }, result);
+    if (auto s = callResult<margen_string>([&]() -> decltype(auto) { return impl.item(v_1); }, result))
+        return s;
+    *result = nonNull(*result);
+    return MARGEN_OK;
 }
 
 MARGEN_API margen_status margen_css_style_declaration_get_property_value(margen_css_style_declaration* self, margen_str property, margen_string* result)
@@ -1493,7 +1499,10 @@ MARGEN_API margen_status margen_css_style_declaration_get_property_value(margen_
     auto v_1 = fromC(property);
     if (!result)
         return nullArgument("result");
-    return callResult<margen_string>([&]() -> decltype(auto) { return impl.getPropertyValue(WTF::move(v_1)); }, result);
+    if (auto s = callResult<margen_string>([&]() -> decltype(auto) { return impl.getPropertyValue(WTF::move(v_1)); }, result))
+        return s;
+    *result = nonNull(*result);
+    return MARGEN_OK;
 }
 
 MARGEN_API margen_status margen_css_style_declaration_get_property_priority(margen_css_style_declaration* self, margen_str property, margen_string* result)
@@ -1503,7 +1512,10 @@ MARGEN_API margen_status margen_css_style_declaration_get_property_priority(marg
     auto v_1 = fromC(property);
     if (!result)
         return nullArgument("result");
-    return callResult<margen_string>([&]() -> decltype(auto) { return impl.getPropertyPriority(WTF::move(v_1)); }, result);
+    if (auto s = callResult<margen_string>([&]() -> decltype(auto) { return impl.getPropertyPriority(WTF::move(v_1)); }, result))
+        return s;
+    *result = nonNull(*result);
+    return MARGEN_OK;
 }
 
 MARGEN_API margen_status margen_css_style_declaration_set_property(margen_css_style_declaration* self, margen_str property, margen_str value, margen_str priority)
@@ -1523,7 +1535,10 @@ MARGEN_API margen_status margen_css_style_declaration_remove_property(margen_css
     auto v_1 = fromC(property);
     if (!result)
         return nullArgument("result");
-    return callResult<margen_string>([&]() -> decltype(auto) { return impl.removeProperty(WTF::move(v_1)); }, result);
+    if (auto s = callResult<margen_string>([&]() -> decltype(auto) { return impl.removeProperty(WTF::move(v_1)); }, result))
+        return s;
+    *result = nonNull(*result);
+    return MARGEN_OK;
 }
 
 MARGEN_API margen_css_rule* margen_css_style_declaration_parent_rule(margen_css_style_declaration* self)
@@ -1535,7 +1550,7 @@ MARGEN_API margen_css_rule* margen_css_style_declaration_parent_rule(margen_css_
 MARGEN_API margen_string margen_css_style_rule_selector_text(margen_css_style_rule* self)
 {
     auto& impl = fromHandle<margen_css_style_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.selectorText(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.selectorText(); }));
 }
 
 MARGEN_API margen_status margen_css_style_rule_set_selector_text(margen_css_style_rule* self, margen_str value)
@@ -1656,7 +1671,7 @@ MARGEN_API margen_status margen_css_style_sheet_remove_rule(margen_css_style_she
 MARGEN_API margen_string margen_css_view_transition_rule_navigation(margen_css_view_transition_rule* self)
 {
     auto& impl = fromHandle<margen_css_view_transition_rule>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.navigation(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.navigation(); }));
 }
 
 MARGEN_API margen_string_array margen_css_view_transition_rule_types(margen_css_view_transition_rule* self)
@@ -1692,7 +1707,7 @@ MARGEN_API margen_css_style_sheet* margen_html_style_element_sheet(margen_html_s
 MARGEN_API margen_string margen_media_list_media_text(margen_media_list* self)
 {
     auto& impl = fromHandle<margen_media_list>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.mediaText(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.mediaText(); }));
 }
 
 MARGEN_API margen_status margen_media_list_set_media_text(margen_media_list* self, margen_str value)

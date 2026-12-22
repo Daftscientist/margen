@@ -6,6 +6,11 @@
 #![allow(clippy::all, unused_imports, unused_mut, unused_variables, dead_code, non_camel_case_types)]
 
 use super::runtime::{self, ffi as ffi_runtime, *};
+use alloc::borrow::ToOwned;
+use alloc::boxed::Box;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+use alloc::{format, vec};
 use super::dom::*;
 use super::html::*;
 
@@ -479,15 +484,15 @@ pub mod ffi {
 
 /// interface `CSSConditionRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssConditionRule(std::ptr::NonNull<ffi::margen_css_condition_rule>);
+pub struct CssConditionRule(core::ptr::NonNull<ffi::margen_css_condition_rule>);
 
 unsafe impl Handle for CssConditionRule {
     type Raw = ffi::margen_css_condition_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_condition_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssConditionRule)
+        core::ptr::NonNull::new(raw).map(CssConditionRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_condition_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_condition_rule_retain(raw)).map(CssConditionRule)
+        core::ptr::NonNull::new(ffi::margen_css_condition_rule_retain(raw)).map(CssConditionRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_condition_rule {
         self.0.as_ptr()
@@ -531,7 +536,7 @@ impl PartialEq for CssConditionRule {
 
 impl Eq for CssConditionRule {}
 
-impl std::ops::Deref for CssConditionRule {
+impl core::ops::Deref for CssConditionRule {
     type Target = CssGroupingRule;
     fn deref(&self) -> &CssGroupingRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -541,15 +546,15 @@ impl std::ops::Deref for CssConditionRule {
 
 /// interface `CSSContainerRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssContainerRule(std::ptr::NonNull<ffi::margen_css_container_rule>);
+pub struct CssContainerRule(core::ptr::NonNull<ffi::margen_css_container_rule>);
 
 unsafe impl Handle for CssContainerRule {
     type Raw = ffi::margen_css_container_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_container_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssContainerRule)
+        core::ptr::NonNull::new(raw).map(CssContainerRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_container_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_container_rule_retain(raw)).map(CssContainerRule)
+        core::ptr::NonNull::new(ffi::margen_css_container_rule_retain(raw)).map(CssContainerRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_container_rule {
         self.0.as_ptr()
@@ -593,7 +598,7 @@ impl PartialEq for CssContainerRule {
 
 impl Eq for CssContainerRule {}
 
-impl std::ops::Deref for CssContainerRule {
+impl core::ops::Deref for CssContainerRule {
     type Target = CssConditionRule;
     fn deref(&self) -> &CssConditionRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -603,15 +608,15 @@ impl std::ops::Deref for CssContainerRule {
 
 /// interface `CSSCounterStyleRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssCounterStyleRule(std::ptr::NonNull<ffi::margen_css_counter_style_rule>);
+pub struct CssCounterStyleRule(core::ptr::NonNull<ffi::margen_css_counter_style_rule>);
 
 unsafe impl Handle for CssCounterStyleRule {
     type Raw = ffi::margen_css_counter_style_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_counter_style_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssCounterStyleRule)
+        core::ptr::NonNull::new(raw).map(CssCounterStyleRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_counter_style_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_counter_style_rule_retain(raw)).map(CssCounterStyleRule)
+        core::ptr::NonNull::new(ffi::margen_css_counter_style_rule_retain(raw)).map(CssCounterStyleRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_counter_style_rule {
         self.0.as_ptr()
@@ -655,7 +660,7 @@ impl PartialEq for CssCounterStyleRule {
 
 impl Eq for CssCounterStyleRule {}
 
-impl std::ops::Deref for CssCounterStyleRule {
+impl core::ops::Deref for CssCounterStyleRule {
     type Target = CssRule;
     fn deref(&self) -> &CssRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -665,15 +670,15 @@ impl std::ops::Deref for CssCounterStyleRule {
 
 /// interface `CSSFontFaceDescriptors`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssFontFaceDescriptors(std::ptr::NonNull<ffi::margen_css_font_face_descriptors>);
+pub struct CssFontFaceDescriptors(core::ptr::NonNull<ffi::margen_css_font_face_descriptors>);
 
 unsafe impl Handle for CssFontFaceDescriptors {
     type Raw = ffi::margen_css_font_face_descriptors;
     unsafe fn from_owned(raw: *mut ffi::margen_css_font_face_descriptors) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssFontFaceDescriptors)
+        core::ptr::NonNull::new(raw).map(CssFontFaceDescriptors)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_font_face_descriptors) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_font_face_descriptors_retain(raw)).map(CssFontFaceDescriptors)
+        core::ptr::NonNull::new(ffi::margen_css_font_face_descriptors_retain(raw)).map(CssFontFaceDescriptors)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_font_face_descriptors {
         self.0.as_ptr()
@@ -717,7 +722,7 @@ impl PartialEq for CssFontFaceDescriptors {
 
 impl Eq for CssFontFaceDescriptors {}
 
-impl std::ops::Deref for CssFontFaceDescriptors {
+impl core::ops::Deref for CssFontFaceDescriptors {
     type Target = CssStyleDeclaration;
     fn deref(&self) -> &CssStyleDeclaration {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -727,15 +732,15 @@ impl std::ops::Deref for CssFontFaceDescriptors {
 
 /// interface `CSSFontFaceRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssFontFaceRule(std::ptr::NonNull<ffi::margen_css_font_face_rule>);
+pub struct CssFontFaceRule(core::ptr::NonNull<ffi::margen_css_font_face_rule>);
 
 unsafe impl Handle for CssFontFaceRule {
     type Raw = ffi::margen_css_font_face_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_font_face_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssFontFaceRule)
+        core::ptr::NonNull::new(raw).map(CssFontFaceRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_font_face_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_font_face_rule_retain(raw)).map(CssFontFaceRule)
+        core::ptr::NonNull::new(ffi::margen_css_font_face_rule_retain(raw)).map(CssFontFaceRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_font_face_rule {
         self.0.as_ptr()
@@ -779,7 +784,7 @@ impl PartialEq for CssFontFaceRule {
 
 impl Eq for CssFontFaceRule {}
 
-impl std::ops::Deref for CssFontFaceRule {
+impl core::ops::Deref for CssFontFaceRule {
     type Target = CssRule;
     fn deref(&self) -> &CssRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -789,15 +794,15 @@ impl std::ops::Deref for CssFontFaceRule {
 
 /// interface `CSSFontFeatureValuesRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssFontFeatureValuesRule(std::ptr::NonNull<ffi::margen_css_font_feature_values_rule>);
+pub struct CssFontFeatureValuesRule(core::ptr::NonNull<ffi::margen_css_font_feature_values_rule>);
 
 unsafe impl Handle for CssFontFeatureValuesRule {
     type Raw = ffi::margen_css_font_feature_values_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_font_feature_values_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssFontFeatureValuesRule)
+        core::ptr::NonNull::new(raw).map(CssFontFeatureValuesRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_font_feature_values_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_font_feature_values_rule_retain(raw)).map(CssFontFeatureValuesRule)
+        core::ptr::NonNull::new(ffi::margen_css_font_feature_values_rule_retain(raw)).map(CssFontFeatureValuesRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_font_feature_values_rule {
         self.0.as_ptr()
@@ -841,7 +846,7 @@ impl PartialEq for CssFontFeatureValuesRule {
 
 impl Eq for CssFontFeatureValuesRule {}
 
-impl std::ops::Deref for CssFontFeatureValuesRule {
+impl core::ops::Deref for CssFontFeatureValuesRule {
     type Target = CssRule;
     fn deref(&self) -> &CssRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -851,15 +856,15 @@ impl std::ops::Deref for CssFontFeatureValuesRule {
 
 /// interface `CSSFontPaletteValuesRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssFontPaletteValuesRule(std::ptr::NonNull<ffi::margen_css_font_palette_values_rule>);
+pub struct CssFontPaletteValuesRule(core::ptr::NonNull<ffi::margen_css_font_palette_values_rule>);
 
 unsafe impl Handle for CssFontPaletteValuesRule {
     type Raw = ffi::margen_css_font_palette_values_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_font_palette_values_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssFontPaletteValuesRule)
+        core::ptr::NonNull::new(raw).map(CssFontPaletteValuesRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_font_palette_values_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_font_palette_values_rule_retain(raw)).map(CssFontPaletteValuesRule)
+        core::ptr::NonNull::new(ffi::margen_css_font_palette_values_rule_retain(raw)).map(CssFontPaletteValuesRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_font_palette_values_rule {
         self.0.as_ptr()
@@ -903,7 +908,7 @@ impl PartialEq for CssFontPaletteValuesRule {
 
 impl Eq for CssFontPaletteValuesRule {}
 
-impl std::ops::Deref for CssFontPaletteValuesRule {
+impl core::ops::Deref for CssFontPaletteValuesRule {
     type Target = CssRule;
     fn deref(&self) -> &CssRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -913,15 +918,15 @@ impl std::ops::Deref for CssFontPaletteValuesRule {
 
 /// interface `CSSFunctionDeclarations`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssFunctionDeclarations(std::ptr::NonNull<ffi::margen_css_function_declarations>);
+pub struct CssFunctionDeclarations(core::ptr::NonNull<ffi::margen_css_function_declarations>);
 
 unsafe impl Handle for CssFunctionDeclarations {
     type Raw = ffi::margen_css_function_declarations;
     unsafe fn from_owned(raw: *mut ffi::margen_css_function_declarations) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssFunctionDeclarations)
+        core::ptr::NonNull::new(raw).map(CssFunctionDeclarations)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_function_declarations) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_function_declarations_retain(raw)).map(CssFunctionDeclarations)
+        core::ptr::NonNull::new(ffi::margen_css_function_declarations_retain(raw)).map(CssFunctionDeclarations)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_function_declarations {
         self.0.as_ptr()
@@ -965,7 +970,7 @@ impl PartialEq for CssFunctionDeclarations {
 
 impl Eq for CssFunctionDeclarations {}
 
-impl std::ops::Deref for CssFunctionDeclarations {
+impl core::ops::Deref for CssFunctionDeclarations {
     type Target = CssRule;
     fn deref(&self) -> &CssRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -975,15 +980,15 @@ impl std::ops::Deref for CssFunctionDeclarations {
 
 /// interface `CSSFunctionDescriptors`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssFunctionDescriptors(std::ptr::NonNull<ffi::margen_css_function_descriptors>);
+pub struct CssFunctionDescriptors(core::ptr::NonNull<ffi::margen_css_function_descriptors>);
 
 unsafe impl Handle for CssFunctionDescriptors {
     type Raw = ffi::margen_css_function_descriptors;
     unsafe fn from_owned(raw: *mut ffi::margen_css_function_descriptors) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssFunctionDescriptors)
+        core::ptr::NonNull::new(raw).map(CssFunctionDescriptors)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_function_descriptors) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_function_descriptors_retain(raw)).map(CssFunctionDescriptors)
+        core::ptr::NonNull::new(ffi::margen_css_function_descriptors_retain(raw)).map(CssFunctionDescriptors)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_function_descriptors {
         self.0.as_ptr()
@@ -1027,7 +1032,7 @@ impl PartialEq for CssFunctionDescriptors {
 
 impl Eq for CssFunctionDescriptors {}
 
-impl std::ops::Deref for CssFunctionDescriptors {
+impl core::ops::Deref for CssFunctionDescriptors {
     type Target = CssStyleDeclaration;
     fn deref(&self) -> &CssStyleDeclaration {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1037,15 +1042,15 @@ impl std::ops::Deref for CssFunctionDescriptors {
 
 /// interface `CSSFunctionRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssFunctionRule(std::ptr::NonNull<ffi::margen_css_function_rule>);
+pub struct CssFunctionRule(core::ptr::NonNull<ffi::margen_css_function_rule>);
 
 unsafe impl Handle for CssFunctionRule {
     type Raw = ffi::margen_css_function_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_function_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssFunctionRule)
+        core::ptr::NonNull::new(raw).map(CssFunctionRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_function_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_function_rule_retain(raw)).map(CssFunctionRule)
+        core::ptr::NonNull::new(ffi::margen_css_function_rule_retain(raw)).map(CssFunctionRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_function_rule {
         self.0.as_ptr()
@@ -1089,7 +1094,7 @@ impl PartialEq for CssFunctionRule {
 
 impl Eq for CssFunctionRule {}
 
-impl std::ops::Deref for CssFunctionRule {
+impl core::ops::Deref for CssFunctionRule {
     type Target = CssGroupingRule;
     fn deref(&self) -> &CssGroupingRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1099,15 +1104,15 @@ impl std::ops::Deref for CssFunctionRule {
 
 /// interface `CSSGroupingRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssGroupingRule(std::ptr::NonNull<ffi::margen_css_grouping_rule>);
+pub struct CssGroupingRule(core::ptr::NonNull<ffi::margen_css_grouping_rule>);
 
 unsafe impl Handle for CssGroupingRule {
     type Raw = ffi::margen_css_grouping_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_grouping_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssGroupingRule)
+        core::ptr::NonNull::new(raw).map(CssGroupingRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_grouping_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_grouping_rule_retain(raw)).map(CssGroupingRule)
+        core::ptr::NonNull::new(ffi::margen_css_grouping_rule_retain(raw)).map(CssGroupingRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_grouping_rule {
         self.0.as_ptr()
@@ -1151,7 +1156,7 @@ impl PartialEq for CssGroupingRule {
 
 impl Eq for CssGroupingRule {}
 
-impl std::ops::Deref for CssGroupingRule {
+impl core::ops::Deref for CssGroupingRule {
     type Target = CssRule;
     fn deref(&self) -> &CssRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1161,15 +1166,15 @@ impl std::ops::Deref for CssGroupingRule {
 
 /// interface `CSSImportRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssImportRule(std::ptr::NonNull<ffi::margen_css_import_rule>);
+pub struct CssImportRule(core::ptr::NonNull<ffi::margen_css_import_rule>);
 
 unsafe impl Handle for CssImportRule {
     type Raw = ffi::margen_css_import_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_import_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssImportRule)
+        core::ptr::NonNull::new(raw).map(CssImportRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_import_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_import_rule_retain(raw)).map(CssImportRule)
+        core::ptr::NonNull::new(ffi::margen_css_import_rule_retain(raw)).map(CssImportRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_import_rule {
         self.0.as_ptr()
@@ -1213,7 +1218,7 @@ impl PartialEq for CssImportRule {
 
 impl Eq for CssImportRule {}
 
-impl std::ops::Deref for CssImportRule {
+impl core::ops::Deref for CssImportRule {
     type Target = CssRule;
     fn deref(&self) -> &CssRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1223,15 +1228,15 @@ impl std::ops::Deref for CssImportRule {
 
 /// interface `CSSKeyframeRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssKeyframeRule(std::ptr::NonNull<ffi::margen_css_keyframe_rule>);
+pub struct CssKeyframeRule(core::ptr::NonNull<ffi::margen_css_keyframe_rule>);
 
 unsafe impl Handle for CssKeyframeRule {
     type Raw = ffi::margen_css_keyframe_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_keyframe_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssKeyframeRule)
+        core::ptr::NonNull::new(raw).map(CssKeyframeRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_keyframe_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_keyframe_rule_retain(raw)).map(CssKeyframeRule)
+        core::ptr::NonNull::new(ffi::margen_css_keyframe_rule_retain(raw)).map(CssKeyframeRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_keyframe_rule {
         self.0.as_ptr()
@@ -1275,7 +1280,7 @@ impl PartialEq for CssKeyframeRule {
 
 impl Eq for CssKeyframeRule {}
 
-impl std::ops::Deref for CssKeyframeRule {
+impl core::ops::Deref for CssKeyframeRule {
     type Target = CssRule;
     fn deref(&self) -> &CssRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1285,15 +1290,15 @@ impl std::ops::Deref for CssKeyframeRule {
 
 /// interface `CSSKeyframesRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssKeyframesRule(std::ptr::NonNull<ffi::margen_css_keyframes_rule>);
+pub struct CssKeyframesRule(core::ptr::NonNull<ffi::margen_css_keyframes_rule>);
 
 unsafe impl Handle for CssKeyframesRule {
     type Raw = ffi::margen_css_keyframes_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_keyframes_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssKeyframesRule)
+        core::ptr::NonNull::new(raw).map(CssKeyframesRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_keyframes_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_keyframes_rule_retain(raw)).map(CssKeyframesRule)
+        core::ptr::NonNull::new(ffi::margen_css_keyframes_rule_retain(raw)).map(CssKeyframesRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_keyframes_rule {
         self.0.as_ptr()
@@ -1337,7 +1342,7 @@ impl PartialEq for CssKeyframesRule {
 
 impl Eq for CssKeyframesRule {}
 
-impl std::ops::Deref for CssKeyframesRule {
+impl core::ops::Deref for CssKeyframesRule {
     type Target = CssRule;
     fn deref(&self) -> &CssRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1347,15 +1352,15 @@ impl std::ops::Deref for CssKeyframesRule {
 
 /// interface `CSSLayerBlockRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssLayerBlockRule(std::ptr::NonNull<ffi::margen_css_layer_block_rule>);
+pub struct CssLayerBlockRule(core::ptr::NonNull<ffi::margen_css_layer_block_rule>);
 
 unsafe impl Handle for CssLayerBlockRule {
     type Raw = ffi::margen_css_layer_block_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_layer_block_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssLayerBlockRule)
+        core::ptr::NonNull::new(raw).map(CssLayerBlockRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_layer_block_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_layer_block_rule_retain(raw)).map(CssLayerBlockRule)
+        core::ptr::NonNull::new(ffi::margen_css_layer_block_rule_retain(raw)).map(CssLayerBlockRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_layer_block_rule {
         self.0.as_ptr()
@@ -1399,7 +1404,7 @@ impl PartialEq for CssLayerBlockRule {
 
 impl Eq for CssLayerBlockRule {}
 
-impl std::ops::Deref for CssLayerBlockRule {
+impl core::ops::Deref for CssLayerBlockRule {
     type Target = CssGroupingRule;
     fn deref(&self) -> &CssGroupingRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1409,15 +1414,15 @@ impl std::ops::Deref for CssLayerBlockRule {
 
 /// interface `CSSLayerStatementRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssLayerStatementRule(std::ptr::NonNull<ffi::margen_css_layer_statement_rule>);
+pub struct CssLayerStatementRule(core::ptr::NonNull<ffi::margen_css_layer_statement_rule>);
 
 unsafe impl Handle for CssLayerStatementRule {
     type Raw = ffi::margen_css_layer_statement_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_layer_statement_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssLayerStatementRule)
+        core::ptr::NonNull::new(raw).map(CssLayerStatementRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_layer_statement_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_layer_statement_rule_retain(raw)).map(CssLayerStatementRule)
+        core::ptr::NonNull::new(ffi::margen_css_layer_statement_rule_retain(raw)).map(CssLayerStatementRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_layer_statement_rule {
         self.0.as_ptr()
@@ -1461,7 +1466,7 @@ impl PartialEq for CssLayerStatementRule {
 
 impl Eq for CssLayerStatementRule {}
 
-impl std::ops::Deref for CssLayerStatementRule {
+impl core::ops::Deref for CssLayerStatementRule {
     type Target = CssRule;
     fn deref(&self) -> &CssRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1471,15 +1476,15 @@ impl std::ops::Deref for CssLayerStatementRule {
 
 /// interface `CSSMediaRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssMediaRule(std::ptr::NonNull<ffi::margen_css_media_rule>);
+pub struct CssMediaRule(core::ptr::NonNull<ffi::margen_css_media_rule>);
 
 unsafe impl Handle for CssMediaRule {
     type Raw = ffi::margen_css_media_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_media_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssMediaRule)
+        core::ptr::NonNull::new(raw).map(CssMediaRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_media_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_media_rule_retain(raw)).map(CssMediaRule)
+        core::ptr::NonNull::new(ffi::margen_css_media_rule_retain(raw)).map(CssMediaRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_media_rule {
         self.0.as_ptr()
@@ -1523,7 +1528,7 @@ impl PartialEq for CssMediaRule {
 
 impl Eq for CssMediaRule {}
 
-impl std::ops::Deref for CssMediaRule {
+impl core::ops::Deref for CssMediaRule {
     type Target = CssConditionRule;
     fn deref(&self) -> &CssConditionRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1533,15 +1538,15 @@ impl std::ops::Deref for CssMediaRule {
 
 /// interface `CSSNamespaceRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssNamespaceRule(std::ptr::NonNull<ffi::margen_css_namespace_rule>);
+pub struct CssNamespaceRule(core::ptr::NonNull<ffi::margen_css_namespace_rule>);
 
 unsafe impl Handle for CssNamespaceRule {
     type Raw = ffi::margen_css_namespace_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_namespace_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssNamespaceRule)
+        core::ptr::NonNull::new(raw).map(CssNamespaceRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_namespace_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_namespace_rule_retain(raw)).map(CssNamespaceRule)
+        core::ptr::NonNull::new(ffi::margen_css_namespace_rule_retain(raw)).map(CssNamespaceRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_namespace_rule {
         self.0.as_ptr()
@@ -1585,7 +1590,7 @@ impl PartialEq for CssNamespaceRule {
 
 impl Eq for CssNamespaceRule {}
 
-impl std::ops::Deref for CssNamespaceRule {
+impl core::ops::Deref for CssNamespaceRule {
     type Target = CssRule;
     fn deref(&self) -> &CssRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1595,15 +1600,15 @@ impl std::ops::Deref for CssNamespaceRule {
 
 /// interface `CSSNestedDeclarations`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssNestedDeclarations(std::ptr::NonNull<ffi::margen_css_nested_declarations>);
+pub struct CssNestedDeclarations(core::ptr::NonNull<ffi::margen_css_nested_declarations>);
 
 unsafe impl Handle for CssNestedDeclarations {
     type Raw = ffi::margen_css_nested_declarations;
     unsafe fn from_owned(raw: *mut ffi::margen_css_nested_declarations) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssNestedDeclarations)
+        core::ptr::NonNull::new(raw).map(CssNestedDeclarations)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_nested_declarations) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_nested_declarations_retain(raw)).map(CssNestedDeclarations)
+        core::ptr::NonNull::new(ffi::margen_css_nested_declarations_retain(raw)).map(CssNestedDeclarations)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_nested_declarations {
         self.0.as_ptr()
@@ -1647,7 +1652,7 @@ impl PartialEq for CssNestedDeclarations {
 
 impl Eq for CssNestedDeclarations {}
 
-impl std::ops::Deref for CssNestedDeclarations {
+impl core::ops::Deref for CssNestedDeclarations {
     type Target = CssRule;
     fn deref(&self) -> &CssRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1657,15 +1662,15 @@ impl std::ops::Deref for CssNestedDeclarations {
 
 /// interface `CSSPageDescriptors`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssPageDescriptors(std::ptr::NonNull<ffi::margen_css_page_descriptors>);
+pub struct CssPageDescriptors(core::ptr::NonNull<ffi::margen_css_page_descriptors>);
 
 unsafe impl Handle for CssPageDescriptors {
     type Raw = ffi::margen_css_page_descriptors;
     unsafe fn from_owned(raw: *mut ffi::margen_css_page_descriptors) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssPageDescriptors)
+        core::ptr::NonNull::new(raw).map(CssPageDescriptors)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_page_descriptors) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_page_descriptors_retain(raw)).map(CssPageDescriptors)
+        core::ptr::NonNull::new(ffi::margen_css_page_descriptors_retain(raw)).map(CssPageDescriptors)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_page_descriptors {
         self.0.as_ptr()
@@ -1709,7 +1714,7 @@ impl PartialEq for CssPageDescriptors {
 
 impl Eq for CssPageDescriptors {}
 
-impl std::ops::Deref for CssPageDescriptors {
+impl core::ops::Deref for CssPageDescriptors {
     type Target = CssStyleDeclaration;
     fn deref(&self) -> &CssStyleDeclaration {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1719,15 +1724,15 @@ impl std::ops::Deref for CssPageDescriptors {
 
 /// interface `CSSPageRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssPageRule(std::ptr::NonNull<ffi::margen_css_page_rule>);
+pub struct CssPageRule(core::ptr::NonNull<ffi::margen_css_page_rule>);
 
 unsafe impl Handle for CssPageRule {
     type Raw = ffi::margen_css_page_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_page_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssPageRule)
+        core::ptr::NonNull::new(raw).map(CssPageRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_page_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_page_rule_retain(raw)).map(CssPageRule)
+        core::ptr::NonNull::new(ffi::margen_css_page_rule_retain(raw)).map(CssPageRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_page_rule {
         self.0.as_ptr()
@@ -1771,7 +1776,7 @@ impl PartialEq for CssPageRule {
 
 impl Eq for CssPageRule {}
 
-impl std::ops::Deref for CssPageRule {
+impl core::ops::Deref for CssPageRule {
     type Target = CssRule;
     fn deref(&self) -> &CssRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1781,15 +1786,15 @@ impl std::ops::Deref for CssPageRule {
 
 /// interface `CSSPositionTryDescriptors`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssPositionTryDescriptors(std::ptr::NonNull<ffi::margen_css_position_try_descriptors>);
+pub struct CssPositionTryDescriptors(core::ptr::NonNull<ffi::margen_css_position_try_descriptors>);
 
 unsafe impl Handle for CssPositionTryDescriptors {
     type Raw = ffi::margen_css_position_try_descriptors;
     unsafe fn from_owned(raw: *mut ffi::margen_css_position_try_descriptors) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssPositionTryDescriptors)
+        core::ptr::NonNull::new(raw).map(CssPositionTryDescriptors)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_position_try_descriptors) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_position_try_descriptors_retain(raw)).map(CssPositionTryDescriptors)
+        core::ptr::NonNull::new(ffi::margen_css_position_try_descriptors_retain(raw)).map(CssPositionTryDescriptors)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_position_try_descriptors {
         self.0.as_ptr()
@@ -1833,7 +1838,7 @@ impl PartialEq for CssPositionTryDescriptors {
 
 impl Eq for CssPositionTryDescriptors {}
 
-impl std::ops::Deref for CssPositionTryDescriptors {
+impl core::ops::Deref for CssPositionTryDescriptors {
     type Target = CssStyleDeclaration;
     fn deref(&self) -> &CssStyleDeclaration {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1843,15 +1848,15 @@ impl std::ops::Deref for CssPositionTryDescriptors {
 
 /// interface `CSSPositionTryRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssPositionTryRule(std::ptr::NonNull<ffi::margen_css_position_try_rule>);
+pub struct CssPositionTryRule(core::ptr::NonNull<ffi::margen_css_position_try_rule>);
 
 unsafe impl Handle for CssPositionTryRule {
     type Raw = ffi::margen_css_position_try_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_position_try_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssPositionTryRule)
+        core::ptr::NonNull::new(raw).map(CssPositionTryRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_position_try_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_position_try_rule_retain(raw)).map(CssPositionTryRule)
+        core::ptr::NonNull::new(ffi::margen_css_position_try_rule_retain(raw)).map(CssPositionTryRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_position_try_rule {
         self.0.as_ptr()
@@ -1895,7 +1900,7 @@ impl PartialEq for CssPositionTryRule {
 
 impl Eq for CssPositionTryRule {}
 
-impl std::ops::Deref for CssPositionTryRule {
+impl core::ops::Deref for CssPositionTryRule {
     type Target = CssRule;
     fn deref(&self) -> &CssRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1905,15 +1910,15 @@ impl std::ops::Deref for CssPositionTryRule {
 
 /// interface `CSSPropertyRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssPropertyRule(std::ptr::NonNull<ffi::margen_css_property_rule>);
+pub struct CssPropertyRule(core::ptr::NonNull<ffi::margen_css_property_rule>);
 
 unsafe impl Handle for CssPropertyRule {
     type Raw = ffi::margen_css_property_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_property_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssPropertyRule)
+        core::ptr::NonNull::new(raw).map(CssPropertyRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_property_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_property_rule_retain(raw)).map(CssPropertyRule)
+        core::ptr::NonNull::new(ffi::margen_css_property_rule_retain(raw)).map(CssPropertyRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_property_rule {
         self.0.as_ptr()
@@ -1957,7 +1962,7 @@ impl PartialEq for CssPropertyRule {
 
 impl Eq for CssPropertyRule {}
 
-impl std::ops::Deref for CssPropertyRule {
+impl core::ops::Deref for CssPropertyRule {
     type Target = CssRule;
     fn deref(&self) -> &CssRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1967,15 +1972,15 @@ impl std::ops::Deref for CssPropertyRule {
 
 /// interface `CSSRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssRule(std::ptr::NonNull<ffi::margen_css_rule>);
+pub struct CssRule(core::ptr::NonNull<ffi::margen_css_rule>);
 
 unsafe impl Handle for CssRule {
     type Raw = ffi::margen_css_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssRule)
+        core::ptr::NonNull::new(raw).map(CssRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_rule_retain(raw)).map(CssRule)
+        core::ptr::NonNull::new(ffi::margen_css_rule_retain(raw)).map(CssRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_rule {
         self.0.as_ptr()
@@ -2043,15 +2048,15 @@ impl Eq for CssRule {}
 
 /// interface `CSSRuleList`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssRuleList(std::ptr::NonNull<ffi::margen_css_rule_list>);
+pub struct CssRuleList(core::ptr::NonNull<ffi::margen_css_rule_list>);
 
 unsafe impl Handle for CssRuleList {
     type Raw = ffi::margen_css_rule_list;
     unsafe fn from_owned(raw: *mut ffi::margen_css_rule_list) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssRuleList)
+        core::ptr::NonNull::new(raw).map(CssRuleList)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_rule_list) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_rule_list_retain(raw)).map(CssRuleList)
+        core::ptr::NonNull::new(ffi::margen_css_rule_list_retain(raw)).map(CssRuleList)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_rule_list {
         self.0.as_ptr()
@@ -2093,15 +2098,15 @@ impl Eq for CssRuleList {}
 
 /// interface `CSSScopeRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssScopeRule(std::ptr::NonNull<ffi::margen_css_scope_rule>);
+pub struct CssScopeRule(core::ptr::NonNull<ffi::margen_css_scope_rule>);
 
 unsafe impl Handle for CssScopeRule {
     type Raw = ffi::margen_css_scope_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_scope_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssScopeRule)
+        core::ptr::NonNull::new(raw).map(CssScopeRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_scope_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_scope_rule_retain(raw)).map(CssScopeRule)
+        core::ptr::NonNull::new(ffi::margen_css_scope_rule_retain(raw)).map(CssScopeRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_scope_rule {
         self.0.as_ptr()
@@ -2145,7 +2150,7 @@ impl PartialEq for CssScopeRule {
 
 impl Eq for CssScopeRule {}
 
-impl std::ops::Deref for CssScopeRule {
+impl core::ops::Deref for CssScopeRule {
     type Target = CssGroupingRule;
     fn deref(&self) -> &CssGroupingRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2155,15 +2160,15 @@ impl std::ops::Deref for CssScopeRule {
 
 /// interface `CSSStartingStyleRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssStartingStyleRule(std::ptr::NonNull<ffi::margen_css_starting_style_rule>);
+pub struct CssStartingStyleRule(core::ptr::NonNull<ffi::margen_css_starting_style_rule>);
 
 unsafe impl Handle for CssStartingStyleRule {
     type Raw = ffi::margen_css_starting_style_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_starting_style_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssStartingStyleRule)
+        core::ptr::NonNull::new(raw).map(CssStartingStyleRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_starting_style_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_starting_style_rule_retain(raw)).map(CssStartingStyleRule)
+        core::ptr::NonNull::new(ffi::margen_css_starting_style_rule_retain(raw)).map(CssStartingStyleRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_starting_style_rule {
         self.0.as_ptr()
@@ -2207,7 +2212,7 @@ impl PartialEq for CssStartingStyleRule {
 
 impl Eq for CssStartingStyleRule {}
 
-impl std::ops::Deref for CssStartingStyleRule {
+impl core::ops::Deref for CssStartingStyleRule {
     type Target = CssGroupingRule;
     fn deref(&self) -> &CssGroupingRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2217,15 +2222,15 @@ impl std::ops::Deref for CssStartingStyleRule {
 
 /// interface `CSSStyleDeclaration`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssStyleDeclaration(std::ptr::NonNull<ffi::margen_css_style_declaration>);
+pub struct CssStyleDeclaration(core::ptr::NonNull<ffi::margen_css_style_declaration>);
 
 unsafe impl Handle for CssStyleDeclaration {
     type Raw = ffi::margen_css_style_declaration;
     unsafe fn from_owned(raw: *mut ffi::margen_css_style_declaration) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssStyleDeclaration)
+        core::ptr::NonNull::new(raw).map(CssStyleDeclaration)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_style_declaration) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_style_declaration_retain(raw)).map(CssStyleDeclaration)
+        core::ptr::NonNull::new(ffi::margen_css_style_declaration_retain(raw)).map(CssStyleDeclaration)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_style_declaration {
         self.0.as_ptr()
@@ -2267,15 +2272,15 @@ impl Eq for CssStyleDeclaration {}
 
 /// interface `CSSStyleProperties`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssStyleProperties(std::ptr::NonNull<ffi::margen_css_style_properties>);
+pub struct CssStyleProperties(core::ptr::NonNull<ffi::margen_css_style_properties>);
 
 unsafe impl Handle for CssStyleProperties {
     type Raw = ffi::margen_css_style_properties;
     unsafe fn from_owned(raw: *mut ffi::margen_css_style_properties) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssStyleProperties)
+        core::ptr::NonNull::new(raw).map(CssStyleProperties)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_style_properties) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_style_properties_retain(raw)).map(CssStyleProperties)
+        core::ptr::NonNull::new(ffi::margen_css_style_properties_retain(raw)).map(CssStyleProperties)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_style_properties {
         self.0.as_ptr()
@@ -2319,7 +2324,7 @@ impl PartialEq for CssStyleProperties {
 
 impl Eq for CssStyleProperties {}
 
-impl std::ops::Deref for CssStyleProperties {
+impl core::ops::Deref for CssStyleProperties {
     type Target = CssStyleDeclaration;
     fn deref(&self) -> &CssStyleDeclaration {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2329,15 +2334,15 @@ impl std::ops::Deref for CssStyleProperties {
 
 /// interface `CSSStyleRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssStyleRule(std::ptr::NonNull<ffi::margen_css_style_rule>);
+pub struct CssStyleRule(core::ptr::NonNull<ffi::margen_css_style_rule>);
 
 unsafe impl Handle for CssStyleRule {
     type Raw = ffi::margen_css_style_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_style_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssStyleRule)
+        core::ptr::NonNull::new(raw).map(CssStyleRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_style_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_style_rule_retain(raw)).map(CssStyleRule)
+        core::ptr::NonNull::new(ffi::margen_css_style_rule_retain(raw)).map(CssStyleRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_style_rule {
         self.0.as_ptr()
@@ -2381,7 +2386,7 @@ impl PartialEq for CssStyleRule {
 
 impl Eq for CssStyleRule {}
 
-impl std::ops::Deref for CssStyleRule {
+impl core::ops::Deref for CssStyleRule {
     type Target = CssRule;
     fn deref(&self) -> &CssRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2391,15 +2396,15 @@ impl std::ops::Deref for CssStyleRule {
 
 /// interface `CSSStyleSheet`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssStyleSheet(std::ptr::NonNull<ffi::margen_css_style_sheet>);
+pub struct CssStyleSheet(core::ptr::NonNull<ffi::margen_css_style_sheet>);
 
 unsafe impl Handle for CssStyleSheet {
     type Raw = ffi::margen_css_style_sheet;
     unsafe fn from_owned(raw: *mut ffi::margen_css_style_sheet) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssStyleSheet)
+        core::ptr::NonNull::new(raw).map(CssStyleSheet)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_style_sheet) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_style_sheet_retain(raw)).map(CssStyleSheet)
+        core::ptr::NonNull::new(ffi::margen_css_style_sheet_retain(raw)).map(CssStyleSheet)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_style_sheet {
         self.0.as_ptr()
@@ -2443,7 +2448,7 @@ impl PartialEq for CssStyleSheet {
 
 impl Eq for CssStyleSheet {}
 
-impl std::ops::Deref for CssStyleSheet {
+impl core::ops::Deref for CssStyleSheet {
     type Target = StyleSheet;
     fn deref(&self) -> &StyleSheet {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2453,15 +2458,15 @@ impl std::ops::Deref for CssStyleSheet {
 
 /// interface `CSSSupportsRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssSupportsRule(std::ptr::NonNull<ffi::margen_css_supports_rule>);
+pub struct CssSupportsRule(core::ptr::NonNull<ffi::margen_css_supports_rule>);
 
 unsafe impl Handle for CssSupportsRule {
     type Raw = ffi::margen_css_supports_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_supports_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssSupportsRule)
+        core::ptr::NonNull::new(raw).map(CssSupportsRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_supports_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_supports_rule_retain(raw)).map(CssSupportsRule)
+        core::ptr::NonNull::new(ffi::margen_css_supports_rule_retain(raw)).map(CssSupportsRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_supports_rule {
         self.0.as_ptr()
@@ -2505,7 +2510,7 @@ impl PartialEq for CssSupportsRule {
 
 impl Eq for CssSupportsRule {}
 
-impl std::ops::Deref for CssSupportsRule {
+impl core::ops::Deref for CssSupportsRule {
     type Target = CssConditionRule;
     fn deref(&self) -> &CssConditionRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2515,15 +2520,15 @@ impl std::ops::Deref for CssSupportsRule {
 
 /// interface `CSSViewTransitionRule`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CssViewTransitionRule(std::ptr::NonNull<ffi::margen_css_view_transition_rule>);
+pub struct CssViewTransitionRule(core::ptr::NonNull<ffi::margen_css_view_transition_rule>);
 
 unsafe impl Handle for CssViewTransitionRule {
     type Raw = ffi::margen_css_view_transition_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_view_transition_rule) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CssViewTransitionRule)
+        core::ptr::NonNull::new(raw).map(CssViewTransitionRule)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_css_view_transition_rule) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_css_view_transition_rule_retain(raw)).map(CssViewTransitionRule)
+        core::ptr::NonNull::new(ffi::margen_css_view_transition_rule_retain(raw)).map(CssViewTransitionRule)
     }
     fn as_raw(&self) -> *mut ffi::margen_css_view_transition_rule {
         self.0.as_ptr()
@@ -2567,7 +2572,7 @@ impl PartialEq for CssViewTransitionRule {
 
 impl Eq for CssViewTransitionRule {}
 
-impl std::ops::Deref for CssViewTransitionRule {
+impl core::ops::Deref for CssViewTransitionRule {
     type Target = CssRule;
     fn deref(&self) -> &CssRule {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2577,15 +2582,15 @@ impl std::ops::Deref for CssViewTransitionRule {
 
 /// interface `MediaList`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct MediaList(std::ptr::NonNull<ffi::margen_media_list>);
+pub struct MediaList(core::ptr::NonNull<ffi::margen_media_list>);
 
 unsafe impl Handle for MediaList {
     type Raw = ffi::margen_media_list;
     unsafe fn from_owned(raw: *mut ffi::margen_media_list) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(MediaList)
+        core::ptr::NonNull::new(raw).map(MediaList)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_media_list) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_media_list_retain(raw)).map(MediaList)
+        core::ptr::NonNull::new(ffi::margen_media_list_retain(raw)).map(MediaList)
     }
     fn as_raw(&self) -> *mut ffi::margen_media_list {
         self.0.as_ptr()
@@ -2627,15 +2632,15 @@ impl Eq for MediaList {}
 
 /// interface `StyleSheet`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct StyleSheet(std::ptr::NonNull<ffi::margen_style_sheet>);
+pub struct StyleSheet(core::ptr::NonNull<ffi::margen_style_sheet>);
 
 unsafe impl Handle for StyleSheet {
     type Raw = ffi::margen_style_sheet;
     unsafe fn from_owned(raw: *mut ffi::margen_style_sheet) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(StyleSheet)
+        core::ptr::NonNull::new(raw).map(StyleSheet)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_style_sheet) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_style_sheet_retain(raw)).map(StyleSheet)
+        core::ptr::NonNull::new(ffi::margen_style_sheet_retain(raw)).map(StyleSheet)
     }
     fn as_raw(&self) -> *mut ffi::margen_style_sheet {
         self.0.as_ptr()
@@ -2677,15 +2682,15 @@ impl Eq for StyleSheet {}
 
 /// interface `StyleSheetList`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct StyleSheetList(std::ptr::NonNull<ffi::margen_style_sheet_list>);
+pub struct StyleSheetList(core::ptr::NonNull<ffi::margen_style_sheet_list>);
 
 unsafe impl Handle for StyleSheetList {
     type Raw = ffi::margen_style_sheet_list;
     unsafe fn from_owned(raw: *mut ffi::margen_style_sheet_list) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(StyleSheetList)
+        core::ptr::NonNull::new(raw).map(StyleSheetList)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_style_sheet_list) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_style_sheet_list_retain(raw)).map(StyleSheetList)
+        core::ptr::NonNull::new(ffi::margen_style_sheet_list_retain(raw)).map(StyleSheetList)
     }
     fn as_raw(&self) -> *mut ffi::margen_style_sheet_list {
         self.0.as_ptr()
@@ -2772,7 +2777,7 @@ impl CssStyleSheetInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_css_style_sheet_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_css_style_sheet_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_css_style_sheet_init>::uninit();
             ffi::margen_css_style_sheet_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.base_url = str_arg(&self.base_url);
@@ -2812,7 +2817,7 @@ impl DomcssCustomPropertyDescriptor {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_domcss_custom_property_descriptor {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_domcss_custom_property_descriptor>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_domcss_custom_property_descriptor>::uninit();
             ffi::margen_domcss_custom_property_descriptor_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.name = str_arg(&self.name);
@@ -2838,7 +2843,7 @@ impl Css {
     /// `CSS.static boolean supports(DOMString property, DOMString value)`
     pub fn supports(document: &Document, property: &str, value: &str) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_css_supports(document.as_raw(), str_arg(property), str_arg(value), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -2848,7 +2853,7 @@ impl Css {
     /// `CSS.static boolean supports(DOMString conditionText)`
     pub fn supports_condition_text(document: &Document, condition_text: &str) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_css_supports_condition_text(document.as_raw(), str_arg(condition_text), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -2858,7 +2863,7 @@ impl Css {
     /// `CSS.static DOMString escape(DOMString ident)`
     pub fn escape(ident: &str) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_css_escape(str_arg(ident), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -3153,7 +3158,7 @@ impl CssGroupingRule {
     /// `CSSGroupingRule.unsigned long insertRule(CSSOMString rule, optional unsigned long index = 0)`
     pub fn insert_rule(&self, rule: &str, index: u32) -> Result<u32, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<u32>::uninit();
+            let mut result = core::mem::MaybeUninit::<u32>::uninit();
             check(ffi::margen_css_grouping_rule_insert_rule(self.as_raw(), str_arg(rule), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -3276,7 +3281,7 @@ impl CssKeyframesRule {
     /// `CSSKeyframesRule.CSSKeyframeRule item(unsigned long index)`
     pub fn item(&self, index: u32) -> Result<CssKeyframeRule, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_css_keyframe_rule>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_css_keyframe_rule>::uninit();
             check(ffi::margen_css_keyframes_rule_item(self.as_raw(), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(CssKeyframeRule::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -3302,7 +3307,7 @@ impl CssKeyframesRule {
     /// `CSSKeyframesRule.CSSKeyframeRule? findRule(CSSOMString key)`
     pub fn find_rule(&self, key: &str) -> Result<Option<CssKeyframeRule>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_css_keyframe_rule>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_css_keyframe_rule>::uninit();
             check(ffi::margen_css_keyframes_rule_find_rule(self.as_raw(), str_arg(key), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(CssKeyframeRule::from_owned(result))
@@ -3483,7 +3488,7 @@ impl CssRuleList {
     /// `CSSRuleList.CSSRule? item(unsigned long index)`
     pub fn item(&self, index: u32) -> Result<Option<CssRule>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_css_rule>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_css_rule>::uninit();
             check(ffi::margen_css_rule_list_item(self.as_raw(), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(CssRule::from_owned(result))
@@ -3555,7 +3560,7 @@ impl CssStyleDeclaration {
     /// `CSSStyleDeclaration.CSSOMString item(unsigned long index)`
     pub fn item(&self, index: u32) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_css_style_declaration_item(self.as_raw(), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -3565,7 +3570,7 @@ impl CssStyleDeclaration {
     /// `CSSStyleDeclaration.CSSOMString getPropertyValue(CSSOMString property)`
     pub fn get_property_value(&self, property: &str) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_css_style_declaration_get_property_value(self.as_raw(), str_arg(property), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -3575,7 +3580,7 @@ impl CssStyleDeclaration {
     /// `CSSStyleDeclaration.CSSOMString getPropertyPriority(CSSOMString property)`
     pub fn get_property_priority(&self, property: &str) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_css_style_declaration_get_property_priority(self.as_raw(), str_arg(property), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -3593,7 +3598,7 @@ impl CssStyleDeclaration {
     /// `CSSStyleDeclaration.CSSOMString removeProperty(CSSOMString property)`
     pub fn remove_property(&self, property: &str) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_css_style_declaration_remove_property(self.as_raw(), str_arg(property), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -3646,7 +3651,7 @@ impl CssStyleRule {
     /// `CSSStyleRule.unsigned long insertRule(CSSOMString rule, optional unsigned long index = 0)`
     pub fn insert_rule(&self, rule: &str, index: u32) -> Result<u32, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<u32>::uninit();
+            let mut result = core::mem::MaybeUninit::<u32>::uninit();
             check(ffi::margen_css_style_rule_insert_rule(self.as_raw(), str_arg(rule), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -3669,8 +3674,8 @@ impl CssStyleSheet {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_css_style_sheet>::uninit();
-            check(ffi::margen_css_style_sheet_new(document.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_css_style_sheet>::uninit();
+            check(ffi::margen_css_style_sheet_new(document.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(CssStyleSheet::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -3695,7 +3700,7 @@ impl CssStyleSheet {
     /// `CSSStyleSheet.unsigned long insertRule(DOMString rule, optional unsigned long index = 0)`
     pub fn insert_rule(&self, rule: &str, index: u32) -> Result<u32, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<u32>::uninit();
+            let mut result = core::mem::MaybeUninit::<u32>::uninit();
             check(ffi::margen_css_style_sheet_insert_rule(self.as_raw(), str_arg(rule), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -3729,7 +3734,7 @@ impl CssStyleSheet {
     /// `CSSStyleSheet.long addRule(optional DOMString selector = "undefined", optional DOMString style = "undefined", optional unsigned long index)`
     pub fn add_rule(&self, selector: Option<&str>, style: Option<&str>, index: Option<u32>) -> Result<i32, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<i32>::uninit();
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
             check(ffi::margen_css_style_sheet_add_rule(self.as_raw(), opt_str_arg(selector), opt_str_arg(style), match index { Some(x) => ffi::margen_optional_u32 { has_value: true, value: x }, None => ffi::margen_optional_u32 { has_value: false, value: Default::default() } }, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -3865,7 +3870,7 @@ impl MediaList {
     /// `MediaList.DOMString? item(unsigned long index)`
     pub fn item(&self, index: u32) -> Result<Option<String>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_media_list_item(self.as_raw(), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result))
@@ -3997,7 +4002,7 @@ impl StyleSheetList {
     /// `StyleSheetList.StyleSheet? item(unsigned long index)`
     pub fn item(&self, index: u32) -> Result<Option<StyleSheet>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_style_sheet>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_style_sheet>::uninit();
             check(ffi::margen_style_sheet_list_item(self.as_raw(), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(StyleSheet::from_owned(result))
@@ -4015,7 +4020,7 @@ impl StyleSheetList {
     /// `StyleSheetList.CSSStyleSheet namedItem(DOMString name)`
     pub fn named_item(&self, name: &str) -> Result<CssStyleSheet, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_css_style_sheet>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_css_style_sheet>::uninit();
             check(ffi::margen_style_sheet_list_named_item(self.as_raw(), str_arg(name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(CssStyleSheet::from_owned(result).expect("the engine returned null for a non-nullable object"))

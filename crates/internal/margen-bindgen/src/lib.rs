@@ -17,6 +17,7 @@ pub mod coverage;
 pub mod decls;
 pub mod emit_c;
 pub mod emit_cpp;
+pub mod emit_hpp;
 pub mod emit_rust;
 pub mod groups;
 pub mod idl;
@@ -96,6 +97,7 @@ pub fn generate_from(files: Vec<model::SourceFile>, features: idl::Features, eng
     files.extend(emit_c::all_headers(m, plan, decls));
     files.extend(emit_cpp::all_glue(m, plan, decls, engine));
     files.extend(emit_rust::all_modules(m, plan, decls));
+    files.extend(emit_hpp::all(m, plan, decls));
     files.sort_by(|a, b| a.0.cmp(&b.0));
     let coverage = coverage::report(m, plan);
     let summary = coverage::summary(plan, files.len());

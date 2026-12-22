@@ -151,7 +151,7 @@ MARGEN_API margen_status margen_data_transfer_new(margen_data_transfer** result)
 MARGEN_API margen_string margen_data_transfer_drop_effect(margen_data_transfer* self)
 {
     auto& impl = fromHandle<margen_data_transfer>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.dropEffect(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.dropEffect(); }));
 }
 
 MARGEN_API margen_status margen_data_transfer_set_drop_effect(margen_data_transfer* self, margen_str value)
@@ -165,7 +165,7 @@ MARGEN_API margen_status margen_data_transfer_set_drop_effect(margen_data_transf
 MARGEN_API margen_string margen_data_transfer_effect_allowed(margen_data_transfer* self)
 {
     auto& impl = fromHandle<margen_data_transfer>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.effectAllowed(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.effectAllowed(); }));
 }
 
 MARGEN_API margen_status margen_data_transfer_set_effect_allowed(margen_data_transfer* self, margen_str value)
@@ -220,7 +220,10 @@ MARGEN_API margen_status margen_data_transfer_get_data(margen_document* document
     auto v_1 = fromC(format);
     if (!result)
         return nullArgument("result");
-    return callResult<margen_string>([&]() -> decltype(auto) { return impl.getData(documentImpl, WTF::move(v_1)); }, result);
+    if (auto s = callResult<margen_string>([&]() -> decltype(auto) { return impl.getData(documentImpl, WTF::move(v_1)); }, result))
+        return s;
+    *result = nonNull(*result);
+    return MARGEN_OK;
 }
 
 MARGEN_API margen_status margen_data_transfer_set_data(margen_document* document, margen_data_transfer* self, margen_str format, margen_str data)

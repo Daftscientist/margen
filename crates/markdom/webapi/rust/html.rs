@@ -6,6 +6,11 @@
 #![allow(clippy::all, unused_imports, unused_mut, unused_variables, dead_code, non_camel_case_types)]
 
 use super::runtime::{self, ffi as ffi_runtime, *};
+use alloc::borrow::ToOwned;
+use alloc::boxed::Box;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+use alloc::{format, vec};
 use super::dom::*;
 
 /// The C declarations of `margen/html.h`.
@@ -1780,15 +1785,15 @@ impl AutofillVisibility {
 
 /// interface `CommandEvent`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CommandEvent(std::ptr::NonNull<ffi::margen_command_event>);
+pub struct CommandEvent(core::ptr::NonNull<ffi::margen_command_event>);
 
 unsafe impl Handle for CommandEvent {
     type Raw = ffi::margen_command_event;
     unsafe fn from_owned(raw: *mut ffi::margen_command_event) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CommandEvent)
+        core::ptr::NonNull::new(raw).map(CommandEvent)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_command_event) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_command_event_retain(raw)).map(CommandEvent)
+        core::ptr::NonNull::new(ffi::margen_command_event_retain(raw)).map(CommandEvent)
     }
     fn as_raw(&self) -> *mut ffi::margen_command_event {
         self.0.as_ptr()
@@ -1832,7 +1837,7 @@ impl PartialEq for CommandEvent {
 
 impl Eq for CommandEvent {}
 
-impl std::ops::Deref for CommandEvent {
+impl core::ops::Deref for CommandEvent {
     type Target = Event;
     fn deref(&self) -> &Event {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1842,15 +1847,15 @@ impl std::ops::Deref for CommandEvent {
 
 /// interface `DOMStringMap`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct DomStringMap(std::ptr::NonNull<ffi::margen_dom_string_map>);
+pub struct DomStringMap(core::ptr::NonNull<ffi::margen_dom_string_map>);
 
 unsafe impl Handle for DomStringMap {
     type Raw = ffi::margen_dom_string_map;
     unsafe fn from_owned(raw: *mut ffi::margen_dom_string_map) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(DomStringMap)
+        core::ptr::NonNull::new(raw).map(DomStringMap)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_dom_string_map) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_dom_string_map_retain(raw)).map(DomStringMap)
+        core::ptr::NonNull::new(ffi::margen_dom_string_map_retain(raw)).map(DomStringMap)
     }
     fn as_raw(&self) -> *mut ffi::margen_dom_string_map {
         self.0.as_ptr()
@@ -1892,15 +1897,15 @@ impl Eq for DomStringMap {}
 
 /// interface `FormData`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct FormData(std::ptr::NonNull<ffi::margen_form_data>);
+pub struct FormData(core::ptr::NonNull<ffi::margen_form_data>);
 
 unsafe impl Handle for FormData {
     type Raw = ffi::margen_form_data;
     unsafe fn from_owned(raw: *mut ffi::margen_form_data) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(FormData)
+        core::ptr::NonNull::new(raw).map(FormData)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_form_data) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_form_data_retain(raw)).map(FormData)
+        core::ptr::NonNull::new(ffi::margen_form_data_retain(raw)).map(FormData)
     }
     fn as_raw(&self) -> *mut ffi::margen_form_data {
         self.0.as_ptr()
@@ -1942,15 +1947,15 @@ impl Eq for FormData {}
 
 /// interface `FormDataEvent`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct FormDataEvent(std::ptr::NonNull<ffi::margen_form_data_event>);
+pub struct FormDataEvent(core::ptr::NonNull<ffi::margen_form_data_event>);
 
 unsafe impl Handle for FormDataEvent {
     type Raw = ffi::margen_form_data_event;
     unsafe fn from_owned(raw: *mut ffi::margen_form_data_event) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(FormDataEvent)
+        core::ptr::NonNull::new(raw).map(FormDataEvent)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_form_data_event) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_form_data_event_retain(raw)).map(FormDataEvent)
+        core::ptr::NonNull::new(ffi::margen_form_data_event_retain(raw)).map(FormDataEvent)
     }
     fn as_raw(&self) -> *mut ffi::margen_form_data_event {
         self.0.as_ptr()
@@ -1994,7 +1999,7 @@ impl PartialEq for FormDataEvent {
 
 impl Eq for FormDataEvent {}
 
-impl std::ops::Deref for FormDataEvent {
+impl core::ops::Deref for FormDataEvent {
     type Target = Event;
     fn deref(&self) -> &Event {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2004,15 +2009,15 @@ impl std::ops::Deref for FormDataEvent {
 
 /// interface `HTMLAnchorElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlAnchorElement(std::ptr::NonNull<ffi::margen_html_anchor_element>);
+pub struct HtmlAnchorElement(core::ptr::NonNull<ffi::margen_html_anchor_element>);
 
 unsafe impl Handle for HtmlAnchorElement {
     type Raw = ffi::margen_html_anchor_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_anchor_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlAnchorElement)
+        core::ptr::NonNull::new(raw).map(HtmlAnchorElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_anchor_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_anchor_element_retain(raw)).map(HtmlAnchorElement)
+        core::ptr::NonNull::new(ffi::margen_html_anchor_element_retain(raw)).map(HtmlAnchorElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_anchor_element {
         self.0.as_ptr()
@@ -2056,7 +2061,7 @@ impl PartialEq for HtmlAnchorElement {
 
 impl Eq for HtmlAnchorElement {}
 
-impl std::ops::Deref for HtmlAnchorElement {
+impl core::ops::Deref for HtmlAnchorElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2066,15 +2071,15 @@ impl std::ops::Deref for HtmlAnchorElement {
 
 /// interface `HTMLAreaElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlAreaElement(std::ptr::NonNull<ffi::margen_html_area_element>);
+pub struct HtmlAreaElement(core::ptr::NonNull<ffi::margen_html_area_element>);
 
 unsafe impl Handle for HtmlAreaElement {
     type Raw = ffi::margen_html_area_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_area_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlAreaElement)
+        core::ptr::NonNull::new(raw).map(HtmlAreaElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_area_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_area_element_retain(raw)).map(HtmlAreaElement)
+        core::ptr::NonNull::new(ffi::margen_html_area_element_retain(raw)).map(HtmlAreaElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_area_element {
         self.0.as_ptr()
@@ -2118,7 +2123,7 @@ impl PartialEq for HtmlAreaElement {
 
 impl Eq for HtmlAreaElement {}
 
-impl std::ops::Deref for HtmlAreaElement {
+impl core::ops::Deref for HtmlAreaElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2128,15 +2133,15 @@ impl std::ops::Deref for HtmlAreaElement {
 
 /// interface `HTMLBRElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlbrElement(std::ptr::NonNull<ffi::margen_htmlbr_element>);
+pub struct HtmlbrElement(core::ptr::NonNull<ffi::margen_htmlbr_element>);
 
 unsafe impl Handle for HtmlbrElement {
     type Raw = ffi::margen_htmlbr_element;
     unsafe fn from_owned(raw: *mut ffi::margen_htmlbr_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlbrElement)
+        core::ptr::NonNull::new(raw).map(HtmlbrElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_htmlbr_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_htmlbr_element_retain(raw)).map(HtmlbrElement)
+        core::ptr::NonNull::new(ffi::margen_htmlbr_element_retain(raw)).map(HtmlbrElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_htmlbr_element {
         self.0.as_ptr()
@@ -2180,7 +2185,7 @@ impl PartialEq for HtmlbrElement {
 
 impl Eq for HtmlbrElement {}
 
-impl std::ops::Deref for HtmlbrElement {
+impl core::ops::Deref for HtmlbrElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2190,15 +2195,15 @@ impl std::ops::Deref for HtmlbrElement {
 
 /// interface `HTMLBaseElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlBaseElement(std::ptr::NonNull<ffi::margen_html_base_element>);
+pub struct HtmlBaseElement(core::ptr::NonNull<ffi::margen_html_base_element>);
 
 unsafe impl Handle for HtmlBaseElement {
     type Raw = ffi::margen_html_base_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_base_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlBaseElement)
+        core::ptr::NonNull::new(raw).map(HtmlBaseElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_base_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_base_element_retain(raw)).map(HtmlBaseElement)
+        core::ptr::NonNull::new(ffi::margen_html_base_element_retain(raw)).map(HtmlBaseElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_base_element {
         self.0.as_ptr()
@@ -2242,7 +2247,7 @@ impl PartialEq for HtmlBaseElement {
 
 impl Eq for HtmlBaseElement {}
 
-impl std::ops::Deref for HtmlBaseElement {
+impl core::ops::Deref for HtmlBaseElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2252,15 +2257,15 @@ impl std::ops::Deref for HtmlBaseElement {
 
 /// interface `HTMLBodyElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlBodyElement(std::ptr::NonNull<ffi::margen_html_body_element>);
+pub struct HtmlBodyElement(core::ptr::NonNull<ffi::margen_html_body_element>);
 
 unsafe impl Handle for HtmlBodyElement {
     type Raw = ffi::margen_html_body_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_body_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlBodyElement)
+        core::ptr::NonNull::new(raw).map(HtmlBodyElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_body_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_body_element_retain(raw)).map(HtmlBodyElement)
+        core::ptr::NonNull::new(ffi::margen_html_body_element_retain(raw)).map(HtmlBodyElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_body_element {
         self.0.as_ptr()
@@ -2304,7 +2309,7 @@ impl PartialEq for HtmlBodyElement {
 
 impl Eq for HtmlBodyElement {}
 
-impl std::ops::Deref for HtmlBodyElement {
+impl core::ops::Deref for HtmlBodyElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2314,15 +2319,15 @@ impl std::ops::Deref for HtmlBodyElement {
 
 /// interface `HTMLButtonElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlButtonElement(std::ptr::NonNull<ffi::margen_html_button_element>);
+pub struct HtmlButtonElement(core::ptr::NonNull<ffi::margen_html_button_element>);
 
 unsafe impl Handle for HtmlButtonElement {
     type Raw = ffi::margen_html_button_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_button_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlButtonElement)
+        core::ptr::NonNull::new(raw).map(HtmlButtonElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_button_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_button_element_retain(raw)).map(HtmlButtonElement)
+        core::ptr::NonNull::new(ffi::margen_html_button_element_retain(raw)).map(HtmlButtonElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_button_element {
         self.0.as_ptr()
@@ -2366,7 +2371,7 @@ impl PartialEq for HtmlButtonElement {
 
 impl Eq for HtmlButtonElement {}
 
-impl std::ops::Deref for HtmlButtonElement {
+impl core::ops::Deref for HtmlButtonElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2376,15 +2381,15 @@ impl std::ops::Deref for HtmlButtonElement {
 
 /// interface `HTMLDListElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmldListElement(std::ptr::NonNull<ffi::margen_htmld_list_element>);
+pub struct HtmldListElement(core::ptr::NonNull<ffi::margen_htmld_list_element>);
 
 unsafe impl Handle for HtmldListElement {
     type Raw = ffi::margen_htmld_list_element;
     unsafe fn from_owned(raw: *mut ffi::margen_htmld_list_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmldListElement)
+        core::ptr::NonNull::new(raw).map(HtmldListElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_htmld_list_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_htmld_list_element_retain(raw)).map(HtmldListElement)
+        core::ptr::NonNull::new(ffi::margen_htmld_list_element_retain(raw)).map(HtmldListElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_htmld_list_element {
         self.0.as_ptr()
@@ -2428,7 +2433,7 @@ impl PartialEq for HtmldListElement {
 
 impl Eq for HtmldListElement {}
 
-impl std::ops::Deref for HtmldListElement {
+impl core::ops::Deref for HtmldListElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2438,15 +2443,15 @@ impl std::ops::Deref for HtmldListElement {
 
 /// interface `HTMLDataElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlDataElement(std::ptr::NonNull<ffi::margen_html_data_element>);
+pub struct HtmlDataElement(core::ptr::NonNull<ffi::margen_html_data_element>);
 
 unsafe impl Handle for HtmlDataElement {
     type Raw = ffi::margen_html_data_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_data_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlDataElement)
+        core::ptr::NonNull::new(raw).map(HtmlDataElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_data_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_data_element_retain(raw)).map(HtmlDataElement)
+        core::ptr::NonNull::new(ffi::margen_html_data_element_retain(raw)).map(HtmlDataElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_data_element {
         self.0.as_ptr()
@@ -2490,7 +2495,7 @@ impl PartialEq for HtmlDataElement {
 
 impl Eq for HtmlDataElement {}
 
-impl std::ops::Deref for HtmlDataElement {
+impl core::ops::Deref for HtmlDataElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2500,15 +2505,15 @@ impl std::ops::Deref for HtmlDataElement {
 
 /// interface `HTMLDataListElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlDataListElement(std::ptr::NonNull<ffi::margen_html_data_list_element>);
+pub struct HtmlDataListElement(core::ptr::NonNull<ffi::margen_html_data_list_element>);
 
 unsafe impl Handle for HtmlDataListElement {
     type Raw = ffi::margen_html_data_list_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_data_list_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlDataListElement)
+        core::ptr::NonNull::new(raw).map(HtmlDataListElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_data_list_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_data_list_element_retain(raw)).map(HtmlDataListElement)
+        core::ptr::NonNull::new(ffi::margen_html_data_list_element_retain(raw)).map(HtmlDataListElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_data_list_element {
         self.0.as_ptr()
@@ -2552,7 +2557,7 @@ impl PartialEq for HtmlDataListElement {
 
 impl Eq for HtmlDataListElement {}
 
-impl std::ops::Deref for HtmlDataListElement {
+impl core::ops::Deref for HtmlDataListElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2562,15 +2567,15 @@ impl std::ops::Deref for HtmlDataListElement {
 
 /// interface `HTMLDetailsElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlDetailsElement(std::ptr::NonNull<ffi::margen_html_details_element>);
+pub struct HtmlDetailsElement(core::ptr::NonNull<ffi::margen_html_details_element>);
 
 unsafe impl Handle for HtmlDetailsElement {
     type Raw = ffi::margen_html_details_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_details_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlDetailsElement)
+        core::ptr::NonNull::new(raw).map(HtmlDetailsElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_details_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_details_element_retain(raw)).map(HtmlDetailsElement)
+        core::ptr::NonNull::new(ffi::margen_html_details_element_retain(raw)).map(HtmlDetailsElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_details_element {
         self.0.as_ptr()
@@ -2614,7 +2619,7 @@ impl PartialEq for HtmlDetailsElement {
 
 impl Eq for HtmlDetailsElement {}
 
-impl std::ops::Deref for HtmlDetailsElement {
+impl core::ops::Deref for HtmlDetailsElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2624,15 +2629,15 @@ impl std::ops::Deref for HtmlDetailsElement {
 
 /// interface `HTMLDirectoryElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlDirectoryElement(std::ptr::NonNull<ffi::margen_html_directory_element>);
+pub struct HtmlDirectoryElement(core::ptr::NonNull<ffi::margen_html_directory_element>);
 
 unsafe impl Handle for HtmlDirectoryElement {
     type Raw = ffi::margen_html_directory_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_directory_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlDirectoryElement)
+        core::ptr::NonNull::new(raw).map(HtmlDirectoryElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_directory_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_directory_element_retain(raw)).map(HtmlDirectoryElement)
+        core::ptr::NonNull::new(ffi::margen_html_directory_element_retain(raw)).map(HtmlDirectoryElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_directory_element {
         self.0.as_ptr()
@@ -2676,7 +2681,7 @@ impl PartialEq for HtmlDirectoryElement {
 
 impl Eq for HtmlDirectoryElement {}
 
-impl std::ops::Deref for HtmlDirectoryElement {
+impl core::ops::Deref for HtmlDirectoryElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2686,15 +2691,15 @@ impl std::ops::Deref for HtmlDirectoryElement {
 
 /// interface `HTMLDivElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlDivElement(std::ptr::NonNull<ffi::margen_html_div_element>);
+pub struct HtmlDivElement(core::ptr::NonNull<ffi::margen_html_div_element>);
 
 unsafe impl Handle for HtmlDivElement {
     type Raw = ffi::margen_html_div_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_div_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlDivElement)
+        core::ptr::NonNull::new(raw).map(HtmlDivElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_div_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_div_element_retain(raw)).map(HtmlDivElement)
+        core::ptr::NonNull::new(ffi::margen_html_div_element_retain(raw)).map(HtmlDivElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_div_element {
         self.0.as_ptr()
@@ -2738,7 +2743,7 @@ impl PartialEq for HtmlDivElement {
 
 impl Eq for HtmlDivElement {}
 
-impl std::ops::Deref for HtmlDivElement {
+impl core::ops::Deref for HtmlDivElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2748,15 +2753,15 @@ impl std::ops::Deref for HtmlDivElement {
 
 /// interface `HTMLDocument`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlDocument(std::ptr::NonNull<ffi::margen_html_document>);
+pub struct HtmlDocument(core::ptr::NonNull<ffi::margen_html_document>);
 
 unsafe impl Handle for HtmlDocument {
     type Raw = ffi::margen_html_document;
     unsafe fn from_owned(raw: *mut ffi::margen_html_document) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlDocument)
+        core::ptr::NonNull::new(raw).map(HtmlDocument)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_document) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_document_retain(raw)).map(HtmlDocument)
+        core::ptr::NonNull::new(ffi::margen_html_document_retain(raw)).map(HtmlDocument)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_document {
         self.0.as_ptr()
@@ -2800,7 +2805,7 @@ impl PartialEq for HtmlDocument {
 
 impl Eq for HtmlDocument {}
 
-impl std::ops::Deref for HtmlDocument {
+impl core::ops::Deref for HtmlDocument {
     type Target = Document;
     fn deref(&self) -> &Document {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2810,15 +2815,15 @@ impl std::ops::Deref for HtmlDocument {
 
 /// interface `HTMLElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlElement(std::ptr::NonNull<ffi::margen_html_element>);
+pub struct HtmlElement(core::ptr::NonNull<ffi::margen_html_element>);
 
 unsafe impl Handle for HtmlElement {
     type Raw = ffi::margen_html_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlElement)
+        core::ptr::NonNull::new(raw).map(HtmlElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_element_retain(raw)).map(HtmlElement)
+        core::ptr::NonNull::new(ffi::margen_html_element_retain(raw)).map(HtmlElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_element {
         self.0.as_ptr()
@@ -2862,7 +2867,7 @@ impl PartialEq for HtmlElement {
 
 impl Eq for HtmlElement {}
 
-impl std::ops::Deref for HtmlElement {
+impl core::ops::Deref for HtmlElement {
     type Target = Element;
     fn deref(&self) -> &Element {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2872,15 +2877,15 @@ impl std::ops::Deref for HtmlElement {
 
 /// interface `HTMLFieldSetElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlFieldSetElement(std::ptr::NonNull<ffi::margen_html_field_set_element>);
+pub struct HtmlFieldSetElement(core::ptr::NonNull<ffi::margen_html_field_set_element>);
 
 unsafe impl Handle for HtmlFieldSetElement {
     type Raw = ffi::margen_html_field_set_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_field_set_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlFieldSetElement)
+        core::ptr::NonNull::new(raw).map(HtmlFieldSetElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_field_set_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_field_set_element_retain(raw)).map(HtmlFieldSetElement)
+        core::ptr::NonNull::new(ffi::margen_html_field_set_element_retain(raw)).map(HtmlFieldSetElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_field_set_element {
         self.0.as_ptr()
@@ -2924,7 +2929,7 @@ impl PartialEq for HtmlFieldSetElement {
 
 impl Eq for HtmlFieldSetElement {}
 
-impl std::ops::Deref for HtmlFieldSetElement {
+impl core::ops::Deref for HtmlFieldSetElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2934,15 +2939,15 @@ impl std::ops::Deref for HtmlFieldSetElement {
 
 /// interface `HTMLFontElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlFontElement(std::ptr::NonNull<ffi::margen_html_font_element>);
+pub struct HtmlFontElement(core::ptr::NonNull<ffi::margen_html_font_element>);
 
 unsafe impl Handle for HtmlFontElement {
     type Raw = ffi::margen_html_font_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_font_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlFontElement)
+        core::ptr::NonNull::new(raw).map(HtmlFontElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_font_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_font_element_retain(raw)).map(HtmlFontElement)
+        core::ptr::NonNull::new(ffi::margen_html_font_element_retain(raw)).map(HtmlFontElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_font_element {
         self.0.as_ptr()
@@ -2986,7 +2991,7 @@ impl PartialEq for HtmlFontElement {
 
 impl Eq for HtmlFontElement {}
 
-impl std::ops::Deref for HtmlFontElement {
+impl core::ops::Deref for HtmlFontElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2996,15 +3001,15 @@ impl std::ops::Deref for HtmlFontElement {
 
 /// interface `HTMLFormControlsCollection`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlFormControlsCollection(std::ptr::NonNull<ffi::margen_html_form_controls_collection>);
+pub struct HtmlFormControlsCollection(core::ptr::NonNull<ffi::margen_html_form_controls_collection>);
 
 unsafe impl Handle for HtmlFormControlsCollection {
     type Raw = ffi::margen_html_form_controls_collection;
     unsafe fn from_owned(raw: *mut ffi::margen_html_form_controls_collection) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlFormControlsCollection)
+        core::ptr::NonNull::new(raw).map(HtmlFormControlsCollection)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_form_controls_collection) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_form_controls_collection_retain(raw)).map(HtmlFormControlsCollection)
+        core::ptr::NonNull::new(ffi::margen_html_form_controls_collection_retain(raw)).map(HtmlFormControlsCollection)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_form_controls_collection {
         self.0.as_ptr()
@@ -3048,7 +3053,7 @@ impl PartialEq for HtmlFormControlsCollection {
 
 impl Eq for HtmlFormControlsCollection {}
 
-impl std::ops::Deref for HtmlFormControlsCollection {
+impl core::ops::Deref for HtmlFormControlsCollection {
     type Target = HtmlCollection;
     fn deref(&self) -> &HtmlCollection {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -3058,15 +3063,15 @@ impl std::ops::Deref for HtmlFormControlsCollection {
 
 /// interface `HTMLFormElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlFormElement(std::ptr::NonNull<ffi::margen_html_form_element>);
+pub struct HtmlFormElement(core::ptr::NonNull<ffi::margen_html_form_element>);
 
 unsafe impl Handle for HtmlFormElement {
     type Raw = ffi::margen_html_form_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_form_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlFormElement)
+        core::ptr::NonNull::new(raw).map(HtmlFormElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_form_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_form_element_retain(raw)).map(HtmlFormElement)
+        core::ptr::NonNull::new(ffi::margen_html_form_element_retain(raw)).map(HtmlFormElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_form_element {
         self.0.as_ptr()
@@ -3110,7 +3115,7 @@ impl PartialEq for HtmlFormElement {
 
 impl Eq for HtmlFormElement {}
 
-impl std::ops::Deref for HtmlFormElement {
+impl core::ops::Deref for HtmlFormElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -3120,15 +3125,15 @@ impl std::ops::Deref for HtmlFormElement {
 
 /// interface `HTMLHRElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlhrElement(std::ptr::NonNull<ffi::margen_htmlhr_element>);
+pub struct HtmlhrElement(core::ptr::NonNull<ffi::margen_htmlhr_element>);
 
 unsafe impl Handle for HtmlhrElement {
     type Raw = ffi::margen_htmlhr_element;
     unsafe fn from_owned(raw: *mut ffi::margen_htmlhr_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlhrElement)
+        core::ptr::NonNull::new(raw).map(HtmlhrElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_htmlhr_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_htmlhr_element_retain(raw)).map(HtmlhrElement)
+        core::ptr::NonNull::new(ffi::margen_htmlhr_element_retain(raw)).map(HtmlhrElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_htmlhr_element {
         self.0.as_ptr()
@@ -3172,7 +3177,7 @@ impl PartialEq for HtmlhrElement {
 
 impl Eq for HtmlhrElement {}
 
-impl std::ops::Deref for HtmlhrElement {
+impl core::ops::Deref for HtmlhrElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -3182,15 +3187,15 @@ impl std::ops::Deref for HtmlhrElement {
 
 /// interface `HTMLHeadElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlHeadElement(std::ptr::NonNull<ffi::margen_html_head_element>);
+pub struct HtmlHeadElement(core::ptr::NonNull<ffi::margen_html_head_element>);
 
 unsafe impl Handle for HtmlHeadElement {
     type Raw = ffi::margen_html_head_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_head_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlHeadElement)
+        core::ptr::NonNull::new(raw).map(HtmlHeadElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_head_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_head_element_retain(raw)).map(HtmlHeadElement)
+        core::ptr::NonNull::new(ffi::margen_html_head_element_retain(raw)).map(HtmlHeadElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_head_element {
         self.0.as_ptr()
@@ -3234,7 +3239,7 @@ impl PartialEq for HtmlHeadElement {
 
 impl Eq for HtmlHeadElement {}
 
-impl std::ops::Deref for HtmlHeadElement {
+impl core::ops::Deref for HtmlHeadElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -3244,15 +3249,15 @@ impl std::ops::Deref for HtmlHeadElement {
 
 /// interface `HTMLHeadingElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlHeadingElement(std::ptr::NonNull<ffi::margen_html_heading_element>);
+pub struct HtmlHeadingElement(core::ptr::NonNull<ffi::margen_html_heading_element>);
 
 unsafe impl Handle for HtmlHeadingElement {
     type Raw = ffi::margen_html_heading_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_heading_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlHeadingElement)
+        core::ptr::NonNull::new(raw).map(HtmlHeadingElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_heading_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_heading_element_retain(raw)).map(HtmlHeadingElement)
+        core::ptr::NonNull::new(ffi::margen_html_heading_element_retain(raw)).map(HtmlHeadingElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_heading_element {
         self.0.as_ptr()
@@ -3296,7 +3301,7 @@ impl PartialEq for HtmlHeadingElement {
 
 impl Eq for HtmlHeadingElement {}
 
-impl std::ops::Deref for HtmlHeadingElement {
+impl core::ops::Deref for HtmlHeadingElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -3306,15 +3311,15 @@ impl std::ops::Deref for HtmlHeadingElement {
 
 /// interface `HTMLHtmlElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlHtmlElement(std::ptr::NonNull<ffi::margen_html_html_element>);
+pub struct HtmlHtmlElement(core::ptr::NonNull<ffi::margen_html_html_element>);
 
 unsafe impl Handle for HtmlHtmlElement {
     type Raw = ffi::margen_html_html_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_html_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlHtmlElement)
+        core::ptr::NonNull::new(raw).map(HtmlHtmlElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_html_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_html_element_retain(raw)).map(HtmlHtmlElement)
+        core::ptr::NonNull::new(ffi::margen_html_html_element_retain(raw)).map(HtmlHtmlElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_html_element {
         self.0.as_ptr()
@@ -3358,7 +3363,7 @@ impl PartialEq for HtmlHtmlElement {
 
 impl Eq for HtmlHtmlElement {}
 
-impl std::ops::Deref for HtmlHtmlElement {
+impl core::ops::Deref for HtmlHtmlElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -3368,15 +3373,15 @@ impl std::ops::Deref for HtmlHtmlElement {
 
 /// interface `HTMLImageElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlImageElement(std::ptr::NonNull<ffi::margen_html_image_element>);
+pub struct HtmlImageElement(core::ptr::NonNull<ffi::margen_html_image_element>);
 
 unsafe impl Handle for HtmlImageElement {
     type Raw = ffi::margen_html_image_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_image_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlImageElement)
+        core::ptr::NonNull::new(raw).map(HtmlImageElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_image_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_image_element_retain(raw)).map(HtmlImageElement)
+        core::ptr::NonNull::new(ffi::margen_html_image_element_retain(raw)).map(HtmlImageElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_image_element {
         self.0.as_ptr()
@@ -3420,7 +3425,7 @@ impl PartialEq for HtmlImageElement {
 
 impl Eq for HtmlImageElement {}
 
-impl std::ops::Deref for HtmlImageElement {
+impl core::ops::Deref for HtmlImageElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -3430,15 +3435,15 @@ impl std::ops::Deref for HtmlImageElement {
 
 /// interface `HTMLInputElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlInputElement(std::ptr::NonNull<ffi::margen_html_input_element>);
+pub struct HtmlInputElement(core::ptr::NonNull<ffi::margen_html_input_element>);
 
 unsafe impl Handle for HtmlInputElement {
     type Raw = ffi::margen_html_input_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_input_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlInputElement)
+        core::ptr::NonNull::new(raw).map(HtmlInputElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_input_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_input_element_retain(raw)).map(HtmlInputElement)
+        core::ptr::NonNull::new(ffi::margen_html_input_element_retain(raw)).map(HtmlInputElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_input_element {
         self.0.as_ptr()
@@ -3482,7 +3487,7 @@ impl PartialEq for HtmlInputElement {
 
 impl Eq for HtmlInputElement {}
 
-impl std::ops::Deref for HtmlInputElement {
+impl core::ops::Deref for HtmlInputElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -3492,15 +3497,15 @@ impl std::ops::Deref for HtmlInputElement {
 
 /// interface `HTMLLIElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlliElement(std::ptr::NonNull<ffi::margen_htmlli_element>);
+pub struct HtmlliElement(core::ptr::NonNull<ffi::margen_htmlli_element>);
 
 unsafe impl Handle for HtmlliElement {
     type Raw = ffi::margen_htmlli_element;
     unsafe fn from_owned(raw: *mut ffi::margen_htmlli_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlliElement)
+        core::ptr::NonNull::new(raw).map(HtmlliElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_htmlli_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_htmlli_element_retain(raw)).map(HtmlliElement)
+        core::ptr::NonNull::new(ffi::margen_htmlli_element_retain(raw)).map(HtmlliElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_htmlli_element {
         self.0.as_ptr()
@@ -3544,7 +3549,7 @@ impl PartialEq for HtmlliElement {
 
 impl Eq for HtmlliElement {}
 
-impl std::ops::Deref for HtmlliElement {
+impl core::ops::Deref for HtmlliElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -3554,15 +3559,15 @@ impl std::ops::Deref for HtmlliElement {
 
 /// interface `HTMLLabelElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlLabelElement(std::ptr::NonNull<ffi::margen_html_label_element>);
+pub struct HtmlLabelElement(core::ptr::NonNull<ffi::margen_html_label_element>);
 
 unsafe impl Handle for HtmlLabelElement {
     type Raw = ffi::margen_html_label_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_label_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlLabelElement)
+        core::ptr::NonNull::new(raw).map(HtmlLabelElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_label_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_label_element_retain(raw)).map(HtmlLabelElement)
+        core::ptr::NonNull::new(ffi::margen_html_label_element_retain(raw)).map(HtmlLabelElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_label_element {
         self.0.as_ptr()
@@ -3606,7 +3611,7 @@ impl PartialEq for HtmlLabelElement {
 
 impl Eq for HtmlLabelElement {}
 
-impl std::ops::Deref for HtmlLabelElement {
+impl core::ops::Deref for HtmlLabelElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -3616,15 +3621,15 @@ impl std::ops::Deref for HtmlLabelElement {
 
 /// interface `HTMLLegendElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlLegendElement(std::ptr::NonNull<ffi::margen_html_legend_element>);
+pub struct HtmlLegendElement(core::ptr::NonNull<ffi::margen_html_legend_element>);
 
 unsafe impl Handle for HtmlLegendElement {
     type Raw = ffi::margen_html_legend_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_legend_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlLegendElement)
+        core::ptr::NonNull::new(raw).map(HtmlLegendElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_legend_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_legend_element_retain(raw)).map(HtmlLegendElement)
+        core::ptr::NonNull::new(ffi::margen_html_legend_element_retain(raw)).map(HtmlLegendElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_legend_element {
         self.0.as_ptr()
@@ -3668,7 +3673,7 @@ impl PartialEq for HtmlLegendElement {
 
 impl Eq for HtmlLegendElement {}
 
-impl std::ops::Deref for HtmlLegendElement {
+impl core::ops::Deref for HtmlLegendElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -3678,15 +3683,15 @@ impl std::ops::Deref for HtmlLegendElement {
 
 /// interface `HTMLLinkElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlLinkElement(std::ptr::NonNull<ffi::margen_html_link_element>);
+pub struct HtmlLinkElement(core::ptr::NonNull<ffi::margen_html_link_element>);
 
 unsafe impl Handle for HtmlLinkElement {
     type Raw = ffi::margen_html_link_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_link_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlLinkElement)
+        core::ptr::NonNull::new(raw).map(HtmlLinkElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_link_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_link_element_retain(raw)).map(HtmlLinkElement)
+        core::ptr::NonNull::new(ffi::margen_html_link_element_retain(raw)).map(HtmlLinkElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_link_element {
         self.0.as_ptr()
@@ -3730,7 +3735,7 @@ impl PartialEq for HtmlLinkElement {
 
 impl Eq for HtmlLinkElement {}
 
-impl std::ops::Deref for HtmlLinkElement {
+impl core::ops::Deref for HtmlLinkElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -3740,15 +3745,15 @@ impl std::ops::Deref for HtmlLinkElement {
 
 /// interface `HTMLMapElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlMapElement(std::ptr::NonNull<ffi::margen_html_map_element>);
+pub struct HtmlMapElement(core::ptr::NonNull<ffi::margen_html_map_element>);
 
 unsafe impl Handle for HtmlMapElement {
     type Raw = ffi::margen_html_map_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_map_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlMapElement)
+        core::ptr::NonNull::new(raw).map(HtmlMapElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_map_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_map_element_retain(raw)).map(HtmlMapElement)
+        core::ptr::NonNull::new(ffi::margen_html_map_element_retain(raw)).map(HtmlMapElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_map_element {
         self.0.as_ptr()
@@ -3792,7 +3797,7 @@ impl PartialEq for HtmlMapElement {
 
 impl Eq for HtmlMapElement {}
 
-impl std::ops::Deref for HtmlMapElement {
+impl core::ops::Deref for HtmlMapElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -3802,15 +3807,15 @@ impl std::ops::Deref for HtmlMapElement {
 
 /// interface `HTMLMenuElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlMenuElement(std::ptr::NonNull<ffi::margen_html_menu_element>);
+pub struct HtmlMenuElement(core::ptr::NonNull<ffi::margen_html_menu_element>);
 
 unsafe impl Handle for HtmlMenuElement {
     type Raw = ffi::margen_html_menu_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_menu_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlMenuElement)
+        core::ptr::NonNull::new(raw).map(HtmlMenuElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_menu_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_menu_element_retain(raw)).map(HtmlMenuElement)
+        core::ptr::NonNull::new(ffi::margen_html_menu_element_retain(raw)).map(HtmlMenuElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_menu_element {
         self.0.as_ptr()
@@ -3854,7 +3859,7 @@ impl PartialEq for HtmlMenuElement {
 
 impl Eq for HtmlMenuElement {}
 
-impl std::ops::Deref for HtmlMenuElement {
+impl core::ops::Deref for HtmlMenuElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -3864,15 +3869,15 @@ impl std::ops::Deref for HtmlMenuElement {
 
 /// interface `HTMLMetaElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlMetaElement(std::ptr::NonNull<ffi::margen_html_meta_element>);
+pub struct HtmlMetaElement(core::ptr::NonNull<ffi::margen_html_meta_element>);
 
 unsafe impl Handle for HtmlMetaElement {
     type Raw = ffi::margen_html_meta_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_meta_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlMetaElement)
+        core::ptr::NonNull::new(raw).map(HtmlMetaElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_meta_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_meta_element_retain(raw)).map(HtmlMetaElement)
+        core::ptr::NonNull::new(ffi::margen_html_meta_element_retain(raw)).map(HtmlMetaElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_meta_element {
         self.0.as_ptr()
@@ -3916,7 +3921,7 @@ impl PartialEq for HtmlMetaElement {
 
 impl Eq for HtmlMetaElement {}
 
-impl std::ops::Deref for HtmlMetaElement {
+impl core::ops::Deref for HtmlMetaElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -3926,15 +3931,15 @@ impl std::ops::Deref for HtmlMetaElement {
 
 /// interface `HTMLMeterElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlMeterElement(std::ptr::NonNull<ffi::margen_html_meter_element>);
+pub struct HtmlMeterElement(core::ptr::NonNull<ffi::margen_html_meter_element>);
 
 unsafe impl Handle for HtmlMeterElement {
     type Raw = ffi::margen_html_meter_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_meter_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlMeterElement)
+        core::ptr::NonNull::new(raw).map(HtmlMeterElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_meter_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_meter_element_retain(raw)).map(HtmlMeterElement)
+        core::ptr::NonNull::new(ffi::margen_html_meter_element_retain(raw)).map(HtmlMeterElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_meter_element {
         self.0.as_ptr()
@@ -3978,7 +3983,7 @@ impl PartialEq for HtmlMeterElement {
 
 impl Eq for HtmlMeterElement {}
 
-impl std::ops::Deref for HtmlMeterElement {
+impl core::ops::Deref for HtmlMeterElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -3988,15 +3993,15 @@ impl std::ops::Deref for HtmlMeterElement {
 
 /// interface `HTMLModElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlModElement(std::ptr::NonNull<ffi::margen_html_mod_element>);
+pub struct HtmlModElement(core::ptr::NonNull<ffi::margen_html_mod_element>);
 
 unsafe impl Handle for HtmlModElement {
     type Raw = ffi::margen_html_mod_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_mod_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlModElement)
+        core::ptr::NonNull::new(raw).map(HtmlModElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_mod_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_mod_element_retain(raw)).map(HtmlModElement)
+        core::ptr::NonNull::new(ffi::margen_html_mod_element_retain(raw)).map(HtmlModElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_mod_element {
         self.0.as_ptr()
@@ -4040,7 +4045,7 @@ impl PartialEq for HtmlModElement {
 
 impl Eq for HtmlModElement {}
 
-impl std::ops::Deref for HtmlModElement {
+impl core::ops::Deref for HtmlModElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -4050,15 +4055,15 @@ impl std::ops::Deref for HtmlModElement {
 
 /// interface `HTMLOListElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmloListElement(std::ptr::NonNull<ffi::margen_htmlo_list_element>);
+pub struct HtmloListElement(core::ptr::NonNull<ffi::margen_htmlo_list_element>);
 
 unsafe impl Handle for HtmloListElement {
     type Raw = ffi::margen_htmlo_list_element;
     unsafe fn from_owned(raw: *mut ffi::margen_htmlo_list_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmloListElement)
+        core::ptr::NonNull::new(raw).map(HtmloListElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_htmlo_list_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_htmlo_list_element_retain(raw)).map(HtmloListElement)
+        core::ptr::NonNull::new(ffi::margen_htmlo_list_element_retain(raw)).map(HtmloListElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_htmlo_list_element {
         self.0.as_ptr()
@@ -4102,7 +4107,7 @@ impl PartialEq for HtmloListElement {
 
 impl Eq for HtmloListElement {}
 
-impl std::ops::Deref for HtmloListElement {
+impl core::ops::Deref for HtmloListElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -4112,15 +4117,15 @@ impl std::ops::Deref for HtmloListElement {
 
 /// interface `HTMLOptGroupElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlOptGroupElement(std::ptr::NonNull<ffi::margen_html_opt_group_element>);
+pub struct HtmlOptGroupElement(core::ptr::NonNull<ffi::margen_html_opt_group_element>);
 
 unsafe impl Handle for HtmlOptGroupElement {
     type Raw = ffi::margen_html_opt_group_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_opt_group_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlOptGroupElement)
+        core::ptr::NonNull::new(raw).map(HtmlOptGroupElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_opt_group_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_opt_group_element_retain(raw)).map(HtmlOptGroupElement)
+        core::ptr::NonNull::new(ffi::margen_html_opt_group_element_retain(raw)).map(HtmlOptGroupElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_opt_group_element {
         self.0.as_ptr()
@@ -4164,7 +4169,7 @@ impl PartialEq for HtmlOptGroupElement {
 
 impl Eq for HtmlOptGroupElement {}
 
-impl std::ops::Deref for HtmlOptGroupElement {
+impl core::ops::Deref for HtmlOptGroupElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -4174,15 +4179,15 @@ impl std::ops::Deref for HtmlOptGroupElement {
 
 /// interface `HTMLOptionElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlOptionElement(std::ptr::NonNull<ffi::margen_html_option_element>);
+pub struct HtmlOptionElement(core::ptr::NonNull<ffi::margen_html_option_element>);
 
 unsafe impl Handle for HtmlOptionElement {
     type Raw = ffi::margen_html_option_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_option_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlOptionElement)
+        core::ptr::NonNull::new(raw).map(HtmlOptionElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_option_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_option_element_retain(raw)).map(HtmlOptionElement)
+        core::ptr::NonNull::new(ffi::margen_html_option_element_retain(raw)).map(HtmlOptionElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_option_element {
         self.0.as_ptr()
@@ -4226,7 +4231,7 @@ impl PartialEq for HtmlOptionElement {
 
 impl Eq for HtmlOptionElement {}
 
-impl std::ops::Deref for HtmlOptionElement {
+impl core::ops::Deref for HtmlOptionElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -4236,15 +4241,15 @@ impl std::ops::Deref for HtmlOptionElement {
 
 /// interface `HTMLOptionsCollection`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlOptionsCollection(std::ptr::NonNull<ffi::margen_html_options_collection>);
+pub struct HtmlOptionsCollection(core::ptr::NonNull<ffi::margen_html_options_collection>);
 
 unsafe impl Handle for HtmlOptionsCollection {
     type Raw = ffi::margen_html_options_collection;
     unsafe fn from_owned(raw: *mut ffi::margen_html_options_collection) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlOptionsCollection)
+        core::ptr::NonNull::new(raw).map(HtmlOptionsCollection)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_options_collection) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_options_collection_retain(raw)).map(HtmlOptionsCollection)
+        core::ptr::NonNull::new(ffi::margen_html_options_collection_retain(raw)).map(HtmlOptionsCollection)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_options_collection {
         self.0.as_ptr()
@@ -4288,7 +4293,7 @@ impl PartialEq for HtmlOptionsCollection {
 
 impl Eq for HtmlOptionsCollection {}
 
-impl std::ops::Deref for HtmlOptionsCollection {
+impl core::ops::Deref for HtmlOptionsCollection {
     type Target = HtmlCollection;
     fn deref(&self) -> &HtmlCollection {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -4298,15 +4303,15 @@ impl std::ops::Deref for HtmlOptionsCollection {
 
 /// interface `HTMLOutputElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlOutputElement(std::ptr::NonNull<ffi::margen_html_output_element>);
+pub struct HtmlOutputElement(core::ptr::NonNull<ffi::margen_html_output_element>);
 
 unsafe impl Handle for HtmlOutputElement {
     type Raw = ffi::margen_html_output_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_output_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlOutputElement)
+        core::ptr::NonNull::new(raw).map(HtmlOutputElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_output_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_output_element_retain(raw)).map(HtmlOutputElement)
+        core::ptr::NonNull::new(ffi::margen_html_output_element_retain(raw)).map(HtmlOutputElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_output_element {
         self.0.as_ptr()
@@ -4350,7 +4355,7 @@ impl PartialEq for HtmlOutputElement {
 
 impl Eq for HtmlOutputElement {}
 
-impl std::ops::Deref for HtmlOutputElement {
+impl core::ops::Deref for HtmlOutputElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -4360,15 +4365,15 @@ impl std::ops::Deref for HtmlOutputElement {
 
 /// interface `HTMLParagraphElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlParagraphElement(std::ptr::NonNull<ffi::margen_html_paragraph_element>);
+pub struct HtmlParagraphElement(core::ptr::NonNull<ffi::margen_html_paragraph_element>);
 
 unsafe impl Handle for HtmlParagraphElement {
     type Raw = ffi::margen_html_paragraph_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_paragraph_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlParagraphElement)
+        core::ptr::NonNull::new(raw).map(HtmlParagraphElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_paragraph_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_paragraph_element_retain(raw)).map(HtmlParagraphElement)
+        core::ptr::NonNull::new(ffi::margen_html_paragraph_element_retain(raw)).map(HtmlParagraphElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_paragraph_element {
         self.0.as_ptr()
@@ -4412,7 +4417,7 @@ impl PartialEq for HtmlParagraphElement {
 
 impl Eq for HtmlParagraphElement {}
 
-impl std::ops::Deref for HtmlParagraphElement {
+impl core::ops::Deref for HtmlParagraphElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -4422,15 +4427,15 @@ impl std::ops::Deref for HtmlParagraphElement {
 
 /// interface `HTMLPictureElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlPictureElement(std::ptr::NonNull<ffi::margen_html_picture_element>);
+pub struct HtmlPictureElement(core::ptr::NonNull<ffi::margen_html_picture_element>);
 
 unsafe impl Handle for HtmlPictureElement {
     type Raw = ffi::margen_html_picture_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_picture_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlPictureElement)
+        core::ptr::NonNull::new(raw).map(HtmlPictureElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_picture_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_picture_element_retain(raw)).map(HtmlPictureElement)
+        core::ptr::NonNull::new(ffi::margen_html_picture_element_retain(raw)).map(HtmlPictureElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_picture_element {
         self.0.as_ptr()
@@ -4474,7 +4479,7 @@ impl PartialEq for HtmlPictureElement {
 
 impl Eq for HtmlPictureElement {}
 
-impl std::ops::Deref for HtmlPictureElement {
+impl core::ops::Deref for HtmlPictureElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -4484,15 +4489,15 @@ impl std::ops::Deref for HtmlPictureElement {
 
 /// interface `HTMLPreElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlPreElement(std::ptr::NonNull<ffi::margen_html_pre_element>);
+pub struct HtmlPreElement(core::ptr::NonNull<ffi::margen_html_pre_element>);
 
 unsafe impl Handle for HtmlPreElement {
     type Raw = ffi::margen_html_pre_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_pre_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlPreElement)
+        core::ptr::NonNull::new(raw).map(HtmlPreElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_pre_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_pre_element_retain(raw)).map(HtmlPreElement)
+        core::ptr::NonNull::new(ffi::margen_html_pre_element_retain(raw)).map(HtmlPreElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_pre_element {
         self.0.as_ptr()
@@ -4536,7 +4541,7 @@ impl PartialEq for HtmlPreElement {
 
 impl Eq for HtmlPreElement {}
 
-impl std::ops::Deref for HtmlPreElement {
+impl core::ops::Deref for HtmlPreElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -4546,15 +4551,15 @@ impl std::ops::Deref for HtmlPreElement {
 
 /// interface `HTMLProgressElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlProgressElement(std::ptr::NonNull<ffi::margen_html_progress_element>);
+pub struct HtmlProgressElement(core::ptr::NonNull<ffi::margen_html_progress_element>);
 
 unsafe impl Handle for HtmlProgressElement {
     type Raw = ffi::margen_html_progress_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_progress_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlProgressElement)
+        core::ptr::NonNull::new(raw).map(HtmlProgressElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_progress_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_progress_element_retain(raw)).map(HtmlProgressElement)
+        core::ptr::NonNull::new(ffi::margen_html_progress_element_retain(raw)).map(HtmlProgressElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_progress_element {
         self.0.as_ptr()
@@ -4598,7 +4603,7 @@ impl PartialEq for HtmlProgressElement {
 
 impl Eq for HtmlProgressElement {}
 
-impl std::ops::Deref for HtmlProgressElement {
+impl core::ops::Deref for HtmlProgressElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -4608,15 +4613,15 @@ impl std::ops::Deref for HtmlProgressElement {
 
 /// interface `HTMLQuoteElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlQuoteElement(std::ptr::NonNull<ffi::margen_html_quote_element>);
+pub struct HtmlQuoteElement(core::ptr::NonNull<ffi::margen_html_quote_element>);
 
 unsafe impl Handle for HtmlQuoteElement {
     type Raw = ffi::margen_html_quote_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_quote_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlQuoteElement)
+        core::ptr::NonNull::new(raw).map(HtmlQuoteElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_quote_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_quote_element_retain(raw)).map(HtmlQuoteElement)
+        core::ptr::NonNull::new(ffi::margen_html_quote_element_retain(raw)).map(HtmlQuoteElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_quote_element {
         self.0.as_ptr()
@@ -4660,7 +4665,7 @@ impl PartialEq for HtmlQuoteElement {
 
 impl Eq for HtmlQuoteElement {}
 
-impl std::ops::Deref for HtmlQuoteElement {
+impl core::ops::Deref for HtmlQuoteElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -4670,15 +4675,15 @@ impl std::ops::Deref for HtmlQuoteElement {
 
 /// interface `HTMLScriptElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlScriptElement(std::ptr::NonNull<ffi::margen_html_script_element>);
+pub struct HtmlScriptElement(core::ptr::NonNull<ffi::margen_html_script_element>);
 
 unsafe impl Handle for HtmlScriptElement {
     type Raw = ffi::margen_html_script_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_script_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlScriptElement)
+        core::ptr::NonNull::new(raw).map(HtmlScriptElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_script_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_script_element_retain(raw)).map(HtmlScriptElement)
+        core::ptr::NonNull::new(ffi::margen_html_script_element_retain(raw)).map(HtmlScriptElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_script_element {
         self.0.as_ptr()
@@ -4722,7 +4727,7 @@ impl PartialEq for HtmlScriptElement {
 
 impl Eq for HtmlScriptElement {}
 
-impl std::ops::Deref for HtmlScriptElement {
+impl core::ops::Deref for HtmlScriptElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -4732,15 +4737,15 @@ impl std::ops::Deref for HtmlScriptElement {
 
 /// interface `HTMLSelectElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlSelectElement(std::ptr::NonNull<ffi::margen_html_select_element>);
+pub struct HtmlSelectElement(core::ptr::NonNull<ffi::margen_html_select_element>);
 
 unsafe impl Handle for HtmlSelectElement {
     type Raw = ffi::margen_html_select_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_select_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlSelectElement)
+        core::ptr::NonNull::new(raw).map(HtmlSelectElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_select_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_select_element_retain(raw)).map(HtmlSelectElement)
+        core::ptr::NonNull::new(ffi::margen_html_select_element_retain(raw)).map(HtmlSelectElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_select_element {
         self.0.as_ptr()
@@ -4784,7 +4789,7 @@ impl PartialEq for HtmlSelectElement {
 
 impl Eq for HtmlSelectElement {}
 
-impl std::ops::Deref for HtmlSelectElement {
+impl core::ops::Deref for HtmlSelectElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -4794,15 +4799,15 @@ impl std::ops::Deref for HtmlSelectElement {
 
 /// interface `HTMLSelectedContentElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlSelectedContentElement(std::ptr::NonNull<ffi::margen_html_selected_content_element>);
+pub struct HtmlSelectedContentElement(core::ptr::NonNull<ffi::margen_html_selected_content_element>);
 
 unsafe impl Handle for HtmlSelectedContentElement {
     type Raw = ffi::margen_html_selected_content_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_selected_content_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlSelectedContentElement)
+        core::ptr::NonNull::new(raw).map(HtmlSelectedContentElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_selected_content_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_selected_content_element_retain(raw)).map(HtmlSelectedContentElement)
+        core::ptr::NonNull::new(ffi::margen_html_selected_content_element_retain(raw)).map(HtmlSelectedContentElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_selected_content_element {
         self.0.as_ptr()
@@ -4846,7 +4851,7 @@ impl PartialEq for HtmlSelectedContentElement {
 
 impl Eq for HtmlSelectedContentElement {}
 
-impl std::ops::Deref for HtmlSelectedContentElement {
+impl core::ops::Deref for HtmlSelectedContentElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -4856,15 +4861,15 @@ impl std::ops::Deref for HtmlSelectedContentElement {
 
 /// interface `HTMLSlotElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlSlotElement(std::ptr::NonNull<ffi::margen_html_slot_element>);
+pub struct HtmlSlotElement(core::ptr::NonNull<ffi::margen_html_slot_element>);
 
 unsafe impl Handle for HtmlSlotElement {
     type Raw = ffi::margen_html_slot_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_slot_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlSlotElement)
+        core::ptr::NonNull::new(raw).map(HtmlSlotElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_slot_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_slot_element_retain(raw)).map(HtmlSlotElement)
+        core::ptr::NonNull::new(ffi::margen_html_slot_element_retain(raw)).map(HtmlSlotElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_slot_element {
         self.0.as_ptr()
@@ -4908,7 +4913,7 @@ impl PartialEq for HtmlSlotElement {
 
 impl Eq for HtmlSlotElement {}
 
-impl std::ops::Deref for HtmlSlotElement {
+impl core::ops::Deref for HtmlSlotElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -4918,15 +4923,15 @@ impl std::ops::Deref for HtmlSlotElement {
 
 /// interface `HTMLSourceElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlSourceElement(std::ptr::NonNull<ffi::margen_html_source_element>);
+pub struct HtmlSourceElement(core::ptr::NonNull<ffi::margen_html_source_element>);
 
 unsafe impl Handle for HtmlSourceElement {
     type Raw = ffi::margen_html_source_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_source_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlSourceElement)
+        core::ptr::NonNull::new(raw).map(HtmlSourceElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_source_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_source_element_retain(raw)).map(HtmlSourceElement)
+        core::ptr::NonNull::new(ffi::margen_html_source_element_retain(raw)).map(HtmlSourceElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_source_element {
         self.0.as_ptr()
@@ -4970,7 +4975,7 @@ impl PartialEq for HtmlSourceElement {
 
 impl Eq for HtmlSourceElement {}
 
-impl std::ops::Deref for HtmlSourceElement {
+impl core::ops::Deref for HtmlSourceElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -4980,15 +4985,15 @@ impl std::ops::Deref for HtmlSourceElement {
 
 /// interface `HTMLSpanElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlSpanElement(std::ptr::NonNull<ffi::margen_html_span_element>);
+pub struct HtmlSpanElement(core::ptr::NonNull<ffi::margen_html_span_element>);
 
 unsafe impl Handle for HtmlSpanElement {
     type Raw = ffi::margen_html_span_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_span_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlSpanElement)
+        core::ptr::NonNull::new(raw).map(HtmlSpanElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_span_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_span_element_retain(raw)).map(HtmlSpanElement)
+        core::ptr::NonNull::new(ffi::margen_html_span_element_retain(raw)).map(HtmlSpanElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_span_element {
         self.0.as_ptr()
@@ -5032,7 +5037,7 @@ impl PartialEq for HtmlSpanElement {
 
 impl Eq for HtmlSpanElement {}
 
-impl std::ops::Deref for HtmlSpanElement {
+impl core::ops::Deref for HtmlSpanElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -5042,15 +5047,15 @@ impl std::ops::Deref for HtmlSpanElement {
 
 /// interface `HTMLStyleElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlStyleElement(std::ptr::NonNull<ffi::margen_html_style_element>);
+pub struct HtmlStyleElement(core::ptr::NonNull<ffi::margen_html_style_element>);
 
 unsafe impl Handle for HtmlStyleElement {
     type Raw = ffi::margen_html_style_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_style_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlStyleElement)
+        core::ptr::NonNull::new(raw).map(HtmlStyleElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_style_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_style_element_retain(raw)).map(HtmlStyleElement)
+        core::ptr::NonNull::new(ffi::margen_html_style_element_retain(raw)).map(HtmlStyleElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_style_element {
         self.0.as_ptr()
@@ -5094,7 +5099,7 @@ impl PartialEq for HtmlStyleElement {
 
 impl Eq for HtmlStyleElement {}
 
-impl std::ops::Deref for HtmlStyleElement {
+impl core::ops::Deref for HtmlStyleElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -5104,15 +5109,15 @@ impl std::ops::Deref for HtmlStyleElement {
 
 /// interface `HTMLTableCaptionElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlTableCaptionElement(std::ptr::NonNull<ffi::margen_html_table_caption_element>);
+pub struct HtmlTableCaptionElement(core::ptr::NonNull<ffi::margen_html_table_caption_element>);
 
 unsafe impl Handle for HtmlTableCaptionElement {
     type Raw = ffi::margen_html_table_caption_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_table_caption_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlTableCaptionElement)
+        core::ptr::NonNull::new(raw).map(HtmlTableCaptionElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_table_caption_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_table_caption_element_retain(raw)).map(HtmlTableCaptionElement)
+        core::ptr::NonNull::new(ffi::margen_html_table_caption_element_retain(raw)).map(HtmlTableCaptionElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_table_caption_element {
         self.0.as_ptr()
@@ -5156,7 +5161,7 @@ impl PartialEq for HtmlTableCaptionElement {
 
 impl Eq for HtmlTableCaptionElement {}
 
-impl std::ops::Deref for HtmlTableCaptionElement {
+impl core::ops::Deref for HtmlTableCaptionElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -5166,15 +5171,15 @@ impl std::ops::Deref for HtmlTableCaptionElement {
 
 /// interface `HTMLTableCellElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlTableCellElement(std::ptr::NonNull<ffi::margen_html_table_cell_element>);
+pub struct HtmlTableCellElement(core::ptr::NonNull<ffi::margen_html_table_cell_element>);
 
 unsafe impl Handle for HtmlTableCellElement {
     type Raw = ffi::margen_html_table_cell_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_table_cell_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlTableCellElement)
+        core::ptr::NonNull::new(raw).map(HtmlTableCellElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_table_cell_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_table_cell_element_retain(raw)).map(HtmlTableCellElement)
+        core::ptr::NonNull::new(ffi::margen_html_table_cell_element_retain(raw)).map(HtmlTableCellElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_table_cell_element {
         self.0.as_ptr()
@@ -5218,7 +5223,7 @@ impl PartialEq for HtmlTableCellElement {
 
 impl Eq for HtmlTableCellElement {}
 
-impl std::ops::Deref for HtmlTableCellElement {
+impl core::ops::Deref for HtmlTableCellElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -5228,15 +5233,15 @@ impl std::ops::Deref for HtmlTableCellElement {
 
 /// interface `HTMLTableColElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlTableColElement(std::ptr::NonNull<ffi::margen_html_table_col_element>);
+pub struct HtmlTableColElement(core::ptr::NonNull<ffi::margen_html_table_col_element>);
 
 unsafe impl Handle for HtmlTableColElement {
     type Raw = ffi::margen_html_table_col_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_table_col_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlTableColElement)
+        core::ptr::NonNull::new(raw).map(HtmlTableColElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_table_col_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_table_col_element_retain(raw)).map(HtmlTableColElement)
+        core::ptr::NonNull::new(ffi::margen_html_table_col_element_retain(raw)).map(HtmlTableColElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_table_col_element {
         self.0.as_ptr()
@@ -5280,7 +5285,7 @@ impl PartialEq for HtmlTableColElement {
 
 impl Eq for HtmlTableColElement {}
 
-impl std::ops::Deref for HtmlTableColElement {
+impl core::ops::Deref for HtmlTableColElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -5290,15 +5295,15 @@ impl std::ops::Deref for HtmlTableColElement {
 
 /// interface `HTMLTableElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlTableElement(std::ptr::NonNull<ffi::margen_html_table_element>);
+pub struct HtmlTableElement(core::ptr::NonNull<ffi::margen_html_table_element>);
 
 unsafe impl Handle for HtmlTableElement {
     type Raw = ffi::margen_html_table_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_table_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlTableElement)
+        core::ptr::NonNull::new(raw).map(HtmlTableElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_table_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_table_element_retain(raw)).map(HtmlTableElement)
+        core::ptr::NonNull::new(ffi::margen_html_table_element_retain(raw)).map(HtmlTableElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_table_element {
         self.0.as_ptr()
@@ -5342,7 +5347,7 @@ impl PartialEq for HtmlTableElement {
 
 impl Eq for HtmlTableElement {}
 
-impl std::ops::Deref for HtmlTableElement {
+impl core::ops::Deref for HtmlTableElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -5352,15 +5357,15 @@ impl std::ops::Deref for HtmlTableElement {
 
 /// interface `HTMLTableRowElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlTableRowElement(std::ptr::NonNull<ffi::margen_html_table_row_element>);
+pub struct HtmlTableRowElement(core::ptr::NonNull<ffi::margen_html_table_row_element>);
 
 unsafe impl Handle for HtmlTableRowElement {
     type Raw = ffi::margen_html_table_row_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_table_row_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlTableRowElement)
+        core::ptr::NonNull::new(raw).map(HtmlTableRowElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_table_row_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_table_row_element_retain(raw)).map(HtmlTableRowElement)
+        core::ptr::NonNull::new(ffi::margen_html_table_row_element_retain(raw)).map(HtmlTableRowElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_table_row_element {
         self.0.as_ptr()
@@ -5404,7 +5409,7 @@ impl PartialEq for HtmlTableRowElement {
 
 impl Eq for HtmlTableRowElement {}
 
-impl std::ops::Deref for HtmlTableRowElement {
+impl core::ops::Deref for HtmlTableRowElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -5414,15 +5419,15 @@ impl std::ops::Deref for HtmlTableRowElement {
 
 /// interface `HTMLTableSectionElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlTableSectionElement(std::ptr::NonNull<ffi::margen_html_table_section_element>);
+pub struct HtmlTableSectionElement(core::ptr::NonNull<ffi::margen_html_table_section_element>);
 
 unsafe impl Handle for HtmlTableSectionElement {
     type Raw = ffi::margen_html_table_section_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_table_section_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlTableSectionElement)
+        core::ptr::NonNull::new(raw).map(HtmlTableSectionElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_table_section_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_table_section_element_retain(raw)).map(HtmlTableSectionElement)
+        core::ptr::NonNull::new(ffi::margen_html_table_section_element_retain(raw)).map(HtmlTableSectionElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_table_section_element {
         self.0.as_ptr()
@@ -5466,7 +5471,7 @@ impl PartialEq for HtmlTableSectionElement {
 
 impl Eq for HtmlTableSectionElement {}
 
-impl std::ops::Deref for HtmlTableSectionElement {
+impl core::ops::Deref for HtmlTableSectionElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -5476,15 +5481,15 @@ impl std::ops::Deref for HtmlTableSectionElement {
 
 /// interface `HTMLTemplateElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlTemplateElement(std::ptr::NonNull<ffi::margen_html_template_element>);
+pub struct HtmlTemplateElement(core::ptr::NonNull<ffi::margen_html_template_element>);
 
 unsafe impl Handle for HtmlTemplateElement {
     type Raw = ffi::margen_html_template_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_template_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlTemplateElement)
+        core::ptr::NonNull::new(raw).map(HtmlTemplateElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_template_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_template_element_retain(raw)).map(HtmlTemplateElement)
+        core::ptr::NonNull::new(ffi::margen_html_template_element_retain(raw)).map(HtmlTemplateElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_template_element {
         self.0.as_ptr()
@@ -5528,7 +5533,7 @@ impl PartialEq for HtmlTemplateElement {
 
 impl Eq for HtmlTemplateElement {}
 
-impl std::ops::Deref for HtmlTemplateElement {
+impl core::ops::Deref for HtmlTemplateElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -5538,15 +5543,15 @@ impl std::ops::Deref for HtmlTemplateElement {
 
 /// interface `HTMLTextAreaElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlTextAreaElement(std::ptr::NonNull<ffi::margen_html_text_area_element>);
+pub struct HtmlTextAreaElement(core::ptr::NonNull<ffi::margen_html_text_area_element>);
 
 unsafe impl Handle for HtmlTextAreaElement {
     type Raw = ffi::margen_html_text_area_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_text_area_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlTextAreaElement)
+        core::ptr::NonNull::new(raw).map(HtmlTextAreaElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_text_area_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_text_area_element_retain(raw)).map(HtmlTextAreaElement)
+        core::ptr::NonNull::new(ffi::margen_html_text_area_element_retain(raw)).map(HtmlTextAreaElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_text_area_element {
         self.0.as_ptr()
@@ -5590,7 +5595,7 @@ impl PartialEq for HtmlTextAreaElement {
 
 impl Eq for HtmlTextAreaElement {}
 
-impl std::ops::Deref for HtmlTextAreaElement {
+impl core::ops::Deref for HtmlTextAreaElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -5600,15 +5605,15 @@ impl std::ops::Deref for HtmlTextAreaElement {
 
 /// interface `HTMLTimeElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlTimeElement(std::ptr::NonNull<ffi::margen_html_time_element>);
+pub struct HtmlTimeElement(core::ptr::NonNull<ffi::margen_html_time_element>);
 
 unsafe impl Handle for HtmlTimeElement {
     type Raw = ffi::margen_html_time_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_time_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlTimeElement)
+        core::ptr::NonNull::new(raw).map(HtmlTimeElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_time_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_time_element_retain(raw)).map(HtmlTimeElement)
+        core::ptr::NonNull::new(ffi::margen_html_time_element_retain(raw)).map(HtmlTimeElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_time_element {
         self.0.as_ptr()
@@ -5652,7 +5657,7 @@ impl PartialEq for HtmlTimeElement {
 
 impl Eq for HtmlTimeElement {}
 
-impl std::ops::Deref for HtmlTimeElement {
+impl core::ops::Deref for HtmlTimeElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -5662,15 +5667,15 @@ impl std::ops::Deref for HtmlTimeElement {
 
 /// interface `HTMLTitleElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlTitleElement(std::ptr::NonNull<ffi::margen_html_title_element>);
+pub struct HtmlTitleElement(core::ptr::NonNull<ffi::margen_html_title_element>);
 
 unsafe impl Handle for HtmlTitleElement {
     type Raw = ffi::margen_html_title_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_title_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlTitleElement)
+        core::ptr::NonNull::new(raw).map(HtmlTitleElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_title_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_title_element_retain(raw)).map(HtmlTitleElement)
+        core::ptr::NonNull::new(ffi::margen_html_title_element_retain(raw)).map(HtmlTitleElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_title_element {
         self.0.as_ptr()
@@ -5714,7 +5719,7 @@ impl PartialEq for HtmlTitleElement {
 
 impl Eq for HtmlTitleElement {}
 
-impl std::ops::Deref for HtmlTitleElement {
+impl core::ops::Deref for HtmlTitleElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -5724,15 +5729,15 @@ impl std::ops::Deref for HtmlTitleElement {
 
 /// interface `HTMLUListElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmluListElement(std::ptr::NonNull<ffi::margen_htmlu_list_element>);
+pub struct HtmluListElement(core::ptr::NonNull<ffi::margen_htmlu_list_element>);
 
 unsafe impl Handle for HtmluListElement {
     type Raw = ffi::margen_htmlu_list_element;
     unsafe fn from_owned(raw: *mut ffi::margen_htmlu_list_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmluListElement)
+        core::ptr::NonNull::new(raw).map(HtmluListElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_htmlu_list_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_htmlu_list_element_retain(raw)).map(HtmluListElement)
+        core::ptr::NonNull::new(ffi::margen_htmlu_list_element_retain(raw)).map(HtmluListElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_htmlu_list_element {
         self.0.as_ptr()
@@ -5776,7 +5781,7 @@ impl PartialEq for HtmluListElement {
 
 impl Eq for HtmluListElement {}
 
-impl std::ops::Deref for HtmluListElement {
+impl core::ops::Deref for HtmluListElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -5786,15 +5791,15 @@ impl std::ops::Deref for HtmluListElement {
 
 /// interface `HTMLUnknownElement`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlUnknownElement(std::ptr::NonNull<ffi::margen_html_unknown_element>);
+pub struct HtmlUnknownElement(core::ptr::NonNull<ffi::margen_html_unknown_element>);
 
 unsafe impl Handle for HtmlUnknownElement {
     type Raw = ffi::margen_html_unknown_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_unknown_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlUnknownElement)
+        core::ptr::NonNull::new(raw).map(HtmlUnknownElement)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_unknown_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_unknown_element_retain(raw)).map(HtmlUnknownElement)
+        core::ptr::NonNull::new(ffi::margen_html_unknown_element_retain(raw)).map(HtmlUnknownElement)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_unknown_element {
         self.0.as_ptr()
@@ -5838,7 +5843,7 @@ impl PartialEq for HtmlUnknownElement {
 
 impl Eq for HtmlUnknownElement {}
 
-impl std::ops::Deref for HtmlUnknownElement {
+impl core::ops::Deref for HtmlUnknownElement {
     type Target = HtmlElement;
     fn deref(&self) -> &HtmlElement {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -5848,15 +5853,15 @@ impl std::ops::Deref for HtmlUnknownElement {
 
 /// interface `RadioNodeList`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct RadioNodeList(std::ptr::NonNull<ffi::margen_radio_node_list>);
+pub struct RadioNodeList(core::ptr::NonNull<ffi::margen_radio_node_list>);
 
 unsafe impl Handle for RadioNodeList {
     type Raw = ffi::margen_radio_node_list;
     unsafe fn from_owned(raw: *mut ffi::margen_radio_node_list) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(RadioNodeList)
+        core::ptr::NonNull::new(raw).map(RadioNodeList)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_radio_node_list) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_radio_node_list_retain(raw)).map(RadioNodeList)
+        core::ptr::NonNull::new(ffi::margen_radio_node_list_retain(raw)).map(RadioNodeList)
     }
     fn as_raw(&self) -> *mut ffi::margen_radio_node_list {
         self.0.as_ptr()
@@ -5900,7 +5905,7 @@ impl PartialEq for RadioNodeList {
 
 impl Eq for RadioNodeList {}
 
-impl std::ops::Deref for RadioNodeList {
+impl core::ops::Deref for RadioNodeList {
     type Target = NodeList;
     fn deref(&self) -> &NodeList {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -5910,15 +5915,15 @@ impl std::ops::Deref for RadioNodeList {
 
 /// interface `SubmitEvent`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct SubmitEvent(std::ptr::NonNull<ffi::margen_submit_event>);
+pub struct SubmitEvent(core::ptr::NonNull<ffi::margen_submit_event>);
 
 unsafe impl Handle for SubmitEvent {
     type Raw = ffi::margen_submit_event;
     unsafe fn from_owned(raw: *mut ffi::margen_submit_event) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(SubmitEvent)
+        core::ptr::NonNull::new(raw).map(SubmitEvent)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_submit_event) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_submit_event_retain(raw)).map(SubmitEvent)
+        core::ptr::NonNull::new(ffi::margen_submit_event_retain(raw)).map(SubmitEvent)
     }
     fn as_raw(&self) -> *mut ffi::margen_submit_event {
         self.0.as_ptr()
@@ -5962,7 +5967,7 @@ impl PartialEq for SubmitEvent {
 
 impl Eq for SubmitEvent {}
 
-impl std::ops::Deref for SubmitEvent {
+impl core::ops::Deref for SubmitEvent {
     type Target = Event;
     fn deref(&self) -> &Event {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -5972,15 +5977,15 @@ impl std::ops::Deref for SubmitEvent {
 
 /// interface `ToggleEvent`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct ToggleEvent(std::ptr::NonNull<ffi::margen_toggle_event>);
+pub struct ToggleEvent(core::ptr::NonNull<ffi::margen_toggle_event>);
 
 unsafe impl Handle for ToggleEvent {
     type Raw = ffi::margen_toggle_event;
     unsafe fn from_owned(raw: *mut ffi::margen_toggle_event) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(ToggleEvent)
+        core::ptr::NonNull::new(raw).map(ToggleEvent)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_toggle_event) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_toggle_event_retain(raw)).map(ToggleEvent)
+        core::ptr::NonNull::new(ffi::margen_toggle_event_retain(raw)).map(ToggleEvent)
     }
     fn as_raw(&self) -> *mut ffi::margen_toggle_event {
         self.0.as_ptr()
@@ -6024,7 +6029,7 @@ impl PartialEq for ToggleEvent {
 
 impl Eq for ToggleEvent {}
 
-impl std::ops::Deref for ToggleEvent {
+impl core::ops::Deref for ToggleEvent {
     type Target = Event;
     fn deref(&self) -> &Event {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -6034,15 +6039,15 @@ impl std::ops::Deref for ToggleEvent {
 
 /// interface `ValidityState`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct ValidityState(std::ptr::NonNull<ffi::margen_validity_state>);
+pub struct ValidityState(core::ptr::NonNull<ffi::margen_validity_state>);
 
 unsafe impl Handle for ValidityState {
     type Raw = ffi::margen_validity_state;
     unsafe fn from_owned(raw: *mut ffi::margen_validity_state) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(ValidityState)
+        core::ptr::NonNull::new(raw).map(ValidityState)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_validity_state) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_validity_state_retain(raw)).map(ValidityState)
+        core::ptr::NonNull::new(ffi::margen_validity_state_retain(raw)).map(ValidityState)
     }
     fn as_raw(&self) -> *mut ffi::margen_validity_state {
         self.0.as_ptr()
@@ -6182,7 +6187,7 @@ impl AssignedNodesOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_assigned_nodes_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_assigned_nodes_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_assigned_nodes_options>::uninit();
             ffi::margen_assigned_nodes_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.flatten = self.flatten;
@@ -6214,7 +6219,7 @@ impl FocusOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_focus_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_focus_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_focus_options>::uninit();
             ffi::margen_focus_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.prevent_scroll = self.prevent_scroll;
@@ -6256,7 +6261,7 @@ impl FormDataEventInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_form_data_event_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_form_data_event_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_form_data_event_init>::uninit();
             ffi::margen_form_data_event_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.bubbles = self.bubbles;
@@ -6292,7 +6297,7 @@ impl GetHtmlOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_get_html_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_get_html_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_get_html_options>::uninit();
             ffi::margen_get_html_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.serializable_shadow_roots = self.serializable_shadow_roots;
@@ -6322,7 +6327,7 @@ impl ShowPopoverOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_show_popover_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_show_popover_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_show_popover_options>::uninit();
             ffi::margen_show_popover_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             if let Some(v) = &self.source { c.source = v.as_raw(); }
@@ -6363,7 +6368,7 @@ impl SubmitEventInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_submit_event_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_submit_event_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_submit_event_init>::uninit();
             ffi::margen_submit_event_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.bubbles = self.bubbles;
@@ -6414,7 +6419,7 @@ impl ToggleEventInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_toggle_event_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_toggle_event_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_toggle_event_init>::uninit();
             ffi::margen_toggle_event_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.bubbles = self.bubbles;
@@ -6452,7 +6457,7 @@ impl TogglePopoverOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_toggle_popover_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_toggle_popover_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_toggle_popover_options>::uninit();
             ffi::margen_toggle_popover_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             if let Some(v) = &self.source { c.source = v.as_raw(); }
@@ -6473,7 +6478,7 @@ pub trait DomImplementationHtml {
 impl DomImplementationHtml for DomImplementation {
     fn create_html_document(&self, title: Option<&str>) -> Result<HtmlDocument, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_document>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_document>::uninit();
             check(ffi::margen_dom_implementation_create_html_document(self.as_raw(), opt_str_arg(title), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlDocument::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -6486,7 +6491,7 @@ impl DomStringMap {
     /// `DOMStringMap.DOMString namedItem(DOMString name)`
     pub fn named_item(&self, name: &str) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_dom_string_map_named_item(self.as_raw(), str_arg(name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -6679,7 +6684,7 @@ impl DocumentHtml for Document {
 
     fn set_body(&self, value: Option<&HtmlElement>) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_document_set_body(self.as_raw(), value.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            check(ffi::margen_document_set_body(self.as_raw(), value.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
             Ok(())
         }
     }
@@ -6735,7 +6740,7 @@ impl DocumentHtml for Document {
 
     fn get_elements_by_name(&self, element_name: &str) -> Result<NodeList, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node_list>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node_list>::uninit();
             check(ffi::margen_document_get_elements_by_name(self.as_raw(), str_arg(element_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(NodeList::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -6962,8 +6967,8 @@ impl ElementHtml for Element {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
-            check(ffi::margen_element_get_html(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            check(ffi::margen_element_get_html(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
         }
@@ -6989,8 +6994,8 @@ impl FormData {
     /// `FormData.constructor(optional HTMLFormElement form, optional HTMLElement? submitter = null)`
     pub fn new(document: &Document, form: Option<&HtmlFormElement>, submitter: Option<&HtmlElement>) -> Result<FormData, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_form_data>::uninit();
-            check(ffi::margen_form_data_new(document.as_raw(), form.map_or(std::ptr::null_mut(), |x| x.as_raw()), submitter.map_or(std::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_form_data>::uninit();
+            check(ffi::margen_form_data_new(document.as_raw(), form.map_or(core::ptr::null_mut(), |x| x.as_raw()), submitter.map_or(core::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(FormData::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -7015,7 +7020,7 @@ impl FormData {
     /// `FormData.boolean has(USVString name)`
     pub fn has(&self, name: &str) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_form_data_has(self.as_raw(), str_arg(name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -7038,7 +7043,7 @@ impl FormDataEvent {
         unsafe {
             let mut arena = Arena::default();
             let d2 = event_init_dict.to_c(&mut arena);
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_form_data_event>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_form_data_event>::uninit();
             check(ffi::margen_form_data_event_new(str_arg(type_), &d2 as *const _, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(FormDataEvent::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -7061,7 +7066,7 @@ impl HtmlAnchorElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn attribution_source_id(&self) -> Result<u32, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<u32>::uninit();
+            let mut result = core::mem::MaybeUninit::<u32>::uninit();
             check(ffi::margen_html_anchor_element_attribution_source_id(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -7083,7 +7088,7 @@ impl HtmlAnchorElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn attribution_destination(&self) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_html_anchor_element_attribution_destination(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -7105,7 +7110,7 @@ impl HtmlAnchorElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn attribution_source_nonce(&self) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_html_anchor_element_attribution_source_nonce(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -7159,7 +7164,7 @@ impl HtmlAnchorElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn download(&self) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_html_anchor_element_download(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -7616,7 +7621,7 @@ impl HtmlAreaElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn download(&self) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_html_area_element_download(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -8154,7 +8159,7 @@ impl HtmlButtonElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn command_for_element(&self) -> Result<Option<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
             check(ffi::margen_html_button_element_command_for_element(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result))
@@ -8166,7 +8171,7 @@ impl HtmlButtonElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn set_command_for_element(&self, value: Option<&Element>) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_html_button_element_set_command_for_element(self.as_raw(), value.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            check(ffi::margen_html_button_element_set_command_for_element(self.as_raw(), value.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
             Ok(())
         }
     }
@@ -8176,7 +8181,7 @@ impl HtmlButtonElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn command(&self) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_html_button_element_command(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -8220,7 +8225,7 @@ impl HtmlButtonElement {
     /// `HTMLButtonElement.boolean checkValidity()`
     pub fn check_validity(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_button_element_check_validity(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -8232,7 +8237,7 @@ impl HtmlButtonElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn report_validity(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_button_element_report_validity(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -8260,7 +8265,7 @@ impl HtmlButtonElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn popover_target_element(&self) -> Result<Option<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
             check(ffi::margen_html_button_element_popover_target_element(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result))
@@ -8272,7 +8277,7 @@ impl HtmlButtonElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn set_popover_target_element(&self, value: Option<&Element>) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_html_button_element_set_popover_target_element(self.as_raw(), value.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            check(ffi::margen_html_button_element_set_popover_target_element(self.as_raw(), value.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
             Ok(())
         }
     }
@@ -8282,7 +8287,7 @@ impl HtmlButtonElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn popover_target_action(&self) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_html_button_element_popover_target_action(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -8345,7 +8350,7 @@ impl HtmlDataListElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn options(&self) -> Result<HtmlCollection, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
             check(ffi::margen_html_data_list_element_options(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlCollection::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -8537,7 +8542,7 @@ impl HtmlElement {
         unsafe {
             let mut arena = Arena::default();
             let u1 = value.map(|u| u.to_c(&mut arena));
-            check(ffi::margen_html_element_set_hidden(self.as_raw(), u1.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            check(ffi::margen_html_element_set_hidden(self.as_raw(), u1.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
             Ok(())
         }
     }
@@ -8659,7 +8664,7 @@ impl HtmlElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn heading_offset(&self) -> Result<u32, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<u32>::uninit();
+            let mut result = core::mem::MaybeUninit::<u32>::uninit();
             check(ffi::margen_html_element_heading_offset(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -8681,7 +8686,7 @@ impl HtmlElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn heading_reset(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_element_heading_reset(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -8705,7 +8710,7 @@ impl HtmlElement {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            check(ffi::margen_html_element_show_popover(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            check(ffi::margen_html_element_show_popover(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
             Ok(())
         }
     }
@@ -8727,8 +8732,8 @@ impl HtmlElement {
         unsafe {
             let mut arena = Arena::default();
             let u1 = options.map(|u| u.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
-            check(ffi::margen_html_element_toggle_popover(self.as_raw(), u1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_html_element_toggle_popover(self.as_raw(), u1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
         }
@@ -8739,7 +8744,7 @@ impl HtmlElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn popover(&self) -> Result<Option<String>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_html_element_popover(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result))
@@ -8809,7 +8814,7 @@ impl HtmlElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn enter_key_hint(&self) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_html_element_enter_key_hint(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -8911,7 +8916,7 @@ impl HtmlElement {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            check(ffi::margen_html_element_focus(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            check(ffi::margen_html_element_focus(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
             Ok(())
         }
     }
@@ -9010,7 +9015,7 @@ impl HtmlFieldSetElement {
     /// `HTMLFieldSetElement.boolean checkValidity()`
     pub fn check_validity(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_field_set_element_check_validity(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -9022,7 +9027,7 @@ impl HtmlFieldSetElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn report_validity(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_field_set_element_report_validity(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -9094,7 +9099,7 @@ impl HtmlFormControlsCollection {
     /// `HTMLFormControlsCollection.HTMLElement? item(unsigned long index)`
     pub fn item(&self, index: u32) -> Result<Option<HtmlElement>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_element>::uninit();
             check(ffi::margen_html_form_controls_collection_item(self.as_raw(), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlElement::from_owned(result))
@@ -9104,7 +9109,7 @@ impl HtmlFormControlsCollection {
     /// `HTMLFormControlsCollection.(RadioNodeList or Element)? namedItem(DOMString name)`
     pub fn named_item(&self, name: &str) -> Result<Option<RadioNodeListOrElement>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_radio_node_list_or_element_result>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_radio_node_list_or_element_result>::uninit();
             check(ffi::margen_html_form_controls_collection_named_item(self.as_raw(), str_arg(name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(RadioNodeListOrElement::take_result(result))
@@ -9301,7 +9306,7 @@ impl HtmlFormElement {
     /// `HTMLFormElement.Element? item(unsigned long index)`
     pub fn item(&self, index: u32) -> Result<Option<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
             check(ffi::margen_html_form_element_item(self.as_raw(), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result))
@@ -9311,7 +9316,7 @@ impl HtmlFormElement {
     /// `HTMLFormElement.(RadioNodeList or Element)? namedItem(DOMString name)`
     pub fn named_item(&self, name: &str) -> Result<Option<RadioNodeListOrElement>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_radio_node_list_or_element_result>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_radio_node_list_or_element_result>::uninit();
             check(ffi::margen_html_form_element_named_item(self.as_raw(), str_arg(name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(RadioNodeListOrElement::take_result(result))
@@ -9329,7 +9334,7 @@ impl HtmlFormElement {
     /// `HTMLFormElement.undefined requestSubmit(optional HTMLElement? submitter)`
     pub fn request_submit(&self, submitter: Option<&HtmlElement>) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_html_form_element_request_submit(self.as_raw(), submitter.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            check(ffi::margen_html_form_element_request_submit(self.as_raw(), submitter.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
             Ok(())
         }
     }
@@ -9345,7 +9350,7 @@ impl HtmlFormElement {
     /// `HTMLFormElement.boolean checkValidity()`
     pub fn check_validity(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_form_element_check_validity(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -9357,7 +9362,7 @@ impl HtmlFormElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn report_validity(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_form_element_report_validity(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -9701,7 +9706,7 @@ impl HtmlImageElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn loading(&self) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_html_image_element_loading(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -9870,7 +9875,7 @@ impl HtmlInputElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn alpha(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_input_element_alpha(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -9956,7 +9961,7 @@ impl HtmlInputElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn color_space(&self) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_html_input_element_color_space(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -10346,7 +10351,7 @@ impl HtmlInputElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn switch(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_input_element_switch(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -10486,7 +10491,7 @@ impl HtmlInputElement {
     /// `HTMLInputElement.boolean checkValidity()`
     pub fn check_validity(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_input_element_check_validity(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -10498,7 +10503,7 @@ impl HtmlInputElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn report_validity(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_input_element_report_validity(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -10766,7 +10771,7 @@ impl HtmlInputElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn popover_target_element(&self) -> Result<Option<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
             check(ffi::margen_html_input_element_popover_target_element(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result))
@@ -10778,7 +10783,7 @@ impl HtmlInputElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn set_popover_target_element(&self, value: Option<&Element>) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_html_input_element_set_popover_target_element(self.as_raw(), value.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            check(ffi::margen_html_input_element_set_popover_target_element(self.as_raw(), value.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
             Ok(())
         }
     }
@@ -10788,7 +10793,7 @@ impl HtmlInputElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn popover_target_action(&self) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_html_input_element_popover_target_action(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -11695,7 +11700,7 @@ impl HtmlOptionsCollection {
     /// `HTMLOptionsCollection.undefined setItem(unsigned long index, HTMLOptionElement? option)`
     pub fn set_item(&self, index: u32, option: Option<&HtmlOptionElement>) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_html_options_collection_set_item(self.as_raw(), index, option.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            check(ffi::margen_html_options_collection_set_item(self.as_raw(), index, option.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
             Ok(())
         }
     }
@@ -11705,7 +11710,7 @@ impl HtmlOptionsCollection {
         unsafe {
             let mut arena = Arena::default();
             let u2 = before.map(|u| u.to_c(&mut arena));
-            check(ffi::margen_html_options_collection_add(self.as_raw(), element.to_c(&mut arena), u2.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            check(ffi::margen_html_options_collection_add(self.as_raw(), element.to_c(&mut arena), u2.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
             Ok(())
         }
     }
@@ -11737,7 +11742,7 @@ impl HtmlOptionsCollection {
     /// `HTMLOptionsCollection.HTMLOptionElement? item(unsigned long index)`
     pub fn item(&self, index: u32) -> Result<Option<HtmlOptionElement>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_option_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_option_element>::uninit();
             check(ffi::margen_html_options_collection_item(self.as_raw(), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlOptionElement::from_owned(result))
@@ -11747,7 +11752,7 @@ impl HtmlOptionsCollection {
     /// `HTMLOptionsCollection.HTMLOptionElement? namedItem(DOMString name)`
     pub fn named_item(&self, name: &str) -> Result<Option<HtmlOptionElement>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_option_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_option_element>::uninit();
             check(ffi::margen_html_options_collection_named_item(self.as_raw(), str_arg(name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlOptionElement::from_owned(result))
@@ -11856,7 +11861,7 @@ impl HtmlOutputElement {
     /// `HTMLOutputElement.boolean checkValidity()`
     pub fn check_validity(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_output_element_check_validity(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -11868,7 +11873,7 @@ impl HtmlOutputElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn report_validity(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_output_element_report_validity(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -12304,7 +12309,7 @@ impl HtmlSelectElement {
     /// `HTMLSelectElement.HTMLOptionElement? item(unsigned long index)`
     pub fn item(&self, index: u32) -> Result<Option<HtmlOptionElement>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_option_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_option_element>::uninit();
             check(ffi::margen_html_select_element_item(self.as_raw(), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlOptionElement::from_owned(result))
@@ -12314,7 +12319,7 @@ impl HtmlSelectElement {
     /// `HTMLSelectElement.HTMLOptionElement? namedItem(DOMString name)`
     pub fn named_item(&self, name: &str) -> Result<Option<HtmlOptionElement>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_option_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_option_element>::uninit();
             check(ffi::margen_html_select_element_named_item(self.as_raw(), str_arg(name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlOptionElement::from_owned(result))
@@ -12326,7 +12331,7 @@ impl HtmlSelectElement {
         unsafe {
             let mut arena = Arena::default();
             let u2 = before.map(|u| u.to_c(&mut arena));
-            check(ffi::margen_html_select_element_add(self.as_raw(), element.to_c(&mut arena), u2.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            check(ffi::margen_html_select_element_add(self.as_raw(), element.to_c(&mut arena), u2.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
             Ok(())
         }
     }
@@ -12350,7 +12355,7 @@ impl HtmlSelectElement {
     /// `HTMLSelectElement.undefined setItem(unsigned long index, HTMLOptionElement? option)`
     pub fn set_item(&self, index: u32, option: Option<&HtmlOptionElement>) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_html_select_element_set_item(self.as_raw(), index, option.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            check(ffi::margen_html_select_element_set_item(self.as_raw(), index, option.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
             Ok(())
         }
     }
@@ -12422,7 +12427,7 @@ impl HtmlSelectElement {
     /// `HTMLSelectElement.boolean checkValidity()`
     pub fn check_validity(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_select_element_check_validity(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -12434,7 +12439,7 @@ impl HtmlSelectElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn report_validity(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_select_element_report_validity(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -12491,8 +12496,8 @@ impl HtmlSlotElement {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<ffi::margen_node_array>::uninit();
-            check(ffi::margen_html_slot_element_assigned_nodes(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<ffi::margen_node_array>::uninit();
+            check(ffi::margen_html_slot_element_assigned_nodes(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok({ let v: Vec<_> = (0..result.len).map(|i| Node::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_node_array_free(result); v })
         }
@@ -12503,8 +12508,8 @@ impl HtmlSlotElement {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<ffi::margen_element_array>::uninit();
-            check(ffi::margen_html_slot_element_assigned_elements(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<ffi::margen_element_array>::uninit();
+            check(ffi::margen_html_slot_element_assigned_elements(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok({ let v: Vec<_> = (0..result.len).map(|i| Element::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_element_array_free(result); v })
         }
@@ -13061,7 +13066,7 @@ impl HtmlTableElement {
     /// `HTMLTableElement.attribute HTMLTableCaptionElement? caption; (setter)`
     pub fn set_caption(&self, value: Option<&HtmlTableCaptionElement>) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_html_table_element_set_caption(self.as_raw(), value.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            check(ffi::margen_html_table_element_set_caption(self.as_raw(), value.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
             Ok(())
         }
     }
@@ -13069,7 +13074,7 @@ impl HtmlTableElement {
     /// `HTMLTableElement.HTMLTableCaptionElement createCaption()`
     pub fn create_caption(&self) -> Result<HtmlTableCaptionElement, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_table_caption_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_table_caption_element>::uninit();
             check(ffi::margen_html_table_element_create_caption(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlTableCaptionElement::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -13095,7 +13100,7 @@ impl HtmlTableElement {
     /// `HTMLTableElement.attribute HTMLTableSectionElement? tHead; (setter)`
     pub fn set_t_head(&self, value: Option<&HtmlTableSectionElement>) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_html_table_element_set_t_head(self.as_raw(), value.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            check(ffi::margen_html_table_element_set_t_head(self.as_raw(), value.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
             Ok(())
         }
     }
@@ -13103,7 +13108,7 @@ impl HtmlTableElement {
     /// `HTMLTableElement.HTMLTableSectionElement createTHead()`
     pub fn create_t_head(&self) -> Result<HtmlTableSectionElement, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_table_section_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_table_section_element>::uninit();
             check(ffi::margen_html_table_element_create_t_head(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlTableSectionElement::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -13129,7 +13134,7 @@ impl HtmlTableElement {
     /// `HTMLTableElement.attribute HTMLTableSectionElement? tFoot; (setter)`
     pub fn set_t_foot(&self, value: Option<&HtmlTableSectionElement>) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_html_table_element_set_t_foot(self.as_raw(), value.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            check(ffi::margen_html_table_element_set_t_foot(self.as_raw(), value.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
             Ok(())
         }
     }
@@ -13137,7 +13142,7 @@ impl HtmlTableElement {
     /// `HTMLTableElement.HTMLTableSectionElement createTFoot()`
     pub fn create_t_foot(&self) -> Result<HtmlTableSectionElement, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_table_section_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_table_section_element>::uninit();
             check(ffi::margen_html_table_element_create_t_foot(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlTableSectionElement::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -13163,7 +13168,7 @@ impl HtmlTableElement {
     /// `HTMLTableElement.HTMLTableSectionElement createTBody()`
     pub fn create_t_body(&self) -> Result<HtmlTableSectionElement, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_table_section_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_table_section_element>::uninit();
             check(ffi::margen_html_table_element_create_t_body(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlTableSectionElement::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -13181,7 +13186,7 @@ impl HtmlTableElement {
     /// `HTMLTableElement.HTMLTableRowElement insertRow(optional long index = -1)`
     pub fn insert_row(&self, index: i32) -> Result<HtmlTableRowElement, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_table_row_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_table_row_element>::uninit();
             check(ffi::margen_html_table_element_insert_row(self.as_raw(), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlTableRowElement::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -13450,7 +13455,7 @@ impl HtmlTableRowElement {
     /// `HTMLTableRowElement.HTMLElement insertCell(optional long index = -1)`
     pub fn insert_cell(&self, index: i32) -> Result<HtmlElement, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_element>::uninit();
             check(ffi::margen_html_table_row_element_insert_cell(self.as_raw(), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlElement::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -13479,7 +13484,7 @@ impl HtmlTableSectionElement {
     /// `HTMLTableSectionElement.HTMLTableRowElement insertRow(optional long index = -1)`
     pub fn insert_row(&self, index: i32) -> Result<HtmlTableRowElement, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_table_row_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_table_row_element>::uninit();
             check(ffi::margen_html_table_section_element_insert_row(self.as_raw(), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlTableRowElement::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -13654,7 +13659,7 @@ impl HtmlTemplateElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn shadow_root_custom_element_registry(&self) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_html_template_element_shadow_root_custom_element_registry(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -13676,7 +13681,7 @@ impl HtmlTemplateElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn shadow_root_reference_target(&self) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_html_template_element_shadow_root_reference_target(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -13955,7 +13960,7 @@ impl HtmlTextAreaElement {
     /// `HTMLTextAreaElement.boolean checkValidity()`
     pub fn check_validity(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_text_area_element_check_validity(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -13967,7 +13972,7 @@ impl HtmlTextAreaElement {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn report_validity(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_html_text_area_element_report_validity(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -14199,7 +14204,7 @@ pub trait RangeHtml {
 impl RangeHtml for Range {
     fn create_contextual_fragment(&self, fragment: &str) -> Result<DocumentFragment, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_document_fragment>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_document_fragment>::uninit();
             check(ffi::margen_range_create_contextual_fragment(self.as_raw(), str_arg(fragment), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DocumentFragment::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -14237,8 +14242,8 @@ impl ShadowRootHtml for ShadowRoot {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
-            check(ffi::margen_shadow_root_get_html(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            check(ffi::margen_shadow_root_get_html(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
         }
@@ -14266,8 +14271,8 @@ impl SubmitEvent {
         unsafe {
             let mut arena = Arena::default();
             let d2 = event_init_dict.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_submit_event>::uninit();
-            check(ffi::margen_submit_event_new(str_arg(type_), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_submit_event>::uninit();
+            check(ffi::margen_submit_event_new(str_arg(type_), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(SubmitEvent::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -14307,8 +14312,8 @@ impl ToggleEvent {
         unsafe {
             let mut arena = Arena::default();
             let d2 = event_init_dict.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_toggle_event>::uninit();
-            check(ffi::margen_toggle_event_new(str_arg(type_), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_toggle_event>::uninit();
+            check(ffi::margen_toggle_event_new(str_arg(type_), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(ToggleEvent::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }

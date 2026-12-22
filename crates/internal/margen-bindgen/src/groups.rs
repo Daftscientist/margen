@@ -365,6 +365,10 @@ pub const WIRED_CRATES: &[(&str, &str)] = &[("domtree", "crates/domtree"), ("mar
 /// Where the files of groups whose crate does not compile them yet are written, below the repository root.
 pub const UNWIRED_DIR: &str = "crates/internal/margen-bindgen/generated";
 
+/// Where the C++ layer is written, below the repository root: the `margen` crate, which links every wired group into
+/// one library and ships the one header that wraps them all (`margen/web.hpp`, see `emit_hpp.rs`).
+pub const CPP_DIR: &str = "crates/margen/webapi";
+
 /// The directory, below the repository root, that holds the generated files of `g`: `<crate>/webapi` for a wired crate,
 /// [`UNWIRED_DIR`] otherwise.
 pub fn output_dir(g: Group) -> String {
@@ -379,6 +383,7 @@ pub fn output_dir(g: Group) -> String {
 pub fn output_dirs() -> Vec<String> {
     let mut dirs: Vec<String> = all().map(output_dir).collect();
     dirs.push(UNWIRED_DIR.to_string());
+    dirs.push(CPP_DIR.to_string());
     dirs.sort();
     dirs.dedup();
     dirs
@@ -391,9 +396,12 @@ pub fn output_dirs() -> Vec<String> {
 /// belong to the runtime group's crate. In the directory of a group each file keeps its name, except that the
 /// conversions header sits next to the C++ file (`glue/<group>.h`), so one include root, the directory itself, serves
 /// both `margen/...` and `glue/...` includes. `rust/mod.rs`, the module tree of all groups that the tests compile, stays
-/// in [`UNWIRED_DIR`].
+/// in [`UNWIRED_DIR`]. The C++ layer (`cpp/web.hpp`, `cpp/web_runtime.hpp`) goes to [`CPP_DIR`]`/margen`.
 pub fn output_path(name: &str) -> String {
     let (dir, rest) = name.split_once('/').unwrap_or(("", name));
+    if dir == "cpp" {
+        return format!("{CPP_DIR}/margen/{rest}");
+    }
     let file = rest.strip_prefix("glue/").unwrap_or(rest);
     let stem = file.rsplit_once('.').map_or(file, |(stem, _)| stem);
     let group = match stem {

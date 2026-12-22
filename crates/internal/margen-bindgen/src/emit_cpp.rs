@@ -499,15 +499,24 @@ pub(crate) fn function_body(m: &Model, f: &Function) -> String {
         );
         return o;
     }
+    // A DOMString result that is not nullable is never null in C (section 3): WebCore's null string, which an absent
+    // attribute gives, is the empty string there, as it is in JavaScript.
+    let non_null_string = matches!(f.ret, Ty::Str { .. });
     if f.status {
         if f.ret == Ty::Undefined {
             let _ = writeln!(o, "    return call([&]() -> decltype(auto) {{ return {call}; }});");
+        } else if non_null_string {
+            let _ = writeln!(o, "    if (!result)\n        return nullArgument(\"result\");");
+            let _ = writeln!(o, "    if (auto s = callResult<margen_string>([&]() -> decltype(auto) {{ return {call}; }}, result))\n        return s;");
+            let _ = writeln!(o, "    *result = nonNull(*result);\n    return MARGEN_OK;");
         } else {
             let _ = writeln!(o, "    if (!result)\n        return nullArgument(\"result\");");
             let _ = writeln!(o, "    return callResult<{}>([&]() -> decltype(auto) {{ return {call}; }}, result);", abi::c_out(&f.ret));
         }
     } else if f.ret == Ty::Undefined {
         let _ = writeln!(o, "    {call};");
+    } else if non_null_string {
+        let _ = writeln!(o, "    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) {{ return {call}; }}));");
     } else {
         let _ = writeln!(o, "    return callDirect<{}>([&]() -> decltype(auto) {{ return {call}; }});", abi::c_out(&f.ret));
     }

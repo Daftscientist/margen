@@ -959,19 +959,19 @@ MARGEN_API margen_string margen_attr_prefix(margen_attr* self)
 MARGEN_API margen_string margen_attr_local_name(margen_attr* self)
 {
     auto& impl = fromHandle<margen_attr>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.localName(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.localName(); }));
 }
 
 MARGEN_API margen_string margen_attr_name(margen_attr* self)
 {
     auto& impl = fromHandle<margen_attr>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.name(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.name(); }));
 }
 
 MARGEN_API margen_string margen_attr_value(margen_attr* self)
 {
     auto& impl = fromHandle<margen_attr>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.value(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.value(); }));
 }
 
 MARGEN_API margen_status margen_attr_set_value(margen_attr* self, margen_str value)
@@ -997,7 +997,7 @@ MARGEN_API bool margen_attr_specified(margen_attr* self)
 MARGEN_API margen_string margen_character_data_data(margen_character_data* self)
 {
     auto& impl = fromHandle<margen_character_data>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.data(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.data(); }));
 }
 
 MARGEN_API margen_status margen_character_data_set_data(margen_character_data* self, margen_str value)
@@ -1022,7 +1022,10 @@ MARGEN_API margen_status margen_character_data_substring_data(margen_character_d
     auto v_2 = count;
     if (!result)
         return nullArgument("result");
-    return callResult<margen_string>([&]() -> decltype(auto) { return impl.substringData(v_1, v_2); }, result);
+    if (auto s = callResult<margen_string>([&]() -> decltype(auto) { return impl.substringData(v_1, v_2); }, result))
+        return s;
+    *result = nonNull(*result);
+    return MARGEN_OK;
 }
 
 MARGEN_API margen_status margen_character_data_append_data(margen_character_data* self, margen_str data)
@@ -1262,7 +1265,7 @@ MARGEN_API margen_status margen_dom_token_list_supports(margen_dom_token_list* s
 MARGEN_API margen_string margen_dom_token_list_value(margen_dom_token_list* self)
 {
     auto& impl = fromHandle<margen_dom_token_list>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.value(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.value(); }));
 }
 
 MARGEN_API margen_status margen_dom_token_list_set_value(margen_dom_token_list* self, margen_str value)
@@ -1291,43 +1294,43 @@ MARGEN_API margen_dom_implementation* margen_document_implementation(margen_docu
 MARGEN_API margen_string margen_document_url(margen_document* self)
 {
     auto& impl = fromHandle<margen_document>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return margen::glue::documentURL(impl); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return margen::glue::documentURL(impl); }));
 }
 
 MARGEN_API margen_string margen_document_document_uri(margen_document* self)
 {
     auto& impl = fromHandle<margen_document>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return margen::glue::documentURL(impl); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return margen::glue::documentURL(impl); }));
 }
 
 MARGEN_API margen_string margen_document_compat_mode(margen_document* self)
 {
     auto& impl = fromHandle<margen_document>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.compatMode(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.compatMode(); }));
 }
 
 MARGEN_API margen_string margen_document_character_set(margen_document* self)
 {
     auto& impl = fromHandle<margen_document>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.characterSetWithUTF8Fallback(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.characterSetWithUTF8Fallback(); }));
 }
 
 MARGEN_API margen_string margen_document_charset(margen_document* self)
 {
     auto& impl = fromHandle<margen_document>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.characterSetWithUTF8Fallback(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.characterSetWithUTF8Fallback(); }));
 }
 
 MARGEN_API margen_string margen_document_input_encoding(margen_document* self)
 {
     auto& impl = fromHandle<margen_document>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.characterSetWithUTF8Fallback(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.characterSetWithUTF8Fallback(); }));
 }
 
 MARGEN_API margen_string margen_document_content_type(margen_document* self)
 {
     auto& impl = fromHandle<margen_document>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.contentType(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.contentType(); }));
 }
 
 MARGEN_API margen_document_type* margen_document_doctype(margen_document* self)
@@ -1883,19 +1886,19 @@ MARGEN_API margen_status margen_document_fragment_get_element_by_id(margen_docum
 MARGEN_API margen_string margen_document_type_name(margen_document_type* self)
 {
     auto& impl = fromHandle<margen_document_type>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.name(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.name(); }));
 }
 
 MARGEN_API margen_string margen_document_type_public_id(margen_document_type* self)
 {
     auto& impl = fromHandle<margen_document_type>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.publicId(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.publicId(); }));
 }
 
 MARGEN_API margen_string margen_document_type_system_id(margen_document_type* self)
 {
     auto& impl = fromHandle<margen_document_type>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.systemId(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.systemId(); }));
 }
 
 MARGEN_API margen_status margen_document_type_before(margen_document_type* self, margen_node_or_string_slice nodes)
@@ -1968,19 +1971,19 @@ MARGEN_API margen_string margen_element_prefix(margen_element* self)
 MARGEN_API margen_string margen_element_local_name(margen_element* self)
 {
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.localName(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.localName(); }));
 }
 
 MARGEN_API margen_string margen_element_tag_name(margen_element* self)
 {
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.tagName(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.tagName(); }));
 }
 
 MARGEN_API margen_string margen_element_id(margen_element* self)
 {
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.getIdAttribute(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.getIdAttribute(); }));
 }
 
 MARGEN_API margen_status margen_element_set_id(margen_element* self, margen_str value)
@@ -1994,7 +1997,7 @@ MARGEN_API margen_status margen_element_set_id(margen_element* self, margen_str 
 MARGEN_API margen_string margen_element_class_name(margen_element* self)
 {
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::classAttr); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::classAttr); }));
 }
 
 MARGEN_API margen_status margen_element_set_class_name(margen_element* self, margen_str value)
@@ -2014,7 +2017,7 @@ MARGEN_API margen_dom_token_list* margen_element_class_list(margen_element* self
 MARGEN_API margen_string margen_element_slot(margen_element* self)
 {
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::slotAttr); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::slotAttr); }));
 }
 
 MARGEN_API margen_status margen_element_set_slot(margen_element* self, margen_str value)
@@ -3139,7 +3142,7 @@ MARGEN_API margen_status margen_event_new(margen_str type, const margen_event_in
 MARGEN_API margen_string margen_event_type(margen_event* self)
 {
     auto& impl = fromHandle<margen_event>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.type(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.type(); }));
 }
 
 MARGEN_API margen_event_target* margen_event_get_target(margen_event* self)
@@ -3380,7 +3383,7 @@ MARGEN_API margen_status margen_mutation_observer_take_records(margen_mutation_o
 MARGEN_API margen_string margen_mutation_record_type(margen_mutation_record* self)
 {
     auto& impl = fromHandle<margen_mutation_record>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.type(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.type(); }));
 }
 
 MARGEN_API margen_node* margen_mutation_record_target(margen_mutation_record* self)
@@ -3520,13 +3523,13 @@ MARGEN_API uint16_t margen_node_node_type(margen_node* self)
 MARGEN_API margen_string margen_node_node_name(margen_node* self)
 {
     auto& impl = fromHandle<margen_node>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.nodeName(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.nodeName(); }));
 }
 
 MARGEN_API margen_string margen_node_base_uri(margen_node* self)
 {
     auto& impl = fromHandle<margen_node>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.baseURI(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.baseURI(); }));
 }
 
 MARGEN_API bool margen_node_is_connected(margen_node* self)
@@ -3846,7 +3849,7 @@ MARGEN_API uint32_t margen_node_list_length(margen_node_list* self)
 MARGEN_API margen_string margen_processing_instruction_target(margen_processing_instruction* self)
 {
     auto& impl = fromHandle<margen_processing_instruction>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.target(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.target(); }));
 }
 
 MARGEN_API margen_status margen_range_new(margen_document* document, margen_range** result)
@@ -4058,7 +4061,10 @@ MARGEN_API margen_status margen_range_to_string(margen_range* self, margen_strin
     auto& impl = fromHandle<margen_range>(self);
     if (!result)
         return nullArgument("result");
-    return callResult<margen_string>([&]() -> decltype(auto) { return impl.toString(); }, result);
+    if (auto s = callResult<margen_string>([&]() -> decltype(auto) { return impl.toString(); }, result))
+        return s;
+    *result = nonNull(*result);
+    return MARGEN_OK;
 }
 
 MARGEN_API margen_status margen_range_expand(margen_range* self, margen_str unit)
@@ -4124,7 +4130,10 @@ MARGEN_API margen_status margen_shadow_root_reference_target(margen_shadow_root*
         return settingOff("ShadowRoot.referenceTarget");
     if (!result)
         return nullArgument("result");
-    return callResult<margen_string>([&]() -> decltype(auto) { return impl.referenceTarget(); }, result);
+    if (auto s = callResult<margen_string>([&]() -> decltype(auto) { return impl.referenceTarget(); }, result))
+        return s;
+    *result = nonNull(*result);
+    return MARGEN_OK;
 }
 
 MARGEN_API margen_status margen_shadow_root_set_reference_target(margen_shadow_root* self, margen_str value)
@@ -4201,7 +4210,7 @@ MARGEN_API margen_status margen_text_split_text(margen_text* self, uint32_t offs
 MARGEN_API margen_string margen_text_whole_text(margen_text* self)
 {
     auto& impl = fromHandle<margen_text>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.wholeText(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.wholeText(); }));
 }
 
 MARGEN_API margen_node* margen_tree_walker_root(margen_tree_walker* self)

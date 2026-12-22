@@ -111,6 +111,10 @@ template<typename T> margen_string toCString(const std::optional<T>& s) { return
 // A string WebCore returns either by value or by reference (HTMLInputElement::value()).
 template<typename T> margen_string toCString(const WTF::ValueOrReference<T>& s) { return toCString(s.get()); }
 
+// The result of a function whose DOMString is not nullable: a null string becomes the empty string, which is not null in
+// C (section 3), as WebCore's null string (an absent attribute) is "" in JavaScript.
+inline margen_string nonNull(margen_string s) { return s.data ? s : toCString(WTF::emptyString()); }
+
 // A string lent to a callback: valid until the holder is destroyed.
 class BorrowedString {
 public:

@@ -6,6 +6,11 @@
 #![allow(clippy::all, unused_imports, unused_mut, unused_variables, dead_code, non_camel_case_types)]
 
 use super::runtime::{self, ffi as ffi_runtime, *};
+use alloc::borrow::ToOwned;
+use alloc::boxed::Box;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+use alloc::{format, vec};
 use super::dom::*;
 use super::cssom_view::*;
 
@@ -104,15 +109,15 @@ pub mod ffi {
 
 /// interface `IntersectionObserver`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct IntersectionObserver(std::ptr::NonNull<ffi::margen_intersection_observer>);
+pub struct IntersectionObserver(core::ptr::NonNull<ffi::margen_intersection_observer>);
 
 unsafe impl Handle for IntersectionObserver {
     type Raw = ffi::margen_intersection_observer;
     unsafe fn from_owned(raw: *mut ffi::margen_intersection_observer) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(IntersectionObserver)
+        core::ptr::NonNull::new(raw).map(IntersectionObserver)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_intersection_observer) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_intersection_observer_retain(raw)).map(IntersectionObserver)
+        core::ptr::NonNull::new(ffi::margen_intersection_observer_retain(raw)).map(IntersectionObserver)
     }
     fn as_raw(&self) -> *mut ffi::margen_intersection_observer {
         self.0.as_ptr()
@@ -154,15 +159,15 @@ impl Eq for IntersectionObserver {}
 
 /// interface `IntersectionObserverEntry`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct IntersectionObserverEntry(std::ptr::NonNull<ffi::margen_intersection_observer_entry>);
+pub struct IntersectionObserverEntry(core::ptr::NonNull<ffi::margen_intersection_observer_entry>);
 
 unsafe impl Handle for IntersectionObserverEntry {
     type Raw = ffi::margen_intersection_observer_entry;
     unsafe fn from_owned(raw: *mut ffi::margen_intersection_observer_entry) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(IntersectionObserverEntry)
+        core::ptr::NonNull::new(raw).map(IntersectionObserverEntry)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_intersection_observer_entry) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_intersection_observer_entry_retain(raw)).map(IntersectionObserverEntry)
+        core::ptr::NonNull::new(ffi::margen_intersection_observer_entry_retain(raw)).map(IntersectionObserverEntry)
     }
     fn as_raw(&self) -> *mut ffi::margen_intersection_observer_entry {
         self.0.as_ptr()
@@ -204,8 +209,8 @@ impl Eq for IntersectionObserverEntry {}
 
 unsafe extern "C" fn margen_intersection_observer_callback_trampoline(user_data: *mut core::ffi::c_void, entries: ffi::margen_intersection_observer_entry_slice, observer: *mut ffi::margen_intersection_observer) {
     let f = &*(user_data as *const Box<dyn Fn(&[IntersectionObserverEntry], &IntersectionObserver)>);
-    let observer_h = std::mem::ManuallyDrop::new(IntersectionObserver(std::ptr::NonNull::new(observer).expect("null handle")));
-    f(if entries.items.is_null() { &[] } else { std::slice::from_raw_parts(entries.items as *const IntersectionObserverEntry, entries.len) }, &*observer_h)
+    let observer_h = core::mem::ManuallyDrop::new(IntersectionObserver(core::ptr::NonNull::new(observer).expect("null handle")));
+    f(if entries.items.is_null() { &[] } else { core::slice::from_raw_parts(entries.items as *const IntersectionObserverEntry, entries.len) }, &*observer_h)
 }
 
 /// dictionary `IntersectionObserverEntryInit`. `Default` gives the IDL defaults.
@@ -243,7 +248,7 @@ impl IntersectionObserverEntryInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_intersection_observer_entry_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_intersection_observer_entry_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_intersection_observer_entry_init>::uninit();
             ffi::margen_intersection_observer_entry_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.time = self.time;
@@ -286,7 +291,7 @@ impl IntersectionObserverInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_intersection_observer_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_intersection_observer_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_intersection_observer_init>::uninit();
             ffi::margen_intersection_observer_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             if let Some(v) = &self.root { let u = v.to_c(arena); c.root = arena.keep(u); }
@@ -305,8 +310,8 @@ impl IntersectionObserver {
             let mut arena = Arena::default();
             let cb1: Box<Box<dyn Fn(&[IntersectionObserverEntry], &IntersectionObserver)>> = Box::new(Box::new(callback));
             let d2 = options.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_intersection_observer>::uninit();
-            check(ffi::margen_intersection_observer_new(document.as_raw(), ffi::margen_intersection_observer_callback { invoke: Some(margen_intersection_observer_callback_trampoline), user_data: Box::into_raw(cb1) as *mut core::ffi::c_void, free_user_data: Some(free_boxed::<Box<dyn Fn(&[IntersectionObserverEntry], &IntersectionObserver)>>) }, d2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_intersection_observer>::uninit();
+            check(ffi::margen_intersection_observer_new(document.as_raw(), ffi::margen_intersection_observer_callback { invoke: Some(margen_intersection_observer_callback_trampoline), user_data: Box::into_raw(cb1) as *mut core::ffi::c_void, free_user_data: Some(free_boxed::<Box<dyn Fn(&[IntersectionObserverEntry], &IntersectionObserver)>>) }, d2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(IntersectionObserver::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -371,7 +376,7 @@ impl IntersectionObserver {
     /// `IntersectionObserver.sequence<IntersectionObserverEntry> takeRecords()`
     pub fn take_records(&self) -> Result<Vec<IntersectionObserverEntry>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_intersection_observer_entry_array>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_intersection_observer_entry_array>::uninit();
             check(ffi::margen_intersection_observer_take_records(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok({ let v: Vec<_> = (0..result.len).map(|i| IntersectionObserverEntry::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_intersection_observer_entry_array_free(result); v })
@@ -386,7 +391,7 @@ impl IntersectionObserverEntry {
         unsafe {
             let mut arena = Arena::default();
             let d1 = intersection_observer_entry_init.to_c(&mut arena);
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_intersection_observer_entry>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_intersection_observer_entry>::uninit();
             check(ffi::margen_intersection_observer_entry_new(&d1 as *const _, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(IntersectionObserverEntry::from_owned(result).expect("the engine returned null for a non-nullable object"))

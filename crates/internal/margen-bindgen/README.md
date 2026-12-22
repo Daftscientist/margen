@@ -1,6 +1,6 @@
 # margen-bindgen
 
-The tool that turns WebKit's WebIDL files into Margen's web API: a C header per group of interfaces, the C++ that implements those headers by calling WebKit, and safe Rust wrappers over the headers.
+The tool that turns WebKit's WebIDL files into Margen's web API: a C header per group of interfaces, the C++ that implements those headers by calling WebKit, safe Rust wrappers over the headers, and a header-only C++20 layer over them for programs written in C++.
 
 An internal crate: a host tool you run while developing Margen. No crate links it or runs it at build time.
 
@@ -12,7 +12,8 @@ The design it implements (handles, strings, errors, callbacks, naming, which cra
 |---|---|
 | `webkit/Source/WebCore/**/*.idl` and each crate's `native/Source/WebCore/**/*.idl`, read as one tree | `margen/<group>.h`: the C ABI, one header per interface group |
 | `crates/internal/margen-wtf/native/config/cmakeconfig.h`: which engine features are compiled in | `glue/<group>.cpp` and `glue/<group>.h`: C++ that implements each header by calling WebCore |
-| The engine headers under `webkit/` and `crates/*/native/` (to know which exist) | `rust/<group>.rs`: safe Rust wrappers; and `COVERAGE.md` |
+| The engine headers under `webkit/` and `crates/*/native/` (to know which exist) | `rust/<group>.rs`: safe Rust wrappers, `no_std` on `core` and `alloc` like the crates that compile them; and `COVERAGE.md` |
+| | `margen/web.hpp` and `margen/web_runtime.hpp` in [`crates/margen/webapi/`](../../margen/webapi/): the C++ layer over the compiled groups (RAII handles, `std::string_view` in and `std::string` out, `std::optional` for null, `margen::DomException` for a failing call) |
 
 The groups are `dom`, `html`, `cssom`, `web_animations`, `cssom_view`, `ui_events`, `pointer_events`, `drag_drop`, `selection`, `resize_observer` and `intersection_observer`.
 
@@ -41,9 +42,9 @@ IDL files that a crate has taken over live in that crate's `native/Source/WebCor
 1. **Read.** Every `.idl` file is preprocessed (`#if ENABLE(...)` against `cmakeconfig.h`) and parsed, in WebKit's dialect.
 2. **Model.** Partials and mixins are merged into their interfaces, renames are applied and every type name is resolved. Only the files listed in `src/groups.rs` generate anything.
 3. **Plan.** Each member of each bound interface becomes a C function, or a recorded skip with a reason (a JavaScript-only type, a feature compiled out, a type outside the bound set...).
-4. **Emit.** The C headers, the C++ glue and the Rust modules are written from the plan, and `COVERAGE.md` from its skips.
+4. **Emit.** The C headers, the C++ glue, the Rust modules and the C++ layer are written from the plan, and `COVERAGE.md` from its skips.
 
-The source is under [src/](src/), one file per step (`idl.rs`, `model.rs`, `plan.rs`, `emit_c.rs`, `emit_cpp.rs`, `emit_rust.rs`, `coverage.rs`, and the hand-written parts in `adapters.rs`); the hand-written shared runtime copied into the output is in [runtime/](runtime/).
+The source is under [src/](src/), one file per step (`idl.rs`, `model.rs`, `plan.rs`, `emit_c.rs`, `emit_cpp.rs` for the glue, `emit_rust.rs`, `emit_hpp.rs` for the C++ layer, `coverage.rs`, and the hand-written parts in `adapters.rs`); the hand-written shared runtime copied into the output is in [runtime/](runtime/).
 
 To extend the bound set, add an IDL file to its group in `src/groups.rs` and regenerate. For a member skipped as a custom JavaScript binding, write a C++ function in `src/adapters.rs` and list it in `GLUE_OVERRIDES` in `src/plan.rs`; for a member the engine no longer implements, list it in `NOT_IN_ENGINE`.
 
@@ -57,4 +58,4 @@ None of the Margen crates (it reads their files, it does not link them).
 cargo test -p margen-bindgen
 ```
 
-The tests cover one case per WebIDL construct in all three outputs, snapshots of the output for `Node`, `Element`, `CSSStyleDeclaration`, `MutationObserver`, `HTMLInputElement` and `Event` (after an intended change, `MARGEN_BINDGEN_BLESS=1 cargo test -p margen-bindgen` regenerates them), that the committed output is current and deterministic, that the C headers compile as strict C11, and that the Rust wrappers compile. They read [tests/webidl/](tests/webidl/), unmodified copies of the WebKit IDL files the output depends on, because the remote builder only receives `crates/`. The C++ glue is checked against WebCore's headers on the remote engine tree, and `COVERAGE.md` ends with the result of the last check.
+The tests cover one case per WebIDL construct in all three outputs, snapshots of the output for `Node`, `Element`, `CSSStyleDeclaration`, `MutationObserver`, `HTMLInputElement` and `Event` (after an intended change, `MARGEN_BINDGEN_BLESS=1 cargo test -p margen-bindgen` regenerates them), that the committed output is current and deterministic, that the C headers compile as strict C11, that the Rust wrappers compile in a `no_std` crate, and that the C++ layer compiles as C++20. They read [tests/webidl/](tests/webidl/), unmodified copies of the WebKit IDL files the output depends on, because the remote builder only receives `crates/`. The C++ glue is checked against WebCore's headers on the remote engine tree, and `COVERAGE.md` ends with the result of the last check.

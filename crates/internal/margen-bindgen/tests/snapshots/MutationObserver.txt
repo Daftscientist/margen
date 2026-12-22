@@ -79,7 +79,7 @@ impl MutationObserver {
     pub fn new(document: &Document, callback: impl Fn(&[MutationRecord], &MutationObserver) + 'static) -> Result<MutationObserver, DomException> {
         unsafe {
             let cb1: Box<Box<dyn Fn(&[MutationRecord], &MutationObserver)>> = Box::new(Box::new(callback));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_mutation_observer>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_mutation_observer>::uninit();
             check(ffi::margen_mutation_observer_new(document.as_raw(), ffi::margen_mutation_callback { invoke: Some(margen_mutation_callback_trampoline), user_data: Box::into_raw(cb1) as *mut core::ffi::c_void, free_user_data: Some(free_boxed::<Box<dyn Fn(&[MutationRecord], &MutationObserver)>>) }, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(MutationObserver::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -94,7 +94,7 @@ impl MutationObserver {
         unsafe {
             let mut arena = Arena::default();
             let d2 = options.map(|d| d.to_c(&mut arena));
-            check(ffi::margen_mutation_observer_observe(self.as_raw(), target.as_raw(), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            check(ffi::margen_mutation_observer_observe(self.as_raw(), target.as_raw(), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
             Ok(())
         }
     }
@@ -116,7 +116,7 @@ impl MutationObserver {
     /// `MutationObserver.sequence<MutationRecord> takeRecords()`
     pub fn take_records(&self) -> Result<Vec<MutationRecord>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_mutation_record_array>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_mutation_record_array>::uninit();
             check(ffi::margen_mutation_observer_take_records(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok({ let v: Vec<_> = (0..result.len).map(|i| MutationRecord::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_mutation_record_array_free(result); v })

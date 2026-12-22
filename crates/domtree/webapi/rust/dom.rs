@@ -6,6 +6,11 @@
 #![allow(clippy::all, unused_imports, unused_mut, unused_variables, dead_code, non_camel_case_types)]
 
 use super::runtime::{self, ffi as ffi_runtime, *};
+use alloc::borrow::ToOwned;
+use alloc::boxed::Box;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+use alloc::{format, vec};
 
 /// The C declarations of `margen/dom.h`.
 #[allow(non_camel_case_types, non_snake_case, dead_code, clippy::all)]
@@ -1341,15 +1346,15 @@ impl SlotAssignmentMode {
 
 /// interface `AbortController`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct AbortController(std::ptr::NonNull<ffi::margen_abort_controller>);
+pub struct AbortController(core::ptr::NonNull<ffi::margen_abort_controller>);
 
 unsafe impl Handle for AbortController {
     type Raw = ffi::margen_abort_controller;
     unsafe fn from_owned(raw: *mut ffi::margen_abort_controller) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(AbortController)
+        core::ptr::NonNull::new(raw).map(AbortController)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_abort_controller) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_abort_controller_retain(raw)).map(AbortController)
+        core::ptr::NonNull::new(ffi::margen_abort_controller_retain(raw)).map(AbortController)
     }
     fn as_raw(&self) -> *mut ffi::margen_abort_controller {
         self.0.as_ptr()
@@ -1391,15 +1396,15 @@ impl Eq for AbortController {}
 
 /// interface `AbortSignal`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct AbortSignal(std::ptr::NonNull<ffi::margen_abort_signal>);
+pub struct AbortSignal(core::ptr::NonNull<ffi::margen_abort_signal>);
 
 unsafe impl Handle for AbortSignal {
     type Raw = ffi::margen_abort_signal;
     unsafe fn from_owned(raw: *mut ffi::margen_abort_signal) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(AbortSignal)
+        core::ptr::NonNull::new(raw).map(AbortSignal)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_abort_signal) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_abort_signal_retain(raw)).map(AbortSignal)
+        core::ptr::NonNull::new(ffi::margen_abort_signal_retain(raw)).map(AbortSignal)
     }
     fn as_raw(&self) -> *mut ffi::margen_abort_signal {
         self.0.as_ptr()
@@ -1443,7 +1448,7 @@ impl PartialEq for AbortSignal {
 
 impl Eq for AbortSignal {}
 
-impl std::ops::Deref for AbortSignal {
+impl core::ops::Deref for AbortSignal {
     type Target = EventTarget;
     fn deref(&self) -> &EventTarget {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1453,15 +1458,15 @@ impl std::ops::Deref for AbortSignal {
 
 /// interface `AbstractRange`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct AbstractRange(std::ptr::NonNull<ffi::margen_abstract_range>);
+pub struct AbstractRange(core::ptr::NonNull<ffi::margen_abstract_range>);
 
 unsafe impl Handle for AbstractRange {
     type Raw = ffi::margen_abstract_range;
     unsafe fn from_owned(raw: *mut ffi::margen_abstract_range) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(AbstractRange)
+        core::ptr::NonNull::new(raw).map(AbstractRange)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_abstract_range) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_abstract_range_retain(raw)).map(AbstractRange)
+        core::ptr::NonNull::new(ffi::margen_abstract_range_retain(raw)).map(AbstractRange)
     }
     fn as_raw(&self) -> *mut ffi::margen_abstract_range {
         self.0.as_ptr()
@@ -1503,15 +1508,15 @@ impl Eq for AbstractRange {}
 
 /// interface `Attr`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct Attr(std::ptr::NonNull<ffi::margen_attr>);
+pub struct Attr(core::ptr::NonNull<ffi::margen_attr>);
 
 unsafe impl Handle for Attr {
     type Raw = ffi::margen_attr;
     unsafe fn from_owned(raw: *mut ffi::margen_attr) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(Attr)
+        core::ptr::NonNull::new(raw).map(Attr)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_attr) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_attr_retain(raw)).map(Attr)
+        core::ptr::NonNull::new(ffi::margen_attr_retain(raw)).map(Attr)
     }
     fn as_raw(&self) -> *mut ffi::margen_attr {
         self.0.as_ptr()
@@ -1555,7 +1560,7 @@ impl PartialEq for Attr {
 
 impl Eq for Attr {}
 
-impl std::ops::Deref for Attr {
+impl core::ops::Deref for Attr {
     type Target = Node;
     fn deref(&self) -> &Node {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1565,15 +1570,15 @@ impl std::ops::Deref for Attr {
 
 /// interface `CDATASection`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CdataSection(std::ptr::NonNull<ffi::margen_cdata_section>);
+pub struct CdataSection(core::ptr::NonNull<ffi::margen_cdata_section>);
 
 unsafe impl Handle for CdataSection {
     type Raw = ffi::margen_cdata_section;
     unsafe fn from_owned(raw: *mut ffi::margen_cdata_section) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CdataSection)
+        core::ptr::NonNull::new(raw).map(CdataSection)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_cdata_section) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_cdata_section_retain(raw)).map(CdataSection)
+        core::ptr::NonNull::new(ffi::margen_cdata_section_retain(raw)).map(CdataSection)
     }
     fn as_raw(&self) -> *mut ffi::margen_cdata_section {
         self.0.as_ptr()
@@ -1617,7 +1622,7 @@ impl PartialEq for CdataSection {
 
 impl Eq for CdataSection {}
 
-impl std::ops::Deref for CdataSection {
+impl core::ops::Deref for CdataSection {
     type Target = Text;
     fn deref(&self) -> &Text {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1627,15 +1632,15 @@ impl std::ops::Deref for CdataSection {
 
 /// interface `CharacterData`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CharacterData(std::ptr::NonNull<ffi::margen_character_data>);
+pub struct CharacterData(core::ptr::NonNull<ffi::margen_character_data>);
 
 unsafe impl Handle for CharacterData {
     type Raw = ffi::margen_character_data;
     unsafe fn from_owned(raw: *mut ffi::margen_character_data) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CharacterData)
+        core::ptr::NonNull::new(raw).map(CharacterData)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_character_data) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_character_data_retain(raw)).map(CharacterData)
+        core::ptr::NonNull::new(ffi::margen_character_data_retain(raw)).map(CharacterData)
     }
     fn as_raw(&self) -> *mut ffi::margen_character_data {
         self.0.as_ptr()
@@ -1679,7 +1684,7 @@ impl PartialEq for CharacterData {
 
 impl Eq for CharacterData {}
 
-impl std::ops::Deref for CharacterData {
+impl core::ops::Deref for CharacterData {
     type Target = Node;
     fn deref(&self) -> &Node {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1689,15 +1694,15 @@ impl std::ops::Deref for CharacterData {
 
 /// interface `Comment`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct Comment(std::ptr::NonNull<ffi::margen_comment>);
+pub struct Comment(core::ptr::NonNull<ffi::margen_comment>);
 
 unsafe impl Handle for Comment {
     type Raw = ffi::margen_comment;
     unsafe fn from_owned(raw: *mut ffi::margen_comment) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(Comment)
+        core::ptr::NonNull::new(raw).map(Comment)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_comment) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_comment_retain(raw)).map(Comment)
+        core::ptr::NonNull::new(ffi::margen_comment_retain(raw)).map(Comment)
     }
     fn as_raw(&self) -> *mut ffi::margen_comment {
         self.0.as_ptr()
@@ -1741,7 +1746,7 @@ impl PartialEq for Comment {
 
 impl Eq for Comment {}
 
-impl std::ops::Deref for Comment {
+impl core::ops::Deref for Comment {
     type Target = CharacterData;
     fn deref(&self) -> &CharacterData {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1751,15 +1756,15 @@ impl std::ops::Deref for Comment {
 
 /// interface `CustomEvent`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CustomEvent(std::ptr::NonNull<ffi::margen_custom_event>);
+pub struct CustomEvent(core::ptr::NonNull<ffi::margen_custom_event>);
 
 unsafe impl Handle for CustomEvent {
     type Raw = ffi::margen_custom_event;
     unsafe fn from_owned(raw: *mut ffi::margen_custom_event) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CustomEvent)
+        core::ptr::NonNull::new(raw).map(CustomEvent)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_custom_event) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_custom_event_retain(raw)).map(CustomEvent)
+        core::ptr::NonNull::new(ffi::margen_custom_event_retain(raw)).map(CustomEvent)
     }
     fn as_raw(&self) -> *mut ffi::margen_custom_event {
         self.0.as_ptr()
@@ -1803,7 +1808,7 @@ impl PartialEq for CustomEvent {
 
 impl Eq for CustomEvent {}
 
-impl std::ops::Deref for CustomEvent {
+impl core::ops::Deref for CustomEvent {
     type Target = Event;
     fn deref(&self) -> &Event {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1813,15 +1818,15 @@ impl std::ops::Deref for CustomEvent {
 
 /// interface `DOMImplementation`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct DomImplementation(std::ptr::NonNull<ffi::margen_dom_implementation>);
+pub struct DomImplementation(core::ptr::NonNull<ffi::margen_dom_implementation>);
 
 unsafe impl Handle for DomImplementation {
     type Raw = ffi::margen_dom_implementation;
     unsafe fn from_owned(raw: *mut ffi::margen_dom_implementation) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(DomImplementation)
+        core::ptr::NonNull::new(raw).map(DomImplementation)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_dom_implementation) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_dom_implementation_retain(raw)).map(DomImplementation)
+        core::ptr::NonNull::new(ffi::margen_dom_implementation_retain(raw)).map(DomImplementation)
     }
     fn as_raw(&self) -> *mut ffi::margen_dom_implementation {
         self.0.as_ptr()
@@ -1863,15 +1868,15 @@ impl Eq for DomImplementation {}
 
 /// interface `DOMTokenList`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct DomTokenList(std::ptr::NonNull<ffi::margen_dom_token_list>);
+pub struct DomTokenList(core::ptr::NonNull<ffi::margen_dom_token_list>);
 
 unsafe impl Handle for DomTokenList {
     type Raw = ffi::margen_dom_token_list;
     unsafe fn from_owned(raw: *mut ffi::margen_dom_token_list) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(DomTokenList)
+        core::ptr::NonNull::new(raw).map(DomTokenList)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_dom_token_list) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_dom_token_list_retain(raw)).map(DomTokenList)
+        core::ptr::NonNull::new(ffi::margen_dom_token_list_retain(raw)).map(DomTokenList)
     }
     fn as_raw(&self) -> *mut ffi::margen_dom_token_list {
         self.0.as_ptr()
@@ -1913,15 +1918,15 @@ impl Eq for DomTokenList {}
 
 /// interface `Document`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct Document(std::ptr::NonNull<ffi::margen_document>);
+pub struct Document(core::ptr::NonNull<ffi::margen_document>);
 
 unsafe impl Handle for Document {
     type Raw = ffi::margen_document;
     unsafe fn from_owned(raw: *mut ffi::margen_document) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(Document)
+        core::ptr::NonNull::new(raw).map(Document)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_document) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_document_retain(raw)).map(Document)
+        core::ptr::NonNull::new(ffi::margen_document_retain(raw)).map(Document)
     }
     fn as_raw(&self) -> *mut ffi::margen_document {
         self.0.as_ptr()
@@ -1965,7 +1970,7 @@ impl PartialEq for Document {
 
 impl Eq for Document {}
 
-impl std::ops::Deref for Document {
+impl core::ops::Deref for Document {
     type Target = Node;
     fn deref(&self) -> &Node {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -1975,15 +1980,15 @@ impl std::ops::Deref for Document {
 
 /// interface `DocumentFragment`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct DocumentFragment(std::ptr::NonNull<ffi::margen_document_fragment>);
+pub struct DocumentFragment(core::ptr::NonNull<ffi::margen_document_fragment>);
 
 unsafe impl Handle for DocumentFragment {
     type Raw = ffi::margen_document_fragment;
     unsafe fn from_owned(raw: *mut ffi::margen_document_fragment) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(DocumentFragment)
+        core::ptr::NonNull::new(raw).map(DocumentFragment)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_document_fragment) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_document_fragment_retain(raw)).map(DocumentFragment)
+        core::ptr::NonNull::new(ffi::margen_document_fragment_retain(raw)).map(DocumentFragment)
     }
     fn as_raw(&self) -> *mut ffi::margen_document_fragment {
         self.0.as_ptr()
@@ -2027,7 +2032,7 @@ impl PartialEq for DocumentFragment {
 
 impl Eq for DocumentFragment {}
 
-impl std::ops::Deref for DocumentFragment {
+impl core::ops::Deref for DocumentFragment {
     type Target = Node;
     fn deref(&self) -> &Node {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2037,15 +2042,15 @@ impl std::ops::Deref for DocumentFragment {
 
 /// interface `DocumentType`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct DocumentType(std::ptr::NonNull<ffi::margen_document_type>);
+pub struct DocumentType(core::ptr::NonNull<ffi::margen_document_type>);
 
 unsafe impl Handle for DocumentType {
     type Raw = ffi::margen_document_type;
     unsafe fn from_owned(raw: *mut ffi::margen_document_type) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(DocumentType)
+        core::ptr::NonNull::new(raw).map(DocumentType)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_document_type) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_document_type_retain(raw)).map(DocumentType)
+        core::ptr::NonNull::new(ffi::margen_document_type_retain(raw)).map(DocumentType)
     }
     fn as_raw(&self) -> *mut ffi::margen_document_type {
         self.0.as_ptr()
@@ -2089,7 +2094,7 @@ impl PartialEq for DocumentType {
 
 impl Eq for DocumentType {}
 
-impl std::ops::Deref for DocumentType {
+impl core::ops::Deref for DocumentType {
     type Target = Node;
     fn deref(&self) -> &Node {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2099,15 +2104,15 @@ impl std::ops::Deref for DocumentType {
 
 /// interface `Element`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct Element(std::ptr::NonNull<ffi::margen_element>);
+pub struct Element(core::ptr::NonNull<ffi::margen_element>);
 
 unsafe impl Handle for Element {
     type Raw = ffi::margen_element;
     unsafe fn from_owned(raw: *mut ffi::margen_element) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(Element)
+        core::ptr::NonNull::new(raw).map(Element)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_element) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_element_retain(raw)).map(Element)
+        core::ptr::NonNull::new(ffi::margen_element_retain(raw)).map(Element)
     }
     fn as_raw(&self) -> *mut ffi::margen_element {
         self.0.as_ptr()
@@ -2151,7 +2156,7 @@ impl PartialEq for Element {
 
 impl Eq for Element {}
 
-impl std::ops::Deref for Element {
+impl core::ops::Deref for Element {
     type Target = Node;
     fn deref(&self) -> &Node {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2161,15 +2166,15 @@ impl std::ops::Deref for Element {
 
 /// interface `Event`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct Event(std::ptr::NonNull<ffi::margen_event>);
+pub struct Event(core::ptr::NonNull<ffi::margen_event>);
 
 unsafe impl Handle for Event {
     type Raw = ffi::margen_event;
     unsafe fn from_owned(raw: *mut ffi::margen_event) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(Event)
+        core::ptr::NonNull::new(raw).map(Event)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_event) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_event_retain(raw)).map(Event)
+        core::ptr::NonNull::new(ffi::margen_event_retain(raw)).map(Event)
     }
     fn as_raw(&self) -> *mut ffi::margen_event {
         self.0.as_ptr()
@@ -2219,15 +2224,15 @@ impl Eq for Event {}
 
 /// interface `EventListener`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct EventListener(std::ptr::NonNull<ffi::margen_event_listener>);
+pub struct EventListener(core::ptr::NonNull<ffi::margen_event_listener>);
 
 unsafe impl Handle for EventListener {
     type Raw = ffi::margen_event_listener;
     unsafe fn from_owned(raw: *mut ffi::margen_event_listener) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(EventListener)
+        core::ptr::NonNull::new(raw).map(EventListener)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_event_listener) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_event_listener_retain(raw)).map(EventListener)
+        core::ptr::NonNull::new(ffi::margen_event_listener_retain(raw)).map(EventListener)
     }
     fn as_raw(&self) -> *mut ffi::margen_event_listener {
         self.0.as_ptr()
@@ -2269,15 +2274,15 @@ impl Eq for EventListener {}
 
 /// interface `EventTarget`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct EventTarget(std::ptr::NonNull<ffi::margen_event_target>);
+pub struct EventTarget(core::ptr::NonNull<ffi::margen_event_target>);
 
 unsafe impl Handle for EventTarget {
     type Raw = ffi::margen_event_target;
     unsafe fn from_owned(raw: *mut ffi::margen_event_target) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(EventTarget)
+        core::ptr::NonNull::new(raw).map(EventTarget)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_event_target) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_event_target_retain(raw)).map(EventTarget)
+        core::ptr::NonNull::new(ffi::margen_event_target_retain(raw)).map(EventTarget)
     }
     fn as_raw(&self) -> *mut ffi::margen_event_target {
         self.0.as_ptr()
@@ -2319,15 +2324,15 @@ impl Eq for EventTarget {}
 
 /// interface `HTMLCollection`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct HtmlCollection(std::ptr::NonNull<ffi::margen_html_collection>);
+pub struct HtmlCollection(core::ptr::NonNull<ffi::margen_html_collection>);
 
 unsafe impl Handle for HtmlCollection {
     type Raw = ffi::margen_html_collection;
     unsafe fn from_owned(raw: *mut ffi::margen_html_collection) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(HtmlCollection)
+        core::ptr::NonNull::new(raw).map(HtmlCollection)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_html_collection) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_html_collection_retain(raw)).map(HtmlCollection)
+        core::ptr::NonNull::new(ffi::margen_html_collection_retain(raw)).map(HtmlCollection)
     }
     fn as_raw(&self) -> *mut ffi::margen_html_collection {
         self.0.as_ptr()
@@ -2369,15 +2374,15 @@ impl Eq for HtmlCollection {}
 
 /// interface `MutationObserver`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct MutationObserver(std::ptr::NonNull<ffi::margen_mutation_observer>);
+pub struct MutationObserver(core::ptr::NonNull<ffi::margen_mutation_observer>);
 
 unsafe impl Handle for MutationObserver {
     type Raw = ffi::margen_mutation_observer;
     unsafe fn from_owned(raw: *mut ffi::margen_mutation_observer) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(MutationObserver)
+        core::ptr::NonNull::new(raw).map(MutationObserver)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_mutation_observer) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_mutation_observer_retain(raw)).map(MutationObserver)
+        core::ptr::NonNull::new(ffi::margen_mutation_observer_retain(raw)).map(MutationObserver)
     }
     fn as_raw(&self) -> *mut ffi::margen_mutation_observer {
         self.0.as_ptr()
@@ -2419,15 +2424,15 @@ impl Eq for MutationObserver {}
 
 /// interface `MutationRecord`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct MutationRecord(std::ptr::NonNull<ffi::margen_mutation_record>);
+pub struct MutationRecord(core::ptr::NonNull<ffi::margen_mutation_record>);
 
 unsafe impl Handle for MutationRecord {
     type Raw = ffi::margen_mutation_record;
     unsafe fn from_owned(raw: *mut ffi::margen_mutation_record) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(MutationRecord)
+        core::ptr::NonNull::new(raw).map(MutationRecord)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_mutation_record) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_mutation_record_retain(raw)).map(MutationRecord)
+        core::ptr::NonNull::new(ffi::margen_mutation_record_retain(raw)).map(MutationRecord)
     }
     fn as_raw(&self) -> *mut ffi::margen_mutation_record {
         self.0.as_ptr()
@@ -2469,15 +2474,15 @@ impl Eq for MutationRecord {}
 
 /// interface `NamedNodeMap`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct NamedNodeMap(std::ptr::NonNull<ffi::margen_named_node_map>);
+pub struct NamedNodeMap(core::ptr::NonNull<ffi::margen_named_node_map>);
 
 unsafe impl Handle for NamedNodeMap {
     type Raw = ffi::margen_named_node_map;
     unsafe fn from_owned(raw: *mut ffi::margen_named_node_map) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(NamedNodeMap)
+        core::ptr::NonNull::new(raw).map(NamedNodeMap)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_named_node_map) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_named_node_map_retain(raw)).map(NamedNodeMap)
+        core::ptr::NonNull::new(ffi::margen_named_node_map_retain(raw)).map(NamedNodeMap)
     }
     fn as_raw(&self) -> *mut ffi::margen_named_node_map {
         self.0.as_ptr()
@@ -2519,15 +2524,15 @@ impl Eq for NamedNodeMap {}
 
 /// interface `Node`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct Node(std::ptr::NonNull<ffi::margen_node>);
+pub struct Node(core::ptr::NonNull<ffi::margen_node>);
 
 unsafe impl Handle for Node {
     type Raw = ffi::margen_node;
     unsafe fn from_owned(raw: *mut ffi::margen_node) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(Node)
+        core::ptr::NonNull::new(raw).map(Node)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_node) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_node_retain(raw)).map(Node)
+        core::ptr::NonNull::new(ffi::margen_node_retain(raw)).map(Node)
     }
     fn as_raw(&self) -> *mut ffi::margen_node {
         self.0.as_ptr()
@@ -2607,7 +2612,7 @@ impl PartialEq for Node {
 
 impl Eq for Node {}
 
-impl std::ops::Deref for Node {
+impl core::ops::Deref for Node {
     type Target = EventTarget;
     fn deref(&self) -> &EventTarget {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2617,15 +2622,15 @@ impl std::ops::Deref for Node {
 
 /// interface `NodeFilter`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct NodeFilter(std::ptr::NonNull<ffi::margen_node_filter>);
+pub struct NodeFilter(core::ptr::NonNull<ffi::margen_node_filter>);
 
 unsafe impl Handle for NodeFilter {
     type Raw = ffi::margen_node_filter;
     unsafe fn from_owned(raw: *mut ffi::margen_node_filter) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(NodeFilter)
+        core::ptr::NonNull::new(raw).map(NodeFilter)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_node_filter) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_node_filter_retain(raw)).map(NodeFilter)
+        core::ptr::NonNull::new(ffi::margen_node_filter_retain(raw)).map(NodeFilter)
     }
     fn as_raw(&self) -> *mut ffi::margen_node_filter {
         self.0.as_ptr()
@@ -2699,15 +2704,15 @@ impl Eq for NodeFilter {}
 
 /// interface `NodeIterator`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct NodeIterator(std::ptr::NonNull<ffi::margen_node_iterator>);
+pub struct NodeIterator(core::ptr::NonNull<ffi::margen_node_iterator>);
 
 unsafe impl Handle for NodeIterator {
     type Raw = ffi::margen_node_iterator;
     unsafe fn from_owned(raw: *mut ffi::margen_node_iterator) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(NodeIterator)
+        core::ptr::NonNull::new(raw).map(NodeIterator)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_node_iterator) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_node_iterator_retain(raw)).map(NodeIterator)
+        core::ptr::NonNull::new(ffi::margen_node_iterator_retain(raw)).map(NodeIterator)
     }
     fn as_raw(&self) -> *mut ffi::margen_node_iterator {
         self.0.as_ptr()
@@ -2749,15 +2754,15 @@ impl Eq for NodeIterator {}
 
 /// interface `NodeList`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct NodeList(std::ptr::NonNull<ffi::margen_node_list>);
+pub struct NodeList(core::ptr::NonNull<ffi::margen_node_list>);
 
 unsafe impl Handle for NodeList {
     type Raw = ffi::margen_node_list;
     unsafe fn from_owned(raw: *mut ffi::margen_node_list) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(NodeList)
+        core::ptr::NonNull::new(raw).map(NodeList)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_node_list) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_node_list_retain(raw)).map(NodeList)
+        core::ptr::NonNull::new(ffi::margen_node_list_retain(raw)).map(NodeList)
     }
     fn as_raw(&self) -> *mut ffi::margen_node_list {
         self.0.as_ptr()
@@ -2799,15 +2804,15 @@ impl Eq for NodeList {}
 
 /// interface `ProcessingInstruction`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct ProcessingInstruction(std::ptr::NonNull<ffi::margen_processing_instruction>);
+pub struct ProcessingInstruction(core::ptr::NonNull<ffi::margen_processing_instruction>);
 
 unsafe impl Handle for ProcessingInstruction {
     type Raw = ffi::margen_processing_instruction;
     unsafe fn from_owned(raw: *mut ffi::margen_processing_instruction) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(ProcessingInstruction)
+        core::ptr::NonNull::new(raw).map(ProcessingInstruction)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_processing_instruction) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_processing_instruction_retain(raw)).map(ProcessingInstruction)
+        core::ptr::NonNull::new(ffi::margen_processing_instruction_retain(raw)).map(ProcessingInstruction)
     }
     fn as_raw(&self) -> *mut ffi::margen_processing_instruction {
         self.0.as_ptr()
@@ -2851,7 +2856,7 @@ impl PartialEq for ProcessingInstruction {
 
 impl Eq for ProcessingInstruction {}
 
-impl std::ops::Deref for ProcessingInstruction {
+impl core::ops::Deref for ProcessingInstruction {
     type Target = CharacterData;
     fn deref(&self) -> &CharacterData {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2861,15 +2866,15 @@ impl std::ops::Deref for ProcessingInstruction {
 
 /// interface `Range`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct Range(std::ptr::NonNull<ffi::margen_range>);
+pub struct Range(core::ptr::NonNull<ffi::margen_range>);
 
 unsafe impl Handle for Range {
     type Raw = ffi::margen_range;
     unsafe fn from_owned(raw: *mut ffi::margen_range) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(Range)
+        core::ptr::NonNull::new(raw).map(Range)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_range) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_range_retain(raw)).map(Range)
+        core::ptr::NonNull::new(ffi::margen_range_retain(raw)).map(Range)
     }
     fn as_raw(&self) -> *mut ffi::margen_range {
         self.0.as_ptr()
@@ -2929,7 +2934,7 @@ impl PartialEq for Range {
 
 impl Eq for Range {}
 
-impl std::ops::Deref for Range {
+impl core::ops::Deref for Range {
     type Target = AbstractRange;
     fn deref(&self) -> &AbstractRange {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -2939,15 +2944,15 @@ impl std::ops::Deref for Range {
 
 /// interface `ShadowRoot`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct ShadowRoot(std::ptr::NonNull<ffi::margen_shadow_root>);
+pub struct ShadowRoot(core::ptr::NonNull<ffi::margen_shadow_root>);
 
 unsafe impl Handle for ShadowRoot {
     type Raw = ffi::margen_shadow_root;
     unsafe fn from_owned(raw: *mut ffi::margen_shadow_root) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(ShadowRoot)
+        core::ptr::NonNull::new(raw).map(ShadowRoot)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_shadow_root) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_shadow_root_retain(raw)).map(ShadowRoot)
+        core::ptr::NonNull::new(ffi::margen_shadow_root_retain(raw)).map(ShadowRoot)
     }
     fn as_raw(&self) -> *mut ffi::margen_shadow_root {
         self.0.as_ptr()
@@ -2991,7 +2996,7 @@ impl PartialEq for ShadowRoot {
 
 impl Eq for ShadowRoot {}
 
-impl std::ops::Deref for ShadowRoot {
+impl core::ops::Deref for ShadowRoot {
     type Target = DocumentFragment;
     fn deref(&self) -> &DocumentFragment {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -3001,15 +3006,15 @@ impl std::ops::Deref for ShadowRoot {
 
 /// interface `StaticRange`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct StaticRange(std::ptr::NonNull<ffi::margen_static_range>);
+pub struct StaticRange(core::ptr::NonNull<ffi::margen_static_range>);
 
 unsafe impl Handle for StaticRange {
     type Raw = ffi::margen_static_range;
     unsafe fn from_owned(raw: *mut ffi::margen_static_range) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(StaticRange)
+        core::ptr::NonNull::new(raw).map(StaticRange)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_static_range) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_static_range_retain(raw)).map(StaticRange)
+        core::ptr::NonNull::new(ffi::margen_static_range_retain(raw)).map(StaticRange)
     }
     fn as_raw(&self) -> *mut ffi::margen_static_range {
         self.0.as_ptr()
@@ -3053,7 +3058,7 @@ impl PartialEq for StaticRange {
 
 impl Eq for StaticRange {}
 
-impl std::ops::Deref for StaticRange {
+impl core::ops::Deref for StaticRange {
     type Target = AbstractRange;
     fn deref(&self) -> &AbstractRange {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -3063,15 +3068,15 @@ impl std::ops::Deref for StaticRange {
 
 /// interface `Text`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct Text(std::ptr::NonNull<ffi::margen_text>);
+pub struct Text(core::ptr::NonNull<ffi::margen_text>);
 
 unsafe impl Handle for Text {
     type Raw = ffi::margen_text;
     unsafe fn from_owned(raw: *mut ffi::margen_text) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(Text)
+        core::ptr::NonNull::new(raw).map(Text)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_text) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_text_retain(raw)).map(Text)
+        core::ptr::NonNull::new(ffi::margen_text_retain(raw)).map(Text)
     }
     fn as_raw(&self) -> *mut ffi::margen_text {
         self.0.as_ptr()
@@ -3115,7 +3120,7 @@ impl PartialEq for Text {
 
 impl Eq for Text {}
 
-impl std::ops::Deref for Text {
+impl core::ops::Deref for Text {
     type Target = CharacterData;
     fn deref(&self) -> &CharacterData {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -3125,15 +3130,15 @@ impl std::ops::Deref for Text {
 
 /// interface `TreeWalker`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct TreeWalker(std::ptr::NonNull<ffi::margen_tree_walker>);
+pub struct TreeWalker(core::ptr::NonNull<ffi::margen_tree_walker>);
 
 unsafe impl Handle for TreeWalker {
     type Raw = ffi::margen_tree_walker;
     unsafe fn from_owned(raw: *mut ffi::margen_tree_walker) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(TreeWalker)
+        core::ptr::NonNull::new(raw).map(TreeWalker)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_tree_walker) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_tree_walker_retain(raw)).map(TreeWalker)
+        core::ptr::NonNull::new(ffi::margen_tree_walker_retain(raw)).map(TreeWalker)
     }
     fn as_raw(&self) -> *mut ffi::margen_tree_walker {
         self.0.as_ptr()
@@ -3175,15 +3180,15 @@ impl Eq for TreeWalker {}
 
 /// interface `XMLDocument`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct XmlDocument(std::ptr::NonNull<ffi::margen_xml_document>);
+pub struct XmlDocument(core::ptr::NonNull<ffi::margen_xml_document>);
 
 unsafe impl Handle for XmlDocument {
     type Raw = ffi::margen_xml_document;
     unsafe fn from_owned(raw: *mut ffi::margen_xml_document) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(XmlDocument)
+        core::ptr::NonNull::new(raw).map(XmlDocument)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_xml_document) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_xml_document_retain(raw)).map(XmlDocument)
+        core::ptr::NonNull::new(ffi::margen_xml_document_retain(raw)).map(XmlDocument)
     }
     fn as_raw(&self) -> *mut ffi::margen_xml_document {
         self.0.as_ptr()
@@ -3227,7 +3232,7 @@ impl PartialEq for XmlDocument {
 
 impl Eq for XmlDocument {}
 
-impl std::ops::Deref for XmlDocument {
+impl core::ops::Deref for XmlDocument {
     type Target = Document;
     fn deref(&self) -> &Document {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -3237,13 +3242,13 @@ impl std::ops::Deref for XmlDocument {
 
 unsafe extern "C" fn margen_mutation_callback_trampoline(user_data: *mut core::ffi::c_void, mutations: ffi::margen_mutation_record_slice, observer: *mut ffi::margen_mutation_observer) {
     let f = &*(user_data as *const Box<dyn Fn(&[MutationRecord], &MutationObserver)>);
-    let observer_h = std::mem::ManuallyDrop::new(MutationObserver(std::ptr::NonNull::new(observer).expect("null handle")));
-    f(if mutations.items.is_null() { &[] } else { std::slice::from_raw_parts(mutations.items as *const MutationRecord, mutations.len) }, &*observer_h)
+    let observer_h = core::mem::ManuallyDrop::new(MutationObserver(core::ptr::NonNull::new(observer).expect("null handle")));
+    f(if mutations.items.is_null() { &[] } else { core::slice::from_raw_parts(mutations.items as *const MutationRecord, mutations.len) }, &*observer_h)
 }
 
 unsafe extern "C" fn margen_event_listener_handle_event_trampoline(user_data: *mut core::ffi::c_void, event: *mut ffi::margen_event) {
     let f = &*(user_data as *const Box<dyn Fn(&Event)>);
-    let event_h = std::mem::ManuallyDrop::new(Event(std::ptr::NonNull::new(event).expect("null handle")));
+    let event_h = core::mem::ManuallyDrop::new(Event(core::ptr::NonNull::new(event).expect("null handle")));
     f(&*event_h)
 }
 
@@ -3260,7 +3265,7 @@ impl EventListener {
 
 unsafe extern "C" fn margen_node_filter_accept_node_trampoline(user_data: *mut core::ffi::c_void, node: *mut ffi::margen_node) -> u16 {
     let f = &*(user_data as *const Box<dyn Fn(&Node) -> u16>);
-    let node_h = std::mem::ManuallyDrop::new(Node(std::ptr::NonNull::new(node).expect("null handle")));
+    let node_h = core::mem::ManuallyDrop::new(Node(core::ptr::NonNull::new(node).expect("null handle")));
     f(&*node_h)
 }
 
@@ -3558,7 +3563,7 @@ impl AddEventListenerOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_add_event_listener_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_add_event_listener_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_add_event_listener_options>::uninit();
             ffi::margen_add_event_listener_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.capture = self.capture;
@@ -3594,7 +3599,7 @@ impl AriaNotifyOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_aria_notify_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_aria_notify_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_aria_notify_options>::uninit();
             ffi::margen_aria_notify_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             if let Some(v) = self.priority { c.has_priority = true; c.priority = v.to_c(); }
@@ -3621,7 +3626,7 @@ impl ElementCreationOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_element_creation_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_element_creation_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_element_creation_options>::uninit();
             ffi::margen_element_creation_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c
@@ -3658,7 +3663,7 @@ impl EventInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_event_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_event_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_event_init>::uninit();
             ffi::margen_event_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.bubbles = self.bubbles;
@@ -3690,7 +3695,7 @@ impl EventListenerOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_event_listener_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_event_listener_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_event_listener_options>::uninit();
             ffi::margen_event_listener_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.capture = self.capture;
@@ -3719,7 +3724,7 @@ impl GetRootNodeOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_get_root_node_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_get_root_node_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_get_root_node_options>::uninit();
             ffi::margen_get_root_node_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.composed = self.composed;
@@ -3748,7 +3753,7 @@ impl ImportNodeOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_import_node_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_import_node_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_import_node_options>::uninit();
             ffi::margen_import_node_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.self_only = self.self_only;
@@ -3795,7 +3800,7 @@ impl MutationObserverInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_mutation_observer_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_mutation_observer_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_mutation_observer_init>::uninit();
             ffi::margen_mutation_observer_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.child_list = self.child_list;
@@ -3845,7 +3850,7 @@ impl ShadowRootInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_shadow_root_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_shadow_root_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_shadow_root_init>::uninit();
             ffi::margen_shadow_root_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.mode = self.mode.to_c();
@@ -3888,7 +3893,7 @@ impl StaticRangeInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_static_range_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_static_range_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_static_range_init>::uninit();
             ffi::margen_static_range_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             if let Some(v) = &self.start_container { c.start_container = v.as_raw(); }
@@ -3904,7 +3909,7 @@ impl AbortController {
     /// `AbortController.constructor()`
     pub fn new(document: &Document) -> Result<AbortController, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_abort_controller>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_abort_controller>::uninit();
             check(ffi::margen_abort_controller_new(document.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(AbortController::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -3926,7 +3931,7 @@ impl AbortSignal {
     pub fn any(document: &Document, signals: &[&AbortSignal]) -> Result<AbortSignal, DomException> {
         unsafe {
             let s1: Vec<_> = signals.iter().map(|x| x.as_raw()).collect();
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_abort_signal>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_abort_signal>::uninit();
             check(ffi::margen_abort_signal_any(document.as_raw(), ffi::margen_abort_signal_slice { items: s1.as_ptr(), len: s1.len() }, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(AbortSignal::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4081,7 +4086,7 @@ impl CharacterData {
     /// `CharacterData.DOMString substringData(unsigned long offset, unsigned long count)`
     pub fn substring_data(&self, offset: u32, count: u32) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_character_data_substring_data(self.as_raw(), offset, count, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -4180,7 +4185,7 @@ impl Comment {
     /// `Comment.constructor(optional DOMString data = "")`
     pub fn new(document: &Document, data: Option<&str>) -> Result<Comment, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_comment>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_comment>::uninit();
             check(ffi::margen_comment_new(document.as_raw(), opt_str_arg(data), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Comment::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4193,7 +4198,7 @@ impl DomImplementation {
     /// `DOMImplementation.DocumentType createDocumentType(DOMString qualifiedName, DOMString publicId, DOMString systemId)`
     pub fn create_document_type(&self, qualified_name: &str, public_id: &str, system_id: &str) -> Result<DocumentType, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_document_type>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_document_type>::uninit();
             check(ffi::margen_dom_implementation_create_document_type(self.as_raw(), str_arg(qualified_name), str_arg(public_id), str_arg(system_id), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DocumentType::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4203,8 +4208,8 @@ impl DomImplementation {
     /// `DOMImplementation.XMLDocument createDocument(DOMString? namespaceURI, DOMString qualifiedName, optional DocumentType? doctype = null)`
     pub fn create_document(&self, namespace_uri: Option<&str>, qualified_name: &str, doctype: Option<&DocumentType>) -> Result<XmlDocument, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_xml_document>::uninit();
-            check(ffi::margen_dom_implementation_create_document(self.as_raw(), opt_str_arg(namespace_uri), str_arg(qualified_name), doctype.map_or(std::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_xml_document>::uninit();
+            check(ffi::margen_dom_implementation_create_document(self.as_raw(), opt_str_arg(namespace_uri), str_arg(qualified_name), doctype.map_or(core::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(XmlDocument::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -4213,7 +4218,7 @@ impl DomImplementation {
     /// `DOMImplementation.boolean hasFeature()`
     pub fn has_feature(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_dom_implementation_has_feature(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -4234,7 +4239,7 @@ impl DomTokenList {
     /// `DOMTokenList.DOMString? item(unsigned long index)`
     pub fn item(&self, index: u32) -> Result<Option<String>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_dom_token_list_item(self.as_raw(), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result))
@@ -4244,7 +4249,7 @@ impl DomTokenList {
     /// `DOMTokenList.boolean contains(DOMString token)`
     pub fn contains(&self, token: &str) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_dom_token_list_contains(self.as_raw(), str_arg(token), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -4272,7 +4277,7 @@ impl DomTokenList {
     /// `DOMTokenList.boolean toggle(DOMString token, optional boolean force)`
     pub fn toggle(&self, token: &str, force: Option<bool>) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_dom_token_list_toggle(self.as_raw(), str_arg(token), match force { Some(x) => ffi::margen_optional_bool { has_value: true, value: x }, None => ffi::margen_optional_bool { has_value: false, value: false } }, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -4282,7 +4287,7 @@ impl DomTokenList {
     /// `DOMTokenList.boolean replace(DOMString token, DOMString newToken)`
     pub fn replace(&self, token: &str, new_token: &str) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_dom_token_list_replace(self.as_raw(), str_arg(token), str_arg(new_token), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -4292,7 +4297,7 @@ impl DomTokenList {
     /// `DOMTokenList.boolean supports(DOMString token)`
     pub fn supports(&self, token: &str) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_dom_token_list_supports(self.as_raw(), str_arg(token), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -4321,7 +4326,7 @@ impl Document {
     /// `Document.constructor()`
     pub fn new(document: &Document) -> Result<Document, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_document>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_document>::uninit();
             check(ffi::margen_document_new(document.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Document::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4413,8 +4418,8 @@ impl Document {
         unsafe {
             let mut arena = Arena::default();
             let u2 = options.map(|u| u.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
-            check(ffi::margen_document_create_element(self.as_raw(), str_arg(local_name), u2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            check(ffi::margen_document_create_element(self.as_raw(), str_arg(local_name), u2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -4425,8 +4430,8 @@ impl Document {
         unsafe {
             let mut arena = Arena::default();
             let u3 = options.map(|u| u.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
-            check(ffi::margen_document_create_element_ns(self.as_raw(), opt_str_arg(namespace_uri), str_arg(qualified_name), u3.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            check(ffi::margen_document_create_element_ns(self.as_raw(), opt_str_arg(namespace_uri), str_arg(qualified_name), u3.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -4435,7 +4440,7 @@ impl Document {
     /// `Document.HTMLCollection getElementsByTagName(DOMString qualifiedName)`
     pub fn get_elements_by_tag_name(&self, qualified_name: &str) -> Result<HtmlCollection, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
             check(ffi::margen_document_get_elements_by_tag_name(self.as_raw(), str_arg(qualified_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlCollection::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4445,7 +4450,7 @@ impl Document {
     /// `Document.HTMLCollection getElementsByTagNameNS(DOMString? namespaceURI, DOMString localName)`
     pub fn get_elements_by_tag_name_ns(&self, namespace_uri: Option<&str>, local_name: &str) -> Result<HtmlCollection, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
             check(ffi::margen_document_get_elements_by_tag_name_ns(self.as_raw(), opt_str_arg(namespace_uri), str_arg(local_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlCollection::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4455,7 +4460,7 @@ impl Document {
     /// `Document.HTMLCollection getElementsByClassName(DOMString classNames)`
     pub fn get_elements_by_class_name(&self, class_names: &str) -> Result<HtmlCollection, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
             check(ffi::margen_document_get_elements_by_class_name(self.as_raw(), str_arg(class_names), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlCollection::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4465,7 +4470,7 @@ impl Document {
     /// `Document.DocumentFragment createDocumentFragment()`
     pub fn create_document_fragment(&self) -> Result<DocumentFragment, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_document_fragment>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_document_fragment>::uninit();
             check(ffi::margen_document_create_document_fragment(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DocumentFragment::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4475,7 +4480,7 @@ impl Document {
     /// `Document.Text createTextNode(DOMString data)`
     pub fn create_text_node(&self, data: &str) -> Result<Text, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_text>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_text>::uninit();
             check(ffi::margen_document_create_text_node(self.as_raw(), str_arg(data), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Text::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4485,7 +4490,7 @@ impl Document {
     /// `Document.CDATASection createCDATASection(DOMString data)`
     pub fn create_cdata_section(&self, data: &str) -> Result<CdataSection, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_cdata_section>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_cdata_section>::uninit();
             check(ffi::margen_document_create_cdata_section(self.as_raw(), str_arg(data), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(CdataSection::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4495,7 +4500,7 @@ impl Document {
     /// `Document.Comment createComment(DOMString data)`
     pub fn create_comment(&self, data: &str) -> Result<Comment, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_comment>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_comment>::uninit();
             check(ffi::margen_document_create_comment(self.as_raw(), str_arg(data), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Comment::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4505,7 +4510,7 @@ impl Document {
     /// `Document.ProcessingInstruction createProcessingInstruction(DOMString target, DOMString data)`
     pub fn create_processing_instruction(&self, target: &str, data: &str) -> Result<ProcessingInstruction, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_processing_instruction>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_processing_instruction>::uninit();
             check(ffi::margen_document_create_processing_instruction(self.as_raw(), str_arg(target), str_arg(data), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(ProcessingInstruction::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4517,8 +4522,8 @@ impl Document {
         unsafe {
             let mut arena = Arena::default();
             let u2 = options.map(|u| u.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
-            check(ffi::margen_document_import_node(self.as_raw(), node.as_raw(), u2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            check(ffi::margen_document_import_node(self.as_raw(), node.as_raw(), u2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -4527,7 +4532,7 @@ impl Document {
     /// `Document.Node adoptNode(Node node)`
     pub fn adopt_node(&self, node: &Node) -> Result<Node, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
             check(ffi::margen_document_adopt_node(self.as_raw(), node.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4537,7 +4542,7 @@ impl Document {
     /// `Document.Attr createAttribute(DOMString localName)`
     pub fn create_attribute(&self, local_name: &str) -> Result<Attr, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
             check(ffi::margen_document_create_attribute(self.as_raw(), str_arg(local_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Attr::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4547,7 +4552,7 @@ impl Document {
     /// `Document.Attr createAttributeNS(DOMString? namespaceURI, DOMString qualifiedName)`
     pub fn create_attribute_ns(&self, namespace_uri: Option<&str>, qualified_name: &str) -> Result<Attr, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
             check(ffi::margen_document_create_attribute_ns(self.as_raw(), opt_str_arg(namespace_uri), str_arg(qualified_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Attr::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4557,7 +4562,7 @@ impl Document {
     /// `Document.Event createEvent(DOMString type)`
     pub fn create_event(&self, type_: &str) -> Result<Event, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_event>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_event>::uninit();
             check(ffi::margen_document_create_event(self.as_raw(), str_arg(type_), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Event::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4567,7 +4572,7 @@ impl Document {
     /// `Document.Range createRange()`
     pub fn create_range(&self) -> Result<Range, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_range>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_range>::uninit();
             check(ffi::margen_document_create_range(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Range::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4577,8 +4582,8 @@ impl Document {
     /// `Document.NodeIterator createNodeIterator(Node root, optional unsigned long whatToShow = 4294967295, optional NodeFilter? filter = null)`
     pub fn create_node_iterator(&self, root: &Node, what_to_show: u32, filter: Option<&NodeFilter>) -> Result<NodeIterator, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node_iterator>::uninit();
-            check(ffi::margen_document_create_node_iterator(self.as_raw(), root.as_raw(), what_to_show, filter.map_or(std::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node_iterator>::uninit();
+            check(ffi::margen_document_create_node_iterator(self.as_raw(), root.as_raw(), what_to_show, filter.map_or(core::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(NodeIterator::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -4587,8 +4592,8 @@ impl Document {
     /// `Document.TreeWalker createTreeWalker(Node root, optional unsigned long whatToShow = 4294967295, optional NodeFilter? filter = null)`
     pub fn create_tree_walker(&self, root: &Node, what_to_show: u32, filter: Option<&NodeFilter>) -> Result<TreeWalker, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_tree_walker>::uninit();
-            check(ffi::margen_document_create_tree_walker(self.as_raw(), root.as_raw(), what_to_show, filter.map_or(std::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_tree_walker>::uninit();
+            check(ffi::margen_document_create_tree_walker(self.as_raw(), root.as_raw(), what_to_show, filter.map_or(core::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(TreeWalker::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -4637,7 +4642,7 @@ impl Document {
     /// `Document.Range? caretRangeFromPoint(optional long x = 0, optional long y = 0)`
     pub fn caret_range_from_point(&self, x: i32, y: i32) -> Result<Option<Range>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_range>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_range>::uninit();
             check(ffi::margen_document_caret_range_from_point(self.as_raw(), x, y, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Range::from_owned(result))
@@ -4733,7 +4738,7 @@ impl Document {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn move_before(&self, node: &Node, child: Option<&Node>) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_document_move_before(self.as_raw(), node.as_raw(), child.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            check(ffi::margen_document_move_before(self.as_raw(), node.as_raw(), child.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
             Ok(())
         }
     }
@@ -4741,7 +4746,7 @@ impl Document {
     /// `Document.Element? querySelector(DOMString selectors)`
     pub fn query_selector(&self, selectors: &str) -> Result<Option<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
             check(ffi::margen_document_query_selector(self.as_raw(), str_arg(selectors), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result))
@@ -4751,7 +4756,7 @@ impl Document {
     /// `Document.NodeList querySelectorAll(DOMString selectors)`
     pub fn query_selector_all(&self, selectors: &str) -> Result<NodeList, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node_list>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node_list>::uninit();
             check(ffi::margen_document_query_selector_all(self.as_raw(), str_arg(selectors), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(NodeList::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4761,7 +4766,7 @@ impl Document {
     /// `Document.Element? getElementById(DOMString elementId)`
     pub fn get_element_by_id(&self, element_id: &str) -> Result<Option<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
             check(ffi::margen_document_get_element_by_id(self.as_raw(), str_arg(element_id), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result))
@@ -4779,7 +4784,7 @@ impl Document {
     /// `Document.Element? elementFromPoint(double x, double y)`
     pub fn element_from_point(&self, x: f64, y: f64) -> Result<Option<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
             check(ffi::margen_document_element_from_point(self.as_raw(), x, y, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result))
@@ -4789,7 +4794,7 @@ impl Document {
     /// `Document.sequence<Element> elementsFromPoint(double x, double y)`
     pub fn elements_from_point(&self, x: f64, y: f64) -> Result<Vec<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_element_array>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_element_array>::uninit();
             check(ffi::margen_document_elements_from_point(self.as_raw(), x, y, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok({ let v: Vec<_> = (0..result.len).map(|i| Element::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_element_array_free(result); v })
@@ -4802,7 +4807,7 @@ impl DocumentFragment {
     /// `DocumentFragment.constructor()`
     pub fn new(document: &Document) -> Result<DocumentFragment, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_document_fragment>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_document_fragment>::uninit();
             check(ffi::margen_document_fragment_new(document.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DocumentFragment::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4876,7 +4881,7 @@ impl DocumentFragment {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn move_before(&self, node: &Node, child: Option<&Node>) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_document_fragment_move_before(self.as_raw(), node.as_raw(), child.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            check(ffi::margen_document_fragment_move_before(self.as_raw(), node.as_raw(), child.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
             Ok(())
         }
     }
@@ -4884,7 +4889,7 @@ impl DocumentFragment {
     /// `DocumentFragment.Element? querySelector(DOMString selectors)`
     pub fn query_selector(&self, selectors: &str) -> Result<Option<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
             check(ffi::margen_document_fragment_query_selector(self.as_raw(), str_arg(selectors), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result))
@@ -4894,7 +4899,7 @@ impl DocumentFragment {
     /// `DocumentFragment.NodeList querySelectorAll(DOMString selectors)`
     pub fn query_selector_all(&self, selectors: &str) -> Result<NodeList, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node_list>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node_list>::uninit();
             check(ffi::margen_document_fragment_query_selector_all(self.as_raw(), str_arg(selectors), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(NodeList::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4904,7 +4909,7 @@ impl DocumentFragment {
     /// `DocumentFragment.Element? getElementById(DOMString elementId)`
     pub fn get_element_by_id(&self, element_id: &str) -> Result<Option<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
             check(ffi::margen_document_fragment_get_element_by_id(self.as_raw(), str_arg(element_id), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result))
@@ -5078,7 +5083,7 @@ impl Element {
     /// `Element.boolean hasAttributes()`
     pub fn has_attributes(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_element_has_attributes(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -5096,7 +5101,7 @@ impl Element {
     /// `Element.sequence<DOMString> getAttributeNames()`
     pub fn get_attribute_names(&self) -> Result<Vec<String>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string_array>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string_array>::uninit();
             check(ffi::margen_element_get_attribute_names(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string_array(result))
@@ -5106,7 +5111,7 @@ impl Element {
     /// `Element.DOMString? getAttribute(DOMString qualifiedName)`
     pub fn get_attribute(&self, qualified_name: &str) -> Result<Option<String>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_element_get_attribute(self.as_raw(), str_arg(qualified_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result))
@@ -5116,7 +5121,7 @@ impl Element {
     /// `Element.DOMString? getAttributeNS(DOMString? namespaceURI, DOMString localName)`
     pub fn get_attribute_ns(&self, namespace_uri: Option<&str>, local_name: &str) -> Result<Option<String>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_element_get_attribute_ns(self.as_raw(), opt_str_arg(namespace_uri), str_arg(local_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result))
@@ -5158,7 +5163,7 @@ impl Element {
     /// `Element.boolean toggleAttribute(DOMString qualifiedName, optional boolean force)`
     pub fn toggle_attribute(&self, qualified_name: &str, force: Option<bool>) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_element_toggle_attribute(self.as_raw(), str_arg(qualified_name), match force { Some(x) => ffi::margen_optional_bool { has_value: true, value: x }, None => ffi::margen_optional_bool { has_value: false, value: false } }, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -5168,7 +5173,7 @@ impl Element {
     /// `Element.boolean hasAttribute(DOMString qualifiedName)`
     pub fn has_attribute(&self, qualified_name: &str) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_element_has_attribute(self.as_raw(), str_arg(qualified_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -5178,7 +5183,7 @@ impl Element {
     /// `Element.boolean hasAttributeNS(DOMString? namespaceURI, DOMString localName)`
     pub fn has_attribute_ns(&self, namespace_uri: Option<&str>, local_name: &str) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_element_has_attribute_ns(self.as_raw(), opt_str_arg(namespace_uri), str_arg(local_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -5188,7 +5193,7 @@ impl Element {
     /// `Element.Attr? getAttributeNode(DOMString qualifiedName)`
     pub fn get_attribute_node(&self, qualified_name: &str) -> Result<Option<Attr>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
             check(ffi::margen_element_get_attribute_node(self.as_raw(), str_arg(qualified_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Attr::from_owned(result))
@@ -5198,7 +5203,7 @@ impl Element {
     /// `Element.Attr? getAttributeNodeNS(DOMString? namespaceURI, DOMString localName)`
     pub fn get_attribute_node_ns(&self, namespace_uri: Option<&str>, local_name: &str) -> Result<Option<Attr>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
             check(ffi::margen_element_get_attribute_node_ns(self.as_raw(), opt_str_arg(namespace_uri), str_arg(local_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Attr::from_owned(result))
@@ -5208,7 +5213,7 @@ impl Element {
     /// `Element.Attr? setAttributeNode(Attr attr)`
     pub fn set_attribute_node(&self, attr: &Attr) -> Result<Option<Attr>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
             check(ffi::margen_element_set_attribute_node(self.as_raw(), attr.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Attr::from_owned(result))
@@ -5218,7 +5223,7 @@ impl Element {
     /// `Element.Attr? setAttributeNodeNS(Attr attr)`
     pub fn set_attribute_node_ns(&self, attr: &Attr) -> Result<Option<Attr>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
             check(ffi::margen_element_set_attribute_node_ns(self.as_raw(), attr.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Attr::from_owned(result))
@@ -5228,7 +5233,7 @@ impl Element {
     /// `Element.Attr removeAttributeNode(Attr attr)`
     pub fn remove_attribute_node(&self, attr: &Attr) -> Result<Attr, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
             check(ffi::margen_element_remove_attribute_node(self.as_raw(), attr.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Attr::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -5240,7 +5245,7 @@ impl Element {
         unsafe {
             let mut arena = Arena::default();
             let d1 = init.to_c(&mut arena);
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_shadow_root>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_shadow_root>::uninit();
             check(ffi::margen_element_attach_shadow(self.as_raw(), &d1 as *const _, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(ShadowRoot::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -5266,7 +5271,7 @@ impl Element {
     /// `Element.Element? closest(DOMString selectors)`
     pub fn closest(&self, selectors: &str) -> Result<Option<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
             check(ffi::margen_element_closest(self.as_raw(), str_arg(selectors), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result))
@@ -5276,7 +5281,7 @@ impl Element {
     /// `Element.boolean matches(DOMString selectors)`
     pub fn matches(&self, selectors: &str) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_element_matches(self.as_raw(), str_arg(selectors), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -5286,7 +5291,7 @@ impl Element {
     /// `Element.boolean webkitMatchesSelector(DOMString selectors)`
     pub fn webkit_matches_selector(&self, selectors: &str) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_element_webkit_matches_selector(self.as_raw(), str_arg(selectors), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -5296,7 +5301,7 @@ impl Element {
     /// `Element.HTMLCollection getElementsByTagName(DOMString qualifiedName)`
     pub fn get_elements_by_tag_name(&self, qualified_name: &str) -> Result<HtmlCollection, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
             check(ffi::margen_element_get_elements_by_tag_name(self.as_raw(), str_arg(qualified_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlCollection::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -5306,7 +5311,7 @@ impl Element {
     /// `Element.HTMLCollection getElementsByTagNameNS(DOMString? namespaceURI, DOMString localName)`
     pub fn get_elements_by_tag_name_ns(&self, namespace_uri: Option<&str>, local_name: &str) -> Result<HtmlCollection, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
             check(ffi::margen_element_get_elements_by_tag_name_ns(self.as_raw(), opt_str_arg(namespace_uri), str_arg(local_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlCollection::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -5316,7 +5321,7 @@ impl Element {
     /// `Element.HTMLCollection getElementsByClassName(DOMString name)`
     pub fn get_elements_by_class_name(&self, name: &str) -> Result<HtmlCollection, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
             check(ffi::margen_element_get_elements_by_class_name(self.as_raw(), str_arg(name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlCollection::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -5326,7 +5331,7 @@ impl Element {
     /// `Element.Element? insertAdjacentElement(DOMString where, Element element)`
     pub fn insert_adjacent_element(&self, where_: &str, element: &Element) -> Result<Option<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
             check(ffi::margen_element_insert_adjacent_element(self.as_raw(), str_arg(where_), element.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result))
@@ -5390,7 +5395,7 @@ impl Element {
     /// `Element.attribute Element? ariaActiveDescendantElement; (setter)`
     pub fn set_aria_active_descendant_element(&self, value: Option<&Element>) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_element_set_aria_active_descendant_element(self.as_raw(), value.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            check(ffi::margen_element_set_aria_active_descendant_element(self.as_raw(), value.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
             Ok(())
         }
     }
@@ -6204,7 +6209,7 @@ impl Element {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn move_before(&self, node: &Node, child: Option<&Node>) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_element_move_before(self.as_raw(), node.as_raw(), child.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            check(ffi::margen_element_move_before(self.as_raw(), node.as_raw(), child.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
             Ok(())
         }
     }
@@ -6212,7 +6217,7 @@ impl Element {
     /// `Element.Element? querySelector(DOMString selectors)`
     pub fn query_selector(&self, selectors: &str) -> Result<Option<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
             check(ffi::margen_element_query_selector(self.as_raw(), str_arg(selectors), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result))
@@ -6222,7 +6227,7 @@ impl Element {
     /// `Element.NodeList querySelectorAll(DOMString selectors)`
     pub fn query_selector_all(&self, selectors: &str) -> Result<NodeList, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node_list>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node_list>::uninit();
             check(ffi::margen_element_query_selector_all(self.as_raw(), str_arg(selectors), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(NodeList::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -6237,8 +6242,8 @@ impl Event {
         unsafe {
             let mut arena = Arena::default();
             let d2 = event_init_dict.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_event>::uninit();
-            check(ffi::margen_event_new(str_arg(type_), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_event>::uninit();
+            check(ffi::margen_event_new(str_arg(type_), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Event::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -6359,7 +6364,7 @@ impl Event {
     /// `Event.attribute DOMHighResTimeStamp timeStamp; (getter)`
     pub fn time_stamp(&self, document: &Document) -> Result<f64, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<f64>::uninit();
+            let mut result = core::mem::MaybeUninit::<f64>::uninit();
             check(ffi::margen_event_time_stamp(document.as_raw(), self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -6404,7 +6409,7 @@ impl EventTarget {
     /// `EventTarget.constructor()`
     pub fn new(document: &Document) -> Result<EventTarget, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_event_target>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_event_target>::uninit();
             check(ffi::margen_event_target_new(document.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(EventTarget::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -6416,7 +6421,7 @@ impl EventTarget {
         unsafe {
             let mut arena = Arena::default();
             let u3 = options.map(|u| u.to_c(&mut arena));
-            check(ffi::margen_event_target_add_event_listener(self.as_raw(), str_arg(type_), listener.map_or(std::ptr::null_mut(), |x| x.as_raw()), u3.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            check(ffi::margen_event_target_add_event_listener(self.as_raw(), str_arg(type_), listener.map_or(core::ptr::null_mut(), |x| x.as_raw()), u3.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
             Ok(())
         }
     }
@@ -6426,7 +6431,7 @@ impl EventTarget {
         unsafe {
             let mut arena = Arena::default();
             let u3 = options.map(|u| u.to_c(&mut arena));
-            check(ffi::margen_event_target_remove_event_listener(self.as_raw(), str_arg(type_), listener.map_or(std::ptr::null_mut(), |x| x.as_raw()), u3.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            check(ffi::margen_event_target_remove_event_listener(self.as_raw(), str_arg(type_), listener.map_or(core::ptr::null_mut(), |x| x.as_raw()), u3.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
             Ok(())
         }
     }
@@ -6434,7 +6439,7 @@ impl EventTarget {
     /// `EventTarget.boolean dispatchEvent(Event event)`
     pub fn dispatch_event(&self, event: &Event) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_event_target_dispatch_event(self.as_raw(), event.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -6455,7 +6460,7 @@ impl HtmlCollection {
     /// `HTMLCollection.Element? item(unsigned long index)`
     pub fn item(&self, index: u32) -> Result<Option<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
             check(ffi::margen_html_collection_item(self.as_raw(), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result))
@@ -6465,7 +6470,7 @@ impl HtmlCollection {
     /// `HTMLCollection.Element? namedItem(DOMString name)`
     pub fn named_item(&self, name: &str) -> Result<Option<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
             check(ffi::margen_html_collection_named_item(self.as_raw(), str_arg(name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result))
@@ -6479,7 +6484,7 @@ impl MutationObserver {
     pub fn new(document: &Document, callback: impl Fn(&[MutationRecord], &MutationObserver) + 'static) -> Result<MutationObserver, DomException> {
         unsafe {
             let cb1: Box<Box<dyn Fn(&[MutationRecord], &MutationObserver)>> = Box::new(Box::new(callback));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_mutation_observer>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_mutation_observer>::uninit();
             check(ffi::margen_mutation_observer_new(document.as_raw(), ffi::margen_mutation_callback { invoke: Some(margen_mutation_callback_trampoline), user_data: Box::into_raw(cb1) as *mut core::ffi::c_void, free_user_data: Some(free_boxed::<Box<dyn Fn(&[MutationRecord], &MutationObserver)>>) }, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(MutationObserver::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -6491,7 +6496,7 @@ impl MutationObserver {
         unsafe {
             let mut arena = Arena::default();
             let d2 = options.map(|d| d.to_c(&mut arena));
-            check(ffi::margen_mutation_observer_observe(self.as_raw(), target.as_raw(), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            check(ffi::margen_mutation_observer_observe(self.as_raw(), target.as_raw(), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
             Ok(())
         }
     }
@@ -6507,7 +6512,7 @@ impl MutationObserver {
     /// `MutationObserver.sequence<MutationRecord> takeRecords()`
     pub fn take_records(&self) -> Result<Vec<MutationRecord>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_mutation_record_array>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_mutation_record_array>::uninit();
             check(ffi::margen_mutation_observer_take_records(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok({ let v: Vec<_> = (0..result.len).map(|i| MutationRecord::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_mutation_record_array_free(result); v })
@@ -6603,7 +6608,7 @@ impl NamedNodeMap {
     /// `NamedNodeMap.Attr? item(unsigned long index)`
     pub fn item(&self, index: u32) -> Result<Option<Attr>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
             check(ffi::margen_named_node_map_item(self.as_raw(), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Attr::from_owned(result))
@@ -6613,7 +6618,7 @@ impl NamedNodeMap {
     /// `NamedNodeMap.Attr? getNamedItem(DOMString qualifiedName)`
     pub fn get_named_item(&self, qualified_name: &str) -> Result<Option<Attr>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
             check(ffi::margen_named_node_map_get_named_item(self.as_raw(), str_arg(qualified_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Attr::from_owned(result))
@@ -6623,7 +6628,7 @@ impl NamedNodeMap {
     /// `NamedNodeMap.Attr? getNamedItemNS(DOMString? namespaceURI, DOMString localName)`
     pub fn get_named_item_ns(&self, namespace_uri: Option<&str>, local_name: &str) -> Result<Option<Attr>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
             check(ffi::margen_named_node_map_get_named_item_ns(self.as_raw(), opt_str_arg(namespace_uri), str_arg(local_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Attr::from_owned(result))
@@ -6633,7 +6638,7 @@ impl NamedNodeMap {
     /// `NamedNodeMap.Attr? setNamedItem(Attr attr)`
     pub fn set_named_item(&self, attr: &Attr) -> Result<Option<Attr>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
             check(ffi::margen_named_node_map_set_named_item(self.as_raw(), attr.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Attr::from_owned(result))
@@ -6643,7 +6648,7 @@ impl NamedNodeMap {
     /// `NamedNodeMap.Attr? setNamedItemNS(Attr attr)`
     pub fn set_named_item_ns(&self, attr: &Attr) -> Result<Option<Attr>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
             check(ffi::margen_named_node_map_set_named_item_ns(self.as_raw(), attr.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Attr::from_owned(result))
@@ -6653,7 +6658,7 @@ impl NamedNodeMap {
     /// `NamedNodeMap.Attr removeNamedItem(DOMString qualifiedName)`
     pub fn remove_named_item(&self, qualified_name: &str) -> Result<Attr, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
             check(ffi::margen_named_node_map_remove_named_item(self.as_raw(), str_arg(qualified_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Attr::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -6663,7 +6668,7 @@ impl NamedNodeMap {
     /// `NamedNodeMap.Attr removeNamedItemNS(DOMString? namespaceURI, DOMString localName)`
     pub fn remove_named_item_ns(&self, namespace_uri: Option<&str>, local_name: &str) -> Result<Attr, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
             check(ffi::margen_named_node_map_remove_named_item_ns(self.as_raw(), opt_str_arg(namespace_uri), str_arg(local_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Attr::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -6718,8 +6723,8 @@ impl Node {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
-            check(ffi::margen_node_get_root_node(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            check(ffi::margen_node_get_root_node(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -6744,7 +6749,7 @@ impl Node {
     /// `Node.boolean hasChildNodes()`
     pub fn has_child_nodes(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_node_has_child_nodes(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -6834,7 +6839,7 @@ impl Node {
     /// `Node.Node cloneNode(optional boolean deep = false)`
     pub fn clone_node(&self, deep: bool) -> Result<Node, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
             check(ffi::margen_node_clone_node(self.as_raw(), deep, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -6844,8 +6849,8 @@ impl Node {
     /// `Node.boolean isEqualNode(Node? other)`
     pub fn is_equal_node(&self, other: Option<&Node>) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
-            check(ffi::margen_node_is_equal_node(self.as_raw(), other.map_or(std::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_node_is_equal_node(self.as_raw(), other.map_or(core::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
         }
@@ -6854,8 +6859,8 @@ impl Node {
     /// `Node.boolean isSameNode(Node? other)`
     pub fn is_same_node(&self, other: Option<&Node>) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
-            check(ffi::margen_node_is_same_node(self.as_raw(), other.map_or(std::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_node_is_same_node(self.as_raw(), other.map_or(core::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
         }
@@ -6864,7 +6869,7 @@ impl Node {
     /// `Node.unsigned short compareDocumentPosition(Node other)`
     pub fn compare_document_position(&self, other: &Node) -> Result<u16, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<u16>::uninit();
+            let mut result = core::mem::MaybeUninit::<u16>::uninit();
             check(ffi::margen_node_compare_document_position(self.as_raw(), other.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -6874,8 +6879,8 @@ impl Node {
     /// `Node.boolean contains(Node? other)`
     pub fn contains(&self, other: Option<&Node>) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
-            check(ffi::margen_node_contains(self.as_raw(), other.map_or(std::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_node_contains(self.as_raw(), other.map_or(core::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
         }
@@ -6884,7 +6889,7 @@ impl Node {
     /// `Node.DOMString? lookupPrefix(DOMString? namespaceURI)`
     pub fn lookup_prefix(&self, namespace_uri: Option<&str>) -> Result<Option<String>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_node_lookup_prefix(self.as_raw(), opt_str_arg(namespace_uri), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result))
@@ -6894,7 +6899,7 @@ impl Node {
     /// `Node.DOMString? lookupNamespaceURI(DOMString? prefix)`
     pub fn lookup_namespace_uri(&self, prefix: Option<&str>) -> Result<Option<String>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_node_lookup_namespace_uri(self.as_raw(), opt_str_arg(prefix), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result))
@@ -6904,7 +6909,7 @@ impl Node {
     /// `Node.boolean isDefaultNamespace(DOMString? namespaceURI)`
     pub fn is_default_namespace(&self, namespace_uri: Option<&str>) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_node_is_default_namespace(self.as_raw(), opt_str_arg(namespace_uri), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -6914,8 +6919,8 @@ impl Node {
     /// `Node.Node insertBefore(Node node, Node? child)`
     pub fn insert_before(&self, node: &Node, child: Option<&Node>) -> Result<Node, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
-            check(ffi::margen_node_insert_before(self.as_raw(), node.as_raw(), child.map_or(std::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            check(ffi::margen_node_insert_before(self.as_raw(), node.as_raw(), child.map_or(core::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -6924,7 +6929,7 @@ impl Node {
     /// `Node.Node appendChild(Node node)`
     pub fn append_child(&self, node: &Node) -> Result<Node, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
             check(ffi::margen_node_append_child(self.as_raw(), node.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -6934,7 +6939,7 @@ impl Node {
     /// `Node.Node replaceChild(Node node, Node child)`
     pub fn replace_child(&self, node: &Node, child: &Node) -> Result<Node, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
             check(ffi::margen_node_replace_child(self.as_raw(), node.as_raw(), child.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -6944,7 +6949,7 @@ impl Node {
     /// `Node.Node removeChild(Node child)`
     pub fn remove_child(&self, child: &Node) -> Result<Node, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
             check(ffi::margen_node_remove_child(self.as_raw(), child.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -6989,7 +6994,7 @@ impl NodeIterator {
     /// `NodeIterator.Node? nextNode()`
     pub fn next_node(&self) -> Result<Option<Node>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
             check(ffi::margen_node_iterator_next_node(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result))
@@ -6999,7 +7004,7 @@ impl NodeIterator {
     /// `NodeIterator.Node? previousNode()`
     pub fn previous_node(&self) -> Result<Option<Node>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
             check(ffi::margen_node_iterator_previous_node(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result))
@@ -7020,7 +7025,7 @@ impl NodeList {
     /// `NodeList.Node? item(unsigned long index)`
     pub fn item(&self, index: u32) -> Result<Option<Node>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
             check(ffi::margen_node_list_item(self.as_raw(), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result))
@@ -7052,7 +7057,7 @@ impl Range {
     /// `Range.constructor()`
     pub fn new(document: &Document) -> Result<Range, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_range>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_range>::uninit();
             check(ffi::margen_range_new(document.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Range::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -7142,7 +7147,7 @@ impl Range {
     /// `Range.short compareBoundaryPoints(unsigned short how, Range sourceRange)`
     pub fn compare_boundary_points(&self, how: u16, source_range: &Range) -> Result<i16, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<i16>::uninit();
+            let mut result = core::mem::MaybeUninit::<i16>::uninit();
             check(ffi::margen_range_compare_boundary_points(self.as_raw(), how, source_range.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -7160,7 +7165,7 @@ impl Range {
     /// `Range.DocumentFragment extractContents()`
     pub fn extract_contents(&self) -> Result<DocumentFragment, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_document_fragment>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_document_fragment>::uninit();
             check(ffi::margen_range_extract_contents(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DocumentFragment::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -7170,7 +7175,7 @@ impl Range {
     /// `Range.DocumentFragment cloneContents()`
     pub fn clone_contents(&self) -> Result<DocumentFragment, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_document_fragment>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_document_fragment>::uninit();
             check(ffi::margen_range_clone_contents(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DocumentFragment::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -7196,7 +7201,7 @@ impl Range {
     /// `Range.Range cloneRange()`
     pub fn clone_range(&self) -> Result<Range, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_range>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_range>::uninit();
             check(ffi::margen_range_clone_range(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Range::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -7214,7 +7219,7 @@ impl Range {
     /// `Range.boolean isPointInRange(Node node, unsigned long offset)`
     pub fn is_point_in_range(&self, node: &Node, offset: u32) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_range_is_point_in_range(self.as_raw(), node.as_raw(), offset, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -7224,7 +7229,7 @@ impl Range {
     /// `Range.short comparePoint(Node node, unsigned long offset)`
     pub fn compare_point(&self, node: &Node, offset: u32) -> Result<i16, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<i16>::uninit();
+            let mut result = core::mem::MaybeUninit::<i16>::uninit();
             check(ffi::margen_range_compare_point(self.as_raw(), node.as_raw(), offset, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -7234,7 +7239,7 @@ impl Range {
     /// `Range.boolean intersectsNode(Node node)`
     pub fn intersects_node(&self, node: &Node) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_range_intersects_node(self.as_raw(), node.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -7244,7 +7249,7 @@ impl Range {
     /// `Range.DOMString toString()`
     pub fn to_string(&self) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_range_to_string(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -7262,7 +7267,7 @@ impl Range {
     /// `Range.short compareNode(Node node)`
     pub fn compare_node(&self, node: &Node) -> Result<i16, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<i16>::uninit();
+            let mut result = core::mem::MaybeUninit::<i16>::uninit();
             check(ffi::margen_range_compare_node(self.as_raw(), node.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -7325,7 +7330,7 @@ impl ShadowRoot {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn reference_target(&self) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_shadow_root_reference_target(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -7353,7 +7358,7 @@ impl ShadowRoot {
     /// `ShadowRoot.Element? elementFromPoint(double x, double y)`
     pub fn element_from_point(&self, x: f64, y: f64) -> Result<Option<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
             check(ffi::margen_shadow_root_element_from_point(self.as_raw(), x, y, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result))
@@ -7363,7 +7368,7 @@ impl ShadowRoot {
     /// `ShadowRoot.sequence<Element> elementsFromPoint(double x, double y)`
     pub fn elements_from_point(&self, x: f64, y: f64) -> Result<Vec<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_element_array>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_element_array>::uninit();
             check(ffi::margen_shadow_root_elements_from_point(self.as_raw(), x, y, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok({ let v: Vec<_> = (0..result.len).map(|i| Element::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_element_array_free(result); v })
@@ -7378,7 +7383,7 @@ impl StaticRange {
         unsafe {
             let mut arena = Arena::default();
             let d1 = init.to_c(&mut arena);
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_static_range>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_static_range>::uninit();
             check(ffi::margen_static_range_new(&d1 as *const _, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(StaticRange::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -7391,7 +7396,7 @@ impl Text {
     /// `Text.constructor(optional DOMString data = "")`
     pub fn new(document: &Document, data: Option<&str>) -> Result<Text, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_text>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_text>::uninit();
             check(ffi::margen_text_new(document.as_raw(), opt_str_arg(data), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Text::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -7401,7 +7406,7 @@ impl Text {
     /// `Text.Text splitText(unsigned long offset)`
     pub fn split_text(&self, offset: u32) -> Result<Text, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_text>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_text>::uninit();
             check(ffi::margen_text_split_text(self.as_raw(), offset, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Text::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -7454,7 +7459,7 @@ impl TreeWalker {
     /// `TreeWalker.Node? parentNode()`
     pub fn parent_node(&self) -> Result<Option<Node>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
             check(ffi::margen_tree_walker_parent_node(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result))
@@ -7464,7 +7469,7 @@ impl TreeWalker {
     /// `TreeWalker.Node? firstChild()`
     pub fn first_child(&self) -> Result<Option<Node>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
             check(ffi::margen_tree_walker_first_child(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result))
@@ -7474,7 +7479,7 @@ impl TreeWalker {
     /// `TreeWalker.Node? lastChild()`
     pub fn last_child(&self) -> Result<Option<Node>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
             check(ffi::margen_tree_walker_last_child(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result))
@@ -7484,7 +7489,7 @@ impl TreeWalker {
     /// `TreeWalker.Node? previousSibling()`
     pub fn previous_sibling(&self) -> Result<Option<Node>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
             check(ffi::margen_tree_walker_previous_sibling(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result))
@@ -7494,7 +7499,7 @@ impl TreeWalker {
     /// `TreeWalker.Node? nextSibling()`
     pub fn next_sibling(&self) -> Result<Option<Node>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
             check(ffi::margen_tree_walker_next_sibling(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result))
@@ -7504,7 +7509,7 @@ impl TreeWalker {
     /// `TreeWalker.Node? previousNode()`
     pub fn previous_node(&self) -> Result<Option<Node>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
             check(ffi::margen_tree_walker_previous_node(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result))
@@ -7514,7 +7519,7 @@ impl TreeWalker {
     /// `TreeWalker.Node? nextNode()`
     pub fn next_node(&self) -> Result<Option<Node>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
             check(ffi::margen_tree_walker_next_node(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Node::from_owned(result))

@@ -5,7 +5,8 @@
 //! - the committed output (each crate's `webapi/`, `generated/` and `COVERAGE.md`) is what the generator produces now;
 //! - the output is the same on every run;
 //! - every C header compiles as C11 with warnings as errors;
-//! - the Rust wrappers of every group, the DOM core group among them, compile (the C functions are declared, not linked).
+//! - the Rust wrappers of every group, the DOM core group among them, compile (the C functions are declared, not linked);
+//! - the C++ layer compiles as C++20 with warnings as errors, with uses of each kind of argument and result.
 //!
 //! Set MARGEN_BINDGEN_BLESS=1 to rewrite the snapshot files after an intended change.
 
@@ -121,6 +122,8 @@ fn each_group_is_written_to_the_crate_that_compiles_it() {
     assert_eq!(output_path("glue/web_animations.cpp"), "crates/internal/margen-bindgen/generated/glue/web_animations.cpp");
     assert_eq!(output_path("glue/glue/selection.h"), "crates/internal/margen-bindgen/generated/glue/selection.h");
     assert_eq!(output_path("rust/mod.rs"), "crates/internal/margen-bindgen/generated/rust/mod.rs");
+    // The C++ layer wraps every wired group, so it goes to the crate that links them all.
+    assert_eq!(output_path("cpp/web.hpp"), "crates/margen/webapi/margen/web.hpp");
     // Every generated file has a place, and no two share one.
     let mut paths: Vec<String> = output().files.iter().map(|(n, _)| output_path(n)).collect();
     let n = paths.len();
@@ -182,6 +185,76 @@ fn c_headers_compile() {
 }
 
 #[test]
+fn cpp_layer_compiles() {
+    let out = output();
+    let dir = scratch("cpp");
+    std::fs::create_dir_all(dir.join("margen")).unwrap();
+    for (name, text) in &out.files {
+        let file = name.strip_prefix("margen/").or_else(|| name.strip_prefix("cpp/"));
+        if let Some(file) = file.filter(|f| f.ends_with(".h") || f.ends_with(".hpp")) {
+            std::fs::write(dir.join("margen").join(file), text).unwrap();
+        }
+    }
+    std::fs::write(dir.join("uses.cpp"), CPP_USES).unwrap();
+    let cxx = std::env::var("CXX").ok().into_iter().chain(["c++".to_string()]).find(|c| Command::new(c).arg("--version").output().is_ok()).expect("no C++ compiler");
+    let r = Command::new(&cxx)
+        .args(["-std=c++20", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsyntax-only"])
+        .arg("-I")
+        .arg(&dir)
+        .arg("-I")
+        .arg(sibling("margen-abi/include"))
+        .arg(dir.join("uses.cpp"))
+        .output()
+        .unwrap_or_else(|e| panic!("cannot run {cxx}: {e}"));
+    assert!(r.status.success(), "the C++ layer does not compile:\n{}", String::from_utf8_lossy(&r.stderr));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Uses of the C++ layer, one for each kind of argument and result, so that the overloads, conversions and implicit
+/// constructions the layer promises keep compiling.
+const CPP_USES: &str = r#"
+#include <margen/web.hpp>
+
+#include <cstdio>
+
+using namespace margen;
+
+void uses(const Document& document, const Element& element)
+{
+    Element div = document.create_element("div");                    // a string in, a handle out
+    element.append_child(div);                                         // a handle in (an Element is a Node)
+    std::optional<Node> first = element.first_child();                 // a nullable handle out
+    std::optional<std::string> title = div.get_attribute("title");     // a nullable string out
+    div.set_attribute("data-x", "1");
+    div.class_list().add({"card", "wide"});                            // a variadic list as a braced list
+    std::vector<std::string_view> names { "a", "b" };
+    div.class_list().remove(names);                                    // or as a span
+    EventListener listener = EventListener::create([&](const Event& event) { std::puts(event.type().c_str()); });
+    div.add_event_listener("click", &listener, true);                  // a union from a bool
+    div.add_event_listener("click", &listener, AddEventListenerOptions { .once = true });  // or from a dictionary
+    div.add_event_listener("click", &listener);                        // a trailing optional argument left out
+    Event event = Event::create("click", EventInit { .bubbles = true }); // a constructor, a dictionary in
+    bool handled = div.dispatch_event(event);
+    std::optional<Element> again = Element::downcast(*first);          // casts
+    MutationObserver observer = MutationObserver::create(document, [](std::span<const MutationRecord> records, const MutationObserver&) {
+        std::printf("%zu\n", records.size());
+    });
+    observer.observe(div, MutationObserverInit { .child_list = true, .subtree = true });
+    std::vector<MutationRecord> records = observer.take_records();      // a list of handles out
+    try {
+        document.create_element("not a name");
+    } catch (const DomException& error) {
+        std::printf("%d %s %s\n", error.code(), error.name().c_str(), error.message().c_str());
+    }
+    (void)title;
+    (void)handled;
+    (void)again;
+    (void)records;
+    (void)(div == element);
+}
+"#;
+
+#[test]
 fn rust_wrappers_compile() {
     // Every group's module (the DOM core group among them) in one crate, plus the Rust worked examples of
     // docs/BINDINGS.md section 22, so that the API the design shows keeps compiling. The C functions are declared, not
@@ -201,7 +274,8 @@ fn rust_wrappers_compile() {
             }
         }
     }
-    let lib = format!("#![deny(warnings)]\n{}\nmod examples;\n", file(out, "rust/mod.rs"));
+    // `no_std`, as the crates that compile the groups are; std is there for the examples' println! only.
+    let lib = format!("#![no_std]\n#![deny(warnings)]\n{}\nextern crate alloc;\nextern crate std;\nmod examples;\n", file(out, "rust/mod.rs"));
     assert!(lib.contains("pub mod dom;"), "{lib}");
     std::fs::write(dir.join("src/lib.rs"), lib).unwrap();
     std::fs::write(dir.join("src/examples.rs"), EXAMPLES).unwrap();
@@ -219,6 +293,7 @@ fn rust_wrappers_compile() {
 
 const EXAMPLES: &str = r#"
 #![allow(dead_code)]
+use std::println;
 use crate::cssom::*;
 use crate::cssom_view::*;
 use crate::dom::*;
