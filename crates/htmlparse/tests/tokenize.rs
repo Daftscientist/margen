@@ -45,6 +45,75 @@ fn comments() {
     assert!(matches!(&t[0], Token::Comment(c) if c == " hello "));
 }
 
+fn pi(target: &str, data: &str) -> Token {
+    Token::ProcessingInstruction { target: target.into(), data: data.into() }
+}
+
+#[test]
+fn processing_instruction_has_a_target_and_data() {
+    assert_eq!(tokenize("<?something>")[0], pi("something", ""));
+    assert_eq!(tokenize("<?something else is good>")[0], pi("something", "else is good"));
+    // Leading white space of the data is dropped, and one "?" at its end.
+    assert_eq!(tokenize("<?hey   there?>")[0], pi("hey", "there"));
+    assert_eq!(tokenize("<?good?>")[0], pi("good", ""));
+    // A "?" right after the target is part of the data; only a trailing one is dropped.
+    assert_eq!(tokenize("<?hey?there>")[0], pi("hey", "?there"));
+    assert_eq!(tokenize("<?hey\nthere=1?>")[0], pi("hey", "there=1"));
+    // The data ends at the first ">"; trailing white space stays.
+    let t = tokenize("<?t d > ?>");
+    assert_eq!(t[0], pi("t", "d "));
+    assert_eq!(t[1], Token::Characters(" ?>".into()));
+    // The target may use letters, digits, "-" and "_" after its first letter or "_".
+    assert_eq!(tokenize("<?_a-B_9 x>")[0], pi("_a-B_9", "x"));
+}
+
+#[test]
+fn processing_instruction_lookalikes_are_comments() {
+    // A character that cannot be in a target, or a target that cannot start with its first character.
+    for (html, text) in [
+        ("<?a$>", "?a$"),
+        ("<?namespace:tag>", "?namespace:tag"),
+        ("<?a<b>", "?a<b"),
+        ("<?\u{1F680}-launch>", "?\u{1F680}-launch"),
+        ("<?1st-place>", "?1st-place"),
+        ("<?-x>", "?-x"),
+        ("<? >", "? "),
+    ] {
+        assert_eq!(tokenize(html)[0], Token::Comment(text.into()), "{html}");
+    }
+    // A target starting with "xml" in any letter case is reserved for XML.
+    for (html, text) in [("<?xml>", "?xml"), ("<?XML-stylesheet>", "?XML-stylesheet"), ("<?xMl a=b?>", "?xMl a=b?")] {
+        assert_eq!(tokenize(html)[0], Token::Comment(text.into()), "{html}");
+    }
+    // "xm" alone is an ordinary target.
+    assert_eq!(tokenize("<?xm>")[0], pi("xm", ""));
+}
+
+#[test]
+fn processing_instruction_cut_off_by_the_end_of_input_is_dropped() {
+    for html in ["<?", "<?start", "<?start?", "<?start data", "<?start ? ?"] {
+        assert_eq!(tokenize(html), vec![Token::Eof], "{html}");
+    }
+    // Only a "<?" followed by white space is still a comment when the input ends.
+    assert_eq!(tokenize("<? "), vec![Token::Comment("? ".into()), Token::Eof]);
+}
+
+#[test]
+fn input_cut_off_inside_a_comment_still_gives_the_comment() {
+    // The end of the input reaches the tokenizer as an end-of-file character, which finishes the comment.
+    assert_eq!(tokenize("<!-- cut"), vec![Token::Comment(" cut".into()), Token::Eof]);
+    assert_eq!(tokenize("<!x "), vec![Token::Comment("x ".into()), Token::Eof]);
+}
+
+#[test]
+fn processing_instruction_is_text_inside_raw_text_elements() {
+    for html in ["<script><?x></script>", "<style><?x></style>", "<textarea><?x></textarea>", "<title><?x></title>"] {
+        let t = tokenize(html);
+        assert!(t.iter().any(|t| matches!(t, Token::Characters(s) if s == "<?x>")), "{html}");
+        assert!(!t.iter().any(|t| matches!(t, Token::ProcessingInstruction { .. })), "{html}");
+    }
+}
+
 #[test]
 fn script_and_style_are_raw_text() {
     let t = tokenize("<script>if (a<b && c>d) { x = '<p>'; }</script><style>a > b { }</style>");

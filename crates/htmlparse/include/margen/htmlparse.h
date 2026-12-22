@@ -41,7 +41,7 @@ typedef struct margen_html_attr {
 
 /* One token, as margen_html_tokens_at() returns it. */
 typedef struct margen_html_token {
-    /* 1 DOCTYPE, 2 start tag, 3 end tag, 4 comment, 5 characters, 6 end of file. */
+    /* 1 DOCTYPE, 2 start tag, 3 end tag, 4 comment, 5 characters, 6 end of file, 7 processing instruction (target in name, data in data). */
     uint32_t kind;
     uint32_t self_closing;
     uint32_t force_quirks;

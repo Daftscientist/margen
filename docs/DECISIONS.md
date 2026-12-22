@@ -1293,6 +1293,23 @@ Confirmed by the hub (2026-12-22): the stylecompose crate is accepted as a decla
 - Resolving the conditions that hold on Linux too (`OS(LINUX)`, `PLATFORM(GTK)`), which would empty the os-cfg count of many more files. Rejected: the code would stay exactly as it is, just no longer marked as system-specific, which hides the work instead of doing it.
 - Excluding Skia and the vendored libraries from the ratchet. Not done here: the ratchet is `scripts/check-core-portable.py`, outside this package, and counting them keeps the font and file layer of Skia visible.
 
+## 2026-12-22: HTML processing instructions are nodes, and targets starting with xml stay comments
+
+**Context.** The HTML parser in WebKit 2.54.3 reads every "<?" as a bogus comment. The web-platform-tests (a newer copy than the one WebKit imports) expect a processing instruction node for markup such as `<?something>` and `<body><?a-b-c data>`, and a comment for lookalikes. No specification text was available offline, so the rule was derived from the expected trees of all 88 failing cases and is written in [the package brief](plans/gaps/html-processing-instructions.md).
+
+**Decision.**
+- **After "<?" the tokenizer reads a target and the data.** The target is an ASCII letter or `_`, then ASCII letters, digits, `-` and `_`, and ends at white space, `?` or `>`. The data is everything up to the first `>`, without its leading white space and without one `?` at its end. The node is inserted wherever a comment would be, in every insertion mode.
+- **Targets that start with `xml`, in any letter case, stay bogus comments** (`<?xml-stylesheet>` gives the comment `?xml-stylesheet`), as do targets with any other character and targets that do not start with a letter or `_`. Names starting with `xml` are reserved in XML, and the tests expect exactly this. As a result the style sheet processing instruction, whose target is `xml-stylesheet`, never exists in an HTML document.
+- **A processing instruction cut off by the end of the input is dropped**, not made a comment (`<body><?start` gives an empty body). The one exception is "<?" followed by white space, which is already a bogus comment when the input ends. For `xml` the comment starts at the third letter, so `<?xml` at the end of the input gives a comment but `<?xm` gives nothing; no test covers either.
+- **The tokenizer reads it inside the bogus comment state**, with the token type telling the two apart, instead of in states of their own, because the list of states is in `HTMLTokenizer.h`, outside the package. A follow-up that owns the header can split the states without changing behaviour.
+- **The htmlparse shim appends the end-of-file marker**, as the document parser does. Without it the tokenizer never saw the end of the input in the standalone crate, and every unfinished comment or tag was dropped silently.
+
+**Alternatives.**
+- Carry the node as a comment token with a flag. Rejected: it cannot be told apart from a real comment in the token list, which the Rust API returns.
+- Make `xml` targets processing instructions as well. Rejected: the tests expect comments for them.
+
+**Result.** All 88 tests of the group pass in the engine job: web-platform-tests 14,345 to 14,433 of 16,146, LayoutTests unchanged at 926 of 1,108, no regression. `margen-build htmlparse markdom domtree` is green.
+
 ## 2026-12-21: dependency diet, parsing needs no graphics or font backend (dep-diet)
 
 **Problem.** The owner asked why everything relied on all of the graphics crates. `htmlparse` depended on `cssparse`, `cssparse` on `textshape` (Skia, HarfBuzz, fontconfig) and `paintlist`, so a program that only tokenized HTML linked Skia and the font backend, and fontconfig, an operating system library, was inside the engine core ("the core is fully OS- and architecture-independent", above).

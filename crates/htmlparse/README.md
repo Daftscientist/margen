@@ -8,7 +8,7 @@
 
 Where it sits: **Document** › Style › Layout › Paint (the first stage of reading HTML). See the [pipeline graphic](../../README.md) at the top of the main README.
 
-The HTML Standard parses a page in two stages. First a tokenizer turns the text into tokens (start tags with their attributes, end tags, text, comments, doctypes), decoding character references such as `&amp;` along the way. Then a tree builder turns the tokens into a DOM tree, fixing up broken markup as it goes. This crate is the first stage only, taken from WebKit. It is small: the tokenizer, the table of named character references and the input buffer it reads from. There is no DOM and no tree building. If you want a tree, use [`markdom`](../markdom/README.md), which builds on this crate.
+The HTML Standard parses a page in two stages. First a tokenizer turns the text into tokens (start tags with their attributes, end tags, text, comments, processing instructions, doctypes), decoding character references such as `&amp;` along the way. Then a tree builder turns the tokens into a DOM tree, fixing up broken markup as it goes. This crate is the first stage only, taken from WebKit. It is small: the tokenizer, the table of named character references and the input buffer it reads from. There is no DOM and no tree building. If you want a tree, use [`markdom`](../markdom/README.md), which builds on this crate.
 
 Stop here when you only need the tokens: syntax highlighting, text extraction, markup checks.
 
@@ -35,7 +35,7 @@ cargo test -p htmlparse
 
 ## What works today, and what is planned
 
-**Works today:** the whole HTML tokenizer, tested on doctypes and tags, attributes, character references, comments, the raw text of `<script>` and `<style>`, `<title>`, and empty input. One job normally done by the tree builder is done here too: after `<script>`, `<style>`, `<title>`, `<textarea>`, `<xmp>`, `<iframe>`, `<noembed>`, `<noframes>` and `<plaintext>`, the tokenizer switches mode so their contents come back as text rather than as tags.
+**Works today:** the whole HTML tokenizer, tested on doctypes and tags, attributes, character references, comments, processing instructions (`<?target data>`), the raw text of `<script>` and `<style>`, `<title>`, and empty input. One job normally done by the tree builder is done here too: after `<script>`, `<style>`, `<title>`, `<textarea>`, `<xmp>`, `<iframe>`, `<noembed>`, `<noframes>` and `<plaintext>`, the tokenizer switches mode so their contents come back as text rather than as tags.
 
 **Planned:** nothing further for the tokenizer itself. The Rust API gives tokens only: it does not report source positions or parse errors.
 
@@ -50,6 +50,7 @@ Everything is in [src/lib.rs](src/lib.rs).
 | `Token::StartTag { name, attributes, self_closing }` | A start tag. `attributes` is a list of `(name, value)` pairs. |
 | `Token::EndTag { name }` | An end tag. |
 | `Token::Comment(text)` | A comment. |
+| `Token::ProcessingInstruction { target, data }` | A processing instruction, `<?target data>`. The target is a letter or `_` followed by letters, digits, `-` and `_`; the data has no leading white space and no `?` at its end. Anything else after `<?` (a target with another character, one that starts with `xml` in any letter case, one that starts with a digit) is a `Token::Comment` with the text `?` followed by the rest, and input that ends inside a processing instruction gives no token for it. |
 | `Token::Characters(text)` | A run of text. Adjacent character tokens are merged into one. |
 | `Token::Eof` | End of input. Always the last token. |
 
@@ -87,4 +88,4 @@ cargo test -p htmlparse
 
 Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
-Tests: [tests/tokenize.rs](tests/tokenize.rs) covers doctypes and tags, attributes, character references, comments, raw text in `<script>` and `<style>`, `<title>` and empty input. The example above runs as a documentation test.
+Tests: [tests/tokenize.rs](tests/tokenize.rs) covers doctypes and tags, attributes, character references, comments, processing instructions and their lookalikes, raw text in `<script>` and `<style>`, `<title>` and empty input. The example above runs as a documentation test.

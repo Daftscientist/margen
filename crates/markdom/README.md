@@ -45,6 +45,7 @@ You read and change the result with the [`domtree`](../domtree/README.md) API.
 - Whole HTML documents, with the implied structure and the error recovery of the HTML Standard.
 - `innerHTML` in different contexts (a `<td>` inside a table context is a table cell).
 - Character references, and raw text in elements such as `<script>` and `<style>`.
+- Processing instructions: `<?target data>` makes a processing instruction node, inserted wherever a comment would go. Markup that does not fit the rule (see [htmlparse](../htmlparse/README.md#rust-api)) stays a comment.
 - XML and XHTML documents, with the case and namespaces of names kept.
 - It runs on its own with no style or layout code linked.
 
