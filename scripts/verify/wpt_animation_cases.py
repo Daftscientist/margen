@@ -247,6 +247,13 @@ class ElementRef:
         self.style = StyleRecorder(test, self)
 
 
+class ComputedStyleRef:
+    """getComputedStyle(element): reading a property gives a Sym."""
+
+    def __init__(self, element):
+        self.element = element
+
+
 class AnimRef:
     """The Animation that element.animate() returns."""
 
@@ -418,6 +425,9 @@ class Interpreter:
         # testcommon.js: times are compared at the precision of the API (TIME_PRECISION, twice that for assert_times_equal).
         g["assert_times_equal"] = lambda actual, expected, message=None: self.assert_compare(actual, expected, 0.001, False)
         g["assert_time_equals_literal"] = lambda actual, expected, message=None: self.assert_compare(actual, expected, 0.0005, False)
+        g["assert_true"] = lambda actual, message=None: self.assert_compare(actual, True, 0, False)
+        g["assert_false"] = lambda actual, message=None: self.assert_compare(actual, False, 0, False)
+        g["getComputedStyle"] = lambda element, pseudo=None: self.computed_style(element, pseudo)
         g["assert_throws_js"] = lambda error, function, message=None: self.assert_throws(error, function)
         g["assert_throws_dom"] = lambda error, function, message=None: self.assert_throws(error, function)
         self.natives = set(g)
@@ -460,6 +470,12 @@ class Interpreter:
             return "cssFloat"
         return re.sub(r"-[a-zA-Z]", lambda m: m.group(0)[1].upper(), property)
 
+    @staticmethod
+    def computed_style(element, pseudo):
+        if not isinstance(element, ElementRef) or pseudo not in (None, UNDEFINED):
+            raise Unsupported("getComputedStyle of something other than an element")
+        return ComputedStyleRef(element)
+
     def native_samples(self, any_order, animation, idl_name, samples):
         if not isinstance(animation, AnimRef) or not isinstance(samples, list):
             raise Unsupported("samples of something that is not an animation")
@@ -468,8 +484,9 @@ class Interpreter:
             if not isinstance(sample, dict) or not isinstance(sample.get("expected"), str):
                 raise Unsupported("sample whose expected value is not a string")
             test.add({"op": "set-time", "animation": animation.var, "time": json_timing(sample["time"])})
+            # The test compares the lower-cased computed value with the (lower-case) expected one.
             test.add({"op": "check", "what": "style", "element": animation.element.var, "field": dashed(js_string(idl_name)),
-                      "expected": sample["expected"], "any_order": any_order})
+                      "expected": sample["expected"], "any_order": any_order, "lowercase": True})
             test.engine_reads += 1
 
     def assert_compare(self, actual, expected, tolerance, negate):
@@ -564,6 +581,10 @@ class Interpreter:
             raise Unsupported("effect member " + name)
         if isinstance(obj, TimingRef):
             return Sym(what="computed" if obj.computed else "timing", var=obj.var, field=name)
+        if isinstance(obj, ComputedStyleRef):
+            if name == "getPropertyValue":
+                return lambda prop: Sym(what="style", element=obj.element.var, field=js_string(prop))
+            return Sym(what="style", element=obj.element.var, field=dashed(name))
         if isinstance(obj, Sym):
             raise Unsupported("member of a value read from the engine")
         if isinstance(obj, list):
@@ -587,6 +608,8 @@ class Interpreter:
         if isinstance(obj, str) and isinstance(key, float):
             index = int(key)
             return obj[index] if 0 <= index < len(obj) else UNDEFINED
+        if isinstance(obj, ComputedStyleRef) and isinstance(key, str):
+            return Sym(what="style", element=obj.element.var, field=dashed(key))
         raise Unsupported("index %r of %r" % (key, obj))
 
     def set_member(self, obj, name, value):
@@ -752,6 +775,10 @@ class Interpreter:
             if after < len(tokens) and tokens[after].kind == "ident" and tokens[after].value == "else":
                 return self.statement_span(tokens, after + 1) if tokens[after + 1].value == "if" else self.branch(tokens, after + 1)[1]
             return after
+        if t.kind == "ident" and t.value in ("for", "while"):
+            return self.branch(tokens, match(tokens, pos + 1) + 1)[1]
+        if t.kind == "ident" and t.value == "function" and tokens[pos + 1].kind == "ident":
+            return match(tokens, match(tokens, pos + 2) + 1) + 1
         if t.kind == "punct" and t.value == "{":
             return match(tokens, pos) + 1
         end = statement_end(tokens, pos)
@@ -1176,16 +1203,6 @@ def _read(wpt, path):
         return f.read()
 
 
-def _skip_statement(tokens, pos):
-    """The index after the statement at pos, for a statement the interpreter cannot run (including the block of one)."""
-    end = statement_end(tokens, pos)
-    for i in range(pos, end):
-        if tokens[i].kind == "punct" and tokens[i].value == "{":
-            close = match(tokens, i)
-            return close + 1 if close >= end else end + 1
-    return end + 1
-
-
 def _run_script(interp, source):
     """Runs a script's top level statement by statement; a statement that cannot run is stepped over and counted."""
     tokens = tokenize(source)
@@ -1195,7 +1212,7 @@ def _run_script(interp, source):
             pos = interp.run_statement(tokens, pos, interp.globals)
         except (Unsupported, Return):
             interp.skipped += 1
-            pos = _skip_statement(tokens, pos)
+            pos = interp.statement_span(tokens, pos)
 
 
 def _program_case(page, title, record):

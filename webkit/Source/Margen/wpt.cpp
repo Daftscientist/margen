@@ -34,7 +34,7 @@
 //                                                      set-time {animation, time}          animation.currentTime = time
 //                                                      set-rate {animation, rate}          animation.playbackRate = rate
 //                                                      call {animation, method}            play, pause, finish, cancel, reverse
-//                                                      check {what, ..., expected, negate, tolerance, any_order}
+//                                                      check {what, ..., expected, negate, tolerance, any_order, lowercase}
 //                                                                                          a value read from the engine:
 //                                                        what "style": the computed value of property `field` of `element`,
 //                                                        "timing" and "computed": member `field` of effect `var`'s
@@ -1044,7 +1044,10 @@ Verdict check(Program& program, JSON::Object& step)
         auto found = program.elements.find(utf8(step.getString("element"_s)));
         if (found == program.elements.end())
             return { false, "ERROR no element for the check" };
-        actual = ReadValue::ofString(computedValue(*found->second, field).convertToASCIILowercase());
+        String value = computedValue(*found->second, field);
+        bool lowercase = false;
+        step.getBoolean("lowercase"_s, lowercase);
+        actual = ReadValue::ofString(lowercase ? value.convertToASCIILowercase() : value);
     } else if (what == "timing"_s || what == "computed"_s) {
         auto found = program.effects.find(utf8(step.getString("var"_s)));
         if (found == program.effects.end())
