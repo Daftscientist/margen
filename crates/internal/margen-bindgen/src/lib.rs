@@ -103,8 +103,8 @@ pub fn generate_from(files: Vec<model::SourceFile>, features: idl::Features, eng
     files.extend(emit_rust::all_modules(m, plan, decls));
     files.extend(emit_hpp::all(m, plan, decls));
     files.extend(emit_api::all(m, plan, decls));
-    files.extend(emit_python::all(m, plan, decls));
-    files.extend(emit_js::all(&scope::Scope::new(m, plan, decls), decls));
+    files.extend(with_licence("#", emit_python::all(m, plan, decls)));
+    files.extend(with_licence("//", emit_js::all(&scope::Scope::new(m, plan, decls), decls)));
     files.sort_by(|a, b| a.0.cmp(&b.0));
     let coverage = coverage::report(m, plan);
     let summary = coverage::summary(plan, files.len());
@@ -161,4 +161,9 @@ pub fn list_files(dir: &Path) -> Vec<PathBuf> {
     }
     out.sort();
     out
+}
+
+/// The files with the licence notice as their first line, a comment that starts with `comment` in their language.
+fn with_licence(comment: &str, files: Vec<(String, String)>) -> impl Iterator<Item = (String, String)> + '_ {
+    files.into_iter().map(move |(path, text)| (path, format!("{comment} {}\n{text}", emit_c::LICENCE)))
 }

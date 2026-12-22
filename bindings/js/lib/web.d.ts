@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
 /**
  * The types of the web's interfaces, in the shapes of lib.dom.d.ts.
  *

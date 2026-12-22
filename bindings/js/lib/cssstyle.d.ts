@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
 /**
  * Styles: the `Style` engine for `new Window({ engines: [new Style()] })`, and the interfaces of the CSS object model.
  * The names are the ones `margen` has too; this module groups them the way the documentation does.
