@@ -45,6 +45,12 @@ private:
     void NODELETE absoluteQuads(Vector<FloatQuad>&, bool* wasFixed) const final;
 
     bool nodeAtFloatPoint(const HitTestRequest&, HitTestResult&, const FloatPoint& pointInParent, HitTestAction) final;
+
+    // G5 S1A and S2A. The original bodies of the layout members above. LegacyRenderSVGHiddenContainer runs them through the typed
+    // families of rendering/stage/svg-geo/SvgGeometryStageClients.h: the members above keep their signatures and forward to
+    // the family, and the family calls these, which are defined in layout/algorithms/g5/svg-geo/LegacyRenderSVGHiddenContainerLayout.cpp.
+    friend class IntegratedSvgGeometryLayout;
+    void layoutImplementation();
 };
 
 } // namespace WebCore

@@ -370,11 +370,6 @@ Path RenderSVGModelObject::computeClipPathGeometry() const
     return pathFromGraphicsElement(Ref { downcast<SVGGraphicsElement>(element()) });
 }
 
-void RenderSVGModelObject::paintSVGOutline(PaintInfo& paintInfo, const LayoutPoint& adjustedPaintOffset)
-{
-    paintOutline(paintInfo, LayoutRect(adjustedPaintOffset, borderBoxRectEquivalent().size()));
-}
-
 void RenderSVGModelObject::updateLayerTransform()
 {
     // Transform-origin depends on box size, so we need to update the layer transform after layout.

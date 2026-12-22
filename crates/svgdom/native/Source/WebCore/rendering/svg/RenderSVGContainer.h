@@ -93,6 +93,15 @@ private:
     mutable FloatRect m_objectBoundingBox;
     FloatRect m_objectBoundingBoxWithoutTransformations;
     mutable Markable<FloatRect> m_strokeBoundingBox;
+
+    // G5 S1A and S2A. The original bodies of the layout and paint members above. RenderSVGContainer runs them through the typed
+    // families of rendering/stage/svg-geo/SvgGeometryStageClients.h: the members above keep their signatures and forward to
+    // the family, and the family calls these, which are defined in layout/algorithms/g5/svg-geo/RenderSVGContainerLayout.cpp and paint/g5/svg-geo/RenderSVGContainerPaint.cpp.
+    friend class IntegratedSvgGeometryLayout;
+    friend class IntegratedSvgGeometryPaint;
+    void layoutImplementation();
+    void layoutChildrenImplementation();
+    void paintImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
 };
 
 } // namespace WebCore

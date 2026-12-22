@@ -64,6 +64,13 @@ private:
 
     Vector<FloatPoint> m_zeroLengthLinecapLocations;
     Vector<MarkerPosition> m_markerPositions;
+
+    // G5 S1A and S2A. The original bodies of the paint members above. RenderSVGPath runs them through the typed
+    // families of rendering/stage/svg-geo/SvgGeometryStageClients.h: the members above keep their signatures and forward to
+    // the family, and the family calls these, which are defined in paint/g5/svg-geo/RenderSVGPathPaint.cpp.
+    friend class IntegratedSvgGeometryPaint;
+    void strokeShapeImplementation(GraphicsContext& context) const;
+    void drawMarkersImplementation(PaintInfo& paintInfo);
 };
 
 } // namespace WebCore

@@ -1239,3 +1239,20 @@ Two things changed since. The crates became the source of truth, with `webkit/` 
 **Result.** `margen-build stylecompose` is green (5 tests). The engine job is green with no regression against its baselines: 16 of 16 plumbing programs, 29 of 29 feature tests, 14,345 of 16,146 web-platform-tests (598 of them new, 394 passing), 926 of 1,108 LayoutTests (34 new, 23 passing), measured after the rebase onto `main` at #152. `check-one-owner` passes with 2,133 translation units in 19 crates. Four branches of ports Margen does not build were removed from the composer, so the crate adds no row to the core-portability ratchet's baseline. Landed with it in files the package does not own: the engine test's build target, the area's reference tests in the engine job's lists, the crate's row in the size budget, and the layer table in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Confirmed by the hub (2026-12-22): the stylecompose crate is accepted as a declared first part. It owns the composer's code, its boundary test and its engine test; its build script, dependencies, driver registration and Rust API come in a follow-up package after rendertree v1.
+
+## 2026-12-22: the modern and legacy SVG engines share two families; geometry queries stay in the tree (G5 S1A and S2A)
+
+**Context.** The SVG geometry and container renderers exist twice: the layer-based RenderSVG* classes and the legacy LegacyRenderSVG* classes, with the same operations (layout, viewport and replaced sizing, shape painting, markers). They also share helper classes (SVGContainerLayout, SVGRenderSupport, SVGRenderingContext) that mix layout, painting and tree queries in one file. The earlier families each had one engine.
+
+**Decision.**
+- **One layout family and one paint family cover both engines** (`SvgGeometryLayoutClient`, `SvgGeometryPaintClient`, rendering/stage/svg-geo/): an operation is declared once per renderer class, and a context installs or lacks the layout and the paint service as a whole, whichever engine the document uses.
+- **A shared helper class that only one half calls moves whole or by member.** SVGContainerLayout (every caller is a layout body) moved whole to layout/algorithms/g5/svg-geo/. `SVGRenderSupport::layoutChildren` and the painter state of `SVGRenderingContext` moved by member; the members that tree queries also use (`clipContextToCSSClippingArea`, with the hit test's clip path reference box, and the two coordinate-system queries that text sizing reads) stay in the tree file. Nothing was copied.
+- **Geometry, bounding boxes, path queries, hit tests and repaint rectangles stay in the tree.** They answer for a tree that was never laid out and need no layout engine and no painter.
+- **A constant or inline helper that a tree file and a half both use is declared once** in rendering/stage/svg-geo/SvgGeometryShared.h: the default size of an outermost svg element, the marker selection, and the content transformation of a buffered subtree.
+
+**Why.** The first avoids duplicating every operation per engine and keeps the rule that a tree needs no services unless it lays out or paints; the second keeps each helper defined once and the moved bodies byte-identical; the third keeps the tree usable without either engine.
+
+**Alternatives.**
+- One family per engine. Rejected: the 55 operations differ only in the class they take, and a host would install one family for each engine for no gain.
+- Copying shared helpers into both halves. Rejected: two definitions that must change together.
+

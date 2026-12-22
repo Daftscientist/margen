@@ -65,6 +65,12 @@ private:
     AffineTransform m_supplementalLayerTransform;
     FloatRect m_viewport;
     SingleThreadWeakPtr<RenderSVGRoot> m_owningSVGRoot;
+
+    // G5 S1A and S2A. The original bodies of the layout members above. RenderSVGViewportContainer runs them through the typed
+    // families of rendering/stage/svg-geo/SvgGeometryStageClients.h: the members above keep their signatures and forward to
+    // the family, and the family calls these, which are defined in layout/algorithms/g5/svg-geo/RenderSVGViewportContainerLayout.cpp.
+    friend class IntegratedSvgGeometryLayout;
+    bool updateLayoutSizeIfNeededImplementation();
 };
 
 } // namespace WebCore

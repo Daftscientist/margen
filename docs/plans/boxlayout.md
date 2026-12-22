@@ -39,7 +39,7 @@ Merged so far:
 - Source packages A1 (#49), V (#57), A2 (#53), B1 (#60) and B2 (#65). They moved about 4.5k lines into layout/algorithms/g5/{a1,a2,b1,b2,v}.
 - B3 is done on agent/g5-b3 (see the status at the end of this file). B4 has only its wiring commit (origin/g5-b4). (2026-12-18: B3 merged as #118; B4 is done on agent/g5-b4, see the status at the end of this file.)
 
-Not started: I1, I2, F, G, T, M, C1, C2, E, S1A, S1B, S1C, S2A, S2B, L1, L2, L3, H, Q, D, U, then R, N1, N2 and Z. p0-stages.tsv still has 514 files marked mixed.
+Not started: I1, I2, F, G, T, M, C1, C2, E, L1, L2, L3, H, Q, D, U, then R, N1, N2 and Z. p0-stages.tsv still has 514 files marked mixed.
 
 Latest gate numbers (docs/cut/g5/b2-results.md): boxlayout stage at 6,453,526 plain bytes with 78 init-aware seams (B 69, compose 8, P 1). The rendertree stage is at 12,655,793 bytes with 979 seams.
 
@@ -322,3 +322,8 @@ The layout of replaced content, fragmented flows and columns, and the scroll geo
 ## Status, 2026-12-22 (package g5-svg-res)
 
 The layout half of the SVG resources and SVG text is in layout/algorithms/g5/svg-res/. RenderSVGTextLayout.cpp has the text layout (collecting and checking the layout attributes, the per-character layout, the character boxes, the child boxes and the root box, the value list reordering, position and overflow, and the upkeep of the attributes when the text subtree changes), reached through `SVGTextLayoutClient` (5 operations). The resource files (RenderSVGResourceContainerLayout.cpp, RenderSVGResourceMarkerLayout.cpp, RenderSVGGradientStopLayout.cpp, the two legacy container and marker files and SVGResourcesLayout.cpp) lay out resource containers, markers and their viewports and the resources of a different SVG root, reached through `SVGResourceLayoutClient` (8 operations) (docs/cut/g5/svg-res-results.md). The SVG text layout helpers (SVGTextMetricsBuilder, SVGTextLayoutAttributesBuilder, SVGTextLayoutEngine with Baseline and Spacing, SVGTextChunk, SVGTextChunkBuilder) are classified boxlayout as whole files; they are still listed in G5-native-rendertree.sources, a handoff to R. All of this still compiles into the engine, not into this crate, and RenderSVGText still owns its layout attribute builder as a member (STUBS.md "G5 S1B, S2B and S1C").
+
+
+## Status, 2026-12-22 (package g5-svg-geo)
+
+The layout of the modern and legacy SVG geometry and container renderers is in layout/algorithms/g5/svg-geo/ (14 renderer files, `SVGRenderSupport::layoutChildren` and its helpers, the whole of SVGContainerLayout, and the family; 1912 lines): root and viewport sizing, replaced width and height, foreignObject sizing, image viewport, container and child layout. It is reached through the typed `SvgGeometryLayoutClient` family (26 operations, both engines) (docs/cut/g5/svg-geo-results.md). Geometry queries and the bounding box computation stay in rendertree. All of this still compiles into the engine, not into this crate (STUBS.md "G5 S1A and S2A").
