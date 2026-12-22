@@ -56,10 +56,10 @@ MARGEN_NODE_ADDON=build/margen.node node app.js
 
 Run against the C test double (`../testdouble`) on every push, in the workflow `.github/workflows/bindings.yml`:
 
-- the **shared conformance suite** (`../conformance`, all 34 cases) on **Node 20 with the addon** and on **Bun (latest) with `bun:ffi`**: the same file, `test/conformance.mjs`, runs on both;
+- the **shared conformance suite** (`../conformance`, 34 cases) on **Node 20 with the addon** and on **Bun (latest) with `bun:ffi`**: the same file, `test/conformance.mjs`, runs on both;
 - the package's own tests: `test/dom.test.js` on Node, and `test/bun.test.mjs` on Bun (backend selection, the error classes, and a `bun build --compile` program that runs).
 
-On Bun, the same conformance file also runs against the engine's library, `libmargen` (`../conformance/run-engine.sh`), and against the installed npm packages in a clean machine when a release is rehearsed ([docs/DISTRIBUTION.md](../../docs/DISTRIBUTION.md)). Node runs against the test double only.
+On Bun, the same conformance file also runs against the engine's library, `libmargen` (`../conformance/run-engine.sh`), and against the installed npm packages in a clean machine when a release is rehearsed ([docs/DISTRIBUTION.md](../../docs/DISTRIBUTION.md)). Node also runs the shared suite and its thread, promise and cost tests against `libmargen`; the rest of `test/dom.test.js` counts objects in a way that holds only for the test double.
 
 ## How it works
 

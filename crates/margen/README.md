@@ -72,7 +72,7 @@ The supported languages run the same 34-case [conformance suite](../../bindings/
 | Python | [bindings/python](../../bindings/python/README.md) loads `libmargen.so` | [test_conformance.py](../../bindings/python/tests/test_conformance.py) |
 | Bun | [bindings/js](../../bindings/js/README.md) calls `libmargen.so` through `bun:ffi` | [conformance.mjs](../../bindings/js/test/conformance.mjs) |
 
-Node, Go, C# and Swift keep building and run the suite against the C test double only ([bindings/README.md](../../bindings/README.md)).
+Node, Go, C# and Swift are not supported yet; they keep building, and run the suite against both the engine and the C test double ([bindings/README.md](../../bindings/README.md)).
 
 ## Installing it without compiling the engine
 
@@ -85,7 +85,7 @@ The engine is WebKit's C++, so building this crate from the repository takes a l
 - The `Window` with its content, settings and the `Style` engine, in Rust, C, C++, Python and Bun.
 - The DOM, events and mutation observers, the HTML elements and the CSS object model, as far as the generator covers them.
 - `libmargen.so` exports the C API and nothing else: the names the headers declare, checked by [tests/exports.rs](tests/exports.rs). WebKit's and Rust's own symbols stay inside it.
-- Calls from any thread: a `Window` and every object are `Send` and `Sync`, a call from a thread other than the engine's is handed to it, a listener runs on the thread that dispatched, and `window.batch(f)` runs many calls in one hop. In every supported language, and in Node, Go, C# and Swift ([docs/BINDINGS.md](../../docs/BINDINGS.md#18-threading)); Python and Bun add `async` variants (coroutines, promises), and so do C#, Swift and Node. A call from another thread costs about 3 microseconds, a direct one 40 ns (more per language, [bindings/README.md](../../bindings/README.md#on-and-off-the-document-thread)) ([tests/threads.rs](tests/threads.rs)).
+- Calls from any thread: a `Window` and every object are `Send` and `Sync`, a call from a thread other than the engine's is handed to it, a listener runs on the thread that dispatched, and `window.batch(f)` runs many calls in one hop (Rust, C++ and Python; `margen_run_on_document_thread` in C). Python has coroutines and Bun promises for every call. From Rust, a call from another thread costs about 3 microseconds and a direct one about 40 nanoseconds; other languages are in [bindings/README.md](../../bindings/README.md#on-and-off-the-document-thread), and the rules in [docs/BINDINGS.md](../../docs/BINDINGS.md#18-threading).
 - The test counters (`margen_testing_*` in `margen/abi.h`) that the conformance suite uses to see that no object or string leaks and that no call touches the engine from the wrong thread.
 
 **Planned** (each listed with its owner in [docs/STUBS.md](../../docs/STUBS.md), "Bindings on the real engine"):
@@ -101,6 +101,7 @@ The engine is WebKit's C++, so building this crate from the repository takes a l
 | Path | What |
 |---|---|
 | [src/lib.rs](src/lib.rs) | The Rust API: `Window`, `WindowInit`, `Engine`, `init`, and the generated `dom`, `html`, `cssom` modules |
+| [tests/semantics.rs](tests/semantics.rs) | Rust's own rules applied to the library's types: ownership and drop order, `Send` and `Sync`, closures, errors |
 | [tests/threads.rs](tests/threads.rs) | Threads: eight threads on one document, a window made, used and dropped on three, listeners on the dispatching thread, batches, concurrent re-entrant listeners, and what a call costs on and off the document thread |
 | [include/margen/margen.h](include/margen/margen.h) | The C API in one include, and `margen_init` |
 | [include/margen/window.h](include/margen/window.h) | The Window's C API |

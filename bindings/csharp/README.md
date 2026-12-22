@@ -2,7 +2,7 @@
 
 C# bindings for Margen's web APIs: the same `Document`, `Element`, `EventTarget`, `Event` and friends that a web page's script has, with the same names and behaviour, called from .NET.
 
-Status: **tested** with .NET 8 on Linux in CI, against the C test double in `../testdouble`: the shared conformance suite (`../conformance`; 32 of its 34 cases run, 2 cannot exist in C#: a union of the wrong type does not compile, and a wrapper is never released through a queue), 40 xunit tests (among them calls from 16 threads at once, the `Task` variants, and what a call costs), and a per-call cost benchmark (`bench/bench.sh`). Not tested on Windows or macOS; its thread tests and a measurement of what a call costs also run against `libmargen` in the engine run ([conformance/run-engine.sh](../conformance/run-engine.sh)), but the rest of the package is not run against the real library yet.
+Status: **tested** with .NET 8 on Linux in CI, against the C test double in `../testdouble`: the shared conformance suite (`../conformance`; 32 of its 34 cases run, 2 cannot exist in C#: a union of the wrong type does not compile, and a wrapper is never released through a queue), 40 xunit tests (among them calls from 16 threads at once, the `Task` variants, and what a call costs), and a per-call cost benchmark (`bench/bench.sh`). Not tested on Windows or macOS; the same tests also run against `libmargen`, the real library, in the engine run ([conformance/run-engine.sh](../conformance/run-engine.sh)).
 
 C# is not one of Margen's supported languages yet (Rust, C, C++, Python and Bun are; [docs/BINDINGS.md](../../docs/BINDINGS.md#supported-languages-decided-2026-12-21)). This package is kept building and tested, and is not released or promised until C# is added to that list.
 
