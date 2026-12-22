@@ -275,10 +275,12 @@ bool margen_paintlist_has_page_painter(void);
 
 /*
  * Paints `target`, a window or an element, into a new display list: record(window_or_element) of the public API.
- * A window gives its viewport at the current scroll position; an element gives its box and everything its
- * descendants draw. Style and layout are brought up to date first. On MARGEN_PAINTLIST_RECORD_OK, `*list` holds the
- * list (with one reference; free it with margen_paintlist_display_list_free()) and `*width` and `*height` the size of
- * the picture in CSS pixels. Otherwise nothing is written, and with no page painter installed `target` is not read.
+ * A window gives its viewport at the current scroll position. An element gives the element alone, without the page
+ * behind it: its box and what its descendants draw inside the rectangle of that box joined with the boxes of its
+ * positioned descendants. What is drawn outside that rectangle (a shadow, an outline) is cut off. Style and layout
+ * are brought up to date first. On MARGEN_PAINTLIST_RECORD_OK, `*list` holds the list (with one reference; free it
+ * with margen_paintlist_display_list_free()) and `*width` and `*height` the size of the picture in CSS pixels.
+ * Otherwise nothing is written, and with no page painter installed `target` is not read.
  * No pointer is followed when it is null: a null `target` or `list` answers MARGEN_PAINTLIST_RECORD_NOT_PAINTABLE, and
  * `width` and `height` may be null when the size is not wanted.
  */

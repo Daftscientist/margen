@@ -27,9 +27,11 @@ class PagePainter {
 public:
     virtual ~PagePainter() = default;
 
-    // The size, in CSS pixels, of the picture of `target`: the viewport for a window, the box of an element together
-    // with what its descendants draw outside it. Brings style and layout up to date first. Nothing when `target` is
-    // neither a window nor an element, or has no box to paint (a document without a view, display: none).
+    // The size, in CSS pixels, of the picture of `target`: the viewport for a window; for an element, the rectangle
+    // of its box joined with the boxes of its positioned descendants. What an element or its descendants draw outside
+    // that rectangle (a shadow, an outline) is not in the picture. Brings style and layout up to date first. Nothing
+    // when `target` is neither a window nor an element, or has no box to paint (a document without a view,
+    // display: none).
     virtual std::optional<FloatSize> pictureSize(EventTarget&) = 0;
 
     // Draws the picture of `target` into `context`, with the picture's top left corner at the context's origin.

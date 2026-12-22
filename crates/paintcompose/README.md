@@ -19,7 +19,7 @@ The painters draw into `paintlist`'s abstract graphics context and never name a 
 | Takes | Gives |
 |---|---|
 | A window: a laid-out document and its viewport | The display list of what the window shows, at its scroll position. The picture has the size of the viewport. The window's own scrollbars are not in it; scrollbars of boxes inside the page are |
-| An element | The display list of the element alone: its box and what its descendants draw, with nothing of the page behind it. The picture has the size of the element's box together with its positioned descendants, as WebKit sizes an element's image |
+| An element | The display list of the element alone: its box and what its descendants draw, with nothing of the page behind it. The picture has the size of the element's box together with its positioned descendants, as WebKit sizes an element's image; what is drawn outside that rectangle (a shadow, an outline) is cut off |
 | A graphics context of `paintlist` | The same drawing, into any context: a recorder, a rasteriser, your own |
 
 Style and layout are brought up to date before painting, so a list always shows the document as it is now. Something that cannot be painted (a text node, a document, an element with `display: none` or outside a document) gives an error and not an empty list.

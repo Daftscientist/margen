@@ -809,8 +809,10 @@ pub fn has_page_painter() -> bool {
 }
 
 /// Paints a window or an element into a display list: `record(window_or_element)` of the public API. A window gives
-/// its viewport at the current scroll position; an element gives its box and everything its descendants draw. Style
-/// and layout are brought up to date first.
+/// its viewport at the current scroll position. An element gives the element alone, without the page behind it: its
+/// box and what its descendants draw inside the rectangle of that box joined with the boxes of its positioned
+/// descendants. What is drawn outside that rectangle (a shadow, an outline) is cut off. Style and layout are brought
+/// up to date first.
 ///
 /// The target is the engine's `EventTarget`, which the DOM crates above hand out; this crate is below the DOM and
 /// only passes it to the installed page painter.
