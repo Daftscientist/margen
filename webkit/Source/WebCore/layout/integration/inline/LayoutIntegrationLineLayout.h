@@ -182,9 +182,6 @@ private:
     static void updateStyleImplementation(const RenderObject&);
     bool rootStyleWillChangeImplementation(const RenderBlockFlow&, const Style::ComputedStyle& newStyle);
     bool styleWillChangeImplementation(const RenderElement&, const Style::ComputedStyle& newStyle, Style::Difference);
-    static bool shouldInvalidateLineLayoutAfterTreeMutationImplementation(const RenderBlockFlow& parent, const RenderObject& renderer, const LineLayout&, bool isRemoval);
-    bool insertedIntoTreeImplementation(const RenderElement& parent, RenderObject& child);
-    bool removedFromTreeImplementation(const RenderElement& parent, RenderObject& child);
 
 private:
     CheckedPtr<Layout::ElementBox> m_rootLayoutBox;

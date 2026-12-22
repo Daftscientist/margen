@@ -28,7 +28,7 @@
 // content heights, baselines, the rectangles of inline boxes and hit tests, all from the published
 // line model (LayoutIntegration::InlineContent). Building and laying out the lines moved unchanged to
 // layout/algorithms/g5/modern/LineLayoutLayout.cpp, and painting is in
-// paint/g5/modern/LayoutIntegrationLineLayoutPaint.cpp. The eight layout members that tree code also
+// paint/g5/modern/LayoutIntegrationLineLayoutPaint.cpp. The five layout members that tree code also
 // calls are forwarders at the end of this file (rendering/stage/modern/LineLayoutStageClients.h).
 
 #include "config.h"
@@ -768,14 +768,14 @@ static LineLayoutLayoutClient* lineLayoutLayoutClientIfAvailable(const RenderObj
     return services ? lineLayoutStageBundle(*services).layout.get() : nullptr;
 }
 
-// The eight operations below are asked by tree code: style changes, tree edits and geometry queries of
-// renderers. Where their layout service is installed they run it. In a context that never had a layout
-// service nothing was ever laid out there, so each has a truthful answer that needs no layout code
-// ("none": no box geometry, no lines that could be repaired in place) and a tree can be created, styled,
-// edited and destroyed without a layout engine. A context whose layout service was detached while the
-// tree lives may still hold lines and layout boxes, and nothing is left that can read or update them:
-// that is a lifetime violation (a layout service must outlive the renderers it laid out), and it stops
-// instead of answering wrongly or leaving stale state behind.
+// The five operations below are asked by tree code: style changes and geometry queries of renderers.
+// Where their layout service is installed they run it. In a context that never had a layout service
+// nothing was ever laid out there, so each has a truthful answer that needs no layout code ("none": no
+// box geometry, no lines that could be repaired in place) and a tree can be created, styled, edited and
+// destroyed without a layout engine. A context whose layout service was detached while the tree lives
+// may still hold lines and layout boxes, and nothing is left that can read or update them: that is a
+// lifetime violation (a layout service must outlive the renderers it laid out), and it stops instead of
+// answering wrongly or leaving stale state behind.
 static LineLayoutLayoutClient* lineLayoutLayoutClientUnlessNeverInstalled(const RenderObject& renderer)
 {
     if (auto* client = lineLayoutLayoutClientIfAvailable(renderer))
@@ -800,8 +800,8 @@ static LineLayoutLayoutClient* lineLayoutLayoutClientForLinesOf(const Layout::El
 namespace LayoutIntegration {
 
 // Forwarding members: the original signatures stay here for the tree code that calls them
-// (RenderBlockFlow, RenderInline, RenderButton and the render tree builder); the bodies are
-// LineLayout::<name>Implementation in layout/algorithms/g5/modern/LineLayoutLayout.cpp.
+// (RenderBlockFlow, RenderInline and RenderButton); the bodies are LineLayout::<name>Implementation in
+// layout/algorithms/g5/modern/LineLayoutLayout.cpp.
 
 // Without layout no renderer has a box with geometry in these lines.
 bool LineLayout::contains(const RenderElement& renderer) const
@@ -837,26 +837,6 @@ bool LineLayout::styleWillChange(const RenderElement& renderer, const Style::Com
 {
     auto* client = lineLayoutLayoutClientForLinesOf(rootLayoutBox());
     return client && client->styleWillChange(*this, renderer, newStyle, diff);
-}
-
-// Tree edits. Without layout the lines cannot take an inserted or removed renderer in place: they are
-// to be dropped ("yes" here, "not repaired" from the two below), and the next layout builds them again.
-bool LineLayout::shouldInvalidateLineLayoutAfterTreeMutation(const RenderBlockFlow& parent, const RenderObject& renderer, const LineLayout& lineLayout, bool isRemoval)
-{
-    auto* client = lineLayoutLayoutClientUnlessNeverInstalled(parent);
-    return !client || client->shouldInvalidateLineLayoutAfterTreeMutation(parent, renderer, lineLayout, isRemoval);
-}
-
-bool LineLayout::insertedIntoTree(const RenderElement& parent, RenderObject& child)
-{
-    auto* client = lineLayoutLayoutClientForLinesOf(rootLayoutBox());
-    return client && client->insertedIntoTree(*this, parent, child);
-}
-
-bool LineLayout::removedFromTree(const RenderElement& parent, RenderObject& child)
-{
-    auto* client = lineLayoutLayoutClientForLinesOf(rootLayoutBox());
-    return client && client->removedFromTree(*this, parent, child);
 }
 
 } // namespace LayoutIntegration

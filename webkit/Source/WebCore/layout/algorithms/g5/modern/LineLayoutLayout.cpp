@@ -28,7 +28,7 @@
 // after tree, text and style changes (damage), pagination, overflow, the positions of the renderers on
 // the lines and the teardown of all of it. The bodies moved here unchanged from
 // layout/integration/inline/LayoutIntegrationLineLayout.cpp, which keeps what is read from the lines
-// after a layout. The eight members that tree code also calls are the ...Implementation members,
+// after a layout. The five members that tree code also calls are the ...Implementation members,
 // reached through IntegratedLineLayoutLayout (end of file); the ones only layout code calls keep their
 // names.
 
@@ -257,7 +257,7 @@ bool LineLayout::shouldInvalidateLineLayoutAfterContentChange(const RenderBlockF
     return shouldInvalidateLineLayoutAfterChangeFor(parent, rendererWithNewContent, lineLayout, TypeOfChangeForInvalidation::NodeMutation);
 }
 
-bool LineLayout::shouldInvalidateLineLayoutAfterTreeMutationImplementation(const RenderBlockFlow& parent, const RenderObject& renderer, const LineLayout& lineLayout, bool isRemoval)
+bool LineLayout::shouldInvalidateLineLayoutAfterTreeMutation(const RenderBlockFlow& parent, const RenderObject& renderer, const LineLayout& lineLayout, bool isRemoval)
 {
     return shouldInvalidateLineLayoutAfterChangeFor(parent, renderer, lineLayout, isRemoval ? TypeOfChangeForInvalidation::NodeRemoval : TypeOfChangeForInvalidation::NodeInsertion);
 }
@@ -796,7 +796,7 @@ void LineLayout::shiftLinesByInBlockDirection(LayoutUnit blockShift)
     }
 }
 
-bool LineLayout::insertedIntoTreeImplementation(const RenderElement& parent, RenderObject& child)
+bool LineLayout::insertedIntoTree(const RenderElement& parent, RenderObject& child)
 {
     if (flow().style().isSkippedRootOrSkippedContent())
         return false;
@@ -822,7 +822,7 @@ bool LineLayout::insertedIntoTreeImplementation(const RenderElement& parent, Ren
     return false;
 }
 
-bool LineLayout::removedFromTreeImplementation(const RenderElement& parent, RenderObject& child)
+bool LineLayout::removedFromTree(const RenderElement& parent, RenderObject& child)
 {
     if (flow().style().isSkippedRootOrSkippedContent())
         return false;
@@ -928,9 +928,6 @@ public:
     void updateStyle(const RenderObject& renderer) final { LayoutIntegration::LineLayout::updateStyleImplementation(renderer); }
     bool rootStyleWillChange(LayoutIntegration::LineLayout& lineLayout, const RenderBlockFlow& root, const Style::ComputedStyle& newStyle) final { return lineLayout.rootStyleWillChangeImplementation(root, newStyle); }
     bool styleWillChange(LayoutIntegration::LineLayout& lineLayout, const RenderElement& renderer, const Style::ComputedStyle& newStyle, Style::Difference diff) final { return lineLayout.styleWillChangeImplementation(renderer, newStyle, diff); }
-    bool shouldInvalidateLineLayoutAfterTreeMutation(const RenderBlockFlow& parent, const RenderObject& renderer, const LayoutIntegration::LineLayout& lineLayout, bool isRemoval) final { return LayoutIntegration::LineLayout::shouldInvalidateLineLayoutAfterTreeMutationImplementation(parent, renderer, lineLayout, isRemoval); }
-    bool insertedIntoTree(LayoutIntegration::LineLayout& lineLayout, const RenderElement& parent, RenderObject& child) final { return lineLayout.insertedIntoTreeImplementation(parent, child); }
-    bool removedFromTree(LayoutIntegration::LineLayout& lineLayout, const RenderElement& parent, RenderObject& child) final { return lineLayout.removedFromTreeImplementation(parent, child); }
 };
 
 void installLineLayoutLayoutFamily(RenderStageServices& services)

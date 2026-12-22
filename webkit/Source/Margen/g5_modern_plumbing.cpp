@@ -2,11 +2,12 @@
 // Copyright (c) 2026 Margen contributors
 //
 // G5 modern: the layout family of LayoutIntegration::LineLayout, the lines of a block (part of
-// margen_g5_plumbing). Tree code asks eight things of a block's lines that only layout can answer; they are
-// forwarders in the tree half and reach their bodies through LineLayoutLayoutClient.
+// margen_g5_plumbing). Tree code asks five things of a block's lines that only layout can answer (two geometry
+// questions and three style notifications); they are forwarders in the tree half and reach their bodies
+// through LineLayoutLayoutClient.
 //
 //  1. Integrated: the family is installed in a document's services context, a block gets its lines, the
-//     forwarders give the answers of the real bodies, and a tree edit goes through them.
+//     forwarders give the answers of the real bodies, and the lines follow a tree edit.
 //  2. Without layout: in a context that never had a layout service every forwarder answers "none" and runs
 //     no layout code.
 //  3. With a fake family: each forwarder calls the family with the lines and the operands and returns the
@@ -57,9 +58,8 @@ public:
 // What the fake family was asked, and with which operands.
 struct LineLog {
     unsigned contains { 0 }; unsigned rects { 0 }; unsigned styleUpdates { 0 }; unsigned rootStyleChanges { 0 }; unsigned styleChanges { 0 };
-    unsigned mutationQuestions { 0 }; unsigned insertions { 0 }; unsigned removals { 0 }; unsigned detaches { 0 };
-    const LineLayout* lines { nullptr }; const RenderObject* renderer { nullptr }; const RenderElement* parent { nullptr };
-    bool isRemoval { false };
+    unsigned detaches { 0 };
+    const LineLayout* lines { nullptr }; const RenderObject* renderer { nullptr };
 };
 
 // Every answer is the opposite of what a context without layout answers, so the two cannot be confused.
@@ -74,13 +74,6 @@ public:
     void updateStyle(const RenderObject& renderer) final { ++m_log.styleUpdates; m_log.renderer = &renderer; }
     bool rootStyleWillChange(LineLayout& lines, const RenderBlockFlow& root, const Style::ComputedStyle&) final { ++m_log.rootStyleChanges; m_log.lines = &lines; m_log.renderer = &root; return true; }
     bool styleWillChange(LineLayout& lines, const RenderElement& renderer, const Style::ComputedStyle&, Style::Difference) final { ++m_log.styleChanges; m_log.lines = &lines; m_log.renderer = &renderer; return true; }
-    bool shouldInvalidateLineLayoutAfterTreeMutation(const RenderBlockFlow& parent, const RenderObject& renderer, const LineLayout& lines, bool isRemoval) final
-    {
-        ++m_log.mutationQuestions; m_log.lines = &lines; m_log.parent = &parent; m_log.renderer = &renderer; m_log.isRemoval = isRemoval;
-        return false;
-    }
-    bool insertedIntoTree(LineLayout& lines, const RenderElement& parent, RenderObject& child) final { ++m_log.insertions; m_log.lines = &lines; m_log.parent = &parent; m_log.renderer = &child; return true; }
-    bool removedFromTree(LineLayout& lines, const RenderElement& parent, RenderObject& child) final { ++m_log.removals; m_log.lines = &lines; m_log.parent = &parent; m_log.renderer = &child; return true; }
 private:
     LineLog& m_log;
 };
@@ -148,7 +141,7 @@ void checkLineLayoutStages(Margen::Engine& engine)
         auto spanRect = lines->enclosingBorderBoxRectFor(*span);
         CHECK(spanRect.x() == 0 && spanRect.y() == 0 && spanRect.width() > 0 && spanRect.height() > 0);
     }
-    // Removing the line break goes through the tree-edit forwarders; the next layout leaves one line.
+    // Hiding the line break removes its renderer; the lines follow and the next layout leaves one line.
     document->getElementById(WTF::String::fromUTF8("br"))->setAttribute(HTMLNames::styleAttr, AtomString("display:none"_s));
     page->layout();
     CHECK(flow->inlineLayout() && flow->inlineLayout()->lineCount() == 1);
@@ -172,10 +165,6 @@ void checkLineLayoutStages(Margen::Engine& engine)
         LineLayout::updateStyle(*flow);
         CHECK(!lines->rootStyleWillChange(*flow, flow->style()));
         CHECK(!lines->styleWillChange(*span, span->style(), Style::DifferenceResult::Layout));
-        CHECK(LineLayout::shouldInvalidateLineLayoutAfterTreeMutation(*flow, *span, *lines, false));
-        CHECK(LineLayout::shouldInvalidateLineLayoutAfterTreeMutation(*flow, *span, *lines, true));
-        CHECK(!lines->insertedIntoTree(*flow, *span));
-        CHECK(!lines->removedFromTree(*flow, *span));
         CHECK(!lines->isDamaged()); // No layout code ran.
     }
 
@@ -201,12 +190,6 @@ void checkLineLayoutStages(Margen::Engine& engine)
             CHECK(log.rootStyleChanges == 1 && log.lines == lines && log.renderer == flow);
             CHECK(lines->styleWillChange(*span, span->style(), Style::DifferenceResult::Layout));
             CHECK(log.styleChanges == 1 && log.lines == lines && log.renderer == span);
-            CHECK(!LineLayout::shouldInvalidateLineLayoutAfterTreeMutation(*flow, *span, *lines, true));
-            CHECK(log.mutationQuestions == 1 && log.lines == lines && log.parent == flow && log.renderer == span && log.isRemoval);
-            CHECK(lines->insertedIntoTree(*flow, *span));
-            CHECK(log.insertions == 1 && log.lines == lines && log.parent == flow && log.renderer == span);
-            CHECK(lines->removedFromTree(*flow, *span));
-            CHECK(log.removals == 1 && log.lines == lines && log.parent == flow && log.renderer == span);
             CHECK(!lines->isDamaged()); // The real bodies did not run.
 
             // Detaching the layout service while lines remain is a lifetime violation: nothing can read or
@@ -214,10 +197,11 @@ void checkLineLayoutStages(Margen::Engine& engine)
             // process, which detaches the service there; detaching alone does not stop.
             CHECK(!crashesWhen([&] { CHECK(fake->detachService(RenderStageKind::Layout) == RenderStageStatus::Ok); }));
             CHECK(crashesWhen([&] { (void)fake->detachService(RenderStageKind::Layout); (void)lines->contains(*span); }));
-            CHECK(crashesWhen([&] { (void)fake->detachService(RenderStageKind::Layout); (void)lines->removedFromTree(*flow, *span); }));
+            CHECK(crashesWhen([&] { (void)fake->detachService(RenderStageKind::Layout); (void)lines->enclosingBorderBoxRectFor(*span); }));
             CHECK(crashesWhen([&] { (void)fake->detachService(RenderStageKind::Layout); LineLayout::updateStyle(*flow); }));
-            CHECK(crashesWhen([&] { (void)fake->detachService(RenderStageKind::Layout); (void)LineLayout::shouldInvalidateLineLayoutAfterTreeMutation(*flow, *span, *lines, true); }));
-            CHECK(log.contains == 1 && log.styleUpdates == 1 && log.removals == 1 && log.mutationQuestions == 1 && !log.detaches);
+            CHECK(crashesWhen([&] { (void)fake->detachService(RenderStageKind::Layout); (void)lines->rootStyleWillChange(*flow, flow->style()); }));
+            CHECK(crashesWhen([&] { (void)fake->detachService(RenderStageKind::Layout); (void)lines->styleWillChange(*span, span->style(), Style::DifferenceResult::Layout); }));
+            CHECK(log.contains == 1 && log.rects == 1 && log.styleUpdates == 1 && log.rootStyleChanges == 1 && log.styleChanges == 1 && !log.detaches);
         }
         CHECK(log.detaches == 1); // Once per renderer.
     }
@@ -230,5 +214,5 @@ void checkLineLayoutStages(Margen::Engine& engine)
 
     document = nullptr;
     page = nullptr;
-    std::puts("G5 modern GREEN: the line layout family is installed in the integrated engine, its forwarders give the answers of the layout bodies, a tree edit goes through them, they answer none without a layout service, dispatch to a fake family with the lines and operands, and stop after layout was detached");
+    std::puts("G5 modern GREEN: the line layout family is installed in the integrated engine, its forwarders give the answers of the layout bodies, the lines follow a tree edit, the forwarders answer none without a layout service, dispatch to a fake family with the lines and operands, and stop after layout was detached");
 }
