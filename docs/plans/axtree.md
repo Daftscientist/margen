@@ -4,6 +4,32 @@
 
 > **Update 2026-12-16 (supersedes parts of this plan):** `axtree` builds the accessibility tree only. The AT-SPI bridge (`accessibility/atspi/**`) is platform integration and becomes a separate host adapter, not a feature of this crate. See [ARCHITECTURE.md](../ARCHITECTURE.md#hosts-windows-and-platforms-stay-outside).
 
+## Status note, 2026-12-23 (axtree-crate): the crate exists
+
+`crates/axtree` owns WebKit's accessibility tree, and the whole engine compiles it from there. It builds, links and runs with the crates below it alone, and has a Rust API ([crates/axtree/README.md](../../crates/axtree/README.md)). The two notes below and the plan after them are history; where they differ from this note, this note is right.
+
+**What the crate does alone.** For a document without a page that has a render tree (`rendertree::RenderTree`): builds the accessibility tree, walks it, and brings it up to date after changes. Roles, names, descriptions, values, text, states, ranges, heading levels, nodes, parents and children. Tested in `crates/axtree/tests/tree.rs`.
+
+**What it does not do alone, and who has it:**
+
+| What | Missing symbols, or the place | Owner |
+|---|---|---|
+| Bounds, `State::Showing`, and the text of list markers | No symbol is missing: the code links and answers "no layout". The layout of the render tree (the renderers' layout halves in `webkit/Source/WebCore/rendering`, and `layout/`) is not linked | The whole engine today; `boxlayout` when it lays out a render tree |
+| Scrolling an object into view, and extending a selection to the end of its line | `AccessibilityPageFreeOperations::scrollRectToVisible` and `selectionExtendedToLineBoundary`, an interface of `domtree`. The page runtime implements it (`page/AccessibilityRuntimeHostImpl.cpp`), with `LocalFrameView::scrollRectToVisible` and `FrameSelection::modify`. Without a page runtime nothing registers it, and the Rust API calls neither | `pagerun` |
+| Focus, selection, frames, editing, spelling | `AccessibilityRuntimeHost`: the page runtime's host for a page, `AXDetachedRuntimeHost` (this crate) for a document without one | `pagerun` |
+| The compositing layer around a range (`computeEnclosingLayer`) | Was part of `rendering/editing/EditingLayout.cpp`. It asks the compositor, so it stayed in `webkit/Source/WebCore/rendering/editing/EnclosingLayer.cpp` when that file moved to `rendertree`; accessibility does not use it | `paintcompose` |
+| AT-SPI | `webkit/Source/WebCore/accessibility/atspi`: implements `AXPlatformBridge`, installed by the program (`Source/Margen/MargenComposition.cpp`) | A host adapter, in a package of its own |
+
+There is no placeholder definition for any of them. `stylecompose` is not needed: `rendertree` builds the renderers.
+
+**What moved, besides the accessibility files:** the layout-dependent editing model (`rendering/editing`: `VisiblePosition`, `TextIterator`, `VisibleUnits` and the files around them), `RenderedPosition` and `TextDecorationStyles` to `rendertree`, which owns the renderers they read; and seven small files that the editing model and accessibility share (`TextBoundaries.cpp`, `TextChecking.h` and others) to `domtree`.
+
+**What was removed** is listed in [STUBS.md](../STUBS.md) ("axtree"), and the decisions are in [DECISIONS.md](../DECISIONS.md) (2026-12-23).
+
+**Tests.** `cargo test -p axtree`; `margen_axtree_plumbing` in the engine job, which has a real layout and so checks bounds; and the accessibility dumps of `margen_drive` over the test pages, which are the same before and after the move.
+
+**Next:** a tree from a `Window` (with `Layout` on the `Window`), bounds on its own (with a layout of the render tree in a crate), telling a program which objects changed, and the AT-SPI adapter as a package.
+
 ## Status note, 2026-12-22 (axtree-prep, second pass)
 
 On main after #170. Since the first pass (#96, the note below) `cssstyle`, `boxlayout` (first part), `gfxtypes`, `textshape`, `imgcodec`, `resload`, `paintlist` and `pixpaint` became crates, and the frame view's lower half (`LocalFrameViewBase`, with `Document::frameView()`) is in the crates below the page. This pass cuts what those made possible and what needed no lower crate. The `axtree` crate itself is still not created: `rendertree` holds only the stage contract, not the renderers that 50-odd accessibility files read, the layout-dependent editing model (`rendering/editing`: `VisiblePosition`, `TextIterator`, `VisibleUnits`) has no crate yet, and `stylecompose`, which the tests need to build renderers, builds only inside the whole engine.

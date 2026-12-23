@@ -2076,3 +2076,24 @@ Fixes that also change normal grids. The first four and the last were each confi
 - Leaving out the tests of features that are off. Rejected: a list chosen by result hides what is missing.
 
 **Result.** The SVG area went from 845 to 906 of 1,064 (911 with the patch), all enrolled tests from 20,829 to 20,890 of 22,820, with no regression in any suite.
+
+## 2026-12-23: axtree, the accessibility tree, is a crate
+
+**Problem.** The accessibility tree was built in `webkit/` with the page, and parts of it were defined in the files of the AT-SPI bridge, so it could not be compiled without GLib and an accessibility bus. It must work for a document without a page, know no platform, and use the crates below it.
+
+**Decision.**
+
+- **A platform is a bridge that the program installs.** `AXPlatformBridge` gives an object a companion on the platform's side and is told what changed. Without a bridge the tree is the same. The AT-SPI bridge implements it and stays outside the crate.
+- **One place says what an object is called.** The name, the description and the states of an object were computed in the AT-SPI bridge. They are in `AXObjectProperties` now, and the bridge and the Rust API both use them, so a test sees what a screen reader hears.
+- **The caller owns the render tree.** `AccessibilityTree::build` needs a document with a render tree and never makes one. A program that has a render tree does not get a second one, and it is clear what to update first.
+- **The layout-dependent editing model is `rendertree`'s.** `VisiblePosition`, `TextIterator` and `VisibleUnits` read renderers and their lines and nothing above them. The one part that asks the compositor (`computeEnclosingLayer`) was split off and stays in `webkit/`.
+- **Without a layout there are no bounds.** The answer is `None`, not a rectangle of zeros.
+- **One thread.** The copy of the tree for a second thread was compiled out here, and is deleted with its locks and timeouts.
+
+**Alternatives.**
+
+- Building the tree with AccessKit, or writing one in Rust. Rejected: roles and names are thousands of rules that WebKit has right and tests. AccessKit's place is above the tree, as a bridge to the platforms.
+- A crate for the editing model. Rejected for now: its users are all above `rendertree`, and it needs all of the renderers.
+- Making the render tree inside `AccessibilityTree::build`. Rejected: a document can have one render tree, so it would fail exactly in the programs that have one.
+
+**Result.** The crate builds and passes its tests on its own. The accessibility dumps of 1,798 pages (samples, web-platform-tests and LayoutTests) from the whole engine are byte for byte the same as before. What the crate does not do alone is in [plans/axtree.md](plans/axtree.md).
