@@ -33,7 +33,6 @@
 #include "DocumentInteraction.h"
 #include "FloatQuad.h"
 #include "HitTestResult.h"
-#include "InlineContainingBlockGeometry.h"
 #include "HTMLBodyElement.h"
 #include "HTMLFieldSetElement.h"
 #include "HTMLHtmlElement.h"

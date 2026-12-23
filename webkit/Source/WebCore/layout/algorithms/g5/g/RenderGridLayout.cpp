@@ -709,6 +709,7 @@ public:
             if (auto stretchedHeight = gridItem.overridingBorderBoxLogicalHeight()) {
                 m_stretchedHeights.append({ gridItem, *stretchedHeight });
                 gridItem.clearOverridingBorderBoxLogicalHeight();
+                gridItem.setNeedsLayout(MarkingBehavior::MarkOnlyThis);
             }
         }
     }

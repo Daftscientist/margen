@@ -28,9 +28,10 @@
 
 #include <WebCore/G4AnchorGeometry.h>
 #include "ContainerNodeInlines.h"
-#include "InlineContainingBlockGeometry.h"
 #include "InlineIteratorBoxInlines.h"
 #include "InlineIteratorInlineBox.h"
+#include "RenderBoxInlines.h"
+#include "RenderBoxModelObjectInlines.h"
 #include "RenderElementInlines.h"
 #include "RenderFlexibleBox.h"
 #include "RenderGrid.h"
@@ -338,9 +339,37 @@ const RenderBox* PositionedLayoutConstraints::parentWithStaticPositionRectangle(
     return is<RenderGrid>(parent) && parent != m_container.get() ? parent : nullptr;
 }
 
-std::pair<LayoutUnit, bool> PositionedLayoutConstraints::offsetInStaticPositionRectangle(const RenderBox& parent, LayoutUnit freeSpace) const
+LogicalBoxAxis PositionedLayoutConstraints::axisInParent(const RenderBox& parent) const
 {
-    auto parentAxis = (m_physicalAxis == BoxAxis::Horizontal) == parent.isHorizontalWritingMode() ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block;
+    return (m_physicalAxis == BoxAxis::Horizontal) == parent.isHorizontalWritingMode() ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block;
+}
+
+bool PositionedLayoutConstraints::isAlignedInColumns(LogicalBoxAxis parentAxis) const
+{
+    CheckedPtr parent = dynamicDowncast<RenderBox>(m_renderer->parent());
+    if (parentAxis != LogicalBoxAxis::Block || parent.get() == m_container.get() || (!is<RenderFlexibleBox>(parent.get()) && !is<RenderGrid>(parent.get())))
+        return false;
+    for (const RenderElement* ancestor = parent.get(); ancestor && ancestor != m_container.get(); ancestor = ancestor->container()) {
+        if (is<RenderMultiColumnFlow>(*ancestor))
+            return true;
+    }
+    return false;
+}
+
+std::optional<LayoutUnit> PositionedLayoutConstraints::alignedStaticBlockPositionInColumns() const
+{
+    auto hasStaticPosition = (m_style.left().isAuto() && m_style.right().isAuto()) || (m_style.top().isAuto() && m_style.bottom().isAuto());
+    if (!hasStaticPosition || !isAlignedInColumns(LogicalBoxAxis::Block))
+        return { };
+
+    auto& parent = downcast<RenderBox>(*m_renderer->parent());
+    auto outerSize = parent.isHorizontalWritingMode() ? m_renderer->borderBoxHeight() + m_renderer->verticalMarginExtent() : m_renderer->borderBoxWidth() + m_renderer->horizontalMarginExtent();
+    auto [offset, isSafe] = offsetInStaticPositionRectangle(parent, LogicalBoxAxis::Block, parent.contentBoxLogicalHeight() - outerSize);
+    return parent.borderAndPaddingBefore() + (isSafe ? std::max(0_lu, offset) : offset);
+}
+
+std::pair<LayoutUnit, bool> PositionedLayoutConstraints::offsetInStaticPositionRectangle(const RenderBox& parent, LogicalBoxAxis parentAxis, LayoutUnit freeSpace) const
+{
     if (CheckedPtr flexBox = dynamicDowncast<RenderFlexibleBox>(parent))
         return { flexBox->staticPositionOffsetForPositionedChild(m_renderer, parentAxis, freeSpace), flexBox->hasSafeStaticPosition(m_renderer, parentAxis) };
 
@@ -354,8 +383,12 @@ std::optional<LayoutUnit> PositionedLayoutConstraints::alignmentShiftInParent(La
     if (!parent)
         return { };
 
+    auto parentAxis = axisInParent(*parent);
+    if (isAlignedInColumns(parentAxis))
+        return { };
+
     auto contentSize = m_physicalAxis == BoxAxis::Horizontal ? parent->contentBoxWidth() : parent->contentBoxHeight();
-    auto [shiftFromStart, isSafe] = offsetInStaticPositionRectangle(*parent, contentSize - outerSize);
+    auto [shiftFromStart, isSafe] = offsetInStaticPositionRectangle(*parent, parentAxis, contentSize - outerSize);
 
     // computeStaticPosition() set the inset of the side where the parent's start edge is. The one exception is a box
     // that starts at its before edge now and is moved back by its own size at the end.
@@ -382,11 +415,11 @@ LayoutUnit PositionedLayoutConstraints::availableSizeInContainingBlock() const
     // block, and one that is aligned to the end of the static position rectangle grows away from that end.
     // See https://drafts.csswg.org/css-position-3/#resolving-insets
     CheckedPtr parent = parentWithStaticPositionRectangle();
-    if (!parent)
+    if (!parent || isAlignedInColumns(axisInParent(*parent)))
         return insetModifiedContainingSize();
 
     // An offset of half or all of the free space means that the box is centred or at the end.
-    auto offset = offsetInStaticPositionRectangle(*parent, 2_lu).first;
+    auto offset = offsetInStaticPositionRectangle(*parent, axisInParent(*parent), 2_lu).first;
     if (!offset)
         return insetModifiedContainingSize();
 

@@ -793,9 +793,19 @@ void RenderBlock::layoutOutOfFlowBoxImplementation(RenderBox& outOfFlowBox, Rela
     }
 
     outOfFlowBox.layoutIfNeeded();
-    
+
+    // The size of the box decides in which column a box that is centred, for example, starts.
+    auto staticPositionChanged = false;
+    if (outOfFlowBox.parent() != this && (is<RenderFlexibleBox>(outOfFlowBox.parent()) || is<RenderGrid>(outOfFlowBox.parent()))) {
+        auto position = PositionedLayoutConstraints { outOfFlowBox, LogicalBoxAxis::Inline }.alignedStaticBlockPositionInColumns();
+        if (position && *position != outOfFlowBox.layer()->staticBlockPosition()) {
+            outOfFlowBox.layer()->setStaticBlockPosition(*position);
+            staticPositionChanged = true;
+        }
+    }
+
     // Lay out again if our estimate was wrong.
-    if (needsBlockDirectionLocationSetBeforeLayout && logicalTopForChild(outOfFlowBox) != oldLogicalTop) {
+    if (staticPositionChanged || (needsBlockDirectionLocationSetBeforeLayout && logicalTopForChild(outOfFlowBox) != oldLogicalTop)) {
         outOfFlowBox.setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
         outOfFlowBox.layoutIfNeeded();
     }

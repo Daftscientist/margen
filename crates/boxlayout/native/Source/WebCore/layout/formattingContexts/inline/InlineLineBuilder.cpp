@@ -1553,20 +1553,6 @@ void LineBuilder::handleBlockContent(const InlineItem& blockItem)
     m_line.appendBlock(blockItem, contentWidth);
 }
 
-// Whether the content only fits because of the negative margins of the inline boxes that end after it.
-// Its last letters would be outside of the line, so it goes to the next one. Other engines find this out while they add up the content:
-// they look for the last wrap opportunity as soon as a letter does not fit, before they get to the end of the inline box.
-static bool overflowsLineBeforeNegativeInlineBoxEnds(const InlineContentBreaker::ContinuousContent& content, InlineLayoutUnit availableWidth)
-{
-    auto negativeWidth = InlineLayoutUnit { };
-    for (auto& run : content.runs() | std::views::reverse) {
-        if (!run.inlineItem.isInlineBoxEnd())
-            break;
-        negativeWidth += std::min(0.f, run.contentWidth());
-    }
-    return negativeWidth && content.logicalWidth() - negativeWidth - content.trailingTrimmableWidth() - content.hangingContentWidth() > availableWidth;
-}
-
 LineBuilder::Result LineBuilder::handleInlineContent(const InlineItemRange& layoutRange, LineCandidate& lineCandidate, size_t candidateStartIndex)
 {
     auto result = LineBuilder::Result { };
@@ -1603,8 +1589,6 @@ LineBuilder::Result LineBuilder::handleInlineContent(const InlineItemRange& layo
             lineBreakingResult = handleInlineContentWithClonedDecoration(lineCandidate, lineStatus);
         else if (continuousInlineContent.logicalWidth() > availableWidthForCandidateContent)
             lineBreakingResult = inlineContentBreaker().processInlineContent(continuousInlineContent, lineStatus);
-        else if (lineStatus.hasWrapOpportunityAtPreviousPosition && overflowsLineBeforeNegativeInlineBoxEnds(continuousInlineContent, availableWidthForCandidateContent))
-            lineBreakingResult = InlineContentBreaker::Result { InlineContentBreaker::Result::Action::Wrap, InlineContentBreaker::IsEndOfLine::Yes, { }, { } };
         lineBreakingResult = adjustedLineBreakingResultAfterFloat(candidateStartIndex, layoutRange, lineBreakingResult);
     }
     result = processLineBreakingResult(lineCandidate, layoutRange, lineBreakingResult);

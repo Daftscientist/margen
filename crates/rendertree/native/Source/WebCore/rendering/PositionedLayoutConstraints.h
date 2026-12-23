@@ -36,6 +36,7 @@
 namespace WebCore {
 
 class RenderGrid;
+class RenderInline;
 
 class PositionedLayoutConstraints {
 public:
@@ -98,6 +99,10 @@ public:
     void NODELETE adjustLogicalTopWithLogicalHeightIfNeeded(RenderBox::LogicalExtentComputedValues&) const;
 
     LayoutUnit computedInlineStaticDistance() const;
+    // A flex or grid parent can be in columns that are inside of the containing block. Its block axis goes from one column to the
+    // next one, so the box is aligned along it before its position is converted to one in the containing block. This gives the
+    // aligned position in the parent, which needs the final size of the box, and nothing for any other parent.
+    std::optional<LayoutUnit> alignedStaticBlockPositionInColumns() const;
 
 private:
     bool NODELETE containingCoordsAreFlipped() const;
@@ -115,7 +120,10 @@ private:
     // The parent when its content box is the static position rectangle of the box.
     const RenderBox* parentWithStaticPositionRectangle() const;
     // The distance from the start edge of the content box of such a parent, and whether the alignment is 'safe'.
-    std::pair<LayoutUnit, bool> offsetInStaticPositionRectangle(const RenderBox& parent, LayoutUnit freeSpace) const;
+    std::pair<LayoutUnit, bool> offsetInStaticPositionRectangle(const RenderBox& parent, LogicalBoxAxis parentAxis, LayoutUnit freeSpace) const;
+    LogicalBoxAxis axisInParent(const RenderBox& parent) const;
+    // Whether alignedStaticBlockPositionInColumns() aligns the box in this axis.
+    bool isAlignedInColumns(LogicalBoxAxis parentAxis) const;
     // The alignment shift of a box in such a parent.
     std::optional<LayoutUnit> alignmentShiftInParent(LayoutUnit remainingSpace, LayoutUnit outerSize) const;
     // align-self or justify-self of a child of the grid at its static position, where 'normal' means flow-start.
@@ -159,5 +167,18 @@ inline bool PositionedLayoutConstraints::isOpposing() const
         : m_containingWritingMode.isBlockOpposing(m_writingMode);
 
 }
+
+// A positioned inline box makes a containing block for its absolutely positioned descendants that starts where its first line box
+// starts and ends where its last line box ends (https://drafts.csswg.org/css-position-3/#absolute-cb). These two functions, which
+// RenderInline.cpp implements, say where it is.
+
+// The origin of the coordinates in which the descendants are positioned: the left and top corner of the first line box, in the
+// coordinates of the block that lays the inline out (x runs along the lines, y in the block direction). Nothing when the inline
+// has no geometry yet.
+std::optional<LayoutPoint> originOfInlineContainingBlock(const RenderInline&);
+
+// The left border edge of the containing block, measured from that origin. It is not zero in a right-to-left block, where
+// the containing block ends at the left edge of the last line.
+LayoutUnit lineStartOfInlineContainingBlock(const RenderInline&);
 
 }
