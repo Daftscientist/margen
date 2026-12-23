@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# SPDX-FileCopyrightText: 2026 Margen contributors
+"""Sorts the failing script tests of the DOM and HTML directories into groups by what has to change for them to pass.
+
+The runner (run.py) sorts failures by their message. The largest of its causes, "The engine gave another answer than the test
+expects", says little: behind it are defects of the engine, limits of the test layer, features left out on purpose and
+features WebKit does not have. This tool gives every such failure in DIRECTORIES one of the groups of
+docs/plans/gaps/script-dom-html.md. A group was made by reading tests and code; the rules below assign a test to it by its
+page, its name and its message, so a new failure on a known page lands in that page's group and has to be checked by hand.
+
+  script-groups.py RESULT/wpt/bun-pages.jsonl                    print the groups and their counts
+  script-groups.py AFTER.jsonl --before BEFORE.jsonl --write     also write the table into the brief
+  script-groups.py AFTER.jsonl --list 205                        print the tests of a group
+
+bun-pages.jsonl is in the artifact script-test-results of the engine workflow. Exit status 1 when a failure is in no group.
+"""
+import argparse
+import collections
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+sys.path.insert(0, HERE)
+import run  # noqa: E402  (run.py next to this file: which pages count, and the cause of a failure)
+
+BRIEF = os.path.join(ROOT, "docs", "plans", "gaps", "script-dom-html.md")
+BEGIN, END = "<!-- script-groups:begin -->", "<!-- script-groups:end -->"
+DIRECTORIES = ("dom/", "html/syntax/", "html/dom/", "html/semantics/", "domparsing/", "shadow-dom/")
+
+ENGINE, LAYER, API, LAYOUT = "engine", "test layer", "C interface", "layout"
+PURPOSE, WEBKIT = "left out on purpose", "not in WebKit 2.54.3"
+
+# number: (what the group is, whose the cause is, days of work left; None where nothing is to be done here)
+GROUPS = {
+    200: ("A window's document did not count as active: focus, popovers, forms", ENGINE, 1),
+    201: ("The window's document has WebCore's bare settings: no date, time, colour, month and week inputs", ENGINE, 0.5),
+    202: ('`popover="hint"` is switched off', ENGINE, 0.2),
+    203: ("`<template shadowrootmode>` in a window's HTML makes no shadow tree", ENGINE, 0.2),
+    204: ("Tasks and microtasks of the engine do not run: `toggle`, `slotchange`, transient observers", API, 2),
+    205: ("Single defects", ENGINE, 2),
+    206: ("A click activates more than one element of its path", ENGINE, 1),
+    210: ("Event handlers, the window as an event target, `window.event`", LAYER, 0.5),
+    211: ("Names and conversions of JavaScript bindings", LAYER, 0.5),
+    212: ("Limits of the layer: lone surrogates, other realms, page variants", LAYER, None),
+    220: ("Attributes of processing instructions", API, 0.5),
+    221: ("`event.composedPath()`", API, 0.5),
+    222: ("`document.someName`", API, 0.5),
+    223: ("Event classes and `createEvent()` for them", API, 1),
+    224: ("`FormData` to read, element reflection of ARIA, `HTMLDialogElement` and other members", API, 2),
+    230: ("Elements Margen leaves out: media, frames, plug-ins, `<canvas>`, `<marquee>`; the source of scripts", PURPOSE, None),
+    231: ("Loading and running: images, style sheets, scripts, cookies, navigation", PURPOSE, None),
+    232: ("Needs layout or rendering", LAYOUT, None),
+    233: ("Needs simulated keys and mouse, or WPT's server", LAYER, None),
+    234: ("Decoding bytes, and parsing with scripts switched on", PURPOSE, None),
+    240: ("ARIA attributes reflected as enumerations", WEBKIT, None),
+    241: ("Customizable `<select>`", WEBKIT, None),
+    242: ("Drafts: reference targets, interest invokers, heading offsets, reading flow, focus groups", WEBKIT, None),
+    243: ("Streaming and positional HTML insertion", WEBKIT, None),
+    244: ("Observables", WEBKIT, None),
+    245: ("Smaller features and newer text of the standard", WEBKIT, None),
+}
+
+INPUT = r"html/semantics/forms/the-input-element/"
+ABSENT = r"(iframe|object|video|audio|frame|track|embed|marquee|param|frameset|canvas)"
+
+# (group, pattern in the page, pattern in "<test name> => <message>"); the first rule that fits decides.
+RULES = [
+    (233, r"", r"testdriver|\{\{(host|ports|domains)|action_sequence\(\)|get_computed_(role|label)|bad config: file=null|idl_test setup|getEvent is not"),
+    (240, r"aria-attribute-reflection-enumerated", r""),
+    (241, r"customizable-|filterable-select|the-select-element/(select-popover|select-option-focusable)|selectedcontent"
+          r"|on-scroll-behavior|fullscreen-behavior|details-toggle-source-commandfor", r""),
+    (242, r"reference-target|interestfor|interest|headingoffset|reading-flow|focus-?group|/openable|permission-element"
+          r"|html/dom/partial-updates|focus-menu-elements|tentative/focus-(navigation-)?scroller|Range-expand-shadow", r""),
+    (243, r"stream-html|/streaming|positional-methods|domparsing/.*[Ss]tream|domparsing/(tentative/)?(positional|all-stream)", r""),
+    (244, r"observable/", r""),
+    (245, r"pattern_attribute_v_flag|email-value-idn|access-key-label|checkbox-defaultIndeterminate|shadowrootadoptedstylesheets"
+          r"|parser-reparented|input-checkbox-switch|no-browsing-context|dom/historical|document-promises", r""),
+    (245, r"patternMismatch", r"`v`|regular expression"),
+    (245, r"/reflection-", r"^(area|HTMLAreaElement)\.(hreflang|type)|^link\.(as|blocking|fetchPriority|imageS)"
+                           r"|^script\.(blocking|fetchPriority)|^(source|img)\.fetchP"),
+    (203, r"", r"\.shadowRoot\.|shadowRoot\.(querySelector|getElementById)'|Should have a shadow tree"),
+    (202, r"popover-invoking-attribute|popover.*hint", r""),
+    (202, r"popover", r"hint"),
+    (220, r"processing-instruction-attributes", r""),
+    (221, r"composed-path|composedPath|Extensions-to-Event|event-composed\.|event-with-related|event-post-dispatch|event-inside"
+          r"|event-dispatch-order|capturing-and-bubbling", r""),
+    (222, r"nameditem-|dom-tree-accessors/nameditem", r""),
+    (223, r"Document-createEvent|Event-subclasses|synthetic-events-cancelable|EventTarget-dispatchEvent|Event-init-while"
+          r"|event-interface\.html|Event-constructors", r""),
+    (224, r"newline-normalization|constructing-form-data-set|/files\.html|formdata|dom-domstringmap|parsed-document-origin"
+          r"|innerhtml-01|StaticRange-constructor|DOMTokenList-coverage|aria-element-reflection|dialog-open", r""),
+    (224, r"/reflection-", r"^dialog\."),
+    (232, r"innertext|scroll-|scrollend|visibility-hidden-scrolls|display-none|select-multiple-resize|imperative-slot-initial-fallback"
+          r"|popover-focus|popover-light-dismiss|popover-attribute-basic", r""),
+    (231, r"naturalWidth|relevant-mutations|svg-img-density|/img[.-]|delay-load|image-loading|invisible-image|picture-loading"
+          r"|current-request|update-src|update-the-image|dimension-getter|implicit-sizes|the-img-element/(?!srcset/parse)"
+          r"|link-(style-error|multiple|rel)|stylesheet-|LinkStyle|style_load|render-blocking|interactions-of-styling"
+          r"|insertion-removing-steps|post-connection|currentScript|document-cookie|readyState|the-end|DOMContentLoaded"
+          r"|remove-next-sibling|html5lib_write|ambiguous-ampersand|MutationObserver-document|rellist-feature"
+          r"|ProcessingInstruction-escapes|controls-inside-link|createContextualFragment\.html|unclosed-script", r""),
+    (230, r"/reflection-", r"^" + ABSENT + r"\.|^script\.(src|crossOrigin)"),
+    (230, r"html/semantics/interfaces|Node-cloneNode|Document\.body|Body-FrameSet|name-content-attribute|clicking-interactive"
+          r"|willValidate|nameditem|window-frames|form-elements-filter", r""),
+    (234, r"html/syntax/charset|meta-inhead|quotes-in-meta|noscript|tokenizer-modes-001|escaping\.html|serializing\.html", r""),
+    (212, r"surrogate|TreeWalker-realm|querySelector-escapes|createProcessingInstruction|usvstring|Range-in-shadow-after", r""),
+    (206, r"single-activation", r""),
+    (201, r"type-change-state|/color|month|week|stepup|stepdown|input-step|valueasnumber|valueasdate|/time|/date|datetime"
+          r"|default-type|leading-zeroes|valueMode|inrange-outofrange|form-validation-(checkValidity|validity)"
+          r"|input-type-change-value|selection-not-application|" + INPUT + r"selection|dir-auto-form|selection-start-end|input-seconds", r""),
+    (201, r"/reflection-forms", r"^input\.type"),
+    (204, r"slotchange|transient-registered|toggle-source|toggleEvent|toggle-event|imperative-slot-api|MutationObserver-xml"
+          r"|popover-(toggle|events)|activation-behavior|popover-remove-attribute", r""),
+    (203, r"shadow-dom/|declarative", r"shadowRoot|[Ss]hadow root|template|adopted|opt-in|leftover|TypeError: null|declarative"),
+    (210, r"passive-by-default|handler|event-global|activation|Event-dispatch|signal|the-body", r""),
+    (211, r"dataset|aria-|createElementNS|createDocument|namespaced-attribute|Node-textContent|stringifier|insertBefore"
+          r"|moveBefore/Node|form-nameditem|attributes\.html|srcset/parse|HTMLCollection|Element-children|live-coll"
+          r"|domstringmap|Node-appendChild|webkit|url|property-names|unscopable|prototype|imperative-invokers"
+          r"|TreeWalker|NodeIterator", r""),
+    (200, r"popover|focus|activeElement|form|command|submit|reset|disabled|dialog|button|label|select|textfield|output|details"
+          r"|inert|fieldset|input-element|textarea", r""),
+    (205, r"", r""),
+]
+
+
+def group_of(page, name, message):
+    text = "%s => %s" % (name, message)
+    return next((group for group, in_page, in_text in RULES if re.search(in_page, page) and re.search(in_text, text)), None)
+
+
+def failures(path):
+    """(group, page, test name, message) of each failure "another answer" in DIRECTORIES of a run's bun-pages.jsonl."""
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            result = json.loads(line)
+            page = result["page"]
+            if not page.startswith(DIRECTORIES) or not run.is_enrolled(result):
+                continue
+            for test in result["tests"]:
+                if test["status"] != "PASS" and run.cause_of(test) == run.OTHER:
+                    message = test.get("message") or ""
+                    yield group_of(page, test["name"], message), page, test["name"], message
+
+
+def count(path):
+    return collections.Counter(group for group, *_ in failures(path))
+
+
+def table(before, after):
+    lines = ["| Group | What | Whose | %sTests failing | Days left |" % ("Failed before | " if before else ""),
+             "|---|---|---|%s---|---|" % ("---|" if before else "")]
+    for number, (title, owner, days) in GROUPS.items():
+        old, new = before.get(number, 0) if before else 0, after.get(number, 0)
+        left = "-" if days is None or not new else ("%g" % days)
+        lines.append("| [%d](#%d) | %s | %s | %s%s | %s |" % (
+            number, number, title, owner, "%s | " % format(old, ",") if before else "", format(new, ","), left))
+    lines.append("| | **All** | | %s**%s** | |" % (
+        "**%s** | " % format(sum(before.values()), ",") if before else "", format(sum(after.values()), ",")))
+    return "\n".join(lines)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("pages", help="bun-pages.jsonl of a run")
+    ap.add_argument("--before", help="bun-pages.jsonl of an earlier run, for a second column")
+    ap.add_argument("--list", type=int, help="print the tests of this group")
+    ap.add_argument("--write", action="store_true", help="write the table into docs/plans/gaps/script-dom-html.md")
+    args = ap.parse_args()
+    if args.list:
+        for group, page, name, message in failures(args.pages):
+            if group == args.list:
+                print("%s | %s => %s" % (page, name, message.replace("\n", " ")[:200]))
+        return 0
+    before = count(args.before) if args.before else None
+    after = count(args.pages)
+    text = table(before, after)
+    print(text)
+    if args.write:
+        with open(BRIEF, encoding="utf-8") as f:
+            old = f.read()
+        head, rest = old.split(BEGIN)
+        with open(BRIEF, "w", encoding="utf-8") as f:
+            f.write("%s%s\n%s\n%s%s" % (head, BEGIN, text, END, rest.split(END)[1]))
+    unknown = set(after) - set(GROUPS)
+    if unknown:
+        print("failures in no group: %s" % after[None], file=sys.stderr)
+    return 1 if unknown else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
