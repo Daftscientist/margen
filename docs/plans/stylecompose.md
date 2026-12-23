@@ -45,7 +45,7 @@ What changed since 2026-12-18 is how the code is built and tested. The crates ar
 **Landed with this package, in files it does not own** (prepared and measured on the branch, applied at the merge):
 
 - `webkit/Source/Margen/CMakeLists.txt`: the target `margen_stylecompose_plumbing`, so the engine job builds and runs the crate's engine test (16 of 16 plumbing programs).
-- `scripts/verify/wpt.py`, `tests/wpt/`: the reftest area "Generated content and the box tree" (`css/css-content/`, `css/css-pseudo/`, `css/css-lists/`, `css/css-display/`, `css/CSS2/generate/`, `css/CSS2/lists/`): 598 tests, 394 passing; the subset is at 14,345 of 16,146.
+- `scripts/verify/wpt.py`, `tests/wpt/`: the reftest area "Generated content and the box tree" (`css/css-content/`, `css/css-pseudo/`, `css/css-lists/`, `css/css-display/`, `css/CSS2/generated-content/`, `css/CSS2/lists/`): 598 tests, 394 passing when it was enrolled; the subset is at 14,345 of 16,146.
 - `scripts/verify/layouttests.py`, `scripts/verify/fetch-suites.sh`, `tests/layouttests/`: `fast/css-generated-content`, `fast/lists` and `fast/dynamic`: 34 comparisons, 23 passing (all 18 reftests of `fast/dynamic` use scripts and are recorded as excluded); the suite is at 926 of 1,108.
 - `scripts/size-budget.tsv`, `docs/SIZE.md`: the crate's row (5,550 bytes measured, limit 21,934).
 - `docs/ARCHITECTURE.md`: the layer table's row for `stylecompose` and the crate count.
