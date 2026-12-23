@@ -29,7 +29,7 @@ The numbers are those of the day. The [README's table](../../README.md#web-platf
 | Shows another document or a plugin (`iframe`, `object`, `embed`) | 280 |
 | Filled in by the test suite's own server | 186 |
 | A test of printed pages | 171 |
-| Draws on a canvas from a script | 120 |
+| Shows a `<canvas>` element, which Margen does not have yet | 120 |
 | Named as the reference of another test | 72 |
 | Shows video or audio | 71 |
 | Loads something from another host | 20 |

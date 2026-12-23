@@ -91,7 +91,7 @@ LEFT_OUT_REASONS = {
     "print": "a test of printed pages, which are not in scope yet",
     "frame": "shows another document or a plugin (iframe, object, embed), which a program with a browser layer loads",
     "media": "shows video or audio, which Margen does not play",
-    "canvas": "draws on a canvas, which needs a script",
+    "canvas": "shows a canvas element, which Margen does not have yet",
     "remote": "loads something from another host, or compares with a page there",
     "missing": "its reference is not in the fetched checkout",
     "reference": "named as the reference of another test, and web-platform-tests does not run it by itself",
