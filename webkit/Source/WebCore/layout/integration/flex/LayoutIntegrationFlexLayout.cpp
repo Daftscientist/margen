@@ -51,15 +51,16 @@ void FlexLayout::prepareFlexItemForPositionedLayout(RenderBox& flexItem)
     ASSERT(flexItem.isOutOfFlowPositioned());
     flexItem.containingBlock()->addOutOfFlowBox(flexItem);
     CheckedPtr layer = flexItem.layer();
-    FlexFormattingUtils utils { flexBox() };
-    LayoutUnit staticInlinePosition = utils.flowAwareBorderStart() + utils.flowAwarePaddingStart();
+    // The start corner of the content box, whatever the main axis is. The box is aligned from there when it is positioned (see
+    // staticPositionOffsetForPositionedChild()).
+    LayoutUnit staticInlinePosition = flexBox().startOffsetForContent();
     if (layer->staticInlinePosition() != staticInlinePosition) {
         layer->setStaticInlinePosition(staticInlinePosition);
         if (flexItem.style().hasStaticInlinePosition(flexBox().writingMode().isHorizontal()))
             flexItem.setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
     }
 
-    LayoutUnit staticBlockPosition = utils.flowAwareBorderBefore() + utils.flowAwarePaddingBefore();
+    LayoutUnit staticBlockPosition = flexBox().borderAndPaddingBefore();
     if (layer->staticBlockPosition() != staticBlockPosition) {
         layer->setStaticBlockPosition(staticBlockPosition);
         if (flexItem.style().hasStaticBlockPosition(flexBox().writingMode().isHorizontal()))
