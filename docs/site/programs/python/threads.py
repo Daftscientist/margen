@@ -4,15 +4,15 @@
 from concurrent.futures import ThreadPoolExecutor
 from margen import Window
 
-document = Window().document
-basket = document.create_element("ul")
+document = Window(html="<ul></ul>").document
+basket = document.query_selector("ul")
 
 def make_item(name):
     item = document.create_element("li")
-    item.id = name
+    item.text_content = name
     return item
 
 with ThreadPoolExecutor() as pool:
-    for item in pool.map(make_item, ["lemon", "plum"]):
-        basket.append_child(item)
-        print(item.id)
+    basket.append(*pool.map(make_item, ["Lemon", "Plum"]))
+
+print(basket.inner_html)

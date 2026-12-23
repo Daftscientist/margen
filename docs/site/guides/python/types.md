@@ -14,6 +14,8 @@ Hover over a call to see what it takes and gives back. No plugin or extra packag
 
 ## The None you must check
 
-Some calls give an element or `None`. A type checker tells you when you forgot to look.
+Some calls give an element or `None`. A type checker tells you when you forgot to look. {{Document.querySelector}} is the one you meet first.
 
-{{Node.firstChild}} and {{Element.downcast as Element.downcast}} are the ones you meet first.
+## Ask for one kind of element
+
+{{Document.querySelector}} promises an `Element`. Check with `isinstance`, as above, and the checker knows that a link has an {{HTMLAnchorElement.href}}.

@@ -3,12 +3,12 @@
 
 import subprocess
 
-from margen import Element, Event, EventListener, Window
+from margen import Window
 
 html = open("shop.html").read()
 
 def sell_out(event):
-    Element.downcast(event.current_target).class_list.add("sold")
+    event.target.class_list.add("sold")
 
 # [step open]
 window = Window(html=html)
@@ -17,10 +17,10 @@ subprocess.run(["html-to-png", "--scale", "2", "shop.html", "shop.png"])
 # [step add]
 lemon = window.document.create_element("button")
 # [step tap]
-lemon.add_event_listener("click", EventListener(sell_out))
+lemon.add_event_listener("click", sell_out)
 # [step end]
 
 lemon.id = "lemon"
-window.document.first_child.append_child(lemon)
-lemon.dispatch_event(Event("click"))
-print(lemon.id, lemon.class_list.value)
+window.document.body.append(lemon)
+lemon.click()
+print(lemon.id, lemon.class_name)

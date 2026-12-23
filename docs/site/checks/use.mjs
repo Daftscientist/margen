@@ -84,8 +84,8 @@ await visit("another language keeps the place you scrolled to", DESK, "rust/refe
   assert.equal(await tab.run("location.hash"), "#setAttribute");
 });
 
-await visit("a member that the other language lacks is named, with the way to the status page", PHONE, "python/reference/Element.html#innerHTML", async (tab) => {
-  assert.equal(await tab.run("document.querySelector('.lacks').textContent"), "innerHTML is not in Python yet.");
+await visit("a member that the other language lacks is named, with the way to the status page", PHONE, "bun/reference/Window.html#batch", async (tab) => {
+  assert.equal(await tab.run("document.querySelector('.lacks').textContent"), "batch is not in Bun yet.");
   assert.equal(await tab.run("location.hash"), "");
   await tab.click(".lacks a");
   await at(tab, "/status.html");
@@ -109,9 +109,9 @@ await visit("the cross stays in sight while the menu scrolls", PHONE, "rust/refe
   await tab.until("!document.querySelector('.drawer').open && !!document.querySelector('.columns > #site-menu')");
 });
 
-await visit("a type in a signature leads to its page", PHONE, "python/reference/EventTarget.html#addEventListener", async (tab) => {
-  await tab.click("#addEventListener .sig a");
-  await at(tab, "/python/reference/EventListener.html");
+await visit("a type in a signature leads to its page", PHONE, "python/reference/EventTarget.html#dispatchEvent", async (tab) => {
+  await tab.click("#dispatchEvent .sig a");
+  await at(tab, "/python/reference/Event.html");
 });
 
 for (const [language, query, address] of [["python", "get_attribute", "getAttribute"], ["python", "getAttribute", "getAttribute"], ["c", "margen_element_get_attribute", "getAttribute"], ["cpp", "querySelector", "querySelector"], ["bun", "classList", "classList"], ["rust", "query selector all", "querySelectorAll"], ["rust", "Element.id", "id"], ["cpp", "DOMTokenList::remove", "remove"]]) {
@@ -138,11 +138,11 @@ for (const [language, query, title] of [["python", "ModuleNotFoundError", "Insta
 await visit("the search says what a language does not have yet", DESK, "python/index.html", async (tab) => {
   await tab.key("/", "Slash", 191);
   await tab.until("document.querySelector('#search-hits a')");
-  await type(tab, "querySelector");
+  await type(tab, "offsetWidth");
   await tab.until("document.querySelector('#search-hits a span')?.textContent === 'Not in Python yet'");
   await tab.key("Enter", "Enter", 13);
-  await at(tab, "/python/read.html");
-  assert.equal(await tab.run("location.hash"), "#not-yet", "the guide says what to do meanwhile");
+  await at(tab, "/status.html");
+  assert.equal(await tab.run("location.hash"), "#what-works-in-each-language");
 });
 
 for (const [language, pasted, address] of [["python", 'page.class_list.add("big.red")', "/python/reference/DOMTokenList.html#add"], ["rust", "set_text_content", "/rust/reference/Node.html#textContent"], ["bun", 'new Event("click", { bubbles: true })', "/bun/reference/Event.html"], ["cpp", "DomException", "/cpp/errors.html#the-exception"]]) {

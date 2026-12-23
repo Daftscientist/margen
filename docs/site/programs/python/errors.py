@@ -3,18 +3,15 @@
 
 import margen
 
-document = margen.Window().document
+document = margen.Window(html="<ul><li>Lemon</li></ul>").document
 
 try:
-    document.create_element("not a name")
-except margen.InvalidCharacterError as error:
+    document.query_selector("li[")
+except margen.DOMSyntaxError as error:
     print(error.name, error.code)
 
-card = document.create_element("article")
-title = document.create_element("h2")
-card.append_child(title)
-
+fruit = document.query_selector("ul")
 try:
-    title.append_child(card)
-except margen.DomException as error:
+    fruit.first_child.append(fruit)
+except margen.DOMException as error:
     print(error.name)

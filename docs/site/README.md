@@ -36,7 +36,7 @@ The [docs workflow](../../.github/workflows/docs.yml) does the same on every pus
 
 ```text
 ---
-title: Read a page
+title: Find and read
 group: Tasks
 order: 1
 summary: One line for the cards that link here.
@@ -51,16 +51,16 @@ Put the program first and explain it after. In the body:
 
 | Write | To get |
 |---|---|
-| `{{program read}}` | The program `programs/<language>/read.*` and what it printed |
+| `{{program find}}` | The program `programs/<language>/find.*` and what it printed |
 | `{{program quickstart as src/main.rs}}` | The same, under the name a reader saves it as |
 | `{{output executable}}` | Only what a program printed |
 | `{{file cmake/CMakeLists.txt}}` | A file of `programs/` |
 | `{{picture shop}}` | A picture that Margen drew |
 | `{{diagram threads}}` | A drawing from `diagrams/` |
 | `{{Element.querySelector}}` | The member's name in the page's language, linked to its reference |
-| `{{Element.downcast as Element.downcast(node)}}` | The same link, in your words |
+| `{{Event.constructor as bubbles=True}}` | The same link, in your words |
 | `{{errors}}` | Every error the language's calls can give, folded |
-| `[Read a page](read.md)` | A link to another guide |
+| `[Find and read](find.md)` | A link to another guide |
 
 `margen-docgen check` holds every guide to these rules:
 

@@ -57,8 +57,8 @@ pub fn badge(docs: &Docs, tile: &str) -> Result<String, String> {
 
 /// The jobs of the first table, with the guides that explain them (the first one a language has is linked).
 const JOBS: &[(&str, Proof, &str)] = &[
-    ("Open HTML and XML", Proof::Member("Window", "constructor"), "read find"),
-    ("Read names and attributes", Proof::Member("Element", "getAttribute"), "read find"),
+    ("Open HTML and XML", Proof::Member("Window", "constructor"), "find"),
+    ("Read names and attributes", Proof::Member("Element", "getAttribute"), "find"),
     ("Read and write text", Proof::Member("Node", "textContent"), "find"),
     ("Change the page", Proof::Member("Node", "appendChild"), "change"),
     ("Listen to events", Proof::Member("EventTarget", "addEventListener"), "events"),
@@ -90,8 +90,9 @@ pub const SEARCH: &[(&str, &str)] = &[
 pub struct Facts {
     /// The "Status" table: a part, and what it does today.
     pub parts: Vec<(String, String)>,
-    /// The web-platform-tests table: area, passing, enrolled, share passing, share of all tests covered.
-    pub tests: Vec<[String; 5]>,
+    /// The web-platform-tests table: area, engine tests passing ("1 of 2") and their share, script tests passing and
+    /// their share, share of all test files covered.
+    pub tests: Vec<[String; 6]>,
     pub measured: String,
 }
 
@@ -107,8 +108,8 @@ impl Facts {
         }
         let results = readme.split("<!-- wpt-results:begin -->").nth(1).and_then(|t| t.split("<!-- wpt-results:end -->").next()).ok_or("README.md has no wpt-results marks")?;
         for row in table(results).skip(1) {
-            if let [area, passing, enrolled, share, _, _, coverage] = row.as_slice() {
-                facts.tests.push([area.clone(), passing.clone(), enrolled.clone(), share.clone(), coverage.clone()].map(|c| c.replace("**", "")));
+            if let [area, engine, engine_share, scripts, scripts_share, _, coverage] = row.as_slice() {
+                facts.tests.push([area, engine, engine_share, scripts, scripts_share, coverage].map(String::clone).map(|c| c.replace("**", "")));
             }
         }
         facts.measured = results.split("Measured on ").nth(1).and_then(|t| t.split(' ').next()).unwrap_or_default().to_string();
@@ -271,16 +272,18 @@ fn tests(docs: &Docs) -> Piece {
     let all = docs.facts.tests.iter().find(|r| r[0] == "All");
     let mut html = markdown::heading(2, id, title);
     let mut md = format!("## {title}\n\n");
-    if let Some([_, passing, enrolled, share, coverage]) = all {
-        let text = format!("Browsers share a big set of tests, the web platform tests. Margen passes **{share}** of the {enrolled} it runs, which is {passing}. Those come from {coverage} of the test files that matter to it.");
+    if let Some([_, engine, engine_share, scripts, scripts_share, coverage]) = all {
+        let text = format!("Browsers share a big set of tests, the web platform tests. Margen passes **{engine_share}** of those that need no script, {engine}. It passes **{scripts_share}** of those that are scripts, {scripts}. Both come from {coverage} of the test files that matter to it.");
         write!(html, "<p>{}</p>", markdown::inline(&text)).unwrap();
         writeln!(md, "{text}\n").unwrap();
     }
     html.push_str("<ul class=\"bars\">");
-    writeln!(md, "| Area | Passing | Of | Share |\n|---|---|---|---|").unwrap();
-    for [area, passing, enrolled, share, _] in docs.facts.tests.iter().filter(|r| r[0] != "All" && r[2] != "0") {
-        write!(html, "<li><span>{}</span><b>{share}</b><i style=\"--share:{share}\"></i><small>{passing} of {enrolled}</small></li>", escape(area)).unwrap();
-        writeln!(md, "| {area} | {passing} | {enrolled} | {share} |").unwrap();
+    writeln!(md, "| Area | Without a script | Share | Scripts | Share |\n|---|---|---|---|---|").unwrap();
+    for [area, engine, engine_share, scripts, scripts_share, _] in docs.facts.tests.iter().filter(|r| r[0] != "All") {
+        // An area without tests of the first kind shows its scripts.
+        let (share, small) = if engine.starts_with(|c: char| c.is_ascii_digit()) { (engine_share, format!("{engine}, scripts {scripts_share}")) } else { (scripts_share, format!("{scripts} scripts")) };
+        write!(html, "<li><span>{}</span><b>{share}</b><i style=\"--share:{share}\"></i><small>{small}</small></li>", escape(area)).unwrap();
+        writeln!(md, "| {area} | {engine} | {engine_share} | {scripts} | {scripts_share} |").unwrap();
     }
     let note = format!("Measured on {}.", docs.facts.measured);
     write!(html, "</ul><p class=\"note\">{note}</p>").unwrap();
@@ -294,10 +297,10 @@ mod tests {
 
     #[test]
     fn the_readme_tables_are_read() {
-        let readme = "# x\n\n## Status\n\n| Part | Today |\n|---|---|\n| Paint | Simple pages |\n\n<!-- wpt-results:begin -->\n| Area | p | e | c | f | a | v |\n|---|---:|---:|---:|---:|---:|---:|\n| **All** | **1** | **2** | **50%** | **1** | **9** | **3%** |\n\nMeasured on 2026-01-02 at\n<!-- wpt-results:end -->\n";
+        let readme = "# x\n\n## Status\n\n| Part | Today |\n|---|---|\n| Paint | Simple pages |\n\n<!-- wpt-results:begin -->\n| Area | e | c | s | c | f | v |\n|---|---:|---:|---:|---:|---:|---:|\n| **All** | **1 of 2** | **50%** | **3 of 4** | **75%** | **1 of 9** | **3%** |\n\nMeasured on 2026-01-02 at\n<!-- wpt-results:end -->\n";
         let facts = Facts::read(readme).unwrap();
         assert_eq!(facts.parts, [("Paint".to_string(), "Simple pages".to_string())]);
-        assert_eq!(facts.tests, [["All", "1", "2", "50%", "3%"].map(String::from)]);
+        assert_eq!(facts.tests, [["All", "1 of 2", "50%", "3 of 4", "75%", "3%"].map(String::from)]);
         assert_eq!(facts.measured, "2026-01-02");
     }
 

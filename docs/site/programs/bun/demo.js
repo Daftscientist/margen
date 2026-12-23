@@ -2,12 +2,12 @@
 // Copyright (c) 2026 Margen contributors
 
 import { $ } from "bun";
-import { Element, Event, Window } from "margen";
+import { Window } from "margen";
 
 const html = await Bun.file("shop.html").text();
 
 function sellOut(event) {
-  Element.downcast(event.currentTarget).classList.add("sold");
+  event.target.classList.add("sold");
 }
 
 // [step open]
@@ -21,6 +21,6 @@ lemon.addEventListener("click", sellOut);
 // [step end]
 
 lemon.id = "lemon";
-window.document.firstChild.appendChild(lemon);
-lemon.dispatchEvent(new Event("click"));
-console.log(lemon.id, lemon.classList.value);
+window.document.body.append(lemon);
+lemon.click();
+console.log(lemon.id, lemon.className);

@@ -1,0 +1,36 @@
+# Expected results of the script tests in uievents/ (scripts/verify/wpt_script_baseline.py has the format).
+interface/click-event.htm	0/1	8IfJ
+keyboard/keydown-input-events.html	0/3	47DEaYDhsDIr
+keyboard/keypress-not-fired-for-modifier-shortcuts.html	0/2	Vv0TcVKg
+keyboard/modifier-keys-combinations.html	0/4	Ib0zMu8WaivXwime
+keyboard/modifier-keys.html	0/4	HAqLKm6cTyKklC_c
+legacy-domevents-tests/approved/dispatchEvent.click.checkbox.html	0/2	47DEIs4h
+legacy-domevents-tests/approved/stopImmediatePropagation.effect.html	0/1	R39O
+legacy-domevents-tests/approved/stopPropagation.deferred.effect.html	0/1	sI4G
+legacy-domevents-tests/submissions/Microsoft/converted/EventListener.dispatch.new.event.html	0/1	a7At
+mouse/attributes.html	0/1	34xi
+mouse/mouse_boundary_events_after_reappending_last_over_target.tentative.html	0/11	-qUM6AS17o6L8_TtGj5xGyKSNYOaS0VoUgiW_C0iqOEs
+mouse/mouse_boundary_events_after_removing_last_over_element.html	0/2	4wKKLqQO
+mouse/mouse_boundary_events_modifier_no_mouse_movement.html	0/2	JCWnMZkC
+mouse/mouse_boundary_events_on_image_map.html	0/8	8mgBM013gEkJktDmnoeTt21uuQxZzplC
+mouse/mouseevent-constructor-button-range.html	0/59	0EdN0Eea0tpp2nm55FTu5IPb6bX87-_i8OM68XWX8z6QAruEB23aEUH_EfyqGptlI3hTI7vIJ2tZKt4aLzU3P5WlPMTXPbZoPypPQrMsRD9BSjAnTAs9V19pV4hcVD96aOdZadjLb2FabDpTcrIggC60irwBj4eajGfDjlzFkzXSluBfmhI7ox03pYJ_qLJnr0-kr4CdrK-JrU_nrc-VuhRAvz7FwAJwwnXpxEenxjct
+mouse/mousemove-action-interpolation.html	0/1	EZ6q
+mouse/mousemove_prevent_default_action.html	0/2	7i-XyLhL
+mouse/mouseover-at-removing-mousedown-target.html	0/30	-vO61IRf1P0n2rii4eGK80s3D0n5GNSrHiqMJjzLMQ_2NEYFNR7PPRJSTIshUNYZVBfTWbpLWf2NZpBMcNMsdF0egpuxiEVNmHBPnh2jqUTBtrYrvsVEyOIL
+mouse/synthetic-mouse-enter-leave-over-out-button-state-after-target-removed.tentative.html	1/3	aSmv
+	F	Removing an element at mousedown
+	F	Removing an element at mouseup
+order-of-events/mouse-events/click-cancel.html	0/1	z0dl
+order-of-events/mouse-events/click-on-body.html	0/1	r5iy
+order-of-events/mouse-events/click-on-div.html	0/1	SvKC
+order-of-events/mouse-events/click-on-html.html	0/1	Z0Mz
+order-of-events/mouse-events/wheel-multiple-sources-deadlock.html	0/1	1TxL
+textInput/api.html	1/9	azyM
+	F	No constructor
+	F	case sensitivity: textInput vs textinput
+	F	document.CreateEvent('Te…totype chain~7hSe
+	F	execCommand('insertText'…, <textarea>~ygjY
+	F	execCommand('insertText'…a'), <input>~yP6-
+	F	execCommand('insertText'…editable="">~_CAw
+	F	initTextEvent('foo')
+	F	initTextEvent('foo', tru…ndow, 'bar')~B39I

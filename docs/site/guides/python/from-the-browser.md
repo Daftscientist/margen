@@ -10,8 +10,8 @@ short: The names are the web's, written with underscores. Properties stay proper
 
 ## What else changes
 
-- Wrap a function in {{EventListener}} before you add it.
-- {{Event.constructor as Event("click", EventInit(bubbles=True))}} replaces the object in braces.
-- {{Element.downcast as Element.downcast(node)}} turns a node into an element.
+- {{Event.constructor as Event("click", bubbles=True)}} replaces the object in braces. {{EventTarget.addEventListener}} takes a dictionary: `{"once": True}`.
+- A list is a Python sequence: loop over it, index it, slice it.
+- {{Range.constructor as Range(document)}} and its like take the document first, because there may be many.
 - `None` takes the place of `null`.
 - There is no `document` out of nowhere. It belongs to a window.

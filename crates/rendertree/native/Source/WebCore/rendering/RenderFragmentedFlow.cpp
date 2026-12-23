@@ -364,7 +364,18 @@ LayoutUnit RenderFragmentedFlow::pageLogicalHeightForOffset(LayoutUnit offset) c
     if (!fragment)
         return 0;
 
-    return fragment->pageLogicalHeight();
+    return fragment->pageLogicalHeightForOffset(offset);
+}
+
+bool RenderFragmentedFlow::fragmentsHaveUniformLogicalHeight() const
+{
+    if (!m_fragmentsHaveUniformLogicalHeight)
+        return false;
+    for (auto& fragment : m_fragmentList) {
+        if (!fragment.hasUniformPageLogicalHeight())
+            return false;
+    }
+    return true;
 }
 
 LayoutUnit RenderFragmentedFlow::pageRemainingLogicalHeightForOffset(LayoutUnit offset, PageBoundaryRule pageBoundaryRule) const
@@ -374,7 +385,10 @@ LayoutUnit RenderFragmentedFlow::pageRemainingLogicalHeightForOffset(LayoutUnit 
         return 0;
 
     LayoutUnit pageLogicalTop = fragment->pageLogicalTopForOffset(offset);
-    LayoutUnit pageLogicalHeight = fragment->pageLogicalHeight();
+    LayoutUnit pageLogicalHeight = fragment->pageLogicalHeightForOffset(offset);
+    // The height of the page may not be known yet.
+    if (!pageLogicalHeight)
+        return 0;
     LayoutUnit pageLogicalBottom = pageLogicalTop + pageLogicalHeight;
     LayoutUnit remainingHeight = pageLogicalBottom - offset;
     if (pageBoundaryRule == IncludePageBoundary) {

@@ -19,6 +19,17 @@ ${CC:-cc} -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic \
 MARGEN_CONFORMANCE_REPORT=$build/conformance.txt "$build/conformance" "$here/../conformance/cases.json"
 python3 "$here/../conformance/check.py" c "$build/conformance.txt"
 
+# The web suite (conformance/web-cases.json), written as a C program. Only the engine has all of the API it uses.
+if [ $# -gt 0 ]; then
+    python3 "$here/../conformance/web_cases.py" c "$build/web.c"
+    ${CC:-cc} -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic \
+        -I"$root/crates/margen/include" -I"$root/crates/domtree/webapi" -I"$root/crates/markdom/webapi" \
+        -I"$root/crates/cssstyle/webapi" -I"$root/crates/internal/margen-abi/include" \
+        -o "$build/web" "$build/web.c" "$library" -Wl,-rpath,"$(dirname "$library")"
+    MARGEN_WEB_CONFORMANCE_REPORT=$build/web-conformance.txt "$build/web"
+    python3 "$here/../conformance/check.py" --web c "$build/web-conformance.txt"
+fi
+
 # The C semantics suite (test/semantics.c: ownership, strings, errors, callbacks, threads), under AddressSanitizer and
 # UndefinedBehaviorSanitizer when the compiler has them. SANITIZE=none builds it without.
 sanitize=${SANITIZE:-address,undefined}

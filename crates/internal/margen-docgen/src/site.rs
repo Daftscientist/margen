@@ -136,7 +136,7 @@ fn language_home(docs: &Docs, lang: Lang) -> Piece {
 fn languages(docs: &Docs, paths: &[String], page: &Page) -> String {
     let rest = page.section.lang().and_then(|_| page.path.split_once('/')).map(|(_, r)| r);
     // One subject under the names that the languages give it.
-    const SUBJECTS: &[&[&str]] = &[&["read", "find"], &["async", "threads"], &["memory", "lifetimes", "ownership"]];
+    const SUBJECTS: &[&[&str]] = &[&["async", "threads"], &["memory", "lifetimes", "ownership"]];
     let twins = |rest: &str| SUBJECTS.iter().find(|names| names.contains(&rest)).copied().unwrap_or_default().iter().map(|name| name.to_string());
     let learn = docs.guides.iter().find(|g| g.lang.is_none() && g.path() == page.path);
     let mut out = String::new();
@@ -332,8 +332,8 @@ pub fn search_index(docs: &Docs, lang: Lang, pages: &[Page]) -> String {
     let errors = anchors("errors");
     if let Some((page, _)) = errors.as_ref().filter(|_| lang != Lang::C) {
         let first = page.html().headings.iter().find(|h| h.level == 2).map(|h| format!("#{}", h.id)).unwrap_or_default();
-        push(&["DomException", &format!("{}.html{first}", page.path), "Error", &markdown::plain(&page.summary), "DOMException"]);
-        names.insert("DomException".into());
+        push(&[refpages::error_class(lang), &format!("{}.html{first}", page.path), "Error", &markdown::plain(&page.summary), "DOMException"]);
+        names.insert(refpages::error_class(lang).into());
     }
     for (_, interface, sentence) in refpages::interfaces(docs, lang) {
         let name = refpages::title(lang, interface);
@@ -381,36 +381,24 @@ pub fn search_index(docs: &Docs, lang: Lang, pages: &[Page]) -> String {
             push(&[code, &format!("{path}#status-codes"), library::TITLE, &format!("Status {number}."), ""]);
         }
     }
-    // What the web has, C has already and this language does not.
+    // What the web has, C has already and this language does not, unless a guide says what takes its place.
     let missing = format!("Not in {} yet", lang.title());
-    let not_yet = |slug: &str| anchors(slug).filter(|(_, html)| html.contains("id=\"not-yet\"")).map(|(page, _)| format!("{}.html#not-yet", page.path));
-    let (reading, events) = (not_yet("read"), not_yet("events"));
-    let mut shown: BTreeMap<&str, Option<&str>> = BTreeMap::new();
+    let known = |word: &str| docs.surface.find(lang, word).is_some() || docs.guides.iter().any(|g| g.lang == Some(lang) && g.search.split(", ").any(|w| w == word));
+    let mut shown: BTreeSet<&str> = BTreeSet::new();
     for (_, interface, _) in refpages::interfaces(docs, Lang::C) {
-        // What you would read a page or hear of events with is explained by the guide to that; the rest by the status page.
-        let to = match interface {
-            "Node" | "Document" | "Element" | "Text" | "CharacterData" | "NodeList" | "HTMLCollection" => reading.as_deref(),
-            "Event" | "EventTarget" => events.as_deref(),
-            _ => None,
-        };
-        if docs.surface.members(lang, interface).is_none() {
-            shown.insert(interface, to);
+        if docs.surface.members(lang, interface).is_none() && !known(interface) {
+            shown.insert(interface);
         }
-        for m in docs.surface.members(Lang::C, interface).into_iter().flat_map(|m| m.keys()).filter(|m| *m != "constructor" && docs.surface.find(lang, m).is_none()) {
-            let to = if m == "click" { events.as_deref() } else { to };
-            let place = shown.entry(m).or_default();
-            *place = place.or(to);
-        }
+        shown.extend(docs.surface.members(Lang::C, interface).into_iter().flat_map(|m| m.keys()).map(String::as_str).filter(|m| *m != "constructor" && !known(m)));
     }
     // A name of the web that leads to a guide of another language is no less missing here.
-    let known = |word: &str| docs.surface.find(lang, word).is_some() || docs.guides.iter().any(|g| g.lang == Some(lang) && g.search.contains(word));
     for word in docs.guides.iter().filter(|g| g.lang != Some(lang)).flat_map(|g| g.search.split(", ")) {
         if word.starts_with(|c: char| c.is_ascii_lowercase()) && word.contains(|c: char| c.is_ascii_uppercase()) && word.chars().all(|c| c.is_ascii_alphanumeric()) && !known(word) {
-            shown.entry(word).or_default();
+            shown.insert(word);
         }
     }
-    for (name, to) in shown {
-        push(&[name, to.unwrap_or("status.html#what-works-in-each-language"), &missing, "", ""]);
+    for name in shown {
+        push(&[name, "status.html#what-works-in-each-language", &missing, "", ""]);
     }
     format!("[\n{}\n]\n", entries.join(",\n"))
 }

@@ -1,2 +1,2 @@
-InvalidCharacterError 5
+SyntaxError 12
 HierarchyRequestError

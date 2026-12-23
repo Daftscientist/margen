@@ -22,9 +22,6 @@ use std::collections::BTreeMap;
 use std::fmt::Write;
 use std::path::Path;
 
-/// The languages whose program is generated. Python and Bun have few members, and their examples are written by hand.
-pub const GENERATED: [Lang; 3] = [Lang::Rust, Lang::Cpp, Lang::C];
-
 /// Where the program of a language is, below `docs/site/programs`.
 pub fn path(lang: Lang) -> &'static str {
     match lang {
@@ -39,7 +36,7 @@ pub fn path(lang: Lang) -> &'static str {
 #[derive(Default)]
 pub struct Sources {
     /// `objects.tsv`: "Interface" or "Interface variable" → the interface of its loose names, and the code.
-    objects: BTreeMap<String, (String, String)>,
+    pub(crate) objects: BTreeMap<String, (String, String)>,
     /// `examples.txt`: "Interface.member" → the example.
     examples: BTreeMap<String, String>,
     /// `values.tsv`: "attribute" or "Interface.attribute" → a value to set.
@@ -163,7 +160,9 @@ fn start(lang: Lang) -> &'static str {
     match lang {
         Lang::C => include_str!("trials/start.c"),
         Lang::Rust => include_str!("trials/start.rs"),
-        _ => include_str!("trials/start.cpp"),
+        Lang::Cpp => include_str!("trials/start.cpp"),
+        Lang::Python => include_str!("trials/start.py"),
+        Lang::Bun => include_str!("trials/start.js"),
     }
 }
 
@@ -173,7 +172,9 @@ fn more(lang: Lang) -> &'static str {
     match lang {
         Lang::C => include_str!("trials/more.c"),
         Lang::Rust => include_str!("trials/more.rs"),
-        _ => include_str!("trials/more.cpp"),
+        Lang::Cpp => include_str!("trials/more.cpp"),
+        Lang::Python => include_str!("trials/more.py"),
+        Lang::Bun => include_str!("trials/more.js"),
     }
 }
 
@@ -270,9 +271,10 @@ impl Makers<'_> {
             let name = example::var_ident(self.lang, &v.name);
             let made = match (interface.as_str(), self.lang) {
                 ("Document", Lang::C) => "margen_window_document(window)".to_string(),
+                ("Document", Lang::Python | Lang::Bun) => "window.document".to_string(),
                 ("Document", _) => "window.document()".to_string(),
                 _ => {
-                    let f = self.of(&v.name, interface)?;
+                    let f = local(self.lang, &self.of(&v.name, interface)?);
                     if self.lang == Lang::Rust { format!("{f}(window)?") } else { format!("{f}(window)") }
                 }
             };
@@ -321,7 +323,22 @@ impl Makers<'_> {
                 let result = if down { format!("{}::downcast(&made).expect(\"this kind of object\")", title(interface)) } else if up { format!("{}::clone(&made)", title(interface)) } else { "made".into() };
                 writeln!(out, "    Ok({result})\n}}").unwrap();
             }
-            _ => {
+            // Every object already has the class of its own interface.
+            Lang::Python => {
+                writeln!(out, "def {function}(window):").unwrap();
+                for (name, _, value) in arguments {
+                    writeln!(out, "    {name} = {value}").unwrap();
+                }
+                writeln!(out, "{}    return made\n", indent(&steps.render(api, self.lang))).unwrap();
+            }
+            Lang::Bun => {
+                writeln!(out, "function {}(window) {{", local(self.lang, function)).unwrap();
+                for (name, _, value) in arguments {
+                    writeln!(out, "  const {name} = {value};").unwrap();
+                }
+                writeln!(out, "{}  return made;\n}}", javascript(&steps.render(api, self.lang))).unwrap();
+            }
+            Lang::Cpp => {
                 writeln!(out, "static margen::{} {function}(margen::Window& window)\n{{", title(interface)).unwrap();
                 for (name, _, value) in arguments {
                     writeln!(out, "    auto {name} = {value};").unwrap();
@@ -348,6 +365,20 @@ fn c_arguments(example: &Resolved, made: &[(String, String, String)]) -> String 
 
 fn indent(text: &str) -> String {
     text.lines().map(|l| if l.is_empty() { "\n".to_string() } else { format!("    {l}\n") }).collect()
+}
+
+/// A function's name as the language writes it.
+fn local(lang: Lang, function: &str) -> String {
+    if lang != Lang::Bun {
+        return function.to_string();
+    }
+    let mut parts = function.split('_');
+    parts.next().unwrap_or_default().to_string() + &parts.filter(|p| !p.is_empty()).map(|p| p[..1].to_uppercase() + &p[1..]).collect::<String>()
+}
+
+/// An example's lines in a function of the JavaScript program, without the `!` that only TypeScript knows.
+fn javascript(text: &str) -> String {
+    text.lines().map(|l| if let Some(call) = l.strip_suffix("!;") { format!("  {call};\n") } else { format!("  {l}\n") }).collect()
 }
 
 /// The program that runs every example of a language.
@@ -378,7 +409,24 @@ pub fn program(docs: &Docs, lang: Lang) -> Result<String, String> {
                 functions.push_str("    Ok(())\n}\n\n");
                 writeln!(calls, "    run(\"{name}\", {function});").unwrap();
             }
-            _ => {
+            Lang::Python => {
+                writeln!(functions, "def {function}(window):").unwrap();
+                for (n, _, value) in &arguments {
+                    writeln!(functions, "    {n} = {value}").unwrap();
+                }
+                write!(functions, "    # [example {name}]\n{}    # [example end]\n\n\n", indent(&shown.render(api, lang))).unwrap();
+                writeln!(calls, "run(\"{name}\", {function})").unwrap();
+            }
+            Lang::Bun => {
+                let function = local(lang, &function);
+                writeln!(functions, "function {function}(window) {{").unwrap();
+                for (n, _, value) in &arguments {
+                    writeln!(functions, "  const {n} = {value};").unwrap();
+                }
+                write!(functions, "  // [example {name}]\n{}  // [example end]\n}}\n\n", javascript(&shown.render(api, lang))).unwrap();
+                writeln!(calls, "run(\"{name}\", {function});").unwrap();
+            }
+            Lang::Cpp => {
                 writeln!(functions, "static void {function}([[maybe_unused]] margen::Window& window)\n{{").unwrap();
                 for (n, _, value) in &arguments {
                     writeln!(functions, "    auto {n} = {value};").unwrap();
@@ -395,14 +443,29 @@ pub fn program(docs: &Docs, lang: Lang) -> Result<String, String> {
         let function = format!("{}_{}", naming::snake(interface), naming::snake(member));
         match lang {
             Lang::C => writeln!(calls, "    begin(\"{name}\", &window);\n    end({function}(window));").unwrap(),
+            Lang::Python => writeln!(calls, "run(\"{name}\", {function})").unwrap(),
+            Lang::Bun => writeln!(calls, "run(\"{name}\", {});", local(lang, &function)).unwrap(),
             _ => writeln!(calls, "    run(\"{name}\", {function});").unwrap(),
         }
     }
     let makers: String = makers.functions.iter().map(|(_, text)| format!("{text}\n")).collect();
+    // Python's functions stand two lines apart.
+    let functions = if lang == Lang::Python { format!("\n{functions}") } else { functions };
     let main = match lang {
         Lang::C => format!("int main(void)\n{{\n    margen_window* window = NULL;\n{calls}    return 0;\n}}\n"),
         Lang::Rust => format!("fn main() {{\n{calls}}}\n"),
-        _ => format!("int main()\n{{\n{calls}}}\n"),
+        Lang::Cpp => format!("int main()\n{{\n{calls}}}\n"),
+        Lang::Python | Lang::Bun => calls,
     };
-    Ok(format!("{}\n{makers}{}\n{functions}{main}", start(lang), more(lang)))
+    let body = format!("{makers}{}\n{functions}{main}", more(lang));
+    let start = match lang {
+        // `Event` and its like are names of JavaScript's own too, so the program says which ones it means.
+        Lang::Bun => {
+            let named = |i: &str| body.contains(&format!("new {i}(")) || body.contains(&format!(" {i}."));
+            let names: Vec<&str> = docs.surface.interfaces(lang).into_iter().filter(|i| matches!(*i, "Element" | "Window") || named(i)).collect();
+            start(lang).replace("NAMES", &names.join(", "))
+        }
+        _ => start(lang).to_string(),
+    };
+    Ok(format!("{start}\n{body}"))
 }

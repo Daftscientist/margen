@@ -1,16 +1,19 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 
-from margen import Element, Window
+from margen import Window
+from margen.cssstyle import Style
 
-html = "<html lang=en><h1>Hi</h1>"
-window = Window(html=html)
-root = window.document.first_child
-page = Element.downcast(root)
+html = """
+  <style>.on { color: red }</style>
+  <h1>Hello</h1>"""
+window = Window(html=html, engines=[Style()])
 
-page.class_list.add("dark")
-page.set_attribute("lang", "fr")
+page = window.document
+title = page.query_selector("h1")
+title.text_content = "Hello from Python"
+title.class_list.add("on")
 
-print(page.tag_name)
-print(page.class_list.value)
-print(page.get_attribute("lang"))
+style = window.get_computed_style(title)
+print(title.text_content)
+print(style.color)

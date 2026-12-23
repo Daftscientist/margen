@@ -1028,7 +1028,7 @@ Measure each crate's release archive to locate growth and separately measure the
 - **Release profile, not debug.** The crates' tests under the sanitizers build with `--release`, as `margen-build` does: a debug build (WebKit's assertions on) does not link today, because the logging the assertions use (`WebCore::notImplementedLoggingChannel`, `operator<<` for `ScrollBehavior`) is not in any crate. WebKit's assertions are therefore not exercised. Recorded in [STUBS.md](STUBS.md).
 - **A suppression list for known, harmless undefined behaviour (`.depot/ubsan.supp`), and no `-fno-sanitize` flags.** Running every crate's tests and the fuzz targets found seven kinds of report, in WTF, in layout and in the CSS parser, that are undefined by the standard and harmless on the supported CPUs: null pointers passed to `memcpy` with size 0, misaligned loads in the fast string comparison, a misaligned `String` reference in the inline display box, the hash tables' "deleted" address cast to a pointer, and a NaN converted to `long`, a number too large for `int` in the CSS number pool. A flag such as `-fno-sanitize=nonnull-attribute` would silence that check everywhere, including the places where a null really is a bug. The list names the files, says why, and says what removes each entry; the fixes are in `margen-wtf` and the layout code, not owned by this work. The build is not made with `-fno-sanitize-recover`, so that a suppressed report lets the program go on; `halt_on_error=1` stops it on every other report. Alternative: fix the three sites now (rejected for this work: they are in files another package owns).
 - **Findings that are not fixed here are reported with a patch, not worked around.** The first fuzz run found two bugs in Margen's own FFI shims (property-name lookup in `cssparse`, and `Document::create_element` in `domtree`; described in [FUZZING.md](FUZZING.md)). The owners applied the fixes in #139 and moved the input to `fuzz/regressions/css_values/`.
-- **CI needs three Depot settings and skips without them.** The jobs print a notice and stop, rather than fail, in a clone or fork that has no Depot account. Fork pull requests are not run (they have no secrets).
+- **CI needs three Depot settings and skips without them.** The jobs print a notice and stop, rather than fail, in a clone or fork that has no Depot account. Fork pull requests are not run (they have no secrets). *Replaced on 2026-12-22: the jobs need no secret and never skip themselves ("every check runs on GitHub's own runners", below).*
 - **OSS-Fuzz files are ready, not submitted.** `fuzz/oss-fuzz/` has the three files OSS-Fuzz asks for. They need a maintainer's contact address (left empty) and a pull request to google/oss-fuzz; `build.sh` follows the Depot job and has not been run in OSS-Fuzz's own image. Only AddressSanitizer is listed there: UndefinedBehaviorSanitizer would report the sites above until they are fixed, because OSS-Fuzz cannot read `.depot/ubsan.supp`.
 - **`upstream-sync.py` maps files, it does not merge.** It reads where a file lives from its path and `PROVENANCE.tsv`, creates one patch per file and commit, and applies it with `git apply` if it fits, with the surrounding lines ignored if it nearly fits, and not at all otherwise (it writes the patch for a person). Alternatives: `git cherry-pick` or `git merge` of an upstream remote (rejected: the file paths and the history differ, so git cannot match the files up), or a rebase of the whole tree onto each WebKit release (rejected: Margen has cut and changed too much of WebCore for that to be cheaper than going through the security fixes). What counts as a security fix is decided from the commit message's wording, because WebKit's own security advisories name CVEs but not commits; the report asks for a person to read the commits it did not select.
 
@@ -1188,7 +1188,8 @@ Two of WebKit's render tree dumps stopped matching when the inline layout work (
 Owner asked for two separate numbers; decided by the hub.
 
 - **Conformance** is the share of enrolled tests that pass; **coverage** is the share of applicable WPT test files that are enrolled. Applicable means the in-scope directories of `tests/wpt/scope.tsv` (in, later, out, each with a reason); coverage counts files on both sides, because a testharness file does not say how many checks it holds until it runs. Both are in the README, computed by `scripts/verify/wpt-readme.py` and checked in CI. First measurement: conformance 89.6% (13,594 of 15,175), coverage 7.9% (3,239 of 41,030 files).
-- **Raising coverage: testharness tests run under Bun.** Most applicable files are `testharness.js` pages, which need JavaScript. Margen has no JavaScript engine and the library will not gain one for this; instead the WPT runner runs those pages in Bun, with the page's `window` and `document` being Margen's own objects through the Bun bindings (`bun:ffi`) on the real engine, and `testharness.js` reporting through a small Bun adapter. Nothing is added to the library or to any package users install; Bun is a test-tool dependency only. This also exercises the Bun bindings on thousands of real tests. It starts when the bindings run on the real engine (package bindings-engine).
+- **Raising coverage: testharness tests run under Bun.** Most applicable files are `testharness.js` pages, which need JavaScript. Margen has no JavaScript engine and the library will not gain one for this; instead the WPT runner runs those pages in Bun, with the page's `window` and `document` being Margen's own objects through the Bun bindings (`bun:ffi`) on the real engine, and `testharness.js` reporting through a small Bun adapter. Nothing is added to the library or to any package users install; Bun is a test-tool dependency only. It starts when the bindings run on the real engine (package bindings-engine).
+- **The pages run through a layer of their own, not the `margen` package for Bun** (changed when it was built). That package covers a sample of the API, so few pages would run through it. `scripts/verify/wpt-bun/runtime.js` instead builds the web's classes over the whole C interface from the same headers. The Bun package is therefore not tested by these pages, only by the conformance suite and its own tests.
 
 ## 2026-12-22: cssstyle: the live CSSOM without a render tree
 
@@ -2031,6 +2032,18 @@ Fixes that also change normal grids. The first four and the last were each confi
 
 **Result.** 471 more tests of `css/css-grid` pass (2,540 of 2,601) and 23 of `css/css-flexbox`. The 61 that remain are in groups 110 to 114 of the [gap list](plans/conformance-gaps.md).
 
+## 2026-12-22: every check runs on GitHub's own runners
+
+The examples, fuzz and sanitizer jobs asked for a Depot secret that the repository does not have and will not get (the owner's decision), skipped themselves and showed green. The release workflow could not run at all. They now build on GitHub-hosted runners, as the engine and bindings jobs do.
+
+- **No job skips itself.** A job runs its work or fails. Each one checks for a result of every step, crate, fuzz target or release file it was asked for, so a missing result is a failure and not a pass. This paid off at once: the first complete sanitizer run found three defects ([FUZZING.md](FUZZING.md#what-the-run-of-every-crate-found-2026-12-22)).
+- **Fuzzers and sanitizers run nightly and by hand, not on each push to `main`.** On four cores they take from half an hour, with a full cache, to several hours. A pull request that changes the fuzzers or their tools runs a short form.
+- **Two kinds of compiler cache.** The examples and the release compile the library that the bindings job compiles, with the same compiler and flags, so all three share its cache and add almost nothing to it. A sanitized build shares nothing with a normal one; each of its four jobs has a cache directory of its own, stored as one archive (at most 1 GB for the crates' tests and 512 MB for each other job), because fetching thousands of objects one by one is slower. Rejected: one entry per object for these too, which would fill the repository's 10 GB with small entries and push out the others.
+- **A run that is cut off is not lost.** The shared cache stores each object when it is compiled. The security jobs stop building after five of the six hours a job may take, save their cache and fail; the next run goes on from there. The tests of the whole engine have a job of their own: they compile the engine a second time, and the first run from an empty cache did not finish them after the crates in five hours. Apart, each fits.
+- **The steps are scripts,** in `scripts/gha-build/` (`examples.sh`, `security.sh`, `release.sh`), so that GitHub's runners and the Depot images can run the same files.
+- **A release rehearsal can publish nothing.** Its job may only read: the repository, and the packages on ghcr.io, so it builds its toolchain image each time instead of storing it. Publishing needs the push of a release tag. A manual run never publishes; before, one started on a release tag would have.
+- **PyPI gets the wheel only.** The publish job pointed PyPI's action at the folder with every file of the release, and that action uploads the whole folder.
+
 ## 2026-12-22: block layout next to floats (gap-block-floats)
 
 **Problem.** A block beside a float has to choose its width, its position and whether it fits, and these three used three different rules for margins. Clearance was decided before all collapsing margins were known. Several web-platform-tests in this area contradict browsers, LayoutTests or each other.
@@ -2076,3 +2089,159 @@ Fixes that also change normal grids. The first four and the last were each confi
 - Leaving out the tests of features that are off. Rejected: a list chosen by result hides what is missing.
 
 **Result.** The SVG area went from 845 to 906 of 1,064 (911 with the patch), all enrolled tests from 20,829 to 20,890 of 22,820, with no regression in any suite.
+
+## 2026-12-22: the reference tests use the bundled fonts, and the system font is sans-serif
+
+**Problem.** The runners of the web-platform-tests and the LayoutTests included the machine's fontconfig configuration, so a result depended on the fonts of the CI image and could differ from what a Margen program draws. And `font: caption` and the other system font keywords gave the default serif.
+
+**Decision.**
+- Both runners write their configuration with `tests/fonts/runner_fonts.py`: the bundled fonts, five more faces in `tests/fonts/extra`, and the suite's own fonts. Nothing of the machine is read.
+- A family that is not installed gets no substitute. The first version of the configuration gave every pattern the fallback fonts with a strong binding. Skia took Noto Sans for the missing family, and `font-family: Missing, Ahem` never reached Ahem.
+- The LayoutTests add the fonts and the font names of the test runner of WebKit's Linux ports. The default font stays Margen's; named fonts, `monospace` and fallback are WebKit's, because the pages are written for them.
+- With no desktop font set, the system font keywords answer `system-ui`, at 16px and normal weight. The bundle answers that with Noto Sans.
+- The bundled Noto Sans, Noto Serif and Noto Sans Mono keep the outline of the missing glyph. The subsets had an empty one, so a character that no font has was invisible, where the font guide says it shows as a box.
+- `textshape` measures glyphs at a size where FreeType does not round (the units per em divided by a power of two) and scales from there (`skiaGlyphAdvances`). Before, a digit of Noto Sans Mono was 9.00006px wide at 15px. Layout rounds text widths up to 1/64px, so the text was wider than the `1ch` track of a reference page, and `grid-lanes-justify-content-004` failed with the bundled fonts. Hinted text up to 256px and text on whole pixels (the mode of WebKit's test runner, which the render tree dumps use) are measured as before.
+
+**Alternatives.**
+- The bundle alone, without the extra faces. Rejected: eight LayoutTests and two web-platform-tests need a real bold face, and two LayoutTests need Ahom and Grantha.
+- The bundled fonts before WebKit's in the fallback order of the LayoutTests. Rejected: it fixes two tests that WebKit's own Linux ports fail, and breaks eight that pass.
+- Bold faces in the bundle itself. Not decided here: it would make every program larger.
+
+**Cost.** 2.1 MB of fonts in the repository. The reference tests draw bold text with a real bold face, and a program with only the bundle draws a synthetic one. One web-platform-test of the subset no longer passes; its old pass compared missing-glyph boxes. Each changed result is in [tests/fonts/README.md](../tests/fonts/README.md#what-changed-when-the-runners-stopped-using-the-machines-fonts).
+
+## 2026-12-22: two web-platform-tests results, not one
+
+**Problem.** Running the script tests under Bun added 322,804 tests to the 22,821 that the engine job runs. In one percentage, 94.6% became 66.0%, although no test had stopped passing. The two groups test different things. The engine tests (reftests, and tests whose data is read without running a script) run on the whole engine. The script tests run on the `Window` of `libmargen`, which has no layout and no running animations yet.
+
+**Decision.**
+
+- **Two results, never added together.** Conformance stays the engine tests' result, and stays the headline. The script tests have a result of their own, with its own count and percentage, beside it: in the README's badges, in its per-area table and in the docs. Each says what it measures.
+- **The README says why script tests fail**, from the measured groups in `tests/wpt/script-causes.tsv`. It does not say how many need something Margen leaves out for good, because that is not measured.
+- **Coverage stays one figure.** It counts applicable test files, and a file enrolled in either kind counts once.
+- **The script tests' expected results are compact files of their own**, `tests/wpt/script/`, one per directory of the scope: 4 MB, where one row per case took 44. They hold a four-character key for each passing case, and names only for the cases that do not pass. The names of passing cases are what this gives up; a lost pass, a case that is gone and a page that is gone still fail a run.
+- **A run of every page is compared with every listed page.** Before, a page that was no longer selected was not missed.
+- **The applicable count includes reference tests that write `<h:link rel="match">`.** The counting rule missed the namespace prefix, which SVG files use, so SVG had more files enrolled than applicable. The corrected count of the pinned revision is 41,488 files, where it was 41,030. Every coverage figure published before was therefore slightly too high.
+
+**Alternatives.**
+
+- One blended percentage. Rejected: with about 14 times as many script tests, it would mostly follow the `Window`, and a loss in the engine would hardly show.
+- Only a count and one hash per page. Rejected: smaller, but a page that gains a case could not be told from one that loses one.
+- The full results outside the repository. Rejected: a pull request has to show what it changes, and the check has to work from a checkout.
+
+## 2026-12-22: multi-column, flexbox, tables and positioning: rows of columns, and what stays WebKit's way
+
+**Problem.** The web-platform-tests of these four areas had about 370 failures. WebKit's multi-column code makes one row of columns between two spanners. Two things need more than one row: columns inside other columns, where the content goes on in the next enclosing column, and `column-height` with `column-wrap` (CSS Multicol 2).
+
+**Decision.**
+- `RenderMultiColumnSet` gets rows. It keeps WebKit's one long flow that is shown piece by piece; only the mapping from a position in the flow to a column and back knows about rows. A set that needs one row works as before.
+- The same rows serve both cases. The height that a row can have is the smaller of what is left of the enclosing column and what is left of the `column-height`.
+- A row that does not fit in the rest of an enclosing column goes to the next one, and the rows with a `column-height` count from there.
+- A table's columns take `min-width` and `max-width` from the column and the column group, in both table layouts. CSS 2 leaves this undefined; the tests and the other browsers agree on it.
+- Outlines are painted in tree order: the outline of a block comes before the outlines of its contents (CSS 2.2, appendix E). WebKit paints it after them.
+- A container with `column-fill: auto`, a `max-height` and no height is as tall as its tallest column. The columns are filled up to the `max-height` first; then the tallest one is measured, without the space that a forced break or a box that moves to the next column leaves empty, and the columns are laid out once more with that height. If the content then needs more columns than before, the full height stays.
+- A row group is a block, as a table row is, so that it can be the containing block of positioned boxes. Sticky cells, rows and row groups still move within the whole table, and `overflow` still does not apply to row groups.
+
+**Alternatives.**
+- Layout by fragments, as Blink and Gecko do it now: each box is laid out once per column and the pieces are real boxes. It would fix the largest group that is left (boxes that go past the end of a column) and most of the spanner tests. Rejected for now: it replaces the pagination of blocks, lines, tables, flex and grid, and every later merge of WebKit's code would conflict with it.
+- One set per row. Rejected: the render tree would change during layout, each time the balancing tries another height.
+
+**What stays WebKit's way.** A box that cannot be split is cut at the end of its column, each break is chosen where the content does not fit without going back to a better place, and a spanner does not split its parent. The tests that fail for these reasons are in groups 103 to 105 of the [conformance gap list](plans/conformance-gaps.md).
+
+**Where WebKit's own tests want the opposite.** WebKit's behaviour stays, and the two web-platform-tests are in [group 119](plans/gaps/wpt-against-render-tree-dumps.md):
+- A text shadow still moves its line to the next column. The specification does not count what is only painted, but a dump test of WebKit has a line that moves for its shadow. A glyph that is taller than its line no longer moves it; that was 14 tests.
+- The padding of a cell is not added to its percentage width in a table with `table-layout: fixed`. WebKit does it since a later version, so this changes when the pinned LayoutTests move.
+
+**What belongs together.** `RenderTableSection` as a block needs the changes to `RenderBoxModelObject` and `RenderBox`: without them sticky table headers stop sticking and `overflow` clips row groups.
+
+## 2026-12-22: Python and Bun get the whole API
+
+**Problem.** Rust, C and C++ had all of the web API that `margen-bindgen` generates. Python and Bun had about 20 members of 7 interfaces, written by templates from a description kept by hand (`sample-dom.json`), and one of its structs was smaller than the engine's.
+
+**Decision.**
+
+- **`margen-bindgen` writes both packages,** from the plan it writes the C headers from, and the hand-kept description is gone. A name, a default or a struct can no longer differ from the C API. The generator also writes `api.json`, a description of the whole API, which the checks and the templates of Node, Go, C# and Swift read.
+- **Python stays on `ctypes` for now.** All of the API first, speed next: the CPython extension that meets the target of 30 to 40 ns will be another back end over the same description, with the same names.
+- **A check compares the languages.** `bindings/parity/check.py` reads the files that a user of each language gets (the headers, the Rust modules, `web.pyi`, `web.d.ts` and the code behind the last two) and fails on a member that is missing without a reason in `bindings/parity/reasons.json`. The file is empty today.
+- **A second conformance suite runs on the engine.** The first, `cases.json`, asks how a binding behaves (ownership, strings, errors) and runs on the test double too. `web-cases.json` asks for the web's results. Its operations are the API's own names: Python and Bun look them up, and for Rust, C and C++ it is written out as a program, so that a member with another shape does not compile.
+- **One object per engine object.** `card.parent_node is article` in Python and `===` in JavaScript are true, as in a browser, and an object is always of its own class (`HTMLAnchorElement`), so nothing needs a downcast.
+- **JavaScript converts arguments as WebIDL says,** as a browser does: a number given for a string becomes text, and an object of the wrong interface is a `TypeError`. Python does not convert: a wrong type is a `TypeError`.
+- **An options dictionary at the end of a call is keyword arguments in Python** (`observer.observe(node, child_list=True)`), because that is how Python spells options. In a union, where it could be another type, it is a `dict`.
+- **The document comes first** in constructors and static functions that need one (`Range(document)`, `CSS.supports(document, ...)`), as in C. The alternative, the window made last, gives a program with two windows an object of the wrong one without a sound.
+- **Listeners are told apart by identity,** as on the web, also in Python, where objects can define equality: two equal objects are two listeners, and a listener that changes its hash is still found. A bound method is known by its object and its function, because `obj.method` is a new object each time it is read.
+- **Assigning to an attribute with `[PutForwards]` works in Python and JavaScript** (`element.style = "color: red"`). The two packages write the assignment themselves, so the C interface did not have to grow.
+- **Properties by name are left out,** except on `dataset`: `form.elements.namedItem('q')`, not `form.elements.q`. A name from the page would hide a member of the collection, and the type of `form.elements.q` would be unknown.
+- **The error class is `DOMException`** in Python and JavaScript, the web's name; Rust and C++ keep `DomException`.
+- **Python makes every call of a replayed web-platform-tests page, by its public API.** A trace holds what each C function received. A required dictionary member that the page left out arrived there as the empty value, and Python refuses a call without it, so the replayer passes that value by name. The alternative, a package that lets required members be left out, would hide a mistake that every browser reports. A `TypeError` that the package raises itself counts as the engine's `TypeError`: a program cannot tell them apart.
+
+**Alternatives.**
+
+- Filling the old templates from the full description. Rejected: the templates cannot say what a union, a dictionary or an overload needs in each language without becoming a programming language. They remain for the four languages that are not supported yet.
+- The Python extension at once. Rejected for this step: it needs one build per Python version and platform, and the names, the types and the tests can be settled without it.
+- Adding only the members that the examples use. Rejected: every next program would find the next gap.
+
+## 2026-12-22: painting 3D transforms without a compositor, and what the painting tests settled (gap-paint)
+
+**Problem.** WebKit draws 3D scenes in its compositor. The engine has none, and WebKit's software painter flattens every transform: no perspective, no shared space, no depth order, no hidden back faces. Other painting tests failed for smaller reasons, and some of them ask for something that WebKit's own tests contradict.
+
+**Decision.**
+
+- **The painter draws a 3D rendering context itself.** Each layer in it becomes a plane. Planes that cross are split, all are sorted from back to front (`DepthSortedPlanes.h`), and planes in the same place keep the order CSS paints them in. If every plane is in one place, the flat code runs.
+- **Perspective is a separate state of the graphics context, not part of its matrix.** `GraphicsContext::concatProjection()` applies a projection after the current matrix, which is affine and cannot hold one. Code that reads or restores the matrix keeps working on the projected plane. A display list records it as an item of its own (`concatenate-projection`), and a context that cannot project draws the affine part.
+- **A transform on the root element does not move the background of the canvas** (CSS Transforms 1, 3).
+- **Gradient stops keep colours outside sRGB until they are mixed.** Only the mixed colour is clamped. A component that is `none` takes the value of the neighbouring stop, so a stop can have one colour towards each side.
+- **A `<mask>` element in `mask-image` is a layer of its own kind.** It has its own region, and the properties that place, size, repeat and clip an image do not apply to it.
+- **The corners of a spread shadow follow CSS Borders 4.** The rule is in the shadow painter and not in the shared shape code, because outlines and margin boxes grow by other rules. Putting it in the shared code broke them.
+- **`clip-path` on an inline of several lines keeps WebKit's box,** the rectangle around all its boxes. The specification does not say which box to take. Four web-platform-tests want the first line's box and one LayoutTest wants WebKit's; the list of passing LayoutTests only grows.
+
+**Alternatives.**
+
+- Turning on WebKit's compositor in software. Rejected: a display list has to hold the scene without layer backings, and the compositor belongs to hosts that draw on a GPU.
+- Making the current matrix a 4x4 matrix. Rejected: every painter and every backend reads it as an affine one.
+- Drawing each plane into a bitmap and warping it. Rejected: text and shapes would lose their edges, and the display list would hold pictures in place of drawing.
+- Turning on the layer-based SVG engine so that SVG has 3D transforms too. Rejected here: "drawing SVG" above keeps WebKit's default engine.
+
+**Result.** 138 more web-platform-tests pass (21,732 of 22,820), and 3 more LayoutTests, with no regression in the web-platform-tests or the render tree dumps. One LayoutTest regressed: `svg/compositing/svg-poster-circle.html` compares an SVG scene with an HTML scene and passed while both were drawn flat ([STUBS.md](STUBS.md#painting-gaps-2026-12-22)). It left `tests/layouttests/pass.txt` as KI-15 of [KNOWN-ISSUES.md](KNOWN-ISSUES.md). With the package's changes to files outside its paths, 21,791 web-platform-tests and 1,879 of 2,133 LayoutTests pass.
+
+## 2026-12-23: the web-platform-tests subset takes every test in scope that can run, and conformance falls
+
+**Problem.** The engine tests took their reference tests from a list of directories in `wpt.py`. A directory joined when somebody worked on it, so the ones with whole features missing were not on it. Coverage was 48.4%, and the 95.4% conformance described the directories Margen had already worked on.
+
+**Decision.**
+
+- **The scope file chooses the directories, and rules choose the tests.** Every reference test and crash test in a directory that `tests/wpt/scope.tsv` marks `in` is enrolled, unless a rule that reads the file leaves it out: it needs a script, a frame, media, a canvas, another host, a printer or WPT's own server. A result is never a reason to enroll a test or to leave it out.
+- **Conformance falls, and the README says so.** 12,448 tests joined, 9,748 of them pass, and conformance went from 95.4% to 89.3%. No test that passed before fails.
+- **Crash tests are tests.** They pass when the page is loaded, laid out and painted and the program does not stop. 603 of 607 pass. Twenty pages share a process; when it stops they run again one at a time.
+- **Every test left out is counted with its reason** in `tests/wpt/left-out.tsv`, for each directory. The tool writes the file, and `scripts/verify/wpt-scope.py --lint` fails when the enrolled and the left-out files of a directory do not add up to its applicable ones.
+- **Two lists written by hand stay small.** They name the pages without a `<script>` whose event handler decides what they show: five for this subset, two for the full tier. A test goes there for what its handler does, never because it fails.
+- **One test is kept by name.** `svg/embedded/image-embedding-nested-http-url.sub.html` has an address that WPT's server fills in, so the rule would leave it out. It tests that the address is not loaded, which holds without the server. It is `SERVER_FILLED_ENROLLED` in `scripts/verify/wpt.py`.
+- **The cost is about a minute.** The `wpt` step of the engine job took 46 seconds and takes 92 to 132. The tests run in one job; splitting them is not worth a second machine yet.
+- **The new failures are baseline, in groups.** They are in 55 groups from 170 on ([plans/wpt-coverage.md](plans/wpt-coverage.md)). Each brief says whether the cause was checked or is a guess.
+
+**Alternatives.**
+
+- Adding directories as before, when an area is ready. Rejected: the number then rises because of what is measured, not because of what works.
+- Leaving out modules Margen has not started, such as gap decorations (493 failures). Rejected: they are in scope, and the scope file is the place to say when something is not.
+- Showing conformance with and without the new tests. Rejected: two figures for one thing. The date and the reason are beside the figure instead.
+- Running the full tier of `scripts/run-reftests.sh` in the engine job. Rejected: it has its own list of directories and expected results, and most of its tests are now in the subset.
+
+## 2026-12-23: axtree, the accessibility tree, is a crate
+
+**Problem.** The accessibility tree was built in `webkit/` with the page, and parts of it were defined in the files of the AT-SPI bridge, so it could not be compiled without GLib and an accessibility bus. It must work for a document without a page, know no platform, and use the crates below it.
+
+**Decision.**
+
+- **A platform is a bridge that the program installs.** `AXPlatformBridge` gives an object a companion on the platform's side and is told what changed. Without a bridge the tree is the same. The AT-SPI bridge implements it and stays outside the crate.
+- **One place says what an object is called.** The name, the description and the states of an object were computed in the AT-SPI bridge. They are in `AXObjectProperties` now, and the bridge and the Rust API both use them, so a test sees what a screen reader hears.
+- **The caller owns the render tree.** `AccessibilityTree::build` needs a document with a render tree and never makes one. A program that has a render tree does not get a second one, and it is clear what to update first.
+- **The layout-dependent editing model is `rendertree`'s.** `VisiblePosition`, `TextIterator` and `VisibleUnits` read renderers and their lines and nothing above them. The one part that asks the compositor (`computeEnclosingLayer`) was split off and stays in `webkit/`.
+- **Without a layout the tree has the same objects, and no bounds.** WebKit makes a block an object when its lines show something, so a document that was never laid out would lose its paragraphs. Then the renderers that would be on the lines are asked. Bounds are `None`, not a rectangle of zeros.
+- **The render tree tells the accessibility tree what it does.** The crate's own updater (`crates/rendertree/shim/standalone_render_tree.cpp`) reports new renderers and changed styles to the document's accessibility sink, as the style composer does in the whole engine. Without it an element that was hidden and shown again had an object without a renderer.
+- **One thread.** The copy of the tree for a second thread was compiled out here, and is deleted with its locks and timeouts.
+
+**Alternatives.**
+
+- Building the tree with AccessKit, or writing one in Rust. Rejected: roles and names are thousands of rules that WebKit has right and tests. AccessKit's place is above the tree, as a bridge to the platforms.
+- A crate for the editing model. Rejected for now: its users are all above `rendertree`, and it needs all of the renderers.
+- Making the render tree inside `AccessibilityTree::build`. Rejected: a document can have one render tree, so it would fail exactly in the programs that have one.
+
+**Result.** The crate builds and passes its tests on its own. The accessibility dumps of 1,798 pages (samples, web-platform-tests and LayoutTests) from the whole engine are byte for byte the same as before. What the crate does not do alone is in [plans/axtree.md](plans/axtree.md).

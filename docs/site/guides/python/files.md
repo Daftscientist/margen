@@ -15,4 +15,6 @@ Use any HTTP library. Pass the text as `html`, and the address as `base_url`. Sh
 
 ## Styles
 
-Put CSS inside the page, in a `<style>` element. Margen does not fetch the files a `<link>` names. [Loading files](../loading.md) tells you why.
+{{program load-styles}}
+
+Margen does not fetch the files a `<link>` names, so put each in a `<style>`. [Loading files](../loading.md) tells you why.

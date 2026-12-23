@@ -2,10 +2,10 @@
 # Copyright (c) 2026 Margen contributors
 
 from pathlib import Path
-from margen import Element, Window
+from margen import Window
 
 html = Path("invoice.html").read_text()
 window = Window(html=html, base_url="https://example.com/invoices/")
 
-page = Element.downcast(window.document.first_child)
-print(page.get_attribute("lang"), page.get_attribute("data-number"))
+for price in window.document.query_selector_all(".price"):
+    print(price.text_content)

@@ -1,10 +1,11 @@
 # margen for JavaScript (Bun first, Node too)
 
-The web platform's own APIs (`Document`, `Element`, `EventTarget`, `Event` and friends), with the same names and behaviour, for programs written in JavaScript on **Bun** or **Node**. One npm package, `margen`; the same classes on both.
+The web platform's own APIs (`Document`, `Element`, `CSSStyleSheet`, `Event` and friends), with the same names and behaviour, for programs written in JavaScript or TypeScript on **Bun**. The package, `margen`, also has a small first part of the DOM for **Node**.
 
 | | Bun | Node |
 |---|---|---|
 | How it reaches the library | `bun:ffi` calls the C functions directly | a Node-API addon (written in C) calls them |
+| What it has | **the whole web API**, some 1,450 functions of 140 interfaces, and `getComputedStyle` | the `Window` and about 20 members of the DOM |
 | Anything to compile | **no** | the addon, once (`build.sh` or `node-gyp`) |
 | Works in a `bun build --compile` executable | **yes** | not applicable |
 | Chosen | when running under Bun | otherwise |
@@ -16,19 +17,26 @@ The choice is made when the library loads. `MARGEN_BACKEND=bun` or `MARGEN_BACKE
 ## Using it with Bun
 
 ```js
-import { Document, Event } from 'margen';
+import { Window } from 'margen';
+import { Style } from 'margen/cssstyle';
 
-const document = new Document();
-const div = document.createElement('div');
-div.classList.add('card', 'wide');
-div.id = 'main';
-document.appendChild(div);
+const window = new Window({
+  html: '<!doctype html><style>.card { width: 50% }</style><article class=card><h1>Hello</h1></article>',
+  width: 800, height: 600,
+  engines: [new Style()],            // leave out for the DOM only
+});
+const card = window.document.querySelector('.card');
+card.classList.add('active');
+card.style.color = 'teal';
+console.log(card.textContent, window.getComputedStyle(card).width);
 
-div.addEventListener('click', (event) => {
-  console.log(event.type, 'on', event.currentTarget);
+card.addEventListener('click', (event) => {
+  console.log(event.type, 'on', event.currentTarget.tagName);
 }, { once: true });
-div.dispatchEvent(new Event(document, 'click'));
+card.click();
 ```
+
+[`examples/bun`](../../examples/bun) has five programs to copy from. TypeScript finds the types in the package: every class, dictionary and enumeration of the web API has one, in the shapes of TypeScript's own `lib.dom.d.ts`.
 
 ```sh
 MARGEN_LIBRARY=/path/to/libmargen.so bun app.js
@@ -39,7 +47,7 @@ A release publishes `margen` with the engine for each platform in a second packa
 
 ## Using it with Node
 
-The same code works, but Node is not a supported language and the published package has no addon. Build the addon once from a checkout, then tell the package where it is (`MARGEN_NODE_ADDON`, or `load('/path/to/margen.node')`):
+The code is the same for the members that Node has (`createElement`, `appendChild`, attributes, `classList`, events), but Node is not a supported language and the published package has no addon. Build the addon once from a checkout, then tell the package where it is (`MARGEN_NODE_ADDON`, or `load('/path/to/margen.node')`):
 
 ```sh
 # against the real library
@@ -59,22 +67,28 @@ Run against the C test double (`../testdouble`) on every push, in the workflow `
 - the **shared conformance suite** (`../conformance`, 34 cases) on **Node 20 with the addon** and on **Bun (latest) with `bun:ffi`**: the same file, `test/conformance.mjs`, runs on both;
 - the package's own tests: `test/dom.test.js` on Node, and `test/bun.test.mjs` on Bun (backend selection, the error classes, and a `bun build --compile` program that runs).
 
-On Bun, the same conformance file also runs against the engine's library, `libmargen` (`../conformance/run-engine.sh`), and against the installed npm packages in a clean machine when a release is rehearsed ([docs/DISTRIBUTION.md](../../docs/DISTRIBUTION.md)). Node also runs the shared suite and its thread, promise and cost tests against `libmargen`; the rest of `test/dom.test.js` counts objects in a way that holds only for the test double.
+On Bun, the same conformance file also runs against the engine's library, `libmargen` (`../conformance/run-engine.sh`), with the second suite, which covers selectors, text, the tree, styles and the CSS object model (`test/web-conformance.mjs`), and the tests of the whole API (`test/web.test.mjs`). When a release is rehearsed, the installed npm packages run the suite in a clean machine ([docs/DISTRIBUTION.md](../../docs/DISTRIBUTION.md)). Node also runs the shared suite and its thread, promise and cost tests against `libmargen`; the rest of `test/dom.test.js` counts objects in a way that holds only for the test double.
+
+[`../types/check.sh`](../types/check.sh) checks the types with `tsc`, on a program that uses each kind of member.
 
 ## How it works
 
+`lib/index.js` chooses the runtime. The two share `errors.js`, `engines.js`, `css_properties.js` and `prebuilt.js` (which finds the library that a release brings).
+
 | File | What it is |
 |---|---|
-| `lib/dom.js` | **Generated** from [`../templates/node`](../templates/node). Do not edit. One class per interface; the same file for both backends. |
-| `lib/backends/dom_ffi.js` | **Generated** from [`../templates/bun`](../templates/bun). Do not edit. One line per C function: the kind of each parameter and of the result. |
-| `lib/backends/bun.js` | Hand-written. Reads that table and calls the library with `bun:ffi`: strings, handles, errors, callbacks, dictionaries and unions. |
-| `lib/backends/node.js`, `addon/` | The Node backend. `addon/addon.c` and `addon/node_runtime.[ch]` are hand-written; `addon/dom_addon.c` is **generated** (templates `node/addon.*`). `addon/napi_compat.h` declares the few Node-API functions used, for machines that have the `node` binary but not Node's headers. |
-| `lib/backends/index.js` | Chooses the backend. |
-| `lib/runtime.js`, `lib/errors.js`, `lib/index.js` | Hand-written. Loading, the base class of every wrapper, one error class per `DOMException` name. |
+| `lib/bun/web.js`, `lib/web.d.ts` | **Generated** by [`margen-bindgen`](../../crates/internal/margen-bindgen/README.md). Do not edit. One class per interface, and their types. |
+| `lib/bun/abi.js` | **Generated.** The C functions, with the kind of each parameter and of the result, and the layout of each struct. A function is looked up in the library when it is first called. |
+| `lib/cssstyle.js`, `cssstyle.d.ts` | **Generated.** The CSS object model alone, with the `Style` engine: `margen/cssstyle`. |
+| `lib/css_properties.js`, `.d.ts` | **Generated** by [`../templates/css_properties.py`](../templates). The CSS properties as attributes: `style.backgroundColor`. |
+| `lib/bun/library.js`, `runtime.js`, `window.js` | Hand-written. The calls of `bun:ffi`: strings, structs and errors; then objects, callbacks, dictionaries and unions; then the `Window`. |
+| `lib/index.d.ts` | Hand-written. The types of the `Window`, the errors and the functions of the package. |
+| `lib/node/dom.js`, `addon/dom_addon.c` | **Generated** from [`../templates/node`](../templates/node). The part of the DOM that Node has, as classes and as the addon's C functions. |
+| `lib/node/`, `addon/` | The rest is the hand-written Node backend. `addon/napi_compat.h` declares the few Node-API functions used, for machines that have the `node` binary but not Node's headers. |
 | `test/` | Tests. `testdouble_addon.c` is test-only support and is never shipped. |
 | `bench/` | The per-call cost benchmark (`../bench.py`). |
 
-Why Bun needs a little more than a table of functions: `bun:ffi` has no structs passed or returned by value, and the ABI passes strings as two-word structs. Strings go in as two integer arguments, which is how the platform conventions pass such a struct, and a string coming back is read as its address plus its length from `margen_last_string_length()`. The reasoning is in `docs/DECISIONS.md` and `docs/BINDINGS.md` (sections 3 and 21).
+Why Bun needs more than a table of functions: `bun:ffi` has no structs passed or returned by value, and the ABI passes strings as two-word structs. Strings go in as two integer arguments, which is how the platform conventions pass such a struct, and a string coming back is read as its address plus its length from `margen_last_string_length()`. The reasoning is in `docs/DECISIONS.md` and `docs/BINDINGS.md` (sections 3 and 21).
 
 ## How the web platform maps to JavaScript
 
@@ -89,12 +103,14 @@ There is almost nothing to learn: names are the web platform's.
 | `add(DOMString... tokens)` | `add(...tokens)` |
 | a dictionary such as `EventInit` | a plain object: `{ bubbles: true }`; members left out take the IDL default |
 | a union such as `(AddEventListenerOptions or boolean)` | pass either |
-| a callback or listener | a function, or `new EventListener(fn)` |
-| `throw new DOMException(...)` | an `error.name === 'InvalidCharacterError'` that is also `instanceof InvalidCharacterError` and `DomException`; `error.code` is the legacy number |
+| a callback or listener | a function, or an object with the method `handleEvent` |
+| `throw new DOMException(...)` | an `error.name === 'InvalidCharacterError'` that is also `instanceof InvalidCharacterError` and the package's `DOMException`; `error.code` is the legacy number |
 | WebIDL `TypeError` and `RangeError` | JavaScript's own |
 | `Element` extends `Node` | `class Element extends Node`, so `instanceof` works and inherited members are available |
-| `dyn_into` / casting down | `Element.downcast(node)` returns an `Element` or `null` |
-| comparing two objects with `===` | two wrappers of one engine object are different JavaScript objects; use `a.equals(b)` |
+| `new Range()`, `CSS.supports('color', 'red')` | the document comes first, because there is no current page: `new Range(document)`, `CSS.supports(document, 'color', 'red')` |
+| an `<a>` is an `HTMLAnchorElement` | the same: every object has the class of its own interface. `HTMLAnchorElement.downcast(node)` returns it with that type, or `null` |
+| comparing two objects with `===` | the same: an object has one wrapper (on Node it has several; use `a.equals(b)`) |
+| `list[0]`, `for (const node of list)`, `[...list]` | the same; `list.namedItem('q')` instead of `list.q` |
 
 `SyntaxError` and `TimeoutError` are properties of the package; they do not hide JavaScript's own unless you destructure them into a variable of the same name.
 

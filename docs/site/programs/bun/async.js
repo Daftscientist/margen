@@ -3,18 +3,19 @@
 
 import { runAsync, Window } from "margen";
 
-const { document } = new Window();
+const { document } = new Window({ html: "<h1>Fruit</h1><ul></ul>" });
 
 // One call.
-const basket = await document.createElementAsync("ul");
-await basket.setAttributeAsync("title", "Fruit");
+const title = await document.querySelectorAsync("h1");
 
 // Several calls in one turn.
-const items = await runAsync(() =>
-  ["lemon", "plum"].map((name) => {
+const basket = await runAsync(() => {
+  const list = document.querySelector("ul");
+  for (const name of ["Lemon", "Plum"]) {
     const item = document.createElement("li");
-    item.id = name;
-    return basket.appendChild(item);
-  }),
-);
-console.log(basket.getAttribute("title"), items.length);
+    item.textContent = name;
+    list.append(item);
+  }
+  return list;
+});
+console.log(title.textContent, basket.childElementCount);

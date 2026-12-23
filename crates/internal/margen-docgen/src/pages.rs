@@ -196,15 +196,15 @@ pub fn error_in(lang: Lang, name: &str) -> Option<String> {
         Lang::Rust => format!("`DomException` named `{name}`"),
         Lang::Cpp => format!("`margen::DomException` named `{name}`"),
         Lang::Python => match name {
-            "SyntaxError" => "`margen.SyntaxError_`".into(),
-            "TimeoutError" => "`margen.TimeoutError_`".into(),
+            "SyntaxError" => "`margen.DOMSyntaxError`".into(),
+            "TimeoutError" => "`margen.DOMTimeoutError`".into(),
             "TypeError" => "`TypeError`".into(),
             "RangeError" => "`ValueError`".into(),
             n => format!("`margen.{n}`"),
         },
         Lang::Bun => match name {
             "TypeError" | "RangeError" => format!("`{name}`"),
-            n => format!("`DomException` named `{n}`"),
+            n => format!("`DOMException` named `{n}`"),
         },
     })
 }
@@ -212,13 +212,13 @@ pub fn error_in(lang: Lang, name: &str) -> Option<String> {
 /// The errors a sentence names: `InvalidCharacterError`, or `MARGEN_INVALID_CHARACTER_ERR` in C.
 pub fn errors_in(lang: Lang, text: &str) -> Vec<String> {
     let words = text.split('`').skip(1).step_by(2).map(|c| c.rsplit('.').next().unwrap_or(c));
-    let is_error = |w: &&str| if lang == Lang::C { w.starts_with("MARGEN_") } else { w.trim_end_matches('_').ends_with("Error") && !w.contains(':') };
+    let is_error = |w: &&str| if lang == Lang::C { w.starts_with("MARGEN_") } else { w.ends_with("Error") && !w.contains(':') };
     words.filter(is_error).map(String::from).collect()
 }
 
 /// The number of an error, by its name in a language. The errors that Python and JavaScript have themselves have none.
 pub fn error_code(docs: &Docs, lang: Lang, name: &str) -> Option<String> {
-    let web = name.trim_end_matches('_');
+    let web = name.trim_start_matches("DOM");
     if matches!(lang, Lang::Python | Lang::Bun) && matches!(web, "TypeError" | "ValueError" | "RangeError") {
         return None;
     }

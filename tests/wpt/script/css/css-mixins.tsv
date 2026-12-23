@@ -1,0 +1,282 @@
+# Expected results of the script tests in css/css-mixins/ (scripts/verify/wpt_script_baseline.py has the format).
+function-definition-scope.html	0/3	84poEZ30wI1L
+function-parameter-scoping.html	2/4	mH2OprgZ
+	F	Default referencing a la…ling element~RS0P
+	F	Default referencing a la…teed-invalid~FtZM
+function-property-context.html	0/4	C-dpCRVNKyk8NU5g
+function-relative-units.html	2/11	Np9ZUM0J
+	F	em in a typed parameter
+	F	em in a typed parameter default
+	F	em in a typed parameter …ted function~EGvq
+	F	em in a typed parameter, untyped return
+	F	em in a typed result
+	F	em in an untyped local s…typed result~aE6D
+	F	em within calc() in a typed parameter
+	F	em within calc() in a typed result
+	F	rem in a typed parameter
+functions/at-function-cssom.html	19/37	1y1N6djwCWW5EjSnFAFJKUrJKnapLsVuOu1Qa4QHcDwtfhbEfrJOoI06rgGMriJhsxkvvJ8Nvg41
+	F	!important invalidates d…ction bodies~HcyM
+	F	!important invalidates d…ction bodies~qO3i
+	F	@supports in body
+	F	CSSFunctionDescriptors (local variables)
+	F	CSSFunctionDescriptors (result)
+	F	CSSFunctionDescriptors (result, repeated)
+	F	CSSFunctionDescriptors (… and result)~7Zd2
+	F	CSSFunctionDescriptors (…s, repeated)~sHVE
+	F	CSSFunctionDescriptors serialization
+	F	CSSFunctionRule escapes
+	F	CSSFunctionRule.getParameters()
+	F	CSSFunctionRule.name
+	F	CSSFunctionRule.returnType
+	F	Indexed property getter
+	F	Single CSSFunctionDeclarations
+	F	Unknown descriptors
+	F	Unknown descriptors (mutation)
+	F	item()
+functions/at-function-parsing.html	87/93	
+	+	-y73
+	+	1PON
+	+	2O8V_J1
+	+	31YR
+	+	4V5qWeCkPm
+	+	58JYZTm
+	+	7jBP
+	+	8uD8waQ
+	+	9_HB
+	+	ArIerJf
+	+	B0je
+	+	C59nCFsUpJ
+	+	DR5j
+	+	E1KEZE0uea
+	+	Fe4F
+	+	GS8Y
+	+	Ii-Yp3GtZd
+	+	JOxS
+	+	KCEg
+	+	LuJV
+	+	M47UhIb
+	+	NjbT
+	+	O8oDpuA
+	+	PBWc
+	+	QLMd
+	+	R13_eUenIg
+	+	T9MrJKJ
+	+	UhOb
+	+	V4_ONsM
+	+	WgVn
+	+	XB6KrWy
+	+	Yn9a
+	+	_FkS
+	+	aF_NGYd
+	+	bbMO
+	+	cvqY
+	+	dV8PsVI
+	+	fMs-ysj
+	+	g4XQIqnmYdncIruM
+	+	h7bXWwzg_M
+	+	iPMSwv-
+	+	jxHA
+	+	lCGqFMbmdgqVL
+	+	meZn
+	+	oJSa
+	+	qjVwpJm
+	+	rVNpdFQueh
+	+	s0i_
+	+	tono
+	+	uK1dOMf
+	+	zyXv
+	F	@function --foo(--x <col…3)) is valid~1RC5
+	F	@function --foo(--x <len…x)) is valid~Vhs1
+	F	@function --foo(--x: --b…x)) is valid~sL4I
+	F	@function --foo(--x: var…px) is valid~oKUK
+	F	@function --foo(--x: var…x)) is valid~Tprf
+	F	@function --foo(--x: {1px, 2px}) is valid
+functions/dashed-function-cycles.html	29/30	19MR1_N_28hR7E6o8Wqb9aDODDdIEnnPI2eoInDcMRjuMToUPsQ6Q9b5UX8PdudcelfifY-wh7T3iWGBkBSOkXp2m2jinbV7srdvtKegtjqkxYSEyrwN
+	F	Argument calling the sam…eclared last~inIz
+functions/dashed-function-eval.html	94/94	
+	+	08t6AMFZXjxWo
+	+	1SK-
+	+	2Kn-cZOiVCsAv
+	+	3KY8T5RmYRrUq
+	+	4cIs
+	+	5-wLIrpvGD
+	+	69oBvj0
+	+	7Qkodpe
+	+	8g8i
+	+	9iyb
+	+	AEQDEVuGF8v4Y
+	+	B9exCxQ
+	+	D2I8
+	+	FDZejBR
+	+	GSdgnWyp6J
+	+	HevRlqE
+	+	Ir2E
+	+	J8XX
+	+	KIVTOlTxMQ
+	+	LHEo
+	+	M-Jf-wgFuydMC
+	+	N8Wplz1vik
+	+	QB33ki6
+	+	R4lB
+	+	SZaYzj0
+	+	Tp4M
+	+	VA5r
+	+	W_et
+	+	XXDo
+	+	YR_9
+	+	ZqH7
+	+	_ZPi
+	+	aGyG
+	+	b86y
+	+	c18e4wC
+	+	eC2tVJO
+	+	fPbC
+	+	gIZZU8QVkHeapiZZ
+	+	hYYi
+	+	ijzi
+	+	jc6vwJd
+	+	kETgo7q
+	+	n9Cr
+	+	oJO9
+	+	sAC-
+	+	tk-8mim
+	+	w1OvcIt
+	+	xich
+	+	yJAWPaXfw9zpi
+	+	z30ZIcJ
+functions/dashed-function-named-arg.tentative.html	9/15	2xJTOzThPqGuR923_W9PeVZVg-PTl_0GonpL
+	F	e.style['top'] = "--func…operty value~0zbP
+	F	e.style['top'] = "--func…operty value~H91P
+	F	e.style['top'] = "--func…operty value~PIff
+	F	e.style['top'] = "--func…operty value~glx_
+	F	e.style['top'] = "--func…operty value~lGHq
+	F	e.style['top'] = "--func…operty value~pd_p
+functions/dashed-function-parsing.html	51/52	0Hr92YWx2ZEs3aGX4Y_976OZ7zFz8xq_B1WpBoTNCbrNDQ2SEJTrFBWVH5KJL_e5Ll9JOP4UPzSSQDNuQJbCS99CSZ7USw3RTQ7fU9tnUTFBVhWJW5xZWIur_29jbOF6eJfUfqYRhOdphk6BhlSnigYXj4yLkfRElejVmDKImPQBmnDlmtLin-uNnKnasLvDt-QEv4Q8yeVj
+	F	e.style['top'] = "--func…operty value~V7ux
+functions/dashed-function-standard-property.html	4/4	3u5ILADHPHpRwTMh
+functions/function-attr.html	19/19	2J-g5BaM5XNA66DLAI5wE4qMFtUVQknfXPmO_2ttdBeoeJktmwXFnfe1pBTapKhOpOmitLyfxaqm
+functions/function-conditionals.html	15/22	4_tV9mQ_MNX4SBukTDCjYH5G_DqSbsA6e8t3f-uml4PElhdVxpJ4z7G_zxgD
+	F	@container within @supports
+	F	@container, @media, @supports
+	F	@supports within @container
+	F	@supports, @media, @container
+	F	Basic @container
+	F	Locals within @container
+	F	Nested @container
+functions/function-container-dynamic.html	0/1	pc9b
+functions/function-container-self.html	0/1	sxYG
+functions/function-container-style.html	2/2	4Rj5ure_
+functions/function-in-media.html	0/1	8x_q
+functions/function-invalidation.html	3/4	UsqqYd0albm7
+	F	Deleting a rule
+functions/function-layer.html	7/7	6mSb9v-iLkClSWIla4NzcEEppJR0
+functions/function-media-dynamic.html	0/1	rv7F
+functions/function-parameter-types.tentative.html	3/8	OBSZeWTyvRDp
+	F	A parameter retains its type
+	F	A parameter retains its …stack frame)~TVG3
+	F	A parameter type acts as…registration~5d-1
+	F	A parameter type acts as…stack frame)~iBuD
+	F	Invalid value for typed …ecomes IACVT~P8X-
+functions/function-shadow-animations.html	0/3	1mr-F5yZoiPn
+functions/function-shadow-cache.html	0/1	6_Z0
+functions/function-shadow-container.html	0/3	86IBgfHowqaN
+functions/function-shadow-invalidation.html	0/1	_gNA
+functions/function-shadow.html	0/13	1LTd6DAzKEkkNvkvQvFuRgnAcdTPgxrfjdT0miKjoJb0ur5TvCsC
+functions/local-attr-substitution.html	7/7	2Du8GlZ6HDpunf0ypGoqpKiJveeV
+functions/local-if-substitution.html	20/24	6PvJ7C0FDgSeFI2EHykTMKDCOHCVOulWSHtnUzPpYcUJeul1iR_xjDp-nIeiqavprVLTubwWx0jKyZ0e
+	F	CSS-wide keywords are in…ly (initial)~EwpN
+	F	Local shadows a register…() condition~6yBm
+	F	Local shadows a register…nitial value~C4BU
+	F	Parameter shadows a regi…() condition~lkwl
+functions/local-inherit-substitution.html	0/5	2qE7_FQNg-ZPpI3Su6CS
+functions/local-var-substitution.html	4/4	2SeNJYmjPsGYRATY
+mixins/apply-nested-declarations.html	1/2	jUkg
+	F	Can mix declarations into pseudo-elements
+mixins/apply-top-level.html	1/1	zzSj
+mixins/apply-within-mixin.html	0/1	TLmc
+mixins/contents-nested-declarations-fallback.html	1/2	5sNs
+	F	Can mix declarations int…ia @contents~oKiq
+mixins/contents-nested-declarations.html	1/2	5sNs
+	F	Can mix declarations int…ia @contents~oKiq
+mixins/contents-rule.html	1/8	k2Sh
+	F	@apply with no block use…nts fallback~eBZ2
+	F	Block in @apply overrides fallback
+	F	Empty @contents block is…does nothing~7YNJ
+	F	Empty @contents parameter does not crash
+	F	Fallback is used if @apply has no block
+	F	Implicit semicolon after…end of block~6ByH
+	F	Simple @contents with no fallback
+mixins/important.html	3/4	P40Tf9j0t0Qf
+	F	!important is valid in m…declarations~pYRy
+mixins/mixin-basic.html	0/1	tryO
+mixins/mixin-conditionals.html	0/7	1ano2llm958hO-M7VDecfAo4wbFv
+mixins/mixin-cross-stylesheet.html	0/1	GVzE
+mixins/mixin-cssom.tentative.html	1/8	ahQc
+	F	serialization of @apply …ntents block~4blQ
+	F	serialization of @mixin
+	F	serialization of @mixin with @contents
+	F	serialization of @mixin with parameters
+	F	serialization of @mixin …rameter list~lIIX
+	F	serialization of rule with @apply
+	F	serialization of rule wi…nts argument~Z0TJ
+mixins/mixin-cycle.tentative.html	0/1	qAfg
+mixins/mixin-declarations.html	0/1	6QDD
+mixins/mixin-from-import-with-media-queries.html	0/1	k_Xp
+mixins/mixin-from-import.html	0/1	9cDU
+mixins/mixin-invalidation.tentative.html	0/3	JiROQWc9_bPR
+mixins/mixin-layers.html	0/4	6DD5P0dQST9ZjNQD
+mixins/mixin-locals.html	0/9	2_1Y8ZCsKzfSOHz9UijuncNstBPdvtw_w2R9
+mixins/mixin-parameters.html	7/24	BMlLGa56KWjQTWFbhmWijtRHu0QD
+	F	Basic mixin parameter passing
+	F	Defaults in mixin parameters
+	F	Fallback is ignored if argument is given
+	F	Fallback is used with no…d no default~F2mD
+	F	Mixin argument parsing w…rapped in {}~kPfk
+	F	Mixin arguments are reso…, not at use~EWft
+	F	Mixins can be called mul…t parameters~bp7k
+	F	Mixins with invalid para… are ignored~8XTm
+	F	Too few parameters and n…gnores mixin~ThQY
+	F	var() can access paramet…outer mixins~BFUs
+	F	var() can be accessed from attributes
+	F	var() refuses illegal sy…entire mixin~sxWV
+	F	var() resolves typed parameters
+	F	var() supports default parameters
+	F	var() typed default para… the element~Lw0N
+	F	var() works inside if, i… true branch~5e0h
+	F	var() works inside if, i…false branch~bewp
+mixins/mixin-parsing.html	0/27	22Pe9l79CUG6ErNKG97cGL8JGXhBHEIKITXOL6SDLIQ-LNw5LtK5LvICMqw0TN5wXA0gd1egeqikfqOghtAWkdQatRWItr52uGf7v5RFwKmS
+mixins/mixin-shadow-dom.html	1/15	WqU1
+	F	A local mixin overrides …he same name~0VdE
+	F	A shared adopted mixin i…dow branches~YNq3
+	F	An @apply of a defined m…e without it~2Z74
+	F	An @apply of an undefine…t defines it~4oOy
+	F	Changing a document mixi… mixin scope~_HX2
+	F	Changing a document mixi…hadow styles~FCCA
+	F	Nested shadows use the n… tree branch~5v0w
+	F	Shared constructed @appl…eation order~Np7S
+	F	Shared constructed @appl…n each scope~eiWB
+	F	Shared inline @apply con…eation order~jMWe
+	F	Shared inline @apply con…n each scope~dLUR
+	F	Style in shadow DOM shou… stylesheets~6SQ8
+	F	Style in shadow DOM shou…nside mixins~cAP_
+	F	Style in shadow DOM shou…opted mixins~9qdd
+mixins/mixin-shared-sheet-no-mixins-in-scope.html	0/2	-BXYp81x
+private/css-private-invalidation.tentative.html	0/8	3c7169qj6eSxEmVBN9XYQkZ2Qvfun4Cv
+private/css-private-lexical-scope.tentative.html	4/11	1OtVJ9L6_b5quTJm
+	F	A nested @private rule e…uter binding~deji
+	F	A nested private declara…private name~-5w3
+	F	A private declaration on…private name~Nxye
+	F	A private variable resol…ring element~Z5t4
+	F	Ordinary assignments to …rivate names~nny2
+	F	Private declarations can…e same scope~9Nkm
+	F	Resolved private variabl…ally private~78Cr
+private/css-private-mixins-cssom.tentative.html	0/4	Blz9Cr6hPWlCUSTo
+private/css-private-mixins-nesting.tentative.html	0/7	CVNOD4-DQdJ-Vn1YXQgErxSFxtrE
+private/css-private-mixins.tentative.html	0/14	7LOc7_aDCt2zLeywRp5UTFm7TOrxUXz7W4GPiuL4myFenfJota5gvuXM
+private/css-private-per-source-block.tentative.html	1/2	-xHF
+	F	Same-named @private vari…are distinct~9BRv
+private/css-private-rule-types.tentative.html	0/10	9zfwDoHDK7WEQD3iQdEiTMVdYC65gTyks44AstC6
+private/private-cssom-insert-rule.tentative.html	3/4	F4YoaCDpp96Y
+	F	@private can be inserted into a style rule
+private/private-cssom-serialization.tentative.html	0/16	6hwg82wi85Vq8mcX8qVY9AZGT4PMVkZdaJwgaQ93g_QKlDB4o-l8qxKBtNLIwlSc
+private/private-cssom-style-api.tentative.html	0/10	-2H82H6R6CL29ozTKo-5bFEtdBD4jrDpsS3Ouyoz

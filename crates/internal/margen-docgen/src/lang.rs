@@ -150,6 +150,7 @@ pub fn member_name(lang: Lang, iface: &Interface, m: &Member) -> String {
         (Lang::Cpp, MemberKind::Constructor) => type_name(Lang::Cpp, &iface.name),
         (Lang::Cpp, _) => cpp_ident(&m.name),
         (Lang::Python, MemberKind::Constructor) => iface.name.clone(),
+        (Lang::Python, _) if m.name == "toString" => "__str__".to_string(),
         (Lang::Python, _) => py_ident(&m.name),
         (Lang::Bun, MemberKind::Constructor) => format!("new {}", iface.name),
         (Lang::Bun, _) => m.name.clone(),

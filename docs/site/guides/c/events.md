@@ -4,7 +4,7 @@ group: Tasks
 order: 7
 summary: Call a function when something happens in the page.
 short: Make a listener from a function and a pointer of yours. Fire events yourself.
-search: onclick, click, callback, listener, user_data
+search: onclick, click, callback, listener, MutationObserver, user_data
 ---
 
 {{program listen}}
@@ -18,3 +18,7 @@ The third argument is a function that frees that data when the listener goes awa
 ## Fire an event
 
 Margen has no mouse. Your program makes an event and dispatches it. Your function runs inside that call.
+
+## See what changed
+
+A {{MutationObserver}} notes every change you ask it to watch. A window has no event loop yet, so your function is not called: ask with {{MutationObserver.takeRecords}}.

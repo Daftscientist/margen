@@ -1,18 +1,15 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 
-from margen import Element, Event, EventInit, EventListener, Window
+from margen import Window
 
-document = Window().document
-toolbar = document.create_element("nav")
+document = Window(html="<nav><button>Open</button><button>Save</button></nav>").document
 log = []
 
-for name in ("open", "save", "print"):
-    button = document.create_element("button")
-    button.id = name
-    button.add_event_listener("click", EventListener(
-        lambda event: log.append(Element.downcast(event.current_target).id)))
-    toolbar.append_child(button)
-    button.dispatch_event(Event("click", EventInit(bubbles=True)))
+document.query_selector("nav").add_event_listener(
+    "click", lambda event: log.append(event.target.text_content))
+
+for button in document.query_selector_all("button"):
+    button.click()
 
 print(" > ".join(log))

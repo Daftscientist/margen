@@ -2,8 +2,8 @@
 title: Quickstart
 group: Start
 order: 2
-summary: Open a page, change it and read it back.
-short: A few lines that open a page, change it and print the result.
+summary: Open a page, change it and read its style.
+short: A small program that opens a page, changes it and prints the colour that wins.
 ---
 
 First, [build Margen once](install.md).
@@ -15,9 +15,9 @@ Save this as `quickstart.js` and run it with `bun quickstart.js`.
 ## What happened
 
 - {{Window.constructor as new Window}} read your HTML, as a browser does.
-- {{Node.firstChild}} gave a `Node`, here `<html>`. JavaScript cannot see that it is an `Element`, so [`Element.downcast`](read.md#get-to-an-element) checks. For text it gives `null`.
-- {{Element.classList}} and {{Element.setAttribute}} changed the page.
+- {{Document.querySelector}} found the heading.
+- {{Element.classList}} gave it a class, and the CSS rule for that class began to apply.
+- `new Style()` turned on styles. [Leave it out](../windows.md) when you only read or change a page.
+- {{Window.getComputedStyle}} told you the colour that won.
 
 The page lives in memory. Nothing opens on your screen.
-
-You cannot reach what is inside `<body>` yet. [Read a page](read.md) says what works instead.

@@ -18,6 +18,7 @@ use crate::results::Failure;
 use crate::surface::Declaration;
 use crate::Docs;
 use margen_bindgen::naming;
+use margen_bindgen::types::Ty;
 use std::collections::BTreeMap;
 use std::fmt::Write;
 
@@ -115,7 +116,12 @@ fn member_doc(docs: &Docs, lang: Lang, interface: &str, web: &str, declarations:
         .into_iter()
         .map(|p| {
             let key = snake(&p.name);
-            let words = docs.words.param_in(lang, interface, web, &key).unwrap_or_default().to_string();
+            // Python takes a set of settings as arguments of the call: each is a field of the dictionary.
+            let field = || member?.functions.iter().flat_map(|f| &f.params).find_map(|q| match q.ty.inner() {
+                Ty::Dictionary(d) => docs.words.field(d, &key),
+                _ => None,
+            });
+            let words = docs.words.param_in(lang, interface, web, &key).or_else(field).unwrap_or_default().to_string();
             (p, words)
         })
         .collect();
@@ -437,12 +443,13 @@ pub fn interface_page(docs: &Docs, lang: Lang, interface: &str) -> Page {
 /// The guides that show the most used objects at work; the first that a language has is named on the object's page.
 const GUIDES: &[(&str, &[&str])] = &[
     ("Window", &["settings"]),
-    ("Document", &["find", "read"]),
-    ("Element", &["find", "read"]),
+    ("Document", &["find"]),
+    ("Element", &["find"]),
     ("Node", &["change"]),
     ("EventTarget", &["events"]),
     ("Event", &["events"]),
     ("EventListener", &["events"]),
+    ("MutationObserver", &["events"]),
     ("CSSStyleDeclaration", &["style"]),
 ];
 
@@ -456,10 +463,15 @@ fn guide_sentence(docs: &Docs, lang: Lang, interface: &str) -> String {
 /// Where the types in a signature lead, by name: every type that has a page, but not the page's own.
 pub type Links = BTreeMap<String, String>;
 
+/// What a language calls the web's `DOMException`.
+pub fn error_class(lang: Lang) -> &'static str {
+    if matches!(lang, Lang::Python | Lang::Bun) { "DOMException" } else { "DomException" }
+}
+
 fn type_links(docs: &Docs, lang: Lang, interface: &str) -> Links {
     let mut links: Links = interfaces(docs, lang).iter().filter(|(_, i, _)| *i != interface).map(|(_, i, _)| (title(lang, i), format!("{i}.html"))).collect();
     if lang != Lang::C && docs.guides.iter().any(|g| g.lang == Some(lang) && g.slug == "errors") {
-        links.insert("DomException".into(), "../errors.html".into());
+        links.insert(error_class(lang).into(), "../errors.html".into());
     }
     links
 }

@@ -73,7 +73,7 @@ fn a_member_has_its_signature_words_result_and_errors() {
         assert!(page.contains(part), "{part:?} is on the page: {page}");
     }
     let tokens = text("python/reference/DOMTokenList.md");
-    assert!(tokens.contains("- **Errors:** `margen.SyntaxError_` if a token is the empty string."), "{tokens}");
+    assert!(tokens.contains("- **Errors:** `margen.DOMSyntaxError` if a token is the empty string."), "{tokens}");
     assert!(text("c/reference/DOMTokenList.md").contains("- **Errors:** `MARGEN_SYNTAX_ERR` if a token is the empty string."));
     // Only C has rules about who releases what.
     assert!(text("c/reference/Element.md").contains("Who owns what:") && !page.contains("Who owns what:"));
@@ -127,7 +127,7 @@ fn a_member_that_fails_has_a_badge_and_no_example() {
     assert!(id.contains("*Does not work yet.*") && !id.contains("Example:"), "{id}");
     assert!(text("python/reference/Element.html").contains("<a class=\"badge\" href=\"../../status.html#calls-that-do-not-work-yet\">Does not work yet</a>"));
     // It does not count as a call that works.
-    assert!(text("python/reference/index.md").contains("7 calls on 4 kinds of object"), "{}", text("python/reference/index.md"));
+    assert!(text("python/reference/index.md").contains("6 calls on 3 kinds of object"), "{}", text("python/reference/index.md"));
 }
 
 #[test]

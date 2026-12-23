@@ -1103,6 +1103,80 @@ static void images()
     expectArea(image, 21, 21, 39, 39, yellow, "the picture of #image, fourth pixel");
 }
 
+// A JPEG file of 64 x 48 pixels whose Exif data says that a viewer turns it a quarter clockwise (orientation 6). Seen that
+// way it is 48 x 64: a frame 16px wide around a purple middle, with grey corners, a top that is red in its left half and
+// black in its right half, a green right side, a blue bottom and a yellow left side. In the file, which is what
+// `image-orientation: none` shows, the green side is at the top.
+#define ROTATED_PHOTO "data:image/jpeg;base64," \
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAYAAAAAAAD/2wBDAAMCAgMCAgMDAwMEAwME" \
+    "BQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQU" \
+    "FBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAAwAEADAREAAhEBAxEB/8QAGAABAQEBAQAA" \
+    "AAAAAAAAAAAAAAgHCQb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAGAEBAQEBAQAAAAAAAAAAAAAAAAgHCQb/xAAUEQEAAAAAAAAA" \
+    "AAAAAAAAAAAA/9oADAMBAAIRAxEAPwAACcmHpvAAAUa3BSAAACcmHpvAAAUa3BSADlUACjW4KQAAAZ+uNG4DfXDl2LAeCXGjwAAB" \
+    "n640bgOhDlY9wAtBzKa6AAAi901ZEAAAtBzKa6AAAi901ZEA/9k="
+
+static const char* const borderImageOrientationPage = R"HTML(<!DOCTYPE html>
+<style>
+  body { margin: 0; background: rgb(255, 255, 255) }
+  /* The slices are drawn at their own size: a side is made of tiles of 16px along the top and bottom, and 32px along the
+     left and right. */
+  div { position: absolute; top: 10px; width: 64px; height: 64px; border: 16px solid; border-image: url(")HTML" ROTATED_PHOTO R"HTML(") 16 }
+  #round { left: 10px; border-image-slice: 16 fill; border-image-repeat: round }
+  /* The middle tile is centred, so the row starts with half a tile. */
+  #repeat { left: 120px; border-image-repeat: repeat }
+  /* Two tiles across and one down, with gaps of 4px around them. */
+  #space { left: 230px; width: 44px; height: 40px; border-image-repeat: space }
+  #none { left: 320px; border-image-repeat: round; image-orientation: none }
+</style>
+<div id="round"></div><div id="repeat"></div><div id="space"></div><div id="none"></div>)HTML";
+
+// The tiled sides of a border image are turned as its corners are: by the Exif data, unless the page asks for the file as
+// it is stored.
+static void borderImageOrientation()
+{
+    auto loaded = load("border-image-orientation", borderImageOrientationPage, 430, 120);
+    auto picture = recordWindow(loaded);
+    auto red = rgb(255, 0, 0);
+    auto black = rgb(0, 0, 0);
+    auto green = rgb(0, 128, 0);
+    auto blue = rgb(0, 0, 255);
+    auto yellow = rgb(255, 221, 0);
+    auto grey = rgb(128, 128, 128);
+    auto purple = rgb(128, 0, 128);
+    // A JPEG file does not keep every colour exactly.
+    auto expectColour = [&](int left, int top, int right, int bottom, Colour colour, const char* what) {
+        expectAreaNear(picture, left, top, right, bottom, colour, 3, what);
+    };
+
+    expectColour(11, 11, 25, 25, grey, "round: a corner");
+    expectColour(27, 11, 33, 25, red, "round: the top, first half of the first tile");
+    expectColour(35, 11, 41, 25, black, "round: the top, second half of the first tile");
+    expectColour(75, 11, 81, 25, red, "round: the top, first half of the last tile");
+    expectColour(11, 27, 25, 89, yellow, "round: the left side");
+    expectColour(91, 27, 105, 89, green, "round: the right side");
+    expectColour(27, 91, 89, 105, blue, "round: the bottom");
+    expectColour(27, 27, 89, 89, purple, "round: the middle");
+
+    expectColour(137, 11, 143, 25, black, "repeat: the top starts with the second half of a tile");
+    expectColour(145, 11, 151, 25, red, "repeat: then the first half of the next");
+    expectColour(121, 27, 135, 89, yellow, "repeat: the left side");
+    expectColour(201, 27, 215, 89, green, "repeat: the right side");
+    expectColour(137, 91, 199, 105, blue, "repeat: the bottom");
+
+    expectColour(251, 11, 257, 25, red, "space: the top, first half of the first tile");
+    expectColour(259, 11, 265, 25, black, "space: the top, second half of the first tile");
+    expectColour(267, 11, 269, 25, white, "space: the gap between the tiles");
+    expectColour(271, 11, 277, 25, red, "space: the top, first half of the second tile");
+    expectColour(231, 31, 245, 61, yellow, "space: the left side");
+    expectColour(291, 31, 305, 61, green, "space: the right side");
+
+    expectColour(337, 11, 399, 25, green, "none: the top is the side the file has at the top");
+    expectColour(321, 27, 335, 33, black, "none: the left side, first half of the first tile");
+    expectColour(321, 35, 335, 41, red, "none: the left side, second half of the first tile");
+    expectColour(401, 27, 415, 89, blue, "none: the right side");
+    expectColour(337, 91, 399, 105, yellow, "none: the bottom");
+}
+
 static const char* const transformsPage = R"HTML(<!DOCTYPE html>
 <style>
   body { margin: 0; background: rgb(255, 255, 255) }
@@ -1150,6 +1224,63 @@ static void transforms()
     expectArea(turned, 2, 2, 18, 58, green, "the picture of #turned is upright");
     auto scaled = recordElement(loaded, "scaled", 20, 20);
     expectArea(scaled, 1, 1, 19, 19, green, "the picture of #scaled has the scaled size");
+}
+
+static const char* const spacePage = R"HTML(<!DOCTYPE html>
+<style>
+  body { margin: 0; background: rgb(255, 255, 255) }
+  div { position: absolute }
+  .scene { top: 20px; width: 60px; height: 60px; transform-style: preserve-3d }
+  .plane { left: 0; top: 0; width: 60px; height: 60px }
+  /* Two planes that cross in the vertical line x = 50, each seen half as wide: 30px, and 5px of shadow on each side. The
+     left half of one and the right half of the other are in front. One paints as part of the scene, one as a flat child. */
+  #crossed { left: 20px }
+  #crossed .left { background: rgb(0, 0, 204); box-shadow: 0 0 0 10px rgb(0, 204, 204); transform: rotateY(60deg); transform-style: preserve-3d }
+  #crossed .right { background: rgb(204, 0, 0); box-shadow: 0 0 0 10px rgb(255, 136, 0); transform: rotateY(-60deg) }
+  /* Two planes that cross in the horizontal line y = 50, with a shadow to the right only, in a writing mode whose
+     blocks go from right to left. */
+  #vertical { left: 120px }
+  #vertical .plane { writing-mode: vertical-rl; transform-style: preserve-3d }
+  #vertical .bottom { background: rgb(0, 0, 204); box-shadow: 20px 0 0 rgb(0, 204, 204); transform: rotateX(60deg) }
+  #vertical .top { background: rgb(204, 0, 0); box-shadow: 20px 0 0 rgb(255, 136, 0); transform: rotateX(-60deg) }
+  /* A box with depth in it and a reflection below: the child is in the box and, upside down, in the reflection. */
+  #reflected { left: 230px; top: 10px; width: 40px; height: 40px; background: rgb(0, 128, 0); transform-style: preserve-3d; -webkit-box-reflect: below }
+  #reflected div { left: 0; top: 0; width: 20px; height: 10px; background: rgb(255, 221, 0); transform: translateZ(10px) }
+</style>
+<div class="scene" id="crossed"><div class="plane left"><div></div></div><div class="plane right"></div></div>
+<div class="scene" id="vertical"><div class="plane bottom"></div><div class="plane top"></div></div>
+<div id="reflected"><div></div></div>)HTML";
+
+// Layers in space: what each shows outside its box (a shadow) is cut and ordered with it.
+static void layersInSpace()
+{
+    auto loaded = load("space", spacePage, 300, 110);
+    auto picture = recordWindow(loaded);
+    auto red = rgb(204, 0, 0);
+    auto orange = rgb(255, 136, 0);
+    auto blue = rgb(0, 0, 204);
+    auto cyan = rgb(0, 204, 204);
+    expectArea(picture, 36, 22, 49, 78, blue, "crossed: the left half of the one plane is in front");
+    expectArea(picture, 51, 22, 64, 78, red, "crossed: the right half of the other is in front");
+    expectArea(picture, 31, 12, 49, 19, cyan, "crossed: the shadow above the left half");
+    expectArea(picture, 51, 12, 69, 19, orange, "crossed: the shadow above the right half");
+    expectArea(picture, 31, 22, 34, 78, cyan, "crossed: the shadow left of the left half");
+    expectArea(picture, 66, 22, 69, 78, orange, "crossed: the shadow right of the right half");
+    expectArea(picture, 51, 82, 69, 88, orange, "crossed: the shadow below the right half");
+
+    expectArea(picture, 121, 51, 179, 64, blue, "vertical: the lower half of the one plane is in front");
+    expectArea(picture, 121, 36, 179, 49, red, "vertical: the upper half of the other is in front");
+    expectArea(picture, 182, 51, 199, 64, cyan, "vertical: the shadow right of the lower half");
+    expectArea(picture, 182, 36, 199, 49, orange, "vertical: the shadow right of the upper half");
+    expectArea(picture, 100, 30, 119, 70, white, "vertical: no shadow on the left");
+
+    auto green = rgb(0, 128, 0);
+    auto yellow = rgb(255, 221, 0);
+    expectArea(picture, 230, 10, 250, 20, yellow, "reflected: the child");
+    expectArea(picture, 230, 20, 270, 50, green, "reflected: the box");
+    expectArea(picture, 230, 50, 270, 80, green, "reflected: the box in the reflection");
+    expectArea(picture, 230, 80, 250, 90, yellow, "reflected: the child in the reflection");
+    expectArea(picture, 250, 80, 270, 90, green, "reflected: the box beside the child in the reflection");
 }
 
 static const char* const clippingPage = R"HTML(<!DOCTYPE html>
@@ -1568,7 +1699,9 @@ int main()
     shadows();
     gradients();
     images();
+    borderImageOrientation();
     transforms();
+    layersInSpace();
     clipping();
     opacityAndBlending();
     masks();

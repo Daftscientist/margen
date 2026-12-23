@@ -2,15 +2,13 @@
 # Copyright (c) 2026 Margen contributors
 
 import weakref
-from margen import Element, Event, EventListener, Window
+from margen import Window
 
-document = Window().document
-button = document.create_element("button")
-document.append_child(button)
-
-print(document.first_child is button, document.first_child == button)
+document = Window(html="<button>Buy</button>").document
+button = document.query_selector("button")
+print(document.query_selector("button") is button)
 
 shared = weakref.ref(button)
-button.add_event_listener("click", EventListener(lambda event: shared().class_list.add("used")))
-button.dispatch_event(Event("click"))
-print(button.class_list.value)
+button.add_event_listener("click", lambda event: shared().class_list.add("used"))
+button.click()
+print(button.class_name)

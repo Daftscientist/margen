@@ -117,8 +117,7 @@ function show(next, to = next === "draw" ? 0 : 1, fromSlider = false) {
 /** Marks the chosen language; home.css shows its code. */
 function markLanguage() {
   all(".langs a").forEach((a) => a.setAttribute("aria-pressed", a.dataset.lang === currentLanguage()));
-  // Python and Bun cannot do this job yet.
-  one("[data-tools]").href = `${["cpp", "c"].includes(currentLanguage()) ? currentLanguage() : "rust"}/cookbook.html`;
+  one("[data-tools]").href = `${currentLanguage()}/cookbook.html`;
 }
 document.addEventListener("margen-language", markLanguage);
 

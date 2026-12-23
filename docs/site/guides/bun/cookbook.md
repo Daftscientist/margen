@@ -4,20 +4,30 @@ group: Cookbook
 order: 1
 summary: Short, complete Bun programs to copy.
 short: Each of these runs as it is. Copy one and change it.
-search: examples, recipes, samples
+search: examples, recipes, samples, scrape
 ---
 
 ## Answer a web request
 
 {{program cook-server}}
 
-## Mark a page for its theme
+## Collect every link
 
-{{program cook-theme}}
+{{program cook-links}}
 
-## Check a tag name
+## Make a table from data
 
-{{program cook-names}}
+{{program cook-table}}
+
+## Clean HTML from strangers
+
+{{program cook-clean}}
+
+This shows the idea. A real cleaner should keep a list of what is allowed.
+
+## Find CSS nobody uses
+
+{{program cook-unused-css}}
 
 ## Record what was clicked
 
@@ -26,7 +36,3 @@ search: examples, recipes, samples
 ## Read many files
 
 {{program cook-files}}
-
-## Follow the path into a feed
-
-{{program cook-path}}

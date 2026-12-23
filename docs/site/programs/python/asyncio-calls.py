@@ -6,13 +6,12 @@ import margen
 
 async def main():
     # One call.
-    document = margen.Window().document
-    page = await document.create_element_async("main")
-    await page.set_attribute_async("lang", "en")
+    document = margen.Window(html="<h1>Lemons</h1>").document
+    title = await document.query_selector_async("h1")
+    print(title.text_content)
 
     # Several calls, or a long one, in a function of your own.
-    window = await margen.run_async(lambda: margen.Window(html="<html lang=fr>"))
-    title = margen.Element.downcast(window.document.first_child)
-    print(page.get_attribute("lang"), title.get_attribute("lang"))
+    window = await margen.run_async(lambda: margen.Window(html="<h1>Plums</h1>"))
+    print(window.document.query_selector("h1").text_content)
 
 asyncio.run(main())

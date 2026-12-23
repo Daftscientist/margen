@@ -243,7 +243,7 @@ declare module "margen" {
     /**
      * The `AbortController` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/AbortController.html
      * @see https://dom.spec.whatwg.org/#interface-abortcontroller
      * @see https://developer.mozilla.org/en-US/docs/Web/API/AbortController
      */
@@ -251,14 +251,14 @@ declare module "margen" {
         /**
          * The `constructor` constructor of `AbortController`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/AbortController.html#constructor
          * @see https://dom.spec.whatwg.org/#dom-abortcontroller-abortcontroller
          */
         constructor(document: Document);
         /**
          * The `signal` property of `AbortController`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/AbortController.html#signal
          * @see https://dom.spec.whatwg.org/#dom-abortcontroller-signal
          */
         readonly signal: AbortSignal;
@@ -267,7 +267,7 @@ declare module "margen" {
     /**
      * The `AbstractRange` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/AbstractRange.html
      * @see https://dom.spec.whatwg.org/#interface-abstractrange
      * @see https://developer.mozilla.org/en-US/docs/Web/API/AbstractRange
      */
@@ -275,35 +275,35 @@ declare module "margen" {
         /**
          * The `startContainer` property of `AbstractRange`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/AbstractRange.html#startContainer
          * @see https://dom.spec.whatwg.org/#dom-abstractrange-startcontainer
          */
         readonly startContainer: Node;
         /**
          * The `startOffset` property of `AbstractRange`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/AbstractRange.html#startOffset
          * @see https://dom.spec.whatwg.org/#dom-abstractrange-startoffset
          */
         readonly startOffset: number;
         /**
          * The `endContainer` property of `AbstractRange`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/AbstractRange.html#endContainer
          * @see https://dom.spec.whatwg.org/#dom-abstractrange-endcontainer
          */
         readonly endContainer: Node;
         /**
          * The `endOffset` property of `AbstractRange`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/AbstractRange.html#endOffset
          * @see https://dom.spec.whatwg.org/#dom-abstractrange-endoffset
          */
         readonly endOffset: number;
         /**
          * The `collapsed` property of `AbstractRange`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/AbstractRange.html#collapsed
          * @see https://dom.spec.whatwg.org/#dom-abstractrange-collapsed
          */
         readonly collapsed: boolean;
@@ -312,7 +312,7 @@ declare module "margen" {
     /**
      * The `DOMImplementation` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/DOMImplementation.html
      * @see https://dom.spec.whatwg.org/#interface-domimplementation
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMImplementation
      */
@@ -320,28 +320,28 @@ declare module "margen" {
         /**
          * The `createDocumentType` method of `DOMImplementation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMImplementation.html#createDocumentType
          * @see https://dom.spec.whatwg.org/#dom-domimplementation-createdocumenttype
          */
         createDocumentType(qualifiedName: string, publicId: string, systemId: string): DocumentType;
         /**
          * The `createDocument` method of `DOMImplementation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMImplementation.html#createDocument
          * @see https://dom.spec.whatwg.org/#dom-domimplementation-createdocument
          */
         createDocument(namespaceURI: string | null, qualifiedName: string, doctype?: DocumentType | null): XMLDocument;
         /**
          * The `createHTMLDocument` method of `DOMImplementation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMImplementation.html#createHTMLDocument
          * @see https://dom.spec.whatwg.org/#dom-domimplementation-createhtmldocument
          */
         createHTMLDocument(title?: string): HTMLDocument;
         /**
          * The `hasFeature` method of `DOMImplementation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMImplementation.html#hasFeature
          * @see https://dom.spec.whatwg.org/#dom-domimplementation-hasfeature
          */
         hasFeature(): boolean;
@@ -350,7 +350,7 @@ declare module "margen" {
     /**
      * The `DOMStringMap` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/DOMStringMap.html
      * @see https://dom.spec.whatwg.org/#interface-domstringmap
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMStringMap
      */
@@ -358,21 +358,21 @@ declare module "margen" {
         /**
          * The `namedItem` method of `DOMStringMap`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMStringMap.html#namedItem
          * @see https://dom.spec.whatwg.org/#dom-domstringmap-nameditem
          */
         namedItem(name: string): string;
         /**
          * The `setNamedItem` method of `DOMStringMap`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMStringMap.html#setNamedItem
          * @see https://dom.spec.whatwg.org/#dom-domstringmap-setnameditem
          */
         setNamedItem(name: string, value: string): void;
         /**
          * The `deleteNamedProperty` method of `DOMStringMap`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMStringMap.html#deleteNamedProperty
          * @see https://dom.spec.whatwg.org/#dom-domstringmap-deletenamedproperty
          */
         deleteNamedProperty(name: string): void;
@@ -423,7 +423,7 @@ declare module "margen" {
          * const first = list.item(0);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/DOMTokenList.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMTokenList.html#item
          * @see https://dom.spec.whatwg.org/#dom-domtokenlist-item
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList/item
          */
@@ -438,7 +438,7 @@ declare module "margen" {
          * const open = list.contains("open");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/DOMTokenList.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMTokenList.html#contains
          * @see https://dom.spec.whatwg.org/#dom-domtokenlist-contains
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList/contains
          */
@@ -447,7 +447,7 @@ declare module "margen" {
          * Adds one or more tokens to the end of the list, skipping any that are already there, then writes the attribute.
          * Calling it with no tokens still normalises the attribute: duplicates and extra spaces are removed.
          *
-         * @throws `DomException` named `SyntaxError` if a token is the empty string; `DomException` named `InvalidCharacterError` if a token contains a space, tab or newline.
+         * @throws `DOMException` named `SyntaxError` if a token is the empty string; `DOMException` named `InvalidCharacterError` if a token contains a space, tab or newline.
          *
          * @example
          * ```ts
@@ -462,14 +462,14 @@ declare module "margen" {
         /**
          * Removes one or more tokens wherever they appear, ignoring any that are absent, then writes the attribute.
          *
-         * @throws `DomException` named `SyntaxError` if a token is the empty string; `DomException` named `InvalidCharacterError` if a token contains whitespace.
+         * @throws `DOMException` named `SyntaxError` if a token is the empty string; `DOMException` named `InvalidCharacterError` if a token contains whitespace.
          *
          * @example
          * ```ts
          * list.remove("highlighted");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/DOMTokenList.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMTokenList.html#remove
          * @see https://dom.spec.whatwg.org/#dom-domtokenlist-remove
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList/remove
          */
@@ -480,7 +480,7 @@ declare module "margen" {
          *
          * @returns true if the token is in the list afterwards.
          *
-         * @throws `DomException` named `SyntaxError` if the token is the empty string; `DomException` named `InvalidCharacterError` if it contains whitespace.
+         * @throws `DOMException` named `SyntaxError` if the token is the empty string; `DOMException` named `InvalidCharacterError` if it contains whitespace.
          *
          * @example
          * ```ts
@@ -488,7 +488,7 @@ declare module "margen" {
          * list.toggle("hidden", false);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/DOMTokenList.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMTokenList.html#toggle
          * @see https://dom.spec.whatwg.org/#dom-domtokenlist-toggle
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList/toggle
          */
@@ -499,14 +499,14 @@ declare module "margen" {
          *
          * @returns true if the old token was found and replaced, false if it was not in the list (and nothing changed).
          *
-         * @throws `DomException` named `SyntaxError` if either token is the empty string; `DomException` named `InvalidCharacterError` if either contains whitespace.
+         * @throws `DOMException` named `SyntaxError` if either token is the empty string; `DOMException` named `InvalidCharacterError` if either contains whitespace.
          *
          * @example
          * ```ts
          * const swapped = list.replace("light", "dark");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/DOMTokenList.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMTokenList.html#replace
          * @see https://dom.spec.whatwg.org/#dom-domtokenlist-replace
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList/replace
          */
@@ -524,7 +524,7 @@ declare module "margen" {
          * const ok = rel.supports("preload");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/DOMTokenList.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMTokenList.html#supports
          * @see https://dom.spec.whatwg.org/#dom-domtokenlist-supports
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList/supports
          */
@@ -647,7 +647,7 @@ declare module "margen" {
          * const target = event.target;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Event.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Event.html#target
          * @see https://dom.spec.whatwg.org/#dom-event-target
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/target
          */
@@ -671,7 +671,7 @@ declare module "margen" {
         /**
          * The value of `eventPhase` (0) when the event is not being dispatched.
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Event.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Event.html#NONE
          * @see https://dom.spec.whatwg.org/#dom-event-none
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Event
          */
@@ -679,7 +679,7 @@ declare module "margen" {
         /**
          * The value of `eventPhase` (1) while the event travels down through the target's ancestors.
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Event.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Event.html#CAPTURING_PHASE
          * @see https://dom.spec.whatwg.org/#dom-event-capturing_phase
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Event
          */
@@ -687,7 +687,7 @@ declare module "margen" {
         /**
          * The value of `eventPhase` (2) while listeners on the target itself run.
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Event.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Event.html#AT_TARGET
          * @see https://dom.spec.whatwg.org/#dom-event-at_target
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Event
          */
@@ -695,7 +695,7 @@ declare module "margen" {
         /**
          * The value of `eventPhase` (3) while the event travels back up through the target's ancestors.
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Event.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Event.html#BUBBLING_PHASE
          * @see https://dom.spec.whatwg.org/#dom-event-bubbling_phase
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Event
          */
@@ -711,7 +711,7 @@ declare module "margen" {
          * const phase = event.eventPhase;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Event.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Event.html#eventPhase
          * @see https://dom.spec.whatwg.org/#dom-event-eventphase
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/eventPhase
          */
@@ -724,7 +724,7 @@ declare module "margen" {
          * event.stopPropagation();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Event.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Event.html#stopPropagation
          * @see https://dom.spec.whatwg.org/#dom-event-stoppropagation
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/stopPropagation
          */
@@ -740,7 +740,7 @@ declare module "margen" {
          * event.cancelBubble = true;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Event.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Event.html#cancelBubble
          * @see https://dom.spec.whatwg.org/#dom-event-cancelbubble
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/cancelBubble
          */
@@ -754,7 +754,7 @@ declare module "margen" {
          * event.stopImmediatePropagation();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Event.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Event.html#stopImmediatePropagation
          * @see https://dom.spec.whatwg.org/#dom-event-stopimmediatepropagation
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/stopImmediatePropagation
          */
@@ -784,7 +784,7 @@ declare module "margen" {
          * const cancelable = event.cancelable;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Event.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Event.html#cancelable
          * @see https://dom.spec.whatwg.org/#dom-event-cancelable
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/cancelable
          */
@@ -799,7 +799,7 @@ declare module "margen" {
          * event.preventDefault();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Event.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Event.html#preventDefault
          * @see https://dom.spec.whatwg.org/#dom-event-preventdefault
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault
          */
@@ -814,7 +814,7 @@ declare module "margen" {
          * const prevented = event.defaultPrevented;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Event.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Event.html#defaultPrevented
          * @see https://dom.spec.whatwg.org/#dom-event-defaultprevented
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/defaultPrevented
          */
@@ -830,7 +830,7 @@ declare module "margen" {
          * const composed = event.composed;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Event.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Event.html#composed
          * @see https://dom.spec.whatwg.org/#dom-event-composed
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/composed
          */
@@ -846,7 +846,7 @@ declare module "margen" {
          * const trusted = event.isTrusted;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Event.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Event.html#isTrusted
          * @see https://dom.spec.whatwg.org/#dom-event-istrusted
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/isTrusted
          */
@@ -861,7 +861,7 @@ declare module "margen" {
          * const time = event.timeStamp;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Event.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Event.html#timeStamp
          * @see https://dom.spec.whatwg.org/#dom-event-timestamp
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/timeStamp
          */
@@ -875,7 +875,7 @@ declare module "margen" {
          * event.initEvent("refresh", true, false);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Event.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Event.html#initEvent
          * @see https://dom.spec.whatwg.org/#dom-event-initevent
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/initEvent
          */
@@ -890,7 +890,7 @@ declare module "margen" {
          * const target = event.srcElement;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Event.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Event.html#srcElement
          * @see https://dom.spec.whatwg.org/#dom-event-srcelement
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/srcElement
          */
@@ -906,7 +906,7 @@ declare module "margen" {
          * event.returnValue = false;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Event.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Event.html#returnValue
          * @see https://dom.spec.whatwg.org/#dom-event-returnvalue
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/returnValue
          */
@@ -916,7 +916,7 @@ declare module "margen" {
     /**
      * The `EventListener` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/bun/reference/EventListener.html
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://dom.spec.whatwg.org/#interface-eventlistener
      * @see https://developer.mozilla.org/en-US/docs/Web/API/EventListener
      */
@@ -946,7 +946,7 @@ declare module "margen" {
          * const target = new EventTarget(document);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/EventTarget.html
+         * @see https://daftscientist.github.io/margen/bun/reference/EventTarget.html#constructor
          * @see https://dom.spec.whatwg.org/#dom-eventtarget-eventtarget
          * @see https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/EventTarget
          */
@@ -984,7 +984,7 @@ declare module "margen" {
          * button.removeEventListener("click", onClick);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/EventTarget.html
+         * @see https://daftscientist.github.io/margen/bun/reference/EventTarget.html#removeEventListener
          * @see https://dom.spec.whatwg.org/#dom-eventtarget-removeeventlistener
          * @see https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/removeEventListener
          */
@@ -996,7 +996,7 @@ declare module "margen" {
          *
          * @returns false if a listener stopped what the event would do, true otherwise.
          *
-         * @throws `DomException` named `InvalidStateError` if the event is already being dispatched, or was never initialised.
+         * @throws `DOMException` named `InvalidStateError` if the event is already being dispatched, or was never initialised.
          *
          * @example
          * ```ts
@@ -1037,7 +1037,7 @@ declare module "margen" {
     /**
      * The `FormData` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/FormData.html
      * @see https://html.spec.whatwg.org/#interface-formdata
      * @see https://developer.mozilla.org/en-US/docs/Web/API/FormData
      */
@@ -1045,35 +1045,35 @@ declare module "margen" {
         /**
          * The `constructor` constructor of `FormData`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/FormData.html#constructor
          * @see https://html.spec.whatwg.org/#dom-formdata-formdata
          */
         constructor(document: Document, form?: HTMLFormElement, submitter?: HTMLElement | null);
         /**
          * The `append` method of `FormData`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/FormData.html#append
          * @see https://html.spec.whatwg.org/#dom-formdata-append
          */
         append(name: string, value: string): void;
         /**
          * The `delete` method of `FormData`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/FormData.html#delete
          * @see https://html.spec.whatwg.org/#dom-formdata-delete
          */
         delete(name: string): void;
         /**
          * The `has` method of `FormData`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/FormData.html#has
          * @see https://html.spec.whatwg.org/#dom-formdata-has
          */
         has(name: string): boolean;
         /**
          * The `set` method of `FormData`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/FormData.html#set
          * @see https://html.spec.whatwg.org/#dom-formdata-set
          */
         set(name: string, value: string): void;
@@ -1091,7 +1091,7 @@ declare module "margen" {
      * const count = children.length;
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLCollection.html
      * @see https://dom.spec.whatwg.org/#interface-htmlcollection
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLCollection
      */
@@ -1106,7 +1106,7 @@ declare module "margen" {
          * const count = collection.length;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLCollection.html#length
          * @see https://dom.spec.whatwg.org/#dom-htmlcollection-length
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLCollection/length
          */
@@ -1121,7 +1121,7 @@ declare module "margen" {
          * const first = collection.item(0);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLCollection.html#item
          * @see https://dom.spec.whatwg.org/#dom-htmlcollection-item
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLCollection/item
          */
@@ -1137,7 +1137,7 @@ declare module "margen" {
          * const login = collection.namedItem("login");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLCollection.html#namedItem
          * @see https://dom.spec.whatwg.org/#dom-htmlcollection-nameditem
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLCollection/namedItem
          */
@@ -1147,7 +1147,7 @@ declare module "margen" {
     /**
      * The `MutationObserver` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/MutationObserver.html
      * @see https://dom.spec.whatwg.org/#interface-mutationobserver
      * @see https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver
      */
@@ -1155,28 +1155,28 @@ declare module "margen" {
         /**
          * The `constructor` constructor of `MutationObserver`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/MutationObserver.html#constructor
          * @see https://dom.spec.whatwg.org/#dom-mutationobserver-mutationobserver
          */
         constructor(document: Document, callback: MutationCallback);
         /**
          * The `observe` method of `MutationObserver`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/MutationObserver.html#observe
          * @see https://dom.spec.whatwg.org/#dom-mutationobserver-observe
          */
         observe(target: Node, options?: MutationObserverInit): void;
         /**
          * The `disconnect` method of `MutationObserver`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/MutationObserver.html#disconnect
          * @see https://dom.spec.whatwg.org/#dom-mutationobserver-disconnect
          */
         disconnect(): void;
         /**
          * The `takeRecords` method of `MutationObserver`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/MutationObserver.html#takeRecords
          * @see https://dom.spec.whatwg.org/#dom-mutationobserver-takerecords
          */
         takeRecords(): MutationRecord[];
@@ -1185,7 +1185,7 @@ declare module "margen" {
     /**
      * The `MutationRecord` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/MutationRecord.html
      * @see https://dom.spec.whatwg.org/#interface-mutationrecord
      * @see https://developer.mozilla.org/en-US/docs/Web/API/MutationRecord
      */
@@ -1193,63 +1193,63 @@ declare module "margen" {
         /**
          * The `type` property of `MutationRecord`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/MutationRecord.html#type
          * @see https://dom.spec.whatwg.org/#dom-mutationrecord-type
          */
         readonly type: string;
         /**
          * The `target` property of `MutationRecord`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/MutationRecord.html#target
          * @see https://dom.spec.whatwg.org/#dom-mutationrecord-target
          */
         readonly target: Node;
         /**
          * The `addedNodes` property of `MutationRecord`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/MutationRecord.html#addedNodes
          * @see https://dom.spec.whatwg.org/#dom-mutationrecord-addednodes
          */
         readonly addedNodes: NodeList;
         /**
          * The `removedNodes` property of `MutationRecord`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/MutationRecord.html#removedNodes
          * @see https://dom.spec.whatwg.org/#dom-mutationrecord-removednodes
          */
         readonly removedNodes: NodeList;
         /**
          * The `previousSibling` property of `MutationRecord`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/MutationRecord.html#previousSibling
          * @see https://dom.spec.whatwg.org/#dom-mutationrecord-previoussibling
          */
         readonly previousSibling: Node | null;
         /**
          * The `nextSibling` property of `MutationRecord`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/MutationRecord.html#nextSibling
          * @see https://dom.spec.whatwg.org/#dom-mutationrecord-nextsibling
          */
         readonly nextSibling: Node | null;
         /**
          * The `attributeName` property of `MutationRecord`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/MutationRecord.html#attributeName
          * @see https://dom.spec.whatwg.org/#dom-mutationrecord-attributename
          */
         readonly attributeName: string | null;
         /**
          * The `attributeNamespace` property of `MutationRecord`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/MutationRecord.html#attributeNamespace
          * @see https://dom.spec.whatwg.org/#dom-mutationrecord-attributenamespace
          */
         readonly attributeNamespace: string | null;
         /**
          * The `oldValue` property of `MutationRecord`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/MutationRecord.html#oldValue
          * @see https://dom.spec.whatwg.org/#dom-mutationrecord-oldvalue
          */
         readonly oldValue: string | null;
@@ -1258,7 +1258,7 @@ declare module "margen" {
     /**
      * The `NamedNodeMap` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/NamedNodeMap.html
      * @see https://dom.spec.whatwg.org/#interface-namednodemap
      * @see https://developer.mozilla.org/en-US/docs/Web/API/NamedNodeMap
      */
@@ -1266,56 +1266,56 @@ declare module "margen" {
         /**
          * The `length` property of `NamedNodeMap`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/NamedNodeMap.html#length
          * @see https://dom.spec.whatwg.org/#dom-namednodemap-length
          */
         readonly length: number;
         /**
          * The `item` method of `NamedNodeMap`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/NamedNodeMap.html#item
          * @see https://dom.spec.whatwg.org/#dom-namednodemap-item
          */
         item(index: number): Attr | null;
         /**
          * The `getNamedItem` method of `NamedNodeMap`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/NamedNodeMap.html#getNamedItem
          * @see https://dom.spec.whatwg.org/#dom-namednodemap-getnameditem
          */
         getNamedItem(qualifiedName: string): Attr | null;
         /**
          * The `getNamedItemNS` method of `NamedNodeMap`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/NamedNodeMap.html#getNamedItemNS
          * @see https://dom.spec.whatwg.org/#dom-namednodemap-getnameditemns
          */
         getNamedItemNS(namespaceURI: string | null, localName: string): Attr | null;
         /**
          * The `setNamedItem` method of `NamedNodeMap`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/NamedNodeMap.html#setNamedItem
          * @see https://dom.spec.whatwg.org/#dom-namednodemap-setnameditem
          */
         setNamedItem(attr: Attr): Attr | null;
         /**
          * The `setNamedItemNS` method of `NamedNodeMap`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/NamedNodeMap.html#setNamedItemNS
          * @see https://dom.spec.whatwg.org/#dom-namednodemap-setnameditemns
          */
         setNamedItemNS(attr: Attr): Attr | null;
         /**
          * The `removeNamedItem` method of `NamedNodeMap`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/NamedNodeMap.html#removeNamedItem
          * @see https://dom.spec.whatwg.org/#dom-namednodemap-removenameditem
          */
         removeNamedItem(qualifiedName: string): Attr;
         /**
          * The `removeNamedItemNS` method of `NamedNodeMap`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/NamedNodeMap.html#removeNamedItemNS
          * @see https://dom.spec.whatwg.org/#dom-namednodemap-removenameditemns
          */
         removeNamedItemNS(namespaceURI: string | null, localName: string): Attr;
@@ -1324,7 +1324,7 @@ declare module "margen" {
     /**
      * The `NodeFilter` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/NodeFilter.html
      * @see https://dom.spec.whatwg.org/#interface-nodefilter
      * @see https://developer.mozilla.org/en-US/docs/Web/API/NodeFilter
      */
@@ -1352,7 +1352,7 @@ declare module "margen" {
     /**
      * The `NodeIterator` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/NodeIterator.html
      * @see https://dom.spec.whatwg.org/#interface-nodeiterator
      * @see https://developer.mozilla.org/en-US/docs/Web/API/NodeIterator
      */
@@ -1360,49 +1360,49 @@ declare module "margen" {
         /**
          * The `root` property of `NodeIterator`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/NodeIterator.html#root
          * @see https://dom.spec.whatwg.org/#dom-nodeiterator-root
          */
         readonly root: Node;
         /**
          * The `referenceNode` property of `NodeIterator`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/NodeIterator.html#referenceNode
          * @see https://dom.spec.whatwg.org/#dom-nodeiterator-referencenode
          */
         readonly referenceNode: Node | null;
         /**
          * The `pointerBeforeReferenceNode` property of `NodeIterator`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/NodeIterator.html#pointerBeforeReferenceNode
          * @see https://dom.spec.whatwg.org/#dom-nodeiterator-pointerbeforereferencenode
          */
         readonly pointerBeforeReferenceNode: boolean;
         /**
          * The `whatToShow` property of `NodeIterator`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/NodeIterator.html#whatToShow
          * @see https://dom.spec.whatwg.org/#dom-nodeiterator-whattoshow
          */
         readonly whatToShow: number;
         /**
          * The `nextNode` method of `NodeIterator`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/NodeIterator.html#nextNode
          * @see https://dom.spec.whatwg.org/#dom-nodeiterator-nextnode
          */
         nextNode(): Node | null;
         /**
          * The `previousNode` method of `NodeIterator`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/NodeIterator.html#previousNode
          * @see https://dom.spec.whatwg.org/#dom-nodeiterator-previousnode
          */
         previousNode(): Node | null;
         /**
          * The `detach` method of `NodeIterator`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/NodeIterator.html#detach
          * @see https://dom.spec.whatwg.org/#dom-nodeiterator-detach
          */
         detach(): void;
@@ -1423,7 +1423,7 @@ declare module "margen" {
      * const first = children.item(0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/NodeList.html
      * @see https://dom.spec.whatwg.org/#interface-nodelist
      * @see https://developer.mozilla.org/en-US/docs/Web/API/NodeList
      */
@@ -1438,7 +1438,7 @@ declare module "margen" {
          * const first = list.item(0);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/NodeList.html#item
          * @see https://dom.spec.whatwg.org/#dom-nodelist-item
          * @see https://developer.mozilla.org/en-US/docs/Web/API/NodeList/item
          */
@@ -1453,7 +1453,7 @@ declare module "margen" {
          * const count = list.length;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/NodeList.html#length
          * @see https://dom.spec.whatwg.org/#dom-nodelist-length
          * @see https://developer.mozilla.org/en-US/docs/Web/API/NodeList/length
          */
@@ -1463,7 +1463,7 @@ declare module "margen" {
     /**
      * The `TreeWalker` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/TreeWalker.html
      * @see https://dom.spec.whatwg.org/#interface-treewalker
      * @see https://developer.mozilla.org/en-US/docs/Web/API/TreeWalker
      */
@@ -1471,70 +1471,70 @@ declare module "margen" {
         /**
          * The `root` property of `TreeWalker`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/TreeWalker.html#root
          * @see https://dom.spec.whatwg.org/#dom-treewalker-root
          */
         readonly root: Node;
         /**
          * The `whatToShow` property of `TreeWalker`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/TreeWalker.html#whatToShow
          * @see https://dom.spec.whatwg.org/#dom-treewalker-whattoshow
          */
         readonly whatToShow: number;
         /**
          * The `currentNode` property of `TreeWalker`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/TreeWalker.html#currentNode
          * @see https://dom.spec.whatwg.org/#dom-treewalker-currentnode
          */
         currentNode: Node;
         /**
          * The `parentNode` method of `TreeWalker`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/TreeWalker.html#parentNode
          * @see https://dom.spec.whatwg.org/#dom-treewalker-parentnode
          */
         parentNode(): Node | null;
         /**
          * The `firstChild` method of `TreeWalker`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/TreeWalker.html#firstChild
          * @see https://dom.spec.whatwg.org/#dom-treewalker-firstchild
          */
         firstChild(): Node | null;
         /**
          * The `lastChild` method of `TreeWalker`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/TreeWalker.html#lastChild
          * @see https://dom.spec.whatwg.org/#dom-treewalker-lastchild
          */
         lastChild(): Node | null;
         /**
          * The `previousSibling` method of `TreeWalker`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/TreeWalker.html#previousSibling
          * @see https://dom.spec.whatwg.org/#dom-treewalker-previoussibling
          */
         previousSibling(): Node | null;
         /**
          * The `nextSibling` method of `TreeWalker`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/TreeWalker.html#nextSibling
          * @see https://dom.spec.whatwg.org/#dom-treewalker-nextsibling
          */
         nextSibling(): Node | null;
         /**
          * The `previousNode` method of `TreeWalker`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/TreeWalker.html#previousNode
          * @see https://dom.spec.whatwg.org/#dom-treewalker-previousnode
          */
         previousNode(): Node | null;
         /**
          * The `nextNode` method of `TreeWalker`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/TreeWalker.html#nextNode
          * @see https://dom.spec.whatwg.org/#dom-treewalker-nextnode
          */
         nextNode(): Node | null;
@@ -1543,7 +1543,7 @@ declare module "margen" {
     /**
      * The `ValidityState` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/ValidityState.html
      * @see https://html.spec.whatwg.org/#interface-validitystate
      * @see https://developer.mozilla.org/en-US/docs/Web/API/ValidityState
      */
@@ -1551,77 +1551,77 @@ declare module "margen" {
         /**
          * The `valueMissing` property of `ValidityState`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ValidityState.html#valueMissing
          * @see https://html.spec.whatwg.org/#dom-validitystate-valuemissing
          */
         readonly valueMissing: boolean;
         /**
          * The `typeMismatch` property of `ValidityState`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ValidityState.html#typeMismatch
          * @see https://html.spec.whatwg.org/#dom-validitystate-typemismatch
          */
         readonly typeMismatch: boolean;
         /**
          * The `patternMismatch` property of `ValidityState`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ValidityState.html#patternMismatch
          * @see https://html.spec.whatwg.org/#dom-validitystate-patternmismatch
          */
         readonly patternMismatch: boolean;
         /**
          * The `tooShort` property of `ValidityState`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ValidityState.html#tooShort
          * @see https://html.spec.whatwg.org/#dom-validitystate-tooshort
          */
         readonly tooShort: boolean;
         /**
          * The `tooLong` property of `ValidityState`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ValidityState.html#tooLong
          * @see https://html.spec.whatwg.org/#dom-validitystate-toolong
          */
         readonly tooLong: boolean;
         /**
          * The `rangeUnderflow` property of `ValidityState`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ValidityState.html#rangeUnderflow
          * @see https://html.spec.whatwg.org/#dom-validitystate-rangeunderflow
          */
         readonly rangeUnderflow: boolean;
         /**
          * The `rangeOverflow` property of `ValidityState`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ValidityState.html#rangeOverflow
          * @see https://html.spec.whatwg.org/#dom-validitystate-rangeoverflow
          */
         readonly rangeOverflow: boolean;
         /**
          * The `stepMismatch` property of `ValidityState`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ValidityState.html#stepMismatch
          * @see https://html.spec.whatwg.org/#dom-validitystate-stepmismatch
          */
         readonly stepMismatch: boolean;
         /**
          * The `badInput` property of `ValidityState`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ValidityState.html#badInput
          * @see https://html.spec.whatwg.org/#dom-validitystate-badinput
          */
         readonly badInput: boolean;
         /**
          * The `customError` property of `ValidityState`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ValidityState.html#customError
          * @see https://html.spec.whatwg.org/#dom-validitystate-customerror
          */
         readonly customError: boolean;
         /**
          * The `valid` property of `ValidityState`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ValidityState.html#valid
          * @see https://html.spec.whatwg.org/#dom-validitystate-valid
          */
         readonly valid: boolean;
@@ -1648,7 +1648,7 @@ declare module "margen" {
      *
      * @returns a `FontSource` for the file.
      *
-     * @throws `DomException` named `NotFoundError` when the window is made, if the file cannot be read; `DomException` named `DataError` if it is not a font.
+     * @throws `DOMException` named `NotFoundError` when the window is made, if the file cannot be read; `DOMException` named `DataError` if it is not a font.
      *
      * @example
      * ```ts
@@ -1666,7 +1666,7 @@ declare module "margen" {
      *
      * @returns a `FontSource` for the directory.
      *
-     * @throws `DomException` named `NotFoundError` when the window is made, if the directory cannot be read.
+     * @throws `DOMException` named `NotFoundError` when the window is made, if the directory cannot be read.
      *
      * @example
      * ```ts
@@ -1684,7 +1684,7 @@ declare module "margen" {
      *
      * @returns a `FontSource` for the data.
      *
-     * @throws `DomException` named `DataError` when the window is made, if the data is not a font.
+     * @throws `DOMException` named `DataError` when the window is made, if the data is not a font.
      *
      * @example
      * ```ts
@@ -1720,7 +1720,7 @@ declare module "margen" {
     /**
      * The `AbortSignal` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/AbortSignal.html
      * @see https://dom.spec.whatwg.org/#interface-abortsignal
      * @see https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal
      */
@@ -1728,14 +1728,14 @@ declare module "margen" {
         /**
          * The `any` method of `AbortSignal`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/AbortSignal.html#any
          * @see https://dom.spec.whatwg.org/#dom-abortsignal-any
          */
         static any(document: Document, signals: AbortSignal[]): AbortSignal;
         /**
          * The `aborted` property of `AbortSignal`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/AbortSignal.html#aborted
          * @see https://dom.spec.whatwg.org/#dom-abortsignal-aborted
          */
         readonly aborted: boolean;
@@ -1764,7 +1764,7 @@ declare module "margen" {
     /**
      * The `FormDataEvent` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/FormDataEvent.html
      * @see https://dom.spec.whatwg.org/#interface-formdataevent
      * @see https://developer.mozilla.org/en-US/docs/Web/API/FormDataEvent
      */
@@ -1772,14 +1772,14 @@ declare module "margen" {
         /**
          * The `constructor` constructor of `FormDataEvent`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/FormDataEvent.html#constructor
          * @see https://dom.spec.whatwg.org/#dom-formdataevent-formdataevent
          */
         constructor(type: string, eventInitDict: FormDataEventInit);
         /**
          * The `formData` property of `FormDataEvent`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/FormDataEvent.html#formData
          * @see https://dom.spec.whatwg.org/#dom-formdataevent-formdata
          */
         readonly formData: FormData;
@@ -1788,7 +1788,7 @@ declare module "margen" {
     /**
      * The `HTMLFormControlsCollection` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormControlsCollection.html
      * @see https://html.spec.whatwg.org/#interface-htmlformcontrolscollection
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormControlsCollection
      */
@@ -1796,14 +1796,14 @@ declare module "margen" {
         /**
          * The `namedItem` method of `HTMLFormControlsCollection`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormControlsCollection.html#namedItem
          * @see https://html.spec.whatwg.org/#dom-htmlformcontrolscollection-nameditem
          */
         namedItem(name: string): RadioNodeList | Element | null;
         /**
          * The `item` method of `HTMLFormControlsCollection`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormControlsCollection.html#item
          * @see https://html.spec.whatwg.org/#dom-htmlformcontrolscollection-item
          */
         item(index: number): HTMLElement | null;
@@ -1812,7 +1812,7 @@ declare module "margen" {
     /**
      * The `HTMLOptionsCollection` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLOptionsCollection.html
      * @see https://html.spec.whatwg.org/#interface-htmloptionscollection
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLOptionsCollection
      */
@@ -1820,49 +1820,49 @@ declare module "margen" {
         /**
          * The `length` property of `HTMLOptionsCollection`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOptionsCollection.html#length
          * @see https://html.spec.whatwg.org/#dom-htmloptionscollection-length
          */
         length: number;
         /**
          * The `add` method of `HTMLOptionsCollection`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOptionsCollection.html#add
          * @see https://html.spec.whatwg.org/#dom-htmloptionscollection-add
          */
         add(element: HTMLOptionElement | HTMLOptGroupElement, before?: HTMLElement | number | null): void;
         /**
          * The `remove` method of `HTMLOptionsCollection`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOptionsCollection.html#remove
          * @see https://html.spec.whatwg.org/#dom-htmloptionscollection-remove
          */
         remove(index: number): void;
         /**
          * The `selectedIndex` property of `HTMLOptionsCollection`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOptionsCollection.html#selectedIndex
          * @see https://html.spec.whatwg.org/#dom-htmloptionscollection-selectedindex
          */
         selectedIndex: number;
         /**
          * The `item` method of `HTMLOptionsCollection`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOptionsCollection.html#item
          * @see https://html.spec.whatwg.org/#dom-htmloptionscollection-item
          */
         item(index: number): HTMLOptionElement | null;
         /**
          * The `namedItem` method of `HTMLOptionsCollection`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOptionsCollection.html#namedItem
          * @see https://html.spec.whatwg.org/#dom-htmloptionscollection-nameditem
          */
         namedItem(name: string): HTMLOptionElement | null;
         /**
          * The `setItem` method of `HTMLOptionsCollection`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOptionsCollection.html#setItem
          * @see https://html.spec.whatwg.org/#dom-htmloptionscollection-setitem
          */
         setItem(index: number, option: HTMLOptionElement | null): void;
@@ -1959,7 +1959,7 @@ declare module "margen" {
         /**
          * `nodeType` of an element (1).
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#ELEMENT_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-element_node
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
@@ -1967,7 +1967,7 @@ declare module "margen" {
         /**
          * `nodeType` of an attribute node (2), as `getAttributeNode` returns.
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#ATTRIBUTE_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-attribute_node
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
@@ -1975,7 +1975,7 @@ declare module "margen" {
         /**
          * `nodeType` of a text node (3).
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#TEXT_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-text_node
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
@@ -1983,7 +1983,7 @@ declare module "margen" {
         /**
          * `nodeType` of a CDATA section (4), which only XML documents have.
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#CDATA_SECTION_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-cdata_section_node
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
@@ -1991,7 +1991,7 @@ declare module "margen" {
         /**
          * A historical `nodeType` (5) that no node has any more.
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#ENTITY_REFERENCE_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-entity_reference_node
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
@@ -1999,7 +1999,7 @@ declare module "margen" {
         /**
          * A historical `nodeType` (6) that no node has any more.
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#ENTITY_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-entity_node
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
@@ -2007,7 +2007,7 @@ declare module "margen" {
         /**
          * `nodeType` of a processing instruction such as `<?xml-stylesheet ...?>` (7).
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#PROCESSING_INSTRUCTION_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-processing_instruction_node
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
@@ -2015,7 +2015,7 @@ declare module "margen" {
         /**
          * `nodeType` of a comment (8).
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#COMMENT_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-comment_node
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
@@ -2023,7 +2023,7 @@ declare module "margen" {
         /**
          * `nodeType` of a document (9).
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#DOCUMENT_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-document_node
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
@@ -2031,7 +2031,7 @@ declare module "margen" {
         /**
          * `nodeType` of a doctype such as `<!doctype html>` (10).
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#DOCUMENT_TYPE_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-document_type_node
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
@@ -2039,7 +2039,7 @@ declare module "margen" {
         /**
          * `nodeType` of a document fragment or a shadow root (11).
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#DOCUMENT_FRAGMENT_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-document_fragment_node
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
@@ -2047,7 +2047,7 @@ declare module "margen" {
         /**
          * A historical `nodeType` (12) that no node has any more.
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#NOTATION_NODE
          * @see https://dom.spec.whatwg.org/#dom-node-notation_node
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
@@ -2063,7 +2063,7 @@ declare module "margen" {
          * const kind = node.nodeType;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#nodeType
          * @see https://dom.spec.whatwg.org/#dom-node-nodetype
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeType
          */
@@ -2095,7 +2095,7 @@ declare module "margen" {
          * const base = node.baseURI;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#baseURI
          * @see https://dom.spec.whatwg.org/#dom-node-baseuri
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/baseURI
          */
@@ -2110,7 +2110,7 @@ declare module "margen" {
          * const connected = node.isConnected;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#isConnected
          * @see https://dom.spec.whatwg.org/#dom-node-isconnected
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/isConnected
          */
@@ -2125,7 +2125,7 @@ declare module "margen" {
          * const owner = node.ownerDocument;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#ownerDocument
          * @see https://dom.spec.whatwg.org/#dom-node-ownerdocument
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/ownerDocument
          */
@@ -2141,7 +2141,7 @@ declare module "margen" {
          * const root = node.getRootNode();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#getRootNode
          * @see https://dom.spec.whatwg.org/#dom-node-getrootnode
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/getRootNode
          */
@@ -2156,7 +2156,7 @@ declare module "margen" {
          * const parent = node.parentNode;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#parentNode
          * @see https://dom.spec.whatwg.org/#dom-node-parentnode
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/parentNode
          */
@@ -2171,7 +2171,7 @@ declare module "margen" {
          * const parent = node.parentElement;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#parentElement
          * @see https://dom.spec.whatwg.org/#dom-node-parentelement
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/parentElement
          */
@@ -2202,7 +2202,7 @@ declare module "margen" {
          * const children = node.childNodes;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#childNodes
          * @see https://dom.spec.whatwg.org/#dom-node-childnodes
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/childNodes
          */
@@ -2232,7 +2232,7 @@ declare module "margen" {
          * const last = node.lastChild;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#lastChild
          * @see https://dom.spec.whatwg.org/#dom-node-lastchild
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/lastChild
          */
@@ -2247,7 +2247,7 @@ declare module "margen" {
          * const before = node.previousSibling;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#previousSibling
          * @see https://dom.spec.whatwg.org/#dom-node-previoussibling
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/previousSibling
          */
@@ -2262,7 +2262,7 @@ declare module "margen" {
          * const after = node.nextSibling;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#nextSibling
          * @see https://dom.spec.whatwg.org/#dom-node-nextsibling
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/nextSibling
          */
@@ -2278,7 +2278,7 @@ declare module "margen" {
          * const value = node.nodeValue;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#nodeValue
          * @see https://dom.spec.whatwg.org/#dom-node-nodevalue
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeValue
          */
@@ -2298,7 +2298,7 @@ declare module "margen" {
          * element.textContent = "Saved";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#textContent
          * @see https://dom.spec.whatwg.org/#dom-node-textcontent
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent
          */
@@ -2312,7 +2312,7 @@ declare module "margen" {
          * node.normalize();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#normalize
          * @see https://dom.spec.whatwg.org/#dom-node-normalize
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/normalize
          */
@@ -2324,14 +2324,14 @@ declare module "margen" {
          *
          * @returns the copy.
          *
-         * @throws `DomException` named `NotSupportedError` for a shadow root, which cannot be cloned this way.
+         * @throws `DOMException` named `NotSupportedError` for a shadow root, which cannot be cloned this way.
          *
          * @example
          * ```ts
          * const copy = node.cloneNode(true);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#cloneNode
          * @see https://dom.spec.whatwg.org/#dom-node-clonenode
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/cloneNode
          */
@@ -2347,7 +2347,7 @@ declare module "margen" {
          * const same = node.isEqualNode(other);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#isEqualNode
          * @see https://dom.spec.whatwg.org/#dom-node-isequalnode
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/isEqualNode
          */
@@ -2363,7 +2363,7 @@ declare module "margen" {
          * const same = node.isSameNode(other);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#isSameNode
          * @see https://dom.spec.whatwg.org/#dom-node-issamenode
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/isSameNode
          */
@@ -2371,7 +2371,7 @@ declare module "margen" {
         /**
          * Bit 1 of `compareDocumentPosition`: the two nodes are in different trees.
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#DOCUMENT_POSITION_DISCONNECTED
          * @see https://dom.spec.whatwg.org/#dom-node-document_position_disconnected
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
@@ -2379,7 +2379,7 @@ declare module "margen" {
         /**
          * Bit 2 of `compareDocumentPosition`: the other node comes before this one.
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#DOCUMENT_POSITION_PRECEDING
          * @see https://dom.spec.whatwg.org/#dom-node-document_position_preceding
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
@@ -2387,7 +2387,7 @@ declare module "margen" {
         /**
          * Bit 4 of `compareDocumentPosition`: the other node comes after this one.
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#DOCUMENT_POSITION_FOLLOWING
          * @see https://dom.spec.whatwg.org/#dom-node-document_position_following
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
@@ -2395,7 +2395,7 @@ declare module "margen" {
         /**
          * Bit 8 of `compareDocumentPosition`: the other node is an ancestor of this one.
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#DOCUMENT_POSITION_CONTAINS
          * @see https://dom.spec.whatwg.org/#dom-node-document_position_contains
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
@@ -2403,7 +2403,7 @@ declare module "margen" {
         /**
          * Bit 16 of `compareDocumentPosition`: the other node is a descendant of this one.
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#DOCUMENT_POSITION_CONTAINED_BY
          * @see https://dom.spec.whatwg.org/#dom-node-document_position_contained_by
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
@@ -2412,7 +2412,7 @@ declare module "margen" {
          * Bit 32 of `compareDocumentPosition`, set with `PRECEDING` or `FOLLOWING` when the order of disconnected nodes is
          * arbitrary but consistent.
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC
          * @see https://dom.spec.whatwg.org/#dom-node-document_position_implementation_specific
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node
          */
@@ -2429,7 +2429,7 @@ declare module "margen" {
          * const position = node.compareDocumentPosition(other);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#compareDocumentPosition
          * @see https://dom.spec.whatwg.org/#dom-node-comparedocumentposition
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/compareDocumentPosition
          */
@@ -2444,7 +2444,7 @@ declare module "margen" {
          * const inside = list.contains(item);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#contains
          * @see https://dom.spec.whatwg.org/#dom-node-contains
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/contains
          */
@@ -2459,7 +2459,7 @@ declare module "margen" {
          * const prefix = node.lookupPrefix("http://www.w3.org/2000/svg");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#lookupPrefix
          * @see https://dom.spec.whatwg.org/#dom-node-lookupprefix
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/lookupPrefix
          */
@@ -2474,7 +2474,7 @@ declare module "margen" {
          * const uri = node.lookupNamespaceURI("svg");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#lookupNamespaceURI
          * @see https://dom.spec.whatwg.org/#dom-node-lookupnamespaceuri
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/lookupNamespaceURI
          */
@@ -2489,7 +2489,7 @@ declare module "margen" {
          * const isDefault = node.isDefaultNamespace("http://www.w3.org/1999/xhtml");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#isDefaultNamespace
          * @see https://dom.spec.whatwg.org/#dom-node-isdefaultnamespace
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/isDefaultNamespace
          */
@@ -2501,7 +2501,7 @@ declare module "margen" {
          *
          * @returns the inserted node.
          *
-         * @throws `DomException` named `HierarchyRequestError` if the insertion would make an invalid tree (a node inside itself, a second root element in a document, text directly in a document); `DomException` named `NotFoundError` if `child` is not a child of this node.
+         * @throws `DOMException` named `HierarchyRequestError` if the insertion would make an invalid tree (a node inside itself, a second root element in a document, text directly in a document); `DOMException` named `NotFoundError` if `child` is not a child of this node.
          *
          * @example
          * ```ts
@@ -2509,7 +2509,7 @@ declare module "margen" {
          * list.insertBefore(item, first);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#insertBefore
          * @see https://dom.spec.whatwg.org/#dom-node-insertbefore
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/insertBefore
          */
@@ -2520,7 +2520,7 @@ declare module "margen" {
          *
          * @returns the added node.
          *
-         * @throws `DomException` named `HierarchyRequestError` if the result would be an invalid tree, such as a node inside itself or a second root element in a document.
+         * @throws `DOMException` named `HierarchyRequestError` if the result would be an invalid tree, such as a node inside itself or a second root element in a document.
          *
          * @example
          * ```ts
@@ -2539,14 +2539,14 @@ declare module "margen" {
          *
          * @returns the replaced child, now detached.
          *
-         * @throws `DomException` named `HierarchyRequestError` if the result would be an invalid tree; `DomException` named `NotFoundError` if `child` is not a child of this node.
+         * @throws `DOMException` named `HierarchyRequestError` if the result would be an invalid tree; `DOMException` named `NotFoundError` if `child` is not a child of this node.
          *
          * @example
          * ```ts
          * const old = list.replaceChild(item, oldItem);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#replaceChild
          * @see https://dom.spec.whatwg.org/#dom-node-replacechild
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/replaceChild
          */
@@ -2556,14 +2556,14 @@ declare module "margen" {
          *
          * @returns the removed child.
          *
-         * @throws `DomException` named `NotFoundError` if it is not a child of this node.
+         * @throws `DOMException` named `NotFoundError` if it is not a child of this node.
          *
          * @example
          * ```ts
          * const removed = list.removeChild(item);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Node.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Node.html#removeChild
          * @see https://dom.spec.whatwg.org/#dom-node-removechild
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Node/removeChild
          */
@@ -2573,7 +2573,7 @@ declare module "margen" {
     /**
      * The `RadioNodeList` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/RadioNodeList.html
      * @see https://html.spec.whatwg.org/#interface-radionodelist
      * @see https://developer.mozilla.org/en-US/docs/Web/API/RadioNodeList
      */
@@ -2581,7 +2581,7 @@ declare module "margen" {
         /**
          * The `value` property of `RadioNodeList`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/RadioNodeList.html#value
          * @see https://html.spec.whatwg.org/#dom-radionodelist-value
          */
         value: string;
@@ -2590,7 +2590,7 @@ declare module "margen" {
     /**
      * A part of a document between two points.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/Range.html
      * @see https://dom.spec.whatwg.org/#interface-range
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Range
      */
@@ -2598,182 +2598,182 @@ declare module "margen" {
         /**
          * The `constructor` constructor of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#constructor
          * @see https://dom.spec.whatwg.org/#dom-range-range
          */
         constructor(document: Document);
         /**
          * The `commonAncestorContainer` property of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#commonAncestorContainer
          * @see https://dom.spec.whatwg.org/#dom-range-commonancestorcontainer
          */
         readonly commonAncestorContainer: Node | null;
         /**
          * The `setStart` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#setStart
          * @see https://dom.spec.whatwg.org/#dom-range-setstart
          */
         setStart(node: Node, offset: number): void;
         /**
          * The `setEnd` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#setEnd
          * @see https://dom.spec.whatwg.org/#dom-range-setend
          */
         setEnd(node: Node, offset: number): void;
         /**
          * The `setStartBefore` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#setStartBefore
          * @see https://dom.spec.whatwg.org/#dom-range-setstartbefore
          */
         setStartBefore(node: Node): void;
         /**
          * The `setStartAfter` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#setStartAfter
          * @see https://dom.spec.whatwg.org/#dom-range-setstartafter
          */
         setStartAfter(node: Node): void;
         /**
          * The `setEndBefore` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#setEndBefore
          * @see https://dom.spec.whatwg.org/#dom-range-setendbefore
          */
         setEndBefore(node: Node): void;
         /**
          * The `setEndAfter` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#setEndAfter
          * @see https://dom.spec.whatwg.org/#dom-range-setendafter
          */
         setEndAfter(node: Node): void;
         /**
          * The `collapse` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#collapse
          * @see https://dom.spec.whatwg.org/#dom-range-collapse
          */
         collapse(toStart?: boolean): void;
         /**
          * The `selectNode` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#selectNode
          * @see https://dom.spec.whatwg.org/#dom-range-selectnode
          */
         selectNode(node: Node): void;
         /**
          * The `selectNodeContents` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#selectNodeContents
          * @see https://dom.spec.whatwg.org/#dom-range-selectnodecontents
          */
         selectNodeContents(node: Node): void;
         /**
          * The `START_TO_START` constant of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#START_TO_START
          * @see https://dom.spec.whatwg.org/#dom-range-start_to_start
          */
         readonly START_TO_START: 0;
         /**
          * The `START_TO_END` constant of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#START_TO_END
          * @see https://dom.spec.whatwg.org/#dom-range-start_to_end
          */
         readonly START_TO_END: 1;
         /**
          * The `END_TO_END` constant of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#END_TO_END
          * @see https://dom.spec.whatwg.org/#dom-range-end_to_end
          */
         readonly END_TO_END: 2;
         /**
          * The `END_TO_START` constant of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#END_TO_START
          * @see https://dom.spec.whatwg.org/#dom-range-end_to_start
          */
         readonly END_TO_START: 3;
         /**
          * The `compareBoundaryPoints` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#compareBoundaryPoints
          * @see https://dom.spec.whatwg.org/#dom-range-compareboundarypoints
          */
         compareBoundaryPoints(how: number, sourceRange: Range): number;
         /**
          * The `deleteContents` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#deleteContents
          * @see https://dom.spec.whatwg.org/#dom-range-deletecontents
          */
         deleteContents(): void;
         /**
          * The `extractContents` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#extractContents
          * @see https://dom.spec.whatwg.org/#dom-range-extractcontents
          */
         extractContents(): DocumentFragment;
         /**
          * The `cloneContents` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#cloneContents
          * @see https://dom.spec.whatwg.org/#dom-range-clonecontents
          */
         cloneContents(): DocumentFragment;
         /**
          * The `insertNode` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#insertNode
          * @see https://dom.spec.whatwg.org/#dom-range-insertnode
          */
         insertNode(node: Node): void;
         /**
          * The `surroundContents` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#surroundContents
          * @see https://dom.spec.whatwg.org/#dom-range-surroundcontents
          */
         surroundContents(newParent: Node): void;
         /**
          * The `cloneRange` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#cloneRange
          * @see https://dom.spec.whatwg.org/#dom-range-clonerange
          */
         cloneRange(): Range;
         /**
          * The `detach` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#detach
          * @see https://dom.spec.whatwg.org/#dom-range-detach
          */
         detach(): void;
         /**
          * The `isPointInRange` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#isPointInRange
          * @see https://dom.spec.whatwg.org/#dom-range-ispointinrange
          */
         isPointInRange(node: Node, offset: number): boolean;
         /**
          * The `comparePoint` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#comparePoint
          * @see https://dom.spec.whatwg.org/#dom-range-comparepoint
          */
         comparePoint(node: Node, offset: number): number;
         /**
          * The `intersectsNode` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#intersectsNode
          * @see https://dom.spec.whatwg.org/#dom-range-intersectsnode
          */
         intersectsNode(node: Node): boolean;
@@ -2782,7 +2782,7 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#expand
          * @see https://dom.spec.whatwg.org/#dom-range-expand
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Range/expand
          */
@@ -2790,35 +2790,35 @@ declare module "margen" {
         /**
          * The `compareNode` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#compareNode
          * @see https://dom.spec.whatwg.org/#dom-range-comparenode
          */
         compareNode(node: Node): number;
         /**
          * The `NODE_BEFORE` constant of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#NODE_BEFORE
          * @see https://dom.spec.whatwg.org/#dom-range-node_before
          */
         readonly NODE_BEFORE: 0;
         /**
          * The `NODE_AFTER` constant of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#NODE_AFTER
          * @see https://dom.spec.whatwg.org/#dom-range-node_after
          */
         readonly NODE_AFTER: 1;
         /**
          * The `NODE_BEFORE_AND_AFTER` constant of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#NODE_BEFORE_AND_AFTER
          * @see https://dom.spec.whatwg.org/#dom-range-node_before_and_after
          */
         readonly NODE_BEFORE_AND_AFTER: 2;
         /**
          * The `NODE_INSIDE` constant of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#NODE_INSIDE
          * @see https://dom.spec.whatwg.org/#dom-range-node_inside
          */
         readonly NODE_INSIDE: 3;
@@ -2827,7 +2827,7 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html
          * @see https://drafts.csswg.org/cssom-view/#dom-range-getclientrects
          */
         getClientRects(): DOMRectList;
@@ -2836,21 +2836,21 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html
          * @see https://drafts.csswg.org/cssom-view/#dom-range-getboundingclientrect
          */
         getBoundingClientRect(): DOMRect;
         /**
          * The `createContextualFragment` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#createContextualFragment
          * @see https://html.spec.whatwg.org/#dom-range-createcontextualfragment
          */
         createContextualFragment(fragment: string): DocumentFragment;
         /**
          * The `toString` method of `Range`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#toString
          * @see https://dom.spec.whatwg.org/#dom-range-tostring
          */
         toString(): string;
@@ -2859,7 +2859,7 @@ declare module "margen" {
     /**
      * The `StaticRange` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/StaticRange.html
      * @see https://dom.spec.whatwg.org/#interface-staticrange
      * @see https://developer.mozilla.org/en-US/docs/Web/API/StaticRange
      */
@@ -2867,7 +2867,7 @@ declare module "margen" {
         /**
          * The `constructor` constructor of `StaticRange`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/StaticRange.html#constructor
          * @see https://dom.spec.whatwg.org/#dom-staticrange-staticrange
          */
         constructor(init: StaticRangeInit);
@@ -2876,7 +2876,7 @@ declare module "margen" {
     /**
      * The `SubmitEvent` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/SubmitEvent.html
      * @see https://html.spec.whatwg.org/#interface-submitevent
      * @see https://developer.mozilla.org/en-US/docs/Web/API/SubmitEvent
      */
@@ -2884,14 +2884,14 @@ declare module "margen" {
         /**
          * The `constructor` constructor of `SubmitEvent`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/SubmitEvent.html#constructor
          * @see https://html.spec.whatwg.org/#dom-submitevent-submitevent
          */
         constructor(type: string, eventInitDict?: SubmitEventInit);
         /**
          * The `submitter` property of `SubmitEvent`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/SubmitEvent.html#submitter
          * @see https://html.spec.whatwg.org/#dom-submitevent-submitter
          */
         readonly submitter: HTMLElement | null;
@@ -2900,7 +2900,7 @@ declare module "margen" {
     /**
      * The `ToggleEvent` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/ToggleEvent.html
      * @see https://dom.spec.whatwg.org/#interface-toggleevent
      * @see https://developer.mozilla.org/en-US/docs/Web/API/ToggleEvent
      */
@@ -2908,28 +2908,28 @@ declare module "margen" {
         /**
          * The `constructor` constructor of `ToggleEvent`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ToggleEvent.html#constructor
          * @see https://dom.spec.whatwg.org/#dom-toggleevent-toggleevent
          */
         constructor(type: string, eventInitDict?: ToggleEventInit);
         /**
          * The `oldState` property of `ToggleEvent`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ToggleEvent.html#oldState
          * @see https://dom.spec.whatwg.org/#dom-toggleevent-oldstate
          */
         readonly oldState: string;
         /**
          * The `newState` property of `ToggleEvent`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ToggleEvent.html#newState
          * @see https://dom.spec.whatwg.org/#dom-toggleevent-newstate
          */
         readonly newState: string;
         /**
          * The `source` property of `ToggleEvent`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ToggleEvent.html#source
          * @see https://dom.spec.whatwg.org/#dom-toggleevent-source
          */
         readonly source: Element | null;
@@ -2979,7 +2979,7 @@ declare module "margen" {
          *
          * @returns the new window, with its document parsed.
          *
-         * @throws `RangeError` for a size or a pixel ratio of zero; `TypeError` for an unknown content type, media type or colour scheme; `DomException` named `SyntaxError` for a base URL that is not one; `DomException` named `NotSupportedError` for an engine this version does not have.
+         * @throws `RangeError` for a size or a pixel ratio of zero; `TypeError` for an unknown content type, media type or colour scheme; `DOMException` named `SyntaxError` for a base URL that is not one; `DOMException` named `NotSupportedError` for an engine this version does not have.
          *
          * @example
          * ```ts
@@ -3087,7 +3087,7 @@ declare module "margen" {
          *
          * @returns a read-only `CSSStyleDeclaration`. Read single properties with `getPropertyValue`; resolved values are in absolute units where the specification says so (`font-size` in `px`, colours as `rgb()`).
          *
-         * @throws `DomException` named `NotSupportedError` if the window does not run the style engine.
+         * @throws `DOMException` named `NotSupportedError` if the window does not run the style engine.
          *
          * @example
          * ```ts
@@ -3096,7 +3096,7 @@ declare module "margen" {
          * const size = style.getPropertyValue("font-size");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Window.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Window.html#getComputedStyle
          * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
          */
         getComputedStyle(element: Element, pseudoElement?: string | null): CSSStyleDeclaration;
@@ -3162,7 +3162,7 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @throws `DomException` named `NotSupportedError` if the window has no `Layout` engine, since finding the element under a point needs geometry.
+         * @throws `DOMException` named `NotSupportedError` if the window has no `Layout` engine, since finding the element under a point needs geometry.
          *
          * @example
          * ```ts
@@ -3240,7 +3240,7 @@ declare module "margen" {
     /**
      * The `Attr` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/Attr.html
      * @see https://dom.spec.whatwg.org/#interface-attr
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Attr
      */
@@ -3248,49 +3248,49 @@ declare module "margen" {
         /**
          * The `namespaceURI` property of `Attr`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Attr.html#namespaceURI
          * @see https://dom.spec.whatwg.org/#dom-attr-namespaceuri
          */
         readonly namespaceURI: string | null;
         /**
          * The `prefix` property of `Attr`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Attr.html#prefix
          * @see https://dom.spec.whatwg.org/#dom-attr-prefix
          */
         readonly prefix: string | null;
         /**
          * The `localName` property of `Attr`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Attr.html#localName
          * @see https://dom.spec.whatwg.org/#dom-attr-localname
          */
         readonly localName: string;
         /**
          * The `name` property of `Attr`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Attr.html#name
          * @see https://dom.spec.whatwg.org/#dom-attr-name
          */
         readonly name: string;
         /**
          * The `value` property of `Attr`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Attr.html#value
          * @see https://dom.spec.whatwg.org/#dom-attr-value
          */
         value: string;
         /**
          * The `ownerElement` property of `Attr`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Attr.html#ownerElement
          * @see https://dom.spec.whatwg.org/#dom-attr-ownerelement
          */
         readonly ownerElement: Element | null;
         /**
          * The `specified` property of `Attr`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Attr.html#specified
          * @see https://dom.spec.whatwg.org/#dom-attr-specified
          */
         readonly specified: boolean;
@@ -3299,7 +3299,7 @@ declare module "margen" {
     /**
      * The `CharacterData` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CharacterData.html
      * @see https://dom.spec.whatwg.org/#interface-characterdata
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CharacterData
      */
@@ -3307,91 +3307,91 @@ declare module "margen" {
         /**
          * The `data` property of `CharacterData`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CharacterData.html#data
          * @see https://dom.spec.whatwg.org/#dom-characterdata-data
          */
         data: string;
         /**
          * The `length` property of `CharacterData`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CharacterData.html#length
          * @see https://dom.spec.whatwg.org/#dom-characterdata-length
          */
         readonly length: number;
         /**
          * The `substringData` method of `CharacterData`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CharacterData.html#substringData
          * @see https://dom.spec.whatwg.org/#dom-characterdata-substringdata
          */
         substringData(offset: number, count: number): string;
         /**
          * The `appendData` method of `CharacterData`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CharacterData.html#appendData
          * @see https://dom.spec.whatwg.org/#dom-characterdata-appenddata
          */
         appendData(data: string): void;
         /**
          * The `insertData` method of `CharacterData`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CharacterData.html#insertData
          * @see https://dom.spec.whatwg.org/#dom-characterdata-insertdata
          */
         insertData(offset: number, data: string): void;
         /**
          * The `deleteData` method of `CharacterData`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CharacterData.html#deleteData
          * @see https://dom.spec.whatwg.org/#dom-characterdata-deletedata
          */
         deleteData(offset: number, count: number): void;
         /**
          * The `replaceData` method of `CharacterData`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CharacterData.html#replaceData
          * @see https://dom.spec.whatwg.org/#dom-characterdata-replacedata
          */
         replaceData(offset: number, count: number, data: string): void;
         /**
          * The `before` method of `CharacterData`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CharacterData.html#before
          * @see https://dom.spec.whatwg.org/#dom-childnode-before
          */
         before(...nodes: (Node | string)[]): void;
         /**
          * The `after` method of `CharacterData`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CharacterData.html#after
          * @see https://dom.spec.whatwg.org/#dom-childnode-after
          */
         after(...nodes: (Node | string)[]): void;
         /**
          * The `replaceWith` method of `CharacterData`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CharacterData.html#replaceWith
          * @see https://dom.spec.whatwg.org/#dom-childnode-replacewith
          */
         replaceWith(...nodes: (Node | string)[]): void;
         /**
          * The `remove` method of `CharacterData`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CharacterData.html#remove
          * @see https://dom.spec.whatwg.org/#dom-childnode-remove
          */
         remove(): void;
         /**
          * The `previousElementSibling` property of `CharacterData`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CharacterData.html#previousElementSibling
          * @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-previouselementsibling
          */
         readonly previousElementSibling: Element | null;
         /**
          * The `nextElementSibling` property of `CharacterData`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CharacterData.html#nextElementSibling
          * @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-nextelementsibling
          */
         readonly nextElementSibling: Element | null;
@@ -3453,7 +3453,7 @@ declare module "margen" {
          * const implementation = document.implementation;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#implementation
          * @see https://dom.spec.whatwg.org/#dom-document-implementation
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/implementation
          */
@@ -3469,7 +3469,7 @@ declare module "margen" {
          * const address = document.URL;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#URL
          * @see https://dom.spec.whatwg.org/#dom-document-url
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/URL
          */
@@ -3484,7 +3484,7 @@ declare module "margen" {
          * const address = document.documentURI;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#documentURI
          * @see https://dom.spec.whatwg.org/#dom-document-documenturi
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/documentURI
          */
@@ -3500,7 +3500,7 @@ declare module "margen" {
          * const mode = document.compatMode;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#compatMode
          * @see https://dom.spec.whatwg.org/#dom-document-compatmode
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/compatMode
          */
@@ -3516,7 +3516,7 @@ declare module "margen" {
          * const encoding = document.characterSet;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#characterSet
          * @see https://dom.spec.whatwg.org/#dom-document-characterset
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/characterSet
          */
@@ -3531,7 +3531,7 @@ declare module "margen" {
          * const encoding = document.charset;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#charset
          * @see https://dom.spec.whatwg.org/#dom-document-charset
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/charset
          */
@@ -3546,7 +3546,7 @@ declare module "margen" {
          * const encoding = document.inputEncoding;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#inputEncoding
          * @see https://dom.spec.whatwg.org/#dom-document-inputencoding
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/inputEncoding
          */
@@ -3561,7 +3561,7 @@ declare module "margen" {
          * const type = document.contentType;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#contentType
          * @see https://dom.spec.whatwg.org/#dom-document-contenttype
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/contentType
          */
@@ -3576,7 +3576,7 @@ declare module "margen" {
          * const doctype = document.doctype;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#doctype
          * @see https://dom.spec.whatwg.org/#dom-document-doctype
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/doctype
          */
@@ -3591,7 +3591,7 @@ declare module "margen" {
          * const root = document.documentElement;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#documentElement
          * @see https://dom.spec.whatwg.org/#dom-document-documentelement
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/documentElement
          */
@@ -3603,7 +3603,7 @@ declare module "margen" {
          *
          * @returns the new element.
          *
-         * @throws `DomException` named `InvalidCharacterError` if the name is not a valid element name (it is empty or contains a space, for example).
+         * @throws `DOMException` named `InvalidCharacterError` if the name is not a valid element name (it is empty or contains a space, for example).
          *
          * @example
          * ```ts
@@ -3621,14 +3621,14 @@ declare module "margen" {
          *
          * @returns the new element.
          *
-         * @throws `DomException` named `InvalidCharacterError` if the name is not valid; `DomException` named `NamespaceError` if the prefix and namespace do not fit together (a prefix with no namespace, or `xml` with the wrong one).
+         * @throws `DOMException` named `InvalidCharacterError` if the name is not valid; `DOMException` named `NamespaceError` if the prefix and namespace do not fit together (a prefix with no namespace, or `xml` with the wrong one).
          *
          * @example
          * ```ts
          * const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createElementNS
          * @see https://dom.spec.whatwg.org/#dom-document-createelementns
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createElementNS
          */
@@ -3644,7 +3644,7 @@ declare module "margen" {
          * const count = paragraphs.length;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#getElementsByTagName
          * @see https://dom.spec.whatwg.org/#dom-document-getelementsbytagname
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByTagName
          */
@@ -3660,7 +3660,7 @@ declare module "margen" {
          * const count = items.length;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#getElementsByTagNameNS
          * @see https://dom.spec.whatwg.org/#dom-document-getelementsbytagnamens
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByTagNameNS
          */
@@ -3676,7 +3676,7 @@ declare module "margen" {
          * const count = items.length;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#getElementsByClassName
          * @see https://dom.spec.whatwg.org/#dom-document-getelementsbyclassname
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByClassName
          */
@@ -3692,7 +3692,7 @@ declare module "margen" {
          * const fragment = document.createDocumentFragment();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createDocumentFragment
          * @see https://dom.spec.whatwg.org/#dom-document-createdocumentfragment
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createDocumentFragment
          */
@@ -3707,7 +3707,7 @@ declare module "margen" {
          * const text = document.createTextNode("Saved at 10:42");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createTextNode
          * @see https://dom.spec.whatwg.org/#dom-document-createtextnode
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createTextNode
          */
@@ -3717,7 +3717,7 @@ declare module "margen" {
          *
          * @returns the new CDATA section.
          *
-         * @throws `DomException` named `NotSupportedError` in an HTML document; `DomException` named `InvalidCharacterError` if the data contains `]]>`.
+         * @throws `DOMException` named `NotSupportedError` in an HTML document; `DOMException` named `InvalidCharacterError` if the data contains `]]>`.
          *
          * @example
          * ```ts
@@ -3726,7 +3726,7 @@ declare module "margen" {
          * const section = drawing.createCDATASection("a < b");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createCDATASection
          * @see https://dom.spec.whatwg.org/#dom-document-createcdatasection
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createCDATASection
          */
@@ -3741,7 +3741,7 @@ declare module "margen" {
          * const comment = document.createComment("generated");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createComment
          * @see https://dom.spec.whatwg.org/#dom-document-createcomment
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createComment
          */
@@ -3751,14 +3751,14 @@ declare module "margen" {
          *
          * @returns the new `ProcessingInstruction`.
          *
-         * @throws `DomException` named `InvalidCharacterError` if the target is not a valid name or the data contains `?>`.
+         * @throws `DOMException` named `InvalidCharacterError` if the target is not a valid name or the data contains `?>`.
          *
          * @example
          * ```ts
          * const instruction = document.createProcessingInstruction("margen", "generated");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createProcessingInstruction
          * @see https://dom.spec.whatwg.org/#dom-document-createprocessinginstruction
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createProcessingInstruction
          */
@@ -3770,14 +3770,14 @@ declare module "margen" {
          *
          * @returns the copy, not yet in the document.
          *
-         * @throws `DomException` named `NotSupportedError` if the node is a document or a shadow root.
+         * @throws `DOMException` named `NotSupportedError` if the node is a document or a shadow root.
          *
          * @example
          * ```ts
          * const copy = document.importNode(node);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#importNode
          * @see https://dom.spec.whatwg.org/#dom-document-importnode
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/importNode
          */
@@ -3788,14 +3788,14 @@ declare module "margen" {
          *
          * @returns the same node.
          *
-         * @throws `DomException` named `NotSupportedError` if the node is a document; `DomException` named `HierarchyRequestError` if it is a shadow root.
+         * @throws `DOMException` named `NotSupportedError` if the node is a document; `DOMException` named `HierarchyRequestError` if it is a shadow root.
          *
          * @example
          * ```ts
          * const adopted = document.adoptNode(node);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#adoptNode
          * @see https://dom.spec.whatwg.org/#dom-document-adoptnode
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/adoptNode
          */
@@ -3806,14 +3806,14 @@ declare module "margen" {
          *
          * @returns the new `Attr`.
          *
-         * @throws `DomException` named `InvalidCharacterError` if the name is not valid.
+         * @throws `DOMException` named `InvalidCharacterError` if the name is not valid.
          *
          * @example
          * ```ts
          * const attribute = document.createAttribute("data-id");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createAttribute
          * @see https://dom.spec.whatwg.org/#dom-document-createattribute
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createAttribute
          */
@@ -3823,14 +3823,14 @@ declare module "margen" {
          *
          * @returns the new `Attr`.
          *
-         * @throws `DomException` named `InvalidCharacterError` if the name is not valid; `DomException` named `NamespaceError` if the prefix and namespace do not fit together.
+         * @throws `DOMException` named `InvalidCharacterError` if the name is not valid; `DOMException` named `NamespaceError` if the prefix and namespace do not fit together.
          *
          * @example
          * ```ts
          * const attribute = document.createAttributeNS("http://www.w3.org/1999/xlink", "xlink:href");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createAttributeNS
          * @see https://dom.spec.whatwg.org/#dom-document-createattributens
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createAttributeNS
          */
@@ -3841,14 +3841,14 @@ declare module "margen" {
          *
          * @returns a new, uninitialised event of that interface.
          *
-         * @throws `DomException` named `NotSupportedError` if the name is not an interface this method knows.
+         * @throws `DOMException` named `NotSupportedError` if the name is not an interface this method knows.
          *
          * @example
          * ```ts
          * const event = document.createEvent("Event");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createEvent
          * @see https://dom.spec.whatwg.org/#dom-document-createevent
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createEvent
          */
@@ -3864,7 +3864,7 @@ declare module "margen" {
          * const range = document.createRange();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createRange
          * @see https://dom.spec.whatwg.org/#dom-document-createrange
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createRange
          */
@@ -3880,7 +3880,7 @@ declare module "margen" {
          * const iterator = document.createNodeIterator(root);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createNodeIterator
          * @see https://dom.spec.whatwg.org/#dom-document-createnodeiterator
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createNodeIterator
          */
@@ -3896,7 +3896,7 @@ declare module "margen" {
          * const walker = document.createTreeWalker(root);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#createTreeWalker
          * @see https://dom.spec.whatwg.org/#dom-document-createtreewalker
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createTreeWalker
          */
@@ -3911,7 +3911,7 @@ declare module "margen" {
          * const encoding = document.xmlEncoding;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#xmlEncoding
          * @see https://dom.spec.whatwg.org/#dom-document-xmlencoding
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlEncoding
          */
@@ -3926,7 +3926,7 @@ declare module "margen" {
          * const version = document.xmlVersion;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#xmlVersion
          * @see https://dom.spec.whatwg.org/#dom-document-xmlversion
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlVersion
          */
@@ -3941,7 +3941,7 @@ declare module "margen" {
          * const standalone = document.xmlStandalone;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#xmlStandalone
          * @see https://dom.spec.whatwg.org/#dom-document-xmlstandalone
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlStandalone
          */
@@ -3961,7 +3961,7 @@ declare module "margen" {
          * const range = document.caretRangeFromPoint(120, 48);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#caretRangeFromPoint
          * @see https://dom.spec.whatwg.org/#dom-document-caretrangefrompoint
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/caretRangeFromPoint
          */
@@ -3975,7 +3975,7 @@ declare module "margen" {
          * document.ariaNotify("Saved");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#ariaNotify
          * @see https://dom.spec.whatwg.org/#dom-document-arianotify
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/ariaNotify
          */
@@ -3989,7 +3989,7 @@ declare module "margen" {
          * document.ariaNotify("Saved");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#ariaNotify
          * @see https://dom.spec.whatwg.org/#dom-document-arianotify
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/ariaNotify
          */
@@ -4057,7 +4057,7 @@ declare module "margen" {
          * const host = document.domain;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#domain
          * @see https://html.spec.whatwg.org/#dom-document-domain
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/domain
          */
@@ -4074,7 +4074,7 @@ declare module "margen" {
          * const state = document.readyState;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#readyState
          * @see https://html.spec.whatwg.org/#dom-document-readystate
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/readyState
          */
@@ -4092,7 +4092,7 @@ declare module "margen" {
          * document.title = "Report";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#title
          * @see https://html.spec.whatwg.org/#dom-document-title
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/title
          */
@@ -4109,7 +4109,7 @@ declare module "margen" {
          * document.dir = "rtl";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#dir
          * @see https://html.spec.whatwg.org/#dom-document-dir
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/dir
          */
@@ -4120,14 +4120,14 @@ declare module "margen" {
          *
          * @returns the body element, or null if there is none.
          *
-         * @throws setting it raises `DomException` named `HierarchyRequestError` if the new value is not a `<body>` or `<frameset>` element, or if the document has no root element.
+         * @throws setting it raises `DOMException` named `HierarchyRequestError` if the new value is not a `<body>` or `<frameset>` element, or if the document has no root element.
          *
          * @example
          * ```ts
          * const body = document.body;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#body
          * @see https://html.spec.whatwg.org/#dom-document-body
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/body
          */
@@ -4142,7 +4142,7 @@ declare module "margen" {
          * const head = document.head;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#head
          * @see https://html.spec.whatwg.org/#dom-document-head
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/head
          */
@@ -4157,7 +4157,7 @@ declare module "margen" {
          * const images = document.images;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#images
          * @see https://html.spec.whatwg.org/#dom-document-images
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/images
          */
@@ -4172,7 +4172,7 @@ declare module "margen" {
          * const embeds = document.embeds;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#embeds
          * @see https://html.spec.whatwg.org/#dom-document-embeds
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/embeds
          */
@@ -4187,7 +4187,7 @@ declare module "margen" {
          * const plugins = document.plugins;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#plugins
          * @see https://html.spec.whatwg.org/#dom-document-plugins
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/plugins
          */
@@ -4202,7 +4202,7 @@ declare module "margen" {
          * const links = document.links;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#links
          * @see https://html.spec.whatwg.org/#dom-document-links
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/links
          */
@@ -4217,7 +4217,7 @@ declare module "margen" {
          * const forms = document.forms;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#forms
          * @see https://html.spec.whatwg.org/#dom-document-forms
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/forms
          */
@@ -4232,7 +4232,7 @@ declare module "margen" {
          * const scripts = document.scripts;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#scripts
          * @see https://html.spec.whatwg.org/#dom-document-scripts
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/scripts
          */
@@ -4249,7 +4249,7 @@ declare module "margen" {
          * const count = fields.length;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#getElementsByName
          * @see https://html.spec.whatwg.org/#dom-document-getelementsbyname
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByName
          */
@@ -4264,7 +4264,7 @@ declare module "margen" {
          * const script = document.currentScript;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#currentScript
          * @see https://html.spec.whatwg.org/#dom-document-currentscript
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/currentScript
          */
@@ -4272,14 +4272,14 @@ declare module "margen" {
         /**
          * Ends a stream of `document.write` calls started with `document.open`, so the parser finishes the document.
          *
-         * @throws `DomException` named `InvalidStateError` in an XML document.
+         * @throws `DOMException` named `InvalidStateError` in an XML document.
          *
          * @example
          * ```ts
          * document.close();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#close
          * @see https://html.spec.whatwg.org/#dom-document-close
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/close
          */
@@ -4289,14 +4289,14 @@ declare module "margen" {
          * on a document that has finished loading, as Margen documents usually have, it first clears the whole document, so it is
          * rarely what you want: use `innerHTML`, `insertAdjacentHTML` or `append` instead.
          *
-         * @throws `DomException` named `InvalidStateError` in an XML document.
+         * @throws `DOMException` named `InvalidStateError` in an XML document.
          *
          * @example
          * ```ts
          * document.write("<p>Generated</p>");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#write
          * @see https://html.spec.whatwg.org/#dom-document-write
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/write
          */
@@ -4304,14 +4304,14 @@ declare module "margen" {
         /**
          * The same as `write`, followed by a newline.
          *
-         * @throws `DomException` named `InvalidStateError` in an XML document.
+         * @throws `DOMException` named `InvalidStateError` in an XML document.
          *
          * @example
          * ```ts
          * document.writeln("<p>Generated</p>");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#writeln
          * @see https://html.spec.whatwg.org/#dom-document-writeln
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/writeln
          */
@@ -4328,7 +4328,7 @@ declare module "margen" {
          * document.designMode = "on";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#designMode
          * @see https://html.spec.whatwg.org/#dom-document-designmode
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/designMode
          */
@@ -4343,7 +4343,7 @@ declare module "margen" {
          * const color = document.fgColor;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#fgColor
          * @see https://html.spec.whatwg.org/#dom-document-fgcolor
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/fgColor
          */
@@ -4358,7 +4358,7 @@ declare module "margen" {
          * const color = document.linkColor;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#linkColor
          * @see https://html.spec.whatwg.org/#dom-document-linkcolor
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/linkColor
          */
@@ -4373,7 +4373,7 @@ declare module "margen" {
          * const color = document.vlinkColor;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#vlinkColor
          * @see https://html.spec.whatwg.org/#dom-document-vlinkcolor
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/vlinkColor
          */
@@ -4389,7 +4389,7 @@ declare module "margen" {
          * const color = document.alinkColor;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#alinkColor
          * @see https://html.spec.whatwg.org/#dom-document-alinkcolor
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/alinkColor
          */
@@ -4404,7 +4404,7 @@ declare module "margen" {
          * const color = document.bgColor;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#bgColor
          * @see https://html.spec.whatwg.org/#dom-document-bgcolor
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/bgColor
          */
@@ -4419,7 +4419,7 @@ declare module "margen" {
          * const anchors = document.anchors;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#anchors
          * @see https://html.spec.whatwg.org/#dom-document-anchors
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/anchors
          */
@@ -4434,7 +4434,7 @@ declare module "margen" {
          * const applets = document.applets;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#applets
          * @see https://html.spec.whatwg.org/#dom-document-applets
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/applets
          */
@@ -4447,7 +4447,7 @@ declare module "margen" {
          * document.clear();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#clear
          * @see https://html.spec.whatwg.org/#dom-document-clear
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/clear
          */
@@ -4460,7 +4460,7 @@ declare module "margen" {
          * document.captureEvents();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#captureEvents
          * @see https://html.spec.whatwg.org/#dom-document-captureevents
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/captureEvents
          */
@@ -4473,7 +4473,7 @@ declare module "margen" {
          * document.releaseEvents();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#releaseEvents
          * @see https://html.spec.whatwg.org/#dom-document-releaseevents
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/releaseEvents
          */
@@ -4503,7 +4503,7 @@ declare module "margen" {
          * const children = document.children;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#children
          * @see https://dom.spec.whatwg.org/#dom-parentnode-children
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/children
          */
@@ -4518,7 +4518,7 @@ declare module "margen" {
          * const root = document.firstElementChild;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#firstElementChild
          * @see https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/firstElementChild
          */
@@ -4533,7 +4533,7 @@ declare module "margen" {
          * const root = document.lastElementChild;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#lastElementChild
          * @see https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/lastElementChild
          */
@@ -4548,7 +4548,7 @@ declare module "margen" {
          * const count = document.childElementCount;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#childElementCount
          * @see https://dom.spec.whatwg.org/#dom-parentnode-childelementcount
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/childElementCount
          */
@@ -4557,7 +4557,7 @@ declare module "margen" {
          * Inserts nodes or strings before the first child. A string becomes a text node. For a document, the result must still
          * have at most one element and one doctype.
          *
-         * @throws `DomException` named `HierarchyRequestError` if the result would not be a valid document (two root elements, for example).
+         * @throws `DOMException` named `HierarchyRequestError` if the result would not be a valid document (two root elements, for example).
          *
          * @example
          * ```ts
@@ -4565,7 +4565,7 @@ declare module "margen" {
          * document.prepend(comment);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#prepend
          * @see https://dom.spec.whatwg.org/#dom-parentnode-prepend
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/prepend
          */
@@ -4574,7 +4574,7 @@ declare module "margen" {
          * Inserts nodes or strings after the last child. A string becomes a text node. For a document, the result must still
          * have at most one element and one doctype.
          *
-         * @throws `DomException` named `HierarchyRequestError` if the result would not be a valid document (two root elements, or text at the top level).
+         * @throws `DOMException` named `HierarchyRequestError` if the result would not be a valid document (two root elements, or text at the top level).
          *
          * @example
          * ```ts
@@ -4582,7 +4582,7 @@ declare module "margen" {
          * document.append(comment);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#append
          * @see https://dom.spec.whatwg.org/#dom-parentnode-append
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/append
          */
@@ -4590,7 +4590,7 @@ declare module "margen" {
         /**
          * Removes every child and inserts the given nodes or strings in their place.
          *
-         * @throws `DomException` named `HierarchyRequestError` if the result would not be a valid document.
+         * @throws `DOMException` named `HierarchyRequestError` if the result would not be a valid document.
          *
          * @example
          * ```ts
@@ -4598,7 +4598,7 @@ declare module "margen" {
          * document.replaceChildren(root);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#replaceChildren
          * @see https://dom.spec.whatwg.org/#dom-parentnode-replacechildren
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/replaceChildren
          */
@@ -4608,14 +4608,14 @@ declare module "margen" {
          * the end for null). Unlike removing and inserting it again, the node keeps its state: focus, running animations and
          * the like are not reset.
          *
-         * @throws `DomException` named `HierarchyRequestError` if the move would make an invalid document or the node is not in the same document; `DomException` named `NotFoundError` if `child` is not a child of the document.
+         * @throws `DOMException` named `HierarchyRequestError` if the move would make an invalid document or the node is not in the same document; `DOMException` named `NotFoundError` if `child` is not a child of the document.
          *
          * @example
          * ```ts
          * document.moveBefore(node, null);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#moveBefore
          * @see https://dom.spec.whatwg.org/#dom-parentnode-movebefore
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/moveBefore
          */
@@ -4625,7 +4625,7 @@ declare module "margen" {
          *
          * @returns the first match, or null.
          *
-         * @throws `DomException` named `SyntaxError` if the selector is not valid CSS.
+         * @throws `DOMException` named `SyntaxError` if the selector is not valid CSS.
          *
          * @example
          * ```ts
@@ -4633,7 +4633,7 @@ declare module "margen" {
          * const text = title.textContent;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#querySelector
          * @see https://dom.spec.whatwg.org/#dom-parentnode-queryselector
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelector
          */
@@ -4644,7 +4644,7 @@ declare module "margen" {
          *
          * @returns a `NodeList` in document order; empty if nothing matches.
          *
-         * @throws `DomException` named `SyntaxError` if the selector is not valid CSS.
+         * @throws `DOMException` named `SyntaxError` if the selector is not valid CSS.
          *
          * @example
          * ```ts
@@ -4652,7 +4652,7 @@ declare module "margen" {
          * const count = items.length;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#querySelectorAll
          * @see https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelectorAll
          */
@@ -4669,7 +4669,7 @@ declare module "margen" {
          * const name = list.tagName;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#getElementById
          * @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementById
          */
@@ -4685,7 +4685,7 @@ declare module "margen" {
          * const focused = document.activeElement;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#activeElement
          * @see https://dom.spec.whatwg.org/#dom-documentorshadowroot-activeelement
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/activeElement
          */
@@ -4703,7 +4703,7 @@ declare module "margen" {
          * const hit = document.elementFromPoint(120, 48);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#elementFromPoint
          * @see https://dom.spec.whatwg.org/#dom-documentorshadowroot-elementfrompoint
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/elementFromPoint
          */
@@ -4720,7 +4720,7 @@ declare module "margen" {
          * const stack = document.elementsFromPoint(120, 48);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#elementsFromPoint
          * @see https://dom.spec.whatwg.org/#dom-documentorshadowroot-elementsfrompoint
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/elementsFromPoint
          */
@@ -4756,7 +4756,7 @@ declare module "margen" {
          * const sheets = document.styleSheets;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#styleSheets
          * @see https://drafts.csswg.org/cssom/#dom-documentorshadowroot-stylesheets
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/styleSheets
          */
@@ -4766,7 +4766,7 @@ declare module "margen" {
     /**
      * The `DocumentFragment` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/DocumentFragment.html
      * @see https://dom.spec.whatwg.org/#interface-documentfragment
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DocumentFragment
      */
@@ -4774,84 +4774,84 @@ declare module "margen" {
         /**
          * The `constructor` constructor of `DocumentFragment`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DocumentFragment.html#constructor
          * @see https://dom.spec.whatwg.org/#dom-documentfragment-documentfragment
          */
         constructor(document: Document);
         /**
          * The `children` property of `DocumentFragment`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DocumentFragment.html#children
          * @see https://dom.spec.whatwg.org/#dom-parentnode-children
          */
         readonly children: HTMLCollection;
         /**
          * The `firstElementChild` property of `DocumentFragment`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DocumentFragment.html#firstElementChild
          * @see https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
          */
         readonly firstElementChild: Element | null;
         /**
          * The `lastElementChild` property of `DocumentFragment`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DocumentFragment.html#lastElementChild
          * @see https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
          */
         readonly lastElementChild: Element | null;
         /**
          * The `childElementCount` property of `DocumentFragment`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DocumentFragment.html#childElementCount
          * @see https://dom.spec.whatwg.org/#dom-parentnode-childelementcount
          */
         readonly childElementCount: number;
         /**
          * The `prepend` method of `DocumentFragment`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DocumentFragment.html#prepend
          * @see https://dom.spec.whatwg.org/#dom-parentnode-prepend
          */
         prepend(...nodes: (Node | string)[]): void;
         /**
          * The `append` method of `DocumentFragment`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DocumentFragment.html#append
          * @see https://dom.spec.whatwg.org/#dom-parentnode-append
          */
         append(...nodes: (Node | string)[]): void;
         /**
          * The `replaceChildren` method of `DocumentFragment`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DocumentFragment.html#replaceChildren
          * @see https://dom.spec.whatwg.org/#dom-parentnode-replacechildren
          */
         replaceChildren(...nodes: (Node | string)[]): void;
         /**
          * The `moveBefore` method of `DocumentFragment`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DocumentFragment.html#moveBefore
          * @see https://dom.spec.whatwg.org/#dom-parentnode-movebefore
          */
         moveBefore(node: Node, child: Node | null): void;
         /**
          * The `querySelector` method of `DocumentFragment`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DocumentFragment.html#querySelector
          * @see https://dom.spec.whatwg.org/#dom-parentnode-queryselector
          */
         querySelector(selectors: string): Element | null;
         /**
          * The `querySelectorAll` method of `DocumentFragment`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DocumentFragment.html#querySelectorAll
          * @see https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall
          */
         querySelectorAll(selectors: string): NodeList;
         /**
          * The `getElementById` method of `DocumentFragment`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DocumentFragment.html#getElementById
          * @see https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
          */
         getElementById(elementId: string): Element | null;
@@ -4860,7 +4860,7 @@ declare module "margen" {
     /**
      * The `DocumentType` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/DocumentType.html
      * @see https://dom.spec.whatwg.org/#interface-documenttype
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DocumentType
      */
@@ -4868,49 +4868,49 @@ declare module "margen" {
         /**
          * The `name` property of `DocumentType`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DocumentType.html#name
          * @see https://dom.spec.whatwg.org/#dom-documenttype-name
          */
         readonly name: string;
         /**
          * The `publicId` property of `DocumentType`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DocumentType.html#publicId
          * @see https://dom.spec.whatwg.org/#dom-documenttype-publicid
          */
         readonly publicId: string;
         /**
          * The `systemId` property of `DocumentType`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DocumentType.html#systemId
          * @see https://dom.spec.whatwg.org/#dom-documenttype-systemid
          */
         readonly systemId: string;
         /**
          * The `before` method of `DocumentType`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DocumentType.html#before
          * @see https://dom.spec.whatwg.org/#dom-childnode-before
          */
         before(...nodes: (Node | string)[]): void;
         /**
          * The `after` method of `DocumentType`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DocumentType.html#after
          * @see https://dom.spec.whatwg.org/#dom-childnode-after
          */
         after(...nodes: (Node | string)[]): void;
         /**
          * The `replaceWith` method of `DocumentType`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DocumentType.html#replaceWith
          * @see https://dom.spec.whatwg.org/#dom-childnode-replacewith
          */
         replaceWith(...nodes: (Node | string)[]): void;
         /**
          * The `remove` method of `DocumentType`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DocumentType.html#remove
          * @see https://dom.spec.whatwg.org/#dom-childnode-remove
          */
         remove(): void;
@@ -4952,7 +4952,7 @@ declare module "margen" {
          * const ns = element.namespaceURI;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#namespaceURI
          * @see https://dom.spec.whatwg.org/#dom-element-namespaceuri
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/namespaceURI
          */
@@ -4967,7 +4967,7 @@ declare module "margen" {
          * const prefix = element.prefix;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#prefix
          * @see https://dom.spec.whatwg.org/#dom-element-prefix
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/prefix
          */
@@ -4983,7 +4983,7 @@ declare module "margen" {
          * const name = element.localName;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#localName
          * @see https://dom.spec.whatwg.org/#dom-element-localname
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/localName
          */
@@ -5031,7 +5031,7 @@ declare module "margen" {
          * element.className = "card active";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#className
          * @see https://dom.spec.whatwg.org/#dom-element-classname
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/className
          */
@@ -5063,7 +5063,7 @@ declare module "margen" {
          * element.slot = "header";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#slot
          * @see https://dom.spec.whatwg.org/#dom-element-slot
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/slot
          */
@@ -5080,7 +5080,7 @@ declare module "margen" {
          * parts.add("label");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#part
          * @see https://dom.spec.whatwg.org/#dom-element-part
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/part
          */
@@ -5095,7 +5095,7 @@ declare module "margen" {
          * const has = element.hasAttributes();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#hasAttributes
          * @see https://dom.spec.whatwg.org/#dom-element-hasattributes
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/hasAttributes
          */
@@ -5113,7 +5113,7 @@ declare module "margen" {
          * const count = attrs.length;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#attributes
          * @see https://dom.spec.whatwg.org/#dom-element-attributes
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/attributes
          */
@@ -5128,7 +5128,7 @@ declare module "margen" {
          * const names = element.getAttributeNames();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getAttributeNames
          * @see https://dom.spec.whatwg.org/#dom-element-getattributenames
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNames
          */
@@ -5162,7 +5162,7 @@ declare module "margen" {
          * const href = element.getAttributeNS("http://www.w3.org/1999/xlink", "href");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getAttributeNS
          * @see https://dom.spec.whatwg.org/#dom-element-getattributens
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNS
          */
@@ -5171,7 +5171,7 @@ declare module "margen" {
          * Sets an attribute's value, adding the attribute if it is missing. In an HTML document the name is lowered for HTML
          * elements.
          *
-         * @throws `DomException` named `InvalidCharacterError` if the name is not a valid attribute name (it is empty or contains spaces, quotes, `=`, `>` or `/`).
+         * @throws `DOMException` named `InvalidCharacterError` if the name is not a valid attribute name (it is empty or contains spaces, quotes, `=`, `>` or `/`).
          *
          * @example
          * ```ts
@@ -5186,14 +5186,14 @@ declare module "margen" {
         /**
          * Sets an attribute in a namespace. `qualifiedName` may have a prefix (`xlink:href`).
          *
-         * @throws `DomException` named `InvalidCharacterError` if the name is not valid; `DomException` named `NamespaceError` if the prefix and namespace do not fit together (a prefix with no namespace, or `xml`/`xmlns` with the wrong one).
+         * @throws `DOMException` named `InvalidCharacterError` if the name is not valid; `DOMException` named `NamespaceError` if the prefix and namespace do not fit together (a prefix with no namespace, or `xml`/`xmlns` with the wrong one).
          *
          * @example
          * ```ts
          * element.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", "#icon");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#setAttributeNS
          * @see https://dom.spec.whatwg.org/#dom-element-setattributens
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttributeNS
          */
@@ -5206,7 +5206,7 @@ declare module "margen" {
          * element.removeAttribute("disabled");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#removeAttribute
          * @see https://dom.spec.whatwg.org/#dom-element-removeattribute
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/removeAttribute
          */
@@ -5219,7 +5219,7 @@ declare module "margen" {
          * element.removeAttributeNS("http://www.w3.org/1999/xlink", "href");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#removeAttributeNS
          * @see https://dom.spec.whatwg.org/#dom-element-removeattributens
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/removeAttributeNS
          */
@@ -5230,14 +5230,14 @@ declare module "margen" {
          *
          * @returns true if the attribute is present afterwards.
          *
-         * @throws `DomException` named `InvalidCharacterError` if the name is not a valid attribute name.
+         * @throws `DOMException` named `InvalidCharacterError` if the name is not a valid attribute name.
          *
          * @example
          * ```ts
          * const hidden = element.toggleAttribute("hidden");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#toggleAttribute
          * @see https://dom.spec.whatwg.org/#dom-element-toggleattribute
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/toggleAttribute
          */
@@ -5252,7 +5252,7 @@ declare module "margen" {
          * const disabled = element.hasAttribute("disabled");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#hasAttribute
          * @see https://dom.spec.whatwg.org/#dom-element-hasattribute
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/hasAttribute
          */
@@ -5267,7 +5267,7 @@ declare module "margen" {
          * const has = element.hasAttributeNS("http://www.w3.org/1999/xlink", "href");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#hasAttributeNS
          * @see https://dom.spec.whatwg.org/#dom-element-hasattributens
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/hasAttributeNS
          */
@@ -5282,7 +5282,7 @@ declare module "margen" {
          * const attr = element.getAttributeNode("href");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getAttributeNode
          * @see https://dom.spec.whatwg.org/#dom-element-getattributenode
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNode
          */
@@ -5297,7 +5297,7 @@ declare module "margen" {
          * const attr = element.getAttributeNodeNS("http://www.w3.org/1999/xlink", "href");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getAttributeNodeNS
          * @see https://dom.spec.whatwg.org/#dom-element-getattributenodens
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNodeNS
          */
@@ -5307,14 +5307,14 @@ declare module "margen" {
          *
          * @returns the attribute node it replaced, or null.
          *
-         * @throws `DomException` named `InUseAttributeError` if the attribute belongs to another element.
+         * @throws `DOMException` named `InUseAttributeError` if the attribute belongs to another element.
          *
          * @example
          * ```ts
          * const old = element.setAttributeNode(attr);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#setAttributeNode
          * @see https://dom.spec.whatwg.org/#dom-element-setattributenode
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttributeNode
          */
@@ -5324,14 +5324,14 @@ declare module "margen" {
          *
          * @returns the attribute node it replaced, or null.
          *
-         * @throws `DomException` named `InUseAttributeError` if the attribute belongs to another element.
+         * @throws `DOMException` named `InUseAttributeError` if the attribute belongs to another element.
          *
          * @example
          * ```ts
          * const old = element.setAttributeNodeNS(attr);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#setAttributeNodeNS
          * @see https://dom.spec.whatwg.org/#dom-element-setattributenodens
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttributeNodeNS
          */
@@ -5341,14 +5341,14 @@ declare module "margen" {
          *
          * @returns the removed attribute node.
          *
-         * @throws `DomException` named `NotFoundError` if the attribute is not one of this element's.
+         * @throws `DOMException` named `NotFoundError` if the attribute is not one of this element's.
          *
          * @example
          * ```ts
          * const removed = element.removeAttributeNode(attr);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#removeAttributeNode
          * @see https://dom.spec.whatwg.org/#dom-element-removeattributenode
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/removeAttributeNode
          */
@@ -5360,7 +5360,7 @@ declare module "margen" {
          *
          * @returns the new shadow root.
          *
-         * @throws `DomException` named `NotSupportedError` if the element cannot host a shadow root (only custom elements and a fixed list of HTML elements such as `div`, `span`, `article` and `section` can) or already has one.
+         * @throws `DOMException` named `NotSupportedError` if the element cannot host a shadow root (only custom elements and a fixed list of HTML elements such as `div`, `span`, `article` and `section` can) or already has one.
          *
          * @example
          * ```ts
@@ -5368,7 +5368,7 @@ declare module "margen" {
          * root.innerHTML = "<slot></slot>";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#attachShadow
          * @see https://dom.spec.whatwg.org/#dom-element-attachshadow
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/attachShadow
          */
@@ -5383,7 +5383,7 @@ declare module "margen" {
          * const root = element.shadowRoot;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#shadowRoot
          * @see https://dom.spec.whatwg.org/#dom-element-shadowroot
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/shadowRoot
          */
@@ -5399,7 +5399,7 @@ declare module "margen" {
          * const root = element.openOrClosedShadowRoot;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#openOrClosedShadowRoot
          * @see https://dom.spec.whatwg.org/#concept-element-shadow-root
          */
         readonly openOrClosedShadowRoot: ShadowRoot | null;
@@ -5408,14 +5408,14 @@ declare module "margen" {
          *
          * @returns the matching element, or null if neither it nor any ancestor matches.
          *
-         * @throws `DomException` named `SyntaxError` if the selector is not valid CSS.
+         * @throws `DOMException` named `SyntaxError` if the selector is not valid CSS.
          *
          * @example
          * ```ts
          * const card = element.closest(".card");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#closest
          * @see https://dom.spec.whatwg.org/#dom-element-closest
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/closest
          */
@@ -5425,14 +5425,14 @@ declare module "margen" {
          *
          * @returns true if it matches.
          *
-         * @throws `DomException` named `SyntaxError` if the selector is not valid CSS.
+         * @throws `DOMException` named `SyntaxError` if the selector is not valid CSS.
          *
          * @example
          * ```ts
          * const is_card = element.matches(".card");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#matches
          * @see https://dom.spec.whatwg.org/#dom-element-matches
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/matches
          */
@@ -5442,14 +5442,14 @@ declare module "margen" {
          *
          * @returns true if the element matches.
          *
-         * @throws `DomException` named `SyntaxError` if the selector is not valid CSS.
+         * @throws `DOMException` named `SyntaxError` if the selector is not valid CSS.
          *
          * @example
          * ```ts
          * const is_card = element.webkitMatchesSelector(".card");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#webkitMatchesSelector
          * @see https://dom.spec.whatwg.org/#dom-element-webkitmatchesselector
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/webkitMatchesSelector
          */
@@ -5466,7 +5466,7 @@ declare module "margen" {
          * const count = images.length;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getElementsByTagName
          * @see https://dom.spec.whatwg.org/#dom-element-getelementsbytagname
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getElementsByTagName
          */
@@ -5482,7 +5482,7 @@ declare module "margen" {
          * const count = buttons.length;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getElementsByTagNameNS
          * @see https://dom.spec.whatwg.org/#dom-element-getelementsbytagnamens
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getElementsByTagNameNS
          */
@@ -5498,7 +5498,7 @@ declare module "margen" {
          * const count = prices.length;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getElementsByClassName
          * @see https://dom.spec.whatwg.org/#dom-element-getelementsbyclassname
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getElementsByClassName
          */
@@ -5509,7 +5509,7 @@ declare module "margen" {
          *
          * @returns the inserted element, or null if it could not be placed (before or after an element with no parent).
          *
-         * @throws `DomException` named `SyntaxError` if `where` is not one of the four positions.
+         * @throws `DOMException` named `SyntaxError` if `where` is not one of the four positions.
          *
          * @example
          * ```ts
@@ -5517,7 +5517,7 @@ declare module "margen" {
          * element.insertAdjacentElement("afterbegin", badge);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#insertAdjacentElement
          * @see https://dom.spec.whatwg.org/#dom-element-insertadjacentelement
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentElement
          */
@@ -5525,14 +5525,14 @@ declare module "margen" {
         /**
          * Inserts text relative to this element, at one of the same four positions as `insertAdjacentElement`.
          *
-         * @throws `DomException` named `SyntaxError` if `where` is not one of the four positions.
+         * @throws `DOMException` named `SyntaxError` if `where` is not one of the four positions.
          *
          * @example
          * ```ts
          * element.insertAdjacentText("beforeend", " (new)");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#insertAdjacentText
          * @see https://dom.spec.whatwg.org/#dom-element-insertadjacenttext
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentText
          */
@@ -5546,7 +5546,7 @@ declare module "margen" {
          * element.ariaNotify("Saved");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaNotify
          * @see https://dom.spec.whatwg.org/#dom-element-arianotify
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaNotify
          */
@@ -5560,7 +5560,7 @@ declare module "margen" {
          * element.ariaNotify("Saved");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaNotify
          * @see https://dom.spec.whatwg.org/#dom-element-arianotify
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaNotify
          */
@@ -5909,14 +5909,14 @@ declare module "margen" {
          *
          * @returns the HTML.
          *
-         * @throws `DomException` named `NoModificationAllowedError` when setting it on an element whose parent is the document.
+         * @throws `DOMException` named `NoModificationAllowedError` when setting it on an element whose parent is the document.
          *
          * @example
          * ```ts
          * const html = element.outerHTML;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#outerHTML
          * @see https://html.spec.whatwg.org/#dom-element-outerhtml
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/outerHTML
          */
@@ -5925,14 +5925,14 @@ declare module "margen" {
          * Parses a string as HTML and inserts the result relative to this element, at one of the four positions of
          * `insertAdjacentElement`, without touching the element's existing children.
          *
-         * @throws `DomException` named `SyntaxError` if `position` is not one of the four positions; `DomException` named `NoModificationAllowedError` for `"beforebegin"` or `"afterend"` when the element's parent is the document.
+         * @throws `DOMException` named `SyntaxError` if `position` is not one of the four positions; `DOMException` named `NoModificationAllowedError` for `"beforebegin"` or `"afterend"` when the element's parent is the document.
          *
          * @example
          * ```ts
          * list.insertAdjacentHTML("beforeend", "<li>New</li>");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#insertAdjacentHTML
          * @see https://html.spec.whatwg.org/#dom-element-insertadjacenthtml
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentHTML
          */
@@ -5941,7 +5941,7 @@ declare module "margen" {
          * Sends all further events of one pointer to this element until it is released, wherever the pointer moves: what a
          * slider or drag handle needs.
          *
-         * @throws `DomException` named `NotFoundError` if `pointerId` is not an active pointer; `DomException` named `InvalidStateError` if the element is not connected.
+         * @throws `DOMException` named `NotFoundError` if `pointerId` is not an active pointer; `DOMException` named `InvalidStateError` if the element is not connected.
          *
          * @example
          * ```ts
@@ -5956,7 +5956,7 @@ declare module "margen" {
         /**
          * Ends a pointer capture set with `setPointerCapture`.
          *
-         * @throws `DomException` named `NotFoundError` if `pointerId` is not an active pointer.
+         * @throws `DOMException` named `NotFoundError` if `pointerId` is not an active pointer.
          *
          * @example
          * ```ts
@@ -5994,7 +5994,7 @@ declare module "margen" {
          * element.role = "button";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#role
          * @see https://w3c.github.io/aria/#dom-ariamixin-role
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/role
          */
@@ -6009,7 +6009,7 @@ declare module "margen" {
          * const selected = element.ariaActiveDescendantElement;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaActiveDescendantElement
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaactivedescendantelement
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaActiveDescendantElement
          */
@@ -6024,7 +6024,7 @@ declare module "margen" {
          * element.ariaAtomic = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaAtomic
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaatomic
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaAtomic
          */
@@ -6039,7 +6039,7 @@ declare module "margen" {
          * element.ariaAutoComplete = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaAutoComplete
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaautocomplete
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaAutoComplete
          */
@@ -6054,7 +6054,7 @@ declare module "margen" {
          * element.ariaBrailleLabel = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaBrailleLabel
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariabraillelabel
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBrailleLabel
          */
@@ -6069,7 +6069,7 @@ declare module "margen" {
          * element.ariaBrailleRoleDescription = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaBrailleRoleDescription
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariabrailleroledescription
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBrailleRoleDescription
          */
@@ -6084,7 +6084,7 @@ declare module "margen" {
          * element.ariaBusy = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaBusy
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariabusy
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBusy
          */
@@ -6099,7 +6099,7 @@ declare module "margen" {
          * element.ariaChecked = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaChecked
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariachecked
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaChecked
          */
@@ -6114,7 +6114,7 @@ declare module "margen" {
          * element.ariaColCount = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaColCount
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariacolcount
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColCount
          */
@@ -6129,7 +6129,7 @@ declare module "margen" {
          * element.ariaColIndex = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaColIndex
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariacolindex
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColIndex
          */
@@ -6144,7 +6144,7 @@ declare module "margen" {
          * element.ariaColIndexText = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaColIndexText
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariacolindextext
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColIndexText
          */
@@ -6159,7 +6159,7 @@ declare module "margen" {
          * element.ariaColSpan = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaColSpan
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariacolspan
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColSpan
          */
@@ -6174,7 +6174,7 @@ declare module "margen" {
          * element.ariaCurrent = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaCurrent
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariacurrent
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaCurrent
          */
@@ -6189,7 +6189,7 @@ declare module "margen" {
          * element.ariaDescription = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaDescription
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariadescription
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDescription
          */
@@ -6204,7 +6204,7 @@ declare module "margen" {
          * element.ariaDisabled = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaDisabled
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariadisabled
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDisabled
          */
@@ -6219,7 +6219,7 @@ declare module "margen" {
          * element.ariaExpanded = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaExpanded
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaexpanded
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaExpanded
          */
@@ -6234,7 +6234,7 @@ declare module "margen" {
          * element.ariaHasPopup = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaHasPopup
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariahaspopup
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaHasPopup
          */
@@ -6249,7 +6249,7 @@ declare module "margen" {
          * element.ariaHidden = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaHidden
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariahidden
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaHidden
          */
@@ -6264,7 +6264,7 @@ declare module "margen" {
          * element.ariaInvalid = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaInvalid
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariainvalid
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaInvalid
          */
@@ -6279,7 +6279,7 @@ declare module "margen" {
          * element.ariaKeyShortcuts = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaKeyShortcuts
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariakeyshortcuts
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaKeyShortcuts
          */
@@ -6294,7 +6294,7 @@ declare module "margen" {
          * element.ariaLabel = "Close";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaLabel
          * @see https://w3c.github.io/aria/#dom-ariamixin-arialabel
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLabel
          */
@@ -6309,7 +6309,7 @@ declare module "margen" {
          * element.ariaLevel = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaLevel
          * @see https://w3c.github.io/aria/#dom-ariamixin-arialevel
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLevel
          */
@@ -6324,7 +6324,7 @@ declare module "margen" {
          * element.ariaLive = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaLive
          * @see https://w3c.github.io/aria/#dom-ariamixin-arialive
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLive
          */
@@ -6339,7 +6339,7 @@ declare module "margen" {
          * element.ariaModal = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaModal
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariamodal
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaModal
          */
@@ -6354,7 +6354,7 @@ declare module "margen" {
          * element.ariaMultiLine = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaMultiLine
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariamultiline
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaMultiLine
          */
@@ -6369,7 +6369,7 @@ declare module "margen" {
          * element.ariaMultiSelectable = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaMultiSelectable
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariamultiselectable
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaMultiSelectable
          */
@@ -6384,7 +6384,7 @@ declare module "margen" {
          * element.ariaOrientation = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaOrientation
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaorientation
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaOrientation
          */
@@ -6399,7 +6399,7 @@ declare module "margen" {
          * element.ariaPlaceholder = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaPlaceholder
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaplaceholder
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPlaceholder
          */
@@ -6414,7 +6414,7 @@ declare module "margen" {
          * element.ariaPosInSet = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaPosInSet
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaposinset
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPosInSet
          */
@@ -6429,7 +6429,7 @@ declare module "margen" {
          * element.ariaPressed = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaPressed
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariapressed
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPressed
          */
@@ -6444,7 +6444,7 @@ declare module "margen" {
          * element.ariaReadOnly = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaReadOnly
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariareadonly
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaReadOnly
          */
@@ -6459,7 +6459,7 @@ declare module "margen" {
          * element.ariaRelevant = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaRelevant
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariarelevant
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRelevant
          */
@@ -6474,7 +6474,7 @@ declare module "margen" {
          * element.ariaRequired = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaRequired
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariarequired
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRequired
          */
@@ -6489,7 +6489,7 @@ declare module "margen" {
          * element.ariaRoleDescription = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaRoleDescription
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaroledescription
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRoleDescription
          */
@@ -6504,7 +6504,7 @@ declare module "margen" {
          * element.ariaRowCount = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaRowCount
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariarowcount
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowCount
          */
@@ -6519,7 +6519,7 @@ declare module "margen" {
          * element.ariaRowIndex = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaRowIndex
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariarowindex
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowIndex
          */
@@ -6534,7 +6534,7 @@ declare module "margen" {
          * element.ariaRowIndexText = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaRowIndexText
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariarowindextext
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowIndexText
          */
@@ -6549,7 +6549,7 @@ declare module "margen" {
          * element.ariaRowSpan = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaRowSpan
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariarowspan
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowSpan
          */
@@ -6564,7 +6564,7 @@ declare module "margen" {
          * element.ariaSelected = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaSelected
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaselected
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSelected
          */
@@ -6579,7 +6579,7 @@ declare module "margen" {
          * element.ariaSetSize = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaSetSize
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariasetsize
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSetSize
          */
@@ -6594,7 +6594,7 @@ declare module "margen" {
          * element.ariaSort = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaSort
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariasort
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSort
          */
@@ -6609,7 +6609,7 @@ declare module "margen" {
          * element.ariaValueMax = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaValueMax
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariavaluemax
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueMax
          */
@@ -6624,7 +6624,7 @@ declare module "margen" {
          * element.ariaValueMin = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaValueMin
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariavaluemin
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueMin
          */
@@ -6639,7 +6639,7 @@ declare module "margen" {
          * element.ariaValueNow = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaValueNow
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariavaluenow
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueNow
          */
@@ -6654,7 +6654,7 @@ declare module "margen" {
          * element.ariaValueText = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaValueText
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariavaluetext
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueText
          */
@@ -6680,14 +6680,14 @@ declare module "margen" {
         /**
          * Inserts nodes, or strings as text, just before this element, as siblings.
          *
-         * @throws `DomException` named `HierarchyRequestError` if a node cannot go there.
+         * @throws `DOMException` named `HierarchyRequestError` if a node cannot go there.
          *
          * @example
          * ```ts
          * element.before("Note: ");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#before
          * @see https://dom.spec.whatwg.org/#dom-childnode-before
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/before
          */
@@ -6695,7 +6695,7 @@ declare module "margen" {
         /**
          * Inserts nodes, or strings as text, just after this element, as siblings.
          *
-         * @throws `DomException` named `HierarchyRequestError` if a node cannot go there.
+         * @throws `DOMException` named `HierarchyRequestError` if a node cannot go there.
          *
          * @example
          * ```ts
@@ -6703,7 +6703,7 @@ declare module "margen" {
          * element.after(hint);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#after
          * @see https://dom.spec.whatwg.org/#dom-childnode-after
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/after
          */
@@ -6711,14 +6711,14 @@ declare module "margen" {
         /**
          * Replaces this element, in its parent, with nodes or strings (as text).
          *
-         * @throws `DomException` named `HierarchyRequestError` if a node cannot go there.
+         * @throws `DOMException` named `HierarchyRequestError` if a node cannot go there.
          *
          * @example
          * ```ts
          * element.replaceWith("Removed");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#replaceWith
          * @see https://dom.spec.whatwg.org/#dom-childnode-replacewith
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/replaceWith
          */
@@ -6731,7 +6731,7 @@ declare module "margen" {
          * element.remove();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#remove
          * @see https://dom.spec.whatwg.org/#dom-childnode-remove
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/remove
          */
@@ -6746,7 +6746,7 @@ declare module "margen" {
          * const before = element.previousElementSibling;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#previousElementSibling
          * @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-previouselementsibling
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/previousElementSibling
          */
@@ -6761,7 +6761,7 @@ declare module "margen" {
          * const after = element.nextElementSibling;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#nextElementSibling
          * @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-nextelementsibling
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/nextElementSibling
          */
@@ -6777,7 +6777,7 @@ declare module "margen" {
          * const count = items.length;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#children
          * @see https://dom.spec.whatwg.org/#dom-parentnode-children
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/children
          */
@@ -6792,7 +6792,7 @@ declare module "margen" {
          * const first = element.firstElementChild;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#firstElementChild
          * @see https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/firstElementChild
          */
@@ -6807,7 +6807,7 @@ declare module "margen" {
          * const last = element.lastElementChild;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#lastElementChild
          * @see https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/lastElementChild
          */
@@ -6822,7 +6822,7 @@ declare module "margen" {
          * const count = element.childElementCount;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#childElementCount
          * @see https://dom.spec.whatwg.org/#dom-parentnode-childelementcount
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/childElementCount
          */
@@ -6830,14 +6830,14 @@ declare module "margen" {
         /**
          * Inserts nodes, or strings as text, before the element's first child.
          *
-         * @throws `DomException` named `HierarchyRequestError` if a node cannot go there.
+         * @throws `DOMException` named `HierarchyRequestError` if a node cannot go there.
          *
          * @example
          * ```ts
          * element.prepend("Step 1: ");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#prepend
          * @see https://dom.spec.whatwg.org/#dom-parentnode-prepend
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/prepend
          */
@@ -6846,7 +6846,7 @@ declare module "margen" {
          * Inserts nodes, or strings as text, after the element's last child. Unlike `appendChild`, it takes any number of
          * arguments and plain strings.
          *
-         * @throws `DomException` named `HierarchyRequestError` if a node cannot go there.
+         * @throws `DOMException` named `HierarchyRequestError` if a node cannot go there.
          *
          * @example
          * ```ts
@@ -6854,7 +6854,7 @@ declare module "margen" {
          * list.append(item, "and text");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#append
          * @see https://dom.spec.whatwg.org/#dom-parentnode-append
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/append
          */
@@ -6862,14 +6862,14 @@ declare module "margen" {
         /**
          * Replaces all the element's children with nodes or strings (as text). With no arguments it removes every child.
          *
-         * @throws `DomException` named `HierarchyRequestError` if a node cannot go there.
+         * @throws `DOMException` named `HierarchyRequestError` if a node cannot go there.
          *
          * @example
          * ```ts
          * element.replaceChildren("Empty");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#replaceChildren
          * @see https://dom.spec.whatwg.org/#dom-parentnode-replacechildren
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/replaceChildren
          */
@@ -6878,14 +6878,14 @@ declare module "margen" {
          * Moves a node to just before `child` inside this element (or to the end without `child`), keeping its state: unlike
          * removing and inserting it, it does not reset focus, animations or iframes.
          *
-         * @throws `DomException` named `HierarchyRequestError` if the move is not allowed, including moving between documents; `DomException` named `NotFoundError` if `child` is not a child of this element.
+         * @throws `DOMException` named `HierarchyRequestError` if the move is not allowed, including moving between documents; `DOMException` named `NotFoundError` if `child` is not a child of this element.
          *
          * @example
          * ```ts
          * list.moveBefore(item, null);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#moveBefore
          * @see https://dom.spec.whatwg.org/#dom-parentnode-movebefore
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore
          */
@@ -6896,7 +6896,7 @@ declare module "margen" {
          *
          * @returns the first match, or null.
          *
-         * @throws `DomException` named `SyntaxError` if the selector is not valid CSS.
+         * @throws `DOMException` named `SyntaxError` if the selector is not valid CSS.
          *
          * @example
          * ```ts
@@ -6904,7 +6904,7 @@ declare module "margen" {
          * const text = price.textContent;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#querySelector
          * @see https://dom.spec.whatwg.org/#dom-parentnode-queryselector
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/querySelector
          */
@@ -6915,7 +6915,7 @@ declare module "margen" {
          *
          * @returns a `NodeList` in document order; empty if nothing matches.
          *
-         * @throws `DomException` named `SyntaxError` if the selector is not valid CSS.
+         * @throws `DOMException` named `SyntaxError` if the selector is not valid CSS.
          *
          * @example
          * ```ts
@@ -6923,7 +6923,7 @@ declare module "margen" {
          * const count = parts.length;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#querySelectorAll
          * @see https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/querySelectorAll
          */
@@ -6938,7 +6938,7 @@ declare module "margen" {
          * const slot = element.assignedSlot;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#assignedSlot
          * @see https://dom.spec.whatwg.org/#dom-slottable-assignedslot
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/assignedSlot
          */
@@ -6952,7 +6952,7 @@ declare module "margen" {
          * element.setHTMLUnsafe("<p>Hello</p>");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#setHTMLUnsafe
          * @see https://html.spec.whatwg.org/#dom-element-sethtmlunsafe
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/setHTMLUnsafe
          */
@@ -6967,7 +6967,7 @@ declare module "margen" {
          * const html = element.getHTML();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getHTML
          * @see https://html.spec.whatwg.org/#dom-element-gethtml
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getHTML
          */
@@ -6987,7 +6987,7 @@ declare module "margen" {
          * element.innerHTML = "<p>Saved</p>";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#innerHTML
          * @see https://html.spec.whatwg.org/#dom-element-innerhtml
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML
          */
@@ -6997,7 +6997,7 @@ declare module "margen" {
     /**
      * The `Comment` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/Comment.html
      * @see https://dom.spec.whatwg.org/#interface-comment
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Comment
      */
@@ -7005,7 +7005,7 @@ declare module "margen" {
         /**
          * The `constructor` constructor of `Comment`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Comment.html#constructor
          * @see https://dom.spec.whatwg.org/#dom-comment-comment
          */
         constructor(document: Document, data?: string);
@@ -7041,7 +7041,7 @@ declare module "margen" {
      * button.click();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement
      */
@@ -7057,7 +7057,7 @@ declare module "margen" {
          * element.title = "Opens in a new tab";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#title
          * @see https://html.spec.whatwg.org/#dom-title
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/title
          */
@@ -7074,7 +7074,7 @@ declare module "margen" {
          * element.lang = "fr";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#lang
          * @see https://html.spec.whatwg.org/#dom-lang
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/lang
          */
@@ -7089,7 +7089,7 @@ declare module "margen" {
          * const translatable = element.translate;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#translate
          * @see https://html.spec.whatwg.org/#dom-translate
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/translate
          */
@@ -7105,7 +7105,7 @@ declare module "margen" {
          * element.dir = "auto";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#dir
          * @see https://html.spec.whatwg.org/#dom-dir
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dir
          */
@@ -7121,7 +7121,7 @@ declare module "margen" {
          * const cue = element.cue;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#cue
          * @see https://html.spec.whatwg.org/#dom-cue
          */
         cue: boolean;
@@ -7135,7 +7135,7 @@ declare module "margen" {
          * const background = element.cuebackground;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#cuebackground
          * @see https://html.spec.whatwg.org/#dom-cuebackground
          */
         cuebackground: boolean;
@@ -7150,7 +7150,7 @@ declare module "margen" {
          * element.hidden = true;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#hidden
          * @see https://html.spec.whatwg.org/#dom-hidden
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/hidden
          */
@@ -7167,7 +7167,7 @@ declare module "margen" {
          * element.click();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#click
          * @see https://html.spec.whatwg.org/#dom-click
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/click
          */
@@ -7182,7 +7182,7 @@ declare module "margen" {
          * const key = element.accessKey;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#accessKey
          * @see https://html.spec.whatwg.org/#dom-accesskey
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/accessKey
          */
@@ -7197,7 +7197,7 @@ declare module "margen" {
          * const label = element.accessKeyLabel;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#accessKeyLabel
          * @see https://html.spec.whatwg.org/#dom-accesskeylabel
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/accessKeyLabel
          */
@@ -7213,7 +7213,7 @@ declare module "margen" {
          * element.draggable = true;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#draggable
          * @see https://html.spec.whatwg.org/#dom-draggable
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/draggable
          */
@@ -7229,7 +7229,7 @@ declare module "margen" {
          * const check = element.spellcheck;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#spellcheck
          * @see https://html.spec.whatwg.org/#dom-spellcheck
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/spellcheck
          */
@@ -7245,7 +7245,7 @@ declare module "margen" {
          * const mode = element.autocapitalize;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#autocapitalize
          * @see https://html.spec.whatwg.org/#dom-autocapitalize
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/autocapitalize
          */
@@ -7267,7 +7267,7 @@ declare module "margen" {
          * element.innerText = "Done";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#innerText
          * @see https://html.spec.whatwg.org/#dom-innertext
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/innerText
          */
@@ -7284,7 +7284,7 @@ declare module "margen" {
          * element.inert = true;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#inert
          * @see https://html.spec.whatwg.org/#dom-inert
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/inert
          */
@@ -7300,7 +7300,7 @@ declare module "margen" {
          * const offset = element.headingOffset;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#headingOffset
          * @see https://html.spec.whatwg.org/#dom-headingoffset
          */
         headingOffset: number;
@@ -7315,14 +7315,14 @@ declare module "margen" {
          * const reset = element.headingReset;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#headingReset
          * @see https://html.spec.whatwg.org/#dom-headingreset
          */
         headingReset: boolean;
         /**
          * Shows a popover element (one with the `popover` attribute) in the top layer, above everything else.
          *
-         * @throws `DomException` named `NotSupportedError` if the element is not a popover; `DomException` named `InvalidStateError` if it is not in the document or is already shown as a dialog.
+         * @throws `DOMException` named `NotSupportedError` if the element is not a popover; `DOMException` named `InvalidStateError` if it is not in the document or is already shown as a dialog.
          *
          * @example
          * ```ts
@@ -7330,7 +7330,7 @@ declare module "margen" {
          * element.showPopover();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#showPopover
          * @see https://html.spec.whatwg.org/#dom-showpopover
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/showPopover
          */
@@ -7338,7 +7338,7 @@ declare module "margen" {
         /**
          * Hides a popover element that is showing. Hiding one that is already hidden does nothing.
          *
-         * @throws `DomException` named `NotSupportedError` if the element is not a popover; `DomException` named `InvalidStateError` if it is not in the document.
+         * @throws `DOMException` named `NotSupportedError` if the element is not a popover; `DOMException` named `InvalidStateError` if it is not in the document.
          *
          * @example
          * ```ts
@@ -7347,7 +7347,7 @@ declare module "margen" {
          * element.hidePopover();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#hidePopover
          * @see https://html.spec.whatwg.org/#dom-hidepopover
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/hidePopover
          */
@@ -7358,7 +7358,7 @@ declare module "margen" {
          *
          * @returns true if the popover is showing afterwards.
          *
-         * @throws `DomException` named `NotSupportedError` if the element is not a popover; `DomException` named `InvalidStateError` if it is not in the document.
+         * @throws `DOMException` named `NotSupportedError` if the element is not a popover; `DOMException` named `InvalidStateError` if it is not in the document.
          *
          * @example
          * ```ts
@@ -7366,7 +7366,7 @@ declare module "margen" {
          * const open = element.togglePopover();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#togglePopover
          * @see https://html.spec.whatwg.org/#dom-togglepopover
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/togglePopover
          */
@@ -7383,7 +7383,7 @@ declare module "margen" {
          * element.popover = "manual";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#popover
          * @see https://html.spec.whatwg.org/#dom-popover
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/popover
          */
@@ -7396,14 +7396,14 @@ declare module "margen" {
          *
          * @returns the rendered text, as `innerText`.
          *
-         * @throws setting it raises `DomException` named `NoModificationAllowedError` if the element has no parent.
+         * @throws setting it raises `DOMException` named `NoModificationAllowedError` if the element has no parent.
          *
          * @example
          * ```ts
          * const text = element.outerText;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#outerText
          * @see https://html.spec.whatwg.org/#dom-outertext
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/outerText
          */
@@ -7419,7 +7419,7 @@ declare module "margen" {
          * const zone = element.webkitdropzone;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#webkitdropzone
          * @see https://html.spec.whatwg.org/#dom-webkitdropzone
          */
         webkitdropzone: string;
@@ -7436,7 +7436,7 @@ declare module "margen" {
          * const parent = element.offsetParent;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetparent
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetParent
          */
@@ -7456,7 +7456,7 @@ declare module "margen" {
          * const top = element.offsetTop;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsettop
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetTop
          */
@@ -7474,7 +7474,7 @@ declare module "margen" {
          * const left = element.offsetLeft;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetleft
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetLeft
          */
@@ -7492,7 +7492,7 @@ declare module "margen" {
          * const width = element.offsetWidth;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetwidth
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetWidth
          */
@@ -7510,7 +7510,7 @@ declare module "margen" {
          * const height = element.offsetHeight;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetheight
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetHeight
          */
@@ -7521,7 +7521,7 @@ declare module "margen" {
          *
          * @returns one of those strings; `"inherit"` when the attribute is missing.
          *
-         * @throws setting it raises `DomException` named `SyntaxError` for any other value.
+         * @throws setting it raises `DOMException` named `SyntaxError` for any other value.
          *
          * @example
          * ```ts
@@ -7529,7 +7529,7 @@ declare module "margen" {
          * element.contentEditable = "true";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#contentEditable
          * @see https://html.spec.whatwg.org/#dom-contenteditable
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/contentEditable
          */
@@ -7545,7 +7545,7 @@ declare module "margen" {
          * const hint = element.enterKeyHint;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#enterKeyHint
          * @see https://html.spec.whatwg.org/#dom-enterkeyhint
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/enterKeyHint
          */
@@ -7561,7 +7561,7 @@ declare module "margen" {
          * const editable = element.isContentEditable;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#isContentEditable
          * @see https://html.spec.whatwg.org/#dom-iscontenteditable
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/isContentEditable
          */
@@ -7577,7 +7577,7 @@ declare module "margen" {
          * const mode = element.inputMode;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#inputMode
          * @see https://html.spec.whatwg.org/#dom-inputmode
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/inputMode
          */
@@ -7593,7 +7593,7 @@ declare module "margen" {
          * const data = element.dataset;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#dataset
          * @see https://html.spec.whatwg.org/#dom-dataset
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dataset
          */
@@ -7609,7 +7609,7 @@ declare module "margen" {
          * const nonce = element.nonce;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#nonce
          * @see https://html.spec.whatwg.org/#dom-nonce
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/nonce
          */
@@ -7624,7 +7624,7 @@ declare module "margen" {
          * const autofocus = element.autofocus;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#autofocus
          * @see https://html.spec.whatwg.org/#dom-autofocus
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/autofocus
          */
@@ -7641,7 +7641,7 @@ declare module "margen" {
          * element.tabIndex = 0;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#tabIndex
          * @see https://html.spec.whatwg.org/#dom-tabindex
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/tabIndex
          */
@@ -7658,7 +7658,7 @@ declare module "margen" {
          * element.focus();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#focus
          * @see https://html.spec.whatwg.org/#dom-focus
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus
          */
@@ -7671,7 +7671,7 @@ declare module "margen" {
          * element.blur();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#blur
          * @see https://html.spec.whatwg.org/#dom-blur
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/blur
          */
@@ -7690,7 +7690,7 @@ declare module "margen" {
          * style.setProperty("margin-top", "8px");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#style
          * @see https://drafts.csswg.org/cssom/#dom-elementcssinlinestyle-style
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/style
          */
@@ -7700,7 +7700,7 @@ declare module "margen" {
     /**
      * The `ProcessingInstruction` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/ProcessingInstruction.html
      * @see https://dom.spec.whatwg.org/#interface-processinginstruction
      * @see https://developer.mozilla.org/en-US/docs/Web/API/ProcessingInstruction
      */
@@ -7708,14 +7708,14 @@ declare module "margen" {
         /**
          * The `target` property of `ProcessingInstruction`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ProcessingInstruction.html#target
          * @see https://dom.spec.whatwg.org/#dom-processinginstruction-target
          */
         readonly target: string;
         /**
          * The `sheet` property of `ProcessingInstruction`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ProcessingInstruction.html#sheet
          * @see https://dom.spec.whatwg.org/#dom-processinginstruction-sheet
          */
         readonly sheet: StyleSheet | null;
@@ -7724,7 +7724,7 @@ declare module "margen" {
     /**
      * The `ShadowRoot` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/ShadowRoot.html
      * @see https://dom.spec.whatwg.org/#interface-shadowroot
      * @see https://developer.mozilla.org/en-US/docs/Web/API/ShadowRoot
      */
@@ -7732,105 +7732,105 @@ declare module "margen" {
         /**
          * The `mode` property of `ShadowRoot`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ShadowRoot.html#mode
          * @see https://dom.spec.whatwg.org/#dom-shadowroot-mode
          */
         readonly mode: ShadowRootMode;
         /**
          * The `delegatesFocus` property of `ShadowRoot`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ShadowRoot.html#delegatesFocus
          * @see https://dom.spec.whatwg.org/#dom-shadowroot-delegatesfocus
          */
         readonly delegatesFocus: boolean;
         /**
          * The `slotAssignment` property of `ShadowRoot`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ShadowRoot.html#slotAssignment
          * @see https://dom.spec.whatwg.org/#dom-shadowroot-slotassignment
          */
         readonly slotAssignment: SlotAssignmentMode;
         /**
          * The `clonable` property of `ShadowRoot`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ShadowRoot.html#clonable
          * @see https://dom.spec.whatwg.org/#dom-shadowroot-clonable
          */
         readonly clonable: boolean;
         /**
          * The `serializable` property of `ShadowRoot`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ShadowRoot.html#serializable
          * @see https://dom.spec.whatwg.org/#dom-shadowroot-serializable
          */
         readonly serializable: boolean;
         /**
          * The `host` property of `ShadowRoot`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ShadowRoot.html#host
          * @see https://dom.spec.whatwg.org/#dom-shadowroot-host
          */
         readonly host: Element | null;
         /**
          * The `referenceTarget` property of `ShadowRoot`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ShadowRoot.html#referenceTarget
          * @see https://dom.spec.whatwg.org/#dom-shadowroot-referencetarget
          */
         referenceTarget: string;
         /**
          * The `activeElement` property of `ShadowRoot`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ShadowRoot.html#activeElement
          * @see https://dom.spec.whatwg.org/#dom-documentorshadowroot-activeelement
          */
         readonly activeElement: Element | null;
         /**
          * The `elementFromPoint` method of `ShadowRoot`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ShadowRoot.html#elementFromPoint
          * @see https://dom.spec.whatwg.org/#dom-documentorshadowroot-elementfrompoint
          */
         elementFromPoint(x: number, y: number): Element | null;
         /**
          * The `elementsFromPoint` method of `ShadowRoot`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ShadowRoot.html#elementsFromPoint
          * @see https://dom.spec.whatwg.org/#dom-documentorshadowroot-elementsfrompoint
          */
         elementsFromPoint(x: number, y: number): Element[];
         /**
          * The `getAnimations` method of `ShadowRoot`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ShadowRoot.html
          * @see https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
          */
         getAnimations(): Animation[];
         /**
          * The `styleSheets` property of `ShadowRoot`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ShadowRoot.html#styleSheets
          * @see https://drafts.csswg.org/cssom/#dom-documentorshadowroot-stylesheets
          */
         readonly styleSheets: StyleSheetList;
         /**
          * The `setHTMLUnsafe` method of `ShadowRoot`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ShadowRoot.html#setHTMLUnsafe
          * @see https://html.spec.whatwg.org/#dom-element-sethtmlunsafe
          */
         setHTMLUnsafe(html: string): void;
         /**
          * The `getHTML` method of `ShadowRoot`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ShadowRoot.html#getHTML
          * @see https://html.spec.whatwg.org/#dom-element-gethtml
          */
         getHTML(options?: GetHTMLOptions): string;
         /**
          * The `innerHTML` property of `ShadowRoot`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/ShadowRoot.html#innerHTML
          * @see https://html.spec.whatwg.org/#dom-element-innerhtml
          */
         innerHTML: string;
@@ -7839,7 +7839,7 @@ declare module "margen" {
     /**
      * The `Text` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/Text.html
      * @see https://dom.spec.whatwg.org/#interface-text
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Text
      */
@@ -7847,28 +7847,28 @@ declare module "margen" {
         /**
          * The `constructor` constructor of `Text`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Text.html#constructor
          * @see https://dom.spec.whatwg.org/#dom-text-text
          */
         constructor(document: Document, data?: string);
         /**
          * The `splitText` method of `Text`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Text.html#splitText
          * @see https://dom.spec.whatwg.org/#dom-text-splittext
          */
         splitText(offset: number): Text;
         /**
          * The `wholeText` property of `Text`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Text.html#wholeText
          * @see https://dom.spec.whatwg.org/#dom-text-wholetext
          */
         readonly wholeText: string;
         /**
          * The `assignedSlot` property of `Text`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Text.html#assignedSlot
          * @see https://dom.spec.whatwg.org/#dom-slottable-assignedslot
          */
         readonly assignedSlot: HTMLSlotElement | null;
@@ -7897,7 +7897,7 @@ declare module "margen" {
     /**
      * The `HTMLAnchorElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlanchorelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLAnchorElement
      */
@@ -7905,196 +7905,196 @@ declare module "margen" {
         /**
          * The `attributionSourceId` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#attributionSourceId
          * @see https://html.spec.whatwg.org/#dom-htmlanchorelement-attributionsourceid
          */
         attributionSourceId: number;
         /**
          * The `attributionDestination` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#attributionDestination
          * @see https://html.spec.whatwg.org/#dom-htmlanchorelement-attributiondestination
          */
         attributionDestination: string;
         /**
          * The `attributionSourceNonce` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#attributionSourceNonce
          * @see https://html.spec.whatwg.org/#dom-htmlanchorelement-attributionsourcenonce
          */
         attributionSourceNonce: string;
         /**
          * The `charset` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#charset
          * @see https://html.spec.whatwg.org/#dom-htmlanchorelement-charset
          */
         charset: string;
         /**
          * The `coords` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#coords
          * @see https://html.spec.whatwg.org/#dom-htmlanchorelement-coords
          */
         coords: string;
         /**
          * The `download` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#download
          * @see https://html.spec.whatwg.org/#dom-htmlanchorelement-download
          */
         download: string;
         /**
          * The `hreflang` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#hreflang
          * @see https://html.spec.whatwg.org/#dom-htmlanchorelement-hreflang
          */
         hreflang: string;
         /**
          * The `name` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#name
          * @see https://html.spec.whatwg.org/#dom-htmlanchorelement-name
          */
         name: string;
         /**
          * The `ping` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#ping
          * @see https://html.spec.whatwg.org/#dom-htmlanchorelement-ping
          */
         ping: string;
         /**
          * The `rel` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#rel
          * @see https://html.spec.whatwg.org/#dom-htmlanchorelement-rel
          */
         rel: string;
         /**
          * The `rev` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#rev
          * @see https://html.spec.whatwg.org/#dom-htmlanchorelement-rev
          */
         rev: string;
         /**
          * The `shape` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#shape
          * @see https://html.spec.whatwg.org/#dom-htmlanchorelement-shape
          */
         shape: string;
         /**
          * The `type` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#type
          * @see https://html.spec.whatwg.org/#dom-htmlanchorelement-type
          */
         type: string;
         /**
          * The `text` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#text
          * @see https://html.spec.whatwg.org/#dom-htmlanchorelement-text
          */
         text: string;
         /**
          * The `relList` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#relList
          * @see https://html.spec.whatwg.org/#dom-htmlanchorelement-rellist
          */
         readonly relList: DOMTokenList;
         /**
          * The `referrerPolicy` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#referrerPolicy
          * @see https://html.spec.whatwg.org/#dom-htmlanchorelement-referrerpolicy
          */
         referrerPolicy: string;
         /**
          * The `origin` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#origin
          * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-origin
          */
         readonly origin: string;
         /**
          * The `protocol` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#protocol
          * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-protocol
          */
         protocol: string;
         /**
          * The `username` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#username
          * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-username
          */
         username: string;
         /**
          * The `password` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#password
          * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-password
          */
         password: string;
         /**
          * The `host` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#host
          * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-host
          */
         host: string;
         /**
          * The `hostname` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#hostname
          * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-hostname
          */
         hostname: string;
         /**
          * The `port` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#port
          * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-port
          */
         port: string;
         /**
          * The `pathname` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#pathname
          * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-pathname
          */
         pathname: string;
         /**
          * The `search` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#search
          * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-search
          */
         search: string;
         /**
          * The `hash` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#hash
          * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-hash
          */
         hash: string;
         /**
          * The `href` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#href
          * @see https://html.spec.whatwg.org/#dom-htmlhyperlinkelementutils-href
          */
         href: string;
         /**
          * The `target` property of `HTMLAnchorElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAnchorElement.html#target
          * @see https://html.spec.whatwg.org/#dom-htmlhyperlinkelementutils-target
          */
         target: string;
@@ -8103,7 +8103,7 @@ declare module "margen" {
     /**
      * The `HTMLAreaElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlareaelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLAreaElement
      */
@@ -8111,147 +8111,147 @@ declare module "margen" {
         /**
          * The `alt` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#alt
          * @see https://html.spec.whatwg.org/#dom-htmlareaelement-alt
          */
         alt: string;
         /**
          * The `coords` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#coords
          * @see https://html.spec.whatwg.org/#dom-htmlareaelement-coords
          */
         coords: string;
         /**
          * The `noHref` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#noHref
          * @see https://html.spec.whatwg.org/#dom-htmlareaelement-nohref
          */
         noHref: boolean;
         /**
          * The `ping` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#ping
          * @see https://html.spec.whatwg.org/#dom-htmlareaelement-ping
          */
         ping: string;
         /**
          * The `rel` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#rel
          * @see https://html.spec.whatwg.org/#dom-htmlareaelement-rel
          */
         rel: string;
         /**
          * The `shape` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#shape
          * @see https://html.spec.whatwg.org/#dom-htmlareaelement-shape
          */
         shape: string;
         /**
          * The `download` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#download
          * @see https://html.spec.whatwg.org/#dom-htmlareaelement-download
          */
         download: string;
         /**
          * The `referrerPolicy` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#referrerPolicy
          * @see https://html.spec.whatwg.org/#dom-htmlareaelement-referrerpolicy
          */
         referrerPolicy: string;
         /**
          * The `relList` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#relList
          * @see https://html.spec.whatwg.org/#dom-htmlareaelement-rellist
          */
         readonly relList: DOMTokenList;
         /**
          * The `origin` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#origin
          * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-origin
          */
         readonly origin: string;
         /**
          * The `protocol` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#protocol
          * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-protocol
          */
         protocol: string;
         /**
          * The `username` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#username
          * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-username
          */
         username: string;
         /**
          * The `password` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#password
          * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-password
          */
         password: string;
         /**
          * The `host` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#host
          * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-host
          */
         host: string;
         /**
          * The `hostname` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#hostname
          * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-hostname
          */
         hostname: string;
         /**
          * The `port` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#port
          * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-port
          */
         port: string;
         /**
          * The `pathname` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#pathname
          * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-pathname
          */
         pathname: string;
         /**
          * The `search` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#search
          * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-search
          */
         search: string;
         /**
          * The `hash` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#hash
          * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-hash
          */
         hash: string;
         /**
          * The `href` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#href
          * @see https://html.spec.whatwg.org/#dom-htmlhyperlinkelementutils-href
          */
         href: string;
         /**
          * The `target` property of `HTMLAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLAreaElement.html#target
          * @see https://html.spec.whatwg.org/#dom-htmlhyperlinkelementutils-target
          */
         target: string;
@@ -8260,7 +8260,7 @@ declare module "margen" {
     /**
      * The `HTMLBRElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLBRElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlbrelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLBRElement
      */
@@ -8268,7 +8268,7 @@ declare module "margen" {
         /**
          * The `clear` property of `HTMLBRElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLBRElement.html#clear
          * @see https://html.spec.whatwg.org/#dom-htmlbrelement-clear
          */
         clear: string;
@@ -8277,7 +8277,7 @@ declare module "margen" {
     /**
      * The `HTMLBaseElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLBaseElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlbaseelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLBaseElement
      */
@@ -8285,14 +8285,14 @@ declare module "margen" {
         /**
          * The `href` property of `HTMLBaseElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLBaseElement.html#href
          * @see https://html.spec.whatwg.org/#dom-htmlbaseelement-href
          */
         href: string;
         /**
          * The `target` property of `HTMLBaseElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLBaseElement.html#target
          * @see https://html.spec.whatwg.org/#dom-htmlbaseelement-target
          */
         target: string;
@@ -8301,7 +8301,7 @@ declare module "margen" {
     /**
      * The `HTMLBodyElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLBodyElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlbodyelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLBodyElement
      */
@@ -8309,42 +8309,42 @@ declare module "margen" {
         /**
          * The `aLink` property of `HTMLBodyElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLBodyElement.html#aLink
          * @see https://html.spec.whatwg.org/#dom-htmlbodyelement-alink
          */
         aLink: string;
         /**
          * The `background` property of `HTMLBodyElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLBodyElement.html#background
          * @see https://html.spec.whatwg.org/#dom-htmlbodyelement-background
          */
         background: string;
         /**
          * The `bgColor` property of `HTMLBodyElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLBodyElement.html#bgColor
          * @see https://html.spec.whatwg.org/#dom-htmlbodyelement-bgcolor
          */
         bgColor: string;
         /**
          * The `link` property of `HTMLBodyElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLBodyElement.html#link
          * @see https://html.spec.whatwg.org/#dom-htmlbodyelement-link
          */
         link: string;
         /**
          * The `text` property of `HTMLBodyElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLBodyElement.html#text
          * @see https://html.spec.whatwg.org/#dom-htmlbodyelement-text
          */
         text: string;
         /**
          * The `vLink` property of `HTMLBodyElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLBodyElement.html#vLink
          * @see https://html.spec.whatwg.org/#dom-htmlbodyelement-vlink
          */
         vLink: string;
@@ -8353,7 +8353,7 @@ declare module "margen" {
     /**
      * The `HTMLButtonElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlbuttonelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLButtonElement
      */
@@ -8361,147 +8361,147 @@ declare module "margen" {
         /**
          * The `disabled` property of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#disabled
          * @see https://html.spec.whatwg.org/#dom-htmlbuttonelement-disabled
          */
         disabled: boolean;
         /**
          * The `form` property of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#form
          * @see https://html.spec.whatwg.org/#dom-htmlbuttonelement-form
          */
         readonly form: HTMLFormElement | null;
         /**
          * The `formAction` property of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#formAction
          * @see https://html.spec.whatwg.org/#dom-htmlbuttonelement-formaction
          */
         formAction: string;
         /**
          * The `formEnctype` property of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#formEnctype
          * @see https://html.spec.whatwg.org/#dom-htmlbuttonelement-formenctype
          */
         formEnctype: string;
         /**
          * The `formMethod` property of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#formMethod
          * @see https://html.spec.whatwg.org/#dom-htmlbuttonelement-formmethod
          */
         formMethod: string;
         /**
          * The `type` property of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#type
          * @see https://html.spec.whatwg.org/#dom-htmlbuttonelement-type
          */
         type: string;
         /**
          * The `formNoValidate` property of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#formNoValidate
          * @see https://html.spec.whatwg.org/#dom-htmlbuttonelement-formnovalidate
          */
         formNoValidate: boolean;
         /**
          * The `formTarget` property of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#formTarget
          * @see https://html.spec.whatwg.org/#dom-htmlbuttonelement-formtarget
          */
         formTarget: string;
         /**
          * The `name` property of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#name
          * @see https://html.spec.whatwg.org/#dom-htmlbuttonelement-name
          */
         name: string;
         /**
          * The `value` property of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#value
          * @see https://html.spec.whatwg.org/#dom-htmlbuttonelement-value
          */
         value: string;
         /**
          * The `commandForElement` property of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#commandForElement
          * @see https://html.spec.whatwg.org/#dom-htmlbuttonelement-commandforelement
          */
         commandForElement: Element | null;
         /**
          * The `command` property of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#command
          * @see https://html.spec.whatwg.org/#dom-htmlbuttonelement-command
          */
         command: string;
         /**
          * The `willValidate` property of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#willValidate
          * @see https://html.spec.whatwg.org/#dom-htmlbuttonelement-willvalidate
          */
         readonly willValidate: boolean;
         /**
          * The `validity` property of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#validity
          * @see https://html.spec.whatwg.org/#dom-htmlbuttonelement-validity
          */
         readonly validity: ValidityState;
         /**
          * The `validationMessage` property of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#validationMessage
          * @see https://html.spec.whatwg.org/#dom-htmlbuttonelement-validationmessage
          */
         readonly validationMessage: string;
         /**
          * The `checkValidity` method of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#checkValidity
          * @see https://html.spec.whatwg.org/#dom-htmlbuttonelement-checkvalidity
          */
         checkValidity(): boolean;
         /**
          * The `reportValidity` method of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#reportValidity
          * @see https://html.spec.whatwg.org/#dom-htmlbuttonelement-reportvalidity
          */
         reportValidity(): boolean;
         /**
          * The `setCustomValidity` method of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#setCustomValidity
          * @see https://html.spec.whatwg.org/#dom-htmlbuttonelement-setcustomvalidity
          */
         setCustomValidity(error: string): void;
         /**
          * The `labels` property of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#labels
          * @see https://html.spec.whatwg.org/#dom-htmlbuttonelement-labels
          */
         readonly labels: NodeList | null;
         /**
          * The `popoverTargetElement` property of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#popoverTargetElement
          * @see https://html.spec.whatwg.org/#dom-popoverinvokerelement-popovertargetelement
          */
         popoverTargetElement: Element | null;
         /**
          * The `popoverTargetAction` property of `HTMLButtonElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLButtonElement.html#popoverTargetAction
          * @see https://html.spec.whatwg.org/#dom-popoverinvokerelement-popovertargetaction
          */
         popoverTargetAction: string;
@@ -8510,7 +8510,7 @@ declare module "margen" {
     /**
      * The `HTMLDListElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLDListElement.html
      * @see https://html.spec.whatwg.org/#interface-htmldlistelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLDListElement
      */
@@ -8518,7 +8518,7 @@ declare module "margen" {
         /**
          * The `compact` property of `HTMLDListElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLDListElement.html#compact
          * @see https://html.spec.whatwg.org/#dom-htmldlistelement-compact
          */
         compact: boolean;
@@ -8527,7 +8527,7 @@ declare module "margen" {
     /**
      * The `HTMLDataElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLDataElement.html
      * @see https://html.spec.whatwg.org/#interface-htmldataelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLDataElement
      */
@@ -8535,7 +8535,7 @@ declare module "margen" {
         /**
          * The `value` property of `HTMLDataElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLDataElement.html#value
          * @see https://html.spec.whatwg.org/#dom-htmldataelement-value
          */
         value: string;
@@ -8544,7 +8544,7 @@ declare module "margen" {
     /**
      * The `HTMLDataListElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLDataListElement.html
      * @see https://html.spec.whatwg.org/#interface-htmldatalistelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLDataListElement
      */
@@ -8552,7 +8552,7 @@ declare module "margen" {
         /**
          * The `options` property of `HTMLDataListElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLDataListElement.html#options
          * @see https://html.spec.whatwg.org/#dom-htmldatalistelement-options
          */
         readonly options: HTMLCollection;
@@ -8561,7 +8561,7 @@ declare module "margen" {
     /**
      * The `HTMLDetailsElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLDetailsElement.html
      * @see https://html.spec.whatwg.org/#interface-htmldetailselement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLDetailsElement
      */
@@ -8569,14 +8569,14 @@ declare module "margen" {
         /**
          * The `name` property of `HTMLDetailsElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLDetailsElement.html#name
          * @see https://html.spec.whatwg.org/#dom-htmldetailselement-name
          */
         name: string;
         /**
          * The `open` property of `HTMLDetailsElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLDetailsElement.html#open
          * @see https://html.spec.whatwg.org/#dom-htmldetailselement-open
          */
         open: boolean;
@@ -8585,7 +8585,7 @@ declare module "margen" {
     /**
      * The `HTMLDirectoryElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLDirectoryElement.html
      * @see https://html.spec.whatwg.org/#interface-htmldirectoryelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLDirectoryElement
      */
@@ -8593,7 +8593,7 @@ declare module "margen" {
         /**
          * The `compact` property of `HTMLDirectoryElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLDirectoryElement.html#compact
          * @see https://html.spec.whatwg.org/#dom-htmldirectoryelement-compact
          */
         compact: boolean;
@@ -8602,7 +8602,7 @@ declare module "margen" {
     /**
      * The `HTMLDivElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLDivElement.html
      * @see https://html.spec.whatwg.org/#interface-htmldivelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLDivElement
      */
@@ -8610,7 +8610,7 @@ declare module "margen" {
         /**
          * The `align` property of `HTMLDivElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLDivElement.html#align
          * @see https://html.spec.whatwg.org/#dom-htmldivelement-align
          */
         align: string;
@@ -8619,7 +8619,7 @@ declare module "margen" {
     /**
      * The `HTMLFieldSetElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLFieldSetElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlfieldsetelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLFieldSetElement
      */
@@ -8627,77 +8627,77 @@ declare module "margen" {
         /**
          * The `disabled` property of `HTMLFieldSetElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFieldSetElement.html#disabled
          * @see https://html.spec.whatwg.org/#dom-htmlfieldsetelement-disabled
          */
         disabled: boolean;
         /**
          * The `form` property of `HTMLFieldSetElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFieldSetElement.html#form
          * @see https://html.spec.whatwg.org/#dom-htmlfieldsetelement-form
          */
         readonly form: HTMLFormElement | null;
         /**
          * The `name` property of `HTMLFieldSetElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFieldSetElement.html#name
          * @see https://html.spec.whatwg.org/#dom-htmlfieldsetelement-name
          */
         name: string;
         /**
          * The `type` property of `HTMLFieldSetElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFieldSetElement.html#type
          * @see https://html.spec.whatwg.org/#dom-htmlfieldsetelement-type
          */
         readonly type: string;
         /**
          * The `elements` property of `HTMLFieldSetElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFieldSetElement.html#elements
          * @see https://html.spec.whatwg.org/#dom-htmlfieldsetelement-elements
          */
         readonly elements: HTMLCollection;
         /**
          * The `willValidate` property of `HTMLFieldSetElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFieldSetElement.html#willValidate
          * @see https://html.spec.whatwg.org/#dom-htmlfieldsetelement-willvalidate
          */
         readonly willValidate: boolean;
         /**
          * The `validity` property of `HTMLFieldSetElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFieldSetElement.html#validity
          * @see https://html.spec.whatwg.org/#dom-htmlfieldsetelement-validity
          */
         readonly validity: ValidityState;
         /**
          * The `validationMessage` property of `HTMLFieldSetElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFieldSetElement.html#validationMessage
          * @see https://html.spec.whatwg.org/#dom-htmlfieldsetelement-validationmessage
          */
         readonly validationMessage: string;
         /**
          * The `checkValidity` method of `HTMLFieldSetElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFieldSetElement.html#checkValidity
          * @see https://html.spec.whatwg.org/#dom-htmlfieldsetelement-checkvalidity
          */
         checkValidity(): boolean;
         /**
          * The `reportValidity` method of `HTMLFieldSetElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFieldSetElement.html#reportValidity
          * @see https://html.spec.whatwg.org/#dom-htmlfieldsetelement-reportvalidity
          */
         reportValidity(): boolean;
         /**
          * The `setCustomValidity` method of `HTMLFieldSetElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFieldSetElement.html#setCustomValidity
          * @see https://html.spec.whatwg.org/#dom-htmlfieldsetelement-setcustomvalidity
          */
         setCustomValidity(error: string): void;
@@ -8706,7 +8706,7 @@ declare module "margen" {
     /**
      * The `HTMLFontElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLFontElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlfontelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLFontElement
      */
@@ -8714,21 +8714,21 @@ declare module "margen" {
         /**
          * The `color` property of `HTMLFontElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFontElement.html#color
          * @see https://html.spec.whatwg.org/#dom-htmlfontelement-color
          */
         color: string;
         /**
          * The `face` property of `HTMLFontElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFontElement.html#face
          * @see https://html.spec.whatwg.org/#dom-htmlfontelement-face
          */
         face: string;
         /**
          * The `size` property of `HTMLFontElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFontElement.html#size
          * @see https://html.spec.whatwg.org/#dom-htmlfontelement-size
          */
         size: string;
@@ -8737,7 +8737,7 @@ declare module "margen" {
     /**
      * The `HTMLFormElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlformelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement
      */
@@ -8745,140 +8745,140 @@ declare module "margen" {
         /**
          * The `acceptCharset` property of `HTMLFormElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html#acceptCharset
          * @see https://html.spec.whatwg.org/#dom-htmlformelement-acceptcharset
          */
         acceptCharset: string;
         /**
          * The `action` property of `HTMLFormElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html#action
          * @see https://html.spec.whatwg.org/#dom-htmlformelement-action
          */
         action: string;
         /**
          * The `autocomplete` property of `HTMLFormElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html#autocomplete
          * @see https://html.spec.whatwg.org/#dom-htmlformelement-autocomplete
          */
         autocomplete: string;
         /**
          * The `enctype` property of `HTMLFormElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html#enctype
          * @see https://html.spec.whatwg.org/#dom-htmlformelement-enctype
          */
         enctype: string;
         /**
          * The `encoding` property of `HTMLFormElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html#encoding
          * @see https://html.spec.whatwg.org/#dom-htmlformelement-encoding
          */
         encoding: string;
         /**
          * The `method` property of `HTMLFormElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html#method
          * @see https://html.spec.whatwg.org/#dom-htmlformelement-method
          */
         method: string;
         /**
          * The `name` property of `HTMLFormElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html#name
          * @see https://html.spec.whatwg.org/#dom-htmlformelement-name
          */
         name: string;
         /**
          * The `noValidate` property of `HTMLFormElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html#noValidate
          * @see https://html.spec.whatwg.org/#dom-htmlformelement-novalidate
          */
         noValidate: boolean;
         /**
          * The `target` property of `HTMLFormElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html#target
          * @see https://html.spec.whatwg.org/#dom-htmlformelement-target
          */
         target: string;
         /**
          * The `rel` property of `HTMLFormElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html#rel
          * @see https://html.spec.whatwg.org/#dom-htmlformelement-rel
          */
         rel: string;
         /**
          * The `relList` property of `HTMLFormElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html#relList
          * @see https://html.spec.whatwg.org/#dom-htmlformelement-rellist
          */
         readonly relList: DOMTokenList;
         /**
          * The `elements` property of `HTMLFormElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html#elements
          * @see https://html.spec.whatwg.org/#dom-htmlformelement-elements
          */
         readonly elements: HTMLFormControlsCollection;
         /**
          * The `length` property of `HTMLFormElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html#length
          * @see https://html.spec.whatwg.org/#dom-htmlformelement-length
          */
         readonly length: number;
         /**
          * The `submit` method of `HTMLFormElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html#submit
          * @see https://html.spec.whatwg.org/#dom-htmlformelement-submit
          */
         submit(): void;
         /**
          * The `requestSubmit` method of `HTMLFormElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html#requestSubmit
          * @see https://html.spec.whatwg.org/#dom-htmlformelement-requestsubmit
          */
         requestSubmit(submitter?: HTMLElement | null): void;
         /**
          * The `reset` method of `HTMLFormElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html#reset
          * @see https://html.spec.whatwg.org/#dom-htmlformelement-reset
          */
         reset(): void;
         /**
          * The `checkValidity` method of `HTMLFormElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html#checkValidity
          * @see https://html.spec.whatwg.org/#dom-htmlformelement-checkvalidity
          */
         checkValidity(): boolean;
         /**
          * The `reportValidity` method of `HTMLFormElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html#reportValidity
          * @see https://html.spec.whatwg.org/#dom-htmlformelement-reportvalidity
          */
         reportValidity(): boolean;
         /**
          * The `item` method of `HTMLFormElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html#item
          * @see https://html.spec.whatwg.org/#dom-htmlformelement-item
          */
         item(index: number): Element | null;
         /**
          * The `namedItem` method of `HTMLFormElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLFormElement.html#namedItem
          * @see https://html.spec.whatwg.org/#dom-htmlformelement-nameditem
          */
         namedItem(name: string): RadioNodeList | Element | null;
@@ -8887,7 +8887,7 @@ declare module "margen" {
     /**
      * The `HTMLHRElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLHRElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlhrelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLHRElement
      */
@@ -8895,35 +8895,35 @@ declare module "margen" {
         /**
          * The `align` property of `HTMLHRElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLHRElement.html#align
          * @see https://html.spec.whatwg.org/#dom-htmlhrelement-align
          */
         align: string;
         /**
          * The `color` property of `HTMLHRElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLHRElement.html#color
          * @see https://html.spec.whatwg.org/#dom-htmlhrelement-color
          */
         color: string;
         /**
          * The `noShade` property of `HTMLHRElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLHRElement.html#noShade
          * @see https://html.spec.whatwg.org/#dom-htmlhrelement-noshade
          */
         noShade: boolean;
         /**
          * The `size` property of `HTMLHRElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLHRElement.html#size
          * @see https://html.spec.whatwg.org/#dom-htmlhrelement-size
          */
         size: string;
         /**
          * The `width` property of `HTMLHRElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLHRElement.html#width
          * @see https://html.spec.whatwg.org/#dom-htmlhrelement-width
          */
         width: string;
@@ -8942,7 +8942,7 @@ declare module "margen" {
     /**
      * The `HTMLHeadingElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLHeadingElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlheadingelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLHeadingElement
      */
@@ -8950,7 +8950,7 @@ declare module "margen" {
         /**
          * The `align` property of `HTMLHeadingElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLHeadingElement.html#align
          * @see https://html.spec.whatwg.org/#dom-htmlheadingelement-align
          */
         align: string;
@@ -8959,7 +8959,7 @@ declare module "margen" {
     /**
      * The `HTMLHtmlElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLHtmlElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlhtmlelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLHtmlElement
      */
@@ -8967,7 +8967,7 @@ declare module "margen" {
         /**
          * The `version` property of `HTMLHtmlElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLHtmlElement.html#version
          * @see https://html.spec.whatwg.org/#dom-htmlhtmlelement-version
          */
         version: string;
@@ -8976,7 +8976,7 @@ declare module "margen" {
     /**
      * The `HTMLImageElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlimageelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement
      */
@@ -8984,168 +8984,168 @@ declare module "margen" {
         /**
          * The `alt` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#alt
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-alt
          */
         alt: string;
         /**
          * The `src` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#src
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-src
          */
         src: string;
         /**
          * The `srcset` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#srcset
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-srcset
          */
         srcset: string;
         /**
          * The `sizes` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#sizes
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-sizes
          */
         sizes: string;
         /**
          * The `crossOrigin` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#crossOrigin
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-crossorigin
          */
         crossOrigin: string | null;
         /**
          * The `useMap` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#useMap
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-usemap
          */
         useMap: string;
         /**
          * The `isMap` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#isMap
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-ismap
          */
         isMap: boolean;
         /**
          * The `width` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#width
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-width
          */
         width: number;
         /**
          * The `height` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#height
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-height
          */
         height: number;
         /**
          * The `naturalHeight` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#naturalHeight
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-naturalheight
          */
         readonly naturalHeight: number;
         /**
          * The `naturalWidth` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#naturalWidth
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-naturalwidth
          */
         readonly naturalWidth: number;
         /**
          * The `complete` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#complete
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-complete
          */
         readonly complete: boolean;
         /**
          * The `currentSrc` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#currentSrc
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-currentsrc
          */
         readonly currentSrc: string;
         /**
          * The `referrerPolicy` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#referrerPolicy
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-referrerpolicy
          */
         referrerPolicy: string;
         /**
          * The `decoding` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#decoding
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-decoding
          */
         decoding: string;
         /**
          * The `loading` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#loading
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-loading
          */
         loading: string;
         /**
          * The `name` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#name
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-name
          */
         name: string;
         /**
          * The `lowsrc` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#lowsrc
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-lowsrc
          */
         lowsrc: string;
         /**
          * The `align` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#align
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-align
          */
         align: string;
         /**
          * The `hspace` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#hspace
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-hspace
          */
         hspace: number;
         /**
          * The `vspace` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#vspace
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-vspace
          */
         vspace: number;
         /**
          * The `longDesc` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#longDesc
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-longdesc
          */
         longDesc: string;
         /**
          * The `border` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#border
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-border
          */
         border: string;
         /**
          * The `fetchPriority` property of `HTMLImageElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#fetchPriority
          * @see https://html.spec.whatwg.org/#dom-htmlimageelement-fetchpriority
          */
         fetchPriority: string;
@@ -9154,7 +9154,7 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-x
          */
         readonly x: number;
@@ -9163,7 +9163,7 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-y
          */
         readonly y: number;
@@ -9172,7 +9172,7 @@ declare module "margen" {
     /**
      * The `HTMLInputElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlinputelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement
      */
@@ -9180,462 +9180,462 @@ declare module "margen" {
         /**
          * The `accept` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#accept
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-accept
          */
         accept: string;
         /**
          * The `alpha` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#alpha
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-alpha
          */
         alpha: boolean;
         /**
          * The `alt` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#alt
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-alt
          */
         alt: string;
         /**
          * The `autocomplete` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#autocomplete
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-autocomplete
          */
         autocomplete: string;
         /**
          * The `defaultChecked` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#defaultChecked
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-defaultchecked
          */
         defaultChecked: boolean;
         /**
          * The `checked` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#checked
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-checked
          */
         checked: boolean;
         /**
          * The `colorSpace` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#colorSpace
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-colorspace
          */
         colorSpace: string;
         /**
          * The `dirName` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#dirName
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-dirname
          */
         dirName: string;
         /**
          * The `disabled` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#disabled
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-disabled
          */
         disabled: boolean;
         /**
          * The `form` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#form
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-form
          */
         readonly form: HTMLFormElement | null;
         /**
          * The `formAction` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#formAction
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-formaction
          */
         formAction: string;
         /**
          * The `formEnctype` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#formEnctype
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-formenctype
          */
         formEnctype: string;
         /**
          * The `formMethod` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#formMethod
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-formmethod
          */
         formMethod: string;
         /**
          * The `formNoValidate` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#formNoValidate
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-formnovalidate
          */
         formNoValidate: boolean;
         /**
          * The `formTarget` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#formTarget
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-formtarget
          */
         formTarget: string;
         /**
          * The `height` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#height
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-height
          */
         height: number;
         /**
          * The `indeterminate` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#indeterminate
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-indeterminate
          */
         indeterminate: boolean;
         /**
          * The `list` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#list
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-list
          */
         readonly list: HTMLElement | null;
         /**
          * The `max` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#max
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-max
          */
         max: string;
         /**
          * The `minLength` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#minLength
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-minlength
          */
         minLength: number;
         /**
          * The `maxLength` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#maxLength
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-maxlength
          */
         maxLength: number;
         /**
          * The `min` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#min
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-min
          */
         min: string;
         /**
          * The `multiple` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#multiple
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-multiple
          */
         multiple: boolean;
         /**
          * The `name` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#name
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-name
          */
         name: string;
         /**
          * The `pattern` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#pattern
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-pattern
          */
         pattern: string;
         /**
          * The `placeholder` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#placeholder
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-placeholder
          */
         placeholder: string;
         /**
          * The `readOnly` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#readOnly
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-readonly
          */
         readOnly: boolean;
         /**
          * The `required` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#required
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-required
          */
         required: boolean;
         /**
          * The `size` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#size
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-size
          */
         size: number;
         /**
          * The `src` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#src
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-src
          */
         src: string;
         /**
          * The `step` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#step
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-step
          */
         step: string;
         /**
          * The `switch` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#switch
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-switch
          */
         switch: boolean;
         /**
          * The `type` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#type
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-type
          */
         type: string;
         /**
          * The `defaultValue` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#defaultValue
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-defaultvalue
          */
         defaultValue: string;
         /**
          * The `value` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#value
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-value
          */
         value: string;
         /**
          * The `valueAsNumber` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#valueAsNumber
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-valueasnumber
          */
         valueAsNumber: number;
         /**
          * The `width` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#width
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-width
          */
         width: number;
         /**
          * The `stepUp` method of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#stepUp
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-stepup
          */
         stepUp(n?: number): void;
         /**
          * The `stepDown` method of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#stepDown
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-stepdown
          */
         stepDown(n?: number): void;
         /**
          * The `willValidate` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#willValidate
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-willvalidate
          */
         readonly willValidate: boolean;
         /**
          * The `validity` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#validity
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-validity
          */
         readonly validity: ValidityState;
         /**
          * The `validationMessage` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#validationMessage
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-validationmessage
          */
         readonly validationMessage: string;
         /**
          * The `checkValidity` method of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#checkValidity
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-checkvalidity
          */
         checkValidity(): boolean;
         /**
          * The `reportValidity` method of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#reportValidity
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-reportvalidity
          */
         reportValidity(): boolean;
         /**
          * The `setCustomValidity` method of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#setCustomValidity
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-setcustomvalidity
          */
         setCustomValidity(error: string): void;
         /**
          * The `labels` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#labels
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-labels
          */
         readonly labels: NodeList | null;
         /**
          * The `select` method of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#select
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-select
          */
         select(): void;
         /**
          * The `selectionStart` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#selectionStart
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-selectionstart
          */
         selectionStart: number | null;
         /**
          * The `selectionEnd` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#selectionEnd
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-selectionend
          */
         selectionEnd: number | null;
         /**
          * The `selectionDirection` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#selectionDirection
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-selectiondirection
          */
         selectionDirection: string | null;
         /**
          * The `setRangeText` method of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#setRangeText
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-setrangetext
          */
         setRangeText(replacement: string): void;
         /**
          * The `setRangeText` method of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#setRangeText
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-setrangetext
          */
         setRangeText(replacement: string, start: number, end: number, selectionMode?: string): void;
         /**
          * The `setSelectionRange` method of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#setSelectionRange
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-setselectionrange
          */
         setSelectionRange(start: number, end: number, direction?: string): void;
         /**
          * The `showPicker` method of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#showPicker
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-showpicker
          */
         showPicker(): void;
         /**
          * The `align` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#align
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-align
          */
         align: string;
         /**
          * The `useMap` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#useMap
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-usemap
          */
         useMap: string;
         /**
          * The `autofillAvailable` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#autofillAvailable
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-autofillavailable
          */
         autofillAvailable: boolean;
         /**
          * The `autofilled` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#autofilled
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-autofilled
          */
         autofilled: boolean;
         /**
          * The `lastChangeWasUserEdit` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#lastChangeWasUserEdit
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-lastchangewasuseredit
          */
         readonly lastChangeWasUserEdit: boolean;
         /**
          * The `autofillVisibility` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#autofillVisibility
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-autofillvisibility
          */
         autofillVisibility: AutofillVisibility;
         /**
          * The `autofillButtonType` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#autofillButtonType
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-autofillbuttontype
          */
         autofillButtonType: AutofillButtonType;
         /**
          * The `autofillSpellcheck` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#autofillSpellcheck
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-autofillspellcheck
          */
         autofillSpellcheck: boolean;
         /**
          * The `autofilledAndObscured` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#autofilledAndObscured
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-autofilledandobscured
          */
         autofilledAndObscured: boolean;
         /**
          * The `autofilledAndViewable` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#autofilledAndViewable
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-autofilledandviewable
          */
         autofilledAndViewable: boolean;
         /**
          * The `popoverTargetElement` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#popoverTargetElement
          * @see https://html.spec.whatwg.org/#dom-popoverinvokerelement-popovertargetelement
          */
         popoverTargetElement: Element | null;
         /**
          * The `popoverTargetAction` property of `HTMLInputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#popoverTargetAction
          * @see https://html.spec.whatwg.org/#dom-popoverinvokerelement-popovertargetaction
          */
         popoverTargetAction: string;
@@ -9644,7 +9644,7 @@ declare module "margen" {
     /**
      * The `HTMLLIElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLLIElement.html
      * @see https://html.spec.whatwg.org/#interface-htmllielement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLLIElement
      */
@@ -9652,14 +9652,14 @@ declare module "margen" {
         /**
          * The `type` property of `HTMLLIElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLIElement.html#type
          * @see https://html.spec.whatwg.org/#dom-htmllielement-type
          */
         type: string;
         /**
          * The `value` property of `HTMLLIElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLIElement.html#value
          * @see https://html.spec.whatwg.org/#dom-htmllielement-value
          */
         value: number;
@@ -9668,7 +9668,7 @@ declare module "margen" {
     /**
      * The `HTMLLabelElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLLabelElement.html
      * @see https://html.spec.whatwg.org/#interface-htmllabelelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLLabelElement
      */
@@ -9676,21 +9676,21 @@ declare module "margen" {
         /**
          * The `form` property of `HTMLLabelElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLabelElement.html#form
          * @see https://html.spec.whatwg.org/#dom-htmllabelelement-form
          */
         readonly form: HTMLFormElement | null;
         /**
          * The `htmlFor` property of `HTMLLabelElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLabelElement.html#htmlFor
          * @see https://html.spec.whatwg.org/#dom-htmllabelelement-htmlfor
          */
         htmlFor: string;
         /**
          * The `control` property of `HTMLLabelElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLabelElement.html#control
          * @see https://html.spec.whatwg.org/#dom-htmllabelelement-control
          */
         readonly control: HTMLElement | null;
@@ -9699,7 +9699,7 @@ declare module "margen" {
     /**
      * The `HTMLLegendElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLLegendElement.html
      * @see https://html.spec.whatwg.org/#interface-htmllegendelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLLegendElement
      */
@@ -9707,14 +9707,14 @@ declare module "margen" {
         /**
          * The `form` property of `HTMLLegendElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLegendElement.html#form
          * @see https://html.spec.whatwg.org/#dom-htmllegendelement-form
          */
         readonly form: HTMLFormElement | null;
         /**
          * The `align` property of `HTMLLegendElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLegendElement.html#align
          * @see https://html.spec.whatwg.org/#dom-htmllegendelement-align
          */
         align: string;
@@ -9723,7 +9723,7 @@ declare module "margen" {
     /**
      * The `HTMLLinkElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html
      * @see https://html.spec.whatwg.org/#interface-htmllinkelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLLinkElement
      */
@@ -9731,140 +9731,140 @@ declare module "margen" {
         /**
          * The `href` property of `HTMLLinkElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html#href
          * @see https://html.spec.whatwg.org/#dom-htmllinkelement-href
          */
         href: string;
         /**
          * The `crossOrigin` property of `HTMLLinkElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html#crossOrigin
          * @see https://html.spec.whatwg.org/#dom-htmllinkelement-crossorigin
          */
         crossOrigin: string | null;
         /**
          * The `rel` property of `HTMLLinkElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html#rel
          * @see https://html.spec.whatwg.org/#dom-htmllinkelement-rel
          */
         rel: string;
         /**
          * The `as` property of `HTMLLinkElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html#as
          * @see https://html.spec.whatwg.org/#dom-htmllinkelement-as
          */
         as: string;
         /**
          * The `relList` property of `HTMLLinkElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html#relList
          * @see https://html.spec.whatwg.org/#dom-htmllinkelement-rellist
          */
         readonly relList: DOMTokenList;
         /**
          * The `media` property of `HTMLLinkElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html#media
          * @see https://html.spec.whatwg.org/#dom-htmllinkelement-media
          */
         media: string;
         /**
          * The `integrity` property of `HTMLLinkElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html#integrity
          * @see https://html.spec.whatwg.org/#dom-htmllinkelement-integrity
          */
         integrity: string;
         /**
          * The `hreflang` property of `HTMLLinkElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html#hreflang
          * @see https://html.spec.whatwg.org/#dom-htmllinkelement-hreflang
          */
         hreflang: string;
         /**
          * The `type` property of `HTMLLinkElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html#type
          * @see https://html.spec.whatwg.org/#dom-htmllinkelement-type
          */
         type: string;
         /**
          * The `sizes` property of `HTMLLinkElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html#sizes
          * @see https://html.spec.whatwg.org/#dom-htmllinkelement-sizes
          */
         readonly sizes: DOMTokenList;
         /**
          * The `imageSrcset` property of `HTMLLinkElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html#imageSrcset
          * @see https://html.spec.whatwg.org/#dom-htmllinkelement-imagesrcset
          */
         imageSrcset: string;
         /**
          * The `imageSizes` property of `HTMLLinkElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html#imageSizes
          * @see https://html.spec.whatwg.org/#dom-htmllinkelement-imagesizes
          */
         imageSizes: string;
         /**
          * The `referrerPolicy` property of `HTMLLinkElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html#referrerPolicy
          * @see https://html.spec.whatwg.org/#dom-htmllinkelement-referrerpolicy
          */
         referrerPolicy: string;
         /**
          * The `blocking` property of `HTMLLinkElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html#blocking
          * @see https://html.spec.whatwg.org/#dom-htmllinkelement-blocking
          */
         readonly blocking: DOMTokenList;
         /**
          * The `disabled` property of `HTMLLinkElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html#disabled
          * @see https://html.spec.whatwg.org/#dom-htmllinkelement-disabled
          */
         disabled: boolean;
         /**
          * The `fetchPriority` property of `HTMLLinkElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html#fetchPriority
          * @see https://html.spec.whatwg.org/#dom-htmllinkelement-fetchpriority
          */
         fetchPriority: string;
         /**
          * The `charset` property of `HTMLLinkElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html#charset
          * @see https://html.spec.whatwg.org/#dom-htmllinkelement-charset
          */
         charset: string;
         /**
          * The `rev` property of `HTMLLinkElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html#rev
          * @see https://html.spec.whatwg.org/#dom-htmllinkelement-rev
          */
         rev: string;
         /**
          * The `target` property of `HTMLLinkElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html#target
          * @see https://html.spec.whatwg.org/#dom-htmllinkelement-target
          */
         target: string;
         /**
          * The `sheet` property of `HTMLLinkElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLLinkElement.html#sheet
          * @see https://drafts.csswg.org/cssom/#dom-linkstyle-sheet
          */
         readonly sheet: CSSStyleSheet | null;
@@ -9873,7 +9873,7 @@ declare module "margen" {
     /**
      * The `HTMLMapElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLMapElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlmapelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMapElement
      */
@@ -9881,14 +9881,14 @@ declare module "margen" {
         /**
          * The `areas` property of `HTMLMapElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLMapElement.html#areas
          * @see https://html.spec.whatwg.org/#dom-htmlmapelement-areas
          */
         readonly areas: HTMLCollection;
         /**
          * The `name` property of `HTMLMapElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLMapElement.html#name
          * @see https://html.spec.whatwg.org/#dom-htmlmapelement-name
          */
         name: string;
@@ -9897,7 +9897,7 @@ declare module "margen" {
     /**
      * The `HTMLMenuElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLMenuElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlmenuelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMenuElement
      */
@@ -9905,7 +9905,7 @@ declare module "margen" {
         /**
          * The `compact` property of `HTMLMenuElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLMenuElement.html#compact
          * @see https://html.spec.whatwg.org/#dom-htmlmenuelement-compact
          */
         compact: boolean;
@@ -9914,7 +9914,7 @@ declare module "margen" {
     /**
      * The `HTMLMetaElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLMetaElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlmetaelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMetaElement
      */
@@ -9922,35 +9922,35 @@ declare module "margen" {
         /**
          * The `content` property of `HTMLMetaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLMetaElement.html#content
          * @see https://html.spec.whatwg.org/#dom-htmlmetaelement-content
          */
         content: string;
         /**
          * The `httpEquiv` property of `HTMLMetaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLMetaElement.html#httpEquiv
          * @see https://html.spec.whatwg.org/#dom-htmlmetaelement-httpequiv
          */
         httpEquiv: string;
         /**
          * The `media` property of `HTMLMetaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLMetaElement.html#media
          * @see https://html.spec.whatwg.org/#dom-htmlmetaelement-media
          */
         media: string;
         /**
          * The `name` property of `HTMLMetaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLMetaElement.html#name
          * @see https://html.spec.whatwg.org/#dom-htmlmetaelement-name
          */
         name: string;
         /**
          * The `scheme` property of `HTMLMetaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLMetaElement.html#scheme
          * @see https://html.spec.whatwg.org/#dom-htmlmetaelement-scheme
          */
         scheme: string;
@@ -9959,7 +9959,7 @@ declare module "margen" {
     /**
      * The `HTMLMeterElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLMeterElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlmeterelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMeterElement
      */
@@ -9967,49 +9967,49 @@ declare module "margen" {
         /**
          * The `value` property of `HTMLMeterElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLMeterElement.html#value
          * @see https://html.spec.whatwg.org/#dom-htmlmeterelement-value
          */
         value: number;
         /**
          * The `min` property of `HTMLMeterElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLMeterElement.html#min
          * @see https://html.spec.whatwg.org/#dom-htmlmeterelement-min
          */
         min: number;
         /**
          * The `max` property of `HTMLMeterElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLMeterElement.html#max
          * @see https://html.spec.whatwg.org/#dom-htmlmeterelement-max
          */
         max: number;
         /**
          * The `low` property of `HTMLMeterElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLMeterElement.html#low
          * @see https://html.spec.whatwg.org/#dom-htmlmeterelement-low
          */
         low: number;
         /**
          * The `high` property of `HTMLMeterElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLMeterElement.html#high
          * @see https://html.spec.whatwg.org/#dom-htmlmeterelement-high
          */
         high: number;
         /**
          * The `optimum` property of `HTMLMeterElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLMeterElement.html#optimum
          * @see https://html.spec.whatwg.org/#dom-htmlmeterelement-optimum
          */
         optimum: number;
         /**
          * The `labels` property of `HTMLMeterElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLMeterElement.html#labels
          * @see https://html.spec.whatwg.org/#dom-htmlmeterelement-labels
          */
         readonly labels: NodeList | null;
@@ -10018,7 +10018,7 @@ declare module "margen" {
     /**
      * The `HTMLModElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLModElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlmodelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLModElement
      */
@@ -10026,14 +10026,14 @@ declare module "margen" {
         /**
          * The `cite` property of `HTMLModElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLModElement.html#cite
          * @see https://html.spec.whatwg.org/#dom-htmlmodelement-cite
          */
         cite: string;
         /**
          * The `dateTime` property of `HTMLModElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLModElement.html#dateTime
          * @see https://html.spec.whatwg.org/#dom-htmlmodelement-datetime
          */
         dateTime: string;
@@ -10042,7 +10042,7 @@ declare module "margen" {
     /**
      * The `HTMLOListElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLOListElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlolistelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLOListElement
      */
@@ -10050,28 +10050,28 @@ declare module "margen" {
         /**
          * The `compact` property of `HTMLOListElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOListElement.html#compact
          * @see https://html.spec.whatwg.org/#dom-htmlolistelement-compact
          */
         compact: boolean;
         /**
          * The `start` property of `HTMLOListElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOListElement.html#start
          * @see https://html.spec.whatwg.org/#dom-htmlolistelement-start
          */
         start: number;
         /**
          * The `reversed` property of `HTMLOListElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOListElement.html#reversed
          * @see https://html.spec.whatwg.org/#dom-htmlolistelement-reversed
          */
         reversed: boolean;
         /**
          * The `type` property of `HTMLOListElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOListElement.html#type
          * @see https://html.spec.whatwg.org/#dom-htmlolistelement-type
          */
         type: string;
@@ -10080,7 +10080,7 @@ declare module "margen" {
     /**
      * The `HTMLOptGroupElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLOptGroupElement.html
      * @see https://html.spec.whatwg.org/#interface-htmloptgroupelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLOptGroupElement
      */
@@ -10088,14 +10088,14 @@ declare module "margen" {
         /**
          * The `disabled` property of `HTMLOptGroupElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOptGroupElement.html#disabled
          * @see https://html.spec.whatwg.org/#dom-htmloptgroupelement-disabled
          */
         disabled: boolean;
         /**
          * The `label` property of `HTMLOptGroupElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOptGroupElement.html#label
          * @see https://html.spec.whatwg.org/#dom-htmloptgroupelement-label
          */
         label: string;
@@ -10104,7 +10104,7 @@ declare module "margen" {
     /**
      * The `HTMLOptionElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLOptionElement.html
      * @see https://html.spec.whatwg.org/#interface-htmloptionelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLOptionElement
      */
@@ -10112,56 +10112,56 @@ declare module "margen" {
         /**
          * The `disabled` property of `HTMLOptionElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOptionElement.html#disabled
          * @see https://html.spec.whatwg.org/#dom-htmloptionelement-disabled
          */
         disabled: boolean;
         /**
          * The `form` property of `HTMLOptionElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOptionElement.html#form
          * @see https://html.spec.whatwg.org/#dom-htmloptionelement-form
          */
         readonly form: HTMLFormElement | null;
         /**
          * The `label` property of `HTMLOptionElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOptionElement.html#label
          * @see https://html.spec.whatwg.org/#dom-htmloptionelement-label
          */
         label: string;
         /**
          * The `defaultSelected` property of `HTMLOptionElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOptionElement.html#defaultSelected
          * @see https://html.spec.whatwg.org/#dom-htmloptionelement-defaultselected
          */
         defaultSelected: boolean;
         /**
          * The `selected` property of `HTMLOptionElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOptionElement.html#selected
          * @see https://html.spec.whatwg.org/#dom-htmloptionelement-selected
          */
         selected: boolean;
         /**
          * The `value` property of `HTMLOptionElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOptionElement.html#value
          * @see https://html.spec.whatwg.org/#dom-htmloptionelement-value
          */
         value: string;
         /**
          * The `text` property of `HTMLOptionElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOptionElement.html#text
          * @see https://html.spec.whatwg.org/#dom-htmloptionelement-text
          */
         text: string;
         /**
          * The `index` property of `HTMLOptionElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOptionElement.html#index
          * @see https://html.spec.whatwg.org/#dom-htmloptionelement-index
          */
         readonly index: number;
@@ -10170,7 +10170,7 @@ declare module "margen" {
     /**
      * The `HTMLOutputElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLOutputElement.html
      * @see https://html.spec.whatwg.org/#interface-htmloutputelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLOutputElement
      */
@@ -10178,91 +10178,91 @@ declare module "margen" {
         /**
          * The `htmlFor` property of `HTMLOutputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOutputElement.html#htmlFor
          * @see https://html.spec.whatwg.org/#dom-htmloutputelement-htmlfor
          */
         readonly htmlFor: DOMTokenList;
         /**
          * The `form` property of `HTMLOutputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOutputElement.html#form
          * @see https://html.spec.whatwg.org/#dom-htmloutputelement-form
          */
         readonly form: HTMLFormElement | null;
         /**
          * The `name` property of `HTMLOutputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOutputElement.html#name
          * @see https://html.spec.whatwg.org/#dom-htmloutputelement-name
          */
         name: string;
         /**
          * The `type` property of `HTMLOutputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOutputElement.html#type
          * @see https://html.spec.whatwg.org/#dom-htmloutputelement-type
          */
         readonly type: string;
         /**
          * The `defaultValue` property of `HTMLOutputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOutputElement.html#defaultValue
          * @see https://html.spec.whatwg.org/#dom-htmloutputelement-defaultvalue
          */
         defaultValue: string;
         /**
          * The `value` property of `HTMLOutputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOutputElement.html#value
          * @see https://html.spec.whatwg.org/#dom-htmloutputelement-value
          */
         value: string;
         /**
          * The `willValidate` property of `HTMLOutputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOutputElement.html#willValidate
          * @see https://html.spec.whatwg.org/#dom-htmloutputelement-willvalidate
          */
         readonly willValidate: boolean;
         /**
          * The `validity` property of `HTMLOutputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOutputElement.html#validity
          * @see https://html.spec.whatwg.org/#dom-htmloutputelement-validity
          */
         readonly validity: ValidityState;
         /**
          * The `validationMessage` property of `HTMLOutputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOutputElement.html#validationMessage
          * @see https://html.spec.whatwg.org/#dom-htmloutputelement-validationmessage
          */
         readonly validationMessage: string;
         /**
          * The `checkValidity` method of `HTMLOutputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOutputElement.html#checkValidity
          * @see https://html.spec.whatwg.org/#dom-htmloutputelement-checkvalidity
          */
         checkValidity(): boolean;
         /**
          * The `reportValidity` method of `HTMLOutputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOutputElement.html#reportValidity
          * @see https://html.spec.whatwg.org/#dom-htmloutputelement-reportvalidity
          */
         reportValidity(): boolean;
         /**
          * The `setCustomValidity` method of `HTMLOutputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOutputElement.html#setCustomValidity
          * @see https://html.spec.whatwg.org/#dom-htmloutputelement-setcustomvalidity
          */
         setCustomValidity(error: string): void;
         /**
          * The `labels` property of `HTMLOutputElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLOutputElement.html#labels
          * @see https://html.spec.whatwg.org/#dom-htmloutputelement-labels
          */
         readonly labels: NodeList | null;
@@ -10271,7 +10271,7 @@ declare module "margen" {
     /**
      * The `HTMLParagraphElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLParagraphElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlparagraphelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLParagraphElement
      */
@@ -10279,7 +10279,7 @@ declare module "margen" {
         /**
          * The `align` property of `HTMLParagraphElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLParagraphElement.html#align
          * @see https://html.spec.whatwg.org/#dom-htmlparagraphelement-align
          */
         align: string;
@@ -10298,7 +10298,7 @@ declare module "margen" {
     /**
      * The `HTMLPreElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLPreElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlpreelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLPreElement
      */
@@ -10306,7 +10306,7 @@ declare module "margen" {
         /**
          * The `width` property of `HTMLPreElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLPreElement.html#width
          * @see https://html.spec.whatwg.org/#dom-htmlpreelement-width
          */
         width: number;
@@ -10315,7 +10315,7 @@ declare module "margen" {
     /**
      * The `HTMLProgressElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLProgressElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlprogresselement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLProgressElement
      */
@@ -10323,28 +10323,28 @@ declare module "margen" {
         /**
          * The `value` property of `HTMLProgressElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLProgressElement.html#value
          * @see https://html.spec.whatwg.org/#dom-htmlprogresselement-value
          */
         value: number;
         /**
          * The `max` property of `HTMLProgressElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLProgressElement.html#max
          * @see https://html.spec.whatwg.org/#dom-htmlprogresselement-max
          */
         max: number;
         /**
          * The `position` property of `HTMLProgressElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLProgressElement.html#position
          * @see https://html.spec.whatwg.org/#dom-htmlprogresselement-position
          */
         readonly position: number;
         /**
          * The `labels` property of `HTMLProgressElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLProgressElement.html#labels
          * @see https://html.spec.whatwg.org/#dom-htmlprogresselement-labels
          */
         readonly labels: NodeList | null;
@@ -10353,7 +10353,7 @@ declare module "margen" {
     /**
      * The `HTMLQuoteElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLQuoteElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlquoteelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLQuoteElement
      */
@@ -10361,7 +10361,7 @@ declare module "margen" {
         /**
          * The `cite` property of `HTMLQuoteElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLQuoteElement.html#cite
          * @see https://html.spec.whatwg.org/#dom-htmlquoteelement-cite
          */
         cite: string;
@@ -10370,7 +10370,7 @@ declare module "margen" {
     /**
      * The `HTMLScriptElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLScriptElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlscriptelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLScriptElement
      */
@@ -10378,70 +10378,70 @@ declare module "margen" {
         /**
          * The `text` property of `HTMLScriptElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLScriptElement.html#text
          * @see https://html.spec.whatwg.org/#dom-htmlscriptelement-text
          */
         text: string;
         /**
          * The `innerText` property of `HTMLScriptElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLScriptElement.html#innerText
          * @see https://html.spec.whatwg.org/#dom-htmlscriptelement-innertext
          */
         innerText: string;
         /**
          * The `textContent` property of `HTMLScriptElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLScriptElement.html#textContent
          * @see https://html.spec.whatwg.org/#dom-htmlscriptelement-textcontent
          */
         textContent: string | null;
         /**
          * The `htmlFor` property of `HTMLScriptElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLScriptElement.html#htmlFor
          * @see https://html.spec.whatwg.org/#dom-htmlscriptelement-htmlfor
          */
         htmlFor: string;
         /**
          * The `event` property of `HTMLScriptElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLScriptElement.html#event
          * @see https://html.spec.whatwg.org/#dom-htmlscriptelement-event
          */
         event: string;
         /**
          * The `charset` property of `HTMLScriptElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLScriptElement.html#charset
          * @see https://html.spec.whatwg.org/#dom-htmlscriptelement-charset
          */
         charset: string;
         /**
          * The `defer` property of `HTMLScriptElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLScriptElement.html#defer
          * @see https://html.spec.whatwg.org/#dom-htmlscriptelement-defer
          */
         defer: boolean;
         /**
          * The `type` property of `HTMLScriptElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLScriptElement.html#type
          * @see https://html.spec.whatwg.org/#dom-htmlscriptelement-type
          */
         type: string;
         /**
          * The `noModule` property of `HTMLScriptElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLScriptElement.html#noModule
          * @see https://html.spec.whatwg.org/#dom-htmlscriptelement-nomodule
          */
         noModule: boolean;
         /**
          * The `integrity` property of `HTMLScriptElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLScriptElement.html#integrity
          * @see https://html.spec.whatwg.org/#dom-htmlscriptelement-integrity
          */
         integrity: string;
@@ -10450,7 +10450,7 @@ declare module "margen" {
     /**
      * The `HTMLSelectElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlselectelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLSelectElement
      */
@@ -10458,189 +10458,189 @@ declare module "margen" {
         /**
          * The `autocomplete` property of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#autocomplete
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-autocomplete
          */
         autocomplete: string;
         /**
          * The `disabled` property of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#disabled
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-disabled
          */
         disabled: boolean;
         /**
          * The `form` property of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#form
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-form
          */
         readonly form: HTMLFormElement | null;
         /**
          * The `multiple` property of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#multiple
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-multiple
          */
         multiple: boolean;
         /**
          * The `name` property of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#name
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-name
          */
         name: string;
         /**
          * The `required` property of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#required
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-required
          */
         required: boolean;
         /**
          * The `size` property of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#size
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-size
          */
         size: number;
         /**
          * The `type` property of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#type
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-type
          */
         readonly type: string;
         /**
          * The `options` property of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#options
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-options
          */
         readonly options: HTMLOptionsCollection;
         /**
          * The `length` property of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#length
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-length
          */
         length: number;
         /**
          * The `item` method of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#item
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-item
          */
         item(index: number): HTMLOptionElement | null;
         /**
          * The `namedItem` method of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#namedItem
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-nameditem
          */
         namedItem(name: string): HTMLOptionElement | null;
         /**
          * The `add` method of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#add
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-add
          */
         add(element: HTMLOptionElement | HTMLOptGroupElement, before?: HTMLElement | number | null): void;
         /**
          * The `remove` method of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#remove
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-remove
          */
         remove(): void;
         /**
          * The `remove` method of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#remove
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-remove
          */
         remove(index: number): void;
         /**
          * The `selectedOptions` property of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#selectedOptions
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-selectedoptions
          */
         readonly selectedOptions: HTMLCollection;
         /**
          * The `selectedIndex` property of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#selectedIndex
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-selectedindex
          */
         selectedIndex: number;
         /**
          * The `value` property of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#value
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-value
          */
         value: string;
         /**
          * The `willValidate` property of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#willValidate
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-willvalidate
          */
         readonly willValidate: boolean;
         /**
          * The `validity` property of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#validity
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-validity
          */
         readonly validity: ValidityState;
         /**
          * The `validationMessage` property of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#validationMessage
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-validationmessage
          */
         readonly validationMessage: string;
         /**
          * The `checkValidity` method of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#checkValidity
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-checkvalidity
          */
         checkValidity(): boolean;
         /**
          * The `reportValidity` method of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#reportValidity
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-reportvalidity
          */
         reportValidity(): boolean;
         /**
          * The `setCustomValidity` method of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#setCustomValidity
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-setcustomvalidity
          */
         setCustomValidity(error: string): void;
         /**
          * The `showPicker` method of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#showPicker
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-showpicker
          */
         showPicker(): void;
         /**
          * The `labels` property of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#labels
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-labels
          */
         readonly labels: NodeList | null;
         /**
          * The `setItem` method of `HTMLSelectElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSelectElement.html#setItem
          * @see https://html.spec.whatwg.org/#dom-htmlselectelement-setitem
          */
         setItem(index: number, option: HTMLOptionElement | null): void;
@@ -10659,7 +10659,7 @@ declare module "margen" {
     /**
      * The `HTMLSlotElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLSlotElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlslotelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLSlotElement
      */
@@ -10667,28 +10667,28 @@ declare module "margen" {
         /**
          * The `name` property of `HTMLSlotElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSlotElement.html#name
          * @see https://html.spec.whatwg.org/#dom-htmlslotelement-name
          */
         name: string;
         /**
          * The `assignedNodes` method of `HTMLSlotElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSlotElement.html#assignedNodes
          * @see https://html.spec.whatwg.org/#dom-htmlslotelement-assignednodes
          */
         assignedNodes(options?: AssignedNodesOptions): Node[];
         /**
          * The `assignedElements` method of `HTMLSlotElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSlotElement.html#assignedElements
          * @see https://html.spec.whatwg.org/#dom-htmlslotelement-assignedelements
          */
         assignedElements(options?: AssignedNodesOptions): Element[];
         /**
          * The `assign` method of `HTMLSlotElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSlotElement.html#assign
          * @see https://html.spec.whatwg.org/#dom-htmlslotelement-assign
          */
         assign(...nodes: (Element | Text)[]): void;
@@ -10697,7 +10697,7 @@ declare module "margen" {
     /**
      * The `HTMLSourceElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLSourceElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlsourceelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLSourceElement
      */
@@ -10705,49 +10705,49 @@ declare module "margen" {
         /**
          * The `src` property of `HTMLSourceElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSourceElement.html#src
          * @see https://html.spec.whatwg.org/#dom-htmlsourceelement-src
          */
         src: string;
         /**
          * The `type` property of `HTMLSourceElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSourceElement.html#type
          * @see https://html.spec.whatwg.org/#dom-htmlsourceelement-type
          */
         type: string;
         /**
          * The `srcset` property of `HTMLSourceElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSourceElement.html#srcset
          * @see https://html.spec.whatwg.org/#dom-htmlsourceelement-srcset
          */
         srcset: string;
         /**
          * The `sizes` property of `HTMLSourceElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSourceElement.html#sizes
          * @see https://html.spec.whatwg.org/#dom-htmlsourceelement-sizes
          */
         sizes: string;
         /**
          * The `media` property of `HTMLSourceElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSourceElement.html#media
          * @see https://html.spec.whatwg.org/#dom-htmlsourceelement-media
          */
         media: string;
         /**
          * The `width` property of `HTMLSourceElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSourceElement.html#width
          * @see https://html.spec.whatwg.org/#dom-htmlsourceelement-width
          */
         width: number;
         /**
          * The `height` property of `HTMLSourceElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLSourceElement.html#height
          * @see https://html.spec.whatwg.org/#dom-htmlsourceelement-height
          */
         height: number;
@@ -10766,7 +10766,7 @@ declare module "margen" {
     /**
      * The `HTMLStyleElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLStyleElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlstyleelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLStyleElement
      */
@@ -10774,35 +10774,35 @@ declare module "margen" {
         /**
          * The `disabled` property of `HTMLStyleElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLStyleElement.html#disabled
          * @see https://html.spec.whatwg.org/#dom-htmlstyleelement-disabled
          */
         disabled: boolean;
         /**
          * The `media` property of `HTMLStyleElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLStyleElement.html#media
          * @see https://html.spec.whatwg.org/#dom-htmlstyleelement-media
          */
         media: string;
         /**
          * The `type` property of `HTMLStyleElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLStyleElement.html#type
          * @see https://html.spec.whatwg.org/#dom-htmlstyleelement-type
          */
         type: string;
         /**
          * The `blocking` property of `HTMLStyleElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLStyleElement.html#blocking
          * @see https://html.spec.whatwg.org/#dom-htmlstyleelement-blocking
          */
         readonly blocking: DOMTokenList;
         /**
          * The `sheet` property of `HTMLStyleElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLStyleElement.html#sheet
          * @see https://drafts.csswg.org/cssom/#dom-linkstyle-sheet
          */
         readonly sheet: CSSStyleSheet | null;
@@ -10811,7 +10811,7 @@ declare module "margen" {
     /**
      * The `HTMLTableCaptionElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableCaptionElement.html
      * @see https://html.spec.whatwg.org/#interface-htmltablecaptionelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableCaptionElement
      */
@@ -10819,7 +10819,7 @@ declare module "margen" {
         /**
          * The `align` property of `HTMLTableCaptionElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableCaptionElement.html#align
          * @see https://html.spec.whatwg.org/#dom-htmltablecaptionelement-align
          */
         align: string;
@@ -10828,7 +10828,7 @@ declare module "margen" {
     /**
      * The `HTMLTableCellElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableCellElement.html
      * @see https://html.spec.whatwg.org/#interface-htmltablecellelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableCellElement
      */
@@ -10836,105 +10836,105 @@ declare module "margen" {
         /**
          * The `cellIndex` property of `HTMLTableCellElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableCellElement.html#cellIndex
          * @see https://html.spec.whatwg.org/#dom-htmltablecellelement-cellindex
          */
         readonly cellIndex: number;
         /**
          * The `align` property of `HTMLTableCellElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableCellElement.html#align
          * @see https://html.spec.whatwg.org/#dom-htmltablecellelement-align
          */
         align: string;
         /**
          * The `axis` property of `HTMLTableCellElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableCellElement.html#axis
          * @see https://html.spec.whatwg.org/#dom-htmltablecellelement-axis
          */
         axis: string;
         /**
          * The `bgColor` property of `HTMLTableCellElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableCellElement.html#bgColor
          * @see https://html.spec.whatwg.org/#dom-htmltablecellelement-bgcolor
          */
         bgColor: string;
         /**
          * The `ch` property of `HTMLTableCellElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableCellElement.html#ch
          * @see https://html.spec.whatwg.org/#dom-htmltablecellelement-ch
          */
         ch: string;
         /**
          * The `chOff` property of `HTMLTableCellElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableCellElement.html#chOff
          * @see https://html.spec.whatwg.org/#dom-htmltablecellelement-choff
          */
         chOff: string;
         /**
          * The `colSpan` property of `HTMLTableCellElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableCellElement.html#colSpan
          * @see https://html.spec.whatwg.org/#dom-htmltablecellelement-colspan
          */
         colSpan: number;
         /**
          * The `rowSpan` property of `HTMLTableCellElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableCellElement.html#rowSpan
          * @see https://html.spec.whatwg.org/#dom-htmltablecellelement-rowspan
          */
         rowSpan: number;
         /**
          * The `headers` property of `HTMLTableCellElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableCellElement.html#headers
          * @see https://html.spec.whatwg.org/#dom-htmltablecellelement-headers
          */
         headers: string;
         /**
          * The `height` property of `HTMLTableCellElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableCellElement.html#height
          * @see https://html.spec.whatwg.org/#dom-htmltablecellelement-height
          */
         height: string;
         /**
          * The `noWrap` property of `HTMLTableCellElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableCellElement.html#noWrap
          * @see https://html.spec.whatwg.org/#dom-htmltablecellelement-nowrap
          */
         noWrap: boolean;
         /**
          * The `vAlign` property of `HTMLTableCellElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableCellElement.html#vAlign
          * @see https://html.spec.whatwg.org/#dom-htmltablecellelement-valign
          */
         vAlign: string;
         /**
          * The `width` property of `HTMLTableCellElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableCellElement.html#width
          * @see https://html.spec.whatwg.org/#dom-htmltablecellelement-width
          */
         width: string;
         /**
          * The `abbr` property of `HTMLTableCellElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableCellElement.html#abbr
          * @see https://html.spec.whatwg.org/#dom-htmltablecellelement-abbr
          */
         abbr: string;
         /**
          * The `scope` property of `HTMLTableCellElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableCellElement.html#scope
          * @see https://html.spec.whatwg.org/#dom-htmltablecellelement-scope
          */
         scope: string;
@@ -10943,7 +10943,7 @@ declare module "margen" {
     /**
      * The `HTMLTableColElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableColElement.html
      * @see https://html.spec.whatwg.org/#interface-htmltablecolelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableColElement
      */
@@ -10951,42 +10951,42 @@ declare module "margen" {
         /**
          * The `align` property of `HTMLTableColElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableColElement.html#align
          * @see https://html.spec.whatwg.org/#dom-htmltablecolelement-align
          */
         align: string;
         /**
          * The `ch` property of `HTMLTableColElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableColElement.html#ch
          * @see https://html.spec.whatwg.org/#dom-htmltablecolelement-ch
          */
         ch: string;
         /**
          * The `chOff` property of `HTMLTableColElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableColElement.html#chOff
          * @see https://html.spec.whatwg.org/#dom-htmltablecolelement-choff
          */
         chOff: string;
         /**
          * The `span` property of `HTMLTableColElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableColElement.html#span
          * @see https://html.spec.whatwg.org/#dom-htmltablecolelement-span
          */
         span: number;
         /**
          * The `vAlign` property of `HTMLTableColElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableColElement.html#vAlign
          * @see https://html.spec.whatwg.org/#dom-htmltablecolelement-valign
          */
         vAlign: string;
         /**
          * The `width` property of `HTMLTableColElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableColElement.html#width
          * @see https://html.spec.whatwg.org/#dom-htmltablecolelement-width
          */
         width: string;
@@ -10995,7 +10995,7 @@ declare module "margen" {
     /**
      * The `HTMLTableElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html
      * @see https://html.spec.whatwg.org/#interface-htmltableelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableElement
      */
@@ -11003,161 +11003,161 @@ declare module "margen" {
         /**
          * The `caption` property of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#caption
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-caption
          */
         caption: HTMLTableCaptionElement | null;
         /**
          * The `createCaption` method of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#createCaption
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-createcaption
          */
         createCaption(): HTMLTableCaptionElement;
         /**
          * The `deleteCaption` method of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#deleteCaption
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-deletecaption
          */
         deleteCaption(): void;
         /**
          * The `tHead` property of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#tHead
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-thead
          */
         tHead: HTMLTableSectionElement | null;
         /**
          * The `createTHead` method of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#createTHead
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-createthead
          */
         createTHead(): HTMLTableSectionElement;
         /**
          * The `deleteTHead` method of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#deleteTHead
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-deletethead
          */
         deleteTHead(): void;
         /**
          * The `tFoot` property of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#tFoot
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-tfoot
          */
         tFoot: HTMLTableSectionElement | null;
         /**
          * The `createTFoot` method of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#createTFoot
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-createtfoot
          */
         createTFoot(): HTMLTableSectionElement;
         /**
          * The `deleteTFoot` method of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#deleteTFoot
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-deletetfoot
          */
         deleteTFoot(): void;
         /**
          * The `tBodies` property of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#tBodies
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-tbodies
          */
         readonly tBodies: HTMLCollection;
         /**
          * The `createTBody` method of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#createTBody
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-createtbody
          */
         createTBody(): HTMLTableSectionElement;
         /**
          * The `rows` property of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#rows
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-rows
          */
         readonly rows: HTMLCollection;
         /**
          * The `insertRow` method of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#insertRow
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-insertrow
          */
         insertRow(index?: number): HTMLTableRowElement;
         /**
          * The `deleteRow` method of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#deleteRow
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-deleterow
          */
         deleteRow(index: number): void;
         /**
          * The `align` property of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#align
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-align
          */
         align: string;
         /**
          * The `border` property of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#border
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-border
          */
         border: string;
         /**
          * The `frame` property of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#frame
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-frame
          */
         frame: string;
         /**
          * The `rules` property of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#rules
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-rules
          */
         rules: string;
         /**
          * The `summary` property of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#summary
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-summary
          */
         summary: string;
         /**
          * The `width` property of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#width
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-width
          */
         width: string;
         /**
          * The `bgColor` property of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#bgColor
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-bgcolor
          */
         bgColor: string;
         /**
          * The `cellPadding` property of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#cellPadding
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-cellpadding
          */
         cellPadding: string;
         /**
          * The `cellSpacing` property of `HTMLTableElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableElement.html#cellSpacing
          * @see https://html.spec.whatwg.org/#dom-htmltableelement-cellspacing
          */
         cellSpacing: string;
@@ -11166,7 +11166,7 @@ declare module "margen" {
     /**
      * The `HTMLTableRowElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableRowElement.html
      * @see https://html.spec.whatwg.org/#interface-htmltablerowelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableRowElement
      */
@@ -11174,70 +11174,70 @@ declare module "margen" {
         /**
          * The `rowIndex` property of `HTMLTableRowElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableRowElement.html#rowIndex
          * @see https://html.spec.whatwg.org/#dom-htmltablerowelement-rowindex
          */
         readonly rowIndex: number;
         /**
          * The `sectionRowIndex` property of `HTMLTableRowElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableRowElement.html#sectionRowIndex
          * @see https://html.spec.whatwg.org/#dom-htmltablerowelement-sectionrowindex
          */
         readonly sectionRowIndex: number;
         /**
          * The `cells` property of `HTMLTableRowElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableRowElement.html#cells
          * @see https://html.spec.whatwg.org/#dom-htmltablerowelement-cells
          */
         readonly cells: HTMLCollection;
         /**
          * The `align` property of `HTMLTableRowElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableRowElement.html#align
          * @see https://html.spec.whatwg.org/#dom-htmltablerowelement-align
          */
         align: string;
         /**
          * The `bgColor` property of `HTMLTableRowElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableRowElement.html#bgColor
          * @see https://html.spec.whatwg.org/#dom-htmltablerowelement-bgcolor
          */
         bgColor: string;
         /**
          * The `ch` property of `HTMLTableRowElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableRowElement.html#ch
          * @see https://html.spec.whatwg.org/#dom-htmltablerowelement-ch
          */
         ch: string;
         /**
          * The `chOff` property of `HTMLTableRowElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableRowElement.html#chOff
          * @see https://html.spec.whatwg.org/#dom-htmltablerowelement-choff
          */
         chOff: string;
         /**
          * The `vAlign` property of `HTMLTableRowElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableRowElement.html#vAlign
          * @see https://html.spec.whatwg.org/#dom-htmltablerowelement-valign
          */
         vAlign: string;
         /**
          * The `insertCell` method of `HTMLTableRowElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableRowElement.html#insertCell
          * @see https://html.spec.whatwg.org/#dom-htmltablerowelement-insertcell
          */
         insertCell(index?: number): HTMLElement;
         /**
          * The `deleteCell` method of `HTMLTableRowElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableRowElement.html#deleteCell
          * @see https://html.spec.whatwg.org/#dom-htmltablerowelement-deletecell
          */
         deleteCell(index: number): void;
@@ -11246,7 +11246,7 @@ declare module "margen" {
     /**
      * The `HTMLTableSectionElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableSectionElement.html
      * @see https://html.spec.whatwg.org/#interface-htmltablesectionelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableSectionElement
      */
@@ -11254,49 +11254,49 @@ declare module "margen" {
         /**
          * The `rows` property of `HTMLTableSectionElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableSectionElement.html#rows
          * @see https://html.spec.whatwg.org/#dom-htmltablesectionelement-rows
          */
         readonly rows: HTMLCollection;
         /**
          * The `insertRow` method of `HTMLTableSectionElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableSectionElement.html#insertRow
          * @see https://html.spec.whatwg.org/#dom-htmltablesectionelement-insertrow
          */
         insertRow(index?: number): HTMLTableRowElement;
         /**
          * The `deleteRow` method of `HTMLTableSectionElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableSectionElement.html#deleteRow
          * @see https://html.spec.whatwg.org/#dom-htmltablesectionelement-deleterow
          */
         deleteRow(index: number): void;
         /**
          * The `align` property of `HTMLTableSectionElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableSectionElement.html#align
          * @see https://html.spec.whatwg.org/#dom-htmltablesectionelement-align
          */
         align: string;
         /**
          * The `ch` property of `HTMLTableSectionElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableSectionElement.html#ch
          * @see https://html.spec.whatwg.org/#dom-htmltablesectionelement-ch
          */
         ch: string;
         /**
          * The `chOff` property of `HTMLTableSectionElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableSectionElement.html#chOff
          * @see https://html.spec.whatwg.org/#dom-htmltablesectionelement-choff
          */
         chOff: string;
         /**
          * The `vAlign` property of `HTMLTableSectionElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTableSectionElement.html#vAlign
          * @see https://html.spec.whatwg.org/#dom-htmltablesectionelement-valign
          */
         vAlign: string;
@@ -11305,7 +11305,7 @@ declare module "margen" {
     /**
      * The `HTMLTemplateElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLTemplateElement.html
      * @see https://html.spec.whatwg.org/#interface-htmltemplateelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLTemplateElement
      */
@@ -11313,56 +11313,56 @@ declare module "margen" {
         /**
          * The `content` property of `HTMLTemplateElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTemplateElement.html#content
          * @see https://html.spec.whatwg.org/#dom-htmltemplateelement-content
          */
         readonly content: DocumentFragment;
         /**
          * The `shadowRootMode` property of `HTMLTemplateElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTemplateElement.html#shadowRootMode
          * @see https://html.spec.whatwg.org/#dom-htmltemplateelement-shadowrootmode
          */
         shadowRootMode: string;
         /**
          * The `shadowRootDelegatesFocus` property of `HTMLTemplateElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTemplateElement.html#shadowRootDelegatesFocus
          * @see https://html.spec.whatwg.org/#dom-htmltemplateelement-shadowrootdelegatesfocus
          */
         shadowRootDelegatesFocus: boolean;
         /**
          * The `shadowRootSlotAssignment` property of `HTMLTemplateElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTemplateElement.html#shadowRootSlotAssignment
          * @see https://html.spec.whatwg.org/#dom-htmltemplateelement-shadowrootslotassignment
          */
         shadowRootSlotAssignment: string;
         /**
          * The `shadowRootClonable` property of `HTMLTemplateElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTemplateElement.html#shadowRootClonable
          * @see https://html.spec.whatwg.org/#dom-htmltemplateelement-shadowrootclonable
          */
         shadowRootClonable: boolean;
         /**
          * The `shadowRootSerializable` property of `HTMLTemplateElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTemplateElement.html#shadowRootSerializable
          * @see https://html.spec.whatwg.org/#dom-htmltemplateelement-shadowrootserializable
          */
         shadowRootSerializable: boolean;
         /**
          * The `shadowRootCustomElementRegistry` property of `HTMLTemplateElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTemplateElement.html#shadowRootCustomElementRegistry
          * @see https://html.spec.whatwg.org/#dom-htmltemplateelement-shadowrootcustomelementregistry
          */
         shadowRootCustomElementRegistry: string;
         /**
          * The `shadowRootReferenceTarget` property of `HTMLTemplateElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTemplateElement.html#shadowRootReferenceTarget
          * @see https://html.spec.whatwg.org/#dom-htmltemplateelement-shadowrootreferencetarget
          */
         shadowRootReferenceTarget: string;
@@ -11371,7 +11371,7 @@ declare module "margen" {
     /**
      * The `HTMLTextAreaElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html
      * @see https://html.spec.whatwg.org/#interface-htmltextareaelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLTextAreaElement
      */
@@ -11379,224 +11379,224 @@ declare module "margen" {
         /**
          * The `dirName` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#dirName
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-dirname
          */
         dirName: string;
         /**
          * The `disabled` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#disabled
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-disabled
          */
         disabled: boolean;
         /**
          * The `form` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#form
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-form
          */
         readonly form: HTMLFormElement | null;
         /**
          * The `minLength` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#minLength
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-minlength
          */
         minLength: number;
         /**
          * The `maxLength` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#maxLength
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-maxlength
          */
         maxLength: number;
         /**
          * The `name` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#name
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-name
          */
         name: string;
         /**
          * The `placeholder` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#placeholder
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-placeholder
          */
         placeholder: string;
         /**
          * The `readOnly` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#readOnly
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-readonly
          */
         readOnly: boolean;
         /**
          * The `required` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#required
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-required
          */
         required: boolean;
         /**
          * The `rows` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#rows
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-rows
          */
         rows: number;
         /**
          * The `cols` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#cols
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-cols
          */
         cols: number;
         /**
          * The `wrap` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#wrap
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-wrap
          */
         wrap: string;
         /**
          * The `type` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#type
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-type
          */
         readonly type: string;
         /**
          * The `defaultValue` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#defaultValue
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-defaultvalue
          */
         defaultValue: string;
         /**
          * The `value` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#value
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-value
          */
         value: string;
         /**
          * The `textLength` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#textLength
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-textlength
          */
         readonly textLength: number;
         /**
          * The `willValidate` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#willValidate
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-willvalidate
          */
         readonly willValidate: boolean;
         /**
          * The `validity` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#validity
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-validity
          */
         readonly validity: ValidityState;
         /**
          * The `validationMessage` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#validationMessage
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-validationmessage
          */
         readonly validationMessage: string;
         /**
          * The `checkValidity` method of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#checkValidity
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-checkvalidity
          */
         checkValidity(): boolean;
         /**
          * The `reportValidity` method of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#reportValidity
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-reportvalidity
          */
         reportValidity(): boolean;
         /**
          * The `setCustomValidity` method of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#setCustomValidity
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-setcustomvalidity
          */
         setCustomValidity(error: string): void;
         /**
          * The `labels` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#labels
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-labels
          */
         readonly labels: NodeList | null;
         /**
          * The `select` method of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#select
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-select
          */
         select(): void;
         /**
          * The `selectionStart` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#selectionStart
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-selectionstart
          */
         selectionStart: number;
         /**
          * The `selectionEnd` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#selectionEnd
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-selectionend
          */
         selectionEnd: number;
         /**
          * The `selectionDirection` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#selectionDirection
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-selectiondirection
          */
         selectionDirection: string;
         /**
          * The `setRangeText` method of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#setRangeText
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-setrangetext
          */
         setRangeText(replacement: string): void;
         /**
          * The `setRangeText` method of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#setRangeText
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-setrangetext
          */
         setRangeText(replacement: string, start: number, end: number, selectionMode?: string): void;
         /**
          * The `setSelectionRange` method of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#setSelectionRange
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-setselectionrange
          */
         setSelectionRange(start: number, end: number, direction?: string): void;
         /**
          * The `autocomplete` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#autocomplete
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-autocomplete
          */
         autocomplete: string;
         /**
          * The `lastChangeWasUserEdit` property of `HTMLTextAreaElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTextAreaElement.html#lastChangeWasUserEdit
          * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-lastchangewasuseredit
          */
         readonly lastChangeWasUserEdit: boolean;
@@ -11605,7 +11605,7 @@ declare module "margen" {
     /**
      * The `HTMLTimeElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLTimeElement.html
      * @see https://html.spec.whatwg.org/#interface-htmltimeelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLTimeElement
      */
@@ -11613,7 +11613,7 @@ declare module "margen" {
         /**
          * The `dateTime` property of `HTMLTimeElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTimeElement.html#dateTime
          * @see https://html.spec.whatwg.org/#dom-htmltimeelement-datetime
          */
         dateTime: string;
@@ -11622,7 +11622,7 @@ declare module "margen" {
     /**
      * The `HTMLTitleElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLTitleElement.html
      * @see https://html.spec.whatwg.org/#interface-htmltitleelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLTitleElement
      */
@@ -11630,7 +11630,7 @@ declare module "margen" {
         /**
          * The `text` property of `HTMLTitleElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLTitleElement.html#text
          * @see https://html.spec.whatwg.org/#dom-htmltitleelement-text
          */
         text: string;
@@ -11639,7 +11639,7 @@ declare module "margen" {
     /**
      * The `HTMLUListElement` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLUListElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlulistelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLUListElement
      */
@@ -11647,14 +11647,14 @@ declare module "margen" {
         /**
          * The `compact` property of `HTMLUListElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLUListElement.html#compact
          * @see https://html.spec.whatwg.org/#dom-htmlulistelement-compact
          */
         compact: boolean;
         /**
          * The `type` property of `HTMLUListElement`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLUListElement.html#type
          * @see https://html.spec.whatwg.org/#dom-htmlulistelement-type
          */
         type: string;
@@ -13123,7 +13123,7 @@ declare module "@margen/boxlayout" {
      *
      * @returns a `BoxTree`.
      *
-     * @throws `DomException` named `NotSupportedError` if the window has no `Layout` engine (and `Style`), naming the package to add; `DomException` named `WrongDocumentError` if the element is not in a window's document.
+     * @throws `DOMException` named `NotSupportedError` if the window has no `Layout` engine (and `Style`), naming the package to add; `DOMException` named `WrongDocumentError` if the element is not in a window's document.
      *
      * @example
      * ```ts
@@ -13679,7 +13679,7 @@ declare module "@margen/boxlayout" {
          *
          * @returns a `Layout` engine.
          *
-         * @throws none here; a window whose engines include `Layout` but not `Style` fails to construct with `DomException` named `NotSupportedError`.
+         * @throws none here; a window whose engines include `Layout` but not `Style` fails to construct with `DOMException` named `NotSupportedError`.
          *
          * @example
          * ```ts
@@ -13714,7 +13714,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSS` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSS.html
      * @see https://drafts.csswg.org/cssom/#namespacedef-css
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSS
      */
@@ -13722,28 +13722,28 @@ declare module "@margen/cssstyle" {
         /**
          * The `registerProperty` method of `CSS`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSS.html#registerProperty
          * @see https://drafts.csswg.org/cssom/#dom-css-registerproperty
          */
         export function registerProperty(document: Document, descriptor: DOMCSSCustomPropertyDescriptor): void;
         /**
          * The `supports` method of `CSS`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSS.html#supports
          * @see https://drafts.csswg.org/cssom/#dom-css-supports
          */
         export function supports(document: Document, property: string, value: string): boolean;
         /**
          * The `supports` method of `CSS`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSS.html#supports
          * @see https://drafts.csswg.org/cssom/#dom-css-supports
          */
         export function supports(document: Document, conditionText: string): boolean;
         /**
          * The `escape` method of `CSS`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSS.html#escape
          * @see https://drafts.csswg.org/cssom/#dom-css-escape
          */
         export function escape(ident: string): string;
@@ -13752,7 +13752,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSRule` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSRule.html
      * @see https://drafts.csswg.org/cssom/#interface-cssrule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSRule
      */
@@ -13760,119 +13760,119 @@ declare module "@margen/cssstyle" {
         /**
          * The `cssText` property of `CSSRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSRule.html#cssText
          * @see https://drafts.csswg.org/cssom/#dom-cssrule-csstext
          */
         cssText: string;
         /**
          * The `parentRule` property of `CSSRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSRule.html#parentRule
          * @see https://drafts.csswg.org/cssom/#dom-cssrule-parentrule
          */
         readonly parentRule: CSSRule | null;
         /**
          * The `parentStyleSheet` property of `CSSRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSRule.html#parentStyleSheet
          * @see https://drafts.csswg.org/cssom/#dom-cssrule-parentstylesheet
          */
         readonly parentStyleSheet: CSSStyleSheet | null;
         /**
          * The `type` property of `CSSRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSRule.html#type
          * @see https://drafts.csswg.org/cssom/#dom-cssrule-type
          */
         readonly type: number;
         /**
          * The `STYLE_RULE` constant of `CSSRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSRule.html#STYLE_RULE
          * @see https://drafts.csswg.org/cssom/#dom-cssrule-style_rule
          */
         readonly STYLE_RULE: 1;
         /**
          * The `CHARSET_RULE` constant of `CSSRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSRule.html#CHARSET_RULE
          * @see https://drafts.csswg.org/cssom/#dom-cssrule-charset_rule
          */
         readonly CHARSET_RULE: 2;
         /**
          * The `IMPORT_RULE` constant of `CSSRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSRule.html#IMPORT_RULE
          * @see https://drafts.csswg.org/cssom/#dom-cssrule-import_rule
          */
         readonly IMPORT_RULE: 3;
         /**
          * The `MEDIA_RULE` constant of `CSSRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSRule.html#MEDIA_RULE
          * @see https://drafts.csswg.org/cssom/#dom-cssrule-media_rule
          */
         readonly MEDIA_RULE: 4;
         /**
          * The `FONT_FACE_RULE` constant of `CSSRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSRule.html#FONT_FACE_RULE
          * @see https://drafts.csswg.org/cssom/#dom-cssrule-font_face_rule
          */
         readonly FONT_FACE_RULE: 5;
         /**
          * The `PAGE_RULE` constant of `CSSRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSRule.html#PAGE_RULE
          * @see https://drafts.csswg.org/cssom/#dom-cssrule-page_rule
          */
         readonly PAGE_RULE: 6;
         /**
          * The `KEYFRAMES_RULE` constant of `CSSRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSRule.html#KEYFRAMES_RULE
          * @see https://drafts.csswg.org/cssom/#dom-cssrule-keyframes_rule
          */
         readonly KEYFRAMES_RULE: 7;
         /**
          * The `KEYFRAME_RULE` constant of `CSSRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSRule.html#KEYFRAME_RULE
          * @see https://drafts.csswg.org/cssom/#dom-cssrule-keyframe_rule
          */
         readonly KEYFRAME_RULE: 8;
         /**
          * The `MARGIN_RULE` constant of `CSSRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSRule.html#MARGIN_RULE
          * @see https://drafts.csswg.org/cssom/#dom-cssrule-margin_rule
          */
         readonly MARGIN_RULE: 9;
         /**
          * The `NAMESPACE_RULE` constant of `CSSRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSRule.html#NAMESPACE_RULE
          * @see https://drafts.csswg.org/cssom/#dom-cssrule-namespace_rule
          */
         readonly NAMESPACE_RULE: 10;
         /**
          * The `COUNTER_STYLE_RULE` constant of `CSSRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSRule.html#COUNTER_STYLE_RULE
          * @see https://drafts.csswg.org/cssom/#dom-cssrule-counter_style_rule
          */
         readonly COUNTER_STYLE_RULE: 11;
         /**
          * The `SUPPORTS_RULE` constant of `CSSRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSRule.html#SUPPORTS_RULE
          * @see https://drafts.csswg.org/cssom/#dom-cssrule-supports_rule
          */
         readonly SUPPORTS_RULE: 12;
         /**
          * The `FONT_FEATURE_VALUES_RULE` constant of `CSSRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSRule.html#FONT_FEATURE_VALUES_RULE
          * @see https://drafts.csswg.org/cssom/#dom-cssrule-font_feature_values_rule
          */
         readonly FONT_FEATURE_VALUES_RULE: 14;
@@ -13881,7 +13881,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSRuleList` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSRuleList.html
      * @see https://drafts.csswg.org/cssom/#interface-cssrulelist
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSRuleList
      */
@@ -13889,14 +13889,14 @@ declare module "@margen/cssstyle" {
         /**
          * The `item` method of `CSSRuleList`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSRuleList.html#item
          * @see https://drafts.csswg.org/cssom/#dom-cssrulelist-item
          */
         item(index: number): CSSRule | null;
         /**
          * The `length` property of `CSSRuleList`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSRuleList.html#length
          * @see https://drafts.csswg.org/cssom/#dom-cssrulelist-length
          */
         readonly length: number;
@@ -13920,7 +13920,7 @@ declare module "@margen/cssstyle" {
      * const color = style.getPropertyValue("color");
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleDeclaration.html
      * @see https://drafts.csswg.org/cssom/#interface-cssstyledeclaration
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration
      */
@@ -13931,7 +13931,7 @@ declare module "@margen/cssstyle" {
          *
          * @returns the declarations as text.
          *
-         * @throws `DomException` named `NoModificationAllowedError` when setting it on a computed style, which is read-only.
+         * @throws `DOMException` named `NoModificationAllowedError` when setting it on a computed style, which is read-only.
          *
          * @example
          * ```ts
@@ -13939,7 +13939,7 @@ declare module "@margen/cssstyle" {
          * style.cssText = "color: red; margin: 0";
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleDeclaration.html#cssText
          * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-csstext
          * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/cssText
          */
@@ -13954,7 +13954,7 @@ declare module "@margen/cssstyle" {
          * const rules = style.cssRules;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleDeclaration.html#cssRules
          * @see https://drafts.csswg.org/cssom/#the-cssstyledeclaration-interface
          */
         readonly cssRules: CSSRuleList | null;
@@ -13968,7 +13968,7 @@ declare module "@margen/cssstyle" {
          * const count = style.length;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleDeclaration.html#length
          * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-length
          * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/length
          */
@@ -13984,7 +13984,7 @@ declare module "@margen/cssstyle" {
          * const name = style.item(0);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleDeclaration.html#item
          * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-item
          * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/item
          */
@@ -13999,7 +13999,7 @@ declare module "@margen/cssstyle" {
          * const color = style.getPropertyValue("color");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleDeclaration.html#getPropertyValue
          * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-getpropertyvalue
          * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/getPropertyValue
          */
@@ -14014,7 +14014,7 @@ declare module "@margen/cssstyle" {
          * const priority = style.getPropertyPriority("color");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleDeclaration.html#getPropertyPriority
          * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-getpropertypriority
          * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/getPropertyPriority
          */
@@ -14025,7 +14025,7 @@ declare module "@margen/cssstyle" {
          *
          * Note: custom properties (`--name`) accept any value and keep it as written.
          *
-         * @throws `DomException` named `NoModificationAllowedError` on a computed style, which is read-only.
+         * @throws `DOMException` named `NoModificationAllowedError` on a computed style, which is read-only.
          *
          * @example
          * ```ts
@@ -14033,7 +14033,7 @@ declare module "@margen/cssstyle" {
          * style.setProperty("margin-top", "8px", "important");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleDeclaration.html#setProperty
          * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-setproperty
          * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/setProperty
          */
@@ -14043,14 +14043,14 @@ declare module "@margen/cssstyle" {
          *
          * @returns the value the property had, or the empty string if it was not declared.
          *
-         * @throws `DomException` named `NoModificationAllowedError` on a computed style, which is read-only.
+         * @throws `DOMException` named `NoModificationAllowedError` on a computed style, which is read-only.
          *
          * @example
          * ```ts
          * const old = style.removeProperty("color");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleDeclaration.html#removeProperty
          * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-removeproperty
          * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/removeProperty
          */
@@ -14066,7 +14066,7 @@ declare module "@margen/cssstyle" {
          * const rule = style.parentRule;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleDeclaration.html#parentRule
          * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-parentrule
          * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/parentRule
          */
@@ -14076,7 +14076,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `MediaList` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/MediaList.html
      * @see https://drafts.csswg.org/cssom/#interface-medialist
      * @see https://developer.mozilla.org/en-US/docs/Web/API/MediaList
      */
@@ -14084,35 +14084,35 @@ declare module "@margen/cssstyle" {
         /**
          * The `mediaText` property of `MediaList`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/MediaList.html#mediaText
          * @see https://drafts.csswg.org/cssom/#dom-medialist-mediatext
          */
         mediaText: string;
         /**
          * The `length` property of `MediaList`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/MediaList.html#length
          * @see https://drafts.csswg.org/cssom/#dom-medialist-length
          */
         readonly length: number;
         /**
          * The `item` method of `MediaList`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/MediaList.html#item
          * @see https://drafts.csswg.org/cssom/#dom-medialist-item
          */
         item(index: number): string | null;
         /**
          * The `deleteMedium` method of `MediaList`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/MediaList.html#deleteMedium
          * @see https://drafts.csswg.org/cssom/#dom-medialist-deletemedium
          */
         deleteMedium(oldMedium: string): void;
         /**
          * The `appendMedium` method of `MediaList`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/MediaList.html#appendMedium
          * @see https://drafts.csswg.org/cssom/#dom-medialist-appendmedium
          */
         appendMedium(newMedium: string): void;
@@ -14121,7 +14121,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `StyleSheet` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/StyleSheet.html
      * @see https://drafts.csswg.org/cssom/#interface-stylesheet
      * @see https://developer.mozilla.org/en-US/docs/Web/API/StyleSheet
      */
@@ -14129,49 +14129,49 @@ declare module "@margen/cssstyle" {
         /**
          * The `type` property of `StyleSheet`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/StyleSheet.html#type
          * @see https://drafts.csswg.org/cssom/#dom-stylesheet-type
          */
         readonly type: string | null;
         /**
          * The `href` property of `StyleSheet`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/StyleSheet.html#href
          * @see https://drafts.csswg.org/cssom/#dom-stylesheet-href
          */
         readonly href: string | null;
         /**
          * The `ownerNode` property of `StyleSheet`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/StyleSheet.html#ownerNode
          * @see https://drafts.csswg.org/cssom/#dom-stylesheet-ownernode
          */
         readonly ownerNode: Node | null;
         /**
          * The `parentStyleSheet` property of `StyleSheet`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/StyleSheet.html#parentStyleSheet
          * @see https://drafts.csswg.org/cssom/#dom-stylesheet-parentstylesheet
          */
         readonly parentStyleSheet: StyleSheet | null;
         /**
          * The `title` property of `StyleSheet`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/StyleSheet.html#title
          * @see https://drafts.csswg.org/cssom/#dom-stylesheet-title
          */
         readonly title: string | null;
         /**
          * The `media` property of `StyleSheet`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/StyleSheet.html#media
          * @see https://drafts.csswg.org/cssom/#dom-stylesheet-media
          */
         readonly media: MediaList | null;
         /**
          * The `disabled` property of `StyleSheet`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/StyleSheet.html#disabled
          * @see https://drafts.csswg.org/cssom/#dom-stylesheet-disabled
          */
         disabled: boolean;
@@ -14180,7 +14180,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `StyleSheetList` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/StyleSheetList.html
      * @see https://drafts.csswg.org/cssom/#interface-stylesheetlist
      * @see https://developer.mozilla.org/en-US/docs/Web/API/StyleSheetList
      */
@@ -14188,21 +14188,21 @@ declare module "@margen/cssstyle" {
         /**
          * The `item` method of `StyleSheetList`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/StyleSheetList.html#item
          * @see https://drafts.csswg.org/cssom/#dom-stylesheetlist-item
          */
         item(index: number): StyleSheet | null;
         /**
          * The `length` property of `StyleSheetList`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/StyleSheetList.html#length
          * @see https://drafts.csswg.org/cssom/#dom-stylesheetlist-length
          */
         readonly length: number;
         /**
          * The `namedItem` method of `StyleSheetList`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/StyleSheetList.html#namedItem
          * @see https://drafts.csswg.org/cssom/#dom-stylesheetlist-nameditem
          */
         namedItem(name: string): CSSStyleSheet;
@@ -14211,7 +14211,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSCounterStyleRule` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSCounterStyleRule.html
      * @see https://drafts.csswg.org/cssom/#interface-csscounterstylerule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSCounterStyleRule
      */
@@ -14219,77 +14219,77 @@ declare module "@margen/cssstyle" {
         /**
          * The `name` property of `CSSCounterStyleRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSCounterStyleRule.html#name
          * @see https://drafts.csswg.org/cssom/#dom-csscounterstylerule-name
          */
         name: string;
         /**
          * The `system` property of `CSSCounterStyleRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSCounterStyleRule.html#system
          * @see https://drafts.csswg.org/cssom/#dom-csscounterstylerule-system
          */
         system: string;
         /**
          * The `symbols` property of `CSSCounterStyleRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSCounterStyleRule.html#symbols
          * @see https://drafts.csswg.org/cssom/#dom-csscounterstylerule-symbols
          */
         symbols: string;
         /**
          * The `additiveSymbols` property of `CSSCounterStyleRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSCounterStyleRule.html#additiveSymbols
          * @see https://drafts.csswg.org/cssom/#dom-csscounterstylerule-additivesymbols
          */
         additiveSymbols: string;
         /**
          * The `negative` property of `CSSCounterStyleRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSCounterStyleRule.html#negative
          * @see https://drafts.csswg.org/cssom/#dom-csscounterstylerule-negative
          */
         negative: string;
         /**
          * The `prefix` property of `CSSCounterStyleRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSCounterStyleRule.html#prefix
          * @see https://drafts.csswg.org/cssom/#dom-csscounterstylerule-prefix
          */
         prefix: string;
         /**
          * The `suffix` property of `CSSCounterStyleRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSCounterStyleRule.html#suffix
          * @see https://drafts.csswg.org/cssom/#dom-csscounterstylerule-suffix
          */
         suffix: string;
         /**
          * The `range` property of `CSSCounterStyleRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSCounterStyleRule.html#range
          * @see https://drafts.csswg.org/cssom/#dom-csscounterstylerule-range
          */
         range: string;
         /**
          * The `pad` property of `CSSCounterStyleRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSCounterStyleRule.html#pad
          * @see https://drafts.csswg.org/cssom/#dom-csscounterstylerule-pad
          */
         pad: string;
         /**
          * The `speakAs` property of `CSSCounterStyleRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSCounterStyleRule.html#speakAs
          * @see https://drafts.csswg.org/cssom/#dom-csscounterstylerule-speakas
          */
         speakAs: string;
         /**
          * The `fallback` property of `CSSCounterStyleRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSCounterStyleRule.html#fallback
          * @see https://drafts.csswg.org/cssom/#dom-csscounterstylerule-fallback
          */
         fallback: string;
@@ -14308,7 +14308,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSFontFaceRule` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSFontFaceRule.html
      * @see https://drafts.csswg.org/cssom/#interface-cssfontfacerule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSFontFaceRule
      */
@@ -14316,7 +14316,7 @@ declare module "@margen/cssstyle" {
         /**
          * The `style` property of `CSSFontFaceRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSFontFaceRule.html#style
          * @see https://drafts.csswg.org/cssom/#dom-cssfontfacerule-style
          */
         readonly style: CSSFontFaceDescriptors;
@@ -14325,7 +14325,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSFontFeatureValuesRule` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSFontFeatureValuesRule.html
      * @see https://drafts.csswg.org/cssom/#interface-cssfontfeaturevaluesrule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSFontFeatureValuesRule
      */
@@ -14333,7 +14333,7 @@ declare module "@margen/cssstyle" {
         /**
          * The `fontFamily` property of `CSSFontFeatureValuesRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSFontFeatureValuesRule.html#fontFamily
          * @see https://drafts.csswg.org/cssom/#dom-cssfontfeaturevaluesrule-fontfamily
          */
         fontFamily: string;
@@ -14342,7 +14342,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSFontPaletteValuesRule` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSFontPaletteValuesRule.html
      * @see https://drafts.csswg.org/cssom/#interface-cssfontpalettevaluesrule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSFontPaletteValuesRule
      */
@@ -14350,28 +14350,28 @@ declare module "@margen/cssstyle" {
         /**
          * The `name` property of `CSSFontPaletteValuesRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSFontPaletteValuesRule.html#name
          * @see https://drafts.csswg.org/cssom/#dom-cssfontpalettevaluesrule-name
          */
         readonly name: string;
         /**
          * The `fontFamily` property of `CSSFontPaletteValuesRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSFontPaletteValuesRule.html#fontFamily
          * @see https://drafts.csswg.org/cssom/#dom-cssfontpalettevaluesrule-fontfamily
          */
         readonly fontFamily: string;
         /**
          * The `basePalette` property of `CSSFontPaletteValuesRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSFontPaletteValuesRule.html#basePalette
          * @see https://drafts.csswg.org/cssom/#dom-cssfontpalettevaluesrule-basepalette
          */
         readonly basePalette: string;
         /**
          * The `overrideColors` property of `CSSFontPaletteValuesRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSFontPaletteValuesRule.html#overrideColors
          * @see https://drafts.csswg.org/cssom/#dom-cssfontpalettevaluesrule-overridecolors
          */
         readonly overrideColors: string;
@@ -14400,7 +14400,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSGroupingRule` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSGroupingRule.html
      * @see https://drafts.csswg.org/cssom/#interface-cssgroupingrule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSGroupingRule
      */
@@ -14408,21 +14408,21 @@ declare module "@margen/cssstyle" {
         /**
          * The `cssRules` property of `CSSGroupingRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSGroupingRule.html#cssRules
          * @see https://drafts.csswg.org/cssom/#dom-cssgroupingrule-cssrules
          */
         readonly cssRules: CSSRuleList;
         /**
          * The `insertRule` method of `CSSGroupingRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSGroupingRule.html#insertRule
          * @see https://drafts.csswg.org/cssom/#dom-cssgroupingrule-insertrule
          */
         insertRule(rule: string, index?: number): number;
         /**
          * The `deleteRule` method of `CSSGroupingRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSGroupingRule.html#deleteRule
          * @see https://drafts.csswg.org/cssom/#dom-cssgroupingrule-deleterule
          */
         deleteRule(index: number): void;
@@ -14431,7 +14431,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSImportRule` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSImportRule.html
      * @see https://drafts.csswg.org/cssom/#interface-cssimportrule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSImportRule
      */
@@ -14439,35 +14439,35 @@ declare module "@margen/cssstyle" {
         /**
          * The `href` property of `CSSImportRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSImportRule.html#href
          * @see https://drafts.csswg.org/cssom/#dom-cssimportrule-href
          */
         readonly href: string;
         /**
          * The `media` property of `CSSImportRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSImportRule.html#media
          * @see https://drafts.csswg.org/cssom/#dom-cssimportrule-media
          */
         readonly media: MediaList;
         /**
          * The `styleSheet` property of `CSSImportRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSImportRule.html#styleSheet
          * @see https://drafts.csswg.org/cssom/#dom-cssimportrule-stylesheet
          */
         readonly styleSheet: CSSStyleSheet | null;
         /**
          * The `layerName` property of `CSSImportRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSImportRule.html#layerName
          * @see https://drafts.csswg.org/cssom/#dom-cssimportrule-layername
          */
         readonly layerName: string | null;
         /**
          * The `supportsText` property of `CSSImportRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSImportRule.html#supportsText
          * @see https://drafts.csswg.org/cssom/#dom-cssimportrule-supportstext
          */
         readonly supportsText: string | null;
@@ -14476,7 +14476,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSKeyframeRule` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSKeyframeRule.html
      * @see https://drafts.csswg.org/cssom/#interface-csskeyframerule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSKeyframeRule
      */
@@ -14484,14 +14484,14 @@ declare module "@margen/cssstyle" {
         /**
          * The `keyText` property of `CSSKeyframeRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSKeyframeRule.html#keyText
          * @see https://drafts.csswg.org/cssom/#dom-csskeyframerule-keytext
          */
         keyText: string;
         /**
          * The `style` property of `CSSKeyframeRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSKeyframeRule.html#style
          * @see https://drafts.csswg.org/cssom/#dom-csskeyframerule-style
          */
         readonly style: CSSStyleProperties;
@@ -14500,7 +14500,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSKeyframesRule` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSKeyframesRule.html
      * @see https://drafts.csswg.org/cssom/#interface-csskeyframesrule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSKeyframesRule
      */
@@ -14508,49 +14508,49 @@ declare module "@margen/cssstyle" {
         /**
          * The `name` property of `CSSKeyframesRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSKeyframesRule.html#name
          * @see https://drafts.csswg.org/cssom/#dom-csskeyframesrule-name
          */
         name: string;
         /**
          * The `cssRules` property of `CSSKeyframesRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSKeyframesRule.html#cssRules
          * @see https://drafts.csswg.org/cssom/#dom-csskeyframesrule-cssrules
          */
         readonly cssRules: CSSRuleList;
         /**
          * The `length` property of `CSSKeyframesRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSKeyframesRule.html#length
          * @see https://drafts.csswg.org/cssom/#dom-csskeyframesrule-length
          */
         readonly length: number;
         /**
          * The `appendRule` method of `CSSKeyframesRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSKeyframesRule.html#appendRule
          * @see https://drafts.csswg.org/cssom/#dom-csskeyframesrule-appendrule
          */
         appendRule(rule: string): void;
         /**
          * The `deleteRule` method of `CSSKeyframesRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSKeyframesRule.html#deleteRule
          * @see https://drafts.csswg.org/cssom/#dom-csskeyframesrule-deleterule
          */
         deleteRule(key: string): void;
         /**
          * The `findRule` method of `CSSKeyframesRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSKeyframesRule.html#findRule
          * @see https://drafts.csswg.org/cssom/#dom-csskeyframesrule-findrule
          */
         findRule(key: string): CSSKeyframeRule | null;
         /**
          * The `item` method of `CSSKeyframesRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSKeyframesRule.html#item
          * @see https://drafts.csswg.org/cssom/#dom-csskeyframesrule-item
          */
         item(index: number): CSSKeyframeRule;
@@ -14559,7 +14559,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSLayerStatementRule` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSLayerStatementRule.html
      * @see https://drafts.csswg.org/cssom/#interface-csslayerstatementrule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSLayerStatementRule
      */
@@ -14567,7 +14567,7 @@ declare module "@margen/cssstyle" {
         /**
          * The `nameList` property of `CSSLayerStatementRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSLayerStatementRule.html#nameList
          * @see https://drafts.csswg.org/cssom/#dom-csslayerstatementrule-namelist
          */
         readonly nameList: string[];
@@ -14576,7 +14576,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSNamespaceRule` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSNamespaceRule.html
      * @see https://drafts.csswg.org/cssom/#interface-cssnamespacerule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSNamespaceRule
      */
@@ -14584,14 +14584,14 @@ declare module "@margen/cssstyle" {
         /**
          * The `namespaceURI` property of `CSSNamespaceRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSNamespaceRule.html#namespaceURI
          * @see https://drafts.csswg.org/cssom/#dom-cssnamespacerule-namespaceuri
          */
         readonly namespaceURI: string;
         /**
          * The `prefix` property of `CSSNamespaceRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSNamespaceRule.html#prefix
          * @see https://drafts.csswg.org/cssom/#dom-cssnamespacerule-prefix
          */
         readonly prefix: string;
@@ -14600,7 +14600,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSNestedDeclarations` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSNestedDeclarations.html
      * @see https://drafts.csswg.org/cssom/#interface-cssnesteddeclarations
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSNestedDeclarations
      */
@@ -14608,7 +14608,7 @@ declare module "@margen/cssstyle" {
         /**
          * The `style` property of `CSSNestedDeclarations`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSNestedDeclarations.html#style
          * @see https://drafts.csswg.org/cssom/#dom-cssnesteddeclarations-style
          */
         readonly style: CSSStyleProperties;
@@ -14627,7 +14627,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSPageRule` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSPageRule.html
      * @see https://drafts.csswg.org/cssom/#interface-csspagerule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSPageRule
      */
@@ -14635,14 +14635,14 @@ declare module "@margen/cssstyle" {
         /**
          * The `selectorText` property of `CSSPageRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSPageRule.html#selectorText
          * @see https://drafts.csswg.org/cssom/#dom-csspagerule-selectortext
          */
         selectorText: string;
         /**
          * The `style` property of `CSSPageRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSPageRule.html#style
          * @see https://drafts.csswg.org/cssom/#dom-csspagerule-style
          */
         readonly style: CSSPageDescriptors;
@@ -14671,7 +14671,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSPropertyRule` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSPropertyRule.html
      * @see https://drafts.csswg.org/cssom/#interface-csspropertyrule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSPropertyRule
      */
@@ -14679,28 +14679,28 @@ declare module "@margen/cssstyle" {
         /**
          * The `name` property of `CSSPropertyRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSPropertyRule.html#name
          * @see https://drafts.csswg.org/cssom/#dom-csspropertyrule-name
          */
         readonly name: string;
         /**
          * The `syntax` property of `CSSPropertyRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSPropertyRule.html#syntax
          * @see https://drafts.csswg.org/cssom/#dom-csspropertyrule-syntax
          */
         readonly syntax: string;
         /**
          * The `inherits` property of `CSSPropertyRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSPropertyRule.html#inherits
          * @see https://drafts.csswg.org/cssom/#dom-csspropertyrule-inherits
          */
         readonly inherits: boolean;
         /**
          * The `initialValue` property of `CSSPropertyRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSPropertyRule.html#initialValue
          * @see https://drafts.csswg.org/cssom/#dom-csspropertyrule-initialvalue
          */
         readonly initialValue: string | null;
@@ -14719,7 +14719,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSStyleRule` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleRule.html
      * @see https://drafts.csswg.org/cssom/#interface-cssstylerule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleRule
      */
@@ -14727,35 +14727,35 @@ declare module "@margen/cssstyle" {
         /**
          * The `selectorText` property of `CSSStyleRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleRule.html#selectorText
          * @see https://drafts.csswg.org/cssom/#dom-cssstylerule-selectortext
          */
         selectorText: string;
         /**
          * The `style` property of `CSSStyleRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleRule.html#style
          * @see https://drafts.csswg.org/cssom/#dom-cssstylerule-style
          */
         readonly style: CSSStyleProperties;
         /**
          * The `cssRules` property of `CSSStyleRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleRule.html#cssRules
          * @see https://drafts.csswg.org/cssom/#dom-cssstylerule-cssrules
          */
         readonly cssRules: CSSRuleList;
         /**
          * The `insertRule` method of `CSSStyleRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleRule.html#insertRule
          * @see https://drafts.csswg.org/cssom/#dom-cssstylerule-insertrule
          */
         insertRule(rule: string, index?: number): number;
         /**
          * The `deleteRule` method of `CSSStyleRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleRule.html#deleteRule
          * @see https://drafts.csswg.org/cssom/#dom-cssstylerule-deleterule
          */
         deleteRule(index: number): void;
@@ -14764,7 +14764,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSStyleSheet` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleSheet.html
      * @see https://drafts.csswg.org/cssom/#interface-cssstylesheet
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleSheet
      */
@@ -14772,63 +14772,63 @@ declare module "@margen/cssstyle" {
         /**
          * The `constructor` constructor of `CSSStyleSheet`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleSheet.html#constructor
          * @see https://drafts.csswg.org/cssom/#dom-cssstylesheet-cssstylesheet
          */
         constructor(document: Document, options?: CSSStyleSheetInit);
         /**
          * The `ownerRule` property of `CSSStyleSheet`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleSheet.html#ownerRule
          * @see https://drafts.csswg.org/cssom/#dom-cssstylesheet-ownerrule
          */
         readonly ownerRule: CSSRule | null;
         /**
          * The `cssRules` property of `CSSStyleSheet`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleSheet.html#cssRules
          * @see https://drafts.csswg.org/cssom/#dom-cssstylesheet-cssrules
          */
         readonly cssRules: CSSRuleList;
         /**
          * The `insertRule` method of `CSSStyleSheet`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleSheet.html#insertRule
          * @see https://drafts.csswg.org/cssom/#dom-cssstylesheet-insertrule
          */
         insertRule(rule: string, index?: number): number;
         /**
          * The `deleteRule` method of `CSSStyleSheet`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleSheet.html#deleteRule
          * @see https://drafts.csswg.org/cssom/#dom-cssstylesheet-deleterule
          */
         deleteRule(index: number): void;
         /**
          * The `replaceSync` method of `CSSStyleSheet`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleSheet.html#replaceSync
          * @see https://drafts.csswg.org/cssom/#dom-cssstylesheet-replacesync
          */
         replaceSync(text: string): void;
         /**
          * The `rules` property of `CSSStyleSheet`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleSheet.html#rules
          * @see https://drafts.csswg.org/cssom/#dom-cssstylesheet-rules
          */
         readonly rules: CSSRuleList;
         /**
          * The `addRule` method of `CSSStyleSheet`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleSheet.html#addRule
          * @see https://drafts.csswg.org/cssom/#dom-cssstylesheet-addrule
          */
         addRule(selector?: string, style?: string, index?: number): number;
         /**
          * The `removeRule` method of `CSSStyleSheet`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSStyleSheet.html#removeRule
          * @see https://drafts.csswg.org/cssom/#dom-cssstylesheet-removerule
          */
         removeRule(index?: number): void;
@@ -14837,7 +14837,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSViewTransitionRule` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSViewTransitionRule.html
      * @see https://drafts.csswg.org/cssom/#interface-cssviewtransitionrule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSViewTransitionRule
      */
@@ -14845,14 +14845,14 @@ declare module "@margen/cssstyle" {
         /**
          * The `navigation` property of `CSSViewTransitionRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSViewTransitionRule.html#navigation
          * @see https://drafts.csswg.org/cssom/#dom-cssviewtransitionrule-navigation
          */
         readonly navigation: string;
         /**
          * The `types` property of `CSSViewTransitionRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSViewTransitionRule.html#types
          * @see https://drafts.csswg.org/cssom/#dom-cssviewtransitionrule-types
          */
         readonly types: string[];
@@ -14893,7 +14893,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSConditionRule` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSConditionRule.html
      * @see https://drafts.csswg.org/cssom/#interface-cssconditionrule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSConditionRule
      */
@@ -14901,7 +14901,7 @@ declare module "@margen/cssstyle" {
         /**
          * The `conditionText` property of `CSSConditionRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSConditionRule.html#conditionText
          * @see https://drafts.csswg.org/cssom/#dom-cssconditionrule-conditiontext
          */
         readonly conditionText: string;
@@ -14920,7 +14920,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSLayerBlockRule` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSLayerBlockRule.html
      * @see https://drafts.csswg.org/cssom/#interface-csslayerblockrule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSLayerBlockRule
      */
@@ -14928,7 +14928,7 @@ declare module "@margen/cssstyle" {
         /**
          * The `name` property of `CSSLayerBlockRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSLayerBlockRule.html#name
          * @see https://drafts.csswg.org/cssom/#dom-csslayerblockrule-name
          */
         readonly name: string;
@@ -14937,7 +14937,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSScopeRule` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSScopeRule.html
      * @see https://drafts.csswg.org/cssom/#interface-cssscoperule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSScopeRule
      */
@@ -14945,14 +14945,14 @@ declare module "@margen/cssstyle" {
         /**
          * The `start` property of `CSSScopeRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSScopeRule.html#start
          * @see https://drafts.csswg.org/cssom/#dom-cssscoperule-start
          */
         readonly start: string | null;
         /**
          * The `end` property of `CSSScopeRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSScopeRule.html#end
          * @see https://drafts.csswg.org/cssom/#dom-cssscoperule-end
          */
         readonly end: string | null;
@@ -14971,7 +14971,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSContainerRule` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSContainerRule.html
      * @see https://drafts.csswg.org/cssom/#interface-csscontainerrule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSContainerRule
      */
@@ -14979,14 +14979,14 @@ declare module "@margen/cssstyle" {
         /**
          * The `containerName` property of `CSSContainerRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSContainerRule.html#containerName
          * @see https://drafts.csswg.org/cssom/#dom-csscontainerrule-containername
          */
         readonly containerName: string;
         /**
          * The `containerQuery` property of `CSSContainerRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSContainerRule.html#containerQuery
          * @see https://drafts.csswg.org/cssom/#dom-csscontainerrule-containerquery
          */
         readonly containerQuery: string;
@@ -14995,7 +14995,7 @@ declare module "@margen/cssstyle" {
     /**
      * The `CSSMediaRule` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSMediaRule.html
      * @see https://drafts.csswg.org/cssom/#interface-cssmediarule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSMediaRule
      */
@@ -15003,7 +15003,7 @@ declare module "@margen/cssstyle" {
         /**
          * The `media` property of `CSSMediaRule`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSMediaRule.html#media
          * @see https://drafts.csswg.org/cssom/#dom-cssmediarule-media
          */
         readonly media: MediaList;
@@ -16513,7 +16513,7 @@ declare module "@margen/paintlist" {
      *
      * @returns a `DisplayList`.
      *
-     * @throws `DomException` named `NotSupportedError` if the window has no `Layout` engine (and `Style`); `DomException` named `WrongDocumentError` if the element is not in a window's document.
+     * @throws `DOMException` named `NotSupportedError` if the window has no `Layout` engine (and `Style`); `DOMException` named `WrongDocumentError` if the element is not in a window's document.
      *
      * @example
      * ```ts

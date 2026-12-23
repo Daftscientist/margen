@@ -2,9 +2,6 @@
 # a member name alone for every interface that has it and no line of its own. The second column is what the member does.
 #
 # --- what the scripting bindings add
-Element.downcast	The same object as an `Element`, or null if it is something else, such as text.
-Node.downcast	The same object as a `Node`, or null if it is something else.
-Document.downcast	The same object as a `Document`, or null if it is something else.
 #
 # --- names many interfaces share
 form	The form this control belongs to, or null.
@@ -238,10 +235,10 @@ DOMStringMap.namedItem	Reads a `data-` attribute by its short name.
 DOMStringMap.setNamedItem	Sets a `data-` attribute by its short name.
 DOMStringMap.deleteNamedProperty	Removes a `data-` attribute by its short name.
 # --- watching changes
-MutationObserver.constructor	Makes an observer that calls you with the changes it saw.
+MutationObserver.constructor	Makes an observer, which notes changes. Your function is not called yet: ask with `takeRecords`.
 MutationObserver.observe	Starts watching a node for the changes you name.
 MutationObserver.disconnect	Stops watching.
-MutationObserver.takeRecords	Gives the changes that were not reported yet, and forgets them.
+MutationObserver.takeRecords	Gives the changes since you last asked, and forgets them.
 MutationRecord.type	What changed: `attributes`, `characterData` or `childList`.
 MutationRecord.target	The node that changed.
 MutationRecord.addedNodes	The nodes that were added.
@@ -562,3 +559,5 @@ HTMLSelectElement.showPicker	Asks for the list to open.
 HTMLTemplateElement.shadowRootCustomElementRegistry	The `shadowrootcustomelementregistry` attribute.
 HTMLTemplateElement.shadowRootReferenceTarget	The `shadowrootreferencetarget` attribute.
 ShadowRoot.referenceTarget	The id of the element that stands in for the host.
+Window.close	Ends the window. Its page stays for as long as you hold a part of it.
+Window.closed	Whether the window has been closed.

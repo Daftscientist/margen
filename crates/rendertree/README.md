@@ -143,19 +143,20 @@ The stage contract, in the module `rendertree::stage` ([src/stage.rs](src/stage.
 
 ## Inside: the C++ it owns
 
-547 C++ files, about 119,000 lines, under [native/Source](native/Source), at the paths they have in WebKit:
+569 C++ files, about 129,000 lines, under [native/Source](native/Source), at the paths they have in WebKit:
 
 | Where | What |
 |---|---|
 | `WebCore/rendering/` | The renderers and their tree halves, the render layer's tree state, hit testing, selection, the render tree dump |
 | `WebCore/rendering/updating/` | The tree builder (`RenderTreeBuilder` and its parts for blocks, inlines, lists, tables, ruby, multi-column, form controls, SVG, first letter, generated content), teardown and the renderer factory |
 | `WebCore/rendering/svg/` | The SVG renderers of both engines (layer-based and legacy) |
+| `WebCore/rendering/editing/` | The part of the editing model that reads the render tree: `VisiblePosition`, `VisibleUnits`, `TextIterator` (the text of a range as it is displayed) |
 | `WebCore/rendering/stage/` | The stage contract (`RenderStageServices.cpp`) and the typed family interfaces of each renderer family |
 | `WebCore/layout/integration/inline/` | What a tree reads from a block's lines: the line and box iterators |
 | `WebCore/platform/` | The scroll model WebKit keeps with the platform code: scroll views and areas, scrollbars and their controller, scroll animation and snapping, sticky and fixed position constraints |
 | `Margen/` | The engine test, built by the engine job as `margen_g5_plumbing`, and the LayoutTests pages it compares |
 
-[native/sources.txt](native/sources.txt) lists the 253 translation units; the crate's own build and the engine job compile all of them. The crate's build adds the bridge between Rust and C++ in [shim/](shim): the C functions, and the tree of a document that no browser shows ([standalone_render_tree.cpp](shim/standalone_render_tree.cpp)), which asks the engine's renderer factory and tree builder for every renderer. `MARGEN_NATIVE_ONLY=<text>` compiles only the translation units whose path contains the text. [native/forwarding.tsv](native/forwarding.tsv) names every header (`WebCore/RenderBox.h`), and [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3 and whether it is unchanged.
+[native/sources.txt](native/sources.txt) lists the 265 translation units; the crate's own build and the engine job compile all of them. The crate's build adds the bridge between Rust and C++ in [shim/](shim): the C functions, and the tree of a document that no browser shows ([standalone_render_tree.cpp](shim/standalone_render_tree.cpp)), which asks the engine's renderer factory and tree builder for every renderer. `MARGEN_NATIVE_ONLY=<text>` compiles only the translation units whose path contains the text. [native/forwarding.tsv](native/forwarding.tsv) names every header (`WebCore/RenderBox.h`), and [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3 and whether it is unchanged.
 
 The code under `native/` is this crate's own source: edit it here. Each file lives in exactly one crate, the lowest one that needs it; headers that belong to a lower crate are reached through that crate's include roots. So 97 of the render tree's headers, among them `RenderObject.h`, `RenderElement.h`, `RenderBox.h`, `RenderBlockFlow.h`, `RenderText.h`, `RenderView.h` and two of the stage contract's (`RenderStageServices.h`, `LayoutAttachment.h`), are `svgdom`'s: the SVG elements include them, and `svgdom` is below. Their `.cpp` files are here.
 

@@ -1,2 +1,0 @@
-ready.xml ok
-blank.xml is empty

@@ -11,7 +11,7 @@ search: exception, raise, throw, catch, try, DOMException, error handling, messa
 
 ## The classes
 
-Every web error is a `DomException`, with a `name`, a `code` and a message. The common ones are classes too, such as `InvalidCharacterError`.
+Every web error is a `DOMException`, with a `name`, a `code` and a message. The common ones are classes too, such as `InvalidCharacterError`.
 
 A wrong argument throws a `TypeError`.
 

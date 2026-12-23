@@ -84,7 +84,7 @@ fn run() -> Result<(), String> {
     if cmd == "programs" {
         // Before the check that they are up to date, which `load` makes.
         let docs = margen_docgen::read(&inputs)?;
-        for lang in trials::GENERATED {
+        for lang in margen_docgen::lang::Lang::SHOWN {
             let path = inputs.site.join("programs").join(trials::path(lang));
             std::fs::write(&path, trials::program(&docs, lang)?).map_err(|e| format!("cannot write {}: {e}", path.display()))?;
             println!("wrote {}", path.display());

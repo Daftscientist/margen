@@ -16,8 +16,8 @@ The window, and every element you hold. When the last one goes, the page goes.
 
 A listener lives as long as its element. If the listener's function also holds that element, the two keep each other alive.
 
-Use `event.current_target` inside the function instead of the element's own name.
+Use `event.current_target` inside the function, or a `weakref` as above.
 
-## Objects and equality
+## One element, one object
 
-Two Python objects can stand for one element. Compare them with `==`, not with `is`.
+One element is always the same Python object, so `is` and `==` both work.

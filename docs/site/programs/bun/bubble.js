@@ -1,17 +1,15 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 
-import { Element, Event, Window } from "margen";
+import { Event, Window } from "margen";
 
-const { document } = new Window();
-const form = document.createElement("form");
-const button = document.createElement("button");
-form.appendChild(button);
+const { document } = new Window({ html: "<form><button>Buy</button></form>" });
+const button = document.querySelector("button");
 
-form.addEventListener("click", (event) => {
-  console.log("heard by", Element.downcast(event.currentTarget).tagName);
+document.querySelector("form").addEventListener("order", (event) => {
+  console.log("heard by", event.currentTarget.tagName);
 });
 
-button.dispatchEvent(new Event("click", { bubbles: true }));
-button.dispatchEvent(new Event("click"));
+button.dispatchEvent(new Event("order", { bubbles: true }));
+button.dispatchEvent(new Event("order"));
 console.log("done");

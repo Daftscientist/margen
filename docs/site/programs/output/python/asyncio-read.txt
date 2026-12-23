@@ -1,1 +1,1 @@
-['en', 'en']
+['Invoice 0042', 'Fruit stand']

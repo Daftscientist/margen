@@ -11,9 +11,9 @@ search: exception, raise, throw, catch, try, DOMException, error handling, messa
 
 ## The classes
 
-Every web error is a kind of `margen.DomException`. It has a `name`, a `code` and a message.
+Every web error is a kind of `margen.DOMException`. It has a `name`, a `code` and a message.
 
-Two names would clash with Python's own, so they are `SyntaxError_` and `TimeoutError_`.
+Two names would clash with Python's own, so they are `DOMSyntaxError` and `DOMTimeoutError`.
 
 A wrong argument raises Python's `TypeError`, and a number out of range raises `ValueError`.
 
@@ -21,7 +21,9 @@ A wrong argument raises Python's `TypeError`, and a number out of range raises `
 
 ## Errors in a listener
 
-An exception in your listener does not stop the page. Python prints it, and the next listener runs.
+{{program listener-error}}
+
+An exception in your listener does not stop the page, and the next listener runs. It goes to `sys.unraisablehook`, which prints it unless you say otherwise.
 
 ## Bad HTML is not an error
 

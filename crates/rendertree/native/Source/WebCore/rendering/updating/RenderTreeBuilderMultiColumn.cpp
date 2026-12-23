@@ -27,6 +27,7 @@
 #include "RenderBlockFlow.h"
 #include "RenderChildIterator.h"
 #include "RenderElementInlines.h"
+#include "RenderElementStyleInlines.h"
 #include "RenderInline.h"
 #include "RenderMultiColumnFlow.h"
 #include "RenderMultiColumnSet.h"
@@ -124,6 +125,10 @@ static bool isValidColumnSpanner(const RenderMultiColumnFlow& fragmentedFlow, co
             // implement (not to mention specify behavior).
             return ancestor == &fragmentedFlow;
         }
+        // Css-multicol 6: a spanner is in the same block formatting context as the columns, and it cannot leave a box that
+        // is the containing block of its fixed positioned descendants.
+        if (ancestor->createsNewFormattingContext() || ancestor->canContainFixedPositionObjects())
+            return false;
         if (auto* blockFlowAncestor = dynamicDowncast<RenderBlockFlow>(*ancestor)) {
             if (blockFlowAncestor->willCreateColumns()) {
                 // This ancestor (descendent of the fragmentedFlow) will create columns later. The spanner belongs to it.

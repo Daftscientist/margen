@@ -3,14 +3,14 @@
 
 from margen import Window
 
-window = Window()
+window = Window(html="<ul></ul>")
 
 def fill(document):
-    basket = document.create_element("ul")
+    basket = document.query_selector("ul")
     for number in range(1000):
         item = document.create_element("li")
-        item.id = f"fruit-{number}"
-        basket.append_child(item)
-    return item
+        item.text_content = f"Lemon {number}"
+        basket.append(item)
+    return basket.child_element_count
 
-print(window.batch(fill).id)
+print(window.batch(fill))

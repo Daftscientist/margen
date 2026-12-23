@@ -44,7 +44,6 @@
 #include "FixedTableLayout.h"
 #include "HitTestResult.h"
 #include "HTMLNames.h"
-#include "HTMLTableElement.h"
 #include "InlineIteratorInlineBox.h"
 #include "LayoutRepainter.h"
 #include "LocalFrameViewBase.h"
@@ -183,11 +182,11 @@ template<typename SizeType> LayoutUnit RenderTable::convertStyleLogicalWidthToCo
     if (styleLogicalWidth.isIntrinsicOrStretch())
         return computeSizingKeywordLogicalWidthUsing(styleLogicalWidth, availableWidth, bordersPaddingAndSpacingInRowDirection());
 
-    // HTML tables' width styles already include borders and padding, but CSS tables' width styles do not.
+    // <table> includes borders and padding in its width because the user agent style sheet gives it
+    // `box-sizing: border-box`; the page can set it back to content-box.
     LayoutUnit borders;
-    bool isCSSTable = !is<HTMLTableElement>(element());
-    if (isCSSTable && styleLogicalWidth.isSpecified() && styleLogicalWidth.isPossiblyPositive() && style().boxSizing() == BoxSizing::ContentBox)
-        borders = borderStart() + borderEnd() + (collapseBorders() ? 0_lu : paddingStart() + paddingEnd());
+    if (styleLogicalWidth.isSpecified() && styleLogicalWidth.isPossiblyPositive())
+        borders = borderAndPaddingLogicalWidthForContentBoxSizing();
 
     return Style::evaluateMinimum<LayoutUnit>(styleLogicalWidth, availableWidth, style().usedZoomForLength()) + borders;
 }
@@ -200,10 +199,8 @@ template<typename SizeType> LayoutUnit RenderTable::convertStyleLogicalHeightToC
     LayoutUnit borderAndPadding = borderAndPaddingBefore + borderAndPaddingAfter;
     return WTF::switchOn(styleLogicalHeight,
         [&](const typename SizeType::Fixed& fixedStyleLogicalHeight) {
-            // HTML tables size as though CSS height includes border/padding, CSS tables do not.
             LayoutUnit borders;
-            // FIXME: We cannot apply box-sizing: content-box on <table> which other browsers allow.
-            if (is<HTMLTableElement>(checkedThis->element()) || checkedThis->style().boxSizing() == BoxSizing::BorderBox)
+            if (checkedThis->style().boxSizing() == BoxSizing::BorderBox)
                 borders = borderAndPadding;
             return Style::evaluate<LayoutUnit>(fixedStyleLogicalHeight, checkedThis->style().usedZoomForLength()) - borders;
         },
@@ -619,13 +616,14 @@ void RenderTable::computeIntrinsicLogicalWidthContributionsImplementation()
     auto& styleToUse = style();
     // FIXME: This should probably be checking for isSpecified since you should be able to use percentage or calc values for min-width.
     if (auto fixedLogicalMinWidth = styleToUse.logicalMinWidth().tryFixed(); fixedLogicalMinWidth && fixedLogicalMinWidth->isPositive()) {
-        m_maxContentLogicalWidthContribution = std::max(m_maxContentLogicalWidthContribution, adjustContentBoxLogicalWidthForBoxSizing(*fixedLogicalMinWidth));
-        m_minContentLogicalWidthContribution = std::max(m_minContentLogicalWidthContribution, adjustContentBoxLogicalWidthForBoxSizing(*fixedLogicalMinWidth));
+        auto minLogicalWidth = convertStyleLogicalWidthToComputedWidth(styleToUse.logicalMinWidth(), { });
+        m_maxContentLogicalWidthContribution = std::max(m_maxContentLogicalWidthContribution, minLogicalWidth);
+        m_minContentLogicalWidthContribution = std::max(m_minContentLogicalWidthContribution, minLogicalWidth);
     }
 
     // FIXME: This should probably be checking for isSpecified since you should be able to use percentage or calc values for maxWidth.
-    if (auto fixedLogicalMaxWidth = styleToUse.logicalMaxWidth().tryFixed()) {
-        m_maxContentLogicalWidthContribution = std::min(m_maxContentLogicalWidthContribution, adjustContentBoxLogicalWidthForBoxSizing(*fixedLogicalMaxWidth));
+    if (styleToUse.logicalMaxWidth().isFixed()) {
+        m_maxContentLogicalWidthContribution = std::min(m_maxContentLogicalWidthContribution, convertStyleLogicalWidthToComputedWidth(styleToUse.logicalMaxWidth(), { }));
         m_maxContentLogicalWidthContribution = std::max(m_maxContentLogicalWidthContribution, m_minContentLogicalWidthContribution);
     }
 

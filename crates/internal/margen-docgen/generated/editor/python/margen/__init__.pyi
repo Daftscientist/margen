@@ -198,14 +198,14 @@ SlotAssignmentMode = Literal["manual", "named"]
 class AbortController:
     """The `AbortController` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/AbortController.html
     See: https://dom.spec.whatwg.org/#interface-abortcontroller
     See: https://developer.mozilla.org/en-US/docs/Web/API/AbortController
     """
     def __init__(self, document: Document) -> None:
         """The `constructor` constructor of `AbortController`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/AbortController.html#constructor
         See: https://dom.spec.whatwg.org/#dom-abortcontroller-abortcontroller
         """
         ...
@@ -213,7 +213,7 @@ class AbortController:
     def signal(self) -> AbortSignal:
         """The `signal` property of `AbortController`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/AbortController.html#signal
         See: https://dom.spec.whatwg.org/#dom-abortcontroller-signal
         """
         ...
@@ -221,7 +221,7 @@ class AbortController:
 class AbstractRange:
     """The `AbstractRange` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/AbstractRange.html
     See: https://dom.spec.whatwg.org/#interface-abstractrange
     See: https://developer.mozilla.org/en-US/docs/Web/API/AbstractRange
     """
@@ -229,7 +229,7 @@ class AbstractRange:
     def start_container(self) -> Node:
         """The `startContainer` property of `AbstractRange`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/AbstractRange.html#startContainer
         See: https://dom.spec.whatwg.org/#dom-abstractrange-startcontainer
         """
         ...
@@ -237,7 +237,7 @@ class AbstractRange:
     def start_offset(self) -> int:
         """The `startOffset` property of `AbstractRange`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/AbstractRange.html#startOffset
         See: https://dom.spec.whatwg.org/#dom-abstractrange-startoffset
         """
         ...
@@ -245,7 +245,7 @@ class AbstractRange:
     def end_container(self) -> Node:
         """The `endContainer` property of `AbstractRange`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/AbstractRange.html#endContainer
         See: https://dom.spec.whatwg.org/#dom-abstractrange-endcontainer
         """
         ...
@@ -253,7 +253,7 @@ class AbstractRange:
     def end_offset(self) -> int:
         """The `endOffset` property of `AbstractRange`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/AbstractRange.html#endOffset
         See: https://dom.spec.whatwg.org/#dom-abstractrange-endoffset
         """
         ...
@@ -261,7 +261,7 @@ class AbstractRange:
     def collapsed(self) -> bool:
         """The `collapsed` property of `AbstractRange`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/AbstractRange.html#collapsed
         See: https://dom.spec.whatwg.org/#dom-abstractrange-collapsed
         """
         ...
@@ -269,35 +269,35 @@ class AbstractRange:
 class DOMImplementation:
     """The `DOMImplementation` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/DOMImplementation.html
     See: https://dom.spec.whatwg.org/#interface-domimplementation
     See: https://developer.mozilla.org/en-US/docs/Web/API/DOMImplementation
     """
     def create_document_type(self, qualified_name: str, public_id: str, system_id: str) -> DocumentType:
         """The `createDocumentType` method of `DOMImplementation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMImplementation.html#createDocumentType
         See: https://dom.spec.whatwg.org/#dom-domimplementation-createdocumenttype
         """
         ...
     def create_document(self, namespace_uri: str | None, qualified_name: str, doctype: DocumentType | None = None) -> XMLDocument:
         """The `createDocument` method of `DOMImplementation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMImplementation.html#createDocument
         See: https://dom.spec.whatwg.org/#dom-domimplementation-createdocument
         """
         ...
     def create_html_document(self, title: str | None = None) -> HTMLDocument:
         """The `createHTMLDocument` method of `DOMImplementation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMImplementation.html#createHTMLDocument
         See: https://dom.spec.whatwg.org/#dom-domimplementation-createhtmldocument
         """
         ...
     def has_feature(self) -> bool:
         """The `hasFeature` method of `DOMImplementation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMImplementation.html#hasFeature
         See: https://dom.spec.whatwg.org/#dom-domimplementation-hasfeature
         """
         ...
@@ -305,28 +305,28 @@ class DOMImplementation:
 class DOMStringMap:
     """The `DOMStringMap` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/DOMStringMap.html
     See: https://dom.spec.whatwg.org/#interface-domstringmap
     See: https://developer.mozilla.org/en-US/docs/Web/API/DOMStringMap
     """
     def named_item(self, name: str) -> str:
         """The `namedItem` method of `DOMStringMap`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMStringMap.html#namedItem
         See: https://dom.spec.whatwg.org/#dom-domstringmap-nameditem
         """
         ...
     def set_named_item(self, name: str, value: str) -> None:
         """The `setNamedItem` method of `DOMStringMap`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMStringMap.html#setNamedItem
         See: https://dom.spec.whatwg.org/#dom-domstringmap-setnameditem
         """
         ...
     def delete_named_property(self, name: str) -> None:
         """The `deleteNamedProperty` method of `DOMStringMap`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMStringMap.html#deleteNamedProperty
         See: https://dom.spec.whatwg.org/#dom-domstringmap-deletenamedproperty
         """
         ...
@@ -376,7 +376,7 @@ class DOMTokenList:
         first = list.item(0)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/DOMTokenList.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMTokenList.html#item
         See: https://dom.spec.whatwg.org/#dom-domtokenlist-item
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList/item
         """
@@ -391,7 +391,7 @@ class DOMTokenList:
         open = list.contains("open")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/DOMTokenList.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMTokenList.html#contains
         See: https://dom.spec.whatwg.org/#dom-domtokenlist-contains
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList/contains
         """
@@ -400,7 +400,7 @@ class DOMTokenList:
         """Adds one or more tokens to the end of the list, skipping any that are already there, then writes the attribute.
         Calling it with no tokens still normalises the attribute: duplicates and extra spaces are removed.
 
-        Raises: `margen.SyntaxError_` if a token is the empty string; `margen.InvalidCharacterError` if a token contains a space, tab or newline.
+        Raises: `margen.DOMSyntaxError` if a token is the empty string; `margen.InvalidCharacterError` if a token contains a space, tab or newline.
 
         Example:
         ```python
@@ -415,14 +415,14 @@ class DOMTokenList:
     def remove(self, *tokens: str) -> None:
         """Removes one or more tokens wherever they appear, ignoring any that are absent, then writes the attribute.
 
-        Raises: `margen.SyntaxError_` if a token is the empty string; `margen.InvalidCharacterError` if a token contains whitespace.
+        Raises: `margen.DOMSyntaxError` if a token is the empty string; `margen.InvalidCharacterError` if a token contains whitespace.
 
         Example:
         ```python
         list.remove("highlighted")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/DOMTokenList.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMTokenList.html#remove
         See: https://dom.spec.whatwg.org/#dom-domtokenlist-remove
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList/remove
         """
@@ -433,7 +433,7 @@ class DOMTokenList:
 
         Returns: true if the token is in the list afterwards.
 
-        Raises: `margen.SyntaxError_` if the token is the empty string; `margen.InvalidCharacterError` if it contains whitespace.
+        Raises: `margen.DOMSyntaxError` if the token is the empty string; `margen.InvalidCharacterError` if it contains whitespace.
 
         Example:
         ```python
@@ -441,7 +441,7 @@ class DOMTokenList:
         list.toggle("hidden", False)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/DOMTokenList.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMTokenList.html#toggle
         See: https://dom.spec.whatwg.org/#dom-domtokenlist-toggle
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList/toggle
         """
@@ -452,14 +452,14 @@ class DOMTokenList:
 
         Returns: true if the old token was found and replaced, false if it was not in the list (and nothing changed).
 
-        Raises: `margen.SyntaxError_` if either token is the empty string; `margen.InvalidCharacterError` if either contains whitespace.
+        Raises: `margen.DOMSyntaxError` if either token is the empty string; `margen.InvalidCharacterError` if either contains whitespace.
 
         Example:
         ```python
         swapped = list.replace("light", "dark")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/DOMTokenList.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMTokenList.html#replace
         See: https://dom.spec.whatwg.org/#dom-domtokenlist-replace
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList/replace
         """
@@ -477,7 +477,7 @@ class DOMTokenList:
         ok = rel.supports("preload")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/DOMTokenList.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMTokenList.html#supports
         See: https://dom.spec.whatwg.org/#dom-domtokenlist-supports
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList/supports
         """
@@ -603,7 +603,7 @@ class Event:
         target = event.target
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Event.html
+        See: https://daftscientist.github.io/margen/python/reference/Event.html#target
         See: https://dom.spec.whatwg.org/#dom-event-target
         See: https://developer.mozilla.org/en-US/docs/Web/API/Event/target
         """
@@ -641,7 +641,7 @@ class Event:
         phase = event.event_phase
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Event.html
+        See: https://daftscientist.github.io/margen/python/reference/Event.html#eventPhase
         See: https://dom.spec.whatwg.org/#dom-event-eventphase
         See: https://developer.mozilla.org/en-US/docs/Web/API/Event/eventPhase
         """
@@ -654,7 +654,7 @@ class Event:
         event.stop_propagation()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Event.html
+        See: https://daftscientist.github.io/margen/python/reference/Event.html#stopPropagation
         See: https://dom.spec.whatwg.org/#dom-event-stoppropagation
         See: https://developer.mozilla.org/en-US/docs/Web/API/Event/stopPropagation
         """
@@ -671,7 +671,7 @@ class Event:
         event.cancel_bubble = True
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Event.html
+        See: https://daftscientist.github.io/margen/python/reference/Event.html#cancelBubble
         See: https://dom.spec.whatwg.org/#dom-event-cancelbubble
         See: https://developer.mozilla.org/en-US/docs/Web/API/Event/cancelBubble
         """
@@ -688,7 +688,7 @@ class Event:
         event.stop_immediate_propagation()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Event.html
+        See: https://daftscientist.github.io/margen/python/reference/Event.html#stopImmediatePropagation
         See: https://dom.spec.whatwg.org/#dom-event-stopimmediatepropagation
         See: https://developer.mozilla.org/en-US/docs/Web/API/Event/stopImmediatePropagation
         """
@@ -720,7 +720,7 @@ class Event:
         cancelable = event.cancelable
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Event.html
+        See: https://daftscientist.github.io/margen/python/reference/Event.html#cancelable
         See: https://dom.spec.whatwg.org/#dom-event-cancelable
         See: https://developer.mozilla.org/en-US/docs/Web/API/Event/cancelable
         """
@@ -735,7 +735,7 @@ class Event:
         event.prevent_default()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Event.html
+        See: https://daftscientist.github.io/margen/python/reference/Event.html#preventDefault
         See: https://dom.spec.whatwg.org/#dom-event-preventdefault
         See: https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault
         """
@@ -751,7 +751,7 @@ class Event:
         prevented = event.default_prevented
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Event.html
+        See: https://daftscientist.github.io/margen/python/reference/Event.html#defaultPrevented
         See: https://dom.spec.whatwg.org/#dom-event-defaultprevented
         See: https://developer.mozilla.org/en-US/docs/Web/API/Event/defaultPrevented
         """
@@ -768,7 +768,7 @@ class Event:
         composed = event.composed
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Event.html
+        See: https://daftscientist.github.io/margen/python/reference/Event.html#composed
         See: https://dom.spec.whatwg.org/#dom-event-composed
         See: https://developer.mozilla.org/en-US/docs/Web/API/Event/composed
         """
@@ -785,7 +785,7 @@ class Event:
         trusted = event.is_trusted
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Event.html
+        See: https://daftscientist.github.io/margen/python/reference/Event.html#isTrusted
         See: https://dom.spec.whatwg.org/#dom-event-istrusted
         See: https://developer.mozilla.org/en-US/docs/Web/API/Event/isTrusted
         """
@@ -801,7 +801,7 @@ class Event:
         time = event.time_stamp
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Event.html
+        See: https://daftscientist.github.io/margen/python/reference/Event.html#timeStamp
         See: https://dom.spec.whatwg.org/#dom-event-timestamp
         See: https://developer.mozilla.org/en-US/docs/Web/API/Event/timeStamp
         """
@@ -815,7 +815,7 @@ class Event:
         event.init_event("refresh", True, False)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Event.html
+        See: https://daftscientist.github.io/margen/python/reference/Event.html#initEvent
         See: https://dom.spec.whatwg.org/#dom-event-initevent
         See: https://developer.mozilla.org/en-US/docs/Web/API/Event/initEvent
         """
@@ -831,7 +831,7 @@ class Event:
         target = event.src_element
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Event.html
+        See: https://daftscientist.github.io/margen/python/reference/Event.html#srcElement
         See: https://dom.spec.whatwg.org/#dom-event-srcelement
         See: https://developer.mozilla.org/en-US/docs/Web/API/Event/srcElement
         """
@@ -848,7 +848,7 @@ class Event:
         event.return_value = False
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Event.html
+        See: https://daftscientist.github.io/margen/python/reference/Event.html#returnValue
         See: https://dom.spec.whatwg.org/#dom-event-returnvalue
         See: https://developer.mozilla.org/en-US/docs/Web/API/Event/returnValue
         """
@@ -880,7 +880,7 @@ class EventTarget:
         target = EventTarget(document)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/EventTarget.html
+        See: https://daftscientist.github.io/margen/python/reference/EventTarget.html#constructor
         See: https://dom.spec.whatwg.org/#dom-eventtarget-eventtarget
         See: https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/EventTarget
         """
@@ -921,7 +921,7 @@ class EventTarget:
         button.remove_event_listener("click", on_click)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/EventTarget.html
+        See: https://daftscientist.github.io/margen/python/reference/EventTarget.html#removeEventListener
         See: https://dom.spec.whatwg.org/#dom-eventtarget-removeeventlistener
         See: https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/removeEventListener
         """
@@ -978,42 +978,42 @@ class FontSource:
 class FormData:
     """The `FormData` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/FormData.html
     See: https://html.spec.whatwg.org/#interface-formdata
     See: https://developer.mozilla.org/en-US/docs/Web/API/FormData
     """
     def __init__(self, document: Document, form: HTMLFormElement | None = None, submitter: HTMLElement | None = None) -> None:
         """The `constructor` constructor of `FormData`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/FormData.html#constructor
         See: https://html.spec.whatwg.org/#dom-formdata-formdata
         """
         ...
     def append(self, name: str, value: str) -> None:
         """The `append` method of `FormData`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/FormData.html#append
         See: https://html.spec.whatwg.org/#dom-formdata-append
         """
         ...
     def delete(self, name: str) -> None:
         """The `delete` method of `FormData`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/FormData.html#delete
         See: https://html.spec.whatwg.org/#dom-formdata-delete
         """
         ...
     def has(self, name: str) -> bool:
         """The `has` method of `FormData`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/FormData.html#has
         See: https://html.spec.whatwg.org/#dom-formdata-has
         """
         ...
     def set(self, name: str, value: str) -> None:
         """The `set` method of `FormData`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/FormData.html#set
         See: https://html.spec.whatwg.org/#dom-formdata-set
         """
         ...
@@ -1030,7 +1030,7 @@ class HTMLCollection:
     count = children.length
     ```
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLCollection.html
     See: https://dom.spec.whatwg.org/#interface-htmlcollection
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLCollection
     """
@@ -1045,7 +1045,7 @@ class HTMLCollection:
         count = collection.length
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLCollection.html#length
         See: https://dom.spec.whatwg.org/#dom-htmlcollection-length
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLCollection/length
         """
@@ -1060,7 +1060,7 @@ class HTMLCollection:
         first = collection.item(0)
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLCollection.html#item
         See: https://dom.spec.whatwg.org/#dom-htmlcollection-item
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLCollection/item
         """
@@ -1076,7 +1076,7 @@ class HTMLCollection:
         login = collection.named_item("login")
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLCollection.html#namedItem
         See: https://dom.spec.whatwg.org/#dom-htmlcollection-nameditem
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLCollection/namedItem
         """
@@ -1085,35 +1085,35 @@ class HTMLCollection:
 class MutationObserver:
     """The `MutationObserver` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/MutationObserver.html
     See: https://dom.spec.whatwg.org/#interface-mutationobserver
     See: https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver
     """
     def __init__(self, document: Document, callback: Callable[[Sequence[MutationRecord], MutationObserver], None]) -> None:
         """The `constructor` constructor of `MutationObserver`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/MutationObserver.html#constructor
         See: https://dom.spec.whatwg.org/#dom-mutationobserver-mutationobserver
         """
         ...
     def observe(self, target: Node, *, child_list: bool = False, attributes: bool | None = None, character_data: bool | None = None, subtree: bool = False, attribute_old_value: bool | None = None, character_data_old_value: bool | None = None, attribute_filter: Sequence[str] | None = None) -> None:
         """The `observe` method of `MutationObserver`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/MutationObserver.html#observe
         See: https://dom.spec.whatwg.org/#dom-mutationobserver-observe
         """
         ...
     def disconnect(self) -> None:
         """The `disconnect` method of `MutationObserver`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/MutationObserver.html#disconnect
         See: https://dom.spec.whatwg.org/#dom-mutationobserver-disconnect
         """
         ...
     def take_records(self) -> list[MutationRecord]:
         """The `takeRecords` method of `MutationObserver`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/MutationObserver.html#takeRecords
         See: https://dom.spec.whatwg.org/#dom-mutationobserver-takerecords
         """
         ...
@@ -1121,7 +1121,7 @@ class MutationObserver:
 class MutationRecord:
     """The `MutationRecord` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/MutationRecord.html
     See: https://dom.spec.whatwg.org/#interface-mutationrecord
     See: https://developer.mozilla.org/en-US/docs/Web/API/MutationRecord
     """
@@ -1129,7 +1129,7 @@ class MutationRecord:
     def type(self) -> str:
         """The `type` property of `MutationRecord`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/MutationRecord.html#type
         See: https://dom.spec.whatwg.org/#dom-mutationrecord-type
         """
         ...
@@ -1137,7 +1137,7 @@ class MutationRecord:
     def target(self) -> Node:
         """The `target` property of `MutationRecord`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/MutationRecord.html#target
         See: https://dom.spec.whatwg.org/#dom-mutationrecord-target
         """
         ...
@@ -1145,7 +1145,7 @@ class MutationRecord:
     def added_nodes(self) -> NodeList:
         """The `addedNodes` property of `MutationRecord`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/MutationRecord.html#addedNodes
         See: https://dom.spec.whatwg.org/#dom-mutationrecord-addednodes
         """
         ...
@@ -1153,7 +1153,7 @@ class MutationRecord:
     def removed_nodes(self) -> NodeList:
         """The `removedNodes` property of `MutationRecord`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/MutationRecord.html#removedNodes
         See: https://dom.spec.whatwg.org/#dom-mutationrecord-removednodes
         """
         ...
@@ -1161,7 +1161,7 @@ class MutationRecord:
     def previous_sibling(self) -> Node | None:
         """The `previousSibling` property of `MutationRecord`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/MutationRecord.html#previousSibling
         See: https://dom.spec.whatwg.org/#dom-mutationrecord-previoussibling
         """
         ...
@@ -1169,7 +1169,7 @@ class MutationRecord:
     def next_sibling(self) -> Node | None:
         """The `nextSibling` property of `MutationRecord`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/MutationRecord.html#nextSibling
         See: https://dom.spec.whatwg.org/#dom-mutationrecord-nextsibling
         """
         ...
@@ -1177,7 +1177,7 @@ class MutationRecord:
     def attribute_name(self) -> str | None:
         """The `attributeName` property of `MutationRecord`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/MutationRecord.html#attributeName
         See: https://dom.spec.whatwg.org/#dom-mutationrecord-attributename
         """
         ...
@@ -1185,7 +1185,7 @@ class MutationRecord:
     def attribute_namespace(self) -> str | None:
         """The `attributeNamespace` property of `MutationRecord`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/MutationRecord.html#attributeNamespace
         See: https://dom.spec.whatwg.org/#dom-mutationrecord-attributenamespace
         """
         ...
@@ -1193,7 +1193,7 @@ class MutationRecord:
     def old_value(self) -> str | None:
         """The `oldValue` property of `MutationRecord`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/MutationRecord.html#oldValue
         See: https://dom.spec.whatwg.org/#dom-mutationrecord-oldvalue
         """
         ...
@@ -1201,7 +1201,7 @@ class MutationRecord:
 class NamedNodeMap:
     """The `NamedNodeMap` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/NamedNodeMap.html
     See: https://dom.spec.whatwg.org/#interface-namednodemap
     See: https://developer.mozilla.org/en-US/docs/Web/API/NamedNodeMap
     """
@@ -1209,56 +1209,56 @@ class NamedNodeMap:
     def length(self) -> int:
         """The `length` property of `NamedNodeMap`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/NamedNodeMap.html#length
         See: https://dom.spec.whatwg.org/#dom-namednodemap-length
         """
         ...
     def item(self, index: int) -> Attr | None:
         """The `item` method of `NamedNodeMap`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/NamedNodeMap.html#item
         See: https://dom.spec.whatwg.org/#dom-namednodemap-item
         """
         ...
     def get_named_item(self, qualified_name: str) -> Attr | None:
         """The `getNamedItem` method of `NamedNodeMap`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/NamedNodeMap.html#getNamedItem
         See: https://dom.spec.whatwg.org/#dom-namednodemap-getnameditem
         """
         ...
     def get_named_item_ns(self, namespace_uri: str | None, local_name: str) -> Attr | None:
         """The `getNamedItemNS` method of `NamedNodeMap`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/NamedNodeMap.html#getNamedItemNS
         See: https://dom.spec.whatwg.org/#dom-namednodemap-getnameditemns
         """
         ...
     def set_named_item(self, attr: Attr) -> Attr | None:
         """The `setNamedItem` method of `NamedNodeMap`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/NamedNodeMap.html#setNamedItem
         See: https://dom.spec.whatwg.org/#dom-namednodemap-setnameditem
         """
         ...
     def set_named_item_ns(self, attr: Attr) -> Attr | None:
         """The `setNamedItemNS` method of `NamedNodeMap`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/NamedNodeMap.html#setNamedItemNS
         See: https://dom.spec.whatwg.org/#dom-namednodemap-setnameditemns
         """
         ...
     def remove_named_item(self, qualified_name: str) -> Attr:
         """The `removeNamedItem` method of `NamedNodeMap`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/NamedNodeMap.html#removeNamedItem
         See: https://dom.spec.whatwg.org/#dom-namednodemap-removenameditem
         """
         ...
     def remove_named_item_ns(self, namespace_uri: str | None, local_name: str) -> Attr:
         """The `removeNamedItemNS` method of `NamedNodeMap`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/NamedNodeMap.html#removeNamedItemNS
         See: https://dom.spec.whatwg.org/#dom-namednodemap-removenameditemns
         """
         ...
@@ -1266,7 +1266,7 @@ class NamedNodeMap:
 class NodeFilter:
     """The `NodeFilter` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/NodeFilter.html
     See: https://dom.spec.whatwg.org/#interface-nodefilter
     See: https://developer.mozilla.org/en-US/docs/Web/API/NodeFilter
     """
@@ -1290,7 +1290,7 @@ class NodeFilter:
 class NodeIterator:
     """The `NodeIterator` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/NodeIterator.html
     See: https://dom.spec.whatwg.org/#interface-nodeiterator
     See: https://developer.mozilla.org/en-US/docs/Web/API/NodeIterator
     """
@@ -1298,7 +1298,7 @@ class NodeIterator:
     def root(self) -> Node:
         """The `root` property of `NodeIterator`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/NodeIterator.html#root
         See: https://dom.spec.whatwg.org/#dom-nodeiterator-root
         """
         ...
@@ -1306,7 +1306,7 @@ class NodeIterator:
     def reference_node(self) -> Node | None:
         """The `referenceNode` property of `NodeIterator`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/NodeIterator.html#referenceNode
         See: https://dom.spec.whatwg.org/#dom-nodeiterator-referencenode
         """
         ...
@@ -1314,7 +1314,7 @@ class NodeIterator:
     def pointer_before_reference_node(self) -> bool:
         """The `pointerBeforeReferenceNode` property of `NodeIterator`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/NodeIterator.html#pointerBeforeReferenceNode
         See: https://dom.spec.whatwg.org/#dom-nodeiterator-pointerbeforereferencenode
         """
         ...
@@ -1322,28 +1322,28 @@ class NodeIterator:
     def what_to_show(self) -> int:
         """The `whatToShow` property of `NodeIterator`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/NodeIterator.html#whatToShow
         See: https://dom.spec.whatwg.org/#dom-nodeiterator-whattoshow
         """
         ...
     def next_node(self) -> Node | None:
         """The `nextNode` method of `NodeIterator`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/NodeIterator.html#nextNode
         See: https://dom.spec.whatwg.org/#dom-nodeiterator-nextnode
         """
         ...
     def previous_node(self) -> Node | None:
         """The `previousNode` method of `NodeIterator`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/NodeIterator.html#previousNode
         See: https://dom.spec.whatwg.org/#dom-nodeiterator-previousnode
         """
         ...
     def detach(self) -> None:
         """The `detach` method of `NodeIterator`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/NodeIterator.html#detach
         See: https://dom.spec.whatwg.org/#dom-nodeiterator-detach
         """
         ...
@@ -1363,7 +1363,7 @@ class NodeList:
     first = children.item(0)
     ```
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/NodeList.html
     See: https://dom.spec.whatwg.org/#interface-nodelist
     See: https://developer.mozilla.org/en-US/docs/Web/API/NodeList
     """
@@ -1377,7 +1377,7 @@ class NodeList:
         first = list.item(0)
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/NodeList.html#item
         See: https://dom.spec.whatwg.org/#dom-nodelist-item
         See: https://developer.mozilla.org/en-US/docs/Web/API/NodeList/item
         """
@@ -1393,7 +1393,7 @@ class NodeList:
         count = list.length
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/NodeList.html#length
         See: https://dom.spec.whatwg.org/#dom-nodelist-length
         See: https://developer.mozilla.org/en-US/docs/Web/API/NodeList/length
         """
@@ -1402,7 +1402,7 @@ class NodeList:
 class TreeWalker:
     """The `TreeWalker` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/TreeWalker.html
     See: https://dom.spec.whatwg.org/#interface-treewalker
     See: https://developer.mozilla.org/en-US/docs/Web/API/TreeWalker
     """
@@ -1410,7 +1410,7 @@ class TreeWalker:
     def root(self) -> Node:
         """The `root` property of `TreeWalker`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/TreeWalker.html#root
         See: https://dom.spec.whatwg.org/#dom-treewalker-root
         """
         ...
@@ -1418,7 +1418,7 @@ class TreeWalker:
     def what_to_show(self) -> int:
         """The `whatToShow` property of `TreeWalker`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/TreeWalker.html#whatToShow
         See: https://dom.spec.whatwg.org/#dom-treewalker-whattoshow
         """
         ...
@@ -1426,7 +1426,7 @@ class TreeWalker:
     def current_node(self) -> Node:
         """The `currentNode` property of `TreeWalker`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/TreeWalker.html#currentNode
         See: https://dom.spec.whatwg.org/#dom-treewalker-currentnode
         """
         ...
@@ -1436,49 +1436,49 @@ class TreeWalker:
     def parent_node(self) -> Node | None:
         """The `parentNode` method of `TreeWalker`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/TreeWalker.html#parentNode
         See: https://dom.spec.whatwg.org/#dom-treewalker-parentnode
         """
         ...
     def first_child(self) -> Node | None:
         """The `firstChild` method of `TreeWalker`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/TreeWalker.html#firstChild
         See: https://dom.spec.whatwg.org/#dom-treewalker-firstchild
         """
         ...
     def last_child(self) -> Node | None:
         """The `lastChild` method of `TreeWalker`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/TreeWalker.html#lastChild
         See: https://dom.spec.whatwg.org/#dom-treewalker-lastchild
         """
         ...
     def previous_sibling(self) -> Node | None:
         """The `previousSibling` method of `TreeWalker`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/TreeWalker.html#previousSibling
         See: https://dom.spec.whatwg.org/#dom-treewalker-previoussibling
         """
         ...
     def next_sibling(self) -> Node | None:
         """The `nextSibling` method of `TreeWalker`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/TreeWalker.html#nextSibling
         See: https://dom.spec.whatwg.org/#dom-treewalker-nextsibling
         """
         ...
     def previous_node(self) -> Node | None:
         """The `previousNode` method of `TreeWalker`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/TreeWalker.html#previousNode
         See: https://dom.spec.whatwg.org/#dom-treewalker-previousnode
         """
         ...
     def next_node(self) -> Node | None:
         """The `nextNode` method of `TreeWalker`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/TreeWalker.html#nextNode
         See: https://dom.spec.whatwg.org/#dom-treewalker-nextnode
         """
         ...
@@ -1486,7 +1486,7 @@ class TreeWalker:
 class ValidityState:
     """The `ValidityState` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/ValidityState.html
     See: https://html.spec.whatwg.org/#interface-validitystate
     See: https://developer.mozilla.org/en-US/docs/Web/API/ValidityState
     """
@@ -1494,7 +1494,7 @@ class ValidityState:
     def value_missing(self) -> bool:
         """The `valueMissing` property of `ValidityState`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ValidityState.html#valueMissing
         See: https://html.spec.whatwg.org/#dom-validitystate-valuemissing
         """
         ...
@@ -1502,7 +1502,7 @@ class ValidityState:
     def type_mismatch(self) -> bool:
         """The `typeMismatch` property of `ValidityState`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ValidityState.html#typeMismatch
         See: https://html.spec.whatwg.org/#dom-validitystate-typemismatch
         """
         ...
@@ -1510,7 +1510,7 @@ class ValidityState:
     def pattern_mismatch(self) -> bool:
         """The `patternMismatch` property of `ValidityState`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ValidityState.html#patternMismatch
         See: https://html.spec.whatwg.org/#dom-validitystate-patternmismatch
         """
         ...
@@ -1518,7 +1518,7 @@ class ValidityState:
     def too_short(self) -> bool:
         """The `tooShort` property of `ValidityState`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ValidityState.html#tooShort
         See: https://html.spec.whatwg.org/#dom-validitystate-tooshort
         """
         ...
@@ -1526,7 +1526,7 @@ class ValidityState:
     def too_long(self) -> bool:
         """The `tooLong` property of `ValidityState`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ValidityState.html#tooLong
         See: https://html.spec.whatwg.org/#dom-validitystate-toolong
         """
         ...
@@ -1534,7 +1534,7 @@ class ValidityState:
     def range_underflow(self) -> bool:
         """The `rangeUnderflow` property of `ValidityState`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ValidityState.html#rangeUnderflow
         See: https://html.spec.whatwg.org/#dom-validitystate-rangeunderflow
         """
         ...
@@ -1542,7 +1542,7 @@ class ValidityState:
     def range_overflow(self) -> bool:
         """The `rangeOverflow` property of `ValidityState`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ValidityState.html#rangeOverflow
         See: https://html.spec.whatwg.org/#dom-validitystate-rangeoverflow
         """
         ...
@@ -1550,7 +1550,7 @@ class ValidityState:
     def step_mismatch(self) -> bool:
         """The `stepMismatch` property of `ValidityState`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ValidityState.html#stepMismatch
         See: https://html.spec.whatwg.org/#dom-validitystate-stepmismatch
         """
         ...
@@ -1558,7 +1558,7 @@ class ValidityState:
     def bad_input(self) -> bool:
         """The `badInput` property of `ValidityState`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ValidityState.html#badInput
         See: https://html.spec.whatwg.org/#dom-validitystate-badinput
         """
         ...
@@ -1566,7 +1566,7 @@ class ValidityState:
     def custom_error(self) -> bool:
         """The `customError` property of `ValidityState`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ValidityState.html#customError
         See: https://html.spec.whatwg.org/#dom-validitystate-customerror
         """
         ...
@@ -1574,7 +1574,7 @@ class ValidityState:
     def valid(self) -> bool:
         """The `valid` property of `ValidityState`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ValidityState.html#valid
         See: https://html.spec.whatwg.org/#dom-validitystate-valid
         """
         ...
@@ -1659,7 +1659,7 @@ def system() -> FontSource:
 class AbortSignal(EventTarget):
     """The `AbortSignal` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/AbortSignal.html
     See: https://dom.spec.whatwg.org/#interface-abortsignal
     See: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal
     """
@@ -1667,7 +1667,7 @@ class AbortSignal(EventTarget):
     def any(document: Document, signals: Sequence[AbortSignal]) -> AbortSignal:
         """The `any` method of `AbortSignal`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/AbortSignal.html#any
         See: https://dom.spec.whatwg.org/#dom-abortsignal-any
         """
         ...
@@ -1675,7 +1675,7 @@ class AbortSignal(EventTarget):
     def aborted(self) -> bool:
         """The `aborted` property of `AbortSignal`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/AbortSignal.html#aborted
         See: https://dom.spec.whatwg.org/#dom-abortsignal-aborted
         """
         ...
@@ -1699,14 +1699,14 @@ class CustomEvent(Event):
 class FormDataEvent(Event):
     """The `FormDataEvent` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/FormDataEvent.html
     See: https://dom.spec.whatwg.org/#interface-formdataevent
     See: https://developer.mozilla.org/en-US/docs/Web/API/FormDataEvent
     """
     def __init__(self, type: str, event_init_dict: FormDataEventInit) -> None:
         """The `constructor` constructor of `FormDataEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/FormDataEvent.html#constructor
         See: https://dom.spec.whatwg.org/#dom-formdataevent-formdataevent
         """
         ...
@@ -1714,7 +1714,7 @@ class FormDataEvent(Event):
     def form_data(self) -> FormData:
         """The `formData` property of `FormDataEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/FormDataEvent.html#formData
         See: https://dom.spec.whatwg.org/#dom-formdataevent-formdata
         """
         ...
@@ -1722,21 +1722,21 @@ class FormDataEvent(Event):
 class HTMLFormControlsCollection(HTMLCollection):
     """The `HTMLFormControlsCollection` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLFormControlsCollection.html
     See: https://html.spec.whatwg.org/#interface-htmlformcontrolscollection
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormControlsCollection
     """
     def named_item(self, name: str) -> RadioNodeList | Element | None:
         """The `namedItem` method of `HTMLFormControlsCollection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormControlsCollection.html#namedItem
         See: https://html.spec.whatwg.org/#dom-htmlformcontrolscollection-nameditem
         """
         ...
     def item(self, index: int) -> HTMLElement | None:
         """The `item` method of `HTMLFormControlsCollection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormControlsCollection.html#item
         See: https://html.spec.whatwg.org/#dom-htmlformcontrolscollection-item
         """
         ...
@@ -1744,7 +1744,7 @@ class HTMLFormControlsCollection(HTMLCollection):
 class HTMLOptionsCollection(HTMLCollection):
     """The `HTMLOptionsCollection` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLOptionsCollection.html
     See: https://html.spec.whatwg.org/#interface-htmloptionscollection
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLOptionsCollection
     """
@@ -1752,7 +1752,7 @@ class HTMLOptionsCollection(HTMLCollection):
     def length(self) -> int:
         """The `length` property of `HTMLOptionsCollection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOptionsCollection.html#length
         See: https://html.spec.whatwg.org/#dom-htmloptionscollection-length
         """
         ...
@@ -1762,14 +1762,14 @@ class HTMLOptionsCollection(HTMLCollection):
     def add(self, element: HTMLOptionElement | HTMLOptGroupElement, before: HTMLElement | int | None = None) -> None:
         """The `add` method of `HTMLOptionsCollection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOptionsCollection.html#add
         See: https://html.spec.whatwg.org/#dom-htmloptionscollection-add
         """
         ...
     def remove(self, index: int) -> None:
         """The `remove` method of `HTMLOptionsCollection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOptionsCollection.html#remove
         See: https://html.spec.whatwg.org/#dom-htmloptionscollection-remove
         """
         ...
@@ -1777,7 +1777,7 @@ class HTMLOptionsCollection(HTMLCollection):
     def selected_index(self) -> int:
         """The `selectedIndex` property of `HTMLOptionsCollection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOptionsCollection.html#selectedIndex
         See: https://html.spec.whatwg.org/#dom-htmloptionscollection-selectedindex
         """
         ...
@@ -1787,21 +1787,21 @@ class HTMLOptionsCollection(HTMLCollection):
     def item(self, index: int) -> HTMLOptionElement | None:
         """The `item` method of `HTMLOptionsCollection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOptionsCollection.html#item
         See: https://html.spec.whatwg.org/#dom-htmloptionscollection-item
         """
         ...
     def named_item(self, name: str) -> HTMLOptionElement | None:
         """The `namedItem` method of `HTMLOptionsCollection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOptionsCollection.html#namedItem
         See: https://html.spec.whatwg.org/#dom-htmloptionscollection-nameditem
         """
         ...
     def set_item(self, index: int, option: HTMLOptionElement | None) -> None:
         """The `setItem` method of `HTMLOptionsCollection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOptionsCollection.html#setItem
         See: https://html.spec.whatwg.org/#dom-htmloptionscollection-setitem
         """
         ...
@@ -1921,7 +1921,7 @@ class Node(EventTarget):
         kind = node.node_type
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#nodeType
         See: https://dom.spec.whatwg.org/#dom-node-nodetype
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeType
         """
@@ -1955,7 +1955,7 @@ class Node(EventTarget):
         base = node.base_uri
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#baseURI
         See: https://dom.spec.whatwg.org/#dom-node-baseuri
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/baseURI
         """
@@ -1971,7 +1971,7 @@ class Node(EventTarget):
         connected = node.is_connected
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#isConnected
         See: https://dom.spec.whatwg.org/#dom-node-isconnected
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/isConnected
         """
@@ -1987,7 +1987,7 @@ class Node(EventTarget):
         owner = node.owner_document
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#ownerDocument
         See: https://dom.spec.whatwg.org/#dom-node-ownerdocument
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/ownerDocument
         """
@@ -2003,7 +2003,7 @@ class Node(EventTarget):
         root = node.get_root_node()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#getRootNode
         See: https://dom.spec.whatwg.org/#dom-node-getrootnode
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/getRootNode
         """
@@ -2019,7 +2019,7 @@ class Node(EventTarget):
         parent = node.parent_node
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#parentNode
         See: https://dom.spec.whatwg.org/#dom-node-parentnode
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/parentNode
         """
@@ -2035,7 +2035,7 @@ class Node(EventTarget):
         parent = node.parent_element
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#parentElement
         See: https://dom.spec.whatwg.org/#dom-node-parentelement
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/parentElement
         """
@@ -2067,7 +2067,7 @@ class Node(EventTarget):
         children = node.child_nodes
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#childNodes
         See: https://dom.spec.whatwg.org/#dom-node-childnodes
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/childNodes
         """
@@ -2099,7 +2099,7 @@ class Node(EventTarget):
         last = node.last_child
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#lastChild
         See: https://dom.spec.whatwg.org/#dom-node-lastchild
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/lastChild
         """
@@ -2115,7 +2115,7 @@ class Node(EventTarget):
         before = node.previous_sibling
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#previousSibling
         See: https://dom.spec.whatwg.org/#dom-node-previoussibling
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/previousSibling
         """
@@ -2131,7 +2131,7 @@ class Node(EventTarget):
         after = node.next_sibling
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#nextSibling
         See: https://dom.spec.whatwg.org/#dom-node-nextsibling
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/nextSibling
         """
@@ -2148,7 +2148,7 @@ class Node(EventTarget):
         value = node.node_value
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#nodeValue
         See: https://dom.spec.whatwg.org/#dom-node-nodevalue
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeValue
         """
@@ -2172,7 +2172,7 @@ class Node(EventTarget):
         element.text_content = "Saved"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#textContent
         See: https://dom.spec.whatwg.org/#dom-node-textcontent
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent
         """
@@ -2189,7 +2189,7 @@ class Node(EventTarget):
         node.normalize()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#normalize
         See: https://dom.spec.whatwg.org/#dom-node-normalize
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/normalize
         """
@@ -2208,7 +2208,7 @@ class Node(EventTarget):
         copy = node.clone_node(True)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#cloneNode
         See: https://dom.spec.whatwg.org/#dom-node-clonenode
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/cloneNode
         """
@@ -2224,7 +2224,7 @@ class Node(EventTarget):
         same = node.is_equal_node(other)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#isEqualNode
         See: https://dom.spec.whatwg.org/#dom-node-isequalnode
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/isEqualNode
         """
@@ -2240,7 +2240,7 @@ class Node(EventTarget):
         same = node.is_same_node(other)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#isSameNode
         See: https://dom.spec.whatwg.org/#dom-node-issamenode
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/isSameNode
         """
@@ -2263,7 +2263,7 @@ class Node(EventTarget):
         position = node.compare_document_position(other)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#compareDocumentPosition
         See: https://dom.spec.whatwg.org/#dom-node-comparedocumentposition
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/compareDocumentPosition
         """
@@ -2278,7 +2278,7 @@ class Node(EventTarget):
         inside = list.contains(item)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#contains
         See: https://dom.spec.whatwg.org/#dom-node-contains
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/contains
         """
@@ -2293,7 +2293,7 @@ class Node(EventTarget):
         prefix = node.lookup_prefix("http://www.w3.org/2000/svg")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#lookupPrefix
         See: https://dom.spec.whatwg.org/#dom-node-lookupprefix
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/lookupPrefix
         """
@@ -2308,7 +2308,7 @@ class Node(EventTarget):
         uri = node.lookup_namespace_uri("svg")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#lookupNamespaceURI
         See: https://dom.spec.whatwg.org/#dom-node-lookupnamespaceuri
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/lookupNamespaceURI
         """
@@ -2323,7 +2323,7 @@ class Node(EventTarget):
         is_default = node.is_default_namespace("http://www.w3.org/1999/xhtml")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#isDefaultNamespace
         See: https://dom.spec.whatwg.org/#dom-node-isdefaultnamespace
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/isDefaultNamespace
         """
@@ -2343,7 +2343,7 @@ class Node(EventTarget):
         list.insert_before(item, first)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#insertBefore
         See: https://dom.spec.whatwg.org/#dom-node-insertbefore
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/insertBefore
         """
@@ -2380,7 +2380,7 @@ class Node(EventTarget):
         old = list.replace_child(item, old_item)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#replaceChild
         See: https://dom.spec.whatwg.org/#dom-node-replacechild
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/replaceChild
         """
@@ -2397,7 +2397,7 @@ class Node(EventTarget):
         removed = list.remove_child(item)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Node.html
+        See: https://daftscientist.github.io/margen/python/reference/Node.html#removeChild
         See: https://dom.spec.whatwg.org/#dom-node-removechild
         See: https://developer.mozilla.org/en-US/docs/Web/API/Node/removeChild
         """
@@ -2406,7 +2406,7 @@ class Node(EventTarget):
 class RadioNodeList(NodeList):
     """The `RadioNodeList` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/RadioNodeList.html
     See: https://html.spec.whatwg.org/#interface-radionodelist
     See: https://developer.mozilla.org/en-US/docs/Web/API/RadioNodeList
     """
@@ -2414,7 +2414,7 @@ class RadioNodeList(NodeList):
     def value(self) -> str:
         """The `value` property of `RadioNodeList`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/RadioNodeList.html#value
         See: https://html.spec.whatwg.org/#dom-radionodelist-value
         """
         ...
@@ -2425,14 +2425,14 @@ class RadioNodeList(NodeList):
 class Range(AbstractRange):
     """A part of a document between two points.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/Range.html
     See: https://dom.spec.whatwg.org/#interface-range
     See: https://developer.mozilla.org/en-US/docs/Web/API/Range
     """
     def __init__(self, document: Document) -> None:
         """The `constructor` constructor of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#constructor
         See: https://dom.spec.whatwg.org/#dom-range-range
         """
         ...
@@ -2440,70 +2440,70 @@ class Range(AbstractRange):
     def common_ancestor_container(self) -> Node | None:
         """The `commonAncestorContainer` property of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#commonAncestorContainer
         See: https://dom.spec.whatwg.org/#dom-range-commonancestorcontainer
         """
         ...
     def set_start(self, node: Node, offset: int) -> None:
         """The `setStart` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#setStart
         See: https://dom.spec.whatwg.org/#dom-range-setstart
         """
         ...
     def set_end(self, node: Node, offset: int) -> None:
         """The `setEnd` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#setEnd
         See: https://dom.spec.whatwg.org/#dom-range-setend
         """
         ...
     def set_start_before(self, node: Node) -> None:
         """The `setStartBefore` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#setStartBefore
         See: https://dom.spec.whatwg.org/#dom-range-setstartbefore
         """
         ...
     def set_start_after(self, node: Node) -> None:
         """The `setStartAfter` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#setStartAfter
         See: https://dom.spec.whatwg.org/#dom-range-setstartafter
         """
         ...
     def set_end_before(self, node: Node) -> None:
         """The `setEndBefore` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#setEndBefore
         See: https://dom.spec.whatwg.org/#dom-range-setendbefore
         """
         ...
     def set_end_after(self, node: Node) -> None:
         """The `setEndAfter` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#setEndAfter
         See: https://dom.spec.whatwg.org/#dom-range-setendafter
         """
         ...
     def collapse(self, to_start: bool = False) -> None:
         """The `collapse` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#collapse
         See: https://dom.spec.whatwg.org/#dom-range-collapse
         """
         ...
     def select_node(self, node: Node) -> None:
         """The `selectNode` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#selectNode
         See: https://dom.spec.whatwg.org/#dom-range-selectnode
         """
         ...
     def select_node_contents(self, node: Node) -> None:
         """The `selectNodeContents` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#selectNodeContents
         See: https://dom.spec.whatwg.org/#dom-range-selectnodecontents
         """
         ...
@@ -2514,77 +2514,77 @@ class Range(AbstractRange):
     def compare_boundary_points(self, how: int, source_range: Range) -> int:
         """The `compareBoundaryPoints` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#compareBoundaryPoints
         See: https://dom.spec.whatwg.org/#dom-range-compareboundarypoints
         """
         ...
     def delete_contents(self) -> None:
         """The `deleteContents` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#deleteContents
         See: https://dom.spec.whatwg.org/#dom-range-deletecontents
         """
         ...
     def extract_contents(self) -> DocumentFragment:
         """The `extractContents` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#extractContents
         See: https://dom.spec.whatwg.org/#dom-range-extractcontents
         """
         ...
     def clone_contents(self) -> DocumentFragment:
         """The `cloneContents` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#cloneContents
         See: https://dom.spec.whatwg.org/#dom-range-clonecontents
         """
         ...
     def insert_node(self, node: Node) -> None:
         """The `insertNode` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#insertNode
         See: https://dom.spec.whatwg.org/#dom-range-insertnode
         """
         ...
     def surround_contents(self, new_parent: Node) -> None:
         """The `surroundContents` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#surroundContents
         See: https://dom.spec.whatwg.org/#dom-range-surroundcontents
         """
         ...
     def clone_range(self) -> Range:
         """The `cloneRange` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#cloneRange
         See: https://dom.spec.whatwg.org/#dom-range-clonerange
         """
         ...
     def detach(self) -> None:
         """The `detach` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#detach
         See: https://dom.spec.whatwg.org/#dom-range-detach
         """
         ...
     def is_point_in_range(self, node: Node, offset: int) -> bool:
         """The `isPointInRange` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#isPointInRange
         See: https://dom.spec.whatwg.org/#dom-range-ispointinrange
         """
         ...
     def compare_point(self, node: Node, offset: int) -> int:
         """The `comparePoint` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#comparePoint
         See: https://dom.spec.whatwg.org/#dom-range-comparepoint
         """
         ...
     def intersects_node(self, node: Node) -> bool:
         """The `intersectsNode` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#intersectsNode
         See: https://dom.spec.whatwg.org/#dom-range-intersectsnode
         """
         ...
@@ -2593,7 +2593,7 @@ class Range(AbstractRange):
 
         Needs the Layout engine (and Style) in the window.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#expand
         See: https://dom.spec.whatwg.org/#dom-range-expand
         See: https://developer.mozilla.org/en-US/docs/Web/API/Range/expand
         """
@@ -2601,7 +2601,7 @@ class Range(AbstractRange):
     def compare_node(self, node: Node) -> int:
         """The `compareNode` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#compareNode
         See: https://dom.spec.whatwg.org/#dom-range-comparenode
         """
         ...
@@ -2614,7 +2614,7 @@ class Range(AbstractRange):
 
         Needs the Layout engine (and Style) in the window.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html
         See: https://drafts.csswg.org/cssom-view/#dom-range-getclientrects
         """
         ...
@@ -2623,21 +2623,21 @@ class Range(AbstractRange):
 
         Needs the Layout engine (and Style) in the window.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html
         See: https://drafts.csswg.org/cssom-view/#dom-range-getboundingclientrect
         """
         ...
     def create_contextual_fragment(self, fragment: str) -> DocumentFragment:
         """The `createContextualFragment` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#createContextualFragment
         See: https://html.spec.whatwg.org/#dom-range-createcontextualfragment
         """
         ...
     def __str__(self) -> str:
         """The `toString` method of `Range`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#toString
         See: https://dom.spec.whatwg.org/#dom-range-tostring
         """
         ...
@@ -2645,14 +2645,14 @@ class Range(AbstractRange):
 class StaticRange(AbstractRange):
     """The `StaticRange` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/StaticRange.html
     See: https://dom.spec.whatwg.org/#interface-staticrange
     See: https://developer.mozilla.org/en-US/docs/Web/API/StaticRange
     """
     def __init__(self, *, start_container: Node, start_offset: int, end_container: Node, end_offset: int) -> None:
         """The `constructor` constructor of `StaticRange`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/StaticRange.html#constructor
         See: https://dom.spec.whatwg.org/#dom-staticrange-staticrange
         """
         ...
@@ -2660,14 +2660,14 @@ class StaticRange(AbstractRange):
 class SubmitEvent(Event):
     """The `SubmitEvent` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/SubmitEvent.html
     See: https://html.spec.whatwg.org/#interface-submitevent
     See: https://developer.mozilla.org/en-US/docs/Web/API/SubmitEvent
     """
     def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, submitter: HTMLElement | None = None) -> None:
         """The `constructor` constructor of `SubmitEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/SubmitEvent.html#constructor
         See: https://html.spec.whatwg.org/#dom-submitevent-submitevent
         """
         ...
@@ -2675,7 +2675,7 @@ class SubmitEvent(Event):
     def submitter(self) -> HTMLElement | None:
         """The `submitter` property of `SubmitEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/SubmitEvent.html#submitter
         See: https://html.spec.whatwg.org/#dom-submitevent-submitter
         """
         ...
@@ -2683,14 +2683,14 @@ class SubmitEvent(Event):
 class ToggleEvent(Event):
     """The `ToggleEvent` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/ToggleEvent.html
     See: https://dom.spec.whatwg.org/#interface-toggleevent
     See: https://developer.mozilla.org/en-US/docs/Web/API/ToggleEvent
     """
     def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, old_state: str = "", new_state: str = "", source: Element | None = None) -> None:
         """The `constructor` constructor of `ToggleEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ToggleEvent.html#constructor
         See: https://dom.spec.whatwg.org/#dom-toggleevent-toggleevent
         """
         ...
@@ -2698,7 +2698,7 @@ class ToggleEvent(Event):
     def old_state(self) -> str:
         """The `oldState` property of `ToggleEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ToggleEvent.html#oldState
         See: https://dom.spec.whatwg.org/#dom-toggleevent-oldstate
         """
         ...
@@ -2706,7 +2706,7 @@ class ToggleEvent(Event):
     def new_state(self) -> str:
         """The `newState` property of `ToggleEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ToggleEvent.html#newState
         See: https://dom.spec.whatwg.org/#dom-toggleevent-newstate
         """
         ...
@@ -2714,7 +2714,7 @@ class ToggleEvent(Event):
     def source(self) -> Element | None:
         """The `source` property of `ToggleEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ToggleEvent.html#source
         See: https://dom.spec.whatwg.org/#dom-toggleevent-source
         """
         ...
@@ -2762,7 +2762,7 @@ class Window(EventTarget):
 
         Returns: the new window, with its document parsed.
 
-        Raises: `ValueError` for a size or a pixel ratio of zero; `TypeError` for an unknown content type, media type or colour scheme; `margen.SyntaxError_` for a base URL that is not one; `margen.NotSupportedError` for an engine this version does not have.
+        Raises: `ValueError` for a size or a pixel ratio of zero; `TypeError` for an unknown content type, media type or colour scheme; `margen.DOMSyntaxError` for a base URL that is not one; `margen.NotSupportedError` for an engine this version does not have.
 
         Example:
         ```python
@@ -2884,7 +2884,7 @@ class Window(EventTarget):
         size = style.get_property_value("font-size")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Window.html
+        See: https://daftscientist.github.io/margen/python/reference/Window.html#getComputedStyle
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
@@ -3031,7 +3031,7 @@ class Window(EventTarget):
 class Attr(Node):
     """The `Attr` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/Attr.html
     See: https://dom.spec.whatwg.org/#interface-attr
     See: https://developer.mozilla.org/en-US/docs/Web/API/Attr
     """
@@ -3039,7 +3039,7 @@ class Attr(Node):
     def namespace_uri(self) -> str | None:
         """The `namespaceURI` property of `Attr`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Attr.html#namespaceURI
         See: https://dom.spec.whatwg.org/#dom-attr-namespaceuri
         """
         ...
@@ -3047,7 +3047,7 @@ class Attr(Node):
     def prefix(self) -> str | None:
         """The `prefix` property of `Attr`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Attr.html#prefix
         See: https://dom.spec.whatwg.org/#dom-attr-prefix
         """
         ...
@@ -3055,7 +3055,7 @@ class Attr(Node):
     def local_name(self) -> str:
         """The `localName` property of `Attr`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Attr.html#localName
         See: https://dom.spec.whatwg.org/#dom-attr-localname
         """
         ...
@@ -3063,7 +3063,7 @@ class Attr(Node):
     def name(self) -> str:
         """The `name` property of `Attr`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Attr.html#name
         See: https://dom.spec.whatwg.org/#dom-attr-name
         """
         ...
@@ -3071,7 +3071,7 @@ class Attr(Node):
     def value(self) -> str:
         """The `value` property of `Attr`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Attr.html#value
         See: https://dom.spec.whatwg.org/#dom-attr-value
         """
         ...
@@ -3082,7 +3082,7 @@ class Attr(Node):
     def owner_element(self) -> Element | None:
         """The `ownerElement` property of `Attr`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Attr.html#ownerElement
         See: https://dom.spec.whatwg.org/#dom-attr-ownerelement
         """
         ...
@@ -3090,7 +3090,7 @@ class Attr(Node):
     def specified(self) -> bool:
         """The `specified` property of `Attr`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Attr.html#specified
         See: https://dom.spec.whatwg.org/#dom-attr-specified
         """
         ...
@@ -3098,7 +3098,7 @@ class Attr(Node):
 class CharacterData(Node):
     """The `CharacterData` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/CharacterData.html
     See: https://dom.spec.whatwg.org/#interface-characterdata
     See: https://developer.mozilla.org/en-US/docs/Web/API/CharacterData
     """
@@ -3106,7 +3106,7 @@ class CharacterData(Node):
     def data(self) -> str:
         """The `data` property of `CharacterData`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/CharacterData.html#data
         See: https://dom.spec.whatwg.org/#dom-characterdata-data
         """
         ...
@@ -3117,70 +3117,70 @@ class CharacterData(Node):
     def length(self) -> int:
         """The `length` property of `CharacterData`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/CharacterData.html#length
         See: https://dom.spec.whatwg.org/#dom-characterdata-length
         """
         ...
     def substring_data(self, offset: int, count: int) -> str:
         """The `substringData` method of `CharacterData`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/CharacterData.html#substringData
         See: https://dom.spec.whatwg.org/#dom-characterdata-substringdata
         """
         ...
     def append_data(self, data: str) -> None:
         """The `appendData` method of `CharacterData`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/CharacterData.html#appendData
         See: https://dom.spec.whatwg.org/#dom-characterdata-appenddata
         """
         ...
     def insert_data(self, offset: int, data: str) -> None:
         """The `insertData` method of `CharacterData`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/CharacterData.html#insertData
         See: https://dom.spec.whatwg.org/#dom-characterdata-insertdata
         """
         ...
     def delete_data(self, offset: int, count: int) -> None:
         """The `deleteData` method of `CharacterData`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/CharacterData.html#deleteData
         See: https://dom.spec.whatwg.org/#dom-characterdata-deletedata
         """
         ...
     def replace_data(self, offset: int, count: int, data: str) -> None:
         """The `replaceData` method of `CharacterData`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/CharacterData.html#replaceData
         See: https://dom.spec.whatwg.org/#dom-characterdata-replacedata
         """
         ...
     def before(self, *nodes: Node | str) -> None:
         """The `before` method of `CharacterData`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/CharacterData.html#before
         See: https://dom.spec.whatwg.org/#dom-childnode-before
         """
         ...
     def after(self, *nodes: Node | str) -> None:
         """The `after` method of `CharacterData`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/CharacterData.html#after
         See: https://dom.spec.whatwg.org/#dom-childnode-after
         """
         ...
     def replace_with(self, *nodes: Node | str) -> None:
         """The `replaceWith` method of `CharacterData`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/CharacterData.html#replaceWith
         See: https://dom.spec.whatwg.org/#dom-childnode-replacewith
         """
         ...
     def remove(self) -> None:
         """The `remove` method of `CharacterData`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/CharacterData.html#remove
         See: https://dom.spec.whatwg.org/#dom-childnode-remove
         """
         ...
@@ -3188,7 +3188,7 @@ class CharacterData(Node):
     def previous_element_sibling(self) -> Element | None:
         """The `previousElementSibling` property of `CharacterData`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/CharacterData.html#previousElementSibling
         See: https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-previouselementsibling
         """
         ...
@@ -3196,7 +3196,7 @@ class CharacterData(Node):
     def next_element_sibling(self) -> Element | None:
         """The `nextElementSibling` property of `CharacterData`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/CharacterData.html#nextElementSibling
         See: https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-nextelementsibling
         """
         ...
@@ -3257,7 +3257,7 @@ class Document(Node):
         implementation = document.implementation
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#implementation
         See: https://dom.spec.whatwg.org/#dom-document-implementation
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/implementation
         """
@@ -3274,7 +3274,7 @@ class Document(Node):
         address = document.url
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#URL
         See: https://dom.spec.whatwg.org/#dom-document-url
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/URL
         """
@@ -3290,7 +3290,7 @@ class Document(Node):
         address = document.document_uri
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#documentURI
         See: https://dom.spec.whatwg.org/#dom-document-documenturi
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/documentURI
         """
@@ -3307,7 +3307,7 @@ class Document(Node):
         mode = document.compat_mode
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#compatMode
         See: https://dom.spec.whatwg.org/#dom-document-compatmode
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/compatMode
         """
@@ -3324,7 +3324,7 @@ class Document(Node):
         encoding = document.character_set
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#characterSet
         See: https://dom.spec.whatwg.org/#dom-document-characterset
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/characterSet
         """
@@ -3340,7 +3340,7 @@ class Document(Node):
         encoding = document.charset
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#charset
         See: https://dom.spec.whatwg.org/#dom-document-charset
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/charset
         """
@@ -3356,7 +3356,7 @@ class Document(Node):
         encoding = document.input_encoding
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#inputEncoding
         See: https://dom.spec.whatwg.org/#dom-document-inputencoding
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/inputEncoding
         """
@@ -3372,7 +3372,7 @@ class Document(Node):
         type = document.content_type
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#contentType
         See: https://dom.spec.whatwg.org/#dom-document-contenttype
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/contentType
         """
@@ -3388,7 +3388,7 @@ class Document(Node):
         doctype = document.doctype
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#doctype
         See: https://dom.spec.whatwg.org/#dom-document-doctype
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/doctype
         """
@@ -3404,7 +3404,7 @@ class Document(Node):
         root = document.document_element
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#documentElement
         See: https://dom.spec.whatwg.org/#dom-document-documentelement
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/documentElement
         """
@@ -3441,7 +3441,7 @@ class Document(Node):
         circle = document.create_element_ns("http://www.w3.org/2000/svg", "circle")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#createElementNS
         See: https://dom.spec.whatwg.org/#dom-document-createelementns
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createElementNS
         """
@@ -3457,7 +3457,7 @@ class Document(Node):
         count = paragraphs.length
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#getElementsByTagName
         See: https://dom.spec.whatwg.org/#dom-document-getelementsbytagname
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByTagName
         """
@@ -3473,7 +3473,7 @@ class Document(Node):
         count = items.length
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#getElementsByTagNameNS
         See: https://dom.spec.whatwg.org/#dom-document-getelementsbytagnamens
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByTagNameNS
         """
@@ -3489,7 +3489,7 @@ class Document(Node):
         count = items.length
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#getElementsByClassName
         See: https://dom.spec.whatwg.org/#dom-document-getelementsbyclassname
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByClassName
         """
@@ -3505,7 +3505,7 @@ class Document(Node):
         fragment = document.create_document_fragment()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#createDocumentFragment
         See: https://dom.spec.whatwg.org/#dom-document-createdocumentfragment
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createDocumentFragment
         """
@@ -3520,7 +3520,7 @@ class Document(Node):
         text = document.create_text_node("Saved at 10:42")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#createTextNode
         See: https://dom.spec.whatwg.org/#dom-document-createtextnode
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createTextNode
         """
@@ -3539,7 +3539,7 @@ class Document(Node):
         section = drawing.create_cdata_section("a < b")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#createCDATASection
         See: https://dom.spec.whatwg.org/#dom-document-createcdatasection
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createCDATASection
         """
@@ -3554,7 +3554,7 @@ class Document(Node):
         comment = document.create_comment("generated")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#createComment
         See: https://dom.spec.whatwg.org/#dom-document-createcomment
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createComment
         """
@@ -3571,7 +3571,7 @@ class Document(Node):
         instruction = document.create_processing_instruction("margen", "generated")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#createProcessingInstruction
         See: https://dom.spec.whatwg.org/#dom-document-createprocessinginstruction
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createProcessingInstruction
         """
@@ -3590,7 +3590,7 @@ class Document(Node):
         copy = document.import_node(node)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#importNode
         See: https://dom.spec.whatwg.org/#dom-document-importnode
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/importNode
         """
@@ -3608,7 +3608,7 @@ class Document(Node):
         adopted = document.adopt_node(node)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#adoptNode
         See: https://dom.spec.whatwg.org/#dom-document-adoptnode
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/adoptNode
         """
@@ -3626,7 +3626,7 @@ class Document(Node):
         attribute = document.create_attribute("data-id")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#createAttribute
         See: https://dom.spec.whatwg.org/#dom-document-createattribute
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createAttribute
         """
@@ -3643,7 +3643,7 @@ class Document(Node):
         attribute = document.create_attribute_ns("http://www.w3.org/1999/xlink", "xlink:href")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#createAttributeNS
         See: https://dom.spec.whatwg.org/#dom-document-createattributens
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createAttributeNS
         """
@@ -3661,7 +3661,7 @@ class Document(Node):
         event = document.create_event("Event")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#createEvent
         See: https://dom.spec.whatwg.org/#dom-document-createevent
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createEvent
         """
@@ -3677,7 +3677,7 @@ class Document(Node):
         range = document.create_range()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#createRange
         See: https://dom.spec.whatwg.org/#dom-document-createrange
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createRange
         """
@@ -3693,7 +3693,7 @@ class Document(Node):
         iterator = document.create_node_iterator(root)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#createNodeIterator
         See: https://dom.spec.whatwg.org/#dom-document-createnodeiterator
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createNodeIterator
         """
@@ -3709,7 +3709,7 @@ class Document(Node):
         walker = document.create_tree_walker(root)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#createTreeWalker
         See: https://dom.spec.whatwg.org/#dom-document-createtreewalker
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/createTreeWalker
         """
@@ -3725,7 +3725,7 @@ class Document(Node):
         encoding = document.xml_encoding
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#xmlEncoding
         See: https://dom.spec.whatwg.org/#dom-document-xmlencoding
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlEncoding
         """
@@ -3741,7 +3741,7 @@ class Document(Node):
         version = document.xml_version
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#xmlVersion
         See: https://dom.spec.whatwg.org/#dom-document-xmlversion
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlVersion
         """
@@ -3760,7 +3760,7 @@ class Document(Node):
         standalone = document.xml_standalone
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#xmlStandalone
         See: https://dom.spec.whatwg.org/#dom-document-xmlstandalone
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/xmlStandalone
         """
@@ -3783,7 +3783,7 @@ class Document(Node):
         range = document.caret_range_from_point(120, 48)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#caretRangeFromPoint
         See: https://dom.spec.whatwg.org/#dom-document-caretrangefrompoint
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/caretRangeFromPoint
         """
@@ -3798,7 +3798,7 @@ class Document(Node):
         document.aria_notify("Saved")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#ariaNotify
         See: https://dom.spec.whatwg.org/#dom-document-arianotify
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/ariaNotify
         """
@@ -3813,7 +3813,7 @@ class Document(Node):
         document.aria_notify("Saved")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#ariaNotify
         See: https://dom.spec.whatwg.org/#dom-document-arianotify
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/ariaNotify
         """
@@ -3884,7 +3884,7 @@ class Document(Node):
         host = document.domain
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#domain
         See: https://html.spec.whatwg.org/#dom-document-domain
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/domain
         """
@@ -3902,7 +3902,7 @@ class Document(Node):
         state = document.ready_state
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#readyState
         See: https://html.spec.whatwg.org/#dom-document-readystate
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/readyState
         """
@@ -3921,7 +3921,7 @@ class Document(Node):
         document.title = "Report"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#title
         See: https://html.spec.whatwg.org/#dom-document-title
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/title
         """
@@ -3942,7 +3942,7 @@ class Document(Node):
         document.dir = "rtl"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#dir
         See: https://html.spec.whatwg.org/#dom-document-dir
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/dir
         """
@@ -3964,7 +3964,7 @@ class Document(Node):
         body = document.body
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#body
         See: https://html.spec.whatwg.org/#dom-document-body
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/body
         """
@@ -3983,7 +3983,7 @@ class Document(Node):
         head = document.head
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#head
         See: https://html.spec.whatwg.org/#dom-document-head
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/head
         """
@@ -3999,7 +3999,7 @@ class Document(Node):
         images = document.images
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#images
         See: https://html.spec.whatwg.org/#dom-document-images
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/images
         """
@@ -4015,7 +4015,7 @@ class Document(Node):
         embeds = document.embeds
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#embeds
         See: https://html.spec.whatwg.org/#dom-document-embeds
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/embeds
         """
@@ -4031,7 +4031,7 @@ class Document(Node):
         plugins = document.plugins
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#plugins
         See: https://html.spec.whatwg.org/#dom-document-plugins
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/plugins
         """
@@ -4047,7 +4047,7 @@ class Document(Node):
         links = document.links
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#links
         See: https://html.spec.whatwg.org/#dom-document-links
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/links
         """
@@ -4063,7 +4063,7 @@ class Document(Node):
         forms = document.forms
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#forms
         See: https://html.spec.whatwg.org/#dom-document-forms
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/forms
         """
@@ -4079,7 +4079,7 @@ class Document(Node):
         scripts = document.scripts
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#scripts
         See: https://html.spec.whatwg.org/#dom-document-scripts
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/scripts
         """
@@ -4096,7 +4096,7 @@ class Document(Node):
         count = fields.length
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#getElementsByName
         See: https://html.spec.whatwg.org/#dom-document-getelementsbyname
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByName
         """
@@ -4112,7 +4112,7 @@ class Document(Node):
         script = document.current_script
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#currentScript
         See: https://html.spec.whatwg.org/#dom-document-currentscript
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/currentScript
         """
@@ -4127,7 +4127,7 @@ class Document(Node):
         document.close()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#close
         See: https://html.spec.whatwg.org/#dom-document-close
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/close
         """
@@ -4144,7 +4144,7 @@ class Document(Node):
         document.write("<p>Generated</p>")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#write
         See: https://html.spec.whatwg.org/#dom-document-write
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/write
         """
@@ -4159,7 +4159,7 @@ class Document(Node):
         document.writeln("<p>Generated</p>")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#writeln
         See: https://html.spec.whatwg.org/#dom-document-writeln
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/writeln
         """
@@ -4177,7 +4177,7 @@ class Document(Node):
         document.design_mode = "on"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#designMode
         See: https://html.spec.whatwg.org/#dom-document-designmode
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/designMode
         """
@@ -4196,7 +4196,7 @@ class Document(Node):
         color = document.fg_color
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#fgColor
         See: https://html.spec.whatwg.org/#dom-document-fgcolor
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/fgColor
         """
@@ -4215,7 +4215,7 @@ class Document(Node):
         color = document.link_color
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#linkColor
         See: https://html.spec.whatwg.org/#dom-document-linkcolor
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/linkColor
         """
@@ -4234,7 +4234,7 @@ class Document(Node):
         color = document.vlink_color
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#vlinkColor
         See: https://html.spec.whatwg.org/#dom-document-vlinkcolor
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/vlinkColor
         """
@@ -4254,7 +4254,7 @@ class Document(Node):
         color = document.alink_color
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#alinkColor
         See: https://html.spec.whatwg.org/#dom-document-alinkcolor
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/alinkColor
         """
@@ -4273,7 +4273,7 @@ class Document(Node):
         color = document.bg_color
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#bgColor
         See: https://html.spec.whatwg.org/#dom-document-bgcolor
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/bgColor
         """
@@ -4292,7 +4292,7 @@ class Document(Node):
         anchors = document.anchors
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#anchors
         See: https://html.spec.whatwg.org/#dom-document-anchors
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/anchors
         """
@@ -4308,7 +4308,7 @@ class Document(Node):
         applets = document.applets
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#applets
         See: https://html.spec.whatwg.org/#dom-document-applets
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/applets
         """
@@ -4321,7 +4321,7 @@ class Document(Node):
         document.clear()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#clear
         See: https://html.spec.whatwg.org/#dom-document-clear
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/clear
         """
@@ -4334,7 +4334,7 @@ class Document(Node):
         document.capture_events()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#captureEvents
         See: https://html.spec.whatwg.org/#dom-document-captureevents
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/captureEvents
         """
@@ -4347,7 +4347,7 @@ class Document(Node):
         document.release_events()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#releaseEvents
         See: https://html.spec.whatwg.org/#dom-document-releaseevents
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/releaseEvents
         """
@@ -4378,7 +4378,7 @@ class Document(Node):
         children = document.children
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#children
         See: https://dom.spec.whatwg.org/#dom-parentnode-children
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/children
         """
@@ -4394,7 +4394,7 @@ class Document(Node):
         root = document.first_element_child
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#firstElementChild
         See: https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/firstElementChild
         """
@@ -4410,7 +4410,7 @@ class Document(Node):
         root = document.last_element_child
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#lastElementChild
         See: https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/lastElementChild
         """
@@ -4426,7 +4426,7 @@ class Document(Node):
         count = document.child_element_count
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#childElementCount
         See: https://dom.spec.whatwg.org/#dom-parentnode-childelementcount
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/childElementCount
         """
@@ -4443,7 +4443,7 @@ class Document(Node):
         document.prepend(comment)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#prepend
         See: https://dom.spec.whatwg.org/#dom-parentnode-prepend
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/prepend
         """
@@ -4460,7 +4460,7 @@ class Document(Node):
         document.append(comment)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#append
         See: https://dom.spec.whatwg.org/#dom-parentnode-append
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/append
         """
@@ -4476,7 +4476,7 @@ class Document(Node):
         document.replace_children(root)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#replaceChildren
         See: https://dom.spec.whatwg.org/#dom-parentnode-replacechildren
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/replaceChildren
         """
@@ -4493,7 +4493,7 @@ class Document(Node):
         document.move_before(node, None)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#moveBefore
         See: https://dom.spec.whatwg.org/#dom-parentnode-movebefore
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/moveBefore
         """
@@ -4503,7 +4503,7 @@ class Document(Node):
 
         Returns: the first match, or null.
 
-        Raises: `margen.SyntaxError_` if the selector is not valid CSS.
+        Raises: `margen.DOMSyntaxError` if the selector is not valid CSS.
 
         Example:
         ```python
@@ -4511,7 +4511,7 @@ class Document(Node):
         text = title.text_content
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#querySelector
         See: https://dom.spec.whatwg.org/#dom-parentnode-queryselector
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelector
         """
@@ -4522,7 +4522,7 @@ class Document(Node):
 
         Returns: a `NodeList` in document order; empty if nothing matches.
 
-        Raises: `margen.SyntaxError_` if the selector is not valid CSS.
+        Raises: `margen.DOMSyntaxError` if the selector is not valid CSS.
 
         Example:
         ```python
@@ -4530,7 +4530,7 @@ class Document(Node):
         count = items.length
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#querySelectorAll
         See: https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelectorAll
         """
@@ -4547,7 +4547,7 @@ class Document(Node):
         name = list.tag_name
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#getElementById
         See: https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementById
         """
@@ -4564,7 +4564,7 @@ class Document(Node):
         focused = document.active_element
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#activeElement
         See: https://dom.spec.whatwg.org/#dom-documentorshadowroot-activeelement
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/activeElement
         """
@@ -4582,7 +4582,7 @@ class Document(Node):
         hit = document.element_from_point(120, 48)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#elementFromPoint
         See: https://dom.spec.whatwg.org/#dom-documentorshadowroot-elementfrompoint
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/elementFromPoint
         """
@@ -4599,7 +4599,7 @@ class Document(Node):
         stack = document.elements_from_point(120, 48)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#elementsFromPoint
         See: https://dom.spec.whatwg.org/#dom-documentorshadowroot-elementsfrompoint
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/elementsFromPoint
         """
@@ -4636,7 +4636,7 @@ class Document(Node):
         sheets = document.style_sheets
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#styleSheets
         See: https://drafts.csswg.org/cssom/#dom-documentorshadowroot-stylesheets
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/styleSheets
         """
@@ -4645,14 +4645,14 @@ class Document(Node):
 class DocumentFragment(Node):
     """The `DocumentFragment` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/DocumentFragment.html
     See: https://dom.spec.whatwg.org/#interface-documentfragment
     See: https://developer.mozilla.org/en-US/docs/Web/API/DocumentFragment
     """
     def __init__(self, document: Document) -> None:
         """The `constructor` constructor of `DocumentFragment`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DocumentFragment.html#constructor
         See: https://dom.spec.whatwg.org/#dom-documentfragment-documentfragment
         """
         ...
@@ -4660,7 +4660,7 @@ class DocumentFragment(Node):
     def children(self) -> HTMLCollection:
         """The `children` property of `DocumentFragment`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DocumentFragment.html#children
         See: https://dom.spec.whatwg.org/#dom-parentnode-children
         """
         ...
@@ -4668,7 +4668,7 @@ class DocumentFragment(Node):
     def first_element_child(self) -> Element | None:
         """The `firstElementChild` property of `DocumentFragment`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DocumentFragment.html#firstElementChild
         See: https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
         """
         ...
@@ -4676,7 +4676,7 @@ class DocumentFragment(Node):
     def last_element_child(self) -> Element | None:
         """The `lastElementChild` property of `DocumentFragment`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DocumentFragment.html#lastElementChild
         See: https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
         """
         ...
@@ -4684,56 +4684,56 @@ class DocumentFragment(Node):
     def child_element_count(self) -> int:
         """The `childElementCount` property of `DocumentFragment`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DocumentFragment.html#childElementCount
         See: https://dom.spec.whatwg.org/#dom-parentnode-childelementcount
         """
         ...
     def prepend(self, *nodes: Node | str) -> None:
         """The `prepend` method of `DocumentFragment`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DocumentFragment.html#prepend
         See: https://dom.spec.whatwg.org/#dom-parentnode-prepend
         """
         ...
     def append(self, *nodes: Node | str) -> None:
         """The `append` method of `DocumentFragment`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DocumentFragment.html#append
         See: https://dom.spec.whatwg.org/#dom-parentnode-append
         """
         ...
     def replace_children(self, *nodes: Node | str) -> None:
         """The `replaceChildren` method of `DocumentFragment`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DocumentFragment.html#replaceChildren
         See: https://dom.spec.whatwg.org/#dom-parentnode-replacechildren
         """
         ...
     def move_before(self, node: Node, child: Node | None) -> None:
         """The `moveBefore` method of `DocumentFragment`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DocumentFragment.html#moveBefore
         See: https://dom.spec.whatwg.org/#dom-parentnode-movebefore
         """
         ...
     def query_selector(self, selectors: str) -> Element | None:
         """The `querySelector` method of `DocumentFragment`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DocumentFragment.html#querySelector
         See: https://dom.spec.whatwg.org/#dom-parentnode-queryselector
         """
         ...
     def query_selector_all(self, selectors: str) -> NodeList:
         """The `querySelectorAll` method of `DocumentFragment`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DocumentFragment.html#querySelectorAll
         See: https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall
         """
         ...
     def get_element_by_id(self, element_id: str) -> Element | None:
         """The `getElementById` method of `DocumentFragment`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DocumentFragment.html#getElementById
         See: https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid
         """
         ...
@@ -4741,7 +4741,7 @@ class DocumentFragment(Node):
 class DocumentType(Node):
     """The `DocumentType` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/DocumentType.html
     See: https://dom.spec.whatwg.org/#interface-documenttype
     See: https://developer.mozilla.org/en-US/docs/Web/API/DocumentType
     """
@@ -4749,7 +4749,7 @@ class DocumentType(Node):
     def name(self) -> str:
         """The `name` property of `DocumentType`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DocumentType.html#name
         See: https://dom.spec.whatwg.org/#dom-documenttype-name
         """
         ...
@@ -4757,7 +4757,7 @@ class DocumentType(Node):
     def public_id(self) -> str:
         """The `publicId` property of `DocumentType`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DocumentType.html#publicId
         See: https://dom.spec.whatwg.org/#dom-documenttype-publicid
         """
         ...
@@ -4765,35 +4765,35 @@ class DocumentType(Node):
     def system_id(self) -> str:
         """The `systemId` property of `DocumentType`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DocumentType.html#systemId
         See: https://dom.spec.whatwg.org/#dom-documenttype-systemid
         """
         ...
     def before(self, *nodes: Node | str) -> None:
         """The `before` method of `DocumentType`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DocumentType.html#before
         See: https://dom.spec.whatwg.org/#dom-childnode-before
         """
         ...
     def after(self, *nodes: Node | str) -> None:
         """The `after` method of `DocumentType`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DocumentType.html#after
         See: https://dom.spec.whatwg.org/#dom-childnode-after
         """
         ...
     def replace_with(self, *nodes: Node | str) -> None:
         """The `replaceWith` method of `DocumentType`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DocumentType.html#replaceWith
         See: https://dom.spec.whatwg.org/#dom-childnode-replacewith
         """
         ...
     def remove(self) -> None:
         """The `remove` method of `DocumentType`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DocumentType.html#remove
         See: https://dom.spec.whatwg.org/#dom-childnode-remove
         """
         ...
@@ -4834,7 +4834,7 @@ class Element(Node):
         ns = element.namespace_uri
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#namespaceURI
         See: https://dom.spec.whatwg.org/#dom-element-namespaceuri
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/namespaceURI
         """
@@ -4850,7 +4850,7 @@ class Element(Node):
         prefix = element.prefix
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#prefix
         See: https://dom.spec.whatwg.org/#dom-element-prefix
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/prefix
         """
@@ -4867,7 +4867,7 @@ class Element(Node):
         name = element.local_name
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#localName
         See: https://dom.spec.whatwg.org/#dom-element-localname
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/localName
         """
@@ -4921,7 +4921,7 @@ class Element(Node):
         element.class_name = "card active"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#className
         See: https://dom.spec.whatwg.org/#dom-element-classname
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/className
         """
@@ -4958,7 +4958,7 @@ class Element(Node):
         element.slot = "header"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#slot
         See: https://dom.spec.whatwg.org/#dom-element-slot
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/slot
         """
@@ -4979,7 +4979,7 @@ class Element(Node):
         parts.add("label")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#part
         See: https://dom.spec.whatwg.org/#dom-element-part
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/part
         """
@@ -4994,7 +4994,7 @@ class Element(Node):
         has = element.has_attributes()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#hasAttributes
         See: https://dom.spec.whatwg.org/#dom-element-hasattributes
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/hasAttributes
         """
@@ -5013,7 +5013,7 @@ class Element(Node):
         count = attrs.length
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#attributes
         See: https://dom.spec.whatwg.org/#dom-element-attributes
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/attributes
         """
@@ -5028,7 +5028,7 @@ class Element(Node):
         names = element.get_attribute_names()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#getAttributeNames
         See: https://dom.spec.whatwg.org/#dom-element-getattributenames
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNames
         """
@@ -5062,7 +5062,7 @@ class Element(Node):
         href = element.get_attribute_ns("http://www.w3.org/1999/xlink", "href")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#getAttributeNS
         See: https://dom.spec.whatwg.org/#dom-element-getattributens
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNS
         """
@@ -5093,7 +5093,7 @@ class Element(Node):
         element.set_attribute_ns("http://www.w3.org/1999/xlink", "xlink:href", "#icon")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#setAttributeNS
         See: https://dom.spec.whatwg.org/#dom-element-setattributens
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttributeNS
         """
@@ -5106,7 +5106,7 @@ class Element(Node):
         element.remove_attribute("disabled")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#removeAttribute
         See: https://dom.spec.whatwg.org/#dom-element-removeattribute
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/removeAttribute
         """
@@ -5119,7 +5119,7 @@ class Element(Node):
         element.remove_attribute_ns("http://www.w3.org/1999/xlink", "href")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#removeAttributeNS
         See: https://dom.spec.whatwg.org/#dom-element-removeattributens
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/removeAttributeNS
         """
@@ -5137,7 +5137,7 @@ class Element(Node):
         hidden = element.toggle_attribute("hidden")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#toggleAttribute
         See: https://dom.spec.whatwg.org/#dom-element-toggleattribute
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/toggleAttribute
         """
@@ -5152,7 +5152,7 @@ class Element(Node):
         disabled = element.has_attribute("disabled")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#hasAttribute
         See: https://dom.spec.whatwg.org/#dom-element-hasattribute
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/hasAttribute
         """
@@ -5167,7 +5167,7 @@ class Element(Node):
         has = element.has_attribute_ns("http://www.w3.org/1999/xlink", "href")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#hasAttributeNS
         See: https://dom.spec.whatwg.org/#dom-element-hasattributens
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/hasAttributeNS
         """
@@ -5182,7 +5182,7 @@ class Element(Node):
         attr = element.get_attribute_node("href")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#getAttributeNode
         See: https://dom.spec.whatwg.org/#dom-element-getattributenode
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNode
         """
@@ -5197,7 +5197,7 @@ class Element(Node):
         attr = element.get_attribute_node_ns("http://www.w3.org/1999/xlink", "href")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#getAttributeNodeNS
         See: https://dom.spec.whatwg.org/#dom-element-getattributenodens
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNodeNS
         """
@@ -5214,7 +5214,7 @@ class Element(Node):
         old = element.set_attribute_node(attr)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#setAttributeNode
         See: https://dom.spec.whatwg.org/#dom-element-setattributenode
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttributeNode
         """
@@ -5231,7 +5231,7 @@ class Element(Node):
         old = element.set_attribute_node_ns(attr)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#setAttributeNodeNS
         See: https://dom.spec.whatwg.org/#dom-element-setattributenodens
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttributeNodeNS
         """
@@ -5248,7 +5248,7 @@ class Element(Node):
         removed = element.remove_attribute_node(attr)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#removeAttributeNode
         See: https://dom.spec.whatwg.org/#dom-element-removeattributenode
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/removeAttributeNode
         """
@@ -5268,7 +5268,7 @@ class Element(Node):
         root.inner_html = "<slot></slot>"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#attachShadow
         See: https://dom.spec.whatwg.org/#dom-element-attachshadow
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/attachShadow
         """
@@ -5284,7 +5284,7 @@ class Element(Node):
         root = element.shadow_root
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#shadowRoot
         See: https://dom.spec.whatwg.org/#dom-element-shadowroot
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/shadowRoot
         """
@@ -5301,7 +5301,7 @@ class Element(Node):
         root = element.open_or_closed_shadow_root
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#openOrClosedShadowRoot
         See: https://dom.spec.whatwg.org/#concept-element-shadow-root
         """
         ...
@@ -5310,14 +5310,14 @@ class Element(Node):
 
         Returns: the matching element, or null if neither it nor any ancestor matches.
 
-        Raises: `margen.SyntaxError_` if the selector is not valid CSS.
+        Raises: `margen.DOMSyntaxError` if the selector is not valid CSS.
 
         Example:
         ```python
         card = element.closest(".card")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#closest
         See: https://dom.spec.whatwg.org/#dom-element-closest
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/closest
         """
@@ -5327,14 +5327,14 @@ class Element(Node):
 
         Returns: true if it matches.
 
-        Raises: `margen.SyntaxError_` if the selector is not valid CSS.
+        Raises: `margen.DOMSyntaxError` if the selector is not valid CSS.
 
         Example:
         ```python
         is_card = element.matches(".card")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#matches
         See: https://dom.spec.whatwg.org/#dom-element-matches
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/matches
         """
@@ -5344,14 +5344,14 @@ class Element(Node):
 
         Returns: true if the element matches.
 
-        Raises: `margen.SyntaxError_` if the selector is not valid CSS.
+        Raises: `margen.DOMSyntaxError` if the selector is not valid CSS.
 
         Example:
         ```python
         is_card = element.webkit_matches_selector(".card")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#webkitMatchesSelector
         See: https://dom.spec.whatwg.org/#dom-element-webkitmatchesselector
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/webkitMatchesSelector
         """
@@ -5368,7 +5368,7 @@ class Element(Node):
         count = images.length
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#getElementsByTagName
         See: https://dom.spec.whatwg.org/#dom-element-getelementsbytagname
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getElementsByTagName
         """
@@ -5384,7 +5384,7 @@ class Element(Node):
         count = buttons.length
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#getElementsByTagNameNS
         See: https://dom.spec.whatwg.org/#dom-element-getelementsbytagnamens
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getElementsByTagNameNS
         """
@@ -5400,7 +5400,7 @@ class Element(Node):
         count = prices.length
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#getElementsByClassName
         See: https://dom.spec.whatwg.org/#dom-element-getelementsbyclassname
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getElementsByClassName
         """
@@ -5411,7 +5411,7 @@ class Element(Node):
 
         Returns: the inserted element, or null if it could not be placed (before or after an element with no parent).
 
-        Raises: `margen.SyntaxError_` if `where` is not one of the four positions.
+        Raises: `margen.DOMSyntaxError` if `where` is not one of the four positions.
 
         Example:
         ```python
@@ -5419,7 +5419,7 @@ class Element(Node):
         element.insert_adjacent_element("afterbegin", badge)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#insertAdjacentElement
         See: https://dom.spec.whatwg.org/#dom-element-insertadjacentelement
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentElement
         """
@@ -5427,14 +5427,14 @@ class Element(Node):
     def insert_adjacent_text(self, where: str, data: str) -> None:
         """Inserts text relative to this element, at one of the same four positions as `insertAdjacentElement`.
 
-        Raises: `margen.SyntaxError_` if `where` is not one of the four positions.
+        Raises: `margen.DOMSyntaxError` if `where` is not one of the four positions.
 
         Example:
         ```python
         element.insert_adjacent_text("beforeend", " (new)")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#insertAdjacentText
         See: https://dom.spec.whatwg.org/#dom-element-insertadjacenttext
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentText
         """
@@ -5449,7 +5449,7 @@ class Element(Node):
         element.aria_notify("Saved")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaNotify
         See: https://dom.spec.whatwg.org/#dom-element-arianotify
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaNotify
         """
@@ -5464,7 +5464,7 @@ class Element(Node):
         element.aria_notify("Saved")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaNotify
         See: https://dom.spec.whatwg.org/#dom-element-arianotify
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaNotify
         """
@@ -5842,7 +5842,7 @@ class Element(Node):
         html = element.outer_html
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#outerHTML
         See: https://html.spec.whatwg.org/#dom-element-outerhtml
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/outerHTML
         """
@@ -5854,14 +5854,14 @@ class Element(Node):
         """Parses a string as HTML and inserts the result relative to this element, at one of the four positions of
         `insertAdjacentElement`, without touching the element's existing children.
 
-        Raises: `margen.SyntaxError_` if `position` is not one of the four positions; `margen.NoModificationAllowedError` for `"beforebegin"` or `"afterend"` when the element's parent is the document.
+        Raises: `margen.DOMSyntaxError` if `position` is not one of the four positions; `margen.NoModificationAllowedError` for `"beforebegin"` or `"afterend"` when the element's parent is the document.
 
         Example:
         ```python
         list.insert_adjacent_html("beforeend", "<li>New</li>")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#insertAdjacentHTML
         See: https://html.spec.whatwg.org/#dom-element-insertadjacenthtml
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentHTML
         """
@@ -5924,7 +5924,7 @@ class Element(Node):
         element.role = "button"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#role
         See: https://w3c.github.io/aria/#dom-ariamixin-role
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/role
         """
@@ -5943,7 +5943,7 @@ class Element(Node):
         selected = element.aria_active_descendant_element
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaActiveDescendantElement
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaactivedescendantelement
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaActiveDescendantElement
         """
@@ -5962,7 +5962,7 @@ class Element(Node):
         element.aria_atomic = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaAtomic
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaatomic
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaAtomic
         """
@@ -5981,7 +5981,7 @@ class Element(Node):
         element.aria_auto_complete = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaAutoComplete
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaautocomplete
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaAutoComplete
         """
@@ -6000,7 +6000,7 @@ class Element(Node):
         element.aria_braille_label = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaBrailleLabel
         See: https://w3c.github.io/aria/#dom-ariamixin-ariabraillelabel
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBrailleLabel
         """
@@ -6019,7 +6019,7 @@ class Element(Node):
         element.aria_braille_role_description = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaBrailleRoleDescription
         See: https://w3c.github.io/aria/#dom-ariamixin-ariabrailleroledescription
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBrailleRoleDescription
         """
@@ -6038,7 +6038,7 @@ class Element(Node):
         element.aria_busy = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaBusy
         See: https://w3c.github.io/aria/#dom-ariamixin-ariabusy
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBusy
         """
@@ -6057,7 +6057,7 @@ class Element(Node):
         element.aria_checked = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaChecked
         See: https://w3c.github.io/aria/#dom-ariamixin-ariachecked
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaChecked
         """
@@ -6076,7 +6076,7 @@ class Element(Node):
         element.aria_col_count = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaColCount
         See: https://w3c.github.io/aria/#dom-ariamixin-ariacolcount
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColCount
         """
@@ -6095,7 +6095,7 @@ class Element(Node):
         element.aria_col_index = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaColIndex
         See: https://w3c.github.io/aria/#dom-ariamixin-ariacolindex
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColIndex
         """
@@ -6114,7 +6114,7 @@ class Element(Node):
         element.aria_col_index_text = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaColIndexText
         See: https://w3c.github.io/aria/#dom-ariamixin-ariacolindextext
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColIndexText
         """
@@ -6133,7 +6133,7 @@ class Element(Node):
         element.aria_col_span = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaColSpan
         See: https://w3c.github.io/aria/#dom-ariamixin-ariacolspan
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColSpan
         """
@@ -6152,7 +6152,7 @@ class Element(Node):
         element.aria_current = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaCurrent
         See: https://w3c.github.io/aria/#dom-ariamixin-ariacurrent
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaCurrent
         """
@@ -6171,7 +6171,7 @@ class Element(Node):
         element.aria_description = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaDescription
         See: https://w3c.github.io/aria/#dom-ariamixin-ariadescription
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDescription
         """
@@ -6190,7 +6190,7 @@ class Element(Node):
         element.aria_disabled = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaDisabled
         See: https://w3c.github.io/aria/#dom-ariamixin-ariadisabled
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDisabled
         """
@@ -6209,7 +6209,7 @@ class Element(Node):
         element.aria_expanded = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaExpanded
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaexpanded
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaExpanded
         """
@@ -6228,7 +6228,7 @@ class Element(Node):
         element.aria_has_popup = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaHasPopup
         See: https://w3c.github.io/aria/#dom-ariamixin-ariahaspopup
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaHasPopup
         """
@@ -6247,7 +6247,7 @@ class Element(Node):
         element.aria_hidden = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaHidden
         See: https://w3c.github.io/aria/#dom-ariamixin-ariahidden
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaHidden
         """
@@ -6266,7 +6266,7 @@ class Element(Node):
         element.aria_invalid = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaInvalid
         See: https://w3c.github.io/aria/#dom-ariamixin-ariainvalid
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaInvalid
         """
@@ -6285,7 +6285,7 @@ class Element(Node):
         element.aria_key_shortcuts = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaKeyShortcuts
         See: https://w3c.github.io/aria/#dom-ariamixin-ariakeyshortcuts
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaKeyShortcuts
         """
@@ -6304,7 +6304,7 @@ class Element(Node):
         element.aria_label = "Close"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaLabel
         See: https://w3c.github.io/aria/#dom-ariamixin-arialabel
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLabel
         """
@@ -6323,7 +6323,7 @@ class Element(Node):
         element.aria_level = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaLevel
         See: https://w3c.github.io/aria/#dom-ariamixin-arialevel
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLevel
         """
@@ -6342,7 +6342,7 @@ class Element(Node):
         element.aria_live = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaLive
         See: https://w3c.github.io/aria/#dom-ariamixin-arialive
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLive
         """
@@ -6361,7 +6361,7 @@ class Element(Node):
         element.aria_modal = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaModal
         See: https://w3c.github.io/aria/#dom-ariamixin-ariamodal
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaModal
         """
@@ -6380,7 +6380,7 @@ class Element(Node):
         element.aria_multi_line = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaMultiLine
         See: https://w3c.github.io/aria/#dom-ariamixin-ariamultiline
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaMultiLine
         """
@@ -6399,7 +6399,7 @@ class Element(Node):
         element.aria_multi_selectable = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaMultiSelectable
         See: https://w3c.github.io/aria/#dom-ariamixin-ariamultiselectable
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaMultiSelectable
         """
@@ -6418,7 +6418,7 @@ class Element(Node):
         element.aria_orientation = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaOrientation
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaorientation
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaOrientation
         """
@@ -6437,7 +6437,7 @@ class Element(Node):
         element.aria_placeholder = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaPlaceholder
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaplaceholder
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPlaceholder
         """
@@ -6456,7 +6456,7 @@ class Element(Node):
         element.aria_pos_in_set = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaPosInSet
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaposinset
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPosInSet
         """
@@ -6475,7 +6475,7 @@ class Element(Node):
         element.aria_pressed = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaPressed
         See: https://w3c.github.io/aria/#dom-ariamixin-ariapressed
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPressed
         """
@@ -6494,7 +6494,7 @@ class Element(Node):
         element.aria_read_only = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaReadOnly
         See: https://w3c.github.io/aria/#dom-ariamixin-ariareadonly
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaReadOnly
         """
@@ -6513,7 +6513,7 @@ class Element(Node):
         element.aria_relevant = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaRelevant
         See: https://w3c.github.io/aria/#dom-ariamixin-ariarelevant
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRelevant
         """
@@ -6532,7 +6532,7 @@ class Element(Node):
         element.aria_required = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaRequired
         See: https://w3c.github.io/aria/#dom-ariamixin-ariarequired
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRequired
         """
@@ -6551,7 +6551,7 @@ class Element(Node):
         element.aria_role_description = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaRoleDescription
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaroledescription
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRoleDescription
         """
@@ -6570,7 +6570,7 @@ class Element(Node):
         element.aria_row_count = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaRowCount
         See: https://w3c.github.io/aria/#dom-ariamixin-ariarowcount
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowCount
         """
@@ -6589,7 +6589,7 @@ class Element(Node):
         element.aria_row_index = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaRowIndex
         See: https://w3c.github.io/aria/#dom-ariamixin-ariarowindex
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowIndex
         """
@@ -6608,7 +6608,7 @@ class Element(Node):
         element.aria_row_index_text = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaRowIndexText
         See: https://w3c.github.io/aria/#dom-ariamixin-ariarowindextext
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowIndexText
         """
@@ -6627,7 +6627,7 @@ class Element(Node):
         element.aria_row_span = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaRowSpan
         See: https://w3c.github.io/aria/#dom-ariamixin-ariarowspan
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowSpan
         """
@@ -6646,7 +6646,7 @@ class Element(Node):
         element.aria_selected = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaSelected
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaselected
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSelected
         """
@@ -6665,7 +6665,7 @@ class Element(Node):
         element.aria_set_size = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaSetSize
         See: https://w3c.github.io/aria/#dom-ariamixin-ariasetsize
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSetSize
         """
@@ -6684,7 +6684,7 @@ class Element(Node):
         element.aria_sort = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaSort
         See: https://w3c.github.io/aria/#dom-ariamixin-ariasort
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSort
         """
@@ -6703,7 +6703,7 @@ class Element(Node):
         element.aria_value_max = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaValueMax
         See: https://w3c.github.io/aria/#dom-ariamixin-ariavaluemax
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueMax
         """
@@ -6722,7 +6722,7 @@ class Element(Node):
         element.aria_value_min = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaValueMin
         See: https://w3c.github.io/aria/#dom-ariamixin-ariavaluemin
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueMin
         """
@@ -6741,7 +6741,7 @@ class Element(Node):
         element.aria_value_now = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaValueNow
         See: https://w3c.github.io/aria/#dom-ariamixin-ariavaluenow
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueNow
         """
@@ -6760,7 +6760,7 @@ class Element(Node):
         element.aria_value_text = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaValueText
         See: https://w3c.github.io/aria/#dom-ariamixin-ariavaluetext
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueText
         """
@@ -6796,7 +6796,7 @@ class Element(Node):
         element.before("Note: ")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#before
         See: https://dom.spec.whatwg.org/#dom-childnode-before
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/before
         """
@@ -6812,7 +6812,7 @@ class Element(Node):
         element.after(hint)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#after
         See: https://dom.spec.whatwg.org/#dom-childnode-after
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/after
         """
@@ -6827,7 +6827,7 @@ class Element(Node):
         element.replace_with("Removed")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#replaceWith
         See: https://dom.spec.whatwg.org/#dom-childnode-replacewith
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/replaceWith
         """
@@ -6840,7 +6840,7 @@ class Element(Node):
         element.remove()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#remove
         See: https://dom.spec.whatwg.org/#dom-childnode-remove
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/remove
         """
@@ -6856,7 +6856,7 @@ class Element(Node):
         before = element.previous_element_sibling
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#previousElementSibling
         See: https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-previouselementsibling
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/previousElementSibling
         """
@@ -6872,7 +6872,7 @@ class Element(Node):
         after = element.next_element_sibling
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#nextElementSibling
         See: https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-nextelementsibling
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/nextElementSibling
         """
@@ -6889,7 +6889,7 @@ class Element(Node):
         count = items.length
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#children
         See: https://dom.spec.whatwg.org/#dom-parentnode-children
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/children
         """
@@ -6905,7 +6905,7 @@ class Element(Node):
         first = element.first_element_child
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#firstElementChild
         See: https://dom.spec.whatwg.org/#dom-parentnode-firstelementchild
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/firstElementChild
         """
@@ -6921,7 +6921,7 @@ class Element(Node):
         last = element.last_element_child
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#lastElementChild
         See: https://dom.spec.whatwg.org/#dom-parentnode-lastelementchild
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/lastElementChild
         """
@@ -6937,7 +6937,7 @@ class Element(Node):
         count = element.child_element_count
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#childElementCount
         See: https://dom.spec.whatwg.org/#dom-parentnode-childelementcount
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/childElementCount
         """
@@ -6952,7 +6952,7 @@ class Element(Node):
         element.prepend("Step 1: ")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#prepend
         See: https://dom.spec.whatwg.org/#dom-parentnode-prepend
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/prepend
         """
@@ -6969,7 +6969,7 @@ class Element(Node):
         list.append(item, "and text")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#append
         See: https://dom.spec.whatwg.org/#dom-parentnode-append
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/append
         """
@@ -6984,7 +6984,7 @@ class Element(Node):
         element.replace_children("Empty")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#replaceChildren
         See: https://dom.spec.whatwg.org/#dom-parentnode-replacechildren
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/replaceChildren
         """
@@ -7000,7 +7000,7 @@ class Element(Node):
         list.move_before(item, None)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#moveBefore
         See: https://dom.spec.whatwg.org/#dom-parentnode-movebefore
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore
         """
@@ -7011,7 +7011,7 @@ class Element(Node):
 
         Returns: the first match, or null.
 
-        Raises: `margen.SyntaxError_` if the selector is not valid CSS.
+        Raises: `margen.DOMSyntaxError` if the selector is not valid CSS.
 
         Example:
         ```python
@@ -7019,7 +7019,7 @@ class Element(Node):
         text = price.text_content
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#querySelector
         See: https://dom.spec.whatwg.org/#dom-parentnode-queryselector
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/querySelector
         """
@@ -7030,7 +7030,7 @@ class Element(Node):
 
         Returns: a `NodeList` in document order; empty if nothing matches.
 
-        Raises: `margen.SyntaxError_` if the selector is not valid CSS.
+        Raises: `margen.DOMSyntaxError` if the selector is not valid CSS.
 
         Example:
         ```python
@@ -7038,7 +7038,7 @@ class Element(Node):
         count = parts.length
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#querySelectorAll
         See: https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/querySelectorAll
         """
@@ -7054,7 +7054,7 @@ class Element(Node):
         slot = element.assigned_slot
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#assignedSlot
         See: https://dom.spec.whatwg.org/#dom-slottable-assignedslot
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/assignedSlot
         """
@@ -7068,7 +7068,7 @@ class Element(Node):
         element.set_html_unsafe("<p>Hello</p>")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#setHTMLUnsafe
         See: https://html.spec.whatwg.org/#dom-element-sethtmlunsafe
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/setHTMLUnsafe
         """
@@ -7083,7 +7083,7 @@ class Element(Node):
         html = element.get_html()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#getHTML
         See: https://html.spec.whatwg.org/#dom-element-gethtml
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getHTML
         """
@@ -7104,7 +7104,7 @@ class Element(Node):
         element.inner_html = "<p>Saved</p>"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#innerHTML
         See: https://html.spec.whatwg.org/#dom-element-innerhtml
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML
         """
@@ -7116,14 +7116,14 @@ class Element(Node):
 class Comment(CharacterData):
     """The `Comment` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/Comment.html
     See: https://dom.spec.whatwg.org/#interface-comment
     See: https://developer.mozilla.org/en-US/docs/Web/API/Comment
     """
     def __init__(self, document: Document, data: str | None = None) -> None:
         """The `constructor` constructor of `Comment`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Comment.html#constructor
         See: https://dom.spec.whatwg.org/#dom-comment-comment
         """
         ...
@@ -7156,7 +7156,7 @@ class HTMLElement(Element):
     button.click()
     ```
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html
     See: https://html.spec.whatwg.org/#interface-htmlelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement
     """
@@ -7172,7 +7172,7 @@ class HTMLElement(Element):
         element.title = "Opens in a new tab"
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#title
         See: https://html.spec.whatwg.org/#dom-title
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/title
         """
@@ -7193,7 +7193,7 @@ class HTMLElement(Element):
         element.lang = "fr"
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#lang
         See: https://html.spec.whatwg.org/#dom-lang
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/lang
         """
@@ -7212,7 +7212,7 @@ class HTMLElement(Element):
         translatable = element.translate
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#translate
         See: https://html.spec.whatwg.org/#dom-translate
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/translate
         """
@@ -7232,7 +7232,7 @@ class HTMLElement(Element):
         element.dir = "auto"
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#dir
         See: https://html.spec.whatwg.org/#dom-dir
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dir
         """
@@ -7252,7 +7252,7 @@ class HTMLElement(Element):
         cue = element.cue
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#cue
         See: https://html.spec.whatwg.org/#dom-cue
         """
         ...
@@ -7270,7 +7270,7 @@ class HTMLElement(Element):
         background = element.cuebackground
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#cuebackground
         See: https://html.spec.whatwg.org/#dom-cuebackground
         """
         ...
@@ -7289,7 +7289,7 @@ class HTMLElement(Element):
         element.hidden = True
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#hidden
         See: https://html.spec.whatwg.org/#dom-hidden
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/hidden
         """
@@ -7309,7 +7309,7 @@ class HTMLElement(Element):
         element.click()
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#click
         See: https://html.spec.whatwg.org/#dom-click
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/click
         """
@@ -7325,7 +7325,7 @@ class HTMLElement(Element):
         key = element.access_key
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#accessKey
         See: https://html.spec.whatwg.org/#dom-accesskey
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/accessKey
         """
@@ -7344,7 +7344,7 @@ class HTMLElement(Element):
         label = element.access_key_label
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#accessKeyLabel
         See: https://html.spec.whatwg.org/#dom-accesskeylabel
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/accessKeyLabel
         """
@@ -7361,7 +7361,7 @@ class HTMLElement(Element):
         element.draggable = True
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#draggable
         See: https://html.spec.whatwg.org/#dom-draggable
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/draggable
         """
@@ -7381,7 +7381,7 @@ class HTMLElement(Element):
         check = element.spellcheck
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#spellcheck
         See: https://html.spec.whatwg.org/#dom-spellcheck
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/spellcheck
         """
@@ -7401,7 +7401,7 @@ class HTMLElement(Element):
         mode = element.autocapitalize
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#autocapitalize
         See: https://html.spec.whatwg.org/#dom-autocapitalize
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/autocapitalize
         """
@@ -7427,7 +7427,7 @@ class HTMLElement(Element):
         element.inner_text = "Done"
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#innerText
         See: https://html.spec.whatwg.org/#dom-innertext
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/innerText
         """
@@ -7448,7 +7448,7 @@ class HTMLElement(Element):
         element.inert = True
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#inert
         See: https://html.spec.whatwg.org/#dom-inert
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/inert
         """
@@ -7468,7 +7468,7 @@ class HTMLElement(Element):
         offset = element.heading_offset
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#headingOffset
         See: https://html.spec.whatwg.org/#dom-headingoffset
         """
         ...
@@ -7487,7 +7487,7 @@ class HTMLElement(Element):
         reset = element.heading_reset
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#headingReset
         See: https://html.spec.whatwg.org/#dom-headingreset
         """
         ...
@@ -7505,7 +7505,7 @@ class HTMLElement(Element):
         element.show_popover()
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#showPopover
         See: https://html.spec.whatwg.org/#dom-showpopover
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/showPopover
         """
@@ -7522,7 +7522,7 @@ class HTMLElement(Element):
         element.hide_popover()
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#hidePopover
         See: https://html.spec.whatwg.org/#dom-hidepopover
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/hidePopover
         """
@@ -7541,7 +7541,7 @@ class HTMLElement(Element):
         open = element.toggle_popover()
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#togglePopover
         See: https://html.spec.whatwg.org/#dom-togglepopover
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/togglePopover
         """
@@ -7559,7 +7559,7 @@ class HTMLElement(Element):
         element.popover = "manual"
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#popover
         See: https://html.spec.whatwg.org/#dom-popover
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/popover
         """
@@ -7583,7 +7583,7 @@ class HTMLElement(Element):
         text = element.outer_text
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#outerText
         See: https://html.spec.whatwg.org/#dom-outertext
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/outerText
         """
@@ -7603,7 +7603,7 @@ class HTMLElement(Element):
         zone = element.webkitdropzone
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#webkitdropzone
         See: https://html.spec.whatwg.org/#dom-webkitdropzone
         """
         ...
@@ -7624,7 +7624,7 @@ class HTMLElement(Element):
         parent = element.offset_parent
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html
         See: https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetparent
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetParent
         """
@@ -7645,7 +7645,7 @@ class HTMLElement(Element):
         top = element.offset_top
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html
         See: https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsettop
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetTop
         """
@@ -7664,7 +7664,7 @@ class HTMLElement(Element):
         left = element.offset_left
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html
         See: https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetleft
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetLeft
         """
@@ -7683,7 +7683,7 @@ class HTMLElement(Element):
         width = element.offset_width
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html
         See: https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetwidth
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetWidth
         """
@@ -7702,7 +7702,7 @@ class HTMLElement(Element):
         height = element.offset_height
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html
         See: https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetheight
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetHeight
         """
@@ -7714,7 +7714,7 @@ class HTMLElement(Element):
 
         Returns: one of those strings; `"inherit"` when the attribute is missing.
 
-        Raises: setting it raises `margen.SyntaxError_` for any other value.
+        Raises: setting it raises `margen.DOMSyntaxError` for any other value.
 
         Example:
         ```python
@@ -7722,7 +7722,7 @@ class HTMLElement(Element):
         element.content_editable = "true"
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#contentEditable
         See: https://html.spec.whatwg.org/#dom-contenteditable
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/contentEditable
         """
@@ -7742,7 +7742,7 @@ class HTMLElement(Element):
         hint = element.enter_key_hint
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#enterKeyHint
         See: https://html.spec.whatwg.org/#dom-enterkeyhint
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/enterKeyHint
         """
@@ -7762,7 +7762,7 @@ class HTMLElement(Element):
         editable = element.is_content_editable
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#isContentEditable
         See: https://html.spec.whatwg.org/#dom-iscontenteditable
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/isContentEditable
         """
@@ -7779,7 +7779,7 @@ class HTMLElement(Element):
         mode = element.input_mode
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#inputMode
         See: https://html.spec.whatwg.org/#dom-inputmode
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/inputMode
         """
@@ -7799,7 +7799,7 @@ class HTMLElement(Element):
         data = element.dataset
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#dataset
         See: https://html.spec.whatwg.org/#dom-dataset
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dataset
         """
@@ -7816,7 +7816,7 @@ class HTMLElement(Element):
         nonce = element.nonce
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#nonce
         See: https://html.spec.whatwg.org/#dom-nonce
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/nonce
         """
@@ -7835,7 +7835,7 @@ class HTMLElement(Element):
         autofocus = element.autofocus
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#autofocus
         See: https://html.spec.whatwg.org/#dom-autofocus
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/autofocus
         """
@@ -7856,7 +7856,7 @@ class HTMLElement(Element):
         element.tab_index = 0
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#tabIndex
         See: https://html.spec.whatwg.org/#dom-tabindex
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/tabIndex
         """
@@ -7876,7 +7876,7 @@ class HTMLElement(Element):
         element.focus()
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#focus
         See: https://html.spec.whatwg.org/#dom-focus
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus
         """
@@ -7889,7 +7889,7 @@ class HTMLElement(Element):
         element.blur()
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#blur
         See: https://html.spec.whatwg.org/#dom-blur
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/blur
         """
@@ -7909,7 +7909,7 @@ class HTMLElement(Element):
         style.set_property("margin-top", "8px")
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#style
         See: https://drafts.csswg.org/cssom/#dom-elementcssinlinestyle-style
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/style
         """
@@ -7918,7 +7918,7 @@ class HTMLElement(Element):
 class ProcessingInstruction(CharacterData):
     """The `ProcessingInstruction` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/ProcessingInstruction.html
     See: https://dom.spec.whatwg.org/#interface-processinginstruction
     See: https://developer.mozilla.org/en-US/docs/Web/API/ProcessingInstruction
     """
@@ -7926,7 +7926,7 @@ class ProcessingInstruction(CharacterData):
     def target(self) -> str:
         """The `target` property of `ProcessingInstruction`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ProcessingInstruction.html#target
         See: https://dom.spec.whatwg.org/#dom-processinginstruction-target
         """
         ...
@@ -7934,7 +7934,7 @@ class ProcessingInstruction(CharacterData):
     def sheet(self) -> StyleSheet | None:
         """The `sheet` property of `ProcessingInstruction`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ProcessingInstruction.html#sheet
         See: https://dom.spec.whatwg.org/#dom-processinginstruction-sheet
         """
         ...
@@ -7942,7 +7942,7 @@ class ProcessingInstruction(CharacterData):
 class ShadowRoot(DocumentFragment):
     """The `ShadowRoot` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/ShadowRoot.html
     See: https://dom.spec.whatwg.org/#interface-shadowroot
     See: https://developer.mozilla.org/en-US/docs/Web/API/ShadowRoot
     """
@@ -7950,7 +7950,7 @@ class ShadowRoot(DocumentFragment):
     def mode(self) -> ShadowRootMode:
         """The `mode` property of `ShadowRoot`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ShadowRoot.html#mode
         See: https://dom.spec.whatwg.org/#dom-shadowroot-mode
         """
         ...
@@ -7958,7 +7958,7 @@ class ShadowRoot(DocumentFragment):
     def delegates_focus(self) -> bool:
         """The `delegatesFocus` property of `ShadowRoot`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ShadowRoot.html#delegatesFocus
         See: https://dom.spec.whatwg.org/#dom-shadowroot-delegatesfocus
         """
         ...
@@ -7966,7 +7966,7 @@ class ShadowRoot(DocumentFragment):
     def slot_assignment(self) -> SlotAssignmentMode:
         """The `slotAssignment` property of `ShadowRoot`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ShadowRoot.html#slotAssignment
         See: https://dom.spec.whatwg.org/#dom-shadowroot-slotassignment
         """
         ...
@@ -7974,7 +7974,7 @@ class ShadowRoot(DocumentFragment):
     def clonable(self) -> bool:
         """The `clonable` property of `ShadowRoot`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ShadowRoot.html#clonable
         See: https://dom.spec.whatwg.org/#dom-shadowroot-clonable
         """
         ...
@@ -7982,7 +7982,7 @@ class ShadowRoot(DocumentFragment):
     def serializable(self) -> bool:
         """The `serializable` property of `ShadowRoot`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ShadowRoot.html#serializable
         See: https://dom.spec.whatwg.org/#dom-shadowroot-serializable
         """
         ...
@@ -7990,7 +7990,7 @@ class ShadowRoot(DocumentFragment):
     def host(self) -> Element | None:
         """The `host` property of `ShadowRoot`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ShadowRoot.html#host
         See: https://dom.spec.whatwg.org/#dom-shadowroot-host
         """
         ...
@@ -7998,7 +7998,7 @@ class ShadowRoot(DocumentFragment):
     def reference_target(self) -> str:
         """The `referenceTarget` property of `ShadowRoot`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ShadowRoot.html#referenceTarget
         See: https://dom.spec.whatwg.org/#dom-shadowroot-referencetarget
         """
         ...
@@ -8009,28 +8009,28 @@ class ShadowRoot(DocumentFragment):
     def active_element(self) -> Element | None:
         """The `activeElement` property of `ShadowRoot`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ShadowRoot.html#activeElement
         See: https://dom.spec.whatwg.org/#dom-documentorshadowroot-activeelement
         """
         ...
     def element_from_point(self, x: float, y: float) -> Element | None:
         """The `elementFromPoint` method of `ShadowRoot`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ShadowRoot.html#elementFromPoint
         See: https://dom.spec.whatwg.org/#dom-documentorshadowroot-elementfrompoint
         """
         ...
     def elements_from_point(self, x: float, y: float) -> list[Element]:
         """The `elementsFromPoint` method of `ShadowRoot`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ShadowRoot.html#elementsFromPoint
         See: https://dom.spec.whatwg.org/#dom-documentorshadowroot-elementsfrompoint
         """
         ...
     def get_animations(self) -> list[Animation]:
         """The `getAnimations` method of `ShadowRoot`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ShadowRoot.html
         See: https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
         """
         ...
@@ -8038,21 +8038,21 @@ class ShadowRoot(DocumentFragment):
     def style_sheets(self) -> StyleSheetList:
         """The `styleSheets` property of `ShadowRoot`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ShadowRoot.html#styleSheets
         See: https://drafts.csswg.org/cssom/#dom-documentorshadowroot-stylesheets
         """
         ...
     def set_html_unsafe(self, html: str) -> None:
         """The `setHTMLUnsafe` method of `ShadowRoot`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ShadowRoot.html#setHTMLUnsafe
         See: https://html.spec.whatwg.org/#dom-element-sethtmlunsafe
         """
         ...
     def get_html(self, *, serializable_shadow_roots: bool = False, shadow_roots: Sequence[ShadowRoot] = ()) -> str:
         """The `getHTML` method of `ShadowRoot`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ShadowRoot.html#getHTML
         See: https://html.spec.whatwg.org/#dom-element-gethtml
         """
         ...
@@ -8060,7 +8060,7 @@ class ShadowRoot(DocumentFragment):
     def inner_html(self) -> str:
         """The `innerHTML` property of `ShadowRoot`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/ShadowRoot.html#innerHTML
         See: https://html.spec.whatwg.org/#dom-element-innerhtml
         """
         ...
@@ -8071,21 +8071,21 @@ class ShadowRoot(DocumentFragment):
 class Text(CharacterData):
     """The `Text` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/Text.html
     See: https://dom.spec.whatwg.org/#interface-text
     See: https://developer.mozilla.org/en-US/docs/Web/API/Text
     """
     def __init__(self, document: Document, data: str | None = None) -> None:
         """The `constructor` constructor of `Text`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Text.html#constructor
         See: https://dom.spec.whatwg.org/#dom-text-text
         """
         ...
     def split_text(self, offset: int) -> Text:
         """The `splitText` method of `Text`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Text.html#splitText
         See: https://dom.spec.whatwg.org/#dom-text-splittext
         """
         ...
@@ -8093,7 +8093,7 @@ class Text(CharacterData):
     def whole_text(self) -> str:
         """The `wholeText` property of `Text`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Text.html#wholeText
         See: https://dom.spec.whatwg.org/#dom-text-wholetext
         """
         ...
@@ -8101,7 +8101,7 @@ class Text(CharacterData):
     def assigned_slot(self) -> HTMLSlotElement | None:
         """The `assignedSlot` property of `Text`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Text.html#assignedSlot
         See: https://dom.spec.whatwg.org/#dom-slottable-assignedslot
         """
         ...
@@ -8125,7 +8125,7 @@ class CDATASection(Text):
 class HTMLAnchorElement(HTMLElement):
     """The `HTMLAnchorElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html
     See: https://html.spec.whatwg.org/#interface-htmlanchorelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLAnchorElement
     """
@@ -8133,7 +8133,7 @@ class HTMLAnchorElement(HTMLElement):
     def attribution_source_id(self) -> int:
         """The `attributionSourceId` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#attributionSourceId
         See: https://html.spec.whatwg.org/#dom-htmlanchorelement-attributionsourceid
         """
         ...
@@ -8144,7 +8144,7 @@ class HTMLAnchorElement(HTMLElement):
     def attribution_destination(self) -> str:
         """The `attributionDestination` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#attributionDestination
         See: https://html.spec.whatwg.org/#dom-htmlanchorelement-attributiondestination
         """
         ...
@@ -8155,7 +8155,7 @@ class HTMLAnchorElement(HTMLElement):
     def attribution_source_nonce(self) -> str:
         """The `attributionSourceNonce` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#attributionSourceNonce
         See: https://html.spec.whatwg.org/#dom-htmlanchorelement-attributionsourcenonce
         """
         ...
@@ -8166,7 +8166,7 @@ class HTMLAnchorElement(HTMLElement):
     def charset(self) -> str:
         """The `charset` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#charset
         See: https://html.spec.whatwg.org/#dom-htmlanchorelement-charset
         """
         ...
@@ -8177,7 +8177,7 @@ class HTMLAnchorElement(HTMLElement):
     def coords(self) -> str:
         """The `coords` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#coords
         See: https://html.spec.whatwg.org/#dom-htmlanchorelement-coords
         """
         ...
@@ -8188,7 +8188,7 @@ class HTMLAnchorElement(HTMLElement):
     def download(self) -> str:
         """The `download` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#download
         See: https://html.spec.whatwg.org/#dom-htmlanchorelement-download
         """
         ...
@@ -8199,7 +8199,7 @@ class HTMLAnchorElement(HTMLElement):
     def hreflang(self) -> str:
         """The `hreflang` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#hreflang
         See: https://html.spec.whatwg.org/#dom-htmlanchorelement-hreflang
         """
         ...
@@ -8210,7 +8210,7 @@ class HTMLAnchorElement(HTMLElement):
     def name(self) -> str:
         """The `name` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#name
         See: https://html.spec.whatwg.org/#dom-htmlanchorelement-name
         """
         ...
@@ -8221,7 +8221,7 @@ class HTMLAnchorElement(HTMLElement):
     def ping(self) -> str:
         """The `ping` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#ping
         See: https://html.spec.whatwg.org/#dom-htmlanchorelement-ping
         """
         ...
@@ -8232,7 +8232,7 @@ class HTMLAnchorElement(HTMLElement):
     def rel(self) -> str:
         """The `rel` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#rel
         See: https://html.spec.whatwg.org/#dom-htmlanchorelement-rel
         """
         ...
@@ -8243,7 +8243,7 @@ class HTMLAnchorElement(HTMLElement):
     def rev(self) -> str:
         """The `rev` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#rev
         See: https://html.spec.whatwg.org/#dom-htmlanchorelement-rev
         """
         ...
@@ -8254,7 +8254,7 @@ class HTMLAnchorElement(HTMLElement):
     def shape(self) -> str:
         """The `shape` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#shape
         See: https://html.spec.whatwg.org/#dom-htmlanchorelement-shape
         """
         ...
@@ -8265,7 +8265,7 @@ class HTMLAnchorElement(HTMLElement):
     def type(self) -> str:
         """The `type` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#type
         See: https://html.spec.whatwg.org/#dom-htmlanchorelement-type
         """
         ...
@@ -8276,7 +8276,7 @@ class HTMLAnchorElement(HTMLElement):
     def text(self) -> str:
         """The `text` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#text
         See: https://html.spec.whatwg.org/#dom-htmlanchorelement-text
         """
         ...
@@ -8287,7 +8287,7 @@ class HTMLAnchorElement(HTMLElement):
     def rel_list(self) -> DOMTokenList:
         """The `relList` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#relList
         See: https://html.spec.whatwg.org/#dom-htmlanchorelement-rellist
         """
         ...
@@ -8295,7 +8295,7 @@ class HTMLAnchorElement(HTMLElement):
     def referrer_policy(self) -> str:
         """The `referrerPolicy` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#referrerPolicy
         See: https://html.spec.whatwg.org/#dom-htmlanchorelement-referrerpolicy
         """
         ...
@@ -8306,7 +8306,7 @@ class HTMLAnchorElement(HTMLElement):
     def origin(self) -> str:
         """The `origin` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#origin
         See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-origin
         """
         ...
@@ -8314,7 +8314,7 @@ class HTMLAnchorElement(HTMLElement):
     def protocol(self) -> str:
         """The `protocol` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#protocol
         See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-protocol
         """
         ...
@@ -8325,7 +8325,7 @@ class HTMLAnchorElement(HTMLElement):
     def username(self) -> str:
         """The `username` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#username
         See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-username
         """
         ...
@@ -8336,7 +8336,7 @@ class HTMLAnchorElement(HTMLElement):
     def password(self) -> str:
         """The `password` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#password
         See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-password
         """
         ...
@@ -8347,7 +8347,7 @@ class HTMLAnchorElement(HTMLElement):
     def host(self) -> str:
         """The `host` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#host
         See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-host
         """
         ...
@@ -8358,7 +8358,7 @@ class HTMLAnchorElement(HTMLElement):
     def hostname(self) -> str:
         """The `hostname` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#hostname
         See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-hostname
         """
         ...
@@ -8369,7 +8369,7 @@ class HTMLAnchorElement(HTMLElement):
     def port(self) -> str:
         """The `port` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#port
         See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-port
         """
         ...
@@ -8380,7 +8380,7 @@ class HTMLAnchorElement(HTMLElement):
     def pathname(self) -> str:
         """The `pathname` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#pathname
         See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-pathname
         """
         ...
@@ -8391,7 +8391,7 @@ class HTMLAnchorElement(HTMLElement):
     def search(self) -> str:
         """The `search` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#search
         See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-search
         """
         ...
@@ -8402,7 +8402,7 @@ class HTMLAnchorElement(HTMLElement):
     def hash(self) -> str:
         """The `hash` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#hash
         See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-hash
         """
         ...
@@ -8413,7 +8413,7 @@ class HTMLAnchorElement(HTMLElement):
     def href(self) -> str:
         """The `href` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#href
         See: https://html.spec.whatwg.org/#dom-htmlhyperlinkelementutils-href
         """
         ...
@@ -8424,7 +8424,7 @@ class HTMLAnchorElement(HTMLElement):
     def target(self) -> str:
         """The `target` property of `HTMLAnchorElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAnchorElement.html#target
         See: https://html.spec.whatwg.org/#dom-htmlhyperlinkelementutils-target
         """
         ...
@@ -8435,7 +8435,7 @@ class HTMLAnchorElement(HTMLElement):
 class HTMLAreaElement(HTMLElement):
     """The `HTMLAreaElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html
     See: https://html.spec.whatwg.org/#interface-htmlareaelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLAreaElement
     """
@@ -8443,7 +8443,7 @@ class HTMLAreaElement(HTMLElement):
     def alt(self) -> str:
         """The `alt` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#alt
         See: https://html.spec.whatwg.org/#dom-htmlareaelement-alt
         """
         ...
@@ -8454,7 +8454,7 @@ class HTMLAreaElement(HTMLElement):
     def coords(self) -> str:
         """The `coords` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#coords
         See: https://html.spec.whatwg.org/#dom-htmlareaelement-coords
         """
         ...
@@ -8465,7 +8465,7 @@ class HTMLAreaElement(HTMLElement):
     def no_href(self) -> bool:
         """The `noHref` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#noHref
         See: https://html.spec.whatwg.org/#dom-htmlareaelement-nohref
         """
         ...
@@ -8476,7 +8476,7 @@ class HTMLAreaElement(HTMLElement):
     def ping(self) -> str:
         """The `ping` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#ping
         See: https://html.spec.whatwg.org/#dom-htmlareaelement-ping
         """
         ...
@@ -8487,7 +8487,7 @@ class HTMLAreaElement(HTMLElement):
     def rel(self) -> str:
         """The `rel` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#rel
         See: https://html.spec.whatwg.org/#dom-htmlareaelement-rel
         """
         ...
@@ -8498,7 +8498,7 @@ class HTMLAreaElement(HTMLElement):
     def shape(self) -> str:
         """The `shape` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#shape
         See: https://html.spec.whatwg.org/#dom-htmlareaelement-shape
         """
         ...
@@ -8509,7 +8509,7 @@ class HTMLAreaElement(HTMLElement):
     def download(self) -> str:
         """The `download` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#download
         See: https://html.spec.whatwg.org/#dom-htmlareaelement-download
         """
         ...
@@ -8520,7 +8520,7 @@ class HTMLAreaElement(HTMLElement):
     def referrer_policy(self) -> str:
         """The `referrerPolicy` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#referrerPolicy
         See: https://html.spec.whatwg.org/#dom-htmlareaelement-referrerpolicy
         """
         ...
@@ -8531,7 +8531,7 @@ class HTMLAreaElement(HTMLElement):
     def rel_list(self) -> DOMTokenList:
         """The `relList` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#relList
         See: https://html.spec.whatwg.org/#dom-htmlareaelement-rellist
         """
         ...
@@ -8539,7 +8539,7 @@ class HTMLAreaElement(HTMLElement):
     def origin(self) -> str:
         """The `origin` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#origin
         See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-origin
         """
         ...
@@ -8547,7 +8547,7 @@ class HTMLAreaElement(HTMLElement):
     def protocol(self) -> str:
         """The `protocol` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#protocol
         See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-protocol
         """
         ...
@@ -8558,7 +8558,7 @@ class HTMLAreaElement(HTMLElement):
     def username(self) -> str:
         """The `username` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#username
         See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-username
         """
         ...
@@ -8569,7 +8569,7 @@ class HTMLAreaElement(HTMLElement):
     def password(self) -> str:
         """The `password` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#password
         See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-password
         """
         ...
@@ -8580,7 +8580,7 @@ class HTMLAreaElement(HTMLElement):
     def host(self) -> str:
         """The `host` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#host
         See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-host
         """
         ...
@@ -8591,7 +8591,7 @@ class HTMLAreaElement(HTMLElement):
     def hostname(self) -> str:
         """The `hostname` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#hostname
         See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-hostname
         """
         ...
@@ -8602,7 +8602,7 @@ class HTMLAreaElement(HTMLElement):
     def port(self) -> str:
         """The `port` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#port
         See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-port
         """
         ...
@@ -8613,7 +8613,7 @@ class HTMLAreaElement(HTMLElement):
     def pathname(self) -> str:
         """The `pathname` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#pathname
         See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-pathname
         """
         ...
@@ -8624,7 +8624,7 @@ class HTMLAreaElement(HTMLElement):
     def search(self) -> str:
         """The `search` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#search
         See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-search
         """
         ...
@@ -8635,7 +8635,7 @@ class HTMLAreaElement(HTMLElement):
     def hash(self) -> str:
         """The `hash` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#hash
         See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-hash
         """
         ...
@@ -8646,7 +8646,7 @@ class HTMLAreaElement(HTMLElement):
     def href(self) -> str:
         """The `href` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#href
         See: https://html.spec.whatwg.org/#dom-htmlhyperlinkelementutils-href
         """
         ...
@@ -8657,7 +8657,7 @@ class HTMLAreaElement(HTMLElement):
     def target(self) -> str:
         """The `target` property of `HTMLAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLAreaElement.html#target
         See: https://html.spec.whatwg.org/#dom-htmlhyperlinkelementutils-target
         """
         ...
@@ -8668,7 +8668,7 @@ class HTMLAreaElement(HTMLElement):
 class HTMLBRElement(HTMLElement):
     """The `HTMLBRElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLBRElement.html
     See: https://html.spec.whatwg.org/#interface-htmlbrelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLBRElement
     """
@@ -8676,7 +8676,7 @@ class HTMLBRElement(HTMLElement):
     def clear(self) -> str:
         """The `clear` property of `HTMLBRElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLBRElement.html#clear
         See: https://html.spec.whatwg.org/#dom-htmlbrelement-clear
         """
         ...
@@ -8687,7 +8687,7 @@ class HTMLBRElement(HTMLElement):
 class HTMLBaseElement(HTMLElement):
     """The `HTMLBaseElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLBaseElement.html
     See: https://html.spec.whatwg.org/#interface-htmlbaseelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLBaseElement
     """
@@ -8695,7 +8695,7 @@ class HTMLBaseElement(HTMLElement):
     def href(self) -> str:
         """The `href` property of `HTMLBaseElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLBaseElement.html#href
         See: https://html.spec.whatwg.org/#dom-htmlbaseelement-href
         """
         ...
@@ -8706,7 +8706,7 @@ class HTMLBaseElement(HTMLElement):
     def target(self) -> str:
         """The `target` property of `HTMLBaseElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLBaseElement.html#target
         See: https://html.spec.whatwg.org/#dom-htmlbaseelement-target
         """
         ...
@@ -8717,7 +8717,7 @@ class HTMLBaseElement(HTMLElement):
 class HTMLBodyElement(HTMLElement):
     """The `HTMLBodyElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLBodyElement.html
     See: https://html.spec.whatwg.org/#interface-htmlbodyelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLBodyElement
     """
@@ -8725,7 +8725,7 @@ class HTMLBodyElement(HTMLElement):
     def a_link(self) -> str:
         """The `aLink` property of `HTMLBodyElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLBodyElement.html#aLink
         See: https://html.spec.whatwg.org/#dom-htmlbodyelement-alink
         """
         ...
@@ -8736,7 +8736,7 @@ class HTMLBodyElement(HTMLElement):
     def background(self) -> str:
         """The `background` property of `HTMLBodyElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLBodyElement.html#background
         See: https://html.spec.whatwg.org/#dom-htmlbodyelement-background
         """
         ...
@@ -8747,7 +8747,7 @@ class HTMLBodyElement(HTMLElement):
     def bg_color(self) -> str:
         """The `bgColor` property of `HTMLBodyElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLBodyElement.html#bgColor
         See: https://html.spec.whatwg.org/#dom-htmlbodyelement-bgcolor
         """
         ...
@@ -8758,7 +8758,7 @@ class HTMLBodyElement(HTMLElement):
     def link(self) -> str:
         """The `link` property of `HTMLBodyElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLBodyElement.html#link
         See: https://html.spec.whatwg.org/#dom-htmlbodyelement-link
         """
         ...
@@ -8769,7 +8769,7 @@ class HTMLBodyElement(HTMLElement):
     def text(self) -> str:
         """The `text` property of `HTMLBodyElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLBodyElement.html#text
         See: https://html.spec.whatwg.org/#dom-htmlbodyelement-text
         """
         ...
@@ -8780,7 +8780,7 @@ class HTMLBodyElement(HTMLElement):
     def v_link(self) -> str:
         """The `vLink` property of `HTMLBodyElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLBodyElement.html#vLink
         See: https://html.spec.whatwg.org/#dom-htmlbodyelement-vlink
         """
         ...
@@ -8791,7 +8791,7 @@ class HTMLBodyElement(HTMLElement):
 class HTMLButtonElement(HTMLElement):
     """The `HTMLButtonElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html
     See: https://html.spec.whatwg.org/#interface-htmlbuttonelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLButtonElement
     """
@@ -8799,7 +8799,7 @@ class HTMLButtonElement(HTMLElement):
     def disabled(self) -> bool:
         """The `disabled` property of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#disabled
         See: https://html.spec.whatwg.org/#dom-htmlbuttonelement-disabled
         """
         ...
@@ -8810,7 +8810,7 @@ class HTMLButtonElement(HTMLElement):
     def form(self) -> HTMLFormElement | None:
         """The `form` property of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#form
         See: https://html.spec.whatwg.org/#dom-htmlbuttonelement-form
         """
         ...
@@ -8818,7 +8818,7 @@ class HTMLButtonElement(HTMLElement):
     def form_action(self) -> str:
         """The `formAction` property of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#formAction
         See: https://html.spec.whatwg.org/#dom-htmlbuttonelement-formaction
         """
         ...
@@ -8829,7 +8829,7 @@ class HTMLButtonElement(HTMLElement):
     def form_enctype(self) -> str:
         """The `formEnctype` property of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#formEnctype
         See: https://html.spec.whatwg.org/#dom-htmlbuttonelement-formenctype
         """
         ...
@@ -8840,7 +8840,7 @@ class HTMLButtonElement(HTMLElement):
     def form_method(self) -> str:
         """The `formMethod` property of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#formMethod
         See: https://html.spec.whatwg.org/#dom-htmlbuttonelement-formmethod
         """
         ...
@@ -8851,7 +8851,7 @@ class HTMLButtonElement(HTMLElement):
     def type(self) -> str:
         """The `type` property of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#type
         See: https://html.spec.whatwg.org/#dom-htmlbuttonelement-type
         """
         ...
@@ -8862,7 +8862,7 @@ class HTMLButtonElement(HTMLElement):
     def form_no_validate(self) -> bool:
         """The `formNoValidate` property of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#formNoValidate
         See: https://html.spec.whatwg.org/#dom-htmlbuttonelement-formnovalidate
         """
         ...
@@ -8873,7 +8873,7 @@ class HTMLButtonElement(HTMLElement):
     def form_target(self) -> str:
         """The `formTarget` property of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#formTarget
         See: https://html.spec.whatwg.org/#dom-htmlbuttonelement-formtarget
         """
         ...
@@ -8884,7 +8884,7 @@ class HTMLButtonElement(HTMLElement):
     def name(self) -> str:
         """The `name` property of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#name
         See: https://html.spec.whatwg.org/#dom-htmlbuttonelement-name
         """
         ...
@@ -8895,7 +8895,7 @@ class HTMLButtonElement(HTMLElement):
     def value(self) -> str:
         """The `value` property of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#value
         See: https://html.spec.whatwg.org/#dom-htmlbuttonelement-value
         """
         ...
@@ -8906,7 +8906,7 @@ class HTMLButtonElement(HTMLElement):
     def command_for_element(self) -> Element | None:
         """The `commandForElement` property of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#commandForElement
         See: https://html.spec.whatwg.org/#dom-htmlbuttonelement-commandforelement
         """
         ...
@@ -8917,7 +8917,7 @@ class HTMLButtonElement(HTMLElement):
     def command(self) -> str:
         """The `command` property of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#command
         See: https://html.spec.whatwg.org/#dom-htmlbuttonelement-command
         """
         ...
@@ -8928,7 +8928,7 @@ class HTMLButtonElement(HTMLElement):
     def will_validate(self) -> bool:
         """The `willValidate` property of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#willValidate
         See: https://html.spec.whatwg.org/#dom-htmlbuttonelement-willvalidate
         """
         ...
@@ -8936,7 +8936,7 @@ class HTMLButtonElement(HTMLElement):
     def validity(self) -> ValidityState:
         """The `validity` property of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#validity
         See: https://html.spec.whatwg.org/#dom-htmlbuttonelement-validity
         """
         ...
@@ -8944,28 +8944,28 @@ class HTMLButtonElement(HTMLElement):
     def validation_message(self) -> str:
         """The `validationMessage` property of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#validationMessage
         See: https://html.spec.whatwg.org/#dom-htmlbuttonelement-validationmessage
         """
         ...
     def check_validity(self) -> bool:
         """The `checkValidity` method of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#checkValidity
         See: https://html.spec.whatwg.org/#dom-htmlbuttonelement-checkvalidity
         """
         ...
     def report_validity(self) -> bool:
         """The `reportValidity` method of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#reportValidity
         See: https://html.spec.whatwg.org/#dom-htmlbuttonelement-reportvalidity
         """
         ...
     def set_custom_validity(self, error: str) -> None:
         """The `setCustomValidity` method of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#setCustomValidity
         See: https://html.spec.whatwg.org/#dom-htmlbuttonelement-setcustomvalidity
         """
         ...
@@ -8973,7 +8973,7 @@ class HTMLButtonElement(HTMLElement):
     def labels(self) -> NodeList | None:
         """The `labels` property of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#labels
         See: https://html.spec.whatwg.org/#dom-htmlbuttonelement-labels
         """
         ...
@@ -8981,7 +8981,7 @@ class HTMLButtonElement(HTMLElement):
     def popover_target_element(self) -> Element | None:
         """The `popoverTargetElement` property of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#popoverTargetElement
         See: https://html.spec.whatwg.org/#dom-popoverinvokerelement-popovertargetelement
         """
         ...
@@ -8992,7 +8992,7 @@ class HTMLButtonElement(HTMLElement):
     def popover_target_action(self) -> str:
         """The `popoverTargetAction` property of `HTMLButtonElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLButtonElement.html#popoverTargetAction
         See: https://html.spec.whatwg.org/#dom-popoverinvokerelement-popovertargetaction
         """
         ...
@@ -9003,7 +9003,7 @@ class HTMLButtonElement(HTMLElement):
 class HTMLDListElement(HTMLElement):
     """The `HTMLDListElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLDListElement.html
     See: https://html.spec.whatwg.org/#interface-htmldlistelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLDListElement
     """
@@ -9011,7 +9011,7 @@ class HTMLDListElement(HTMLElement):
     def compact(self) -> bool:
         """The `compact` property of `HTMLDListElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLDListElement.html#compact
         See: https://html.spec.whatwg.org/#dom-htmldlistelement-compact
         """
         ...
@@ -9022,7 +9022,7 @@ class HTMLDListElement(HTMLElement):
 class HTMLDataElement(HTMLElement):
     """The `HTMLDataElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLDataElement.html
     See: https://html.spec.whatwg.org/#interface-htmldataelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLDataElement
     """
@@ -9030,7 +9030,7 @@ class HTMLDataElement(HTMLElement):
     def value(self) -> str:
         """The `value` property of `HTMLDataElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLDataElement.html#value
         See: https://html.spec.whatwg.org/#dom-htmldataelement-value
         """
         ...
@@ -9041,7 +9041,7 @@ class HTMLDataElement(HTMLElement):
 class HTMLDataListElement(HTMLElement):
     """The `HTMLDataListElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLDataListElement.html
     See: https://html.spec.whatwg.org/#interface-htmldatalistelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLDataListElement
     """
@@ -9049,7 +9049,7 @@ class HTMLDataListElement(HTMLElement):
     def options(self) -> HTMLCollection:
         """The `options` property of `HTMLDataListElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLDataListElement.html#options
         See: https://html.spec.whatwg.org/#dom-htmldatalistelement-options
         """
         ...
@@ -9057,7 +9057,7 @@ class HTMLDataListElement(HTMLElement):
 class HTMLDetailsElement(HTMLElement):
     """The `HTMLDetailsElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLDetailsElement.html
     See: https://html.spec.whatwg.org/#interface-htmldetailselement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLDetailsElement
     """
@@ -9065,7 +9065,7 @@ class HTMLDetailsElement(HTMLElement):
     def name(self) -> str:
         """The `name` property of `HTMLDetailsElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLDetailsElement.html#name
         See: https://html.spec.whatwg.org/#dom-htmldetailselement-name
         """
         ...
@@ -9076,7 +9076,7 @@ class HTMLDetailsElement(HTMLElement):
     def open(self) -> bool:
         """The `open` property of `HTMLDetailsElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLDetailsElement.html#open
         See: https://html.spec.whatwg.org/#dom-htmldetailselement-open
         """
         ...
@@ -9087,7 +9087,7 @@ class HTMLDetailsElement(HTMLElement):
 class HTMLDirectoryElement(HTMLElement):
     """The `HTMLDirectoryElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLDirectoryElement.html
     See: https://html.spec.whatwg.org/#interface-htmldirectoryelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLDirectoryElement
     """
@@ -9095,7 +9095,7 @@ class HTMLDirectoryElement(HTMLElement):
     def compact(self) -> bool:
         """The `compact` property of `HTMLDirectoryElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLDirectoryElement.html#compact
         See: https://html.spec.whatwg.org/#dom-htmldirectoryelement-compact
         """
         ...
@@ -9106,7 +9106,7 @@ class HTMLDirectoryElement(HTMLElement):
 class HTMLDivElement(HTMLElement):
     """The `HTMLDivElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLDivElement.html
     See: https://html.spec.whatwg.org/#interface-htmldivelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLDivElement
     """
@@ -9114,7 +9114,7 @@ class HTMLDivElement(HTMLElement):
     def align(self) -> str:
         """The `align` property of `HTMLDivElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLDivElement.html#align
         See: https://html.spec.whatwg.org/#dom-htmldivelement-align
         """
         ...
@@ -9125,7 +9125,7 @@ class HTMLDivElement(HTMLElement):
 class HTMLFieldSetElement(HTMLElement):
     """The `HTMLFieldSetElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLFieldSetElement.html
     See: https://html.spec.whatwg.org/#interface-htmlfieldsetelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLFieldSetElement
     """
@@ -9133,7 +9133,7 @@ class HTMLFieldSetElement(HTMLElement):
     def disabled(self) -> bool:
         """The `disabled` property of `HTMLFieldSetElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFieldSetElement.html#disabled
         See: https://html.spec.whatwg.org/#dom-htmlfieldsetelement-disabled
         """
         ...
@@ -9144,7 +9144,7 @@ class HTMLFieldSetElement(HTMLElement):
     def form(self) -> HTMLFormElement | None:
         """The `form` property of `HTMLFieldSetElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFieldSetElement.html#form
         See: https://html.spec.whatwg.org/#dom-htmlfieldsetelement-form
         """
         ...
@@ -9152,7 +9152,7 @@ class HTMLFieldSetElement(HTMLElement):
     def name(self) -> str:
         """The `name` property of `HTMLFieldSetElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFieldSetElement.html#name
         See: https://html.spec.whatwg.org/#dom-htmlfieldsetelement-name
         """
         ...
@@ -9163,7 +9163,7 @@ class HTMLFieldSetElement(HTMLElement):
     def type(self) -> str:
         """The `type` property of `HTMLFieldSetElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFieldSetElement.html#type
         See: https://html.spec.whatwg.org/#dom-htmlfieldsetelement-type
         """
         ...
@@ -9171,7 +9171,7 @@ class HTMLFieldSetElement(HTMLElement):
     def elements(self) -> HTMLCollection:
         """The `elements` property of `HTMLFieldSetElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFieldSetElement.html#elements
         See: https://html.spec.whatwg.org/#dom-htmlfieldsetelement-elements
         """
         ...
@@ -9179,7 +9179,7 @@ class HTMLFieldSetElement(HTMLElement):
     def will_validate(self) -> bool:
         """The `willValidate` property of `HTMLFieldSetElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFieldSetElement.html#willValidate
         See: https://html.spec.whatwg.org/#dom-htmlfieldsetelement-willvalidate
         """
         ...
@@ -9187,7 +9187,7 @@ class HTMLFieldSetElement(HTMLElement):
     def validity(self) -> ValidityState:
         """The `validity` property of `HTMLFieldSetElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFieldSetElement.html#validity
         See: https://html.spec.whatwg.org/#dom-htmlfieldsetelement-validity
         """
         ...
@@ -9195,28 +9195,28 @@ class HTMLFieldSetElement(HTMLElement):
     def validation_message(self) -> str:
         """The `validationMessage` property of `HTMLFieldSetElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFieldSetElement.html#validationMessage
         See: https://html.spec.whatwg.org/#dom-htmlfieldsetelement-validationmessage
         """
         ...
     def check_validity(self) -> bool:
         """The `checkValidity` method of `HTMLFieldSetElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFieldSetElement.html#checkValidity
         See: https://html.spec.whatwg.org/#dom-htmlfieldsetelement-checkvalidity
         """
         ...
     def report_validity(self) -> bool:
         """The `reportValidity` method of `HTMLFieldSetElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFieldSetElement.html#reportValidity
         See: https://html.spec.whatwg.org/#dom-htmlfieldsetelement-reportvalidity
         """
         ...
     def set_custom_validity(self, error: str) -> None:
         """The `setCustomValidity` method of `HTMLFieldSetElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFieldSetElement.html#setCustomValidity
         See: https://html.spec.whatwg.org/#dom-htmlfieldsetelement-setcustomvalidity
         """
         ...
@@ -9224,7 +9224,7 @@ class HTMLFieldSetElement(HTMLElement):
 class HTMLFontElement(HTMLElement):
     """The `HTMLFontElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLFontElement.html
     See: https://html.spec.whatwg.org/#interface-htmlfontelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLFontElement
     """
@@ -9232,7 +9232,7 @@ class HTMLFontElement(HTMLElement):
     def color(self) -> str:
         """The `color` property of `HTMLFontElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFontElement.html#color
         See: https://html.spec.whatwg.org/#dom-htmlfontelement-color
         """
         ...
@@ -9243,7 +9243,7 @@ class HTMLFontElement(HTMLElement):
     def face(self) -> str:
         """The `face` property of `HTMLFontElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFontElement.html#face
         See: https://html.spec.whatwg.org/#dom-htmlfontelement-face
         """
         ...
@@ -9254,7 +9254,7 @@ class HTMLFontElement(HTMLElement):
     def size(self) -> str:
         """The `size` property of `HTMLFontElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFontElement.html#size
         See: https://html.spec.whatwg.org/#dom-htmlfontelement-size
         """
         ...
@@ -9265,7 +9265,7 @@ class HTMLFontElement(HTMLElement):
 class HTMLFormElement(HTMLElement):
     """The `HTMLFormElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html
     See: https://html.spec.whatwg.org/#interface-htmlformelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement
     """
@@ -9273,7 +9273,7 @@ class HTMLFormElement(HTMLElement):
     def accept_charset(self) -> str:
         """The `acceptCharset` property of `HTMLFormElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html#acceptCharset
         See: https://html.spec.whatwg.org/#dom-htmlformelement-acceptcharset
         """
         ...
@@ -9284,7 +9284,7 @@ class HTMLFormElement(HTMLElement):
     def action(self) -> str:
         """The `action` property of `HTMLFormElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html#action
         See: https://html.spec.whatwg.org/#dom-htmlformelement-action
         """
         ...
@@ -9295,7 +9295,7 @@ class HTMLFormElement(HTMLElement):
     def autocomplete(self) -> str:
         """The `autocomplete` property of `HTMLFormElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html#autocomplete
         See: https://html.spec.whatwg.org/#dom-htmlformelement-autocomplete
         """
         ...
@@ -9306,7 +9306,7 @@ class HTMLFormElement(HTMLElement):
     def enctype(self) -> str:
         """The `enctype` property of `HTMLFormElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html#enctype
         See: https://html.spec.whatwg.org/#dom-htmlformelement-enctype
         """
         ...
@@ -9317,7 +9317,7 @@ class HTMLFormElement(HTMLElement):
     def encoding(self) -> str:
         """The `encoding` property of `HTMLFormElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html#encoding
         See: https://html.spec.whatwg.org/#dom-htmlformelement-encoding
         """
         ...
@@ -9328,7 +9328,7 @@ class HTMLFormElement(HTMLElement):
     def method(self) -> str:
         """The `method` property of `HTMLFormElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html#method
         See: https://html.spec.whatwg.org/#dom-htmlformelement-method
         """
         ...
@@ -9339,7 +9339,7 @@ class HTMLFormElement(HTMLElement):
     def name(self) -> str:
         """The `name` property of `HTMLFormElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html#name
         See: https://html.spec.whatwg.org/#dom-htmlformelement-name
         """
         ...
@@ -9350,7 +9350,7 @@ class HTMLFormElement(HTMLElement):
     def no_validate(self) -> bool:
         """The `noValidate` property of `HTMLFormElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html#noValidate
         See: https://html.spec.whatwg.org/#dom-htmlformelement-novalidate
         """
         ...
@@ -9361,7 +9361,7 @@ class HTMLFormElement(HTMLElement):
     def target(self) -> str:
         """The `target` property of `HTMLFormElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html#target
         See: https://html.spec.whatwg.org/#dom-htmlformelement-target
         """
         ...
@@ -9372,7 +9372,7 @@ class HTMLFormElement(HTMLElement):
     def rel(self) -> str:
         """The `rel` property of `HTMLFormElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html#rel
         See: https://html.spec.whatwg.org/#dom-htmlformelement-rel
         """
         ...
@@ -9383,7 +9383,7 @@ class HTMLFormElement(HTMLElement):
     def rel_list(self) -> DOMTokenList:
         """The `relList` property of `HTMLFormElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html#relList
         See: https://html.spec.whatwg.org/#dom-htmlformelement-rellist
         """
         ...
@@ -9391,7 +9391,7 @@ class HTMLFormElement(HTMLElement):
     def elements(self) -> HTMLFormControlsCollection:
         """The `elements` property of `HTMLFormElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html#elements
         See: https://html.spec.whatwg.org/#dom-htmlformelement-elements
         """
         ...
@@ -9399,56 +9399,56 @@ class HTMLFormElement(HTMLElement):
     def length(self) -> int:
         """The `length` property of `HTMLFormElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html#length
         See: https://html.spec.whatwg.org/#dom-htmlformelement-length
         """
         ...
     def submit(self) -> None:
         """The `submit` method of `HTMLFormElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html#submit
         See: https://html.spec.whatwg.org/#dom-htmlformelement-submit
         """
         ...
     def request_submit(self, submitter: HTMLElement | None = None) -> None:
         """The `requestSubmit` method of `HTMLFormElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html#requestSubmit
         See: https://html.spec.whatwg.org/#dom-htmlformelement-requestsubmit
         """
         ...
     def reset(self) -> None:
         """The `reset` method of `HTMLFormElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html#reset
         See: https://html.spec.whatwg.org/#dom-htmlformelement-reset
         """
         ...
     def check_validity(self) -> bool:
         """The `checkValidity` method of `HTMLFormElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html#checkValidity
         See: https://html.spec.whatwg.org/#dom-htmlformelement-checkvalidity
         """
         ...
     def report_validity(self) -> bool:
         """The `reportValidity` method of `HTMLFormElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html#reportValidity
         See: https://html.spec.whatwg.org/#dom-htmlformelement-reportvalidity
         """
         ...
     def item(self, index: int) -> Element | None:
         """The `item` method of `HTMLFormElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html#item
         See: https://html.spec.whatwg.org/#dom-htmlformelement-item
         """
         ...
     def named_item(self, name: str) -> RadioNodeList | Element | None:
         """The `namedItem` method of `HTMLFormElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLFormElement.html#namedItem
         See: https://html.spec.whatwg.org/#dom-htmlformelement-nameditem
         """
         ...
@@ -9456,7 +9456,7 @@ class HTMLFormElement(HTMLElement):
 class HTMLHRElement(HTMLElement):
     """The `HTMLHRElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLHRElement.html
     See: https://html.spec.whatwg.org/#interface-htmlhrelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLHRElement
     """
@@ -9464,7 +9464,7 @@ class HTMLHRElement(HTMLElement):
     def align(self) -> str:
         """The `align` property of `HTMLHRElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLHRElement.html#align
         See: https://html.spec.whatwg.org/#dom-htmlhrelement-align
         """
         ...
@@ -9475,7 +9475,7 @@ class HTMLHRElement(HTMLElement):
     def color(self) -> str:
         """The `color` property of `HTMLHRElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLHRElement.html#color
         See: https://html.spec.whatwg.org/#dom-htmlhrelement-color
         """
         ...
@@ -9486,7 +9486,7 @@ class HTMLHRElement(HTMLElement):
     def no_shade(self) -> bool:
         """The `noShade` property of `HTMLHRElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLHRElement.html#noShade
         See: https://html.spec.whatwg.org/#dom-htmlhrelement-noshade
         """
         ...
@@ -9497,7 +9497,7 @@ class HTMLHRElement(HTMLElement):
     def size(self) -> str:
         """The `size` property of `HTMLHRElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLHRElement.html#size
         See: https://html.spec.whatwg.org/#dom-htmlhrelement-size
         """
         ...
@@ -9508,7 +9508,7 @@ class HTMLHRElement(HTMLElement):
     def width(self) -> str:
         """The `width` property of `HTMLHRElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLHRElement.html#width
         See: https://html.spec.whatwg.org/#dom-htmlhrelement-width
         """
         ...
@@ -9527,7 +9527,7 @@ class HTMLHeadElement(HTMLElement):
 class HTMLHeadingElement(HTMLElement):
     """The `HTMLHeadingElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLHeadingElement.html
     See: https://html.spec.whatwg.org/#interface-htmlheadingelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLHeadingElement
     """
@@ -9535,7 +9535,7 @@ class HTMLHeadingElement(HTMLElement):
     def align(self) -> str:
         """The `align` property of `HTMLHeadingElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLHeadingElement.html#align
         See: https://html.spec.whatwg.org/#dom-htmlheadingelement-align
         """
         ...
@@ -9546,7 +9546,7 @@ class HTMLHeadingElement(HTMLElement):
 class HTMLHtmlElement(HTMLElement):
     """The `HTMLHtmlElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLHtmlElement.html
     See: https://html.spec.whatwg.org/#interface-htmlhtmlelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLHtmlElement
     """
@@ -9554,7 +9554,7 @@ class HTMLHtmlElement(HTMLElement):
     def version(self) -> str:
         """The `version` property of `HTMLHtmlElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLHtmlElement.html#version
         See: https://html.spec.whatwg.org/#dom-htmlhtmlelement-version
         """
         ...
@@ -9565,7 +9565,7 @@ class HTMLHtmlElement(HTMLElement):
 class HTMLImageElement(HTMLElement):
     """The `HTMLImageElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html
     See: https://html.spec.whatwg.org/#interface-htmlimageelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement
     """
@@ -9573,7 +9573,7 @@ class HTMLImageElement(HTMLElement):
     def alt(self) -> str:
         """The `alt` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#alt
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-alt
         """
         ...
@@ -9584,7 +9584,7 @@ class HTMLImageElement(HTMLElement):
     def src(self) -> str:
         """The `src` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#src
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-src
         """
         ...
@@ -9595,7 +9595,7 @@ class HTMLImageElement(HTMLElement):
     def srcset(self) -> str:
         """The `srcset` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#srcset
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-srcset
         """
         ...
@@ -9606,7 +9606,7 @@ class HTMLImageElement(HTMLElement):
     def sizes(self) -> str:
         """The `sizes` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#sizes
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-sizes
         """
         ...
@@ -9617,7 +9617,7 @@ class HTMLImageElement(HTMLElement):
     def cross_origin(self) -> str | None:
         """The `crossOrigin` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#crossOrigin
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-crossorigin
         """
         ...
@@ -9628,7 +9628,7 @@ class HTMLImageElement(HTMLElement):
     def use_map(self) -> str:
         """The `useMap` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#useMap
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-usemap
         """
         ...
@@ -9639,7 +9639,7 @@ class HTMLImageElement(HTMLElement):
     def is_map(self) -> bool:
         """The `isMap` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#isMap
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-ismap
         """
         ...
@@ -9650,7 +9650,7 @@ class HTMLImageElement(HTMLElement):
     def width(self) -> int:
         """The `width` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#width
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-width
         """
         ...
@@ -9661,7 +9661,7 @@ class HTMLImageElement(HTMLElement):
     def height(self) -> int:
         """The `height` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#height
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-height
         """
         ...
@@ -9672,7 +9672,7 @@ class HTMLImageElement(HTMLElement):
     def natural_height(self) -> int:
         """The `naturalHeight` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#naturalHeight
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-naturalheight
         """
         ...
@@ -9680,7 +9680,7 @@ class HTMLImageElement(HTMLElement):
     def natural_width(self) -> int:
         """The `naturalWidth` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#naturalWidth
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-naturalwidth
         """
         ...
@@ -9688,7 +9688,7 @@ class HTMLImageElement(HTMLElement):
     def complete(self) -> bool:
         """The `complete` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#complete
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-complete
         """
         ...
@@ -9696,7 +9696,7 @@ class HTMLImageElement(HTMLElement):
     def current_src(self) -> str:
         """The `currentSrc` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#currentSrc
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-currentsrc
         """
         ...
@@ -9704,7 +9704,7 @@ class HTMLImageElement(HTMLElement):
     def referrer_policy(self) -> str:
         """The `referrerPolicy` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#referrerPolicy
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-referrerpolicy
         """
         ...
@@ -9715,7 +9715,7 @@ class HTMLImageElement(HTMLElement):
     def decoding(self) -> str:
         """The `decoding` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#decoding
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-decoding
         """
         ...
@@ -9726,7 +9726,7 @@ class HTMLImageElement(HTMLElement):
     def loading(self) -> str:
         """The `loading` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#loading
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-loading
         """
         ...
@@ -9737,7 +9737,7 @@ class HTMLImageElement(HTMLElement):
     def name(self) -> str:
         """The `name` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#name
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-name
         """
         ...
@@ -9748,7 +9748,7 @@ class HTMLImageElement(HTMLElement):
     def lowsrc(self) -> str:
         """The `lowsrc` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#lowsrc
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-lowsrc
         """
         ...
@@ -9759,7 +9759,7 @@ class HTMLImageElement(HTMLElement):
     def align(self) -> str:
         """The `align` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#align
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-align
         """
         ...
@@ -9770,7 +9770,7 @@ class HTMLImageElement(HTMLElement):
     def hspace(self) -> int:
         """The `hspace` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#hspace
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-hspace
         """
         ...
@@ -9781,7 +9781,7 @@ class HTMLImageElement(HTMLElement):
     def vspace(self) -> int:
         """The `vspace` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#vspace
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-vspace
         """
         ...
@@ -9792,7 +9792,7 @@ class HTMLImageElement(HTMLElement):
     def long_desc(self) -> str:
         """The `longDesc` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#longDesc
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-longdesc
         """
         ...
@@ -9803,7 +9803,7 @@ class HTMLImageElement(HTMLElement):
     def border(self) -> str:
         """The `border` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#border
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-border
         """
         ...
@@ -9814,7 +9814,7 @@ class HTMLImageElement(HTMLElement):
     def fetch_priority(self) -> str:
         """The `fetchPriority` property of `HTMLImageElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#fetchPriority
         See: https://html.spec.whatwg.org/#dom-htmlimageelement-fetchpriority
         """
         ...
@@ -9827,7 +9827,7 @@ class HTMLImageElement(HTMLElement):
 
         Needs the Layout engine (and Style) in the window.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html
         See: https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-x
         """
         ...
@@ -9837,7 +9837,7 @@ class HTMLImageElement(HTMLElement):
 
         Needs the Layout engine (and Style) in the window.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html
         See: https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-y
         """
         ...
@@ -9845,7 +9845,7 @@ class HTMLImageElement(HTMLElement):
 class HTMLInputElement(HTMLElement):
     """The `HTMLInputElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html
     See: https://html.spec.whatwg.org/#interface-htmlinputelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement
     """
@@ -9853,7 +9853,7 @@ class HTMLInputElement(HTMLElement):
     def accept(self) -> str:
         """The `accept` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#accept
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-accept
         """
         ...
@@ -9864,7 +9864,7 @@ class HTMLInputElement(HTMLElement):
     def alpha(self) -> bool:
         """The `alpha` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#alpha
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-alpha
         """
         ...
@@ -9875,7 +9875,7 @@ class HTMLInputElement(HTMLElement):
     def alt(self) -> str:
         """The `alt` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#alt
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-alt
         """
         ...
@@ -9886,7 +9886,7 @@ class HTMLInputElement(HTMLElement):
     def autocomplete(self) -> str:
         """The `autocomplete` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#autocomplete
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-autocomplete
         """
         ...
@@ -9897,7 +9897,7 @@ class HTMLInputElement(HTMLElement):
     def default_checked(self) -> bool:
         """The `defaultChecked` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#defaultChecked
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-defaultchecked
         """
         ...
@@ -9908,7 +9908,7 @@ class HTMLInputElement(HTMLElement):
     def checked(self) -> bool:
         """The `checked` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#checked
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-checked
         """
         ...
@@ -9919,7 +9919,7 @@ class HTMLInputElement(HTMLElement):
     def color_space(self) -> str:
         """The `colorSpace` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#colorSpace
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-colorspace
         """
         ...
@@ -9930,7 +9930,7 @@ class HTMLInputElement(HTMLElement):
     def dir_name(self) -> str:
         """The `dirName` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#dirName
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-dirname
         """
         ...
@@ -9941,7 +9941,7 @@ class HTMLInputElement(HTMLElement):
     def disabled(self) -> bool:
         """The `disabled` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#disabled
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-disabled
         """
         ...
@@ -9952,7 +9952,7 @@ class HTMLInputElement(HTMLElement):
     def form(self) -> HTMLFormElement | None:
         """The `form` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#form
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-form
         """
         ...
@@ -9960,7 +9960,7 @@ class HTMLInputElement(HTMLElement):
     def form_action(self) -> str:
         """The `formAction` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#formAction
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-formaction
         """
         ...
@@ -9971,7 +9971,7 @@ class HTMLInputElement(HTMLElement):
     def form_enctype(self) -> str:
         """The `formEnctype` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#formEnctype
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-formenctype
         """
         ...
@@ -9982,7 +9982,7 @@ class HTMLInputElement(HTMLElement):
     def form_method(self) -> str:
         """The `formMethod` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#formMethod
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-formmethod
         """
         ...
@@ -9993,7 +9993,7 @@ class HTMLInputElement(HTMLElement):
     def form_no_validate(self) -> bool:
         """The `formNoValidate` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#formNoValidate
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-formnovalidate
         """
         ...
@@ -10004,7 +10004,7 @@ class HTMLInputElement(HTMLElement):
     def form_target(self) -> str:
         """The `formTarget` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#formTarget
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-formtarget
         """
         ...
@@ -10015,7 +10015,7 @@ class HTMLInputElement(HTMLElement):
     def height(self) -> int:
         """The `height` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#height
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-height
         """
         ...
@@ -10026,7 +10026,7 @@ class HTMLInputElement(HTMLElement):
     def indeterminate(self) -> bool:
         """The `indeterminate` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#indeterminate
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-indeterminate
         """
         ...
@@ -10037,7 +10037,7 @@ class HTMLInputElement(HTMLElement):
     def list(self) -> HTMLElement | None:
         """The `list` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#list
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-list
         """
         ...
@@ -10045,7 +10045,7 @@ class HTMLInputElement(HTMLElement):
     def max(self) -> str:
         """The `max` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#max
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-max
         """
         ...
@@ -10056,7 +10056,7 @@ class HTMLInputElement(HTMLElement):
     def min_length(self) -> int:
         """The `minLength` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#minLength
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-minlength
         """
         ...
@@ -10067,7 +10067,7 @@ class HTMLInputElement(HTMLElement):
     def max_length(self) -> int:
         """The `maxLength` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#maxLength
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-maxlength
         """
         ...
@@ -10078,7 +10078,7 @@ class HTMLInputElement(HTMLElement):
     def min(self) -> str:
         """The `min` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#min
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-min
         """
         ...
@@ -10089,7 +10089,7 @@ class HTMLInputElement(HTMLElement):
     def multiple(self) -> bool:
         """The `multiple` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#multiple
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-multiple
         """
         ...
@@ -10100,7 +10100,7 @@ class HTMLInputElement(HTMLElement):
     def name(self) -> str:
         """The `name` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#name
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-name
         """
         ...
@@ -10111,7 +10111,7 @@ class HTMLInputElement(HTMLElement):
     def pattern(self) -> str:
         """The `pattern` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#pattern
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-pattern
         """
         ...
@@ -10122,7 +10122,7 @@ class HTMLInputElement(HTMLElement):
     def placeholder(self) -> str:
         """The `placeholder` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#placeholder
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-placeholder
         """
         ...
@@ -10133,7 +10133,7 @@ class HTMLInputElement(HTMLElement):
     def read_only(self) -> bool:
         """The `readOnly` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#readOnly
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-readonly
         """
         ...
@@ -10144,7 +10144,7 @@ class HTMLInputElement(HTMLElement):
     def required(self) -> bool:
         """The `required` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#required
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-required
         """
         ...
@@ -10155,7 +10155,7 @@ class HTMLInputElement(HTMLElement):
     def size(self) -> int:
         """The `size` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#size
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-size
         """
         ...
@@ -10166,7 +10166,7 @@ class HTMLInputElement(HTMLElement):
     def src(self) -> str:
         """The `src` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#src
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-src
         """
         ...
@@ -10177,7 +10177,7 @@ class HTMLInputElement(HTMLElement):
     def step(self) -> str:
         """The `step` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#step
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-step
         """
         ...
@@ -10188,7 +10188,7 @@ class HTMLInputElement(HTMLElement):
     def switch(self) -> bool:
         """The `switch` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#switch
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-switch
         """
         ...
@@ -10199,7 +10199,7 @@ class HTMLInputElement(HTMLElement):
     def type(self) -> str:
         """The `type` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#type
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-type
         """
         ...
@@ -10210,7 +10210,7 @@ class HTMLInputElement(HTMLElement):
     def default_value(self) -> str:
         """The `defaultValue` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#defaultValue
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-defaultvalue
         """
         ...
@@ -10221,7 +10221,7 @@ class HTMLInputElement(HTMLElement):
     def value(self) -> str:
         """The `value` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#value
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-value
         """
         ...
@@ -10232,7 +10232,7 @@ class HTMLInputElement(HTMLElement):
     def value_as_number(self) -> float:
         """The `valueAsNumber` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#valueAsNumber
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-valueasnumber
         """
         ...
@@ -10243,7 +10243,7 @@ class HTMLInputElement(HTMLElement):
     def width(self) -> int:
         """The `width` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#width
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-width
         """
         ...
@@ -10253,14 +10253,14 @@ class HTMLInputElement(HTMLElement):
     def step_up(self, n: int = 1) -> None:
         """The `stepUp` method of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#stepUp
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-stepup
         """
         ...
     def step_down(self, n: int = 1) -> None:
         """The `stepDown` method of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#stepDown
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-stepdown
         """
         ...
@@ -10268,7 +10268,7 @@ class HTMLInputElement(HTMLElement):
     def will_validate(self) -> bool:
         """The `willValidate` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#willValidate
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-willvalidate
         """
         ...
@@ -10276,7 +10276,7 @@ class HTMLInputElement(HTMLElement):
     def validity(self) -> ValidityState:
         """The `validity` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#validity
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-validity
         """
         ...
@@ -10284,28 +10284,28 @@ class HTMLInputElement(HTMLElement):
     def validation_message(self) -> str:
         """The `validationMessage` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#validationMessage
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-validationmessage
         """
         ...
     def check_validity(self) -> bool:
         """The `checkValidity` method of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#checkValidity
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-checkvalidity
         """
         ...
     def report_validity(self) -> bool:
         """The `reportValidity` method of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#reportValidity
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-reportvalidity
         """
         ...
     def set_custom_validity(self, error: str) -> None:
         """The `setCustomValidity` method of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#setCustomValidity
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-setcustomvalidity
         """
         ...
@@ -10313,14 +10313,14 @@ class HTMLInputElement(HTMLElement):
     def labels(self) -> NodeList | None:
         """The `labels` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#labels
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-labels
         """
         ...
     def select(self) -> None:
         """The `select` method of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#select
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-select
         """
         ...
@@ -10328,7 +10328,7 @@ class HTMLInputElement(HTMLElement):
     def selection_start(self) -> int | None:
         """The `selectionStart` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#selectionStart
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-selectionstart
         """
         ...
@@ -10339,7 +10339,7 @@ class HTMLInputElement(HTMLElement):
     def selection_end(self) -> int | None:
         """The `selectionEnd` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#selectionEnd
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-selectionend
         """
         ...
@@ -10350,7 +10350,7 @@ class HTMLInputElement(HTMLElement):
     def selection_direction(self) -> str | None:
         """The `selectionDirection` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#selectionDirection
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-selectiondirection
         """
         ...
@@ -10361,7 +10361,7 @@ class HTMLInputElement(HTMLElement):
     def set_range_text(self, replacement: str) -> None:
         """The `setRangeText` method of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#setRangeText
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-setrangetext
         """
         ...
@@ -10369,21 +10369,21 @@ class HTMLInputElement(HTMLElement):
     def set_range_text(self, replacement: str, start: int, end: int, selection_mode: str | None = None) -> None:
         """The `setRangeText` method of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#setRangeText
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-setrangetext
         """
         ...
     def set_selection_range(self, start: int, end: int, direction: str | None = None) -> None:
         """The `setSelectionRange` method of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#setSelectionRange
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-setselectionrange
         """
         ...
     def show_picker(self) -> None:
         """The `showPicker` method of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#showPicker
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-showpicker
         """
         ...
@@ -10391,7 +10391,7 @@ class HTMLInputElement(HTMLElement):
     def align(self) -> str:
         """The `align` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#align
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-align
         """
         ...
@@ -10402,7 +10402,7 @@ class HTMLInputElement(HTMLElement):
     def use_map(self) -> str:
         """The `useMap` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#useMap
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-usemap
         """
         ...
@@ -10413,7 +10413,7 @@ class HTMLInputElement(HTMLElement):
     def autofill_available(self) -> bool:
         """The `autofillAvailable` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#autofillAvailable
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-autofillavailable
         """
         ...
@@ -10424,7 +10424,7 @@ class HTMLInputElement(HTMLElement):
     def autofilled(self) -> bool:
         """The `autofilled` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#autofilled
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-autofilled
         """
         ...
@@ -10435,7 +10435,7 @@ class HTMLInputElement(HTMLElement):
     def last_change_was_user_edit(self) -> bool:
         """The `lastChangeWasUserEdit` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#lastChangeWasUserEdit
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-lastchangewasuseredit
         """
         ...
@@ -10443,7 +10443,7 @@ class HTMLInputElement(HTMLElement):
     def autofill_visibility(self) -> AutofillVisibility:
         """The `autofillVisibility` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#autofillVisibility
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-autofillvisibility
         """
         ...
@@ -10454,7 +10454,7 @@ class HTMLInputElement(HTMLElement):
     def autofill_button_type(self) -> AutofillButtonType:
         """The `autofillButtonType` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#autofillButtonType
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-autofillbuttontype
         """
         ...
@@ -10465,7 +10465,7 @@ class HTMLInputElement(HTMLElement):
     def autofill_spellcheck(self) -> bool:
         """The `autofillSpellcheck` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#autofillSpellcheck
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-autofillspellcheck
         """
         ...
@@ -10476,7 +10476,7 @@ class HTMLInputElement(HTMLElement):
     def autofilled_and_obscured(self) -> bool:
         """The `autofilledAndObscured` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#autofilledAndObscured
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-autofilledandobscured
         """
         ...
@@ -10487,7 +10487,7 @@ class HTMLInputElement(HTMLElement):
     def autofilled_and_viewable(self) -> bool:
         """The `autofilledAndViewable` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#autofilledAndViewable
         See: https://html.spec.whatwg.org/#dom-htmlinputelement-autofilledandviewable
         """
         ...
@@ -10498,7 +10498,7 @@ class HTMLInputElement(HTMLElement):
     def popover_target_element(self) -> Element | None:
         """The `popoverTargetElement` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#popoverTargetElement
         See: https://html.spec.whatwg.org/#dom-popoverinvokerelement-popovertargetelement
         """
         ...
@@ -10509,7 +10509,7 @@ class HTMLInputElement(HTMLElement):
     def popover_target_action(self) -> str:
         """The `popoverTargetAction` property of `HTMLInputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#popoverTargetAction
         See: https://html.spec.whatwg.org/#dom-popoverinvokerelement-popovertargetaction
         """
         ...
@@ -10520,7 +10520,7 @@ class HTMLInputElement(HTMLElement):
 class HTMLLIElement(HTMLElement):
     """The `HTMLLIElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLLIElement.html
     See: https://html.spec.whatwg.org/#interface-htmllielement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLLIElement
     """
@@ -10528,7 +10528,7 @@ class HTMLLIElement(HTMLElement):
     def type(self) -> str:
         """The `type` property of `HTMLLIElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLIElement.html#type
         See: https://html.spec.whatwg.org/#dom-htmllielement-type
         """
         ...
@@ -10539,7 +10539,7 @@ class HTMLLIElement(HTMLElement):
     def value(self) -> int:
         """The `value` property of `HTMLLIElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLIElement.html#value
         See: https://html.spec.whatwg.org/#dom-htmllielement-value
         """
         ...
@@ -10550,7 +10550,7 @@ class HTMLLIElement(HTMLElement):
 class HTMLLabelElement(HTMLElement):
     """The `HTMLLabelElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLLabelElement.html
     See: https://html.spec.whatwg.org/#interface-htmllabelelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLLabelElement
     """
@@ -10558,7 +10558,7 @@ class HTMLLabelElement(HTMLElement):
     def form(self) -> HTMLFormElement | None:
         """The `form` property of `HTMLLabelElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLabelElement.html#form
         See: https://html.spec.whatwg.org/#dom-htmllabelelement-form
         """
         ...
@@ -10566,7 +10566,7 @@ class HTMLLabelElement(HTMLElement):
     def html_for(self) -> str:
         """The `htmlFor` property of `HTMLLabelElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLabelElement.html#htmlFor
         See: https://html.spec.whatwg.org/#dom-htmllabelelement-htmlfor
         """
         ...
@@ -10577,7 +10577,7 @@ class HTMLLabelElement(HTMLElement):
     def control(self) -> HTMLElement | None:
         """The `control` property of `HTMLLabelElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLabelElement.html#control
         See: https://html.spec.whatwg.org/#dom-htmllabelelement-control
         """
         ...
@@ -10585,7 +10585,7 @@ class HTMLLabelElement(HTMLElement):
 class HTMLLegendElement(HTMLElement):
     """The `HTMLLegendElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLLegendElement.html
     See: https://html.spec.whatwg.org/#interface-htmllegendelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLLegendElement
     """
@@ -10593,7 +10593,7 @@ class HTMLLegendElement(HTMLElement):
     def form(self) -> HTMLFormElement | None:
         """The `form` property of `HTMLLegendElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLegendElement.html#form
         See: https://html.spec.whatwg.org/#dom-htmllegendelement-form
         """
         ...
@@ -10601,7 +10601,7 @@ class HTMLLegendElement(HTMLElement):
     def align(self) -> str:
         """The `align` property of `HTMLLegendElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLegendElement.html#align
         See: https://html.spec.whatwg.org/#dom-htmllegendelement-align
         """
         ...
@@ -10612,7 +10612,7 @@ class HTMLLegendElement(HTMLElement):
 class HTMLLinkElement(HTMLElement):
     """The `HTMLLinkElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html
     See: https://html.spec.whatwg.org/#interface-htmllinkelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLLinkElement
     """
@@ -10620,7 +10620,7 @@ class HTMLLinkElement(HTMLElement):
     def href(self) -> str:
         """The `href` property of `HTMLLinkElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html#href
         See: https://html.spec.whatwg.org/#dom-htmllinkelement-href
         """
         ...
@@ -10631,7 +10631,7 @@ class HTMLLinkElement(HTMLElement):
     def cross_origin(self) -> str | None:
         """The `crossOrigin` property of `HTMLLinkElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html#crossOrigin
         See: https://html.spec.whatwg.org/#dom-htmllinkelement-crossorigin
         """
         ...
@@ -10642,7 +10642,7 @@ class HTMLLinkElement(HTMLElement):
     def rel(self) -> str:
         """The `rel` property of `HTMLLinkElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html#rel
         See: https://html.spec.whatwg.org/#dom-htmllinkelement-rel
         """
         ...
@@ -10653,7 +10653,7 @@ class HTMLLinkElement(HTMLElement):
     def as_(self) -> str:
         """The `as` property of `HTMLLinkElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html#as
         See: https://html.spec.whatwg.org/#dom-htmllinkelement-as
         """
         ...
@@ -10664,7 +10664,7 @@ class HTMLLinkElement(HTMLElement):
     def rel_list(self) -> DOMTokenList:
         """The `relList` property of `HTMLLinkElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html#relList
         See: https://html.spec.whatwg.org/#dom-htmllinkelement-rellist
         """
         ...
@@ -10672,7 +10672,7 @@ class HTMLLinkElement(HTMLElement):
     def media(self) -> str:
         """The `media` property of `HTMLLinkElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html#media
         See: https://html.spec.whatwg.org/#dom-htmllinkelement-media
         """
         ...
@@ -10683,7 +10683,7 @@ class HTMLLinkElement(HTMLElement):
     def integrity(self) -> str:
         """The `integrity` property of `HTMLLinkElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html#integrity
         See: https://html.spec.whatwg.org/#dom-htmllinkelement-integrity
         """
         ...
@@ -10694,7 +10694,7 @@ class HTMLLinkElement(HTMLElement):
     def hreflang(self) -> str:
         """The `hreflang` property of `HTMLLinkElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html#hreflang
         See: https://html.spec.whatwg.org/#dom-htmllinkelement-hreflang
         """
         ...
@@ -10705,7 +10705,7 @@ class HTMLLinkElement(HTMLElement):
     def type(self) -> str:
         """The `type` property of `HTMLLinkElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html#type
         See: https://html.spec.whatwg.org/#dom-htmllinkelement-type
         """
         ...
@@ -10716,7 +10716,7 @@ class HTMLLinkElement(HTMLElement):
     def sizes(self) -> DOMTokenList:
         """The `sizes` property of `HTMLLinkElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html#sizes
         See: https://html.spec.whatwg.org/#dom-htmllinkelement-sizes
         """
         ...
@@ -10724,7 +10724,7 @@ class HTMLLinkElement(HTMLElement):
     def image_srcset(self) -> str:
         """The `imageSrcset` property of `HTMLLinkElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html#imageSrcset
         See: https://html.spec.whatwg.org/#dom-htmllinkelement-imagesrcset
         """
         ...
@@ -10735,7 +10735,7 @@ class HTMLLinkElement(HTMLElement):
     def image_sizes(self) -> str:
         """The `imageSizes` property of `HTMLLinkElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html#imageSizes
         See: https://html.spec.whatwg.org/#dom-htmllinkelement-imagesizes
         """
         ...
@@ -10746,7 +10746,7 @@ class HTMLLinkElement(HTMLElement):
     def referrer_policy(self) -> str:
         """The `referrerPolicy` property of `HTMLLinkElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html#referrerPolicy
         See: https://html.spec.whatwg.org/#dom-htmllinkelement-referrerpolicy
         """
         ...
@@ -10757,7 +10757,7 @@ class HTMLLinkElement(HTMLElement):
     def blocking(self) -> DOMTokenList:
         """The `blocking` property of `HTMLLinkElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html#blocking
         See: https://html.spec.whatwg.org/#dom-htmllinkelement-blocking
         """
         ...
@@ -10765,7 +10765,7 @@ class HTMLLinkElement(HTMLElement):
     def disabled(self) -> bool:
         """The `disabled` property of `HTMLLinkElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html#disabled
         See: https://html.spec.whatwg.org/#dom-htmllinkelement-disabled
         """
         ...
@@ -10776,7 +10776,7 @@ class HTMLLinkElement(HTMLElement):
     def fetch_priority(self) -> str:
         """The `fetchPriority` property of `HTMLLinkElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html#fetchPriority
         See: https://html.spec.whatwg.org/#dom-htmllinkelement-fetchpriority
         """
         ...
@@ -10787,7 +10787,7 @@ class HTMLLinkElement(HTMLElement):
     def charset(self) -> str:
         """The `charset` property of `HTMLLinkElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html#charset
         See: https://html.spec.whatwg.org/#dom-htmllinkelement-charset
         """
         ...
@@ -10798,7 +10798,7 @@ class HTMLLinkElement(HTMLElement):
     def rev(self) -> str:
         """The `rev` property of `HTMLLinkElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html#rev
         See: https://html.spec.whatwg.org/#dom-htmllinkelement-rev
         """
         ...
@@ -10809,7 +10809,7 @@ class HTMLLinkElement(HTMLElement):
     def target(self) -> str:
         """The `target` property of `HTMLLinkElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html#target
         See: https://html.spec.whatwg.org/#dom-htmllinkelement-target
         """
         ...
@@ -10820,7 +10820,7 @@ class HTMLLinkElement(HTMLElement):
     def sheet(self) -> CSSStyleSheet | None:
         """The `sheet` property of `HTMLLinkElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLLinkElement.html#sheet
         See: https://drafts.csswg.org/cssom/#dom-linkstyle-sheet
         """
         ...
@@ -10828,7 +10828,7 @@ class HTMLLinkElement(HTMLElement):
 class HTMLMapElement(HTMLElement):
     """The `HTMLMapElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLMapElement.html
     See: https://html.spec.whatwg.org/#interface-htmlmapelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLMapElement
     """
@@ -10836,7 +10836,7 @@ class HTMLMapElement(HTMLElement):
     def areas(self) -> HTMLCollection:
         """The `areas` property of `HTMLMapElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLMapElement.html#areas
         See: https://html.spec.whatwg.org/#dom-htmlmapelement-areas
         """
         ...
@@ -10844,7 +10844,7 @@ class HTMLMapElement(HTMLElement):
     def name(self) -> str:
         """The `name` property of `HTMLMapElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLMapElement.html#name
         See: https://html.spec.whatwg.org/#dom-htmlmapelement-name
         """
         ...
@@ -10855,7 +10855,7 @@ class HTMLMapElement(HTMLElement):
 class HTMLMenuElement(HTMLElement):
     """The `HTMLMenuElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLMenuElement.html
     See: https://html.spec.whatwg.org/#interface-htmlmenuelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLMenuElement
     """
@@ -10863,7 +10863,7 @@ class HTMLMenuElement(HTMLElement):
     def compact(self) -> bool:
         """The `compact` property of `HTMLMenuElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLMenuElement.html#compact
         See: https://html.spec.whatwg.org/#dom-htmlmenuelement-compact
         """
         ...
@@ -10874,7 +10874,7 @@ class HTMLMenuElement(HTMLElement):
 class HTMLMetaElement(HTMLElement):
     """The `HTMLMetaElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLMetaElement.html
     See: https://html.spec.whatwg.org/#interface-htmlmetaelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLMetaElement
     """
@@ -10882,7 +10882,7 @@ class HTMLMetaElement(HTMLElement):
     def content(self) -> str:
         """The `content` property of `HTMLMetaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLMetaElement.html#content
         See: https://html.spec.whatwg.org/#dom-htmlmetaelement-content
         """
         ...
@@ -10893,7 +10893,7 @@ class HTMLMetaElement(HTMLElement):
     def http_equiv(self) -> str:
         """The `httpEquiv` property of `HTMLMetaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLMetaElement.html#httpEquiv
         See: https://html.spec.whatwg.org/#dom-htmlmetaelement-httpequiv
         """
         ...
@@ -10904,7 +10904,7 @@ class HTMLMetaElement(HTMLElement):
     def media(self) -> str:
         """The `media` property of `HTMLMetaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLMetaElement.html#media
         See: https://html.spec.whatwg.org/#dom-htmlmetaelement-media
         """
         ...
@@ -10915,7 +10915,7 @@ class HTMLMetaElement(HTMLElement):
     def name(self) -> str:
         """The `name` property of `HTMLMetaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLMetaElement.html#name
         See: https://html.spec.whatwg.org/#dom-htmlmetaelement-name
         """
         ...
@@ -10926,7 +10926,7 @@ class HTMLMetaElement(HTMLElement):
     def scheme(self) -> str:
         """The `scheme` property of `HTMLMetaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLMetaElement.html#scheme
         See: https://html.spec.whatwg.org/#dom-htmlmetaelement-scheme
         """
         ...
@@ -10937,7 +10937,7 @@ class HTMLMetaElement(HTMLElement):
 class HTMLMeterElement(HTMLElement):
     """The `HTMLMeterElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLMeterElement.html
     See: https://html.spec.whatwg.org/#interface-htmlmeterelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLMeterElement
     """
@@ -10945,7 +10945,7 @@ class HTMLMeterElement(HTMLElement):
     def value(self) -> float:
         """The `value` property of `HTMLMeterElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLMeterElement.html#value
         See: https://html.spec.whatwg.org/#dom-htmlmeterelement-value
         """
         ...
@@ -10956,7 +10956,7 @@ class HTMLMeterElement(HTMLElement):
     def min(self) -> float:
         """The `min` property of `HTMLMeterElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLMeterElement.html#min
         See: https://html.spec.whatwg.org/#dom-htmlmeterelement-min
         """
         ...
@@ -10967,7 +10967,7 @@ class HTMLMeterElement(HTMLElement):
     def max(self) -> float:
         """The `max` property of `HTMLMeterElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLMeterElement.html#max
         See: https://html.spec.whatwg.org/#dom-htmlmeterelement-max
         """
         ...
@@ -10978,7 +10978,7 @@ class HTMLMeterElement(HTMLElement):
     def low(self) -> float:
         """The `low` property of `HTMLMeterElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLMeterElement.html#low
         See: https://html.spec.whatwg.org/#dom-htmlmeterelement-low
         """
         ...
@@ -10989,7 +10989,7 @@ class HTMLMeterElement(HTMLElement):
     def high(self) -> float:
         """The `high` property of `HTMLMeterElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLMeterElement.html#high
         See: https://html.spec.whatwg.org/#dom-htmlmeterelement-high
         """
         ...
@@ -11000,7 +11000,7 @@ class HTMLMeterElement(HTMLElement):
     def optimum(self) -> float:
         """The `optimum` property of `HTMLMeterElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLMeterElement.html#optimum
         See: https://html.spec.whatwg.org/#dom-htmlmeterelement-optimum
         """
         ...
@@ -11011,7 +11011,7 @@ class HTMLMeterElement(HTMLElement):
     def labels(self) -> NodeList | None:
         """The `labels` property of `HTMLMeterElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLMeterElement.html#labels
         See: https://html.spec.whatwg.org/#dom-htmlmeterelement-labels
         """
         ...
@@ -11019,7 +11019,7 @@ class HTMLMeterElement(HTMLElement):
 class HTMLModElement(HTMLElement):
     """The `HTMLModElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLModElement.html
     See: https://html.spec.whatwg.org/#interface-htmlmodelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLModElement
     """
@@ -11027,7 +11027,7 @@ class HTMLModElement(HTMLElement):
     def cite(self) -> str:
         """The `cite` property of `HTMLModElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLModElement.html#cite
         See: https://html.spec.whatwg.org/#dom-htmlmodelement-cite
         """
         ...
@@ -11038,7 +11038,7 @@ class HTMLModElement(HTMLElement):
     def date_time(self) -> str:
         """The `dateTime` property of `HTMLModElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLModElement.html#dateTime
         See: https://html.spec.whatwg.org/#dom-htmlmodelement-datetime
         """
         ...
@@ -11049,7 +11049,7 @@ class HTMLModElement(HTMLElement):
 class HTMLOListElement(HTMLElement):
     """The `HTMLOListElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLOListElement.html
     See: https://html.spec.whatwg.org/#interface-htmlolistelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLOListElement
     """
@@ -11057,7 +11057,7 @@ class HTMLOListElement(HTMLElement):
     def compact(self) -> bool:
         """The `compact` property of `HTMLOListElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOListElement.html#compact
         See: https://html.spec.whatwg.org/#dom-htmlolistelement-compact
         """
         ...
@@ -11068,7 +11068,7 @@ class HTMLOListElement(HTMLElement):
     def start(self) -> int:
         """The `start` property of `HTMLOListElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOListElement.html#start
         See: https://html.spec.whatwg.org/#dom-htmlolistelement-start
         """
         ...
@@ -11079,7 +11079,7 @@ class HTMLOListElement(HTMLElement):
     def reversed(self) -> bool:
         """The `reversed` property of `HTMLOListElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOListElement.html#reversed
         See: https://html.spec.whatwg.org/#dom-htmlolistelement-reversed
         """
         ...
@@ -11090,7 +11090,7 @@ class HTMLOListElement(HTMLElement):
     def type(self) -> str:
         """The `type` property of `HTMLOListElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOListElement.html#type
         See: https://html.spec.whatwg.org/#dom-htmlolistelement-type
         """
         ...
@@ -11101,7 +11101,7 @@ class HTMLOListElement(HTMLElement):
 class HTMLOptGroupElement(HTMLElement):
     """The `HTMLOptGroupElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLOptGroupElement.html
     See: https://html.spec.whatwg.org/#interface-htmloptgroupelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLOptGroupElement
     """
@@ -11109,7 +11109,7 @@ class HTMLOptGroupElement(HTMLElement):
     def disabled(self) -> bool:
         """The `disabled` property of `HTMLOptGroupElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOptGroupElement.html#disabled
         See: https://html.spec.whatwg.org/#dom-htmloptgroupelement-disabled
         """
         ...
@@ -11120,7 +11120,7 @@ class HTMLOptGroupElement(HTMLElement):
     def label(self) -> str:
         """The `label` property of `HTMLOptGroupElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOptGroupElement.html#label
         See: https://html.spec.whatwg.org/#dom-htmloptgroupelement-label
         """
         ...
@@ -11131,7 +11131,7 @@ class HTMLOptGroupElement(HTMLElement):
 class HTMLOptionElement(HTMLElement):
     """The `HTMLOptionElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLOptionElement.html
     See: https://html.spec.whatwg.org/#interface-htmloptionelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLOptionElement
     """
@@ -11139,7 +11139,7 @@ class HTMLOptionElement(HTMLElement):
     def disabled(self) -> bool:
         """The `disabled` property of `HTMLOptionElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOptionElement.html#disabled
         See: https://html.spec.whatwg.org/#dom-htmloptionelement-disabled
         """
         ...
@@ -11150,7 +11150,7 @@ class HTMLOptionElement(HTMLElement):
     def form(self) -> HTMLFormElement | None:
         """The `form` property of `HTMLOptionElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOptionElement.html#form
         See: https://html.spec.whatwg.org/#dom-htmloptionelement-form
         """
         ...
@@ -11158,7 +11158,7 @@ class HTMLOptionElement(HTMLElement):
     def label(self) -> str:
         """The `label` property of `HTMLOptionElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOptionElement.html#label
         See: https://html.spec.whatwg.org/#dom-htmloptionelement-label
         """
         ...
@@ -11169,7 +11169,7 @@ class HTMLOptionElement(HTMLElement):
     def default_selected(self) -> bool:
         """The `defaultSelected` property of `HTMLOptionElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOptionElement.html#defaultSelected
         See: https://html.spec.whatwg.org/#dom-htmloptionelement-defaultselected
         """
         ...
@@ -11180,7 +11180,7 @@ class HTMLOptionElement(HTMLElement):
     def selected(self) -> bool:
         """The `selected` property of `HTMLOptionElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOptionElement.html#selected
         See: https://html.spec.whatwg.org/#dom-htmloptionelement-selected
         """
         ...
@@ -11191,7 +11191,7 @@ class HTMLOptionElement(HTMLElement):
     def value(self) -> str:
         """The `value` property of `HTMLOptionElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOptionElement.html#value
         See: https://html.spec.whatwg.org/#dom-htmloptionelement-value
         """
         ...
@@ -11202,7 +11202,7 @@ class HTMLOptionElement(HTMLElement):
     def text(self) -> str:
         """The `text` property of `HTMLOptionElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOptionElement.html#text
         See: https://html.spec.whatwg.org/#dom-htmloptionelement-text
         """
         ...
@@ -11213,7 +11213,7 @@ class HTMLOptionElement(HTMLElement):
     def index(self) -> int:
         """The `index` property of `HTMLOptionElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOptionElement.html#index
         See: https://html.spec.whatwg.org/#dom-htmloptionelement-index
         """
         ...
@@ -11221,7 +11221,7 @@ class HTMLOptionElement(HTMLElement):
 class HTMLOutputElement(HTMLElement):
     """The `HTMLOutputElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLOutputElement.html
     See: https://html.spec.whatwg.org/#interface-htmloutputelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLOutputElement
     """
@@ -11229,7 +11229,7 @@ class HTMLOutputElement(HTMLElement):
     def html_for(self) -> DOMTokenList:
         """The `htmlFor` property of `HTMLOutputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOutputElement.html#htmlFor
         See: https://html.spec.whatwg.org/#dom-htmloutputelement-htmlfor
         """
         ...
@@ -11237,7 +11237,7 @@ class HTMLOutputElement(HTMLElement):
     def form(self) -> HTMLFormElement | None:
         """The `form` property of `HTMLOutputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOutputElement.html#form
         See: https://html.spec.whatwg.org/#dom-htmloutputelement-form
         """
         ...
@@ -11245,7 +11245,7 @@ class HTMLOutputElement(HTMLElement):
     def name(self) -> str:
         """The `name` property of `HTMLOutputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOutputElement.html#name
         See: https://html.spec.whatwg.org/#dom-htmloutputelement-name
         """
         ...
@@ -11256,7 +11256,7 @@ class HTMLOutputElement(HTMLElement):
     def type(self) -> str:
         """The `type` property of `HTMLOutputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOutputElement.html#type
         See: https://html.spec.whatwg.org/#dom-htmloutputelement-type
         """
         ...
@@ -11264,7 +11264,7 @@ class HTMLOutputElement(HTMLElement):
     def default_value(self) -> str:
         """The `defaultValue` property of `HTMLOutputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOutputElement.html#defaultValue
         See: https://html.spec.whatwg.org/#dom-htmloutputelement-defaultvalue
         """
         ...
@@ -11275,7 +11275,7 @@ class HTMLOutputElement(HTMLElement):
     def value(self) -> str:
         """The `value` property of `HTMLOutputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOutputElement.html#value
         See: https://html.spec.whatwg.org/#dom-htmloutputelement-value
         """
         ...
@@ -11286,7 +11286,7 @@ class HTMLOutputElement(HTMLElement):
     def will_validate(self) -> bool:
         """The `willValidate` property of `HTMLOutputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOutputElement.html#willValidate
         See: https://html.spec.whatwg.org/#dom-htmloutputelement-willvalidate
         """
         ...
@@ -11294,7 +11294,7 @@ class HTMLOutputElement(HTMLElement):
     def validity(self) -> ValidityState:
         """The `validity` property of `HTMLOutputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOutputElement.html#validity
         See: https://html.spec.whatwg.org/#dom-htmloutputelement-validity
         """
         ...
@@ -11302,28 +11302,28 @@ class HTMLOutputElement(HTMLElement):
     def validation_message(self) -> str:
         """The `validationMessage` property of `HTMLOutputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOutputElement.html#validationMessage
         See: https://html.spec.whatwg.org/#dom-htmloutputelement-validationmessage
         """
         ...
     def check_validity(self) -> bool:
         """The `checkValidity` method of `HTMLOutputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOutputElement.html#checkValidity
         See: https://html.spec.whatwg.org/#dom-htmloutputelement-checkvalidity
         """
         ...
     def report_validity(self) -> bool:
         """The `reportValidity` method of `HTMLOutputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOutputElement.html#reportValidity
         See: https://html.spec.whatwg.org/#dom-htmloutputelement-reportvalidity
         """
         ...
     def set_custom_validity(self, error: str) -> None:
         """The `setCustomValidity` method of `HTMLOutputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOutputElement.html#setCustomValidity
         See: https://html.spec.whatwg.org/#dom-htmloutputelement-setcustomvalidity
         """
         ...
@@ -11331,7 +11331,7 @@ class HTMLOutputElement(HTMLElement):
     def labels(self) -> NodeList | None:
         """The `labels` property of `HTMLOutputElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLOutputElement.html#labels
         See: https://html.spec.whatwg.org/#dom-htmloutputelement-labels
         """
         ...
@@ -11339,7 +11339,7 @@ class HTMLOutputElement(HTMLElement):
 class HTMLParagraphElement(HTMLElement):
     """The `HTMLParagraphElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLParagraphElement.html
     See: https://html.spec.whatwg.org/#interface-htmlparagraphelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLParagraphElement
     """
@@ -11347,7 +11347,7 @@ class HTMLParagraphElement(HTMLElement):
     def align(self) -> str:
         """The `align` property of `HTMLParagraphElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLParagraphElement.html#align
         See: https://html.spec.whatwg.org/#dom-htmlparagraphelement-align
         """
         ...
@@ -11366,7 +11366,7 @@ class HTMLPictureElement(HTMLElement):
 class HTMLPreElement(HTMLElement):
     """The `HTMLPreElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLPreElement.html
     See: https://html.spec.whatwg.org/#interface-htmlpreelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLPreElement
     """
@@ -11374,7 +11374,7 @@ class HTMLPreElement(HTMLElement):
     def width(self) -> int:
         """The `width` property of `HTMLPreElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLPreElement.html#width
         See: https://html.spec.whatwg.org/#dom-htmlpreelement-width
         """
         ...
@@ -11385,7 +11385,7 @@ class HTMLPreElement(HTMLElement):
 class HTMLProgressElement(HTMLElement):
     """The `HTMLProgressElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLProgressElement.html
     See: https://html.spec.whatwg.org/#interface-htmlprogresselement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLProgressElement
     """
@@ -11393,7 +11393,7 @@ class HTMLProgressElement(HTMLElement):
     def value(self) -> float:
         """The `value` property of `HTMLProgressElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLProgressElement.html#value
         See: https://html.spec.whatwg.org/#dom-htmlprogresselement-value
         """
         ...
@@ -11404,7 +11404,7 @@ class HTMLProgressElement(HTMLElement):
     def max(self) -> float:
         """The `max` property of `HTMLProgressElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLProgressElement.html#max
         See: https://html.spec.whatwg.org/#dom-htmlprogresselement-max
         """
         ...
@@ -11415,7 +11415,7 @@ class HTMLProgressElement(HTMLElement):
     def position(self) -> float:
         """The `position` property of `HTMLProgressElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLProgressElement.html#position
         See: https://html.spec.whatwg.org/#dom-htmlprogresselement-position
         """
         ...
@@ -11423,7 +11423,7 @@ class HTMLProgressElement(HTMLElement):
     def labels(self) -> NodeList | None:
         """The `labels` property of `HTMLProgressElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLProgressElement.html#labels
         See: https://html.spec.whatwg.org/#dom-htmlprogresselement-labels
         """
         ...
@@ -11431,7 +11431,7 @@ class HTMLProgressElement(HTMLElement):
 class HTMLQuoteElement(HTMLElement):
     """The `HTMLQuoteElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLQuoteElement.html
     See: https://html.spec.whatwg.org/#interface-htmlquoteelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLQuoteElement
     """
@@ -11439,7 +11439,7 @@ class HTMLQuoteElement(HTMLElement):
     def cite(self) -> str:
         """The `cite` property of `HTMLQuoteElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLQuoteElement.html#cite
         See: https://html.spec.whatwg.org/#dom-htmlquoteelement-cite
         """
         ...
@@ -11450,7 +11450,7 @@ class HTMLQuoteElement(HTMLElement):
 class HTMLScriptElement(HTMLElement):
     """The `HTMLScriptElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLScriptElement.html
     See: https://html.spec.whatwg.org/#interface-htmlscriptelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLScriptElement
     """
@@ -11458,7 +11458,7 @@ class HTMLScriptElement(HTMLElement):
     def text(self) -> str:
         """The `text` property of `HTMLScriptElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLScriptElement.html#text
         See: https://html.spec.whatwg.org/#dom-htmlscriptelement-text
         """
         ...
@@ -11469,7 +11469,7 @@ class HTMLScriptElement(HTMLElement):
     def inner_text(self) -> str:
         """The `innerText` property of `HTMLScriptElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLScriptElement.html#innerText
         See: https://html.spec.whatwg.org/#dom-htmlscriptelement-innertext
         """
         ...
@@ -11480,7 +11480,7 @@ class HTMLScriptElement(HTMLElement):
     def text_content(self) -> str | None:
         """The `textContent` property of `HTMLScriptElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLScriptElement.html#textContent
         See: https://html.spec.whatwg.org/#dom-htmlscriptelement-textcontent
         """
         ...
@@ -11491,7 +11491,7 @@ class HTMLScriptElement(HTMLElement):
     def html_for(self) -> str:
         """The `htmlFor` property of `HTMLScriptElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLScriptElement.html#htmlFor
         See: https://html.spec.whatwg.org/#dom-htmlscriptelement-htmlfor
         """
         ...
@@ -11502,7 +11502,7 @@ class HTMLScriptElement(HTMLElement):
     def event(self) -> str:
         """The `event` property of `HTMLScriptElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLScriptElement.html#event
         See: https://html.spec.whatwg.org/#dom-htmlscriptelement-event
         """
         ...
@@ -11513,7 +11513,7 @@ class HTMLScriptElement(HTMLElement):
     def charset(self) -> str:
         """The `charset` property of `HTMLScriptElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLScriptElement.html#charset
         See: https://html.spec.whatwg.org/#dom-htmlscriptelement-charset
         """
         ...
@@ -11524,7 +11524,7 @@ class HTMLScriptElement(HTMLElement):
     def defer(self) -> bool:
         """The `defer` property of `HTMLScriptElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLScriptElement.html#defer
         See: https://html.spec.whatwg.org/#dom-htmlscriptelement-defer
         """
         ...
@@ -11535,7 +11535,7 @@ class HTMLScriptElement(HTMLElement):
     def type(self) -> str:
         """The `type` property of `HTMLScriptElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLScriptElement.html#type
         See: https://html.spec.whatwg.org/#dom-htmlscriptelement-type
         """
         ...
@@ -11546,7 +11546,7 @@ class HTMLScriptElement(HTMLElement):
     def no_module(self) -> bool:
         """The `noModule` property of `HTMLScriptElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLScriptElement.html#noModule
         See: https://html.spec.whatwg.org/#dom-htmlscriptelement-nomodule
         """
         ...
@@ -11557,7 +11557,7 @@ class HTMLScriptElement(HTMLElement):
     def integrity(self) -> str:
         """The `integrity` property of `HTMLScriptElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLScriptElement.html#integrity
         See: https://html.spec.whatwg.org/#dom-htmlscriptelement-integrity
         """
         ...
@@ -11568,7 +11568,7 @@ class HTMLScriptElement(HTMLElement):
 class HTMLSelectElement(HTMLElement):
     """The `HTMLSelectElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html
     See: https://html.spec.whatwg.org/#interface-htmlselectelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLSelectElement
     """
@@ -11576,7 +11576,7 @@ class HTMLSelectElement(HTMLElement):
     def autocomplete(self) -> str:
         """The `autocomplete` property of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#autocomplete
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-autocomplete
         """
         ...
@@ -11587,7 +11587,7 @@ class HTMLSelectElement(HTMLElement):
     def disabled(self) -> bool:
         """The `disabled` property of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#disabled
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-disabled
         """
         ...
@@ -11598,7 +11598,7 @@ class HTMLSelectElement(HTMLElement):
     def form(self) -> HTMLFormElement | None:
         """The `form` property of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#form
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-form
         """
         ...
@@ -11606,7 +11606,7 @@ class HTMLSelectElement(HTMLElement):
     def multiple(self) -> bool:
         """The `multiple` property of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#multiple
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-multiple
         """
         ...
@@ -11617,7 +11617,7 @@ class HTMLSelectElement(HTMLElement):
     def name(self) -> str:
         """The `name` property of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#name
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-name
         """
         ...
@@ -11628,7 +11628,7 @@ class HTMLSelectElement(HTMLElement):
     def required(self) -> bool:
         """The `required` property of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#required
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-required
         """
         ...
@@ -11639,7 +11639,7 @@ class HTMLSelectElement(HTMLElement):
     def size(self) -> int:
         """The `size` property of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#size
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-size
         """
         ...
@@ -11650,7 +11650,7 @@ class HTMLSelectElement(HTMLElement):
     def type(self) -> str:
         """The `type` property of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#type
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-type
         """
         ...
@@ -11658,7 +11658,7 @@ class HTMLSelectElement(HTMLElement):
     def options(self) -> HTMLOptionsCollection:
         """The `options` property of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#options
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-options
         """
         ...
@@ -11666,7 +11666,7 @@ class HTMLSelectElement(HTMLElement):
     def length(self) -> int:
         """The `length` property of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#length
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-length
         """
         ...
@@ -11676,21 +11676,21 @@ class HTMLSelectElement(HTMLElement):
     def item(self, index: int) -> HTMLOptionElement | None:
         """The `item` method of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#item
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-item
         """
         ...
     def named_item(self, name: str) -> HTMLOptionElement | None:
         """The `namedItem` method of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#namedItem
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-nameditem
         """
         ...
     def add(self, element: HTMLOptionElement | HTMLOptGroupElement, before: HTMLElement | int | None = None) -> None:
         """The `add` method of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#add
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-add
         """
         ...
@@ -11698,7 +11698,7 @@ class HTMLSelectElement(HTMLElement):
     def remove(self) -> None:
         """The `remove` method of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#remove
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-remove
         """
         ...
@@ -11706,7 +11706,7 @@ class HTMLSelectElement(HTMLElement):
     def remove(self, index: int) -> None:
         """The `remove` method of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#remove
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-remove
         """
         ...
@@ -11714,7 +11714,7 @@ class HTMLSelectElement(HTMLElement):
     def selected_options(self) -> HTMLCollection:
         """The `selectedOptions` property of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#selectedOptions
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-selectedoptions
         """
         ...
@@ -11722,7 +11722,7 @@ class HTMLSelectElement(HTMLElement):
     def selected_index(self) -> int:
         """The `selectedIndex` property of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#selectedIndex
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-selectedindex
         """
         ...
@@ -11733,7 +11733,7 @@ class HTMLSelectElement(HTMLElement):
     def value(self) -> str:
         """The `value` property of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#value
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-value
         """
         ...
@@ -11744,7 +11744,7 @@ class HTMLSelectElement(HTMLElement):
     def will_validate(self) -> bool:
         """The `willValidate` property of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#willValidate
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-willvalidate
         """
         ...
@@ -11752,7 +11752,7 @@ class HTMLSelectElement(HTMLElement):
     def validity(self) -> ValidityState:
         """The `validity` property of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#validity
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-validity
         """
         ...
@@ -11760,35 +11760,35 @@ class HTMLSelectElement(HTMLElement):
     def validation_message(self) -> str:
         """The `validationMessage` property of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#validationMessage
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-validationmessage
         """
         ...
     def check_validity(self) -> bool:
         """The `checkValidity` method of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#checkValidity
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-checkvalidity
         """
         ...
     def report_validity(self) -> bool:
         """The `reportValidity` method of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#reportValidity
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-reportvalidity
         """
         ...
     def set_custom_validity(self, error: str) -> None:
         """The `setCustomValidity` method of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#setCustomValidity
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-setcustomvalidity
         """
         ...
     def show_picker(self) -> None:
         """The `showPicker` method of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#showPicker
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-showpicker
         """
         ...
@@ -11796,14 +11796,14 @@ class HTMLSelectElement(HTMLElement):
     def labels(self) -> NodeList | None:
         """The `labels` property of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#labels
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-labels
         """
         ...
     def set_item(self, index: int, option: HTMLOptionElement | None) -> None:
         """The `setItem` method of `HTMLSelectElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSelectElement.html#setItem
         See: https://html.spec.whatwg.org/#dom-htmlselectelement-setitem
         """
         ...
@@ -11819,7 +11819,7 @@ class HTMLSelectedContentElement(HTMLElement):
 class HTMLSlotElement(HTMLElement):
     """The `HTMLSlotElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLSlotElement.html
     See: https://html.spec.whatwg.org/#interface-htmlslotelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLSlotElement
     """
@@ -11827,7 +11827,7 @@ class HTMLSlotElement(HTMLElement):
     def name(self) -> str:
         """The `name` property of `HTMLSlotElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSlotElement.html#name
         See: https://html.spec.whatwg.org/#dom-htmlslotelement-name
         """
         ...
@@ -11837,21 +11837,21 @@ class HTMLSlotElement(HTMLElement):
     def assigned_nodes(self, *, flatten: bool = False) -> list[Node]:
         """The `assignedNodes` method of `HTMLSlotElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSlotElement.html#assignedNodes
         See: https://html.spec.whatwg.org/#dom-htmlslotelement-assignednodes
         """
         ...
     def assigned_elements(self, *, flatten: bool = False) -> list[Element]:
         """The `assignedElements` method of `HTMLSlotElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSlotElement.html#assignedElements
         See: https://html.spec.whatwg.org/#dom-htmlslotelement-assignedelements
         """
         ...
     def assign(self, *nodes: Element | Text) -> None:
         """The `assign` method of `HTMLSlotElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSlotElement.html#assign
         See: https://html.spec.whatwg.org/#dom-htmlslotelement-assign
         """
         ...
@@ -11859,7 +11859,7 @@ class HTMLSlotElement(HTMLElement):
 class HTMLSourceElement(HTMLElement):
     """The `HTMLSourceElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLSourceElement.html
     See: https://html.spec.whatwg.org/#interface-htmlsourceelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLSourceElement
     """
@@ -11867,7 +11867,7 @@ class HTMLSourceElement(HTMLElement):
     def src(self) -> str:
         """The `src` property of `HTMLSourceElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSourceElement.html#src
         See: https://html.spec.whatwg.org/#dom-htmlsourceelement-src
         """
         ...
@@ -11878,7 +11878,7 @@ class HTMLSourceElement(HTMLElement):
     def type(self) -> str:
         """The `type` property of `HTMLSourceElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSourceElement.html#type
         See: https://html.spec.whatwg.org/#dom-htmlsourceelement-type
         """
         ...
@@ -11889,7 +11889,7 @@ class HTMLSourceElement(HTMLElement):
     def srcset(self) -> str:
         """The `srcset` property of `HTMLSourceElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSourceElement.html#srcset
         See: https://html.spec.whatwg.org/#dom-htmlsourceelement-srcset
         """
         ...
@@ -11900,7 +11900,7 @@ class HTMLSourceElement(HTMLElement):
     def sizes(self) -> str:
         """The `sizes` property of `HTMLSourceElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSourceElement.html#sizes
         See: https://html.spec.whatwg.org/#dom-htmlsourceelement-sizes
         """
         ...
@@ -11911,7 +11911,7 @@ class HTMLSourceElement(HTMLElement):
     def media(self) -> str:
         """The `media` property of `HTMLSourceElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSourceElement.html#media
         See: https://html.spec.whatwg.org/#dom-htmlsourceelement-media
         """
         ...
@@ -11922,7 +11922,7 @@ class HTMLSourceElement(HTMLElement):
     def width(self) -> int:
         """The `width` property of `HTMLSourceElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSourceElement.html#width
         See: https://html.spec.whatwg.org/#dom-htmlsourceelement-width
         """
         ...
@@ -11933,7 +11933,7 @@ class HTMLSourceElement(HTMLElement):
     def height(self) -> int:
         """The `height` property of `HTMLSourceElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLSourceElement.html#height
         See: https://html.spec.whatwg.org/#dom-htmlsourceelement-height
         """
         ...
@@ -11952,7 +11952,7 @@ class HTMLSpanElement(HTMLElement):
 class HTMLStyleElement(HTMLElement):
     """The `HTMLStyleElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLStyleElement.html
     See: https://html.spec.whatwg.org/#interface-htmlstyleelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLStyleElement
     """
@@ -11960,7 +11960,7 @@ class HTMLStyleElement(HTMLElement):
     def disabled(self) -> bool:
         """The `disabled` property of `HTMLStyleElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLStyleElement.html#disabled
         See: https://html.spec.whatwg.org/#dom-htmlstyleelement-disabled
         """
         ...
@@ -11971,7 +11971,7 @@ class HTMLStyleElement(HTMLElement):
     def media(self) -> str:
         """The `media` property of `HTMLStyleElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLStyleElement.html#media
         See: https://html.spec.whatwg.org/#dom-htmlstyleelement-media
         """
         ...
@@ -11982,7 +11982,7 @@ class HTMLStyleElement(HTMLElement):
     def type(self) -> str:
         """The `type` property of `HTMLStyleElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLStyleElement.html#type
         See: https://html.spec.whatwg.org/#dom-htmlstyleelement-type
         """
         ...
@@ -11993,7 +11993,7 @@ class HTMLStyleElement(HTMLElement):
     def blocking(self) -> DOMTokenList:
         """The `blocking` property of `HTMLStyleElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLStyleElement.html#blocking
         See: https://html.spec.whatwg.org/#dom-htmlstyleelement-blocking
         """
         ...
@@ -12001,7 +12001,7 @@ class HTMLStyleElement(HTMLElement):
     def sheet(self) -> CSSStyleSheet | None:
         """The `sheet` property of `HTMLStyleElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLStyleElement.html#sheet
         See: https://drafts.csswg.org/cssom/#dom-linkstyle-sheet
         """
         ...
@@ -12009,7 +12009,7 @@ class HTMLStyleElement(HTMLElement):
 class HTMLTableCaptionElement(HTMLElement):
     """The `HTMLTableCaptionElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLTableCaptionElement.html
     See: https://html.spec.whatwg.org/#interface-htmltablecaptionelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableCaptionElement
     """
@@ -12017,7 +12017,7 @@ class HTMLTableCaptionElement(HTMLElement):
     def align(self) -> str:
         """The `align` property of `HTMLTableCaptionElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableCaptionElement.html#align
         See: https://html.spec.whatwg.org/#dom-htmltablecaptionelement-align
         """
         ...
@@ -12028,7 +12028,7 @@ class HTMLTableCaptionElement(HTMLElement):
 class HTMLTableCellElement(HTMLElement):
     """The `HTMLTableCellElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLTableCellElement.html
     See: https://html.spec.whatwg.org/#interface-htmltablecellelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableCellElement
     """
@@ -12036,7 +12036,7 @@ class HTMLTableCellElement(HTMLElement):
     def cell_index(self) -> int:
         """The `cellIndex` property of `HTMLTableCellElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableCellElement.html#cellIndex
         See: https://html.spec.whatwg.org/#dom-htmltablecellelement-cellindex
         """
         ...
@@ -12044,7 +12044,7 @@ class HTMLTableCellElement(HTMLElement):
     def align(self) -> str:
         """The `align` property of `HTMLTableCellElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableCellElement.html#align
         See: https://html.spec.whatwg.org/#dom-htmltablecellelement-align
         """
         ...
@@ -12055,7 +12055,7 @@ class HTMLTableCellElement(HTMLElement):
     def axis(self) -> str:
         """The `axis` property of `HTMLTableCellElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableCellElement.html#axis
         See: https://html.spec.whatwg.org/#dom-htmltablecellelement-axis
         """
         ...
@@ -12066,7 +12066,7 @@ class HTMLTableCellElement(HTMLElement):
     def bg_color(self) -> str:
         """The `bgColor` property of `HTMLTableCellElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableCellElement.html#bgColor
         See: https://html.spec.whatwg.org/#dom-htmltablecellelement-bgcolor
         """
         ...
@@ -12077,7 +12077,7 @@ class HTMLTableCellElement(HTMLElement):
     def ch(self) -> str:
         """The `ch` property of `HTMLTableCellElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableCellElement.html#ch
         See: https://html.spec.whatwg.org/#dom-htmltablecellelement-ch
         """
         ...
@@ -12088,7 +12088,7 @@ class HTMLTableCellElement(HTMLElement):
     def ch_off(self) -> str:
         """The `chOff` property of `HTMLTableCellElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableCellElement.html#chOff
         See: https://html.spec.whatwg.org/#dom-htmltablecellelement-choff
         """
         ...
@@ -12099,7 +12099,7 @@ class HTMLTableCellElement(HTMLElement):
     def col_span(self) -> int:
         """The `colSpan` property of `HTMLTableCellElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableCellElement.html#colSpan
         See: https://html.spec.whatwg.org/#dom-htmltablecellelement-colspan
         """
         ...
@@ -12110,7 +12110,7 @@ class HTMLTableCellElement(HTMLElement):
     def row_span(self) -> int:
         """The `rowSpan` property of `HTMLTableCellElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableCellElement.html#rowSpan
         See: https://html.spec.whatwg.org/#dom-htmltablecellelement-rowspan
         """
         ...
@@ -12121,7 +12121,7 @@ class HTMLTableCellElement(HTMLElement):
     def headers(self) -> str:
         """The `headers` property of `HTMLTableCellElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableCellElement.html#headers
         See: https://html.spec.whatwg.org/#dom-htmltablecellelement-headers
         """
         ...
@@ -12132,7 +12132,7 @@ class HTMLTableCellElement(HTMLElement):
     def height(self) -> str:
         """The `height` property of `HTMLTableCellElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableCellElement.html#height
         See: https://html.spec.whatwg.org/#dom-htmltablecellelement-height
         """
         ...
@@ -12143,7 +12143,7 @@ class HTMLTableCellElement(HTMLElement):
     def no_wrap(self) -> bool:
         """The `noWrap` property of `HTMLTableCellElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableCellElement.html#noWrap
         See: https://html.spec.whatwg.org/#dom-htmltablecellelement-nowrap
         """
         ...
@@ -12154,7 +12154,7 @@ class HTMLTableCellElement(HTMLElement):
     def v_align(self) -> str:
         """The `vAlign` property of `HTMLTableCellElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableCellElement.html#vAlign
         See: https://html.spec.whatwg.org/#dom-htmltablecellelement-valign
         """
         ...
@@ -12165,7 +12165,7 @@ class HTMLTableCellElement(HTMLElement):
     def width(self) -> str:
         """The `width` property of `HTMLTableCellElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableCellElement.html#width
         See: https://html.spec.whatwg.org/#dom-htmltablecellelement-width
         """
         ...
@@ -12176,7 +12176,7 @@ class HTMLTableCellElement(HTMLElement):
     def abbr(self) -> str:
         """The `abbr` property of `HTMLTableCellElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableCellElement.html#abbr
         See: https://html.spec.whatwg.org/#dom-htmltablecellelement-abbr
         """
         ...
@@ -12187,7 +12187,7 @@ class HTMLTableCellElement(HTMLElement):
     def scope(self) -> str:
         """The `scope` property of `HTMLTableCellElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableCellElement.html#scope
         See: https://html.spec.whatwg.org/#dom-htmltablecellelement-scope
         """
         ...
@@ -12198,7 +12198,7 @@ class HTMLTableCellElement(HTMLElement):
 class HTMLTableColElement(HTMLElement):
     """The `HTMLTableColElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLTableColElement.html
     See: https://html.spec.whatwg.org/#interface-htmltablecolelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableColElement
     """
@@ -12206,7 +12206,7 @@ class HTMLTableColElement(HTMLElement):
     def align(self) -> str:
         """The `align` property of `HTMLTableColElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableColElement.html#align
         See: https://html.spec.whatwg.org/#dom-htmltablecolelement-align
         """
         ...
@@ -12217,7 +12217,7 @@ class HTMLTableColElement(HTMLElement):
     def ch(self) -> str:
         """The `ch` property of `HTMLTableColElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableColElement.html#ch
         See: https://html.spec.whatwg.org/#dom-htmltablecolelement-ch
         """
         ...
@@ -12228,7 +12228,7 @@ class HTMLTableColElement(HTMLElement):
     def ch_off(self) -> str:
         """The `chOff` property of `HTMLTableColElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableColElement.html#chOff
         See: https://html.spec.whatwg.org/#dom-htmltablecolelement-choff
         """
         ...
@@ -12239,7 +12239,7 @@ class HTMLTableColElement(HTMLElement):
     def span(self) -> int:
         """The `span` property of `HTMLTableColElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableColElement.html#span
         See: https://html.spec.whatwg.org/#dom-htmltablecolelement-span
         """
         ...
@@ -12250,7 +12250,7 @@ class HTMLTableColElement(HTMLElement):
     def v_align(self) -> str:
         """The `vAlign` property of `HTMLTableColElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableColElement.html#vAlign
         See: https://html.spec.whatwg.org/#dom-htmltablecolelement-valign
         """
         ...
@@ -12261,7 +12261,7 @@ class HTMLTableColElement(HTMLElement):
     def width(self) -> str:
         """The `width` property of `HTMLTableColElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableColElement.html#width
         See: https://html.spec.whatwg.org/#dom-htmltablecolelement-width
         """
         ...
@@ -12272,7 +12272,7 @@ class HTMLTableColElement(HTMLElement):
 class HTMLTableElement(HTMLElement):
     """The `HTMLTableElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html
     See: https://html.spec.whatwg.org/#interface-htmltableelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableElement
     """
@@ -12280,7 +12280,7 @@ class HTMLTableElement(HTMLElement):
     def caption(self) -> HTMLTableCaptionElement | None:
         """The `caption` property of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#caption
         See: https://html.spec.whatwg.org/#dom-htmltableelement-caption
         """
         ...
@@ -12290,14 +12290,14 @@ class HTMLTableElement(HTMLElement):
     def create_caption(self) -> HTMLTableCaptionElement:
         """The `createCaption` method of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#createCaption
         See: https://html.spec.whatwg.org/#dom-htmltableelement-createcaption
         """
         ...
     def delete_caption(self) -> None:
         """The `deleteCaption` method of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#deleteCaption
         See: https://html.spec.whatwg.org/#dom-htmltableelement-deletecaption
         """
         ...
@@ -12305,7 +12305,7 @@ class HTMLTableElement(HTMLElement):
     def t_head(self) -> HTMLTableSectionElement | None:
         """The `tHead` property of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#tHead
         See: https://html.spec.whatwg.org/#dom-htmltableelement-thead
         """
         ...
@@ -12315,14 +12315,14 @@ class HTMLTableElement(HTMLElement):
     def create_t_head(self) -> HTMLTableSectionElement:
         """The `createTHead` method of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#createTHead
         See: https://html.spec.whatwg.org/#dom-htmltableelement-createthead
         """
         ...
     def delete_t_head(self) -> None:
         """The `deleteTHead` method of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#deleteTHead
         See: https://html.spec.whatwg.org/#dom-htmltableelement-deletethead
         """
         ...
@@ -12330,7 +12330,7 @@ class HTMLTableElement(HTMLElement):
     def t_foot(self) -> HTMLTableSectionElement | None:
         """The `tFoot` property of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#tFoot
         See: https://html.spec.whatwg.org/#dom-htmltableelement-tfoot
         """
         ...
@@ -12340,14 +12340,14 @@ class HTMLTableElement(HTMLElement):
     def create_t_foot(self) -> HTMLTableSectionElement:
         """The `createTFoot` method of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#createTFoot
         See: https://html.spec.whatwg.org/#dom-htmltableelement-createtfoot
         """
         ...
     def delete_t_foot(self) -> None:
         """The `deleteTFoot` method of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#deleteTFoot
         See: https://html.spec.whatwg.org/#dom-htmltableelement-deletetfoot
         """
         ...
@@ -12355,14 +12355,14 @@ class HTMLTableElement(HTMLElement):
     def t_bodies(self) -> HTMLCollection:
         """The `tBodies` property of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#tBodies
         See: https://html.spec.whatwg.org/#dom-htmltableelement-tbodies
         """
         ...
     def create_t_body(self) -> HTMLTableSectionElement:
         """The `createTBody` method of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#createTBody
         See: https://html.spec.whatwg.org/#dom-htmltableelement-createtbody
         """
         ...
@@ -12370,21 +12370,21 @@ class HTMLTableElement(HTMLElement):
     def rows(self) -> HTMLCollection:
         """The `rows` property of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#rows
         See: https://html.spec.whatwg.org/#dom-htmltableelement-rows
         """
         ...
     def insert_row(self, index: int = -1) -> HTMLTableRowElement:
         """The `insertRow` method of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#insertRow
         See: https://html.spec.whatwg.org/#dom-htmltableelement-insertrow
         """
         ...
     def delete_row(self, index: int) -> None:
         """The `deleteRow` method of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#deleteRow
         See: https://html.spec.whatwg.org/#dom-htmltableelement-deleterow
         """
         ...
@@ -12392,7 +12392,7 @@ class HTMLTableElement(HTMLElement):
     def align(self) -> str:
         """The `align` property of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#align
         See: https://html.spec.whatwg.org/#dom-htmltableelement-align
         """
         ...
@@ -12403,7 +12403,7 @@ class HTMLTableElement(HTMLElement):
     def border(self) -> str:
         """The `border` property of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#border
         See: https://html.spec.whatwg.org/#dom-htmltableelement-border
         """
         ...
@@ -12414,7 +12414,7 @@ class HTMLTableElement(HTMLElement):
     def frame(self) -> str:
         """The `frame` property of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#frame
         See: https://html.spec.whatwg.org/#dom-htmltableelement-frame
         """
         ...
@@ -12425,7 +12425,7 @@ class HTMLTableElement(HTMLElement):
     def rules(self) -> str:
         """The `rules` property of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#rules
         See: https://html.spec.whatwg.org/#dom-htmltableelement-rules
         """
         ...
@@ -12436,7 +12436,7 @@ class HTMLTableElement(HTMLElement):
     def summary(self) -> str:
         """The `summary` property of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#summary
         See: https://html.spec.whatwg.org/#dom-htmltableelement-summary
         """
         ...
@@ -12447,7 +12447,7 @@ class HTMLTableElement(HTMLElement):
     def width(self) -> str:
         """The `width` property of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#width
         See: https://html.spec.whatwg.org/#dom-htmltableelement-width
         """
         ...
@@ -12458,7 +12458,7 @@ class HTMLTableElement(HTMLElement):
     def bg_color(self) -> str:
         """The `bgColor` property of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#bgColor
         See: https://html.spec.whatwg.org/#dom-htmltableelement-bgcolor
         """
         ...
@@ -12469,7 +12469,7 @@ class HTMLTableElement(HTMLElement):
     def cell_padding(self) -> str:
         """The `cellPadding` property of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#cellPadding
         See: https://html.spec.whatwg.org/#dom-htmltableelement-cellpadding
         """
         ...
@@ -12480,7 +12480,7 @@ class HTMLTableElement(HTMLElement):
     def cell_spacing(self) -> str:
         """The `cellSpacing` property of `HTMLTableElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableElement.html#cellSpacing
         See: https://html.spec.whatwg.org/#dom-htmltableelement-cellspacing
         """
         ...
@@ -12491,7 +12491,7 @@ class HTMLTableElement(HTMLElement):
 class HTMLTableRowElement(HTMLElement):
     """The `HTMLTableRowElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLTableRowElement.html
     See: https://html.spec.whatwg.org/#interface-htmltablerowelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableRowElement
     """
@@ -12499,7 +12499,7 @@ class HTMLTableRowElement(HTMLElement):
     def row_index(self) -> int:
         """The `rowIndex` property of `HTMLTableRowElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableRowElement.html#rowIndex
         See: https://html.spec.whatwg.org/#dom-htmltablerowelement-rowindex
         """
         ...
@@ -12507,7 +12507,7 @@ class HTMLTableRowElement(HTMLElement):
     def section_row_index(self) -> int:
         """The `sectionRowIndex` property of `HTMLTableRowElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableRowElement.html#sectionRowIndex
         See: https://html.spec.whatwg.org/#dom-htmltablerowelement-sectionrowindex
         """
         ...
@@ -12515,7 +12515,7 @@ class HTMLTableRowElement(HTMLElement):
     def cells(self) -> HTMLCollection:
         """The `cells` property of `HTMLTableRowElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableRowElement.html#cells
         See: https://html.spec.whatwg.org/#dom-htmltablerowelement-cells
         """
         ...
@@ -12523,7 +12523,7 @@ class HTMLTableRowElement(HTMLElement):
     def align(self) -> str:
         """The `align` property of `HTMLTableRowElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableRowElement.html#align
         See: https://html.spec.whatwg.org/#dom-htmltablerowelement-align
         """
         ...
@@ -12534,7 +12534,7 @@ class HTMLTableRowElement(HTMLElement):
     def bg_color(self) -> str:
         """The `bgColor` property of `HTMLTableRowElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableRowElement.html#bgColor
         See: https://html.spec.whatwg.org/#dom-htmltablerowelement-bgcolor
         """
         ...
@@ -12545,7 +12545,7 @@ class HTMLTableRowElement(HTMLElement):
     def ch(self) -> str:
         """The `ch` property of `HTMLTableRowElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableRowElement.html#ch
         See: https://html.spec.whatwg.org/#dom-htmltablerowelement-ch
         """
         ...
@@ -12556,7 +12556,7 @@ class HTMLTableRowElement(HTMLElement):
     def ch_off(self) -> str:
         """The `chOff` property of `HTMLTableRowElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableRowElement.html#chOff
         See: https://html.spec.whatwg.org/#dom-htmltablerowelement-choff
         """
         ...
@@ -12567,7 +12567,7 @@ class HTMLTableRowElement(HTMLElement):
     def v_align(self) -> str:
         """The `vAlign` property of `HTMLTableRowElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableRowElement.html#vAlign
         See: https://html.spec.whatwg.org/#dom-htmltablerowelement-valign
         """
         ...
@@ -12577,14 +12577,14 @@ class HTMLTableRowElement(HTMLElement):
     def insert_cell(self, index: int = -1) -> HTMLElement:
         """The `insertCell` method of `HTMLTableRowElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableRowElement.html#insertCell
         See: https://html.spec.whatwg.org/#dom-htmltablerowelement-insertcell
         """
         ...
     def delete_cell(self, index: int) -> None:
         """The `deleteCell` method of `HTMLTableRowElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableRowElement.html#deleteCell
         See: https://html.spec.whatwg.org/#dom-htmltablerowelement-deletecell
         """
         ...
@@ -12592,7 +12592,7 @@ class HTMLTableRowElement(HTMLElement):
 class HTMLTableSectionElement(HTMLElement):
     """The `HTMLTableSectionElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLTableSectionElement.html
     See: https://html.spec.whatwg.org/#interface-htmltablesectionelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableSectionElement
     """
@@ -12600,21 +12600,21 @@ class HTMLTableSectionElement(HTMLElement):
     def rows(self) -> HTMLCollection:
         """The `rows` property of `HTMLTableSectionElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableSectionElement.html#rows
         See: https://html.spec.whatwg.org/#dom-htmltablesectionelement-rows
         """
         ...
     def insert_row(self, index: int = -1) -> HTMLTableRowElement:
         """The `insertRow` method of `HTMLTableSectionElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableSectionElement.html#insertRow
         See: https://html.spec.whatwg.org/#dom-htmltablesectionelement-insertrow
         """
         ...
     def delete_row(self, index: int) -> None:
         """The `deleteRow` method of `HTMLTableSectionElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableSectionElement.html#deleteRow
         See: https://html.spec.whatwg.org/#dom-htmltablesectionelement-deleterow
         """
         ...
@@ -12622,7 +12622,7 @@ class HTMLTableSectionElement(HTMLElement):
     def align(self) -> str:
         """The `align` property of `HTMLTableSectionElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableSectionElement.html#align
         See: https://html.spec.whatwg.org/#dom-htmltablesectionelement-align
         """
         ...
@@ -12633,7 +12633,7 @@ class HTMLTableSectionElement(HTMLElement):
     def ch(self) -> str:
         """The `ch` property of `HTMLTableSectionElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableSectionElement.html#ch
         See: https://html.spec.whatwg.org/#dom-htmltablesectionelement-ch
         """
         ...
@@ -12644,7 +12644,7 @@ class HTMLTableSectionElement(HTMLElement):
     def ch_off(self) -> str:
         """The `chOff` property of `HTMLTableSectionElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableSectionElement.html#chOff
         See: https://html.spec.whatwg.org/#dom-htmltablesectionelement-choff
         """
         ...
@@ -12655,7 +12655,7 @@ class HTMLTableSectionElement(HTMLElement):
     def v_align(self) -> str:
         """The `vAlign` property of `HTMLTableSectionElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTableSectionElement.html#vAlign
         See: https://html.spec.whatwg.org/#dom-htmltablesectionelement-valign
         """
         ...
@@ -12666,7 +12666,7 @@ class HTMLTableSectionElement(HTMLElement):
 class HTMLTemplateElement(HTMLElement):
     """The `HTMLTemplateElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLTemplateElement.html
     See: https://html.spec.whatwg.org/#interface-htmltemplateelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLTemplateElement
     """
@@ -12674,7 +12674,7 @@ class HTMLTemplateElement(HTMLElement):
     def content(self) -> DocumentFragment:
         """The `content` property of `HTMLTemplateElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTemplateElement.html#content
         See: https://html.spec.whatwg.org/#dom-htmltemplateelement-content
         """
         ...
@@ -12682,7 +12682,7 @@ class HTMLTemplateElement(HTMLElement):
     def shadow_root_mode(self) -> str:
         """The `shadowRootMode` property of `HTMLTemplateElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTemplateElement.html#shadowRootMode
         See: https://html.spec.whatwg.org/#dom-htmltemplateelement-shadowrootmode
         """
         ...
@@ -12693,7 +12693,7 @@ class HTMLTemplateElement(HTMLElement):
     def shadow_root_delegates_focus(self) -> bool:
         """The `shadowRootDelegatesFocus` property of `HTMLTemplateElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTemplateElement.html#shadowRootDelegatesFocus
         See: https://html.spec.whatwg.org/#dom-htmltemplateelement-shadowrootdelegatesfocus
         """
         ...
@@ -12704,7 +12704,7 @@ class HTMLTemplateElement(HTMLElement):
     def shadow_root_slot_assignment(self) -> str:
         """The `shadowRootSlotAssignment` property of `HTMLTemplateElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTemplateElement.html#shadowRootSlotAssignment
         See: https://html.spec.whatwg.org/#dom-htmltemplateelement-shadowrootslotassignment
         """
         ...
@@ -12715,7 +12715,7 @@ class HTMLTemplateElement(HTMLElement):
     def shadow_root_clonable(self) -> bool:
         """The `shadowRootClonable` property of `HTMLTemplateElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTemplateElement.html#shadowRootClonable
         See: https://html.spec.whatwg.org/#dom-htmltemplateelement-shadowrootclonable
         """
         ...
@@ -12726,7 +12726,7 @@ class HTMLTemplateElement(HTMLElement):
     def shadow_root_serializable(self) -> bool:
         """The `shadowRootSerializable` property of `HTMLTemplateElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTemplateElement.html#shadowRootSerializable
         See: https://html.spec.whatwg.org/#dom-htmltemplateelement-shadowrootserializable
         """
         ...
@@ -12737,7 +12737,7 @@ class HTMLTemplateElement(HTMLElement):
     def shadow_root_custom_element_registry(self) -> str:
         """The `shadowRootCustomElementRegistry` property of `HTMLTemplateElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTemplateElement.html#shadowRootCustomElementRegistry
         See: https://html.spec.whatwg.org/#dom-htmltemplateelement-shadowrootcustomelementregistry
         """
         ...
@@ -12748,7 +12748,7 @@ class HTMLTemplateElement(HTMLElement):
     def shadow_root_reference_target(self) -> str:
         """The `shadowRootReferenceTarget` property of `HTMLTemplateElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTemplateElement.html#shadowRootReferenceTarget
         See: https://html.spec.whatwg.org/#dom-htmltemplateelement-shadowrootreferencetarget
         """
         ...
@@ -12759,7 +12759,7 @@ class HTMLTemplateElement(HTMLElement):
 class HTMLTextAreaElement(HTMLElement):
     """The `HTMLTextAreaElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html
     See: https://html.spec.whatwg.org/#interface-htmltextareaelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLTextAreaElement
     """
@@ -12767,7 +12767,7 @@ class HTMLTextAreaElement(HTMLElement):
     def dir_name(self) -> str:
         """The `dirName` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#dirName
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-dirname
         """
         ...
@@ -12778,7 +12778,7 @@ class HTMLTextAreaElement(HTMLElement):
     def disabled(self) -> bool:
         """The `disabled` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#disabled
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-disabled
         """
         ...
@@ -12789,7 +12789,7 @@ class HTMLTextAreaElement(HTMLElement):
     def form(self) -> HTMLFormElement | None:
         """The `form` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#form
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-form
         """
         ...
@@ -12797,7 +12797,7 @@ class HTMLTextAreaElement(HTMLElement):
     def min_length(self) -> int:
         """The `minLength` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#minLength
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-minlength
         """
         ...
@@ -12808,7 +12808,7 @@ class HTMLTextAreaElement(HTMLElement):
     def max_length(self) -> int:
         """The `maxLength` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#maxLength
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-maxlength
         """
         ...
@@ -12819,7 +12819,7 @@ class HTMLTextAreaElement(HTMLElement):
     def name(self) -> str:
         """The `name` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#name
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-name
         """
         ...
@@ -12830,7 +12830,7 @@ class HTMLTextAreaElement(HTMLElement):
     def placeholder(self) -> str:
         """The `placeholder` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#placeholder
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-placeholder
         """
         ...
@@ -12841,7 +12841,7 @@ class HTMLTextAreaElement(HTMLElement):
     def read_only(self) -> bool:
         """The `readOnly` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#readOnly
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-readonly
         """
         ...
@@ -12852,7 +12852,7 @@ class HTMLTextAreaElement(HTMLElement):
     def required(self) -> bool:
         """The `required` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#required
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-required
         """
         ...
@@ -12863,7 +12863,7 @@ class HTMLTextAreaElement(HTMLElement):
     def rows(self) -> int:
         """The `rows` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#rows
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-rows
         """
         ...
@@ -12874,7 +12874,7 @@ class HTMLTextAreaElement(HTMLElement):
     def cols(self) -> int:
         """The `cols` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#cols
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-cols
         """
         ...
@@ -12885,7 +12885,7 @@ class HTMLTextAreaElement(HTMLElement):
     def wrap(self) -> str:
         """The `wrap` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#wrap
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-wrap
         """
         ...
@@ -12896,7 +12896,7 @@ class HTMLTextAreaElement(HTMLElement):
     def type(self) -> str:
         """The `type` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#type
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-type
         """
         ...
@@ -12904,7 +12904,7 @@ class HTMLTextAreaElement(HTMLElement):
     def default_value(self) -> str:
         """The `defaultValue` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#defaultValue
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-defaultvalue
         """
         ...
@@ -12915,7 +12915,7 @@ class HTMLTextAreaElement(HTMLElement):
     def value(self) -> str:
         """The `value` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#value
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-value
         """
         ...
@@ -12926,7 +12926,7 @@ class HTMLTextAreaElement(HTMLElement):
     def text_length(self) -> int:
         """The `textLength` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#textLength
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-textlength
         """
         ...
@@ -12934,7 +12934,7 @@ class HTMLTextAreaElement(HTMLElement):
     def will_validate(self) -> bool:
         """The `willValidate` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#willValidate
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-willvalidate
         """
         ...
@@ -12942,7 +12942,7 @@ class HTMLTextAreaElement(HTMLElement):
     def validity(self) -> ValidityState:
         """The `validity` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#validity
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-validity
         """
         ...
@@ -12950,28 +12950,28 @@ class HTMLTextAreaElement(HTMLElement):
     def validation_message(self) -> str:
         """The `validationMessage` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#validationMessage
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-validationmessage
         """
         ...
     def check_validity(self) -> bool:
         """The `checkValidity` method of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#checkValidity
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-checkvalidity
         """
         ...
     def report_validity(self) -> bool:
         """The `reportValidity` method of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#reportValidity
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-reportvalidity
         """
         ...
     def set_custom_validity(self, error: str) -> None:
         """The `setCustomValidity` method of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#setCustomValidity
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-setcustomvalidity
         """
         ...
@@ -12979,14 +12979,14 @@ class HTMLTextAreaElement(HTMLElement):
     def labels(self) -> NodeList | None:
         """The `labels` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#labels
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-labels
         """
         ...
     def select(self) -> None:
         """The `select` method of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#select
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-select
         """
         ...
@@ -12994,7 +12994,7 @@ class HTMLTextAreaElement(HTMLElement):
     def selection_start(self) -> int:
         """The `selectionStart` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#selectionStart
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-selectionstart
         """
         ...
@@ -13005,7 +13005,7 @@ class HTMLTextAreaElement(HTMLElement):
     def selection_end(self) -> int:
         """The `selectionEnd` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#selectionEnd
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-selectionend
         """
         ...
@@ -13016,7 +13016,7 @@ class HTMLTextAreaElement(HTMLElement):
     def selection_direction(self) -> str:
         """The `selectionDirection` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#selectionDirection
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-selectiondirection
         """
         ...
@@ -13027,7 +13027,7 @@ class HTMLTextAreaElement(HTMLElement):
     def set_range_text(self, replacement: str) -> None:
         """The `setRangeText` method of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#setRangeText
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-setrangetext
         """
         ...
@@ -13035,14 +13035,14 @@ class HTMLTextAreaElement(HTMLElement):
     def set_range_text(self, replacement: str, start: int, end: int, selection_mode: str | None = None) -> None:
         """The `setRangeText` method of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#setRangeText
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-setrangetext
         """
         ...
     def set_selection_range(self, start: int, end: int, direction: str | None = None) -> None:
         """The `setSelectionRange` method of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#setSelectionRange
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-setselectionrange
         """
         ...
@@ -13050,7 +13050,7 @@ class HTMLTextAreaElement(HTMLElement):
     def autocomplete(self) -> str:
         """The `autocomplete` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#autocomplete
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-autocomplete
         """
         ...
@@ -13061,7 +13061,7 @@ class HTMLTextAreaElement(HTMLElement):
     def last_change_was_user_edit(self) -> bool:
         """The `lastChangeWasUserEdit` property of `HTMLTextAreaElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTextAreaElement.html#lastChangeWasUserEdit
         See: https://html.spec.whatwg.org/#dom-htmltextareaelement-lastchangewasuseredit
         """
         ...
@@ -13069,7 +13069,7 @@ class HTMLTextAreaElement(HTMLElement):
 class HTMLTimeElement(HTMLElement):
     """The `HTMLTimeElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLTimeElement.html
     See: https://html.spec.whatwg.org/#interface-htmltimeelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLTimeElement
     """
@@ -13077,7 +13077,7 @@ class HTMLTimeElement(HTMLElement):
     def date_time(self) -> str:
         """The `dateTime` property of `HTMLTimeElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTimeElement.html#dateTime
         See: https://html.spec.whatwg.org/#dom-htmltimeelement-datetime
         """
         ...
@@ -13088,7 +13088,7 @@ class HTMLTimeElement(HTMLElement):
 class HTMLTitleElement(HTMLElement):
     """The `HTMLTitleElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLTitleElement.html
     See: https://html.spec.whatwg.org/#interface-htmltitleelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLTitleElement
     """
@@ -13096,7 +13096,7 @@ class HTMLTitleElement(HTMLElement):
     def text(self) -> str:
         """The `text` property of `HTMLTitleElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLTitleElement.html#text
         See: https://html.spec.whatwg.org/#dom-htmltitleelement-text
         """
         ...
@@ -13107,7 +13107,7 @@ class HTMLTitleElement(HTMLElement):
 class HTMLUListElement(HTMLElement):
     """The `HTMLUListElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLUListElement.html
     See: https://html.spec.whatwg.org/#interface-htmlulistelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLUListElement
     """
@@ -13115,7 +13115,7 @@ class HTMLUListElement(HTMLElement):
     def compact(self) -> bool:
         """The `compact` property of `HTMLUListElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLUListElement.html#compact
         See: https://html.spec.whatwg.org/#dom-htmlulistelement-compact
         """
         ...
@@ -13126,7 +13126,7 @@ class HTMLUListElement(HTMLElement):
     def type(self) -> str:
         """The `type` property of `HTMLUListElement`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLUListElement.html#type
         See: https://html.spec.whatwg.org/#dom-htmlulistelement-type
         """
         ...

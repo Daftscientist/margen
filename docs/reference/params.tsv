@@ -8,13 +8,50 @@ Document.createElement.options	only for custom elements
 Document.createProcessingInstruction.target	the name after `<?`
 Document.getElementsByTagName.qualified_name	the name of the element, or `"*"` for all
 Element.getElementsByTagName.qualified_name	the name of the element, or `"*"` for all
-Element.downcast.other	a node, or what an event says it happened to
-Node.downcast.other	what an event says it happened to
-Document.downcast.other	a node, or what an event says it happened to
 EventInit.bubbles	also tell the elements around it
 EventInit.cancelable	a listener may stop what would follow
 EventInit.composed	may leave a shadow tree
 EventListenerOptions.capture	run on the way down, before the element's own listeners
+AssignedNodesOptions.flatten	look through slots inside slots, and give the slot's own content when nothing fills it
+CSSStyleSheetInit.base_url	the address that relative addresses in the sheet start from
+CSSStyleSheetInit.disabled	start switched off
+CSSStyleSheetInit.media	the media the sheet is for, such as `"print"`
+EventInit.trusted	count as an event of the browser itself
+FocusOptions.focus_visible	whether to show that it has the focus
+FocusOptions.prevent_scroll	do not scroll to it
+FormDataEventInit.bubbles	also tell the elements around it
+FormDataEventInit.cancelable	a listener may stop what would follow
+FormDataEventInit.composed	may leave a shadow tree
+FormDataEventInit.form_data	the data of the form
+FormDataEventInit.trusted	count as an event of the browser itself
+GetHTMLOptions.serializable_shadow_roots	also write the shadow trees that allow it
+GetHTMLOptions.shadow_roots	the shadow trees to write as well
+GetRootNodeOptions.composed	go on past the shadow tree, up to the page
+MutationObserverInit.attribute_filter	the names of the attributes to watch; all when left out
+MutationObserverInit.attribute_old_value	also keep an attribute's value from before
+MutationObserverInit.attributes	watch attributes
+MutationObserverInit.character_data	watch text
+MutationObserverInit.character_data_old_value	also keep the text from before
+MutationObserverInit.child_list	watch for nodes that come and go
+MutationObserverInit.subtree	watch everything inside as well
+ShadowRootInit.mode	`"open"` or `"closed"`: whether `shadowRoot` gives it to others
+ShowPopoverOptions.source	the element that opened it
+StaticRangeInit.end_container	the node it ends in
+StaticRangeInit.end_offset	where in that node it ends, counted from 0
+StaticRangeInit.start_container	the node it starts in
+StaticRangeInit.start_offset	where in that node it starts, counted from 0
+SubmitEventInit.bubbles	also tell the elements around it
+SubmitEventInit.cancelable	a listener may stop what would follow
+SubmitEventInit.composed	may leave a shadow tree
+SubmitEventInit.submitter	the button that sends the form
+SubmitEventInit.trusted	count as an event of the browser itself
+ToggleEventInit.bubbles	also tell the elements around it
+ToggleEventInit.cancelable	a listener may stop what would follow
+ToggleEventInit.composed	may leave a shadow tree
+ToggleEventInit.new_state	`"open"` or `"closed"`, after the change
+ToggleEventInit.old_state	`"open"` or `"closed"`, before the change
+ToggleEventInit.source	the element that caused it
+ToggleEventInit.trusted	count as an event of the browser itself
 AddEventListenerOptions.capture	run on the way down, before the element's own listeners
 AddEventListenerOptions.passive	the listener will not cancel the event
 AddEventListenerOptions.once	run once, then remove it

@@ -1,2 +1,2 @@
-invoice.html en
-shop.html en
+invoice.html en Invoice 0042
+shop.html en Fruit stand

@@ -1,8 +1,8 @@
 //! What each language really has: every member declared in the committed bindings, with its name and signature.
 //!
 //! The site only shows a member in a language whose binding declares it. So this module reads the bindings themselves (the
-//! Rust modules, the C headers, the C++ header, the Python and the JavaScript package), not the WebIDL or the C ABI: a
-//! member that exists in C but was never wrapped in Python must not appear in Python's reference. The bindings write the
+//! Rust modules, the C headers, the C++ header, the Python stubs and the TypeScript declarations), not the WebIDL or the
+//! C ABI: a member that exists in C but was never wrapped in Python must not appear in Python's reference. The bindings write the
 //! WebIDL declaration of each member next to it, which is what ties a declaration to its web name.
 //!
 //! The `Window` is written by hand in every language, so its few members are found by name.
@@ -30,9 +30,6 @@ const LISTENERS: &[(Lang, &str, &str, &str)] = &[
     (Lang::Cpp, "crates/margen/webapi/margen/web.hpp", "EventListener::create", "static EventListener create(Function function)"),
 ];
 
-/// What the scripting bindings add to a class that the web does not have. Their descriptions quote no declaration.
-const OWN: &[&str] = &["downcast"];
-
 /// The members of every language, by interface and web name.
 #[derive(Default)]
 pub struct Surface {
@@ -56,8 +53,8 @@ impl Surface {
             s.c(&read(&format!("crates/{crate_name}/webapi/margen/{module}.h"))?);
         }
         s.cpp(&read("crates/margen/webapi/margen/web.hpp")?);
-        s.python(&read("bindings/python/src/margen/dom.py")?);
-        s.javascript(&read("bindings/js/lib/dom.js")?);
+        s.python(&read("bindings/python/src/margen/web.pyi")?);
+        s.typescript(&read("bindings/js/lib/web.d.ts")?);
         for (lang, path, name, signature) in LISTENERS {
             if !read(path)?.contains(signature) {
                 return Err(format!("{path}: the EventListener's constructor is no longer {signature:?}"));
@@ -69,7 +66,7 @@ impl Surface {
         s.window(Lang::C, &read("crates/margen/include/margen/window.h")?);
         s.window(Lang::Cpp, &read("crates/margen/include/margen/margen.hpp")?);
         s.window(Lang::Python, &read("bindings/python/src/margen/window.py")?);
-        s.window(Lang::Bun, &read("bindings/js/lib/window.js")?);
+        s.window(Lang::Bun, &read("bindings/js/lib/index.d.ts")?);
         // C runs many calls in one go with a function of the library itself, not of the window.
         let run = "margen_run_on_document_thread";
         let signature = format!("bool {run}(margen_job_fn job, void* context)");
@@ -80,8 +77,8 @@ impl Surface {
         s.type_declarations(Lang::Cpp, &read("crates/margen/webapi/margen/web.hpp")?);
         s.type_declarations(Lang::C, &read("crates/domtree/webapi/margen/dom.h")?);
         s.type_declarations(Lang::C, &read("crates/internal/margen-abi/include/margen/abi.h")?);
-        s.type_declarations(Lang::Python, &read("bindings/python/src/margen/dom.py")?);
-        s.type_declarations(Lang::Bun, &read("bindings/js/lib/dom.js")?);
+        s.type_declarations(Lang::Python, &read("bindings/python/src/margen/web.pyi")?);
+        s.type_declarations(Lang::Bun, &read("bindings/js/lib/web.d.ts")?);
         for lang in Lang::ALL {
             if !s.has(lang, "Window", "constructor") || !s.has(lang, "Element", "getAttribute") {
                 return Err(format!("could not read the {} binding: its declarations are not where surface.rs looks", lang.title()));
@@ -141,12 +138,6 @@ impl Surface {
     }
 
     fn add(&mut self, lang: Lang, interface: &str, member: &str, declaration: Declaration) {
-        // The scripting bindings document how an `EventListener` is made by the function it holds, and note next to a
-        // wrapper class which interface it is; neither is a member of that name.
-        let member = if interface == "EventListener" && member == "handleEvent" && matches!(lang, Lang::Python | Lang::Bun) { "constructor" } else { member };
-        if member == interface {
-            return;
-        }
         let list = self.members.entry((lang, interface.to_string())).or_default().entry(member.to_string()).or_default();
         if !list.iter().any(|d| d.signature == declaration.signature) {
             list.push(declaration);
@@ -178,7 +169,8 @@ impl Surface {
             if home.contains(' ') {
                 continue;
             }
-            let Some(next) = lines.get(i + 1).map(|l| l.trim()) else { continue };
+            // A sentence on when it fails may stand between.
+            let Some(next) = lines[i + 1..].iter().map(|l| l.trim()).find(|l| !l.starts_with("///")) else { continue };
             let Some(rest) = next.strip_prefix("pub ").or(Some(next)).filter(|r| r.starts_with("fn ") || r.starts_with("const ")) else { continue };
             let signature = rest.trim_end_matches([' ', '{', ';']).to_string();
             let name = signature.split([' ', '(', ':']).nth(1).unwrap_or_default().to_string();
@@ -224,50 +216,48 @@ impl Surface {
         }
     }
 
-    // --- Python: the declaration is the docstring's first line, in a class named after the interface.
+    // --- Python: the stub file. The declaration is the docstring's first line, in a class named after the interface.
     fn python(&mut self, text: &str) {
         let lines: Vec<&str> = text.lines().collect();
         let mut class = String::new();
         for (i, line) in lines.iter().enumerate() {
             if let Some(rest) = line.strip_prefix("class ") {
                 class = rest.split(['(', ':']).next().unwrap_or_default().to_string();
+                continue;
             }
-            // `append_child_async` is `append_child` for asyncio; its docstring does not repeat the declaration.
-            if let Some(name) = line.strip_prefix("    async def ").and_then(|r| r.split('(').next()) {
+            let Some(line) = line.strip_prefix("    ").filter(|l| !l.starts_with(' ')) else { continue };
+            // `ELEMENT_NODE: Final = 1`
+            if let Some((name, value)) = line.split_once(": Final = ") {
+                self.add(Lang::Python, &class, name, Declaration { name: name.into(), signature: format!("{class}.{name} = {value}"), home: String::new(), setter: false });
+                continue;
+            }
+            // `append_child_async` is `append_child` for asyncio, and has no declaration.
+            if let Some(name) = line.strip_prefix("async def ").and_then(|r| r.split('(').next()) {
                 self.awaitable_form(Lang::Python, &class, name, "_async");
                 continue;
             }
-            if let Some(rest) = line.strip_prefix("    def ").filter(|r| OWN.contains(&r.split('(').next().unwrap_or_default())) {
-                let head = python_types(rest.trim_end_matches(':')).replacen("(cls, ", "(", 1);
-                let name = head.split('(').next().unwrap_or_default().to_string();
-                self.add(Lang::Python, &class, &name, Declaration { signature: format!("{class}.{head}"), name: name.clone(), home: String::new(), setter: false });
-                continue;
-            }
-            let Some(declaration) = line.trim().strip_prefix("\"\"\"`").and_then(|t| t.split('`').next()) else { continue };
-            if !line.starts_with("        ") {
-                continue;
-            }
-            let Some((_, member, _)) = web_name(&format!("{class}.{declaration}")) else { continue };
-            let Some(def) = lines[..i].iter().rposition(|l| l.trim_start().starts_with("def ") || l.trim_start().starts_with("async def ")) else { continue };
-            if lines[def].trim_start().starts_with("async ") {
-                continue;
-            }
-            let head: String = lines[def..i].iter().map(|l| l.trim()).collect::<Vec<_>>().join(" ");
-            let head = python_types(head.trim_start_matches("def ").trim_end_matches(':'));
+            let Some(head) = line.strip_prefix("def ") else { continue };
+            let head = python_types(head.split("  # ").next().unwrap_or(head).trim_end_matches(" ...").trim_end_matches(':'), &class);
             let name = head.split('(').next().unwrap_or_default().to_string();
-            let decorator = def.checked_sub(1).map(|n| lines[n].trim()).unwrap_or_default();
-            let setter = decorator.ends_with(".setter");
-            let signature = if decorator == "@property" {
-                format!("{name}: {}", head.rsplit(" -> ").next().unwrap_or_default())
-            } else if name == "__init__" {
-                format!("{class}({}", head.trim_start_matches("__init__(self").trim_start_matches(", ").trim_end_matches(" -> None"))
-            } else {
-                head.replacen("(self, ", "(", 1).replacen("(self)", "()", 1)
+            let decorator = i.checked_sub(1).map(|n| lines[n].trim()).unwrap_or_default();
+            if let Some(property) = decorator.strip_prefix('@').and_then(|d| d.strip_suffix(".setter")) {
+                // A setter says nothing its getter does not.
+                let web = self.members(Lang::Python, &class).and_then(|m| m.iter().find(|(_, d)| d[0].name == property)).map(|(web, _)| web.clone());
+                if let Some(web) = web {
+                    self.add(Lang::Python, &class, &web, Declaration { name, signature: String::new(), home: String::new(), setter: true });
+                }
+                continue;
+            }
+            let Some(declaration) = lines.get(i + 1).and_then(|l| l.trim().strip_prefix("\"\"\"`")).and_then(|t| t.split('`').next()).filter(|d| d.contains(['(', ' '])) else { continue };
+            let Some((_, member, _)) = web_name(&format!("{class}.{declaration}")) else { continue };
+            let without_self = |head: &str| head.replacen("(self, ", "(", 1).replacen("(self)", "()", 1);
+            let (name, signature) = match decorator {
+                "@property" => (name.clone(), format!("{name}: {}", head.rsplit(" -> ").next().unwrap_or_default())),
+                "@staticmethod" => (name, format!("{class}.{head}")),
+                _ if name == "__init__" => (class.clone(), without_self(&head).replacen("__init__", &class, 1).trim_end_matches(" -> None").to_string()),
+                _ => (name, without_self(&head)),
             };
-            let name = if name == "__init__" { class.clone() } else { name };
-            // A setter says nothing its getter does not.
-            let signature = if setter { String::new() } else { signature };
-            self.add(Lang::Python, &class, &member, Declaration { name, signature, home: String::new(), setter });
+            self.add(Lang::Python, &class, &member, Declaration { name, signature, home: String::new(), setter: false });
         }
     }
 
@@ -282,8 +272,8 @@ impl Surface {
             let starts = match lang {
                 Lang::Rust => line.strip_prefix("pub struct ").and_then(|r| r.strip_suffix(" {")),
                 Lang::C | Lang::Cpp => line.strip_prefix("struct ").and_then(|r| r.strip_suffix(" {")),
-                Lang::Python => line.strip_prefix("class ").and_then(|r| r.strip_suffix(':')),
-                Lang::Bun => line.trim().strip_prefix("* @typedef {object} "),
+                Lang::Python => line.strip_prefix("class ").and_then(|r| r.split_once("(TypedDict")).map(|(name, _)| name),
+                Lang::Bun => line.strip_prefix("export interface ").and_then(|r| r.split([' ', '{']).next()),
             };
             if let Some(name) = starts {
                 open = Some(name.to_string());
@@ -292,14 +282,14 @@ impl Surface {
             let Some(name) = open.clone() else { continue };
             let t = line.trim();
             // What follows the fields: the end of the type, or its first method.
-            if t.starts_with('}') || t.starts_with("*/") || t.starts_with("def ") || t.starts_with('@') || t.contains('(') && matches!(lang, Lang::Rust | Lang::Cpp) && !t.starts_with("///") {
+            if t.starts_with('}') || line.starts_with("class ") || t.contains('(') && matches!(lang, Lang::Rust | Lang::Cpp) && !t.starts_with("///") {
                 open = None;
                 continue;
             }
             let field = match lang {
                 Lang::Rust => t.strip_prefix("pub ").and_then(|r| r.split_once(':')).map(|(n, _)| n),
                 Lang::Python => t.split_once(": ").map(|(n, _)| n).filter(|n| line.starts_with("    ") && n.chars().all(|c| c.is_ascii_lowercase() || c == '_')),
-                Lang::Bun => t.strip_prefix("* @property {").and_then(|r| r.split_once("} ")).map(|(_, n)| n.split(' ').next().unwrap_or_default().trim_matches(['[', ']'])),
+                Lang::Bun => t.split_once(": ").map(|(n, _)| n.trim_end_matches('?')),
                 Lang::C | Lang::Cpp => t.split([';', '=', '{']).next().filter(|_| t.contains(';')).map(str::trim_end).and_then(|t| t.rsplit([' ', '*']).next()),
             };
             // `struct_size` and `has_passive` belong to how C passes the others.
@@ -309,72 +299,55 @@ impl Surface {
         }
     }
 
-    // --- JavaScript: the declaration is the JSDoc's first line; the types are its tags.
-    fn javascript(&mut self, text: &str) {
+    // --- Bun: the TypeScript declarations. The comment above a member quotes its declaration.
+    fn typescript(&mut self, text: &str) {
         let mut class = String::new();
-        let mut doc: Option<Vec<&str>> = None;
+        let mut declaration: Option<&str> = None;
         for line in text.lines() {
-            let t = line.trim();
-            if let Some(rest) = line.strip_prefix("class ") {
+            if let Some(rest) = line.strip_prefix("export class ") {
                 class = rest.split([' ', '{']).next().unwrap_or_default().to_string();
-            } else if t.starts_with("/**") {
-                doc = Some(vec![t]);
-            } else if let Some(d) = doc.as_mut().filter(|_| t.starts_with('*')) {
-                d.push(t);
-            } else if let Some(d) = doc.take() {
-                let declaration = d.iter().find_map(|l| l.split('`').nth(1)).unwrap_or_default();
-                // `downcast` has no declaration on the web, so its description quotes none.
-                let own = t.strip_prefix("static ").and_then(|r| r.split('(').next()).filter(|n| OWN.contains(n));
-                let Some(web) = own.map(|n| (class.clone(), n.to_string(), false)).or_else(|| web_name(&format!("{class}.{declaration}"))) else { continue };
-                let tag = |name: &str| d.iter().filter_map(|l| l.strip_prefix("* ")?.strip_prefix(name)?.trim().strip_prefix('{')?.split_once('}')).map(|(t, rest)| (js_type(t), rest.trim())).collect::<Vec<_>>();
-                let is_static = t.starts_with("static ");
-                let head = t.trim_start_matches("static ").trim_end_matches([' ', '{']);
-                if let Some(name) = head.split('(').next().filter(|n| n.ends_with("Async")) {
-                    self.awaitable_form(Lang::Bun, &class, name, "Async");
-                    continue;
-                }
-                let (name, signature) = if let Some(property) = head.strip_prefix("get ") {
-                    let name = property.trim_end_matches("()").to_string();
-                    let ty = tag("@type").first().map(|(t, _)| t.clone()).unwrap_or_default();
-                    (name.clone(), format!("{name}: {ty}"))
-                } else {
-                    let name = head.split('(').next().unwrap_or_default().to_string();
-                    let mut params: Vec<String> = tag("@param")
-                        .into_iter()
-                        .map(|(ty, rest)| {
-                            // `type_` is only `type`, which the code itself may not say.
-                            let raw = rest.split(' ').next().unwrap_or_default().trim_end_matches('_');
-                            match (raw.strip_prefix('['), ty.strip_prefix("...")) {
-                                (Some(optional), _) => format!("{}?: {ty}", optional.trim_end_matches(']').split('=').next().unwrap_or_default().trim_end_matches('_')),
-                                (None, Some(item)) => format!("...{raw}: {}[]", item.trim_end_matches("[]")),
-                                _ => format!("{raw}: {ty}"),
-                            }
-                        })
-                        .collect();
-                    // A constructor has no tags: its names are in the code, and their types in the declaration.
-                    let taken: Vec<&str> = head.split_once('(').and_then(|(_, r)| r.split(')').next()).unwrap_or_default().split(", ").filter(|p| !p.is_empty()).collect();
-                    if params.is_empty() {
-                        params = taken.iter().enumerate().map(|(n, name)| constructor_param(&class, declaration, n, name.trim_end_matches('_'))).collect();
-                    }
-                    let result = match tag("@returns").first() {
-                        Some((t, _)) => format!(": {t}"),
-                        None if name == "constructor" => String::new(),
-                        None => ": void".into(),
-                    };
-                    let shown = if name == "constructor" { format!("new {class}") } else { name.clone() };
-                    (if name == "constructor" { class.clone() } else { name }, format!("{shown}({}){result}", params.join(", ")))
-                };
-                let signature = if own.is_some() { format!("{class}.{signature}") } else if is_static { format!("static {signature}") } else { signature };
-                self.add(Lang::Bun, &class, &web.1, Declaration { name, signature, home: String::new(), setter: web.2 });
+                declaration = None;
+                continue;
             }
-        }
-        // `set id(value)` follows its getter without a comment.
-        let mut class = String::new();
-        for line in text.lines() {
-            if let Some(rest) = line.strip_prefix("class ") {
-                class = rest.split([' ', '{']).next().unwrap_or_default().to_string();
-            } else if let Some(name) = line.strip_prefix("  set ").and_then(|r| r.split('(').next()) {
-                self.add(Lang::Bun, &class, name, Declaration { name: name.to_string(), signature: String::new(), home: String::new(), setter: true });
+            let Some(line) = line.strip_prefix("  ").filter(|l| !l.starts_with(' ') && !class.is_empty()) else {
+                if line == "}" {
+                    class.clear();
+                }
+                continue;
+            };
+            if let Some(comment) = line.strip_prefix("/** ") {
+                // "`object` as this interface" quotes no declaration.
+                declaration = comment.strip_prefix('`').and_then(|t| t.split('`').next()).filter(|d| d.contains(['(', ' ']));
+                continue;
+            }
+            let line = line.trim_end_matches(';');
+            // `static readonly ELEMENT_NODE: 1`; a constant is there once more on the objects themselves.
+            if let Some((name, value)) = line.strip_prefix("static readonly ").and_then(|r| r.split_once(": ")) {
+                self.add(Lang::Bun, &class, name, Declaration { name: name.into(), signature: format!("{class}.{name} = {value}"), home: String::new(), setter: false });
+                continue;
+            }
+            let (head, is_static) = line.strip_prefix("static ").map_or((line, false), |l| (l, true));
+            let name = head.trim_start_matches("readonly ").trim_start_matches("get ").trim_start_matches("set ").split(['(', ':', '<', '?']).next().unwrap_or_default().to_string();
+            if name.ends_with("Async") && head.contains('(') {
+                self.awaitable_form(Lang::Bun, &class, &name, "Async");
+                continue;
+            }
+            let Some(quoted) = declaration else { continue };
+            let Some((_, member, _)) = web_name(&format!("{class}.{quoted}")) else { continue };
+            let mut add = |name: String, signature: String, setter: bool| self.add(Lang::Bun, &class, &member, Declaration { name, signature, home: String::new(), setter });
+            if head.starts_with("set ") {
+                add(name, String::new(), true);
+            } else if let Some(property) = head.strip_prefix("get ") {
+                add(name, property.replacen("()", "", 1), false);
+            } else if let Some(property) = head.strip_prefix("readonly ") {
+                add(name, property.to_string(), false);
+            } else if name == "constructor" {
+                add(class.clone(), head.replacen("constructor", &format!("new {class}"), 1), false);
+            } else if head[name.len()..].starts_with(':') {
+                add(name.clone(), head.to_string(), false);
+                add(name, String::new(), true);
+            } else if head.contains('(') {
+                add(name, if is_static { format!("{class}.{head}") } else { head.to_string() }, false);
             }
         }
     }
@@ -387,6 +360,8 @@ impl Surface {
             ("innerHeight", "inner_height"),
             ("devicePixelRatio", "device_pixel_ratio"),
             ("hasEngine", "has_engine"),
+            ("close", "close"),
+            ("closed", "closed"),
             ("getComputedStyle", "get_computed_style"),
             ("batch", "batch"),
             ("pointer", "pointer"),
@@ -399,7 +374,7 @@ impl Surface {
                 "Window",
                 "Window(html=None, content_type=None, base_url=None, width=1280, height=720, device_pixel_ratio=1.0, media_type=None, color_scheme=None, engines=())",
             )),
-            Lang::Bun => text.contains("class Window").then_some(("Window", "new Window({ html, contentType, baseURL, width, height, devicePixelRatio, mediaType, colorScheme, engines })")),
+            Lang::Bun => text.contains("constructor(init?: WindowInit)").then_some(("Window", "new Window({ html, contentType, baseURL, width, height, devicePixelRatio, mediaType, colorScheme, engines })")),
         };
         if let Some((name, signature)) = constructor {
             self.add(lang, "Window", "constructor", Declaration { name: name.into(), signature: signature.into(), home: String::new(), setter: false });
@@ -425,8 +400,8 @@ impl Surface {
                         (arguments, ty) => (snake.to_string(), format!("{snake}({}) -> {}", arguments.trim_start_matches(", "), ty.trim_end_matches(':'))),
                     },
                     Lang::Bun => {
-                        line.strip_prefix(&format!("get {web}()"))?;
-                        (web.to_string(), format!("{web}: {}", if *web == "document" { "Document" } else { "number" }))
+                        let line = line.trim_start_matches("readonly ").strip_suffix(';').filter(|l| l.starts_with(&format!("{web}(")) || l.starts_with(&format!("{web}: ")))?;
+                        (web.to_string(), line.to_string())
                     }
                 };
                 Some((name, signature))
@@ -466,20 +441,6 @@ fn web_name(text: &str) -> Option<(String, String, bool)> {
     (!member.is_empty()).then(|| (interface.to_string(), member, setter))
 }
 
-/// The `n`th argument of a JavaScript constructor, from the WebIDL declaration above it: `eventInitDict?: EventInit`. The
-/// declaration leaves out the document that a browser would take from the page, so that argument has its class as type.
-fn constructor_param(class: &str, declaration: &str, n: usize, name: &str) -> String {
-    let arguments = declaration.split_once('(').and_then(|(_, r)| r.rsplit_once(')')).map(|(a, _)| a).unwrap_or_default();
-    let Some(argument) = arguments.split(", ").nth(n).filter(|a| !a.is_empty()) else { return format!("{name}: {class}") };
-    let (argument, mark) = argument.strip_prefix("optional ").map_or((argument, ""), |a| (a, "?"));
-    let ty = argument.split(" = ").next().unwrap_or(argument).rsplit_once(' ').map_or("", |(t, _)| t);
-    format!("{name}{mark}: {}", match ty {
-        "DOMString" | "USVString" => "string",
-        "double" | "unsigned long" | "long" => "number",
-        other => other,
-    })
-}
-
 /// A C declaration without its `/* optional, default: ... */` notes.
 fn without_comments(signature: &str) -> String {
     let mut out = String::new();
@@ -491,39 +452,9 @@ fn without_comments(signature: &str) -> String {
     out + rest
 }
 
-/// The type hints as a reader of Python 3.10 or later writes them: `str | None`, and no quotes around class names.
-fn python_types(signature: &str) -> String {
-    let mut s = signature.replace('"', "");
-    while let Some(start) = s.find("Optional[") {
-        let open = start + "Optional[".len();
-        let mut depth = 1;
-        let Some(end) = s[open..].char_indices().find_map(|(i, c)| {
-            depth += i32::from(c == '[') - i32::from(c == ']');
-            (depth == 0).then_some(open + i)
-        }) else { break };
-        s = format!("{}{} | None{}", &s[..start], &s[open..end], &s[end + 1..]);
-    }
-    let words: Vec<String> = s.split_inclusive(|c: char| !c.is_ascii_alphanumeric()).map(|w| {
-        let end = w.trim_end_matches(|c: char| !c.is_ascii_alphanumeric()).len();
-        either(&w[..end], &[("Bool", "bool"), ("String", "str")]).map_or(w.to_string(), |t| t + &w[end..])
-    }).collect();
-    words.concat()
-}
-
-/// A type as TypeScript writes it: `(event: Event) => void` for `function(Event): void`.
-fn js_type(t: &str) -> String {
-    let one = |t: &str| match t.strip_prefix("function(").and_then(|r| r.split_once("): ")) {
-        Some((argument, result)) => format!("({}: {argument}) => {result}", argument.to_ascii_lowercase()),
-        None => either(t, &[("Bool", "boolean"), ("String", "string")]).unwrap_or(t.to_string()),
-    };
-    t.split('|').map(one).collect::<Vec<_>>().join(" | ")
-}
-
-/// `AddEventListenerOptionsOrBool`, a name the bindings give to "one of these", as the types it stands for.
-fn either(name: &str, plain: &[(&str, &str)]) -> Option<String> {
-    let at = name.match_indices("Or").map(|(at, _)| at).find(|at| *at > 0 && name[..*at].ends_with(|c: char| c.is_ascii_lowercase()) && name[at + 2..].starts_with(|c: char| c.is_ascii_uppercase()))?;
-    let say = |t: &str| plain.iter().find(|(n, _)| *n == t).map_or(t.to_string(), |(_, said)| said.to_string());
-    Some(format!("{} | {}", say(&name[..at]), say(&name[at + 2..])))
+/// The type hints of the stub file as a reader would write them in a program.
+fn python_types(signature: &str, class: &str) -> String {
+    signature.replace("builtins.", "").replace("Self", class)
 }
 
 #[cfg(test)]
@@ -541,24 +472,35 @@ mod tests {
         assert_eq!(name("a sentence about it"), None);
     }
 
-    #[test]
-    fn a_constructor_says_what_it_takes() {
-        let event = "constructor(DOMString type, optional EventInit eventInitDict = {})";
-        assert_eq!(constructor_param("Event", event, 0, "type"), "type: string");
-        assert_eq!(constructor_param("Event", event, 1, "eventInitDict"), "eventInitDict?: EventInit");
-        assert_eq!(constructor_param("Document", "[CallWith=CurrentDocument] constructor()", 0, "document"), "document: Document");
+    fn signatures(s: &Surface, lang: Lang, interface: &str, member: &str) -> Vec<String> {
+        s.declarations(lang, interface, member).unwrap_or_default().iter().map(|d| format!("{}{}", d.signature, if d.setter { "=" } else { "" })).collect()
     }
 
     #[test]
-    fn a_javascript_type_reads_as_typescript() {
-        assert_eq!(js_type("function(Event): void"), "(event: Event) => void");
-        assert_eq!(js_type("AddEventListenerOptionsOrBool"), "AddEventListenerOptions | boolean");
-        assert_eq!(js_type("Node|null"), "Node | null");
+    fn a_python_stub_gives_every_kind_of_member() {
+        let mut s = Surface::default();
+        s.python(include_str!("../tests/fixture/checkout/bindings/python/src/margen/web.pyi"));
+        s.python("class Node(EventTarget):\n    \"\"\"`Node`\"\"\"\n    ELEMENT_NODE: Final = 1\n");
+        let of = |interface: &str, member: &str| signatures(&s, Lang::Python, interface, member);
+        assert_eq!(of("Node", "ELEMENT_NODE"), ["Node.ELEMENT_NODE = 1"]);
+        assert!(of("Element", "downcast").is_empty(), "the web has no such member, so the guides explain it");
+        assert_eq!(of("Element", "id"), ["id: str", "="]);
+        assert_eq!(of("DOMTokenList", "add"), ["add(*tokens: str) -> None"]);
+        assert_eq!(s.awaitable(Lang::Python, "Element", "getAttribute"), Some("get_attribute_async"));
     }
 
     #[test]
-    fn python_hints_read_as_modern_python() {
-        assert_eq!(python_types("f(x: Optional[\"Node\"]) -> Optional[str]"), "f(x: Node | None) -> str | None");
-        assert_eq!(python_types("f(o: Optional[AddEventListenerOptionsOrBool] = None)"), "f(o: AddEventListenerOptions | bool | None = None)");
+    fn a_typescript_declaration_gives_every_kind_of_member() {
+        let mut s = Surface::default();
+        s.typescript("export class A extends B {\n  static readonly ONE: 1;\n  readonly ONE: 1;\n  /** `object` as this interface, or null if it is not one. */\n  static downcast(object: B): A | null;\n  /** `constructor(DOMString type)` */\n  constructor(type: string);\n  /** `attribute DOMString id; (getter)` */\n  id: string;\n  /** `attribute T list; (getter)` */\n  get list(): T;\n  set list(value: string);\n  /** `static A any(sequence<A> all)` */\n  static any(all: Iterable<A>): A;\n  anyAsync(all: Iterable<A>): Promise<A>;\n  /** Whether `other` is the same. */\n  equals(other: unknown): boolean;\n}\n");
+        let of = |member: &str| signatures(&s, Lang::Bun, "A", member);
+        assert_eq!(of("ONE"), ["A.ONE = 1"]);
+        assert!(of("downcast").is_empty(), "the web has no such member, so the guides explain it");
+        assert_eq!(of("constructor"), ["new A(type: string)"]);
+        assert_eq!(of("id"), ["id: string", "="]);
+        assert_eq!(of("list"), ["list: T", "="]);
+        assert_eq!(of("any"), ["A.any(all: Iterable<A>): A"]);
+        assert_eq!(s.awaitable(Lang::Bun, "A", "any"), Some("anyAsync"));
+        assert!(of("equals").is_empty() && of("other").is_empty());
     }
 }

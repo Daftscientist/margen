@@ -552,6 +552,8 @@ impl Resolved {
                     Lang::C => format!("{name} != NULL"),
                     Lang::Rust if null => format!("{name}.is_some()"),
                     Lang::Cpp if null => format!("{name}.has_value()"),
+                    Lang::Python => format!("{name} is not None"),
+                    Lang::Bun => format!("{name} !== null"),
                     _ => "true".into(),
                 };
                 return format!("show_object(\"{name}\", \"{title}\", {is_there}){end}");
@@ -808,6 +810,8 @@ fn callee(api: &Api, lang: Lang, call: &Call) -> String {
         Lang::Python => {
             let name = lang::member_name(lang, iface, m);
             match &call.recv {
+                // Python asks an object for its text with `str`.
+                Some(r) if m.name == "toString" => format!("str({r})"),
                 Some(r) => format!("{r}.{name}"),
                 None if call.f.kind == FnKind::Constructor => iface.name.clone(),
                 None if iface.margen_only => name,
@@ -830,6 +834,7 @@ fn expr(api: &Api, lang: Lang, call: &Call) -> String {
     let q = if lang == Lang::Rust && call.f.status { "?" } else { "" };
     match (lang, call.f.kind) {
         (Lang::Python | Lang::Bun, FnKind::Getter) => c,
+        (Lang::Python, _) if call.member == "toString" => c,
         (Lang::Python | Lang::Bun, FnKind::Setter) => format!("{c} = {args}"),
         (Lang::Cpp, FnKind::Getter) => format!("{c}({args})"),
         _ => format!("{c}({args}){q}"),

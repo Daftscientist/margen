@@ -1,0 +1,83 @@
+# Expected results of the script tests in css/css-shadow/ (scripts/verify/wpt_script_baseline.py has the format).
+css-scoping-shadow-dynamic-remove-style-detached.html	0/1	nqKQ
+font-face-001.html	0/1	VsFw
+font-face-002.html	0/1	sNng
+font-face-003.html	0/1	7h1K
+font-face-004.html	0/1	ssPY
+font-face-005.html	0/1	dHX9
+font-face-006.html	0/1	5Szd
+font-face-007.html	0/1	FOjv
+font-face-008.html	0/1	VTKA
+font-face-009.html	0/1	3THY
+has-slotted-changing-001.html	0/5	097N6DhfZU6HaQegtUyd
+has-slotted-functional-changing-001.tentative.html	0/1	ZQxY
+has-slotted-functional-changing-002.tentative.html	0/1	K94E
+has-slotted-functional-changing-003.tentative.html	0/1	3udG
+has-slotted-functional-changing-004.tentative.html	0/1	K94E
+host-context-parsing.html	5/7	9wORGkuqU9zCs_F5xWjW
+	F	":host-context(.a)" shou…lid selector~u9mD
+	F	":host-context(div.a)" s…lid selector~1Tm_
+host-descendant-invalidation.html	1/1	S6Hv
+host-dom-001.html	1/1	bNna
+host-functional-descendant-invalidation.html	1/1	okNf
+host-in-host-context-selector.html	1/1	hg0e
+host-in-host-selector.html	1/1	NXLr
+host-is-featureless.html	1/1	jvcn
+host-parsing.html	7/7	04hGUADPaXUbcLc6q8jwqsAIyCO4
+hover-invalidates-slotted-descendant.html	0/1	HwbV
+keyframes-001.html	0/1	PZ_L
+keyframes-002.html	0/1	NfEB
+keyframes-003.html	0/1	DWzE
+keyframes-004.html	0/1	rGzb
+keyframes-005.html	0/1	U8f2
+keyframes-006.html	0/1	DWzE
+part/both-part-and-exportparts.html	1/1	kXnr
+part/exportparts-multiple.html	0/1	TJTR
+part/host-part-001.html	0/1	1eJz
+part/host-part-002.html	1/1	iLBJ
+part/host-part-003.html	0/1	8lRG
+part/host-part-nesting.html	1/1	OTyE
+part/multiple-scopes.html	10/10	1_d34E346n5NHHf4LokIPFk1PHjzRHhI_mdVtPbv
+part/part-name-idl.html	4/4	1cnYUqZ_f8LduIfV
+part/pseudo-classes-after-part.html	58/67	-5LQ-mZ40BpU0Nwc1vT62SEp3s_w5oRk6jTI7qHTCmMYCos1F7AjFloyH1oXHspgIP4TKmh9Kv-3LIC-NLrhO67lObqXPjiGPs3lQoTOQzxMU8pLWDIrX7tvZhx-_0hs_w2qaXuZeZzYf1AcfS3OgVPhhYIYiHlajJ58kLJTle50mi83miuZoXvkp-kcq7zaqDSmr34usQ-RsXzvviSlwM70wXiOxkqoxlq3yfOe
+	F	"::part(mypart):fullscre…lid selector~b2Ei
+	F	"::part(mypart):future" …lid selector~Em1Q
+	F	"::part(mypart):host" sh…lid selector~_oGp
+	F	"::part(mypart):past" sh…lid selector~Phsq
+	F	"::part(mypart):paused" …lid selector~yGPY
+	F	"::part(mypart):picture-…lid selector~ktZP
+	F	"::part(mypart):playing"…lid selector~HAGs
+	F	"::part(mypart):scope" s…lid selector~uXvD
+	F	"::part(mypart):xr-overl…lid selector~2Izu
+part/pseudo-elements-after-part.html	34/44	0ncf0xQm1JL723AR2hTK8Wse8toB9ByU9Qt19hMJACfaBYw2DW0QEwgiFVXKGnx0H6hRHotmIRw6TTe2VcnVYm1BZ1P6d3hJh4cLiKnRk5npl9EuohQeqKqMrtNCuyzhvxmvwqU4
+	F	"::part(mypart)::cue" sh…lid selector~mXJ9
+	F	"::part(mypart)::search-…lid selector~Hk-4
+	F	::part styles with ::par…X<br>X</div>~0QwA
+	F	::part styles with ::par…X<br>X</div>~b4_D
+	F	::part styles with ::par…ls</details>~Pc7O
+	F	::part styles with ::par…part'></div>~Dg72
+	F	::part styles with ::par…part'></div>~XnUr
+	F	::part styles with ::par…part=mypart>~aIp9
+	F	::part styles with ::par…ypart"></li>~ep8j
+	F	computed style for ::part()::search-text
+part/serialization.html	3/3	-IfgIqniNzJK
+part/style-sharing.html	1/1	x_Vw
+scope-pseudo-in-shadow.html	1/1	Nea6
+shadow-cascade-order-001.html	64/64	00UW07Vn0QD31DN_2ThC2WD_3ObK4wph5Tdl6D3B9JEm9V4cA2nVAOL4B8nmD7B6DpRgG3LKGMGZH5OOHEQGKoOsLJLZMbiUMhuYTit0UDdeUvPQVPouVdZmWjyVYB8vYcE3YdP2ZFjAZI2cZzpH_M96_bB-aglCbHgfc5IPcjcodXFjfLJVhBX6hnviho30jVYZlBGslKG_mZdCmnzjnPPNoLbyotfPpYHAph1-ps0NqsU4tPBOtg1_va9Uz3E6
+shadow-host-removal-invalidation.html	1/1	aYcS
+shadow-host-style-sharing.html	0/6	7CgMIbe7KXb6Wher_BwUlE6r
+shadow-multiple-links.html	1/1	g2Dd
+shadow-reassign-dynamic-003.html	2/2	5NbHus5T
+shadow-shared-style-cache-001.html	1/1	M3xy
+slot-non-html-display-value.html	1/1	4K8P
+slotted-invalidation.html	1/1	WudC
+slotted-link.html	1/1	TtFy
+slotted-matches.html	1/1	1BRo
+slotted-nested.html	2/2	DB6mvg2x
+slotted-parsing.html	36/39	-5lP-QvS42oVH_FJIjZUIkXfJUHOM1bNMGY3MTNsMYeJNVr_PSWrRzC3U_u7W_3tZKWndjoAdws4eR0IeqUEhDdGj5Z9jeeIl3VwmVnHn7epokONoydNstMUuC2pvA7WviR-yZjcyaVtzVej
+	F	"::slotted(*)::scroll-bu…lid selector~360L
+	F	"::slotted(*)::scroll-ma…lid selector~GK6-
+	F	"::slotted(*)::scroll-ma…lid selector~JS8B
+slotted-slot.html	1/1	b_Y8
+slotted-user-agent-part-invalidation.html	1/1	B9GY
+stylesheet-title-002.html	1/1	PGQy

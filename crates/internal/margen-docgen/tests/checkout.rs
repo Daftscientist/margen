@@ -89,9 +89,8 @@ fn the_generated_editor_files_are_up_to_date() {
 fn the_site_has_every_page_in_every_language() {
     common::assert_every_page_has_a_markdown_twin(files());
     for l in Lang::ALL {
-        // The tasks every language section covers. Python and Bun cannot search a page yet, so their guide reads it.
-        let find = if matches!(l, Lang::Python | Lang::Bun) { "read" } else { "find" };
-        for page in ["index", "install", "quickstart", find, "change", "events", "errors", "files", "cookbook", "from-the-browser", "reference/index", "reference/Element", "reference/Window"] {
+        // The tasks every language section covers.
+        for page in ["index", "install", "quickstart", "find", "change", "style", "events", "errors", "files", "cookbook", "from-the-browser", "reference/index", "reference/Element", "reference/Window"] {
             assert!(files().contains_key(&format!("{}/{page}.md", l.slug())), "{}/{page}.md is built", l.slug());
         }
     }
@@ -143,7 +142,8 @@ fn the_c_reference_has_its_strings_and_errors() {
 #[test]
 fn search_finds_types_errors_and_what_is_not_there_yet() {
     let python = text("python/search.json");
-    assert!(python.contains("[\"querySelector\",\"python/read.html#not-yet\",\"Not in Python yet\",\"\",\"\"]"));
+    assert!(python.contains("[\"offsetWidth\",\"status.html#what-works-in-each-language\",\"Not in Python yet\",\"\",\"\"]"));
+    assert!(!python.contains("[\"querySelector\",\"status.html"));
     assert!(python.contains("ModuleNotFoundError"), "the words of an error lead to its guide");
     let rust = text("rust/search.json");
     assert!(rust.contains("[\"EventInit\",\"rust/reference/") && rust.contains("downcast"));
@@ -153,9 +153,18 @@ fn search_finds_types_errors_and_what_is_not_there_yet() {
 }
 
 #[test]
-fn a_language_with_few_jobs_says_so() {
-    for (lang, part) in [("python", true), ("bun", true), ("rust", false), ("cpp", false), ("c", false)] {
-        assert_eq!(text(&format!("{lang}/index.html")).contains(">Early version</span></a>"), part, "{lang}");
+fn every_language_has_the_same_calls() {
+    // bindings/parity/check.py counts the bindings themselves; this is what a reader finds.
+    let surface = &common::checkout().surface;
+    // A plain function is a listener in Python and Bun, and only they close a window.
+    let own = |interface: &str, member: &str| interface == "EventListener" || matches!((interface, member), ("Window", "close" | "closed" | "batch"));
+    for lang in Lang::ALL {
+        for interface in surface.interfaces(Lang::C) {
+            for member in surface.members(Lang::C, interface).unwrap().keys().filter(|m| !own(interface, m)) {
+                assert!(surface.has(lang, interface, member), "{interface}.{member} is not in the {} reference", lang.title());
+            }
+        }
+        assert!(!text(&format!("{}/index.html", lang.slug())).contains(">Early version<"), "{}", lang.title());
     }
 }
 
@@ -241,8 +250,13 @@ fn calls(code: &str) -> Vec<(&str, &str)> {
 
 /// How many arguments a call passes, from the text after its `(`.
 fn arguments(after: &str) -> usize {
+    // A comma counts when something follows it: the last one in a call over several lines ends nothing.
     let (mut depth, mut commas, mut any, mut quote) = (0, 0, false, None);
+    let mut open = false;
     for c in after.chars() {
+        if open && !c.is_whitespace() && c != ')' {
+            (commas, open) = (commas + 1, false);
+        }
         match (quote, c) {
             (Some(q), _) => {
                 if c == q {
@@ -253,7 +267,7 @@ fn arguments(after: &str) -> usize {
             (None, '"' | '\'' | '`') => (quote, any) = (Some(c), true),
             (None, '(' | '[' | '{') => (depth, any) = (depth + 1, true),
             (None, ')' | ']' | '}') => depth -= 1,
-            (None, ',') if depth == 0 => commas += 1,
+            (None, ',') if depth == 0 => open = true,
             _ => any |= !c.is_whitespace(),
         }
     }
@@ -288,8 +302,8 @@ fn an_example_passes_no_more_than_its_signature_takes() {
         for (member, code) in &docs.programs.get(lang, "reference").unwrap().examples {
             let (interface, web) = member.split_once('.').unwrap();
             let Some(declarations) = known.get(&(interface.to_string(), web.to_string())) else { continue };
-            // `add(*tokens: str)` and `add(...tokens: string[])` take any number.
-            if docs.surface.declarations(lang, interface, web).is_some_and(|all| all.iter().any(|d| d.signature.contains("*tokens") || d.signature.contains("..."))) {
+            // `add(*tokens: str)` and `add(...tokens: string[])` take any number, but not `f(a, *, b)`.
+            if docs.surface.declarations(lang, interface, web).is_some_and(|all| all.iter().any(|d| d.signature.contains("...") || d.signature.split("*").skip(1).any(|after| after.starts_with(char::is_alphabetic)))) {
                 continue;
             }
             for (name, after) in calls(code) {

@@ -414,6 +414,13 @@ fn make_element_named_list(window: &Window) -> Result<Element, DomException> {
     Ok(made)
 }
 
+fn make_node_named_item(window: &Window) -> Result<Node, DomException> {
+    let document = window.document();
+    let made = document.query_selector("#list li:last-child")?;
+    let made = made.expect("an object");
+    Ok(Node::clone(&made))
+}
+
 fn make_event(window: &Window) -> Result<Event, DomException> {
     let made = Event::new("click", None)?;
     Ok(made)
@@ -493,6 +500,13 @@ fn make_html_data_element(window: &Window) -> Result<HtmlDataElement, DomExcepti
     let made = document.query_selector("data")?;
     let made = made.expect("an object");
     Ok(HtmlDataElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_html_data_list_element(window: &Window) -> Result<HtmlDataListElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("datalist")?;
+    let made = made.expect("an object");
+    Ok(HtmlDataListElement::downcast(&made).expect("this kind of object"))
 }
 
 fn make_html_details_element(window: &Window) -> Result<HtmlDetailsElement, DomException> {
@@ -817,13 +831,6 @@ fn make_node_named_list(window: &Window) -> Result<Node, DomException> {
 fn make_node_named_other(window: &Window) -> Result<Node, DomException> {
     let document = window.document();
     let made = document.query_selector("#list li")?;
-    let made = made.expect("an object");
-    Ok(Node::clone(&made))
-}
-
-fn make_node_named_item(window: &Window) -> Result<Node, DomException> {
-    let document = window.document();
-    let made = document.query_selector("#list li:last-child")?;
     let made = made.expect("an object");
     Ok(Node::clone(&made))
 }
@@ -2534,6 +2541,15 @@ fn document_applets(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn document_aria_notify(window: &Window) -> Result<(), DomException> {
+    let document = window.document();
+    // [example Document.ariaNotify]
+    document.aria_notify("Saved")?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn document_bg_color(window: &Window) -> Result<(), DomException> {
     let document = window.document();
     // [example Document.bgColor]
@@ -3063,6 +3079,16 @@ fn document_links(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn document_move_before(window: &Window) -> Result<(), DomException> {
+    let document = window.document();
+    let node = make_node(window)?;
+    // [example Document.moveBefore]
+    document.move_before(&node, None)?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn document_plugins(window: &Window) -> Result<(), DomException> {
     let document = window.document();
     // [example Document.plugins]
@@ -3291,6 +3317,16 @@ fn document_fragment_last_element_child(window: &Window) -> Result<(), DomExcept
     // [example DocumentFragment.lastElementChild]
     let last_element_child = document_fragment.last_element_child();
     show_maybe_node("last_element_child", last_element_child.as_ref().map(|node| Node::clone(node)));
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn document_fragment_move_before(window: &Window) -> Result<(), DomException> {
+    let fragment = make_document_fragment(window)?;
+    // [example DocumentFragment.moveBefore]
+    let Some(first) = fragment.first_child() else { return Ok(()) };
+    fragment.move_before(&first, None)?;
     show_finished();
     // [example end]
     Ok(())
@@ -3658,6 +3694,15 @@ fn element_aria_multi_selectable(window: &Window) -> Result<(), DomException> {
     let element = make_element(window)?;
     // [example Element.ariaMultiSelectable]
     element.set_aria_multi_selectable(Some("true"))?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn element_aria_notify(window: &Window) -> Result<(), DomException> {
+    let element = make_element(window)?;
+    // [example Element.ariaNotify]
+    element.aria_notify("Saved")?;
     show_finished();
     // [example end]
     Ok(())
@@ -4126,6 +4171,16 @@ fn element_matches(window: &Window) -> Result<(), DomException> {
     // [example Element.matches]
     let is_card = element.matches(".card")?;
     show_flag("is_card", is_card);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn element_move_before(window: &Window) -> Result<(), DomException> {
+    let list = make_element_named_list(window)?;
+    let item = make_node_named_item(window)?;
+    // [example Element.moveBefore]
+    list.move_before(&item, None)?;
     show_finished();
     // [example end]
     Ok(())
@@ -4651,6 +4706,36 @@ fn form_data_event_form_data(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn html_anchor_element_attribution_destination(window: &Window) -> Result<(), DomException> {
+    let anchor = make_html_anchor_element(window)?;
+    // [example HTMLAnchorElement.attributionDestination]
+    let attribution_destination = anchor.attribution_destination()?;
+    show_text("attribution_destination", &attribution_destination);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_anchor_element_attribution_source_id(window: &Window) -> Result<(), DomException> {
+    let anchor = make_html_anchor_element(window)?;
+    // [example HTMLAnchorElement.attributionSourceId]
+    let attribution_source_id = anchor.attribution_source_id()?;
+    show_whole("attribution_source_id", attribution_source_id);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_anchor_element_attribution_source_nonce(window: &Window) -> Result<(), DomException> {
+    let anchor = make_html_anchor_element(window)?;
+    // [example HTMLAnchorElement.attributionSourceNonce]
+    let attribution_source_nonce = anchor.attribution_source_nonce()?;
+    show_text("attribution_source_nonce", &attribution_source_nonce);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn html_anchor_element_charset(window: &Window) -> Result<(), DomException> {
     let anchor = make_html_anchor_element(window)?;
     // [example HTMLAnchorElement.charset]
@@ -4668,6 +4753,17 @@ fn html_anchor_element_coords(window: &Window) -> Result<(), DomException> {
     anchor.set_coords("0,0,9,9")?;
     let coords = anchor.coords();
     show_text("coords", &coords);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_anchor_element_download(window: &Window) -> Result<(), DomException> {
+    let anchor = make_html_anchor_element(window)?;
+    // [example HTMLAnchorElement.download]
+    anchor.set_download("list.txt")?;
+    let download = anchor.download()?;
+    show_text("download", &download);
     show_finished();
     // [example end]
     Ok(())
@@ -4928,6 +5024,17 @@ fn html_area_element_coords(window: &Window) -> Result<(), DomException> {
     area.set_coords("0,0,9,9")?;
     let coords = area.coords();
     show_text("coords", &coords);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_area_element_download(window: &Window) -> Result<(), DomException> {
+    let area = make_html_area_element(window)?;
+    // [example HTMLAreaElement.download]
+    area.set_download("list.txt")?;
+    let download = area.download()?;
+    show_text("download", &download);
     show_finished();
     // [example end]
     Ok(())
@@ -5238,6 +5345,26 @@ fn html_button_element_check_validity(window: &Window) -> Result<(), DomExceptio
     Ok(())
 }
 
+fn html_button_element_command(window: &Window) -> Result<(), DomException> {
+    let button = make_html_button_element(window)?;
+    // [example HTMLButtonElement.command]
+    let command = button.command()?;
+    show_text("command", &command);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_button_element_command_for_element(window: &Window) -> Result<(), DomException> {
+    let button = make_html_button_element(window)?;
+    // [example HTMLButtonElement.commandForElement]
+    let command_for_element = button.command_for_element()?;
+    show_maybe_node("command_for_element", command_for_element.as_ref().map(|node| Node::clone(node)));
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn html_button_element_disabled(window: &Window) -> Result<(), DomException> {
     let button = make_html_button_element(window)?;
     // [example HTMLButtonElement.disabled]
@@ -5330,6 +5457,36 @@ fn html_button_element_name(window: &Window) -> Result<(), DomException> {
     button.set_name("fruit")?;
     let name = button.name();
     show_text("name", &name);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_button_element_popover_target_action(window: &Window) -> Result<(), DomException> {
+    let button = make_html_button_element(window)?;
+    // [example HTMLButtonElement.popoverTargetAction]
+    let popover_target_action = button.popover_target_action()?;
+    show_text("popover_target_action", &popover_target_action);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_button_element_popover_target_element(window: &Window) -> Result<(), DomException> {
+    let button = make_html_button_element(window)?;
+    // [example HTMLButtonElement.popoverTargetElement]
+    let popover_target_element = button.popover_target_element()?;
+    show_maybe_node("popover_target_element", popover_target_element.as_ref().map(|node| Node::clone(node)));
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_button_element_report_validity(window: &Window) -> Result<(), DomException> {
+    let button = make_html_button_element(window)?;
+    // [example HTMLButtonElement.reportValidity]
+    let result = button.report_validity()?;
+    show_flag("result", result);
     show_finished();
     // [example end]
     Ok(())
@@ -5445,6 +5602,16 @@ fn html_data_element_value(window: &Window) -> Result<(), DomException> {
     data.set_value("43")?;
     let value = data.value();
     show_text("value", &value);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_data_list_element_options(window: &Window) -> Result<(), DomException> {
+    let data_list = make_html_data_list_element(window)?;
+    // [example HTMLDataListElement.options]
+    let options = data_list.options()?;
+    show_object("options", "HtmlCollection", true);
     show_finished();
     // [example end]
     Ok(())
@@ -5615,10 +5782,51 @@ fn html_element_draggable(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn html_element_enter_key_hint(window: &Window) -> Result<(), DomException> {
+    let element = make_html_element(window)?;
+    // [example HTMLElement.enterKeyHint]
+    let hint = element.enter_key_hint()?;
+    show_text("hint", &hint);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn html_element_focus(window: &Window) -> Result<(), DomException> {
     let element = make_html_element(window)?;
     // [example HTMLElement.focus]
     element.focus(None)?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_element_heading_offset(window: &Window) -> Result<(), DomException> {
+    let element = make_html_element(window)?;
+    // [example HTMLElement.headingOffset]
+    let offset = element.heading_offset()?;
+    show_whole("offset", offset);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_element_heading_reset(window: &Window) -> Result<(), DomException> {
+    let element = make_html_element(window)?;
+    // [example HTMLElement.headingReset]
+    let reset = element.heading_reset()?;
+    show_flag("reset", reset);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_element_hide_popover(window: &Window) -> Result<(), DomException> {
+    let element = make_html_element(window)?;
+    // [example HTMLElement.hidePopover]
+    element.set_popover(Some("auto"))?;
+    element.show_popover(None)?;
+    element.hide_popover()?;
     show_finished();
     // [example end]
     Ok(())
@@ -5697,6 +5905,27 @@ fn html_element_outer_text(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn html_element_popover(window: &Window) -> Result<(), DomException> {
+    let element = make_html_element(window)?;
+    // [example HTMLElement.popover]
+    let kind = element.popover()?;
+    show_maybe_text("kind", &kind);
+    element.set_popover(Some("manual"))?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_element_show_popover(window: &Window) -> Result<(), DomException> {
+    let element = make_html_element(window)?;
+    // [example HTMLElement.showPopover]
+    element.set_popover(Some("auto"))?;
+    element.show_popover(None)?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn html_element_spellcheck(window: &Window) -> Result<(), DomException> {
     let element = make_html_element(window)?;
     // [example HTMLElement.spellcheck]
@@ -5734,6 +5963,17 @@ fn html_element_title(window: &Window) -> Result<(), DomException> {
     let hint = element.title();
     show_text("hint", &hint);
     element.set_title("Opens in a new tab")?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_element_toggle_popover(window: &Window) -> Result<(), DomException> {
+    let element = make_html_element(window)?;
+    // [example HTMLElement.togglePopover]
+    element.set_popover(Some("auto"))?;
+    let open = element.toggle_popover(None)?;
+    show_flag("open", open);
     show_finished();
     // [example end]
     Ok(())
@@ -5806,6 +6046,16 @@ fn html_field_set_element_name(window: &Window) -> Result<(), DomException> {
     fieldset.set_name("fruit")?;
     let name = fieldset.name();
     show_text("name", &name);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_field_set_element_report_validity(window: &Window) -> Result<(), DomException> {
+    let fieldset = make_html_field_set_element(window)?;
+    // [example HTMLFieldSetElement.reportValidity]
+    let result = fieldset.report_validity()?;
+    show_flag("result", result);
     show_finished();
     // [example end]
     Ok(())
@@ -6052,6 +6302,16 @@ fn html_form_element_rel_list(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn html_form_element_report_validity(window: &Window) -> Result<(), DomException> {
+    let form = make_html_form_element(window)?;
+    // [example HTMLFormElement.reportValidity]
+    let result = form.report_validity()?;
+    show_flag("result", result);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn html_form_element_request_submit(window: &Window) -> Result<(), DomException> {
     let form = make_html_form_element(window)?;
     // [example HTMLFormElement.requestSubmit]
@@ -6286,6 +6546,17 @@ fn html_image_element_is_map(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn html_image_element_loading(window: &Window) -> Result<(), DomException> {
+    let picture = make_html_image_element(window)?;
+    // [example HTMLImageElement.loading]
+    picture.set_loading("lazy")?;
+    let loading = picture.loading()?;
+    show_text("loading", &loading);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn html_image_element_long_desc(window: &Window) -> Result<(), DomException> {
     let picture = make_html_image_element(window)?;
     // [example HTMLImageElement.longDesc]
@@ -6438,6 +6709,16 @@ fn html_input_element_align(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn html_input_element_alpha(window: &Window) -> Result<(), DomException> {
+    let input = make_html_input_element(window)?;
+    // [example HTMLInputElement.alpha]
+    let alpha = input.alpha()?;
+    show_flag("alpha", alpha);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn html_input_element_alt(window: &Window) -> Result<(), DomException> {
     let input = make_html_input_element(window)?;
     // [example HTMLInputElement.alt]
@@ -6546,6 +6827,16 @@ fn html_input_element_checked(window: &Window) -> Result<(), DomException> {
     input.set_checked(true)?;
     let checked = input.checked();
     show_flag("checked", checked);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_input_element_color_space(window: &Window) -> Result<(), DomException> {
+    let input = make_html_input_element(window)?;
+    // [example HTMLInputElement.colorSpace]
+    let color_space = input.color_space()?;
+    show_text("color_space", &color_space);
     show_finished();
     // [example end]
     Ok(())
@@ -6800,12 +7091,42 @@ fn html_input_element_placeholder(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn html_input_element_popover_target_action(window: &Window) -> Result<(), DomException> {
+    let input = make_html_input_element(window)?;
+    // [example HTMLInputElement.popoverTargetAction]
+    let popover_target_action = input.popover_target_action()?;
+    show_text("popover_target_action", &popover_target_action);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_input_element_popover_target_element(window: &Window) -> Result<(), DomException> {
+    let input = make_html_input_element(window)?;
+    // [example HTMLInputElement.popoverTargetElement]
+    let popover_target_element = input.popover_target_element()?;
+    show_maybe_node("popover_target_element", popover_target_element.as_ref().map(|node| Node::clone(node)));
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn html_input_element_read_only(window: &Window) -> Result<(), DomException> {
     let input = make_html_input_element(window)?;
     // [example HTMLInputElement.readOnly]
     input.set_read_only(true)?;
     let read_only = input.read_only();
     show_flag("read_only", read_only);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_input_element_report_validity(window: &Window) -> Result<(), DomException> {
+    let input = make_html_input_element(window)?;
+    // [example HTMLInputElement.reportValidity]
+    let result = input.report_validity()?;
+    show_flag("result", result);
     show_finished();
     // [example end]
     Ok(())
@@ -6958,6 +7279,16 @@ fn html_input_element_step_up(window: &Window) -> Result<(), DomException> {
     input.step_up(2)?;
     let value = input.value();
     show_text("value", &value);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_input_element_switch(window: &Window) -> Result<(), DomException> {
+    let input = make_html_input_element(window)?;
+    // [example HTMLInputElement.switch]
+    let switch = input.switch()?;
+    show_flag("switch", switch);
     show_finished();
     // [example end]
     Ok(())
@@ -7797,6 +8128,16 @@ fn html_output_element_name(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn html_output_element_report_validity(window: &Window) -> Result<(), DomException> {
+    let output = make_html_output_element(window)?;
+    // [example HTMLOutputElement.reportValidity]
+    let result = output.report_validity()?;
+    show_flag("result", result);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn html_output_element_set_custom_validity(window: &Window) -> Result<(), DomException> {
     let output = make_html_output_element(window)?;
     // [example HTMLOutputElement.setCustomValidity]
@@ -8166,6 +8507,16 @@ fn html_select_element_remove(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn html_select_element_report_validity(window: &Window) -> Result<(), DomException> {
+    let select = make_html_select_element(window)?;
+    // [example HTMLSelectElement.reportValidity]
+    let result = select.report_validity()?;
+    show_flag("result", result);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn html_select_element_required(window: &Window) -> Result<(), DomException> {
     let select = make_html_select_element(window)?;
     // [example HTMLSelectElement.required]
@@ -8215,6 +8566,15 @@ fn html_select_element_set_item(window: &Window) -> Result<(), DomException> {
     select.set_item(0, None)?;
     let count = select.length();
     show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_select_element_show_picker(window: &Window) -> Result<(), DomException> {
+    let select = make_html_select_element(window)?;
+    // [example HTMLSelectElement.showPicker]
+    select.show_picker()?;
     show_finished();
     // [example end]
     Ok(())
@@ -9123,6 +9483,16 @@ fn html_template_element_shadow_root_clonable(window: &Window) -> Result<(), Dom
     Ok(())
 }
 
+fn html_template_element_shadow_root_custom_element_registry(window: &Window) -> Result<(), DomException> {
+    let template = make_html_template_element(window)?;
+    // [example HTMLTemplateElement.shadowRootCustomElementRegistry]
+    let shadow_root_custom_element_registry = template.shadow_root_custom_element_registry()?;
+    show_text("shadow_root_custom_element_registry", &shadow_root_custom_element_registry);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn html_template_element_shadow_root_delegates_focus(window: &Window) -> Result<(), DomException> {
     let template = make_html_template_element(window)?;
     // [example HTMLTemplateElement.shadowRootDelegatesFocus]
@@ -9138,6 +9508,16 @@ fn html_template_element_shadow_root_mode(window: &Window) -> Result<(), DomExce
     // [example HTMLTemplateElement.shadowRootMode]
     let shadow_root_mode = template.shadow_root_mode();
     show_text("shadow_root_mode", &shadow_root_mode);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_template_element_shadow_root_reference_target(window: &Window) -> Result<(), DomException> {
+    let template = make_html_template_element(window)?;
+    // [example HTMLTemplateElement.shadowRootReferenceTarget]
+    let shadow_root_reference_target = template.shadow_root_reference_target()?;
+    show_text("shadow_root_reference_target", &shadow_root_reference_target);
     show_finished();
     // [example end]
     Ok(())
@@ -9308,6 +9688,16 @@ fn html_text_area_element_read_only(window: &Window) -> Result<(), DomException>
     textarea.set_read_only(true)?;
     let read_only = textarea.read_only();
     show_flag("read_only", read_only);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn html_text_area_element_report_validity(window: &Window) -> Result<(), DomException> {
+    let textarea = make_html_text_area_element(window)?;
+    // [example HTMLTextAreaElement.reportValidity]
+    let result = textarea.report_validity()?;
+    show_flag("result", result);
     show_finished();
     // [example end]
     Ok(())
@@ -10583,6 +10973,16 @@ fn shadow_root_mode(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn shadow_root_reference_target(window: &Window) -> Result<(), DomException> {
+    let root = make_shadow_root(window)?;
+    // [example ShadowRoot.referenceTarget]
+    let reference_target = root.reference_target()?;
+    show_text("reference_target", &reference_target);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn shadow_root_serializable(window: &Window) -> Result<(), DomException> {
     let root = make_shadow_root(window)?;
     // [example ShadowRoot.serializable]
@@ -11225,6 +11625,7 @@ fn main() {
     run("Document.anchors", document_anchors);
     run("Document.append", document_append);
     run("Document.applets", document_applets);
+    run("Document.ariaNotify", document_aria_notify);
     run("Document.bgColor", document_bg_color);
     run("Document.body", document_body);
     run("Document.captureEvents", document_capture_events);
@@ -11277,6 +11678,7 @@ fn main() {
     run("Document.lastElementChild", document_last_element_child);
     run("Document.linkColor", document_link_color);
     run("Document.links", document_links);
+    run("Document.moveBefore", document_move_before);
     run("Document.plugins", document_plugins);
     run("Document.prepend", document_prepend);
     run("Document.querySelector", document_query_selector);
@@ -11300,6 +11702,7 @@ fn main() {
     run("DocumentFragment.firstElementChild", document_fragment_first_element_child);
     run("DocumentFragment.getElementById", document_fragment_get_element_by_id);
     run("DocumentFragment.lastElementChild", document_fragment_last_element_child);
+    run("DocumentFragment.moveBefore", document_fragment_move_before);
     run("DocumentFragment.prepend", document_fragment_prepend);
     run("DocumentFragment.querySelector", document_fragment_query_selector);
     run("DocumentFragment.querySelectorAll", document_fragment_query_selector_all);
@@ -11338,6 +11741,7 @@ fn main() {
     run("Element.ariaModal", element_aria_modal);
     run("Element.ariaMultiLine", element_aria_multi_line);
     run("Element.ariaMultiSelectable", element_aria_multi_selectable);
+    run("Element.ariaNotify", element_aria_notify);
     run("Element.ariaOrientation", element_aria_orientation);
     run("Element.ariaPlaceholder", element_aria_placeholder);
     run("Element.ariaPosInSet", element_aria_pos_in_set);
@@ -11386,6 +11790,7 @@ fn main() {
     run("Element.lastElementChild", element_last_element_child);
     run("Element.localName", element_local_name);
     run("Element.matches", element_matches);
+    run("Element.moveBefore", element_move_before);
     run("Element.namespaceURI", element_namespace_uri);
     run("Element.nextElementSibling", element_next_element_sibling);
     run("Element.openOrClosedShadowRoot", element_open_or_closed_shadow_root);
@@ -11439,8 +11844,12 @@ fn main() {
     run("FormData.has", form_data_has);
     run("FormData.set", form_data_set);
     run("FormDataEvent.formData", form_data_event_form_data);
+    run("HTMLAnchorElement.attributionDestination", html_anchor_element_attribution_destination);
+    run("HTMLAnchorElement.attributionSourceId", html_anchor_element_attribution_source_id);
+    run("HTMLAnchorElement.attributionSourceNonce", html_anchor_element_attribution_source_nonce);
     run("HTMLAnchorElement.charset", html_anchor_element_charset);
     run("HTMLAnchorElement.coords", html_anchor_element_coords);
+    run("HTMLAnchorElement.download", html_anchor_element_download);
     run("HTMLAnchorElement.hash", html_anchor_element_hash);
     run("HTMLAnchorElement.host", html_anchor_element_host);
     run("HTMLAnchorElement.hostname", html_anchor_element_hostname);
@@ -11465,6 +11874,7 @@ fn main() {
     run("HTMLAnchorElement.username", html_anchor_element_username);
     run("HTMLAreaElement.alt", html_area_element_alt);
     run("HTMLAreaElement.coords", html_area_element_coords);
+    run("HTMLAreaElement.download", html_area_element_download);
     run("HTMLAreaElement.hash", html_area_element_hash);
     run("HTMLAreaElement.host", html_area_element_host);
     run("HTMLAreaElement.hostname", html_area_element_hostname);
@@ -11493,6 +11903,8 @@ fn main() {
     run("HTMLBodyElement.text", html_body_element_text);
     run("HTMLBodyElement.vLink", html_body_element_v_link);
     run("HTMLButtonElement.checkValidity", html_button_element_check_validity);
+    run("HTMLButtonElement.command", html_button_element_command);
+    run("HTMLButtonElement.commandForElement", html_button_element_command_for_element);
     run("HTMLButtonElement.disabled", html_button_element_disabled);
     run("HTMLButtonElement.form", html_button_element_form);
     run("HTMLButtonElement.formAction", html_button_element_form_action);
@@ -11502,6 +11914,9 @@ fn main() {
     run("HTMLButtonElement.formTarget", html_button_element_form_target);
     run("HTMLButtonElement.labels", html_button_element_labels);
     run("HTMLButtonElement.name", html_button_element_name);
+    run("HTMLButtonElement.popoverTargetAction", html_button_element_popover_target_action);
+    run("HTMLButtonElement.popoverTargetElement", html_button_element_popover_target_element);
+    run("HTMLButtonElement.reportValidity", html_button_element_report_validity);
     run("HTMLButtonElement.setCustomValidity", html_button_element_set_custom_validity);
     run("HTMLButtonElement.type", html_button_element_type);
     run("HTMLButtonElement.validationMessage", html_button_element_validation_message);
@@ -11513,6 +11928,7 @@ fn main() {
     run("HTMLCollection.namedItem", html_collection_named_item);
     run("HTMLDListElement.compact", htmld_list_element_compact);
     run("HTMLDataElement.value", html_data_element_value);
+    run("HTMLDataListElement.options", html_data_list_element_options);
     run("HTMLDetailsElement.name", html_details_element_name);
     run("HTMLDetailsElement.open", html_details_element_open);
     run("HTMLDirectoryElement.compact", html_directory_element_compact);
@@ -11529,7 +11945,11 @@ fn main() {
     run("HTMLElement.dataset", html_element_dataset);
     run("HTMLElement.dir", html_element_dir);
     run("HTMLElement.draggable", html_element_draggable);
+    run("HTMLElement.enterKeyHint", html_element_enter_key_hint);
     run("HTMLElement.focus", html_element_focus);
+    run("HTMLElement.headingOffset", html_element_heading_offset);
+    run("HTMLElement.headingReset", html_element_heading_reset);
+    run("HTMLElement.hidePopover", html_element_hide_popover);
     run("HTMLElement.inert", html_element_inert);
     run("HTMLElement.innerText", html_element_inner_text);
     run("HTMLElement.inputMode", html_element_input_mode);
@@ -11537,10 +11957,13 @@ fn main() {
     run("HTMLElement.lang", html_element_lang);
     run("HTMLElement.nonce", html_element_nonce);
     run("HTMLElement.outerText", html_element_outer_text);
+    run("HTMLElement.popover", html_element_popover);
+    run("HTMLElement.showPopover", html_element_show_popover);
     run("HTMLElement.spellcheck", html_element_spellcheck);
     run("HTMLElement.style", html_element_style);
     run("HTMLElement.tabIndex", html_element_tab_index);
     run("HTMLElement.title", html_element_title);
+    run("HTMLElement.togglePopover", html_element_toggle_popover);
     run("HTMLElement.translate", html_element_translate);
     run("HTMLElement.webkitdropzone", html_element_webkitdropzone);
     run("HTMLFieldSetElement.checkValidity", html_field_set_element_check_validity);
@@ -11548,6 +11971,7 @@ fn main() {
     run("HTMLFieldSetElement.elements", html_field_set_element_elements);
     run("HTMLFieldSetElement.form", html_field_set_element_form);
     run("HTMLFieldSetElement.name", html_field_set_element_name);
+    run("HTMLFieldSetElement.reportValidity", html_field_set_element_report_validity);
     run("HTMLFieldSetElement.setCustomValidity", html_field_set_element_set_custom_validity);
     run("HTMLFieldSetElement.type", html_field_set_element_type);
     run("HTMLFieldSetElement.validationMessage", html_field_set_element_validation_message);
@@ -11571,6 +11995,7 @@ fn main() {
     run("HTMLFormElement.noValidate", html_form_element_no_validate);
     run("HTMLFormElement.rel", html_form_element_rel);
     run("HTMLFormElement.relList", html_form_element_rel_list);
+    run("HTMLFormElement.reportValidity", html_form_element_report_validity);
     run("HTMLFormElement.requestSubmit", html_form_element_request_submit);
     run("HTMLFormElement.reset", html_form_element_reset);
     run("HTMLFormElement.submit", html_form_element_submit);
@@ -11593,6 +12018,7 @@ fn main() {
     run("HTMLImageElement.height", html_image_element_height);
     run("HTMLImageElement.hspace", html_image_element_hspace);
     run("HTMLImageElement.isMap", html_image_element_is_map);
+    run("HTMLImageElement.loading", html_image_element_loading);
     run("HTMLImageElement.longDesc", html_image_element_long_desc);
     run("HTMLImageElement.lowsrc", html_image_element_lowsrc);
     run("HTMLImageElement.name", html_image_element_name);
@@ -11607,6 +12033,7 @@ fn main() {
     run("HTMLImageElement.width", html_image_element_width);
     run("HTMLInputElement.accept", html_input_element_accept);
     run("HTMLInputElement.align", html_input_element_align);
+    run("HTMLInputElement.alpha", html_input_element_alpha);
     run("HTMLInputElement.alt", html_input_element_alt);
     run("HTMLInputElement.autocomplete", html_input_element_autocomplete);
     run("HTMLInputElement.autofillAvailable", html_input_element_autofill_available);
@@ -11618,6 +12045,7 @@ fn main() {
     run("HTMLInputElement.autofilledAndViewable", html_input_element_autofilled_and_viewable);
     run("HTMLInputElement.checkValidity", html_input_element_check_validity);
     run("HTMLInputElement.checked", html_input_element_checked);
+    run("HTMLInputElement.colorSpace", html_input_element_color_space);
     run("HTMLInputElement.defaultChecked", html_input_element_default_checked);
     run("HTMLInputElement.defaultValue", html_input_element_default_value);
     run("HTMLInputElement.dirName", html_input_element_dir_name);
@@ -11641,7 +12069,10 @@ fn main() {
     run("HTMLInputElement.name", html_input_element_name);
     run("HTMLInputElement.pattern", html_input_element_pattern);
     run("HTMLInputElement.placeholder", html_input_element_placeholder);
+    run("HTMLInputElement.popoverTargetAction", html_input_element_popover_target_action);
+    run("HTMLInputElement.popoverTargetElement", html_input_element_popover_target_element);
     run("HTMLInputElement.readOnly", html_input_element_read_only);
+    run("HTMLInputElement.reportValidity", html_input_element_report_validity);
     run("HTMLInputElement.required", html_input_element_required);
     run("HTMLInputElement.select", html_input_element_select);
     run("HTMLInputElement.selectionDirection", html_input_element_selection_direction);
@@ -11656,6 +12087,7 @@ fn main() {
     run("HTMLInputElement.step", html_input_element_step);
     run("HTMLInputElement.stepDown", html_input_element_step_down);
     run("HTMLInputElement.stepUp", html_input_element_step_up);
+    run("HTMLInputElement.switch", html_input_element_switch);
     run("HTMLInputElement.type", html_input_element_type);
     run("HTMLInputElement.useMap", html_input_element_use_map);
     run("HTMLInputElement.validationMessage", html_input_element_validation_message);
@@ -11734,6 +12166,7 @@ fn main() {
     run("HTMLOutputElement.htmlFor", html_output_element_html_for);
     run("HTMLOutputElement.labels", html_output_element_labels);
     run("HTMLOutputElement.name", html_output_element_name);
+    run("HTMLOutputElement.reportValidity", html_output_element_report_validity);
     run("HTMLOutputElement.setCustomValidity", html_output_element_set_custom_validity);
     run("HTMLOutputElement.type", html_output_element_type);
     run("HTMLOutputElement.validationMessage", html_output_element_validation_message);
@@ -11769,11 +12202,13 @@ fn main() {
     run("HTMLSelectElement.namedItem", html_select_element_named_item);
     run("HTMLSelectElement.options", html_select_element_options);
     run("HTMLSelectElement.remove", html_select_element_remove);
+    run("HTMLSelectElement.reportValidity", html_select_element_report_validity);
     run("HTMLSelectElement.required", html_select_element_required);
     run("HTMLSelectElement.selectedIndex", html_select_element_selected_index);
     run("HTMLSelectElement.selectedOptions", html_select_element_selected_options);
     run("HTMLSelectElement.setCustomValidity", html_select_element_set_custom_validity);
     run("HTMLSelectElement.setItem", html_select_element_set_item);
+    run("HTMLSelectElement.showPicker", html_select_element_show_picker);
     run("HTMLSelectElement.size", html_select_element_size);
     run("HTMLSelectElement.type", html_select_element_type);
     run("HTMLSelectElement.validationMessage", html_select_element_validation_message);
@@ -11860,8 +12295,10 @@ fn main() {
     run("HTMLTableSectionElement.vAlign", html_table_section_element_v_align);
     run("HTMLTemplateElement.content", html_template_element_content);
     run("HTMLTemplateElement.shadowRootClonable", html_template_element_shadow_root_clonable);
+    run("HTMLTemplateElement.shadowRootCustomElementRegistry", html_template_element_shadow_root_custom_element_registry);
     run("HTMLTemplateElement.shadowRootDelegatesFocus", html_template_element_shadow_root_delegates_focus);
     run("HTMLTemplateElement.shadowRootMode", html_template_element_shadow_root_mode);
+    run("HTMLTemplateElement.shadowRootReferenceTarget", html_template_element_shadow_root_reference_target);
     run("HTMLTemplateElement.shadowRootSerializable", html_template_element_shadow_root_serializable);
     run("HTMLTemplateElement.shadowRootSlotAssignment", html_template_element_shadow_root_slot_assignment);
     run("HTMLTextAreaElement.autocomplete", html_text_area_element_autocomplete);
@@ -11878,6 +12315,7 @@ fn main() {
     run("HTMLTextAreaElement.name", html_text_area_element_name);
     run("HTMLTextAreaElement.placeholder", html_text_area_element_placeholder);
     run("HTMLTextAreaElement.readOnly", html_text_area_element_read_only);
+    run("HTMLTextAreaElement.reportValidity", html_text_area_element_report_validity);
     run("HTMLTextAreaElement.required", html_text_area_element_required);
     run("HTMLTextAreaElement.rows", html_text_area_element_rows);
     run("HTMLTextAreaElement.select", html_text_area_element_select);
@@ -11998,6 +12436,7 @@ fn main() {
     run("ShadowRoot.host", shadow_root_host);
     run("ShadowRoot.innerHTML", shadow_root_inner_html);
     run("ShadowRoot.mode", shadow_root_mode);
+    run("ShadowRoot.referenceTarget", shadow_root_reference_target);
     run("ShadowRoot.serializable", shadow_root_serializable);
     run("ShadowRoot.setHTMLUnsafe", shadow_root_set_html_unsafe);
     run("ShadowRoot.slotAssignment", shadow_root_slot_assignment);

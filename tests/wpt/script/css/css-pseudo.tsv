@@ -1,0 +1,275 @@
+# Expected results of the script tests in css/css-pseudo/ (scripts/verify/wpt_script_baseline.py has the format).
+CSSPseudoElement-convertPoint.tentative.html	0/7	AgmcFCdWQQdJRcCl_4mgjlHlxOdq
+CSSPseudoElement-geometry-edge-cases.tentative.html	0/23	-mP45fvA8A5Z8Qeu9VQcH2ZOKC82Kx0mUvmTXOyt_o3J_ui5ceLwcybOe5X3iRpWlIeVlrOTooczsWaKseMMvG1vyXvZ
+CSSPseudoElement-getBoxQuads.tentative.html	0/8	5GCVHLlnHf8jhM8GsX6uwnepxWWizy0j
+CSSPseudoElement-identity.html	0/1	LKnz
+CSSPseudoElement-scroll-button.html	0/8	1Naj2oLE52CeB8Y0Oi1gjCKql0wHztJM
+CSSPseudoElement-selectorText.html	0/4	1qVd7xXFFapWwf7-
+CSSPseudoElement-view-transitions-scoped.tentative.html	0/2	_gDdevwb
+CSSPseudoElement-view-transitions.tentative.html	0/5	1_i32R28EJmjYJ3Glvp0
+before-in-display-none-thcrash.html	1/1	qn-z
+chrome-486467574.html	1/1	jjyI
+events-on-after-before-marker.tentative.html	0/4	B_H_DNGzDRTZRyC5
+events-on-pseudo-element-shadow-dom.html	0/6	7reP8fVEIGcEL19BkTMupyJ5
+file-selector-button-inherit.html	1/1	SIYW
+first-letter-allowed-properties.html	40/45	1Bx_1YbU2RGx2z3B32X44ne-5U1b9vBIC--tCJoRGT01Gh0GH81vHycRM40aMIesMOurP2coQ_aYRjebUDbmWm9FXiEWaiTUdykEhdWvjMmijphcmd1wnpXOnpwkovRupb7ypdMqqZvcuuIIxa82xo6Iz73Kze7r
+	F	position should not be a…do elements.~NpGk
+	F	textJustify should be ap…do elements.~LbfO
+	F	transform should not be …do elements.~XDe2
+	F	transition should not be…do elements.~-Pyi
+	F	wordBreak should not be …do elements.~Aqrd
+first-letter-animate.html	0/3	2IL-enECjs3s
+first-letter-punctuation-and-space.html	0/43	-mMW-qtp0CAT1MM85SEH6MV88R758gQ68sLH9GrmAxmYBSj_DKCaDd7BEMpwFkMkHWxdMKxCRKI_SS8MVXhvVr0saO90alv7bZytc-mCdJVAgcCKhAMphU3ikedpkgdmlfNHltRMmIAYnZpiovxHsLTytaO7w4THxfoRzGhdzrt0
+first-line-allowed-properties.html	55/139	1GYe2elo6ZRf70WR8p6bBBjtDBLZDdbmJr9IJtmLJubdKPfhKTJRO-adOehmOnPjP47lSX1KSyw6VCoAXavSXmwHYb_oZ2tp_grNaS8janwlbKHfc0kIciDxdxXye8cFjJx7lgK4lj-0lm1Ym4bRm5mwmXthmaKBnHTvncRTno7ApavZqOCuqg56qnBrtew5tg7SuVKVvzW3xl3SyIxLyTIqyo4H
+	F	animationComposition sho…isplay:flex)~v0pe
+	F	animationComposition sho…play:inline)~2ZqD
+	F	animationDelay should be…isplay:flex)~f3ev
+	F	animationDelay should be…play:inline)~MroS
+	F	animationDirection shoul…isplay:flex)~U98e
+	F	animationDirection shoul…play:inline)~832N
+	F	animationDuration should…isplay:flex)~jxYl
+	F	animationDuration should…play:inline)~UVo2
+	F	animationFillMode should…isplay:flex)~uAE6
+	F	animationFillMode should…play:inline)~w56u
+	F	animationIterationCount …isplay:flex)~P0Ch
+	F	animationIterationCount …play:inline)~lxDq
+	F	animationName should be …isplay:flex)~D-SD
+	F	animationName should be …play:inline)~PY68
+	F	animationPlayState shoul…isplay:flex)~rfju
+	F	animationPlayState shoul…play:inline)~F17y
+	F	animationTimingFunction …isplay:flex)~4gXo
+	F	animationTimingFunction …play:inline)~59rA
+	F	backgroundAttachment sho…isplay:flex)~tiys
+	F	backgroundAttachment sho…play:inline)~5IMY
+	F	backgroundBlendMode shou…isplay:flex)~0xl3
+	F	backgroundBlendMode shou…play:inline)~NK-h
+	F	backgroundClip should be…isplay:flex)~lpyu
+	F	backgroundClip should be…play:inline)~duAB
+	F	backgroundColor should b…isplay:flex)~cbUm
+	F	backgroundColor should b…play:inline)~5-MG
+	F	backgroundImage should b…isplay:flex)~Y1WZ
+	F	backgroundImage should b…play:inline)~8eXp
+	F	backgroundOrigin should …isplay:flex)~erci
+	F	backgroundOrigin should …play:inline)~2cTn
+	F	backgroundPosition shoul…isplay:flex)~ZNz3
+	F	backgroundPosition shoul…play:inline)~Ixn2
+	F	backgroundRepeat should …isplay:flex)~uFoL
+	F	backgroundRepeat should …play:inline)~n5H2
+	F	backgroundSize should be…isplay:flex)~qOGG
+	F	backgroundSize should be…play:inline)~d16m
+	F	border should not be app…splay:block)~zOc-
+	F	borderImage should not b…splay:block)~wrZk
+	F	borderRadius should not …splay:block)~HfTX
+	F	color should be applied …isplay:flex)~fA9y
+	F	color should be applied …play:inline)~Y98d
+	F	fontFamily should be app…isplay:flex)~_5a6
+	F	fontFamily should be app…play:inline)~w1w1
+	F	fontFeatureSettings shou…isplay:flex)~lvpT
+	F	fontFeatureSettings shou…play:inline)~fIAU
+	F	fontKerning should be ap…isplay:flex)~xuDk
+	F	fontKerning should be ap…play:inline)~gZZ9
+	F	fontSize should be appli…isplay:flex)~R197
+	F	fontSize should be appli…play:inline)~1LWe
+	F	fontSizeAdjust should be…isplay:flex)~K-uP
+	F	fontSizeAdjust should be…play:inline)~IyPW
+	F	fontStyle should be appl…isplay:flex)~BcaB
+	F	fontStyle should be appl…play:inline)~1VJx
+	F	fontVariant should be ap…isplay:flex)~iJ1x
+	F	fontVariant should be ap…play:inline)~jHer
+	F	fontVariationSettings sh…isplay:flex)~pHcx
+	F	fontVariationSettings sh…play:inline)~KuLb
+	F	fontWeight should be app…isplay:flex)~uBHF
+	F	fontWeight should be app…play:inline)~AC1X
+	F	letterSpacing should be …isplay:flex)~bQec
+	F	letterSpacing should be …play:inline)~LMGL
+	F	margin should not be app…splay:block)~Xh16
+	F	opacity should be applie…isplay:flex)~ZyQ5
+	F	opacity should be applie…play:inline)~hEJT
+	F	padding should not be ap…splay:block)~JIa5
+	F	position should not be a…splay:block)~X7TK
+	F	textDecoration should be…isplay:flex)~krwp
+	F	textDecoration should be…play:inline)~KuZR
+	F	textJustify should be ap…isplay:flex)~4nPk
+	F	textJustify should be ap…play:inline)~Wz0Z
+	F	textJustify should be ap…splay:block)~CRqX
+	F	textShadow should be app…isplay:flex)~-BMf
+	F	textShadow should be app…play:inline)~eLGV
+	F	textTransform should be …isplay:flex)~KDnG
+	F	textTransform should be …play:inline)~HvtL
+	F	textUnderlinePosition sh…isplay:flex)~Fstu
+	F	textUnderlinePosition sh…play:inline)~0Sv3
+	F	transform should not be …splay:block)~90k3
+	F	transition should not be…splay:block)~9-h3
+	F	verticalAlign should be …isplay:flex)~p9zm
+	F	verticalAlign should be …play:inline)~WmZ_
+	F	wordBreak should not be …splay:block)~oiDW
+	F	wordSpacing should be ap…isplay:flex)~6rYJ
+	F	wordSpacing should be ap…play:inline)~H9V2
+first-line-animate.html	0/3	2IL-enECjs3s
+first-line-first-letter-insert-crash.html	1/1	aRcR
+highlight-cascade/highlight-cascade-010.html	1/1	DRjK
+highlight-cascade/highlight-cascade-currentcolor-color-mix.html	1/2	eeBQ
+	F	currentcolor in a color-…'s own color~bSg4
+highlight-cascade/highlight-cascade-parent-style-change.html	0/1	xfaO
+highlight-cascade/highlight-cascade-shadow-boundary.html	0/2	dH-At9I7
+highlight-cascade/highlight-currentcolor-computed-inheritance.html	0/6	K2-FL3vILUi7jcAvjnjXwKqq
+highlight-cascade/highlight-currentcolor-computed-visited.html	10/12	5pb2DVsoGlUOLvJ4UDxqaPSpl02usZM6x-XEzl0n
+	F	getComputedStyle() for :… at #target1~UND8
+	F	getComputedStyle() for :… at #target2~BoiT
+highlight-cascade/highlight-currentcolor-computed.html	10/12	5pb2DVsoGlUOLvJ4UDxqaPSpl02usZM6x-XEzl0n
+	F	getComputedStyle() for :… at #target1~UND8
+	F	getComputedStyle() for :… at #target2~BoiT
+highlight-cascade/highlight-pseudos-computed-search-text.tentative.html	7/8	3lHg8CsfCUA4KVrToN0JusOdz4a0
+	F	getComputedStyle() for ::search-text
+highlight-cascade/highlight-pseudos-computed.html	41/41	-EOx-pY_1cEG3nPs48Hf6eRg7x1y9Im29zDqASx9ArF4EHiJFmEbGDH7I2EOIwwaJ8DKK2-FL3vILUi7MMgGNApFNLGhOqZxPwpAUW4jVZxVYMbKaA5HblpAeJSnfnZFhFW6hbzGjcAvlRBRlXRcmZuLq9a9vAJmwKqq
+highlight-cascade/highlight-pseudos-inheritance-computed-001.html	0/12	0lNfDW6XHyDrJvrmMjzVRg6_UT6aitUejVvrkL2PtPEYz38p
+highlight-cascade/highlight-pseudos-visited-computed-001.html	10/12	5pb2DVsoGlUOLvJ4UDxqaPSpl02usZM6x-XEzl0n
+	F	getComputedStyle() for :… at #target1~UND8
+	F	getComputedStyle() for :… at #target2~BoiT
+hit-testing-active-pseudo-layout-on-mouseup.html	0/1	N2er
+hover-on-pseudo-elements.tentative.html	0/1	u4ym
+input-element-pseudo-open-click.optional.html	0/7	-g500RSBMKr7RpDAU2Arn5B5uAND
+input-element-pseudo-open.optional.html	0/7	-g500RSBMKr7RpDAU2Arn5B5uAND
+marker-animate.html	0/3	enECmGlrnMOZ
+marker-computed-content.html	10/10	1B0i5JR4771MEbC9LmMqYvukZo4gi0WMlyXbwBx1
+marker-computed-size.html	2/8	-ugrbpeT
+	F	::marker with custom image contents
+	F	::marker with custom string contents
+	F	::marker with custom str…age contents~QNAr
+	F	Decimal ::marker
+	F	Decimal ::marker with custom value
+	F	String ::marker
+marker-default-styles.html	32/32	0GN12-J65nMw69kl7tCp8sZpB4QKB5YhE6QFFdfQP-YWQ--hQMAVQPuESOUuTLokUv40WcpXZZjy_Ye6aMpxdiiqhpLPiH6Qm7XtnTHAo9eWvGtrvRT1vqsDy8KFzpLv
+marker-display-computed.html	4/8	0bYg2jDDIFlKPppP
+	F	Computed 'display' for o…ariant color~AEuE
+	F	Computed 'display' for o…iant content~nz2n
+	F	Computed 'display' for o…iant default~RQcM
+	F	Computed 'display' for o…riant string~5c59
+marker-intrinsic-contribution-001.html	0/8	LJ5bYmeQ_bFmhklXs3hGsSvxwvIJyYGm
+marker-reverted-styles.html	8/8	E5msG3IhO0kcZj7Lc3MdnQn3qOIHzBBY
+marker-variable-computed-style.html	2/2	6mHVdzlX
+parsing/highlight-pseudos-search-text.tentative.html	27/39	1Lqc24kf2kGX5nCA7OBuAHOJAwQ-Fr7VGYVZK2SWLwgTMaOMNKV-NikKPag4T4GUZZZ8aj7xcyxhdiu5iQ6Njjx1mUU1oXQzsd4cuxYMy9mM
+	F	".a::search-text" should…lid selector~zkUe
+	F	".a::search-text:current…lid selector~SsY1
+	F	".a::search-text:not(:cu…lid selector~Itr1
+	F	"::part(my-part)::search…lid selector~RKyB
+	F	"::part(my-part)::search…lid selector~cfXt
+	F	"::part(my-part)::search…lid selector~fR-X
+	F	"::search-text" should be a valid selector
+	F	"::search-text:current" …lid selector~du6q
+	F	"::search-text:not(:curr…lid selector~fPJA
+	F	"div ::search-text" shou…lid selector~GL-v
+	F	"div ::search-text:curre…lid selector~WYsq
+	F	"div ::search-text:not(:…lid selector~vuSR
+parsing/highlight-pseudos.html	40/40	-2yj-DPD01Ik0gug4ZNL5POr5TMa7cU-8-qp89TPA7M5AJ4WAaEnBKdiBpXQCsCbEnl2Kc1XN4K3N68bNACjNvzHP725QgdDQz-5ReIC_VtZao-9bFFOcIj3c_FZdbwbinA-jqE3k3VfoYwsr9E_xgS0xxv-xzlV
+parsing/marker-supported-properties-in-animation.html	46/98	-Qje0G6E0OdW1ee71pyR24MF5fbB7_ET83_f9PIe9s-EA9f9KYkBLEhMNJWnRyYZSyU6UGc9XgDiZItbZaOiZugN_euOaMHeacZwbakIbjiObx3rcwVveRYHeSM3ekPif5rKfGQvhnSsiLqsijC_m0gbmH-enCVzorSypzDRqL9Du1WQwnoSzCmZ
+	F	Animation of color in ::marker
+	F	Animation of content in ::marker
+	F	Animation of cursor in ::marker
+	F	Animation of font in ::marker
+	F	Animation of font-family in ::marker
+	F	Animation of font-featur… in ::marker~u6z1
+	F	Animation of font-kerning in ::marker
+	F	Animation of font-size in ::marker
+	F	Animation of font-size-adjust in ::marker
+	F	Animation of font-stretch in ::marker
+	F	Animation of font-style in ::marker
+	F	Animation of font-synthesis in ::marker
+	F	Animation of font-synthe… in ::marker~T1Fm
+	F	Animation of font-synthe… in ::marker~l47f
+	F	Animation of font-synthe… in ::marker~ptGx
+	F	Animation of font-variant in ::marker
+	F	Animation of font-variant-caps in ::marker
+	F	Animation of font-varian… in ::marker~5_kf
+	F	Animation of font-varian… in ::marker~75jX
+	F	Animation of font-varian… in ::marker~C1EQ
+	F	Animation of font-varian… in ::marker~pPBH
+	F	Animation of font-weight in ::marker
+	F	Animation of hyphens in ::marker
+	F	Animation of letter-spacing in ::marker
+	F	Animation of line-break in ::marker
+	F	Animation of line-height in ::marker
+	F	Animation of overflow-wrap in ::marker
+	F	Animation of quotes in ::marker
+	F	Animation of tab-size in ::marker
+	F	Animation of text-decora… in ::marker~hQRr
+	F	Animation of text-emphasis in ::marker
+	F	Animation of text-emphas… in ::marker~A22h
+	F	Animation of text-emphas… in ::marker~nCQC
+	F	Animation of text-emphas… in ::marker~snXQ
+	F	Animation of text-shadow in ::marker
+	F	Animation of text-transform in ::marker
+	F	Animation of white-space in ::marker
+	F	Animation of word-break in ::marker
+	F	Animation of word-spacing in ::marker
+	F	Transition of color in ::marker
+	F	Transition of font in ::marker
+	F	Transition of font-size in ::marker
+	F	Transition of font-size-adjust in ::marker
+	F	Transition of font-stretch in ::marker
+	F	Transition of font-weight in ::marker
+	F	Transition of letter-spacing in ::marker
+	F	Transition of line-height in ::marker
+	F	Transition of tab-size in ::marker
+	F	Transition of text-emphasis in ::marker
+	F	Transition of text-empha… in ::marker~E6O-
+	F	Transition of text-shadow in ::marker
+	F	Transition of word-spacing in ::marker
+parsing/marker-supported-properties.html	68/68	
+	+	-QXA
+	+	0gme
+	+	18CT
+	+	2UWK
+	+	38hdKlT
+	+	87haujX
+	+	9OB_
+	+	BNXgzPh
+	+	D0Nr
+	+	EVEEZDuxzK
+	+	Hgia
+	+	IIvE
+	+	LRFmoWy
+	+	Mul9
+	+	NdXizlv
+	+	OFT6Os7
+	+	PcW-
+	+	QKqEnDy
+	+	RWYY
+	+	S6hKOQ-
+	+	T2sH
+	+	VFlWdaU
+	+	WHz2
+	+	XkoH
+	+	Y8eahcQwKH
+	+	Z_0x
+	+	a1ygcJ9
+	+	bMNX
+	+	cUf1bYM
+	+	eCuYWpd
+	+	fCzK
+	+	gYFm
+	+	jFp7
+	+	kGvCVfi
+	+	lk3n
+	+	m0cS
+	+	nKHfRI9hb4
+	+	pDyt
+	+	rLnt
+	+	s0ZK1dkKZe
+	+	uE8s
+	+	v8HT
+	+	wLjg
+	+	x72KvUW
+	+	yA8U
+	+	zFOO
+parsing/tree-abiding-pseudo-elements.html	39/41	1P_Q2mm05IP86Wpn6xX27Plq7uBf8MMNC0T1EF4tENBbIhyxJ3yYJe42LVJFLtgmN659N6MMO6sIPZ-UPbGEPc1_Rb7iUZTtXjMqZ3O_ZSlbc_NveqW9j8-Fjp3blu1amMEeqEV2qloUrv8AsAytsrdVzeZ4
+	F	"::after::marker" should…lid selector~-rok
+	F	"::before::marker" shoul…lid selector~wRBK
+placeholder-inherit.html	1/1	3w17
+pseudo-element-removal.html	0/1	6lNW
+pseudo-replaced-elements.html	22/25	2R_26bpx9FJW9XRKJWffSgI5VKIjXqnkZbL5aU8mcfFXjB5Ll9ZfmCZuoOSoqVBOr7OorlNDrqM1rwtJvM9vvxte
+	E	
+	F	INPUT appearance: none; checkbox
+	F	INPUT appearance: none; radio
+scroll-button-pseudo-element-click.html	0/1	PHJd
+selection-universal-shadow-dom.html	1/1	8NHV

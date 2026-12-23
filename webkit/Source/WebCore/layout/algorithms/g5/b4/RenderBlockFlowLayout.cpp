@@ -77,6 +77,7 @@
 #include "RenderListItem.h"
 #include "RenderMultiColumnFlow.h"
 #include "RenderMultiColumnSet.h"
+#include "RenderMultiColumnSpannerPlaceholder.h"
 #include "RenderObjectInlines.h"
 #include "RenderTableCellInlines.h"
 #include "RenderText.h"
@@ -291,7 +292,9 @@ std::pair<LayoutUnit, LayoutUnit> RenderBlockFlow::computeIntrinsicLogicalWidths
             maxLogicalWidth = width.value();
             needAdjustIntrinsicLogicalWidthsForColumns = false;
         }
-    } else if (childrenInline())
+    } else if (multiColumnFlow())
+        std::tie(minLogicalWidth, maxLogicalWidth) = computeChildIntrinsicLogicalWidths(*multiColumnFlow());
+    else if (childrenInline())
         std::tie(minLogicalWidth, maxLogicalWidth) = computeInlineIntrinsicLogicalWidths();
     else
         std::tie(minLogicalWidth, maxLogicalWidth) = computeBlockIntrinsicLogicalWidths();
@@ -300,6 +303,21 @@ std::pair<LayoutUnit, LayoutUnit> RenderBlockFlow::computeIntrinsicLogicalWidths
 
     if (needAdjustIntrinsicLogicalWidthsForColumns)
         adjustIntrinsicLogicalWidthsForColumns(minLogicalWidth, maxLogicalWidth);
+
+    // A column spanner is as wide as all the columns together, so it counts once and not for each column.
+    if (CheckedPtr columnFlow = multiColumnFlow(); columnFlow && !shouldApplySizeOrInlineSizeContainment()) {
+        for (auto& child : childrenOfType<RenderBox>(*this)) {
+            if (!columnFlow->findColumnSpannerPlaceholder(child))
+                continue;
+            auto [marginStart, marginEnd] = intrinsicLogicalMarginStartAndEnd(child);
+            auto [spannerMinLogicalWidth, spannerMaxLogicalWidth] = computeChildIntrinsicLogicalWidths(const_cast<RenderBox&>(child));
+            minLogicalWidth = std::max(minLogicalWidth, spannerMinLogicalWidth + marginStart + marginEnd);
+            maxLogicalWidth = std::max(maxLogicalWidth, spannerMaxLogicalWidth + marginStart + marginEnd);
+        }
+        auto [legendMinLogicalWidth, legendMaxLogicalWidth] = computeIntrinsicLogicalWidthsForFieldsetLegend();
+        minLogicalWidth = std::max(minLogicalWidth, legendMinLogicalWidth);
+        maxLogicalWidth = std::max(maxLogicalWidth, legendMaxLogicalWidth);
+    }
 
     if (auto* cell = dynamicDowncast<RenderTableCell>(*this)) {
         auto [tableCellWidth, usedZoom] = cell->styleOrColLogicalWidth();
@@ -1051,6 +1069,13 @@ void RenderBlockFlow::layoutBlockChild(RenderBox& child, MarginInfo& marginInfo,
     if (paginated)
         logicalTopAfterClear = adjustBlockChildForPagination(logicalTopAfterClear, estimateWithoutPagination, child, atBeforeSideOfBlock && logicalTopBeforeClear == logicalTopAfterClear);
 
+    if (CheckedPtr columnFlow = multiColumnFlow(); columnFlow && !child.isRenderMultiColumnSet() && columnFlow->firstMultiColumnSet()) {
+        // The child is a column spanner. It can have to move to the next row of columns.
+        auto logicalTopInRows = columnFlow->firstMultiColumnSet()->logicalTopForSpannerInRows(logicalTopAfterClear, logicalHeightForChild(child));
+        setLogicalHeight(logicalHeight() + logicalTopInRows - logicalTopAfterClear);
+        logicalTopAfterClear = logicalTopInRows;
+    }
+
     setLogicalTopForChild(child, logicalTopAfterClear, ApplyLayoutDelta);
 
     // Now we have a final top position. See if it really does end up being different from our estimate.
@@ -1416,6 +1441,22 @@ std::optional<LayoutUnit> RenderBlockFlow::selfCollapsingMarginBeforeWithClear(R
     return marginValuesForChild(*candidateBlockFlow).positiveMarginBefore();
 }
 
+// Whether a child comes at the top of a page or column only because the content before it filled the previous one. The margins at such a
+// break are truncated (css-break 5.2), and those after a forced break are not.
+static bool followsUnforcedBreak(const RenderBox& child, LayoutUnit remainingHeightBeforeChild)
+{
+    if (remainingHeightBeforeChild || child.isFloatingOrOutOfFlowPositioned())
+        return false;
+    // The columns after a spanner start with what follows it, and not with a break.
+    CheckedPtr previous = child.previousInFlowSiblingBox();
+    if (is<RenderMultiColumnSpannerPlaceholder>(previous.get()))
+        return false;
+    auto isForced = [](BreakBetween value) {
+        return value == BreakBetween::Column || alwaysPageBreak(value);
+    };
+    return previous && !isForced(previous->style().breakAfter()) && !isForced(child.style().breakBefore());
+}
+
 LayoutUnit RenderBlockFlow::collapseMarginsWithChildInfo(RenderBox* child, MarginInfo& marginInfo)
 {
     bool childIsSelfCollapsing = child && child->isSelfCollapsingBlock();
@@ -1534,7 +1575,8 @@ LayoutUnit RenderBlockFlow::collapseMarginsWithChildInfo(RenderBox* child, Margi
     if (layoutState->isPaginated() && layoutState->pageLogicalHeight() && logicalTopAfterMarginCollapse > logicalTopBeforeMarginCollapse
         && hasNextPage(logicalTopBeforeMarginCollapse)) {
         LayoutUnit logicalTopBeforePagination = logicalTopAfterMarginCollapse;
-        logicalTopAfterMarginCollapse = std::min(logicalTopAfterMarginCollapse, nextPageLogicalTop(logicalTopBeforeMarginCollapse));
+        auto pageBoundaryRule = child && followsUnforcedBreak(*child, pageRemainingLogicalHeightForOffset(logicalTopBeforeMarginCollapse, IncludePageBoundary)) ? IncludePageBoundary : ExcludePageBoundary;
+        logicalTopAfterMarginCollapse = std::min(logicalTopAfterMarginCollapse, nextPageLogicalTop(logicalTopBeforeMarginCollapse, pageBoundaryRule));
         setLogicalHeight(logicalHeight() + (logicalTopAfterMarginCollapse - logicalTopBeforePagination));
     }
 
@@ -1717,7 +1759,7 @@ LayoutUnit RenderBlockFlow::estimateLogicalTopPosition(RenderBox& child, const M
     auto* layoutState = view().frameView().layoutContext().layoutState();
     if (layoutState->isPaginated() && layoutState->pageLogicalHeight() && logicalTopEstimate > logicalHeight()
         && hasNextPage(logicalHeight()))
-        logicalTopEstimate = std::min(logicalTopEstimate, nextPageLogicalTop(logicalHeight()));
+        logicalTopEstimate = std::min(logicalTopEstimate, nextPageLogicalTop(logicalHeight(), followsUnforcedBreak(child, pageRemainingLogicalHeightForOffset(logicalHeight(), IncludePageBoundary)) ? IncludePageBoundary : ExcludePageBoundary));
 
     logicalTopEstimate += computedClearDeltaForChild(child, logicalTopEstimate);
 
@@ -1907,7 +1949,8 @@ LayoutUnit RenderBlockFlow::adjustBlockChildForPagination(LayoutUnit logicalTopA
     if (paginationStrut) {
         // We are willing to propagate out to our parent block as long as we were at the top of the block prior
         // to collapsing our margins, and as long as we didn't clear or move as a result of other pagination.
-        if (atBeforeSideOfBlock && oldTop == result && !isOutOfFlowPositioned() && !isRenderTableCell()) {
+        // The flow itself is where columns and pages break, so a break before its first child has to stay inside.
+        if (atBeforeSideOfBlock && oldTop == result && !isOutOfFlowPositioned() && !isRenderTableCell() && !isRenderFragmentedFlow()) {
             // FIXME: Should really check if we're exceeding the page height before propagating the strut, but we don't
             // have all the information to do so (the strut only has the remaining amount to push). Gecko gets this wrong too
             // and pushes to the next page anyway, so not too concerned about it.
@@ -1983,6 +2026,25 @@ static void NODELETE clearShouldBreakAtLineToAvoidWidowIfNeeded(RenderBlockFlow&
     blockFlow.setDidBreakAtLineToAvoidWidow();
 }
 
+static std::pair<LayoutUnit, LayoutUnit> lineLogicalTopAndBottomWithTextShadows(const InlineIterator::LineBox& lineBox)
+{
+    auto top = LayoutUnit { lineBox.logicalTop() };
+    auto bottom = LayoutUnit { lineBox.logicalBottom() };
+    for (auto box = lineBox.lineLeftmostLeafBox(); box; box.traverseLineRightwardOnLine()) {
+        if (!box->isText())
+            continue;
+        CheckedRef style = box->style();
+        if (style->textShadow().isNone())
+            continue;
+        auto [shadowTop, shadowBottom] = Style::shadowBlockDirectionExtent(style->textShadow(), style->writingMode(), style->usedZoomForLength());
+        if (style->writingMode().isBlockFlipped())
+            std::tie(shadowTop, shadowBottom) = std::pair { -shadowBottom, -shadowTop };
+        top = std::min(top, LayoutUnit { box->logicalTop() } + shadowTop);
+        bottom = std::max(bottom, LayoutUnit { box->logicalBottom() } + shadowBottom);
+    }
+    return { top, bottom };
+}
+
 RenderBlockFlow::LinePaginationAdjustment RenderBlockFlow::computeLineAdjustmentForPaginationImplementation(const InlineIterator::LineBoxIterator& lineBox, LayoutUnit delta, LayoutUnit floatMinimumBottom)
 {
     // In blocks-in-inline case the nested block has been adjusted already by the block layout code.
@@ -2004,8 +2066,9 @@ RenderBlockFlow::LinePaginationAdjustment RenderBlockFlow::computeLineAdjustment
         return std::pair { lineTop, lineBottom };
     };
 
-    auto logicalOverflowTop = LayoutUnit { lineBox->inkOverflowLogicalTop() };
-    auto logicalOverflowBottom = LayoutUnit { lineBox->inkOverflowLogicalBottom() };
+    // A line box is what cannot be split (css-break 4.1), so a glyph that is taller than its line does not move the line. The
+    // shadow of its text does: it would be cut off at the end of the page.
+    auto [logicalOverflowTop, logicalOverflowBottom] = lineLogicalTopAndBottomWithTextShadows(*lineBox);
     auto logicalOverflowHeight = logicalOverflowBottom - logicalOverflowTop;
     auto logicalTop = LayoutUnit { lineBox->logicalTop() };
     auto logicalOffset = std::min(logicalTop, logicalOverflowTop);
@@ -2072,8 +2135,11 @@ RenderBlockFlow::LinePaginationAdjustment RenderBlockFlow::computeLineAdjustment
         auto orphansValue = style().orphans().tryValue();
         bool affectedByOrphans = orphansValue && orphansValue->value >= lineNumber;
 
-        if ((avoidFirstLinePageBreak || affectedByOrphans) && !isOutOfFlowPositioned() && !isRenderTableCell()) {
+        if ((avoidFirstLinePageBreak || affectedByOrphans) && !isOutOfFlowPositioned() && !isRenderTableCell() && !isRenderFragmentedFlow()) {
             if (needsAppleMailPaginationQuirk(*this))
+                return { };
+            // Find a page that all lines up to this one fit on.
+            if (!hasUniformPageLogicalHeight && !pushToNextPageWithMinimumLogicalHeight(remainingLogicalHeight, logicalOffset, totalLogicalHeight))
                 return { };
 
             auto firstLineBox = InlineIterator::firstLineBoxFor(*this);
@@ -2163,6 +2229,22 @@ bool RenderBlockFlow::pushToNextPageWithMinimumLogicalHeight(LayoutUnit& adjustm
 {
     bool checkFragment = false;
     auto* fragmentedFlow = enclosingFragmentedFlow();
+    if (auto* columnSet = fragmentedFlow ? dynamicDowncast<RenderMultiColumnSet>(fragmentedFlow->fragmentAtBlockOffset(this, offsetFromLogicalTopOfFirstPage() + logicalOffset, true)) : nullptr; columnSet && columnSet->hasRows()) {
+        // The columns of this set are not equally tall. Go to the first one that is tall enough. When there is none, go to the
+        // first one that is as tall as it gets, unless the content is already there.
+        auto offsetInFlow = offsetFromLogicalTopOfFirstPage() + logicalOffset;
+        auto maxHeight = columnSet->maxHeightForUnsplittableContentFromOffset(offsetInFlow);
+        if (maxHeight <= pageRemainingLogicalHeightForOffset(logicalOffset, ExcludePageBoundary))
+            return false;
+        auto neededHeight = std::min(minimumLogicalHeight, maxHeight);
+        while (columnSet->heightForUnsplittableContentAtOffset(offsetInFlow + adjustment) < neededHeight) {
+            auto pageLogicalHeight = pageLogicalHeightForOffset(logicalOffset + adjustment);
+            if (!pageLogicalHeight)
+                return false;
+            adjustment += pageLogicalHeight;
+        }
+        return true;
+    }
     RenderFragmentContainer* currentFragmentContainer = nullptr;
     for (auto pageLogicalHeight = pageLogicalHeightForOffset(logicalOffset + adjustment); pageLogicalHeight; pageLogicalHeight = pageLogicalHeightForOffset(logicalOffset + adjustment)) {
         if (minimumLogicalHeight <= pageLogicalHeight)
@@ -3327,7 +3409,13 @@ void RenderBlockFlow::layoutExcludedChildrenImplementation(RelayoutChildren rela
         // height are both unchanged, so re-balancing here would re-derive the same column
         // height. Skipping it turns the O(2^depth) work of deeply nested multicol into
         // O(depth) and avoids the libFuzzer timeouts it otherwise causes.
-        bool rebalance = fragmentedFlow->inBalancingPass() || !multicolBalancingDepth || fragmentedFlow->columnHeightAvailable();
+        // The exception is a nested multicol that now has another amount of space in the enclosing
+        // columns, since its columns are split at the end of the enclosing column. To keep the
+        // amount of work limited, that does not go for multicols that are nested very deeply.
+        static constexpr int maximumDepthOfSplitColumns = 4;
+        auto* firstColumnSet = fragmentedFlow->firstMultiColumnSet();
+        bool enclosingColumnsChanged = multicolBalancingDepth < maximumDepthOfSplitColumns && firstColumnSet && firstColumnSet->enclosingColumnsChanged();
+        bool rebalance = fragmentedFlow->inBalancingPass() || !multicolBalancingDepth || fragmentedFlow->columnHeightAvailable() || enclosingColumnsChanged;
         for (RenderMultiColumnSet* columnSet = fragmentedFlow->firstMultiColumnSet(); columnSet; columnSet = columnSet->nextSiblingMultiColumnSet())
             columnSet->prepareForLayout(rebalance && !fragmentedFlow->inBalancingPass());
 

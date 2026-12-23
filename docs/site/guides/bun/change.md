@@ -2,35 +2,27 @@
 title: Change a page
 group: Tasks
 order: 2
-summary: Make elements, set attributes and put things in the page.
-short: Make an element from the document, give it attributes, and append it to another one.
-search: add, remove, set, class, attribute, element
+summary: Make, move and remove elements, and write HTML back.
+short: Make an element, give it text and attributes, and append it. Read back what you like.
+search: add, remove, set, class, attribute, text, element
 ---
 
-{{program build}}
+{{program change}}
 
-## Make and add
+## Text or HTML
 
-{{Document.createElement}} makes an element that is in no page yet. {{Node.appendChild}} puts it inside another one, at the end.
+{{Node.textContent=}} writes plain text. Anything that looks like HTML in it stays text, so it is safe for what users type.
 
-An element has one place. Append it again and it moves.
+{{program inner-html}}
 
-## Add to a list
+{{Element.innerHTML=}} parses HTML, and repairs it on the way.
 
-{{program add-item}}
+## An element has one place
 
-This list is opened [as XML](read.md), because you cannot reach the `<body>` of an HTML page yet. You cannot set text yet either.
+Append an element again and it moves. {{Node.cloneNode}} makes a copy.
 
-Keep what {{Node.appendChild}} gives you. You cannot get to a later item from the list.
-
-## Attributes
-
-{{program attributes}}
+## Attributes and classes
 
 An attribute without a value, such as `disabled`, is an empty string.
 
-## Compare elements
-
-{{program equals}}
-
-Two objects can stand for one element, so use `equals` and not `===`.
+{{DOMTokenList.add}} takes as many classes as you like. {{HTMLElement.dataset}} holds the `data-` attributes: `card.dataset.price = "3"`.

@@ -3,19 +3,17 @@ title: Listen to events
 group: Tasks
 order: 7
 summary: Run your function when something happens in the page.
-short: Wrap your function in {{EventListener}} and add it to an element. Fire events yourself with {{EventTarget.dispatchEvent}}.
-search: onclick, click, callback, listener
+short: Add any function as a listener. Fire events yourself with {{HTMLElement.click}} or {{EventTarget.dispatchEvent}}.
+search: onclick, click, callback, listener, EventListener, MutationObserver
 ---
 
 {{program listen}}
 
 ## Fire an event
 
-Margen has no mouse. Your program says what happened by making an {{Event}} and calling {{EventTarget.dispatchEvent}}.
+Margen has no mouse. Your program says what happened, with {{HTMLElement.click}} or by making an {{Event}} and calling {{EventTarget.dispatchEvent}}.
 
 Your function runs inside that call. When it returns, every listener has finished.
-
-A method works too: `EventListener(self.on_click)`.
 
 ## Let an event rise
 
@@ -23,12 +21,20 @@ A method works too: `EventListener(self.on_click)`.
 
 With {{Event.constructor as bubbles=True}} the event also reaches the elements around it. {{Event.currentTarget}} is the element that is listening.
 
+## Say no
+
+{{program cancel}}
+
+{{EventTarget.dispatchEvent}} gives `False` when a listener refused the event.
+
 ## Listen once
 
 {{program once}}
 
-## Not yet
+{{EventTarget.removeEventListener}} takes a listener away. Give it the same function.
 
-- You cannot remove a listener.
-- You cannot cancel or stop an event.
-- There is no `click()`. Fire the event yourself.
+## See what changed
+
+{{program watch}}
+
+A window has no event loop yet, so the function you give a {{MutationObserver}} is not called. Ask with {{MutationObserver.takeRecords}}.

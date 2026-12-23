@@ -3,7 +3,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from margen import Element, Window
+from margen import Window
 
 names = ["invoice.html", "shop.html"]
 
@@ -11,5 +11,5 @@ with ThreadPoolExecutor() as pool:                      # reads files in paralle
     pages = list(pool.map(lambda name: Path(name).read_text(), names))
 
 for name, html in zip(names, pages):                    # one thread uses the engine
-    page = Element.downcast(Window(html=html).document.first_child)
-    print(name, page.get_attribute("lang"))
+    document = Window(html=html).document
+    print(name, document.document_element.lang, document.query_selector("h1").text_content)

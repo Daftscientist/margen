@@ -18,11 +18,11 @@
  */
 
 #include "config.h"
-#include "AXObjectCache.h"
 
 #if USE(ATSPI)
 #include "AXNotifications.h"
-#include "AXTextStateChangeIntent.h"
+#include "AXObjectCache.h"
+#include "AXPlatformBridge.h"
 #include "AccessibilityNodeObjectInlines.h"
 #include "AccessibilityObject.h"
 #include "AccessibilityObjectAtspi.h"
@@ -34,47 +34,55 @@
 #include "Range.h"
 #include "RenderView.h"
 #include "TextIterator.h"
+#include <wtf/NeverDestroyed.h>
 
 namespace WebCore {
 
-void AXObjectCache::attachWrapper(AccessibilityObject& axObject)
-{
-    auto wrapper = AccessibilityObjectAtspi::create(&axObject, document()->page()->accessibilityRootObject());
-    axObject.setWrapper(wrapper.ptr());
+// Shows the accessibility tree of a page's documents on the AT-SPI bus. A document without a page has no place there
+// (the page holds the root object of its application), so its objects get no companion and it is told nothing.
+class AXPlatformBridgeAtspi final : public AXPlatformBridge {
+    RefPtr<AXPlatformWrapper> createWrapper(AXObjectCache&, AccessibilityObject&) final;
+    void didUpdateParent(AXObjectCache&, AccessibilityObject&) final;
+    void postNotification(AXObjectCache&, AccessibilityObject&, AXNotification) final;
+    void focusChanged(AXObjectCache&, AccessibilityObject* oldFocus, AccessibilityObject* newFocus) final;
+    void loadingEvent(AXObjectCache&, AccessibilityObject& webArea, AXLoadingEvent) final;
+    void textSelectionChanged(AXObjectCache&, AccessibilityObject&, const VisibleSelection&) final;
+    void textChanged(AXObjectCache&, AccessibilityObject&, AXTextEditType, const String&, const VisiblePosition&) final;
+    void textReplaced(AXObjectCache&, AccessibilityObject&, const String& deletedText, const VisiblePosition& deletedAt, const String& insertedText, const VisiblePosition& insertedAt) final;
+};
 
-    m_deferredParentChangedList.add(&axObject);
-    m_performCacheUpdateTimer.startOneShot(0_s);
+AXPlatformBridge& atspiAccessibilityBridge()
+{
+    static NeverDestroyed<AXPlatformBridgeAtspi> bridge;
+    return bridge.get();
 }
 
-void AXObjectCache::platformPerformDeferredCacheUpdate()
+RefPtr<AXPlatformWrapper> AXPlatformBridgeAtspi::createWrapper(AXObjectCache& cache, AccessibilityObject& axObject)
 {
-    auto handleParentChanged = [&](const AccessibilityObject& axObject) {
-        auto* wrapper = axObject.wrapper();
-        if (!wrapper)
-            return;
-
-        auto* axParent = axObject.parentObjectUnignored();
-        if (!axParent) {
-            if (axObject.isScrollArea() && document() && axObject.scrollView() == document()->view())
-                wrapper->setParent(nullptr); // nullptr means root.
-            return;
-        }
-
-        if (auto* axParentWrapper = axParent->wrapper())
-            wrapper->setParent(axParentWrapper);
-    };
-
-    for (const auto& axObject : m_deferredParentChangedList)
-        handleParentChanged(*axObject);
-    m_deferredParentChangedList.clear();
+    RefPtr document = cache.document();
+    RefPtr page = document ? document->page() : nullptr;
+    if (!page)
+        return nullptr;
+    return AccessibilityObjectAtspi::create(&axObject, page->accessibilityRootObject());
 }
 
-void AXObjectCache::postPlatformNotification(AccessibilityObject& coreObject, AXNotification notification)
+void AXPlatformBridgeAtspi::didUpdateParent(AXObjectCache& cache, AccessibilityObject& axObject)
 {
-    auto* wrapper = coreObject.wrapper();
-    if (!wrapper)
+    auto* wrapper = atspiWrapper(axObject);
+    auto* axParent = axObject.parentObjectUnignored();
+    if (!axParent) {
+        if (axObject.isScrollArea() && cache.document() && axObject.scrollView() == cache.document()->view())
+            wrapper->setParent(nullptr); // nullptr means root.
         return;
+    }
 
+    if (auto* axParentWrapper = atspiWrapper(axParent))
+        wrapper->setParent(axParentWrapper);
+}
+
+void AXPlatformBridgeAtspi::postNotification(AXObjectCache&, AccessibilityObject& coreObject, AXNotification notification)
+{
+    auto* wrapper = atspiWrapper(coreObject);
     switch (notification) {
     case AXNotification::CheckedStateChanged:
         if (coreObject.isCheckboxOrRadio() || coreObject.isSwitch())
@@ -97,7 +105,7 @@ void AXObjectCache::postPlatformNotification(AccessibilityObject& coreObject, AX
     case AXNotification::MenuListValueChanged: {
         const auto& children = coreObject.children();
         if (children.size() == 1) {
-            if (auto* childWrapper = children[0]->wrapper())
+            if (auto* childWrapper = atspiWrapper(children[0]))
                 childWrapper->selectionChanged();
         }
         break;
@@ -150,30 +158,14 @@ void AXObjectCache::postPlatformNotification(AccessibilityObject& coreObject, AX
     }
 }
 
-void AXObjectCache::postTextSelectionChangePlatformNotification(AccessibilityObject* coreObject, const AXTextStateChangeIntent&, const VisibleSelection& selection)
+void AXPlatformBridgeAtspi::textSelectionChanged(AXObjectCache&, AccessibilityObject& coreObject, const VisibleSelection& selection)
 {
-    if (!coreObject)
-        coreObject = rootWebArea();
-
-    if (!coreObject)
-        return;
-
-    auto* wrapper = coreObject->wrapper();
-    if (!wrapper)
-        return;
-
-    wrapper->selectionChanged(selection);
+    atspiWrapper(coreObject)->selectionChanged(selection);
 }
 
-void AXObjectCache::postTextStateChangePlatformNotification(AccessibilityObject* coreObject, AXTextEditType editType, const String& text, const VisiblePosition& position)
+void AXPlatformBridgeAtspi::textChanged(AXObjectCache&, AccessibilityObject& coreObject, AXTextEditType editType, const String& text, const VisiblePosition& position)
 {
-    if (text.isEmpty())
-        return;
-
-    auto* wrapper = coreObject->wrapper();
-    if (!wrapper)
-        return;
-
+    auto* wrapper = atspiWrapper(coreObject);
     switch (editType) {
     case AXTextEditType::Delete:
     case AXTextEditType::Cut:
@@ -189,7 +181,7 @@ void AXObjectCache::postTextStateChangePlatformNotification(AccessibilityObject*
         wrapper->textAttributesChanged();
         break;
     case AXTextEditType::Replace:
-        // Should call postTextReplacementPlatformNotification instead.
+        // Should call textReplaced instead.
         ASSERT_NOT_REACHED();
         break;
     case AXTextEditType::Unknown:
@@ -197,61 +189,18 @@ void AXObjectCache::postTextStateChangePlatformNotification(AccessibilityObject*
     }
 }
 
-void AXObjectCache::postTextReplacementPlatformNotificationForTextControl(AccessibilityObject* coreObject, const String& deletedText, const String& insertedText)
+void AXPlatformBridgeAtspi::textReplaced(AXObjectCache&, AccessibilityObject& coreObject, const String& deletedText, const VisiblePosition& deletedAt, const String& insertedText, const VisiblePosition& insertedAt)
 {
-    if (!coreObject)
-        coreObject = rootWebArea();
-
-    if (!coreObject)
-        return;
-
-    if (deletedText.isEmpty() && insertedText.isEmpty())
-        return;
-
-    auto* wrapper = coreObject->wrapper();
-    if (!wrapper)
-        return;
-
+    auto* wrapper = atspiWrapper(coreObject);
     if (!deletedText.isEmpty())
-        wrapper->textDeleted(deletedText, coreObject->visiblePositionForIndex(0));
+        wrapper->textDeleted(deletedText, deletedAt);
     if (!insertedText.isEmpty())
-        wrapper->textInserted(insertedText, coreObject->visiblePositionForIndex(insertedText.length()));
+        wrapper->textInserted(insertedText, insertedAt);
 }
 
-void AXObjectCache::postTextReplacementPlatformNotification(AccessibilityObject* coreObject, AXTextEditType, const String& deletedText, AXTextEditType, const String& insertedText, const VisiblePosition& position)
+void AXPlatformBridgeAtspi::loadingEvent(AXObjectCache&, AccessibilityObject& webArea, AXLoadingEvent loadingEvent)
 {
-    if (!coreObject)
-        coreObject = rootWebArea();
-
-    if (!coreObject)
-        return;
-
-    if (deletedText.isEmpty() && insertedText.isEmpty())
-        return;
-
-    auto* wrapper = coreObject->wrapper();
-    if (!wrapper)
-        return;
-
-    if (!deletedText.isEmpty())
-        wrapper->textDeleted(deletedText, position);
-    if (!insertedText.isEmpty())
-        wrapper->textInserted(insertedText, position);
-}
-
-void AXObjectCache::frameLoadingEventPlatformNotification(RenderView* renderView, AXLoadingEvent loadingEvent)
-{
-    if (!renderView)
-        return;
-
-    RefPtr object = getOrCreate(*renderView);
-    if (!object || object->role() != AccessibilityRole::WebArea)
-        return;
-
-    auto* wrapper = object->wrapper();
-    if (!wrapper)
-        return;
-
+    auto* wrapper = atspiWrapper(webArea);
     switch (loadingEvent) {
     case AXLoadingEvent::Started:
         wrapper->stateChanged("busy", true);
@@ -271,20 +220,16 @@ void AXObjectCache::frameLoadingEventPlatformNotification(RenderView* renderView
     }
 }
 
-void AXObjectCache::platformHandleFocusedUIElementChanged(AccessibilityObject* oldFocus, AccessibilityObject* newFocus)
+void AXPlatformBridgeAtspi::focusChanged(AXObjectCache&, AccessibilityObject* oldFocus, AccessibilityObject* newFocus)
 {
     if (oldFocus) {
-        if (auto* wrapper = oldFocus->wrapper())
+        if (auto* wrapper = atspiWrapper(oldFocus))
             wrapper->stateChanged("focused", false);
     }
     if (newFocus) {
-        if (auto* wrapper = newFocus->wrapper())
+        if (auto* wrapper = atspiWrapper(newFocus))
             wrapper->stateChanged("focused", true);
     }
-}
-
-void AXObjectCache::handleScrolledToAnchor(const Node&)
-{
 }
 
 } // namespace WebCore

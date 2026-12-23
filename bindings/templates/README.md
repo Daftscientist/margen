@@ -1,17 +1,19 @@
 # Binding templates
 
-One set of templates per language turns a description of the web API (the *binding spec*) into the source file that exposes it: `dom.py`, `dom.js`, the Node addon and the Bun function table, `dom.go`, `Dom.cs`, `Dom.swift`. The generator, `margen-bindgen`, reads WebIDL, writes the spec, and fills these templates. Until it exists, `render.py` does the same job for the small sample in `sample-dom.json`, which is how the generated files in each language package are made and tested.
+Node, Go, C# and Swift are not supported languages yet (`docs/STUBS.md`). Each has a set of templates here that writes the source file exposing the part of the web API they bind: `dom.js` with the Node addon, `dom.go`, `Dom.cs`, `Dom.swift`. Python and Bun are not made here: `margen-bindgen` writes their whole API, as it does for Rust, C and C++.
+
+What the four bind is worked out, not listed. `subset.py` reads `margen-bindgen`'s description of the API (`crates/margen/webapi/api.json`) and takes every member whose C function the test double has (`bindings/testdouble`, which their tests run against) and whose parameters and result are of kinds the templates can write. So their names, types and defaults are always the engine's, and declaring one more function in the test double binds it in all four.
 
 ```sh
-python3 render.py              # write every generated file from sample-dom.json
-python3 render.py python go    # only some languages
+python3 render.py              # write every generated file
+python3 render.py node go      # only some languages
 python3 render.py --check      # write nothing; fail if a generated file is out of date
-python3 render.py --spec my.json --out /tmp/out
-python3 sample_spec.py         # rewrite sample-dom.json (written by this script; dictionary and union layouts are read from the C headers)
+python3 render.py --out /tmp/out
+python3 css_properties.py      # write the CSS property names of Python and JavaScript (style.background_color)
 python3 -m unittest test_templates
 ```
 
-Generated files carry a "do not edit" header. Change the templates (or the spec), render again, and commit both: the tests fail when a generated file differs from what its templates produce.
+Generated files carry a "do not edit" header. Change the templates, render again, and commit both: the tests fail when a generated file differs from what its templates produce.
 
 ## What a language needs to provide
 
@@ -26,7 +28,7 @@ For each language, in `templates/<language>/`:
 | `<key>.epilogue.tmpl` | the end of the file (optional) |
 | `<name>.partial.tmpl` | pieces shared inside the language's templates, included with `{{> name}}` |
 
-`<key>` names an output file: `module` for the main source file, and other keys where a language has more than one (`addon` for Node's C file and `ffi` for Bun's table of C functions (the `bun` templates), `bridge` and `bridgeh` for Go's cgo glue). The table `OUTPUTS` in `render.py` lists every key and the path it is written to. Every part except the first is optional.
+`<key>` names an output file: `module` for the main source file, and other keys where a language has more than one (`addon` for Node's C file, `bridge` and `bridgeh` for Go's cgo glue). The table `OUTPUTS` in `render.py` lists every key and the path it is written to. Every part except the first is optional.
 
 The runtime layer that the generated code relies on is written by hand, once per language, and is not templated; each language's README says what it contains.
 
@@ -49,12 +51,11 @@ Inside a list, `{{#@first}}` and `{{#@last}}` are true for the first and last it
 
 ## The binding spec
 
-JSON. A **name** is an object with the same name written the ways languages need it:
+What `subset.py` returns and the templates read. A **name** is an object with the same name written the ways languages need it:
 
 | Key | Example for `has_child_nodes` | Notes |
 |---|---|---|
 | `snake` | `has_child_nodes` | the C spelling |
-| `py` | `has_child_nodes` | `snake`, with a trailing `_` if it is a Python keyword |
 | `camel` | `hasChildNodes` | the web platform's spelling |
 | `pascal` | `HasChildNodes` | |
 | `local` | `hasChildNodes` | `camel`, with a trailing `_` if it is a reserved word in some target language (a parameter called `event` is `event_`); use it for parameters and local variables |
@@ -85,21 +86,21 @@ A type is `{"kind": ...}` plus extra keys for some kinds.
 | `dict` | a dictionary | `interface`, `snake`, `c`, `c_default` | parameter, union member |
 | `union` | a union | `interface`, `snake`, `c` | parameter |
 
-`render.py` refuses a spec that uses any other kind, or a kind somewhere it is not listed, and says where. To support more types, add the kind to the templates of every language first, then to the lists in `render.py`.
+`subset.py` leaves out a member that needs any other kind. To support more types, add the kind to the templates of every language first, then to the lists in `render.py`.
 
 ### Dictionaries
 
 | Key | Meaning |
 |---|---|
 | `name`, `c`, `c_default`, `idl` | the name; the C struct; the C function that fills a struct with the IDL defaults; the WebIDL text |
-| `layout` | every member of the C struct, in the order of the header: `name`, `c_field`, `kind` (`size`, `bool`, `u32`, `i32` for an enum, `ptr`, `str`, `str_slice`) and the spelling of its type in languages that declare the struct (`py`, `cs`). Read from the header by `cheader.py`, never written by hand: a template that declares the struct must declare all of it |
+| `layout` | every member of the C struct, in the order of the header: `name`, `c_field`, `kind` (`size`, `bool`, `u32`, `i32` for an enum, `ptr`, `str`, `str_slice`) and the spelling of its type in languages that declare the struct (`cs`). From `api.json`, never written by hand: a template that declares the struct must declare all of it |
 | `fields` | the members the binding lets a caller set (the booleans of `layout`), each with `name`, `c_field`, `type`, `default`, `has_flag` and `has_flag_name` |
 
 A field with no IDL default has `default: null` and `has_flag` set to the name of the `bool` member of the C struct that says whether it was given (`has_passive`). The other fields have `has_flag: null`. A dictionary that inherits has the inherited fields repeated first.
 
 ### Unions
 
-A union has `value_layout` too: every member of the C union inside the struct (`name`, `c_field`, `kind`, `py`, `cs`), because the union is as large as its largest member, whether or not the binding can build that member (a string, for the `(DOMString or ElementCreationOptions)` union).
+A union has `value_layout` too: every member of the C union inside the struct (`name`, `c_field`, `kind`, `cs`), because the union is as large as its largest member, whether or not the binding can build that member (a string, for the `(DOMString or ElementCreationOptions)` union).
 
 `name`, `c`, `idl`, and `members`. Each member has `name`, `c_field` (the member of the C union), `tag_const` and `tag_value` (the tag that says which member is set) and `type`.
 
@@ -116,11 +117,11 @@ A union has `value_layout` too: every member of the C union inside the struct (`
 
 A member has `kind` (`getter`, `setter` or `operation`), `name`, `c_name` (the C function), `params`, `returns` (a type, or null for `undefined`) and `idl` (the WebIDL text, quoted in the documentation comments). A parameter has `name`, `type`, `optional` and `variadic`.
 
-`render.py` also adds two keys before rendering, for languages whose attributes are properties: a getter gets `setter` (its setter member, or null) and that setter gets `paired: true`. The generator does not have to write them.
+`render.py` also adds two keys before rendering, for languages whose attributes are properties: a getter gets `setter` (its setter member, or null) and that setter gets `paired: true`. 
 
 ## Adding a language
 
-1. Copy the closest existing language's template folder. Python (dynamic, ctypes), C# (static, P/Invoke) and Swift (static, C module) are the easiest to read; Node and Go show what to do when the language cannot call C directly, and Bun shows what to do when its FFI cannot pass a struct by value (see `docs/DECISIONS.md`).
+1. Copy the closest existing language's template folder. C# (static, P/Invoke) and Swift (static, C module) are the easiest to read; Node and Go show what to do when the language cannot call C directly. A language that should have the whole API gets a back end in `margen-bindgen` instead, as Python and Bun did.
 2. Write the hand-written runtime layer by the rules of `docs/BINDINGS.md`: strings, ownership, errors, callbacks, threads.
 3. Add the language's outputs to `OUTPUTS` in `render.py` and render.
 4. Write a test against the C test double (`bindings/testdouble`) and make it check that nothing is leaked.

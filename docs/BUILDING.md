@@ -60,7 +60,13 @@ On the runner, the workflow uses the same images as Depot: the toolchain stage o
 - **crates**: [`scripts/gha-build/crates.sh`](../scripts/gha-build/crates.sh), the build-and-test loop that the Depot Dockerfile runs too (`cargo build --release -p <crate>`, then `cargo test --release -p <crate>`).
 - **engine**: `scripts/margen-engine --stage`, as on Depot, with the same context (`webkit/`, `scripts/`, `tests/`, `crates/`) and the same baselines. No build tree is kept between runs, so when `--steps` leaves out `build` the tool adds it and says so: `--steps wpt` runs `build,wpt`.
 
-[`scripts/gha-build/runner.sh`](../scripts/gha-build/runner.sh) holds the runner's side of these steps. The [bindings workflow](../.github/workflows/bindings.yml)'s engine job uses it too: [`scripts/gha-build/bindings.sh`](../scripts/gha-build/bindings.sh), which `scripts/margen-bindings` runs on Depot, in the image of [`.depot/bindings.Dockerfile`](../.depot/bindings.Dockerfile).
+[`scripts/gha-build/runner.sh`](../scripts/gha-build/runner.sh) holds the runner's side of these steps. The [bindings workflow](../.github/workflows/bindings.yml)'s engine job uses it too: [`scripts/gha-build/bindings.sh`](../scripts/gha-build/bindings.sh), which `scripts/margen-bindings` runs on Depot, in the image of [`.depot/bindings.Dockerfile`](../.depot/bindings.Dockerfile). The other workflows that build C++ work the same way, each with a script that holds its steps for GitHub's runners and for Depot:
+
+| Workflow | Script | On Depot | Runs |
+|---|---|---|---|
+| [Examples](../.github/workflows/examples.yml) | [`examples.sh`](../scripts/gha-build/examples.sh) | [`examples/Dockerfile`](../examples/Dockerfile) | On pull requests, on `main`, by hand |
+| [Security](../.github/workflows/security.yml) | [`security.sh`](../scripts/gha-build/security.sh) | `scripts/margen-sanitize`, `scripts/margen-fuzz` | Every night, by hand; a short form on pull requests that change it ([FUZZING.md](FUZZING.md#on-github-the-security-workflow)) |
+| [Release](../.github/workflows/release.yml) | [`release.sh`](../scripts/gha-build/release.sh) | `distribution/dry-run` | By hand, on version tags ([DISTRIBUTION.md](DISTRIBUTION.md)) |
 
 | Setting | Default |
 |---|---|
@@ -68,7 +74,7 @@ On the runner, the workflow uses the same images as Depot: the toolchain stage o
 | `MARGEN_GHA_REPO` | the GitHub repository of that remote |
 | `MARGEN_GHA_WORKFLOW_REF` | `main`: the branch whose version of the workflow runs. Set it to your branch to try a change to the workflow; runs on another branch share caches only with each other. |
 | `MARGEN_GHA_TIMEOUT` | 360 minutes for crates, 400 for the engine, queueing included |
-| `MARGEN_GHA_POLL` | 30 seconds between progress checks |
+| `MARGEN_GHA_POLL` | 60 seconds between progress checks. Each is one call of the 5,000 an hour that GitHub allows an account. |
 | `MARGEN_GHA_CACHE` | `shared`: the name of the set of caches the run uses. Another name starts with empty caches and keeps its own, to measure a cold build or to try a change to the build without filling the shared caches. |
 
 To use it from a fork, enable Actions on the fork and keep its `main` up to date with this repository; the tool pushes to your fork's `origin` and runs the fork's workflow.
@@ -100,6 +106,7 @@ Exit codes are the same on both. `margen-build`: 0 when every crate built and pa
 | Crates' `target/` | none: each run starts empty and the compiler cache fills it | none, for the same results and because a fresh checkout's file times make Cargo rebuild the workspace crates anyway |
 | Engine build tree | kept on the builder | none: each run configures afresh |
 | Engine compiler cache (ccache) | kept on the builder | GitHub Actions cache: restored at the start, saved at the end, older entries deleted |
+| Sanitizer and fuzzer builds' compiler cache (sccache) | Depot Cache | GitHub Actions cache: one archive for each of the three jobs, at most 1 GB, restored at the start and saved at the end, the older one deleted |
 | Test-suite checkouts (WPT, LayoutTests) | kept on the builder | GitHub Actions cache, keyed by the pinned revisions and saved only once completely fetched |
 | Toolchain images | Depot's layer cache | `ghcr.io/<owner>/<repository>-<cargo, engine or bindings>-toolchain:<hash of the Dockerfile>` |
 

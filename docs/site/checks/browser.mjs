@@ -6,7 +6,8 @@
 
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { rmSync } from "node:fs";
+import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { extname, join, normalize } from "node:path";
 
@@ -32,10 +33,21 @@ export async function serve(folder, base = "/margen/") {
   return { url: `http://127.0.0.1:${server.address().port}${base}`, missing, close: () => server.close() };
 }
 
-/** Starts Chrome. Set CHROME to use another program than `google-chrome`. */
+/** Starts Chrome. Set CHROME to use another program than `google-chrome`. Its profile goes when the check ends, also when it fails. */
 export async function openBrowser() {
   const profile = await mkdtemp(join(tmpdir(), "margen-docs-"));
-  const chrome = spawn(process.env.CHROME ?? "google-chrome", ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  const chrome = spawn(process.env.CHROME ?? "google-chrome", ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"], detached: true });
+  // Chrome is the head of a process group of its own. While any of the group lives, it writes to the profile.
+  const clean = () => {
+    try {
+      process.kill(-chrome.pid, "SIGKILL");
+    } catch {
+      // It has stopped, or never started.
+    }
+    rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 50 });
+  };
+  process.once("exit", clean);
+  for (const signal of ["SIGINT", "SIGTERM"]) process.once(signal, () => process.exit(1));
   const address = await new Promise((done, fail) => {
     let text = "";
     chrome.stderr.on("data", (part) => {
@@ -124,9 +136,9 @@ export async function openBrowser() {
     openTab,
     async close() {
       const stopped = new Promise((done) => chrome.once("exit", done));
-      chrome.kill();
+      process.off("exit", clean);
+      clean();
       await stopped;
-      await rm(profile, { recursive: true, force: true, maxRetries: 5 }).catch(() => {});
     },
   };
 }

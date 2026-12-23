@@ -18,47 +18,7 @@ import (
 	"unsafe"
 )
 
-// EventInit is `dictionary EventInit { boolean bubbles = false; boolean cancelable = false; boolean composed = false; }`.
-//
-// The zero value has every member false and every optional member unset; DefaultEventInit returns the defaults
-// the IDL gives. Pass nil where a *EventInit is wanted to get the defaults.
-type EventInit struct {
-	// Bubbles defaults to false in the IDL.
-	Bubbles bool
-	// Cancelable defaults to false in the IDL.
-	Cancelable bool
-	// Composed defaults to false in the IDL.
-	Composed bool
-}
-
-// DefaultEventInit returns the EventInit that has the defaults the IDL gives its members.
-func DefaultEventInit() EventInit {
-	var a arena
-	defer a.free()
-	defaults := (*C.margen_event_init)(a.alloc(C.sizeof_margen_event_init))
-	C.margen_event_init_default(defaults)
-	result := EventInit{}
-	result.Bubbles = bool(defaults.bubbles)
-	result.Cancelable = bool(defaults.cancelable)
-	result.Composed = bool(defaults.composed)
-	return result
-}
-
-// toC fills the C struct: first with the defaults, by the library, then with this value's members. A nil dictionary is
-// a NULL pointer, which the engine reads as all defaults.
-func (d *EventInit) toC(a *arena) *C.margen_event_init {
-	if d == nil {
-		return nil
-	}
-	out := (*C.margen_event_init)(a.alloc(C.sizeof_margen_event_init))
-	C.margen_event_init_default(out)
-	out.bubbles = C.bool(d.Bubbles)
-	out.cancelable = C.bool(d.Cancelable)
-	out.composed = C.bool(d.Composed)
-	return out
-}
-
-// AddEventListenerOptions is `dictionary AddEventListenerOptions : EventListenerOptions { boolean passive; boolean once = false; } (capture is inherited)`.
+// AddEventListenerOptions is `dictionary AddEventListenerOptions`.
 //
 // The zero value has every member false and every optional member unset; DefaultAddEventListenerOptions returns the defaults
 // the IDL gives. Pass nil where a *AddEventListenerOptions is wanted to get the defaults.
@@ -104,7 +64,7 @@ func (d *AddEventListenerOptions) toC(a *arena) *C.margen_add_event_listener_opt
 	return out
 }
 
-// ElementCreationOptions is `dictionary ElementCreationOptions { } (WebKit's has no member the engine reads)`.
+// ElementCreationOptions is `dictionary ElementCreationOptions`.
 //
 // The zero value has every member false and every optional member unset; DefaultElementCreationOptions returns the defaults
 // the IDL gives. Pass nil where a *ElementCreationOptions is wanted to get the defaults.
@@ -129,6 +89,46 @@ func (d *ElementCreationOptions) toC(a *arena) *C.margen_element_creation_option
 	}
 	out := (*C.margen_element_creation_options)(a.alloc(C.sizeof_margen_element_creation_options))
 	C.margen_element_creation_options_default(out)
+	return out
+}
+
+// EventInit is `dictionary EventInit`.
+//
+// The zero value has every member false and every optional member unset; DefaultEventInit returns the defaults
+// the IDL gives. Pass nil where a *EventInit is wanted to get the defaults.
+type EventInit struct {
+	// Bubbles defaults to false in the IDL.
+	Bubbles bool
+	// Cancelable defaults to false in the IDL.
+	Cancelable bool
+	// Composed defaults to false in the IDL.
+	Composed bool
+}
+
+// DefaultEventInit returns the EventInit that has the defaults the IDL gives its members.
+func DefaultEventInit() EventInit {
+	var a arena
+	defer a.free()
+	defaults := (*C.margen_event_init)(a.alloc(C.sizeof_margen_event_init))
+	C.margen_event_init_default(defaults)
+	result := EventInit{}
+	result.Bubbles = bool(defaults.bubbles)
+	result.Cancelable = bool(defaults.cancelable)
+	result.Composed = bool(defaults.composed)
+	return result
+}
+
+// toC fills the C struct: first with the defaults, by the library, then with this value's members. A nil dictionary is
+// a NULL pointer, which the engine reads as all defaults.
+func (d *EventInit) toC(a *arena) *C.margen_event_init {
+	if d == nil {
+		return nil
+	}
+	out := (*C.margen_event_init)(a.alloc(C.sizeof_margen_event_init))
+	C.margen_event_init_default(out)
+	out.bubbles = C.bool(d.Bubbles)
+	out.cancelable = C.bool(d.Cancelable)
+	out.composed = C.bool(d.Composed)
 	return out
 }
 
@@ -319,33 +319,11 @@ func NodeFrom(other EventTargetLike) *Node {
 	return wrapNode(cast)
 }
 
-// NodeName is `readonly attribute DOMString nodeName`.
+// NodeName is `attribute DOMString nodeName; (getter)`.
 func (self *Node) NodeName() string {
 	out := C.margen_node_node_name((*C.margen_node)(self.obj.ptr))
 	runtime.KeepAlive(self)
 	return takeString(out)
-}
-
-// FirstChild is `readonly attribute Node? firstChild`.
-func (self *Node) FirstChild() *Node {
-	out := C.margen_node_first_child((*C.margen_node)(self.obj.ptr))
-	runtime.KeepAlive(self)
-	return wrapNode(out)
-}
-
-// AppendChild is `[CEReactions] Node appendChild(Node node)`.
-func (self *Node) AppendChild(node NodeLike) (*Node, error) {
-	var a arena
-	defer a.free()
-	a.pin()
-	var out *C.margen_node
-	status := C.margen_node_append_child((*C.margen_node)(self.obj.ptr), (*C.margen_node)(mustHandle(handleOfNode(node), "node")), &out)
-	runtime.KeepAlive(self)
-	runtime.KeepAlive(node)
-	if err := check(status); err != nil {
-		return nil, err
-	}
-	return wrapNode(out), nil
 }
 
 // HasChildNodes is `boolean hasChildNodes()`.
@@ -362,203 +340,26 @@ func (self *Node) HasChildNodes() (bool, error) {
 	return bool(out), nil
 }
 
-// ElementLike is what the API takes where the web platform takes Element: a *Element, or a pointer
-// to any interface that extends it.
-type ElementLike interface {
-	AsElement() *Element
-}
-
-// Element is the `Element` interface (`margen_element`).
-//
-// It extends Node: everything Node has is available on it directly.
-type Element struct {
-	Node
-}
-
-// AsElement returns the receiver as *Element; it is what makes a pointer to any interface that extends
-// Element usable as a ElementLike.
-func (self *Element) AsElement() *Element {
-	return self
-}
-
-// handleOfElement is the engine handle behind a ElementLike, or nil.
-func handleOfElement(value ElementLike) unsafe.Pointer {
-	if value == nil {
-		return nil
-	}
-	target := value.AsElement()
-	if target == nil {
-		return nil
-	}
-	return target.obj.ptr
-}
-
-// wrapElement takes over one reference to an engine object. A NULL handle becomes nil.
-func wrapElement(handle *C.margen_element) *Element {
-	if handle == nil {
-		return nil
-	}
-	wrapper := &Element{}
-	wrapper.obj = newObject(unsafe.Pointer(handle), releaseEventTarget)
-	return wrapper
-}
-
-// ElementFrom returns the same object seen through the Element interface, or nil if it does not have it.
-func ElementFrom(other EventTargetLike) *Element {
-	target := handleOfEventTarget(other)
-	if target == nil {
-		return nil
-	}
-	cast := C.margen_element_downcast((*C.margen_event_target)(target))
-	if cast != nil {
-		cast = C.margen_element_retain(cast)
-	}
-	runtime.KeepAlive(other) // the cast borrows its reference until the retain
-	if cast == nil {
-		return nil
-	}
-	return wrapElement(cast)
-}
-
-// TagName is `readonly attribute DOMString tagName`.
-func (self *Element) TagName() string {
-	out := C.margen_element_tag_name((*C.margen_element)(self.obj.ptr))
+// FirstChild is `attribute Node? firstChild; (getter)`.
+func (self *Node) FirstChild() *Node {
+	out := C.margen_node_first_child((*C.margen_node)(self.obj.ptr))
 	runtime.KeepAlive(self)
-	return takeString(out)
+	return wrapNode(out)
 }
 
-// Id is `[CEReactions, Reflect] attribute DOMString id`.
-func (self *Element) Id() string {
-	out := C.margen_element_id((*C.margen_element)(self.obj.ptr))
-	runtime.KeepAlive(self)
-	return takeString(out)
-}
-
-// SetId is `[CEReactions, Reflect] attribute DOMString id`.
-func (self *Element) SetId(value string) error {
+// AppendChild is `Node appendChild(Node node)`.
+func (self *Node) AppendChild(node NodeLike) (*Node, error) {
 	var a arena
 	defer a.free()
 	a.pin()
-	status := C.margen_element_set_id((*C.margen_element)(self.obj.ptr), a.str(value))
+	var out *C.margen_node
+	status := C.margen_node_append_child((*C.margen_node)(self.obj.ptr), (*C.margen_node)(mustHandle(handleOfNode(node), "node")), &out)
 	runtime.KeepAlive(self)
-	return check(status)
-}
-
-// GetAttribute is `DOMString? getAttribute(DOMString qualifiedName)`.
-func (self *Element) GetAttribute(qualifiedName string) (*string, error) {
-	var a arena
-	defer a.free()
-	a.pin()
-	var out C.margen_string
-	status := C.margen_element_get_attribute((*C.margen_element)(self.obj.ptr), a.str(qualifiedName), &out)
-	runtime.KeepAlive(self)
+	runtime.KeepAlive(node)
 	if err := check(status); err != nil {
 		return nil, err
 	}
-	return takeNullableString(out), nil
-}
-
-// SetAttribute is `[CEReactions] undefined setAttribute(DOMString qualifiedName, DOMString value)`.
-func (self *Element) SetAttribute(qualifiedName string, value string) error {
-	var a arena
-	defer a.free()
-	a.pin()
-	status := C.margen_element_set_attribute((*C.margen_element)(self.obj.ptr), a.str(qualifiedName), a.str(value))
-	runtime.KeepAlive(self)
-	return check(status)
-}
-
-// ClassList is `[SameObject, PutForwards=value] readonly attribute DOMTokenList classList`.
-func (self *Element) ClassList() *DOMTokenList {
-	out := C.margen_element_class_list((*C.margen_element)(self.obj.ptr))
-	runtime.KeepAlive(self)
-	return wrapDOMTokenList(out)
-}
-
-// DocumentLike is what the API takes where the web platform takes Document: a *Document, or a pointer
-// to any interface that extends it.
-type DocumentLike interface {
-	AsDocument() *Document
-}
-
-// Document is the `Document` interface (`margen_document`).
-//
-// It extends Node: everything Node has is available on it directly.
-type Document struct {
-	Node
-}
-
-// AsDocument returns the receiver as *Document; it is what makes a pointer to any interface that extends
-// Document usable as a DocumentLike.
-func (self *Document) AsDocument() *Document {
-	return self
-}
-
-// handleOfDocument is the engine handle behind a DocumentLike, or nil.
-func handleOfDocument(value DocumentLike) unsafe.Pointer {
-	if value == nil {
-		return nil
-	}
-	target := value.AsDocument()
-	if target == nil {
-		return nil
-	}
-	return target.obj.ptr
-}
-
-// wrapDocument takes over one reference to an engine object. A NULL handle becomes nil.
-func wrapDocument(handle *C.margen_document) *Document {
-	if handle == nil {
-		return nil
-	}
-	wrapper := &Document{}
-	wrapper.obj = newObject(unsafe.Pointer(handle), releaseEventTarget)
-	return wrapper
-}
-
-// DocumentFrom returns the same object seen through the Document interface, or nil if it does not have it.
-func DocumentFrom(other EventTargetLike) *Document {
-	target := handleOfEventTarget(other)
-	if target == nil {
-		return nil
-	}
-	cast := C.margen_document_downcast((*C.margen_event_target)(target))
-	if cast != nil {
-		cast = C.margen_document_retain(cast)
-	}
-	runtime.KeepAlive(other) // the cast borrows its reference until the retain
-	if cast == nil {
-		return nil
-	}
-	return wrapDocument(cast)
-}
-
-// NewDocument is `[CallWith=CurrentDocument] constructor()`.
-func NewDocument(document DocumentLike) (*Document, error) {
-	var a arena
-	defer a.free()
-	a.pin()
-	var out *C.margen_document
-	status := C.margen_document_new((*C.margen_document)(handleOfDocument(document)), &out)
-	runtime.KeepAlive(document)
-	if err := check(status); err != nil {
-		return nil, err
-	}
-	return wrapDocument(out), nil
-}
-
-// CreateElement is `[CEReactions] Element createElement(DOMString localName, optional (DOMString or ElementCreationOptions) options = {})`.
-func (self *Document) CreateElement(localName string, options StringOrElementCreationOptions) (*Element, error) {
-	var a arena
-	defer a.free()
-	a.pin()
-	var out *C.margen_element
-	status := C.margen_document_create_element((*C.margen_document)(self.obj.ptr), a.str(localName), toCStringOrElementCreationOptions(options, &a), &out)
-	runtime.KeepAlive(self)
-	if err := check(status); err != nil {
-		return nil, err
-	}
-	return wrapElement(out), nil
+	return wrapNode(out), nil
 }
 
 // EventLike is what the API takes where the web platform takes Event: a *Event, or a pointer
@@ -622,92 +423,25 @@ func NewEvent(type_ string, eventInitDict *EventInit) (*Event, error) {
 	return wrapEvent(out), nil
 }
 
-// Type is `readonly attribute DOMString type`.
+// Type is `attribute DOMString type; (getter)`.
 func (self *Event) Type() string {
 	out := C.margen_event_type((*C.margen_event)(self.obj.ptr))
 	runtime.KeepAlive(self)
 	return takeString(out)
 }
 
-// Bubbles is `readonly attribute boolean bubbles`.
-func (self *Event) Bubbles() bool {
-	out := C.margen_event_bubbles((*C.margen_event)(self.obj.ptr))
-	runtime.KeepAlive(self)
-	return bool(out)
-}
-
-// CurrentTarget is `readonly attribute EventTarget? currentTarget`.
+// CurrentTarget is `attribute EventTarget? currentTarget; (getter)`.
 func (self *Event) CurrentTarget() *EventTarget {
 	out := C.margen_event_current_target((*C.margen_event)(self.obj.ptr))
 	runtime.KeepAlive(self)
 	return wrapEventTarget(out)
 }
 
-// EventListenerLike is what the API takes where the web platform takes EventListener: a *EventListener, or a pointer
-// to any interface that extends it.
-type EventListenerLike interface {
-	AsEventListener() *EventListener
-}
-
-// EventListener is the `EventListener` interface (`margen_event_listener`).
-type EventListener struct {
-	obj *object
-}
-
-// AsEventListener returns the receiver as *EventListener; it is what makes a pointer to any interface that extends
-// EventListener usable as a EventListenerLike.
-func (self *EventListener) AsEventListener() *EventListener {
-	return self
-}
-
-// releaseEventListener is the C function that drops a reference, for every interface that extends EventListener.
-var releaseEventListener = unsafe.Pointer(C.margen_event_listener_release)
-
-// Equals reports whether other is the same engine object as the receiver. Two wrappers of one object are different Go
-// values, so == on the pointers does not tell.
-func (self *EventListener) Equals(other EventListenerLike) bool {
-	return other != nil && self.obj.ptr == handleOfEventListener(other)
-}
-
-// handleOfEventListener is the engine handle behind a EventListenerLike, or nil.
-func handleOfEventListener(value EventListenerLike) unsafe.Pointer {
-	if value == nil {
-		return nil
-	}
-	target := value.AsEventListener()
-	if target == nil {
-		return nil
-	}
-	return target.obj.ptr
-}
-
-// wrapEventListener takes over one reference to an engine object. A NULL handle becomes nil.
-func wrapEventListener(handle *C.margen_event_listener) *EventListener {
-	if handle == nil {
-		return nil
-	}
-	wrapper := &EventListener{}
-	wrapper.obj = newObject(unsafe.Pointer(handle), releaseEventListener)
-	return wrapper
-}
-
-// NewEventListener makes the EventListener that calls a Go function (`callback interface EventListener { undefined handleEvent(Event event); }`).
-//
-// The function is called, on the goroutine whose call caused the event, each time the engine calls the listener. A panic in it is reported
-// (SetCallbackPanicHandler) and does not stop the engine. The listener stays alive while it is attached to a target;
-// do not let the function hold a reference to that target, or the pair is never freed (docs/BINDINGS.md, section 2).
-func NewEventListener(callback func(event_ *Event)) *EventListener {
-	return wrapEventListener(C.margen_go_event_listener_new(registerCallback(callback)))
-}
-
-// Called by the engine through dom_bridge.c. The argument handles are borrowed, so the wrappers take a reference of
-// their own and may be kept after the callback returns.
-//
-//export goEventListenerHandleEvent
-func goEventListenerHandleEvent(userData C.uintptr_t, event_ *C.margen_event) {
-	callback := callbackOf[func(*Event)](userData)
-	wrapped_event := wrapEvent(C.margen_event_retain(event_))
-	callGuarded(func() { callback(wrapped_event) })
+// Bubbles is `attribute boolean bubbles; (getter)`.
+func (self *Event) Bubbles() bool {
+	out := C.margen_event_bubbles((*C.margen_event)(self.obj.ptr))
+	runtime.KeepAlive(self)
+	return bool(out)
 }
 
 // DOMTokenListLike is what the API takes where the web platform takes DOMTokenList: a *DOMTokenList, or a pointer
@@ -758,21 +492,14 @@ func wrapDOMTokenList(handle *C.margen_dom_token_list) *DOMTokenList {
 	return wrapper
 }
 
-// Length is `readonly attribute unsigned long length`.
+// Length is `attribute unsigned long length; (getter)`.
 func (self *DOMTokenList) Length() uint32 {
 	out := C.margen_dom_token_list_length((*C.margen_dom_token_list)(self.obj.ptr))
 	runtime.KeepAlive(self)
 	return uint32(out)
 }
 
-// Value is `[CEReactions] stringifier attribute DOMString value`.
-func (self *DOMTokenList) Value() string {
-	out := C.margen_dom_token_list_value((*C.margen_dom_token_list)(self.obj.ptr))
-	runtime.KeepAlive(self)
-	return takeString(out)
-}
-
-// Add is `[CEReactions] undefined add(DOMString... tokens)`.
+// Add is `undefined add(DOMString... tokens)`.
 func (self *DOMTokenList) Add(tokens ...string) error {
 	var a arena
 	defer a.free()
@@ -780,4 +507,277 @@ func (self *DOMTokenList) Add(tokens ...string) error {
 	status := C.margen_dom_token_list_add((*C.margen_dom_token_list)(self.obj.ptr), a.strSlice(tokens))
 	runtime.KeepAlive(self)
 	return check(status)
+}
+
+// Value is `attribute DOMString value; (getter)`.
+func (self *DOMTokenList) Value() string {
+	out := C.margen_dom_token_list_value((*C.margen_dom_token_list)(self.obj.ptr))
+	runtime.KeepAlive(self)
+	return takeString(out)
+}
+
+// DocumentLike is what the API takes where the web platform takes Document: a *Document, or a pointer
+// to any interface that extends it.
+type DocumentLike interface {
+	AsDocument() *Document
+}
+
+// Document is the `Document` interface (`margen_document`).
+//
+// It extends Node: everything Node has is available on it directly.
+type Document struct {
+	Node
+}
+
+// AsDocument returns the receiver as *Document; it is what makes a pointer to any interface that extends
+// Document usable as a DocumentLike.
+func (self *Document) AsDocument() *Document {
+	return self
+}
+
+// handleOfDocument is the engine handle behind a DocumentLike, or nil.
+func handleOfDocument(value DocumentLike) unsafe.Pointer {
+	if value == nil {
+		return nil
+	}
+	target := value.AsDocument()
+	if target == nil {
+		return nil
+	}
+	return target.obj.ptr
+}
+
+// wrapDocument takes over one reference to an engine object. A NULL handle becomes nil.
+func wrapDocument(handle *C.margen_document) *Document {
+	if handle == nil {
+		return nil
+	}
+	wrapper := &Document{}
+	wrapper.obj = newObject(unsafe.Pointer(handle), releaseEventTarget)
+	return wrapper
+}
+
+// DocumentFrom returns the same object seen through the Document interface, or nil if it does not have it.
+func DocumentFrom(other EventTargetLike) *Document {
+	target := handleOfEventTarget(other)
+	if target == nil {
+		return nil
+	}
+	cast := C.margen_document_downcast((*C.margen_event_target)(target))
+	if cast != nil {
+		cast = C.margen_document_retain(cast)
+	}
+	runtime.KeepAlive(other) // the cast borrows its reference until the retain
+	if cast == nil {
+		return nil
+	}
+	return wrapDocument(cast)
+}
+
+// NewDocument is `constructor()`.
+func NewDocument(document DocumentLike) (*Document, error) {
+	var a arena
+	defer a.free()
+	a.pin()
+	var out *C.margen_document
+	status := C.margen_document_new((*C.margen_document)(handleOfDocument(document)), &out)
+	runtime.KeepAlive(document)
+	if err := check(status); err != nil {
+		return nil, err
+	}
+	return wrapDocument(out), nil
+}
+
+// CreateElement is `Element createElement(DOMString localName, optional (DOMString or ElementCreationOptions) options = {})`.
+func (self *Document) CreateElement(localName string, options StringOrElementCreationOptions) (*Element, error) {
+	var a arena
+	defer a.free()
+	a.pin()
+	var out *C.margen_element
+	status := C.margen_document_create_element((*C.margen_document)(self.obj.ptr), a.str(localName), toCStringOrElementCreationOptions(options, &a), &out)
+	runtime.KeepAlive(self)
+	if err := check(status); err != nil {
+		return nil, err
+	}
+	return wrapElement(out), nil
+}
+
+// ElementLike is what the API takes where the web platform takes Element: a *Element, or a pointer
+// to any interface that extends it.
+type ElementLike interface {
+	AsElement() *Element
+}
+
+// Element is the `Element` interface (`margen_element`).
+//
+// It extends Node: everything Node has is available on it directly.
+type Element struct {
+	Node
+}
+
+// AsElement returns the receiver as *Element; it is what makes a pointer to any interface that extends
+// Element usable as a ElementLike.
+func (self *Element) AsElement() *Element {
+	return self
+}
+
+// handleOfElement is the engine handle behind a ElementLike, or nil.
+func handleOfElement(value ElementLike) unsafe.Pointer {
+	if value == nil {
+		return nil
+	}
+	target := value.AsElement()
+	if target == nil {
+		return nil
+	}
+	return target.obj.ptr
+}
+
+// wrapElement takes over one reference to an engine object. A NULL handle becomes nil.
+func wrapElement(handle *C.margen_element) *Element {
+	if handle == nil {
+		return nil
+	}
+	wrapper := &Element{}
+	wrapper.obj = newObject(unsafe.Pointer(handle), releaseEventTarget)
+	return wrapper
+}
+
+// ElementFrom returns the same object seen through the Element interface, or nil if it does not have it.
+func ElementFrom(other EventTargetLike) *Element {
+	target := handleOfEventTarget(other)
+	if target == nil {
+		return nil
+	}
+	cast := C.margen_element_downcast((*C.margen_event_target)(target))
+	if cast != nil {
+		cast = C.margen_element_retain(cast)
+	}
+	runtime.KeepAlive(other) // the cast borrows its reference until the retain
+	if cast == nil {
+		return nil
+	}
+	return wrapElement(cast)
+}
+
+// TagName is `attribute DOMString tagName; (getter)`.
+func (self *Element) TagName() string {
+	out := C.margen_element_tag_name((*C.margen_element)(self.obj.ptr))
+	runtime.KeepAlive(self)
+	return takeString(out)
+}
+
+// Id is `attribute DOMString id; (getter)`.
+func (self *Element) Id() string {
+	out := C.margen_element_id((*C.margen_element)(self.obj.ptr))
+	runtime.KeepAlive(self)
+	return takeString(out)
+}
+
+// SetId is `attribute DOMString id; (setter)`.
+func (self *Element) SetId(value string) error {
+	var a arena
+	defer a.free()
+	a.pin()
+	status := C.margen_element_set_id((*C.margen_element)(self.obj.ptr), a.str(value))
+	runtime.KeepAlive(self)
+	return check(status)
+}
+
+// ClassList is `attribute DOMTokenList classList; (getter)`.
+func (self *Element) ClassList() *DOMTokenList {
+	out := C.margen_element_class_list((*C.margen_element)(self.obj.ptr))
+	runtime.KeepAlive(self)
+	return wrapDOMTokenList(out)
+}
+
+// GetAttribute is `DOMString? getAttribute(DOMString qualifiedName)`.
+func (self *Element) GetAttribute(qualifiedName string) (*string, error) {
+	var a arena
+	defer a.free()
+	a.pin()
+	var out C.margen_string
+	status := C.margen_element_get_attribute((*C.margen_element)(self.obj.ptr), a.str(qualifiedName), &out)
+	runtime.KeepAlive(self)
+	if err := check(status); err != nil {
+		return nil, err
+	}
+	return takeNullableString(out), nil
+}
+
+// SetAttribute is `undefined setAttribute(DOMString qualifiedName, (TrustedType or DOMString) value)`.
+func (self *Element) SetAttribute(qualifiedName string, value string) error {
+	var a arena
+	defer a.free()
+	a.pin()
+	status := C.margen_element_set_attribute((*C.margen_element)(self.obj.ptr), a.str(qualifiedName), a.str(value))
+	runtime.KeepAlive(self)
+	return check(status)
+}
+
+// EventListenerLike is what the API takes where the web platform takes EventListener: a *EventListener, or a pointer
+// to any interface that extends it.
+type EventListenerLike interface {
+	AsEventListener() *EventListener
+}
+
+// EventListener is the `EventListener` interface (`margen_event_listener`).
+type EventListener struct {
+	obj *object
+}
+
+// AsEventListener returns the receiver as *EventListener; it is what makes a pointer to any interface that extends
+// EventListener usable as a EventListenerLike.
+func (self *EventListener) AsEventListener() *EventListener {
+	return self
+}
+
+// releaseEventListener is the C function that drops a reference, for every interface that extends EventListener.
+var releaseEventListener = unsafe.Pointer(C.margen_event_listener_release)
+
+// Equals reports whether other is the same engine object as the receiver. Two wrappers of one object are different Go
+// values, so == on the pointers does not tell.
+func (self *EventListener) Equals(other EventListenerLike) bool {
+	return other != nil && self.obj.ptr == handleOfEventListener(other)
+}
+
+// handleOfEventListener is the engine handle behind a EventListenerLike, or nil.
+func handleOfEventListener(value EventListenerLike) unsafe.Pointer {
+	if value == nil {
+		return nil
+	}
+	target := value.AsEventListener()
+	if target == nil {
+		return nil
+	}
+	return target.obj.ptr
+}
+
+// wrapEventListener takes over one reference to an engine object. A NULL handle becomes nil.
+func wrapEventListener(handle *C.margen_event_listener) *EventListener {
+	if handle == nil {
+		return nil
+	}
+	wrapper := &EventListener{}
+	wrapper.obj = newObject(unsafe.Pointer(handle), releaseEventListener)
+	return wrapper
+}
+
+// NewEventListener makes the EventListener that calls a Go function (`callback interface EventListener`).
+//
+// The function is called, on the goroutine whose call caused the event, each time the engine calls the listener. A panic in it is reported
+// (SetCallbackPanicHandler) and does not stop the engine. The listener stays alive while it is attached to a target;
+// do not let the function hold a reference to that target, or the pair is never freed (docs/BINDINGS.md, section 2).
+func NewEventListener(callback func(event_ *Event)) *EventListener {
+	return wrapEventListener(C.margen_go_event_listener_new(registerCallback(callback)))
+}
+
+// Called by the engine through dom_bridge.c. The argument handles are borrowed, so the wrappers take a reference of
+// their own and may be kept after the callback returns.
+//
+//export goEventListenerHandleEvent
+func goEventListenerHandleEvent(userData C.uintptr_t, event_ *C.margen_event) {
+	callback := callbackOf[func(*Event)](userData)
+	wrapped_event := wrapEvent(C.margen_event_retain(event_))
+	callGuarded(func() { callback(wrapped_event) })
 }

@@ -1,22 +1,19 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 
-import { DomException, InvalidCharacterError, Window } from "margen";
+import { DOMException, Window } from "margen";
 
-const { document } = new Window();
+const { document } = new Window({ html: "<ul><li>Lemon</li></ul>" });
 
 try {
-  document.createElement("not a name");
+  document.querySelector("li[");
 } catch (error) {
-  console.log(error instanceof InvalidCharacterError, error.name, error.code);
+  console.log(error.name, error.code);
 }
 
-const card = document.createElement("article");
-const title = document.createElement("h2");
-card.appendChild(title);
-
+const list = document.querySelector("ul");
 try {
-  title.appendChild(card);
+  list.firstChild.append(list);
 } catch (error) {
-  console.log(error instanceof DomException, error.name);
+  console.log(error instanceof DOMException, error.name);
 }

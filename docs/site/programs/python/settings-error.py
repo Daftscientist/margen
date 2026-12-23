@@ -6,4 +6,4 @@ import margen
 try:
     margen.Window(color_scheme="sepia")
 except TypeError as error:
-    print(type(error).__name__, isinstance(error, margen.DomException))
+    print(type(error).__name__, isinstance(error, margen.DOMException))
