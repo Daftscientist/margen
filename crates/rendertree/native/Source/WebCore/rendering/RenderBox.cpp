@@ -38,6 +38,7 @@
 #include "HTMLHtmlElement.h"
 #include "HTMLNames.h"
 #include "LocalFrameViewBase.h"
+#include "PositionedLayoutConstraints.h"
 #include "RenderAncestorIterator.h"
 #include "RenderBlockInlines.h"
 #include "RenderBoxFragmentInfo.h"
