@@ -12,13 +12,13 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 ### Cause
 
-The tests of CSS Ruby beside overhang: the anonymous boxes a ruby makes, `ruby-align` when the base is wider, lines that break inside a base, white space between bases, and `ruby-merge`, which is not in `CSSProperties.json`. Many depend on the pairing of the group above.
+The tests of CSS Ruby beside overhang: the anonymous boxes a ruby makes, `ruby-align` when the base is wider, lines that break inside a base, white space between bases, and `ruby-merge`, which is not in `CSSProperties.json`. Many depend on pairing (group 190).
 
 Examples: `css/css-ruby/break-within-bases/basic.html`, `css/css-ruby/ruby-box-generation-002.html`.
 
 ### Brief
 
-1. Do it after the pairing group and run the tests again.
+1. Do it after group 190 and run the tests again.
 2. Then sort by cause: alignment, breaks and white space are separate.
 
 ### Done when
