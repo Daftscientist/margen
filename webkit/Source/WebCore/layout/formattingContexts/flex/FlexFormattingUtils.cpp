@@ -583,6 +583,12 @@ bool FlexFormattingUtils::isMultiline(const RenderFlexibleBox& flexBox)
     return flexBox.style().flexWrap() != FlexWrap::NoWrap;
 }
 
+bool FlexFormattingUtils::isCollapsedFlexItem(const RenderFlexibleBox& flexBox, const RenderBox& flexItem)
+{
+    // The items of a collapsed container inherit the value. Nothing of that container is visible, so lay it out like a hidden one.
+    return flexItem.style().visibility() == Visibility::Collapse && flexBox.style().visibility() != Visibility::Collapse;
+}
+
 Style::FlexBasis FlexFormattingUtils::flexBasisForFlexItem(const RenderFlexibleBox& flexBox, const RenderBox& flexItem)
 {
     auto flexBasis = flexItem.style().flexBasis();

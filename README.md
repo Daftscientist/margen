@@ -20,7 +20,7 @@
   <a href="LICENSE.md"><img alt="Licence: per file, MIT OR Apache-2.0 for Margen's own code" src="https://img.shields.io/badge/license-per_file%3B_MIT_OR_Apache--2.0_for_our_own_code-536F0A?labelColor=181B17"></a>
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="WPT conformance 94.7%: 21,600 of 22,820 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-94.7%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT conformance 95.4%: 21,760 of 22,820 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-95.4%25-536F0A?labelColor=181B17"></a>
   <a href="#web-platform-tests-results"><img alt="WPT coverage 25.6%: 10,486 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-25.6%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
@@ -119,8 +119,8 @@ A curated subset of [web-platform-tests](https://web-platform-tests.org/), run a
 | HTML elements and rendering | 0 | 0 | n/a | 0 | 2,666 | 0.0% |
 | CSS selectors | 449 | 491 | 91.4% | 247 | 1,127 | 21.9% |
 | CSS cascade, values and syntax | 401 | 417 | 96.2% | 409 | 1,860 | 22.0% |
-| CSS block and inline layout | 5,312 | 5,526 | 96.1% | 3,242 | 11,569 | 28.0% |
-| CSS flexbox, grid, tables and columns | 3,979 | 4,297 | 92.6% | 3,128 | 7,149 | 43.8% |
+| CSS block and inline layout | 5,330 | 5,526 | 96.5% | 3,242 | 11,569 | 28.0% |
+| CSS flexbox, grid, tables and columns | 4,121 | 4,297 | 95.9% | 3,128 | 7,149 | 43.8% |
 | CSS text and fonts | 1,583 | 1,586 | 99.8% | 178 | 4,525 | 3.9% |
 | CSS painting and effects | 3,395 | 3,825 | 88.8% | 2,550 | 5,818 | 43.8% |
 | Animations and transitions | 2,666 | 2,713 | 98.3% | 99 | 1,751 | 5.7% |
@@ -128,9 +128,9 @@ A curated subset of [web-platform-tests](https://web-platform-tests.org/), run a
 | SVG | 911 | 1,061 | 85.9% | 631 | 883 | 71.5% |
 | Events, selection and observers | 0 | 0 | n/a | 0 | 835 | 0.0% |
 | Images | 0 | 0 | n/a | 0 | 68 | 0.0% |
-| **All** | **21,600** | **22,820** | **94.7%** | **10,486** | **41,030** | **25.6%** |
+| **All** | **21,760** | **22,820** | **95.4%** | **10,486** | **41,030** | **25.6%** |
 
-Measured on 2026-12-23 at commit [`b796c1a7`](https://github.com/Daftscientist/margen/commit/b796c1a710d7d2aae56e46c2d9fc1c21d0476214), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
+Measured on 2026-12-23 at commit [`52d3d457`](https://github.com/Daftscientist/margen/commit/52d3d45738de3e5cc4d7fa5c81feba0b9156119e), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 </details>

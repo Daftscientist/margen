@@ -615,7 +615,7 @@ The generated web API is compiled into `domtree`, `markdom` and `cssstyle`; the 
 | `getComputedStyle` in Python and Bun | `CSSStyleDeclaration` is not in the sample, so their `Window` has no `get_computed_style` / `getComputedStyle` yet; Rust, C and C++ have it | the same follow-up package |
 | ~~The `Layout` engine on the `Window`~~ | ~~`Layout` is refused with `NotSupportedError`; the window runs `Style` only.~~ Done 2026-12-22: a window with `Style` and `Layout` answers an element's geometry from `boxlayout`. What it does not answer is in "The Layout engine on the Window" below | |
 | The output functions: `boxes`, `record`, `rasterize` | Not built. Removed when the window drives the painting crates | the package that joins the painting crates to the window |
-| Fonts on the `Window`, bundled by default | The window takes no `fonts` and installs no font backend, so every font is an empty face with zero metrics (see dep-diet above): computed styles that need font metrics (`ex`, `ch`, `font-size-adjust`) come out as if the font had none. DECISIONS 2026-12-21 asks for Margen's bundled fonts by default. Removed with a `fonts` setting and a bundled font set in the `margen` package | the textshape fonts package |
+| Fonts on the `Window`, bundled by default | Since 2026-12-22 the `margen` crate installs `textshape` with the fonts Margen bundles, so text and font metrics come from them. The window still takes no `fonts`, so a program cannot choose others. Removed with a `fonts` setting | the textshape fonts package |
 | The loader hook on the `Window` | Nothing is loaded (inline `<style>`, `style` attributes and `data:` URLs apply), which is the decided default; there is no way yet to pass a `load` hook (DECISIONS 2026-12-21, "no browser layer") | the loader package |
 | One package per crate | `margen` holds the `Window`, the DOM, the HTML elements and the CSSOM, and `Style` is `margen.Style` in Python and Bun, not `margen.cssstyle.Style` and `@margen/cssstyle`. The libraries are one `libmargen.so`, not one per crate | ~~the packaging package~~ **Settled 2026-12-22** by the distribution package: a release is one package per language, not one per crate, because the library is one file ([DECISIONS.md](DECISIONS.md), "2026-12-22: distribution"). A split would need `libmargen` to be several libraries |
 | Examples in Python and Bun are shorter than in the other languages | [`examples/`](../examples/README.md) has the same five tasks in Rust, C, C++, Python and Bun, run against `libmargen` on every pull request ([EXAMPLES.md](EXAMPLES.md)). The Python and Bun ones have no `query_selector`, `text_content`, `style`, `children` or `get_computed_style` to call, so "parse and read" walks `first_child` of a page that starts with `<html>`, "change the document" builds a card from an empty window, and there is no "computed style" example. Nothing works around the gap. Removed when the packages are generated from the full API: the Python and Bun examples then become the Rust, C and C++ ones | the same follow-up package, "bindings-full-api" |
@@ -787,7 +787,6 @@ These values parse, compute and serialize as the specifications say, and the web
 | `font-synthesis-position` | Superscript and subscript glyphs are not synthesized for a font that lacks them, whatever the value. Removed when `textshape` synthesizes them. |
 | `scroll-marker-group`, `scroll-target-group`, `scroll-axis-lock` | No scroll markers, no `::scroll-marker` or `::scroll-marker-group` boxes, no target groups, and scrolling does not lock to an axis. Removed when the features are built. |
 | `text-fit` | Text keeps its font size; no line is grown or shrunk to its container. Removed when inline layout fits lines. |
-| `column-height`, `column-wrap` | Multicolumn layout takes the column height from `height` and `max-height` and makes one row of columns. Removed when it lays out rows of columns (CSS Multicol 2). |
 | `word-space-transform` | Spaces are neither inserted, removed nor replaced. Removed when text layout transforms them. |
 | `word-break: auto-phrase` and `manual` | `auto-phrase` breaks lines between words, as ICU finds no phrase boundaries. `manual` is laid out as `normal`, so Thai, Lao and Khmer text is still broken with the dictionary. Removed when line breaking handles them. |
 | `text-align: justify-all` | Computes to `justify` and aligns as `justify`: the last line is not justified, because `text-align` does not set `text-align-last`. Removed when it does. |
@@ -885,9 +884,25 @@ Scope that SVG leaves out. Nothing was stubbed to draw it. What works, and the s
 | `<tref>` before the text it refers to | Stays empty. WebKit updates it through DOM mutation events (`SVGTRefTargetEventListener`), which are off by default (`MutationEventsEnabled`), in WebKitGTK too. A `<tref>` after its text works. SVG 2 has no `<tref>`. Removed if the element gets another way to follow its text. |
 | The CSS property `d` | Off, as WebKit ships it (`CSSDPropertyEnabled`). The `d` attribute works. Removed if WebKit turns it on. |
 
+## Multi-column, flexbox, tables and positioning (2026-12-22)
+
+What the engine does in another way than the specification. Every failing web-platform-test is in a group of the [conformance gap list](plans/conformance-gaps.md), and the reasons for the first three rows are in [DECISIONS.md](DECISIONS.md#2026-12-22-multi-column-flexbox-tables-and-positioning-rows-of-columns-and-what-stays-webkits-way).
+
+| What | Status |
+|---|---|
+| A box that cannot be split and is taller than its column | It is cut at the end of the column and goes on in the next one, where it should overflow in one piece. Removed by [group 103](plans/gaps/css-multicol-unsplittable-boxes.md). |
+| `orphans`, `widows` and `break-inside: avoid` when no break can keep them all | The break is made where the content does not fit; an earlier and better place is not looked for. Removed by [group 104](plans/gaps/css-multicol-break-priorities.md). |
+| `column-span: all` inside a box with a height, a margin, an opacity or a forced break | The parent of the spanner is not split at the spanner, so its height and margins count in the wrong place. Removed by [group 105](plans/gaps/css-multicol-nested-spanners.md). |
+| `box-decoration-break: clone` on a block | Works as `slice`; for inline boxes it works. Removed by [group 107](plans/gaps/css-multicol-decoration-clone.md). |
+| `column-fill: auto` with a `max-height` when a table, a flex container or a grid is split between columns | The column that it is split in counts as full, so the container can be taller than its tallest column. Removed when the search for the tallest column looks into these boxes. |
+| `column-fill: auto` with a `max-height`, when the last column holds a box moved by `position: relative`, or ends in a margin after content that cannot be split | The offset or the margin counts as content, so the container can be taller than its tallest column. Removed when only in-flow content counts there. |
+| `flex-wrap: balance`, `flex-line-count` | Do not parse. Removed by [group 120](plans/gaps/css-flex-wrap-balance.md). |
+| `columns` with a column height (`columns: 2 / 10em`) | Does not parse; `column-height` alone does. Removed by [group 106](plans/gaps/css-multicol-columns-shorthand-height.md). |
+| Static position of an absolutely positioned box in text of the other direction | At the edge that belongs to the direction of the container. Removed by [group 121](plans/gaps/css-position-static-position-rtl.md). |
+
 ## The Layout engine on the Window (2026-12-22)
 
-A `Window` whose engines are `Style` and `Layout` answers `getBoundingClientRect()`, `getClientRects()`, `offsetParent`, `offset*`, `client*` and `scroll*` from `boxlayout`, in Rust, C, C++, Python and Bun ([DECISIONS.md](DECISIONS.md), "the Window runs Layout"). Nothing was stubbed to make it link or pass. In a window, a member that is not answered yet fails with `NotSupportedError` and says why; it never returns the zeros of an element that is not displayed.
+A `Window` whose engines are `Style` and `Layout` answers `getBoundingClientRect()`, `getClientRects()`, `offsetParent`, `offset*`, `client*` and `scroll*` from `boxlayout`, in Rust, C, C++, Python and Bun ([DECISIONS.md](DECISIONS.md), "the Window runs Layout"). Nothing was stubbed to make it link or pass. In a window, a member that is not answered yet fails with `NotSupportedError` and says why, instead of returning the zeros of an element that is not displayed. The one exception is `width` and `height` of an `<img>` (below).
 
 | What | Today | Removed when |
 |---|---|---|

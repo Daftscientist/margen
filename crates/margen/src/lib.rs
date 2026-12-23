@@ -111,9 +111,9 @@ pub mod sys {
 }
 
 /// Starts the engine thread, if it is not running yet, and sets the engine up on it: the name tables, the DOM, the HTML
-/// and XML parsers, the style engine, fonts and the layout engine. Any thread may call it, and any number of times. Returns false only if the engine
-/// cannot run, because a thread of the program's own took the document thread (`margen_wtf::engine::adopt`).
-/// [`Window::new`] calls it for you.
+/// and XML parsers, the style engine, fonts and the layout engine. Any thread may call it, and any number of times.
+/// Returns false only if the engine cannot run, because a thread of the program's own took the document thread
+/// (`margen_wtf::engine::adopt`). [`Window::new`] calls it for you.
 pub fn init() -> bool {
     // The set-up runs on the engine thread, whichever thread asks (this one, if the program gave it the engine with
     // margen_init_document_thread). The markup layer brings the DOM and the name tables; the style layer the SVG

@@ -263,7 +263,7 @@ The examples use only the public API. Where a package does not have a member of 
 |---|---|
 | **Python and Bun bind a sample of the API**: about 20 members of 7 interfaces (the window, `create_element`, `append_child`, `first_child`, attributes, `class_list`, events). They have no `query_selector`, `text_content`, `style`, `get_computed_style` or `children` | Parse and Change are shortened as described above, and there is no Computed style example. When the packages are generated from the full API, these examples become the Rust, C and C++ ones in Python and Bun |
 | **No boxes, display list or pictures from a `Window`**. The geometry of elements works: with the `Style` and `Layout` engines, `getBoundingClientRect()`, `offsetTop` and the other members answer ([what they do not answer yet](STUBS.md#the-layout-engine-on-the-window-2026-12-22)) | There is no example of geometry yet, and none of pictures from a window. [`html-to-png`](../examples/html-to-png/README.md) goes from HTML to a PNG through the crates directly |
-| **Nothing is loaded** (the loader is planned) and **fonts** are not set on the window | The page carries its style sheet, and no example reads a value that needs font metrics (`ex`, `ch`) |
+| **Nothing is loaded** (the loader is planned) and a window has only Margen's bundled **fonts**: there is no setting to choose others | The page carries its style sheet, and no example reads a value that needs font metrics (`ex`, `ch`) |
 
 ## How the examples are checked
 
