@@ -61,7 +61,7 @@ describe('the library', () => {
   test('a missing addon is reported with what to do', () => {
     // In a child process, so that this process keeps the addon the other tests use.
     const { spawnSync } = require('node:child_process');
-    const child = spawnSync(process.execPath, ['-e', "require('./lib/runtime').load('/nonexistent/margen.node')"], {
+    const child = spawnSync(process.execPath, ['-e', "require('./lib/node/runtime').load('/nonexistent/margen.node')"], {
       cwd: require('node:path').join(__dirname, '..'),
       encoding: 'utf8',
     });
@@ -197,7 +197,7 @@ describe('errors', () => {
     const document = new margen.Window().document;
     assert.throws(() => document.createElement('not a name'), (error) => {
       assert.ok(error instanceof margen.InvalidCharacterError);
-      assert.ok(error instanceof margen.DomException);
+      assert.ok(error instanceof margen.DOMException);
       assert.ok(error instanceof Error);
       assert.equal(error.code, 5);
       assert.equal(error.name, 'InvalidCharacterError');
@@ -232,9 +232,9 @@ describe('errors', () => {
     assert.equal(classes.value, 'ok');
   });
 
-  test('an unknown code is a plain DomException', () => {
+  test('an unknown code is a plain DOMException', () => {
     const error = require('../lib/errors').errorFor(9999, 'Mystery', 'unknown to these bindings');
-    assert.equal(error.constructor, margen.DomException);
+    assert.equal(error.constructor, margen.DOMException);
     assert.equal(error.code, 9999);
   });
 
@@ -372,7 +372,7 @@ describe('threads', () => {
     let div = document.createElement('div');
     assert.equal(counters.liveObjects(), 2);
     // Another thread drops one reference of the div, as a finalizer on a pool thread would.
-    const { kHandle } = require('../lib/runtime');
+    const { kHandle } = require('../lib/node/runtime');
     counters.releaseFromOtherThread(div[kHandle]);
     assert.equal(counters.pendingReleases(), 0, 'nothing waits in the queue');
     assert.equal(counters.liveObjects(), 2, 'the release dropped the extra reference only');
@@ -462,7 +462,7 @@ describe('promises', () => {
     assert.equal(await element.getAttributeAsync('data-x'), 'héllo');
     assert.equal(await element.getAttributeAsync('missing'), null);
     await assert.rejects(() => document.createElementAsync('two words'), (error) => {
-      assert.ok(error instanceof margen.DomException);
+      assert.ok(error instanceof margen.DOMException);
       assert.equal(error.name, 'InvalidCharacterError');
       return true;
     });

@@ -9,36 +9,7 @@
 
 import CMargen
 
-/// `dictionary EventInit { boolean bubbles = false; boolean cancelable = false; boolean composed = false; }`
-///
-/// A member that is left out takes the IDL default. An optional member that is nil was left out: the engine then
-/// behaves as if it were absent.
-public struct EventInit {
-    /// Defaults to false.
-    public var `bubbles`: Bool
-    /// Defaults to false.
-    public var `cancelable`: Bool
-    /// Defaults to false.
-    public var `composed`: Bool
-
-    public init(`bubbles`: Bool = false, `cancelable`: Bool = false, `composed`: Bool = false) {
-        self.`bubbles` = `bubbles`
-        self.`cancelable` = `cancelable`
-        self.`composed` = `composed`
-    }
-
-    /// The C struct: first filled with the IDL defaults by the library, then with this value's members.
-    fileprivate func makeC(_ arena: Arena) -> UnsafePointer<margen_event_init> {
-        let native = arena.allocate(margen_event_init.self)
-        margen_event_init_default(native)
-        native.pointee.bubbles = `bubbles`
-        native.pointee.cancelable = `cancelable`
-        native.pointee.composed = `composed`
-        return UnsafePointer(native)
-    }
-}
-
-/// `dictionary AddEventListenerOptions : EventListenerOptions { boolean passive; boolean once = false; } (capture is inherited)`
+/// `dictionary AddEventListenerOptions`
 ///
 /// A member that is left out takes the IDL default. An optional member that is nil was left out: the engine then
 /// behaves as if it were absent.
@@ -70,7 +41,7 @@ public struct AddEventListenerOptions {
     }
 }
 
-/// `dictionary ElementCreationOptions { } (WebKit's has no member the engine reads)`
+/// `dictionary ElementCreationOptions`
 ///
 /// A member that is left out takes the IDL default. An optional member that is nil was left out: the engine then
 /// behaves as if it were absent.
@@ -83,6 +54,35 @@ public struct ElementCreationOptions {
     fileprivate func makeC(_ arena: Arena) -> UnsafePointer<margen_element_creation_options> {
         let native = arena.allocate(margen_element_creation_options.self)
         margen_element_creation_options_default(native)
+        return UnsafePointer(native)
+    }
+}
+
+/// `dictionary EventInit`
+///
+/// A member that is left out takes the IDL default. An optional member that is nil was left out: the engine then
+/// behaves as if it were absent.
+public struct EventInit {
+    /// Defaults to false.
+    public var `bubbles`: Bool
+    /// Defaults to false.
+    public var `cancelable`: Bool
+    /// Defaults to false.
+    public var `composed`: Bool
+
+    public init(`bubbles`: Bool = false, `cancelable`: Bool = false, `composed`: Bool = false) {
+        self.`bubbles` = `bubbles`
+        self.`cancelable` = `cancelable`
+        self.`composed` = `composed`
+    }
+
+    /// The C struct: first filled with the IDL defaults by the library, then with this value's members.
+    fileprivate func makeC(_ arena: Arena) -> UnsafePointer<margen_event_init> {
+        let native = arena.allocate(margen_event_init.self)
+        margen_event_init_default(native)
+        native.pointee.bubbles = `bubbles`
+        native.pointee.cancelable = `cancelable`
+        native.pointee.composed = `composed`
         return UnsafePointer(native)
     }
 }
@@ -208,33 +208,10 @@ public class Node: EventTarget {
         return margen_node_retain(cast)
     }
 
-    /// `readonly attribute DOMString nodeName`
+    /// `attribute DOMString nodeName; (getter)`
     public var `nodeName`: String {
         let native = margen_node_node_name(handle)
         return Runtime.takeString(native)
-    }
-
-    /// `readonly attribute Node? firstChild`
-    public var `firstChild`: Node? {
-        let native = margen_node_first_child(handle)
-        return wrapNode(native)
-    }
-
-    /// `[CEReactions] Node appendChild(Node node)`
-    @discardableResult
-    public func `appendChild`(_ `node`: Node) throws -> Node {
-        let arena = Arena()
-        defer { arena.free() }
-        var result: OpaquePointer? = nil
-        try Runtime.check(margen_node_append_child(handle, `node`.handle, &result))
-        return wrapNode(result)!
-    }
-
-    /// `[CEReactions] Node appendChild(Node node)`, run on the library's actor (`Engine.shared`): the same call, for code that awaits, so the caller's
-    /// thread is free while the engine works. Calls that go through the actor run one at a time.
-    @discardableResult
-    public func `appendChild`(_ `node`: Node) async throws -> Node {
-        return try await Engine.shared.run { try self.`appendChild`(`node`) }
     }
 
     /// `boolean hasChildNodes()`
@@ -253,125 +230,35 @@ public class Node: EventTarget {
     public func `hasChildNodes`() async throws -> Bool {
         return try await Engine.shared.run { try self.`hasChildNodes`() }
     }
+
+    /// `attribute Node? firstChild; (getter)`
+    public var `firstChild`: Node? {
+        let native = margen_node_first_child(handle)
+        return wrapNode(native)
+    }
+
+    /// `Node appendChild(Node node)`
+    @discardableResult
+    public func `appendChild`(_ `node`: Node) throws -> Node {
+        let arena = Arena()
+        defer { arena.free() }
+        var result: OpaquePointer? = nil
+        try Runtime.check(margen_node_append_child(handle, `node`.handle, &result))
+        return wrapNode(result)!
+    }
+
+    /// `Node appendChild(Node node)`, run on the library's actor (`Engine.shared`): the same call, for code that awaits, so the caller's
+    /// thread is free while the engine works. Calls that go through the actor run one at a time.
+    @discardableResult
+    public func `appendChild`(_ `node`: Node) async throws -> Node {
+        return try await Engine.shared.run { try self.`appendChild`(`node`) }
+    }
 }
 
 /// Takes over one reference to an engine object. A NULL handle becomes nil.
 internal func wrapNode(_ handle: OpaquePointer?) -> Node? {
     guard let handle = handle else { return nil }
     return Node(adopting: handle)
-}
-
-/// The `Element` interface (`margen_element`).
-///
-/// It extends `Node`: everything `Node` has is available on it directly.
-public class Element: Node {
-    internal override class func downcastHandle(_ handle: OpaquePointer) -> OpaquePointer? {
-        guard let cast = margen_element_downcast(handle) else { return nil }
-        return margen_element_retain(cast)
-    }
-
-    /// `readonly attribute DOMString tagName`
-    public var `tagName`: String {
-        let native = margen_element_tag_name(handle)
-        return Runtime.takeString(native)
-    }
-
-    /// `[CEReactions, Reflect] attribute DOMString id`
-    public var `id`: String {
-        let native = margen_element_id(handle)
-        return Runtime.takeString(native)
-    }
-
-    /// `[CEReactions, Reflect] attribute DOMString id`
-    public func setId(_ `value`: String) throws {
-        let arena = Arena()
-        defer { arena.free() }
-        try Runtime.check(margen_element_set_id(handle, arena.str(`value`)))
-    }
-
-    /// `DOMString? getAttribute(DOMString qualifiedName)`
-    @discardableResult
-    public func `getAttribute`(_ `qualifiedName`: String) throws -> String? {
-        let arena = Arena()
-        defer { arena.free() }
-        var result = margen_string()
-        try Runtime.check(margen_element_get_attribute(handle, arena.str(`qualifiedName`), &result))
-        return Runtime.takeNullableString(result)
-    }
-
-    /// `DOMString? getAttribute(DOMString qualifiedName)`, run on the library's actor (`Engine.shared`): the same call, for code that awaits, so the caller's
-    /// thread is free while the engine works. Calls that go through the actor run one at a time.
-    @discardableResult
-    public func `getAttribute`(_ `qualifiedName`: String) async throws -> String? {
-        return try await Engine.shared.run { try self.`getAttribute`(`qualifiedName`) }
-    }
-
-    /// `[CEReactions] undefined setAttribute(DOMString qualifiedName, DOMString value)`
-    public func `setAttribute`(_ `qualifiedName`: String, _ `value`: String) throws {
-        let arena = Arena()
-        defer { arena.free() }
-        try Runtime.check(margen_element_set_attribute(handle, arena.str(`qualifiedName`), arena.str(`value`)))
-    }
-
-    /// `[CEReactions] undefined setAttribute(DOMString qualifiedName, DOMString value)`, run on the library's actor (`Engine.shared`): the same call, for code that awaits, so the caller's
-    /// thread is free while the engine works. Calls that go through the actor run one at a time.
-    public func `setAttribute`(_ `qualifiedName`: String, _ `value`: String) async throws {
-        return try await Engine.shared.run { try self.`setAttribute`(`qualifiedName`, `value`) }
-    }
-
-    /// `[SameObject, PutForwards=value] readonly attribute DOMTokenList classList`
-    public var `classList`: DOMTokenList {
-        let native = margen_element_class_list(handle)
-        return wrapDOMTokenList(native)!
-    }
-}
-
-/// Takes over one reference to an engine object. A NULL handle becomes nil.
-internal func wrapElement(_ handle: OpaquePointer?) -> Element? {
-    guard let handle = handle else { return nil }
-    return Element(adopting: handle)
-}
-
-/// The `Document` interface (`margen_document`).
-///
-/// It extends `Node`: everything `Node` has is available on it directly.
-public class Document: Node {
-    internal override class func downcastHandle(_ handle: OpaquePointer) -> OpaquePointer? {
-        guard let cast = margen_document_downcast(handle) else { return nil }
-        return margen_document_retain(cast)
-    }
-
-    /// `[CallWith=CurrentDocument] constructor()`
-    public convenience init(_ `document`: Document?) throws {
-        let arena = Arena()
-        defer { arena.free() }
-        var result: OpaquePointer? = nil
-        try Runtime.check(margen_document_new(`document`?.handle, &result))
-        self.init(adopting: result!)
-    }
-
-    /// `[CEReactions] Element createElement(DOMString localName, optional (DOMString or ElementCreationOptions) options = {})`
-    @discardableResult
-    public func `createElement`(_ `localName`: String, _ `options`: StringOrElementCreationOptions? = nil) throws -> Element {
-        let arena = Arena()
-        defer { arena.free() }
-        var result: OpaquePointer? = nil
-        try Runtime.check(margen_document_create_element(handle, arena.str(`localName`), `options`?.makeC(arena), &result))
-        return wrapElement(result)!
-    }
-
-    /// `[CEReactions] Element createElement(DOMString localName, optional (DOMString or ElementCreationOptions) options = {})`, run on the library's actor (`Engine.shared`): the same call, for code that awaits, so the caller's
-    /// thread is free while the engine works. Calls that go through the actor run one at a time.
-    @discardableResult
-    public func `createElement`(_ `localName`: String, _ `options`: StringOrElementCreationOptions? = nil) async throws -> Element {
-        return try await Engine.shared.run { try self.`createElement`(`localName`, `options`) }
-    }
-}
-
-/// Takes over one reference to an engine object. A NULL handle becomes nil.
-internal func wrapDocument(_ handle: OpaquePointer?) -> Document? {
-    guard let handle = handle else { return nil }
-    return Document(adopting: handle)
 }
 
 /// The `Event` interface (`margen_event`).
@@ -422,22 +309,22 @@ public class Event: Hashable, @unchecked Sendable {
         self.init(adopting: result!)
     }
 
-    /// `readonly attribute DOMString type`
+    /// `attribute DOMString type; (getter)`
     public var `type`: String {
         let native = margen_event_type(handle)
         return Runtime.takeString(native)
     }
 
-    /// `readonly attribute boolean bubbles`
-    public var `bubbles`: Bool {
-        let native = margen_event_bubbles(handle)
-        return native
-    }
-
-    /// `readonly attribute EventTarget? currentTarget`
+    /// `attribute EventTarget? currentTarget; (getter)`
     public var `currentTarget`: EventTarget? {
         let native = margen_event_current_target(handle)
         return wrapEventTarget(native)
+    }
+
+    /// `attribute boolean bubbles; (getter)`
+    public var `bubbles`: Bool {
+        let native = margen_event_bubbles(handle)
+        return native
     }
 }
 
@@ -445,72 +332,6 @@ public class Event: Hashable, @unchecked Sendable {
 internal func wrapEvent(_ handle: OpaquePointer?) -> Event? {
     guard let handle = handle else { return nil }
     return Event(adopting: handle)
-}
-
-/// The `EventListener` interface (`margen_event_listener`).
-public class EventListener: Hashable, @unchecked Sendable {
-    internal let handle: OpaquePointer
-
-    /// The C function that drops a reference, for every interface that extends `EventListener`.
-    internal static let releaseFunction: Runtime.ReleaseFunction = {
-        let release: @convention(c) (OpaquePointer?) -> Void = margen_event_listener_release
-        return unsafeBitCast(release, to: Runtime.ReleaseFunction.self)
-    }()
-
-    /// Takes over one reference to an engine object.
-    internal required init(adopting handle: OpaquePointer) {
-        self.handle = handle
-    }
-
-    deinit {
-        Runtime.release(handle, EventListener.releaseFunction)
-    }
-
-    /// Two wrappers are equal when they name the same engine object.
-    public static func == (left: EventListener, right: EventListener) -> Bool {
-        return left.handle == right.handle
-    }
-
-    public func hash(into hasher: inout Hasher) {
-        hasher.combine(handle)
-    }
-
-    /// The same object seen as a `T` (an interface that extends this one), or nil if it is not one.
-    public func downcast<T: EventListener>(to type: T.Type) -> T? {
-        guard let cast = type.downcastHandle(handle) else { return nil }
-        return T(adopting: cast)
-    }
-
-    /// A new reference to the same object as the interface of this class, or nil if it is not one. Each class overrides it.
-    internal class func downcastHandle(_ handle: OpaquePointer) -> OpaquePointer? {
-        return margen_event_listener_retain(handle)
-    }
-
-    /// `callback interface EventListener { undefined handleEvent(Event event); }`
-    ///
-    /// `callback` is called, on the thread whose call caused the event, each time the engine calls this listener. It cannot throw. The
-    /// listener stays alive while it is attached to a target; do not let the closure hold that target, or the pair is
-    /// never freed (docs/BINDINGS.md, section 2).
-    ///
-    /// The closure is `@Sendable` because it runs on whichever thread dispatches the event, not necessarily the one that
-    /// made the listener: state it shares has to be safe to use from there.
-    public convenience init(_ callback: @escaping @Sendable (Event) -> Void) {
-        let box = Unmanaged.passRetained(Runtime.Box(callback)).toOpaque()
-        let handle = margen_event_listener_new({ userData, `event` in
-            let box = Unmanaged<Runtime.Box<@Sendable (Event) -> Void>>.fromOpaque(userData!).takeUnretainedValue()
-            // The argument handles are borrowed, so the wrappers take a reference of their own and may be kept.
-            box.value(wrapEvent(margen_event_retain(`event`))!)
-        }, box, { userData in
-            Unmanaged<Runtime.Box<@Sendable (Event) -> Void>>.fromOpaque(userData!).release()
-        })
-        self.init(adopting: handle!)
-    }
-}
-
-/// Takes over one reference to an engine object. A NULL handle becomes nil.
-internal func wrapEventListener(_ handle: OpaquePointer?) -> EventListener? {
-    guard let handle = handle else { return nil }
-    return EventListener(adopting: handle)
 }
 
 /// The `DOMTokenList` interface (`margen_dom_token_list`).
@@ -552,23 +373,23 @@ public class DOMTokenList: Hashable, @unchecked Sendable {
         return margen_dom_token_list_retain(handle)
     }
 
-    /// `readonly attribute unsigned long length`
+    /// `attribute unsigned long length; (getter)`
     public var `length`: UInt32 {
         let native = margen_dom_token_list_length(handle)
         return native
     }
 
-    /// `[CEReactions] stringifier attribute DOMString value`
-    public var `value`: String {
-        let native = margen_dom_token_list_value(handle)
-        return Runtime.takeString(native)
-    }
-
-    /// `[CEReactions] undefined add(DOMString... tokens)`
+    /// `undefined add(DOMString... tokens)`
     public func `add`(_ `tokens`: String...) throws {
         let arena = Arena()
         defer { arena.free() }
         try Runtime.check(margen_dom_token_list_add(handle, arena.strSlice(`tokens`)))
+    }
+
+    /// `attribute DOMString value; (getter)`
+    public var `value`: String {
+        let native = margen_dom_token_list_value(handle)
+        return Runtime.takeString(native)
     }
 }
 
@@ -576,4 +397,183 @@ public class DOMTokenList: Hashable, @unchecked Sendable {
 internal func wrapDOMTokenList(_ handle: OpaquePointer?) -> DOMTokenList? {
     guard let handle = handle else { return nil }
     return DOMTokenList(adopting: handle)
+}
+
+/// The `Document` interface (`margen_document`).
+///
+/// It extends `Node`: everything `Node` has is available on it directly.
+public class Document: Node {
+    internal override class func downcastHandle(_ handle: OpaquePointer) -> OpaquePointer? {
+        guard let cast = margen_document_downcast(handle) else { return nil }
+        return margen_document_retain(cast)
+    }
+
+    /// `constructor()`
+    public convenience init(_ `document`: Document?) throws {
+        let arena = Arena()
+        defer { arena.free() }
+        var result: OpaquePointer? = nil
+        try Runtime.check(margen_document_new(`document`?.handle, &result))
+        self.init(adopting: result!)
+    }
+
+    /// `Element createElement(DOMString localName, optional (DOMString or ElementCreationOptions) options = {})`
+    @discardableResult
+    public func `createElement`(_ `localName`: String, _ `options`: StringOrElementCreationOptions? = nil) throws -> Element {
+        let arena = Arena()
+        defer { arena.free() }
+        var result: OpaquePointer? = nil
+        try Runtime.check(margen_document_create_element(handle, arena.str(`localName`), `options`?.makeC(arena), &result))
+        return wrapElement(result)!
+    }
+
+    /// `Element createElement(DOMString localName, optional (DOMString or ElementCreationOptions) options = {})`, run on the library's actor (`Engine.shared`): the same call, for code that awaits, so the caller's
+    /// thread is free while the engine works. Calls that go through the actor run one at a time.
+    @discardableResult
+    public func `createElement`(_ `localName`: String, _ `options`: StringOrElementCreationOptions? = nil) async throws -> Element {
+        return try await Engine.shared.run { try self.`createElement`(`localName`, `options`) }
+    }
+}
+
+/// Takes over one reference to an engine object. A NULL handle becomes nil.
+internal func wrapDocument(_ handle: OpaquePointer?) -> Document? {
+    guard let handle = handle else { return nil }
+    return Document(adopting: handle)
+}
+
+/// The `Element` interface (`margen_element`).
+///
+/// It extends `Node`: everything `Node` has is available on it directly.
+public class Element: Node {
+    internal override class func downcastHandle(_ handle: OpaquePointer) -> OpaquePointer? {
+        guard let cast = margen_element_downcast(handle) else { return nil }
+        return margen_element_retain(cast)
+    }
+
+    /// `attribute DOMString tagName; (getter)`
+    public var `tagName`: String {
+        let native = margen_element_tag_name(handle)
+        return Runtime.takeString(native)
+    }
+
+    /// `attribute DOMString id; (getter)`
+    public var `id`: String {
+        let native = margen_element_id(handle)
+        return Runtime.takeString(native)
+    }
+
+    /// `attribute DOMString id; (setter)`
+    public func setId(_ `value`: String) throws {
+        let arena = Arena()
+        defer { arena.free() }
+        try Runtime.check(margen_element_set_id(handle, arena.str(`value`)))
+    }
+
+    /// `attribute DOMTokenList classList; (getter)`
+    public var `classList`: DOMTokenList {
+        let native = margen_element_class_list(handle)
+        return wrapDOMTokenList(native)!
+    }
+
+    /// `DOMString? getAttribute(DOMString qualifiedName)`
+    @discardableResult
+    public func `getAttribute`(_ `qualifiedName`: String) throws -> String? {
+        let arena = Arena()
+        defer { arena.free() }
+        var result = margen_string()
+        try Runtime.check(margen_element_get_attribute(handle, arena.str(`qualifiedName`), &result))
+        return Runtime.takeNullableString(result)
+    }
+
+    /// `DOMString? getAttribute(DOMString qualifiedName)`, run on the library's actor (`Engine.shared`): the same call, for code that awaits, so the caller's
+    /// thread is free while the engine works. Calls that go through the actor run one at a time.
+    @discardableResult
+    public func `getAttribute`(_ `qualifiedName`: String) async throws -> String? {
+        return try await Engine.shared.run { try self.`getAttribute`(`qualifiedName`) }
+    }
+
+    /// `undefined setAttribute(DOMString qualifiedName, (TrustedType or DOMString) value)`
+    public func `setAttribute`(_ `qualifiedName`: String, _ `value`: String) throws {
+        let arena = Arena()
+        defer { arena.free() }
+        try Runtime.check(margen_element_set_attribute(handle, arena.str(`qualifiedName`), arena.str(`value`)))
+    }
+
+    /// `undefined setAttribute(DOMString qualifiedName, (TrustedType or DOMString) value)`, run on the library's actor (`Engine.shared`): the same call, for code that awaits, so the caller's
+    /// thread is free while the engine works. Calls that go through the actor run one at a time.
+    public func `setAttribute`(_ `qualifiedName`: String, _ `value`: String) async throws {
+        return try await Engine.shared.run { try self.`setAttribute`(`qualifiedName`, `value`) }
+    }
+}
+
+/// Takes over one reference to an engine object. A NULL handle becomes nil.
+internal func wrapElement(_ handle: OpaquePointer?) -> Element? {
+    guard let handle = handle else { return nil }
+    return Element(adopting: handle)
+}
+
+/// The `EventListener` interface (`margen_event_listener`).
+public class EventListener: Hashable, @unchecked Sendable {
+    internal let handle: OpaquePointer
+
+    /// The C function that drops a reference, for every interface that extends `EventListener`.
+    internal static let releaseFunction: Runtime.ReleaseFunction = {
+        let release: @convention(c) (OpaquePointer?) -> Void = margen_event_listener_release
+        return unsafeBitCast(release, to: Runtime.ReleaseFunction.self)
+    }()
+
+    /// Takes over one reference to an engine object.
+    internal required init(adopting handle: OpaquePointer) {
+        self.handle = handle
+    }
+
+    deinit {
+        Runtime.release(handle, EventListener.releaseFunction)
+    }
+
+    /// Two wrappers are equal when they name the same engine object.
+    public static func == (left: EventListener, right: EventListener) -> Bool {
+        return left.handle == right.handle
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(handle)
+    }
+
+    /// The same object seen as a `T` (an interface that extends this one), or nil if it is not one.
+    public func downcast<T: EventListener>(to type: T.Type) -> T? {
+        guard let cast = type.downcastHandle(handle) else { return nil }
+        return T(adopting: cast)
+    }
+
+    /// A new reference to the same object as the interface of this class, or nil if it is not one. Each class overrides it.
+    internal class func downcastHandle(_ handle: OpaquePointer) -> OpaquePointer? {
+        return margen_event_listener_retain(handle)
+    }
+
+    /// `callback interface EventListener`
+    ///
+    /// `callback` is called, on the thread whose call caused the event, each time the engine calls this listener. It cannot throw. The
+    /// listener stays alive while it is attached to a target; do not let the closure hold that target, or the pair is
+    /// never freed (docs/BINDINGS.md, section 2).
+    ///
+    /// The closure is `@Sendable` because it runs on whichever thread dispatches the event, not necessarily the one that
+    /// made the listener: state it shares has to be safe to use from there.
+    public convenience init(_ callback: @escaping @Sendable (Event) -> Void) {
+        let box = Unmanaged.passRetained(Runtime.Box(callback)).toOpaque()
+        let handle = margen_event_listener_new({ userData, `event` in
+            let box = Unmanaged<Runtime.Box<@Sendable (Event) -> Void>>.fromOpaque(userData!).takeUnretainedValue()
+            // The argument handles are borrowed, so the wrappers take a reference of their own and may be kept.
+            box.value(wrapEvent(margen_event_retain(`event`))!)
+        }, box, { userData in
+            Unmanaged<Runtime.Box<@Sendable (Event) -> Void>>.fromOpaque(userData!).release()
+        })
+        self.init(adopting: handle!)
+    }
+}
+
+/// Takes over one reference to an engine object. A NULL handle becomes nil.
+internal func wrapEventListener(_ handle: OpaquePointer?) -> EventListener? {
+    guard let handle = handle else { return nil }
+    return EventListener(adopting: handle)
 }

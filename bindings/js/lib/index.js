@@ -14,29 +14,23 @@
  *     document.appendChild(div);
  *
  * Under Bun the library is called directly through `bun:ffi`: nothing to compile, and it works in a `bun build --compile`
- * executable. Under Node a Node-API addon calls it. The classes are the same; the backend is chosen when the library
- * loads (see `backends/index.js`). Tell the package where the library is with `MARGEN_LIBRARY` (Bun) or
- * `MARGEN_NODE_ADDON` (Node), or `margen.load(path)`. Every JavaScript thread, the main one or a worker, may load the
- * package and use documents of its own; a document cannot be passed from one to another. The engine runs on a thread of its
- * own: each call is handed to it and the JavaScript thread waits for the answer (a few microseconds), and a callback runs on
- * the JavaScript thread whose call caused it (docs/BINDINGS.md, section 18).
+ * executable. Bun has the whole API. Under Node a Node-API addon calls the library, and has a first part of the DOM only:
+ * Node is not a supported runtime yet (docs/STUBS.md). Tell the package where the library is with `MARGEN_LIBRARY` (Bun)
+ * or `MARGEN_NODE_ADDON` (Node), or `margen.load(path)`; `MARGEN_BACKEND=bun` or `MARGEN_BACKEND=node` chooses by hand
+ * (Bun can load the Node addon too). Every JavaScript thread, the main one or a worker, may load the package and use
+ * documents of its own; a document cannot be passed from one to another. The engine runs on a thread of its own: each call
+ * is handed to it and the JavaScript thread waits for the answer (a few microseconds), and a callback runs on the
+ * JavaScript thread whose call caused it (docs/BINDINGS.md, section 18).
  */
 
-const runtime = require('./runtime');
-const errors = require('./errors');
-const dom = require('./dom');
-const window = require('./window');
+const underBun = typeof process !== 'undefined' && process.versions != null && process.versions.bun != null;
+const wanted = process.env.MARGEN_BACKEND || (underBun ? 'bun' : 'node');
 
-const { errorFor, ...errorClasses } = errors;
-
-module.exports = {
-  ABI_VERSION: runtime.ABI_VERSION,
-  load: runtime.load,
-  backend: runtime.backend,
-  drainReleaseQueue: runtime.drainReleaseQueue,
-  runAsync: runtime.runAsync,
-  setCallbackErrorHandler: runtime.setCallbackErrorHandler,
-  ...dom,
-  ...window,
-  ...errorClasses,
-};
+if (wanted === 'bun') {
+  if (!underBun) throw new Error('MARGEN_BACKEND=bun needs Bun: it uses bun:ffi');
+  module.exports = require('./bun');
+} else if (wanted === 'node') {
+  module.exports = require('./node');
+} else {
+  throw new Error(`MARGEN_BACKEND is ${JSON.stringify(wanted)}; use "bun" or "node"`);
+}

@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const margen = require('../lib');
-const { kHandle } = require('../lib/runtime');
+
 const suite = JSON.parse(fs.readFileSync(path.join(here, '..', '..', 'conformance', 'cases.json'), 'utf8'));
 
 margen.load();
@@ -107,7 +107,7 @@ function makeListener(ctx, actions) {
   };
   ctx.liveCallbacks += 1;
   callbackFreed.register(callback, ctx);   // not a WeakRef: reading one keeps its target alive until the job ends
-  return new margen.EventListener(callback);
+  return LANGUAGE === 'node' ? new margen.EventListener(callback) : callback;
 }
 
 /** Counts the callbacks a case made that the collector has not yet found. */
@@ -160,7 +160,7 @@ const OPERATIONS = {
 const SETTLES = new Set(['liveObjects', 'liveCallbacks']);
 
 function describeError(error) {
-  if (error instanceof margen.DomException) {
+  if (error instanceof margen.DOMException) {
     return { kind: 'DomException', code: error.code, name: error.name, message: error.message };
   }
   if (error instanceof TypeError) return { kind: 'TypeError', message: error.message };
