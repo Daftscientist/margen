@@ -1213,6 +1213,10 @@ bool IntegratedRenderLayerPaint::paintsAs3DRenderingContext(RenderLayer& layer, 
     // fragmented into columns is painted once per column by the flat code.
     if (!layer.preserves3D() || paintingInfo.regionContext || layer.isComposited() || layer.isSVGLayer())
         return false;
+    // A reflection paints the layer again from inside the layer, past the point where the planes are collected. As in
+    // RenderLayerBacking, a layer with a reflection is flat.
+    if (layer.hasReflection())
+        return false;
     if (layer.enclosingPaginationLayerInSubtree(paintingInfo.rootLayer, RenderLayer::ExcludeCompositedPaginatedLayers) && !layer.transform())
         return false;
     // With every plane in the same place, painting in CSS order gives the same picture.
@@ -1271,7 +1275,10 @@ void IntegratedRenderLayerPaint::collectPlanes(RenderLayer& layer, const Transfo
     auto appendSelf = [&](Part part) {
         if (showsBack)
             return;
+        // With the shadows, outlines and text that reach out of the box: a plane that is cut shows nothing outside its bounds.
         auto bounds = layer.localBoundingBox();
+        if (CheckedPtr box = dynamicDowncast<RenderBox>(layer.renderer()))
+            box->flipForWritingMode(bounds);
         bounds.move(offset);
         collection.append({ &layer, part, transform, paintingInfo }, bounds);
     };
