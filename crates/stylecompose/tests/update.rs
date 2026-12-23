@@ -338,3 +338,29 @@ fn a_composer_does_not_use_styles_read_before_it() {
     assert!(composer.renderer(&p).is_none());
     assert_eq!(cssstyle::computed_value(&p, "color").unwrap(), "rgb(0, 0, 255)");
 }
+
+/// The renderers follow the document's clock, which the host moves (`animtimeline::advance`).
+#[test]
+fn running_transitions_and_animations_reach_the_renderers() {
+    let doc = page(
+        "<style>#t { margin-left: 0px; transition: margin-left 1s linear } #t.moved { margin-left: 200px } \
+         @keyframes fade { from { opacity: 0 } to { opacity: 1 } } #a { animation: fade 1s linear }</style><div id=t>t</div><div id=a>a</div>",
+    );
+    let composer = Composer::attach(&doc).unwrap();
+    let (moved, faded) = (composer.renderer(&find(&doc, "#t")).unwrap(), composer.renderer(&find(&doc, "#a")).unwrap());
+    animtimeline::update(&doc, 0.0);
+    find(&doc, "#t").set_attribute("class", "moved").unwrap();
+    composer.update();
+    animtimeline::update(&doc, 0.0);
+    animtimeline::advance(&doc, 500.0);
+    composer.update();
+    assert_eq!(moved.style("margin-left").unwrap(), "100px");
+    assert_eq!(faded.style("opacity").unwrap(), "0.5");
+    animtimeline::advance(&doc, 500.0);
+    composer.update();
+    assert_eq!(moved.style("margin-left").unwrap(), "200px");
+    assert_eq!(faded.style("opacity").unwrap(), "1");
+    // Both were restyled in place.
+    assert_eq!(composer.renderer(&find(&doc, "#t")), Some(moved));
+    assert_eq!(composer.renderer(&find(&doc, "#a")), Some(faded));
+}

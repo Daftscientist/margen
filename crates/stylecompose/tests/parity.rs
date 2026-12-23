@@ -2,8 +2,11 @@
 //! updated tree with the tree of a second document that had the change before its tree was built, by the composer and by
 //! `rendertree::RenderTree`, which resolves every style and has no part in the composer's bookkeeping.
 
+mod shown;
+
 use domtree::{Document, Node, NodeKind};
 use rendertree::RenderTree;
+use shown::shown;
 use std::path::{Path, PathBuf};
 use stylecompose::Composer;
 
@@ -29,55 +32,6 @@ fn fresh_outline(doc: &Document, what: &str) -> String {
     let built = RenderTree::build(doc).unwrap().outline();
     assert_same(&composed, &built, &format!("the composer's first tree and RenderTree::build differ: {what}"));
     composed
-}
-
-/// An outline without what depends on how the document got here and shows nowhere on the page. As in WebKit:
-///
-/// - an anonymous block that became unnecessary (around inline content whose block siblings left) may stay, so anonymous
-///   boxes are left out and their content is moved up;
-/// - white space at the start or end of a line may or may not have a renderer, so text that is only white space is left out
-///   unless it is between two inline siblings;
-/// - the text whose first letter had its own box stays a text fragment, of all of the text, when `::first-letter` no longer
-///   applies.
-fn without_history(outline: &str) -> String {
-    // The lines, as their indentation and content.
-    let mut lines: Vec<(usize, String)> = Vec::new();
-    // The indentation of the anonymous boxes that the current line is inside.
-    let mut anonymous: Vec<usize> = Vec::new();
-    for line in outline.lines() {
-        let content = line.trim_start();
-        let indent = line.len() - content.len();
-        while anonymous.last().is_some_and(|box_indent| indent <= *box_indent) {
-            anonymous.pop();
-        }
-        if content.ends_with(" (anonymous)") {
-            anonymous.push(indent);
-            continue;
-        }
-        let content = content.strip_prefix("TextFragment ").map_or(content.to_string(), |text| format!("Text {text}"));
-        lines.push((indent - 2 * anonymous.len(), content));
-    }
-
-    let is_white_space = |content: &str| {
-        let text = content.strip_prefix("Text \"").and_then(|text| text.strip_suffix('"'));
-        text.is_some_and(|text| text.replace("\\n", "").trim().is_empty())
-    };
-    let is_inline = |sibling: Option<&(usize, String)>| sibling.is_some_and(|(_, content)| content.starts_with("Text ") || content.starts_with("Inline "));
-    let mut out = String::new();
-    for (i, (indent, content)) in lines.iter().enumerate() {
-        if is_white_space(content) {
-            let is_sibling = |(other, content): &&(usize, String)| other < indent || (other == indent && !is_white_space(content));
-            let previous = lines[..i].iter().rev().find(is_sibling).filter(|(other, _)| other == indent);
-            let next = lines[i + 1..].iter().find(is_sibling).filter(|(other, _)| other == indent);
-            if !is_inline(previous) || !is_inline(next) {
-                continue;
-            }
-        }
-        out.push_str(&" ".repeat(*indent));
-        out.push_str(content);
-        out.push('\n');
-    }
-    out
 }
 
 #[track_caller]
@@ -161,6 +115,51 @@ fn white_space_after_a_block_that_leaves_waits_for_a_change_before_it() {
     body.insert_before(&doc.create_element("u").unwrap(), body.first_child().as_ref()).unwrap();
     composer.update();
     assert!(has_space(), "{}", composer.outline());
+}
+
+/// A block that begins to float stays beside the anonymous block of the text before it. In a new document it is in that
+/// block, on the line of the text (docs/STUBS.md, "stylecompose part 2").
+#[test]
+fn a_block_that_begins_to_float_stays_out_of_the_line_before_it() {
+    let doc = standards_page("text<div id=d>float</div><p>block</p>");
+    let composer = Composer::attach(&doc).unwrap();
+    find(&doc, "#d").set_attribute("style", "float:left").unwrap();
+    composer.update();
+    let new = Composer::attach(&standards_page("text<div id=d style='float:left'>float</div><p>block</p>")).unwrap();
+    let parent = |composer: &Composer, doc: &Document| composer.renderer(&find(doc, "#d")).unwrap().parent().unwrap();
+    assert!(!parent(&composer, &doc).is_anonymous(), "{}", composer.outline());
+    assert!(new.outline().contains("Text \"text\"\n        BlockFlow div"), "{}", new.outline());
+}
+
+/// The table parts made around a text stay when the text leaves (docs/STUBS.md, "stylecompose part 2").
+#[test]
+fn anonymous_table_parts_stay_when_their_content_leaves() {
+    let doc = standards_page("<table></table>");
+    let composer = Composer::attach(&doc).unwrap();
+    let table = find(&doc, "table");
+    let text = doc.create_text("x");
+    table.append_child(&text).unwrap();
+    composer.update();
+    table.remove_child(&text).unwrap();
+    composer.update();
+    let cells = |composer: &Composer| shown(&composer.root()).matches("TableCell (anonymous)").count();
+    let new = Composer::attach(&standards_page("<table></table>")).unwrap();
+    assert_eq!((cells(&composer), cells(&new)), (1, 0), "{}", composer.outline());
+}
+
+/// Removing a node does not join the anonymous tables on both sides of it, so two cells that a new document puts in one row
+/// stay in two tables (docs/STUBS.md, "stylecompose part 2").
+#[test]
+fn anonymous_tables_beside_a_node_that_leaves_stay_apart() {
+    let cell = "<i style='display:table-cell'>x</i>";
+    let doc = standards_page(&format!("{cell}<b>y</b>{cell}"));
+    let composer = Composer::attach(&doc).unwrap();
+    let between = find(&doc, "b");
+    between.parent().unwrap().remove_child(&between).unwrap();
+    composer.update();
+    let tables = |composer: &Composer| shown(&composer.root()).matches("Table (anonymous)").count();
+    let new = Composer::attach(&standards_page(&format!("{cell}{cell}"))).unwrap();
+    assert_eq!((tables(&composer), tables(&new)), (2, 1), "{}", composer.outline());
 }
 
 /// A small random number generator (xorshift), so that a failing seed fails again.
@@ -273,7 +272,7 @@ fn random_changes(html: &str, root: &str, seed: u64, steps: usize, choices: &Cho
         }
         composer.update();
         let new = Composer::attach(&rebuilt).unwrap();
-        compare(&without_history(&composer.outline()), &without_history(&new.outline()), &format!("seed {seed}, after: {}", log.join("; ")))?;
+        compare(&shown(&composer.root()), &shown(&new.root()), &format!("seed {seed}, after: {}", log.join("; ")))?;
     }
     Ok(())
 }
@@ -281,6 +280,8 @@ fn random_changes(html: &str, root: &str, seed: u64, steps: usize, choices: &Cho
 /// Random changes for each seed. The seeds that end in a tree a new document does not get must be exactly the `known` ones:
 /// one more is a regression, and one that no longer differs has to leave the list.
 fn assert_only_known_seeds_differ(seeds: std::ops::Range<u64>, steps: usize, choices: &Choices, known: &[u64]) {
+    let mut known = known.to_vec();
+    known.sort();
     let mut differ = Vec::new();
     let mut messages = Vec::new();
     for seed in seeds {
@@ -299,21 +300,65 @@ const FUZZ_PAGE: &str = "<!DOCTYPE html><style>.b::before{content:'x'} .a::after
      .c{counter-increment:n} .c::before{content:counter(n)} .q::before{content:open-quote} \
      .m::before{content:'y';display:block}</style><body><div id=root>a<span>b</span> <div>c</div></div>";
 
+/// What [`shown`] writes for the content of `<body>`, one renderer on each line.
+fn shown_body(html: &str) -> Vec<String> {
+    let composer = Composer::attach(&standards_page(html)).unwrap();
+    let outline = shown(&composer.root());
+    outline.lines().skip(3).map(|line| line[6..].to_string()).collect()
+}
+
+/// The comparison of the random changes must see everything that shows.
 #[test]
-fn leaving_out_history_keeps_the_rest() {
-    let outline = concat!(
-        "View\n",
-        "  BlockFlow body\n",
-        "    BlockFlow (anonymous)\n",
-        "      Text \"a\"\n",
-        "      Text \" \\n\"\n",
-        "      Inline b\n",
-        "        TextFragment \"b\"\n",
-        "      Text \" \"\n",
-        "    BlockFlow p\n",
+fn white_space_between_inline_content_is_compared() {
+    for content in ["<b>x</b>", "<input>", "<img src=x.png>", "<button>x</button>", "<i style='display:inline-block'>x</i>", "<wbr>"] {
+        // Between two of them, and as the first or the last thing in an inline box.
+        for html in [format!("{content} {content}"), format!("{content}<u> <s>x</s></u>"), format!("<u><s>x</s> </u>{content}")] {
+            let body = shown_body(&html);
+            assert!(body.iter().any(|line| line.trim_start() == "Text \" \""), "{html}: {body:#?}");
+        }
+    }
+    // Preserved white space is compared wherever it is.
+    assert_eq!(shown_body("<pre><b>x</b> </pre>"), ["BlockFlow pre", "  Inline b", "    Text \"x\"", "  Text \" \""]);
+}
+
+#[test]
+fn white_space_at_the_ends_of_a_line_is_left_out() {
+    assert_eq!(shown_body("<p><b>x</b> </p>"), ["BlockFlow p", "  Inline b", "    Text \"x\""]);
+    assert_eq!(shown_body("<p><b> </b><i>x</i></p>"), ["BlockFlow p", "  Inline b", "  Inline i", "    Text \"x\""]);
+    assert_eq!(shown_body("<ul><li><b>x</b> <br>"), ["BlockFlow ul", "  ListItem li", "    ListMarker ::marker", "    Inline b", "      Text \"x\"", "    LineBreak br"]);
+}
+
+#[test]
+fn anonymous_boxes_that_css_requires_are_compared() {
+    assert_eq!(shown_body("a<div>b</div>"), ["BlockFlow (anonymous)", "  Text \"a\"", "BlockFlow div", "  Text \"b\""]);
+    assert_eq!(
+        shown_body("<i style='display:table-cell'>x</i>"),
+        ["Table (anonymous)", "  TableSection (anonymous)", "    TableRow (anonymous)", "      TableCell i", "        Text \"x\""]
     );
-    let rest = "View\n  BlockFlow body\n    Text \"a\"\n    Text \" \\n\"\n    Inline b\n      Text \"b\"\n    BlockFlow p\n";
-    assert_eq!(without_history(outline), rest);
+    assert_eq!(shown_body("<div style='display:flex'>x</div>"), ["FlexibleBox div", "  BlockFlow (anonymous)", "    Text \"x\""]);
+}
+
+/// The leftovers that are left out, made by the updates that leave them.
+#[test]
+fn leftovers_of_an_earlier_state_are_left_out() {
+    let cases = [
+        // The anonymous block around the text stays when the block beside it leaves.
+        ("a<div id=x>b</div>", "a"),
+        // The text stays a fragment when its first letter has no box any more.
+        ("<p id=y class=l>word</p>", "<p>word</p>"),
+    ];
+    for (html, same) in cases {
+        let doc = standards_page(&format!("<style>.l::first-letter {{ color: red }}</style><body>{html}"));
+        let composer = Composer::attach(&doc).unwrap();
+        if let Some(block) = doc.node().query_selector("#x").unwrap() {
+            block.parent().unwrap().remove_child(&block).unwrap();
+        } else {
+            find(&doc, "#y").set_attribute("class", "").unwrap();
+        }
+        composer.update();
+        let new = Composer::attach(&standards_page(&format!("<style></style><body>{same}"))).unwrap();
+        assert_same(&shown(&composer.root()), &shown(&new.root()), html);
+    }
 }
 
 #[test]
@@ -323,8 +368,11 @@ fn random_changes_to_blocks_and_inlines() {
         classes: &["", "b", "a", "m"],
         tags: &["div", "span", "p"],
     };
-    // White space after a block that left, as in the test above.
-    assert_only_known_seeds_differ(1..100, 40, &choices, &[16, 42, 52, 57]);
+    let known = [
+        2, 35, 39, 66, 81, 95, // A box that began to float or left the flow.
+        16, 42, 52, 57, // White space after a block that left.
+    ];
+    assert_only_known_seeds_differ(1..100, 40, &choices, &known);
 }
 
 /// Everything with its own rules for boxes, except `::first-letter`, which is below.
@@ -339,26 +387,31 @@ fn special_boxes<'a>(classes: &'a [&'a str]) -> Choices<'a> {
     }
 }
 
-/// The known differences are WebKit's (docs/STUBS.md, "stylecompose part 2"):
-///
-/// - 1001, 1052, 1056: the list marker is in another box. The new document is the one that is off: its marker is placed
-///   before the counter in `::before` has its text, so `::before` looks empty;
-/// - 1042: the marker stays in the anonymous block it had when the item had no other content;
-/// - 1008: a counter is one higher than in the new document;
-/// - 1070, 1083, 1098: white space after a block that left, as in the test above.
+/// The known differences are WebKit's (docs/STUBS.md, "stylecompose part 2").
 #[test]
 fn random_changes_to_tables_lists_columns_and_controls() {
-    assert_only_known_seeds_differ(1000..1100, 40, &special_boxes(&["", "b", "a", "c", "q", "m"]), &[1001, 1008, 1042, 1052, 1056, 1070, 1083, 1098]);
+    let known = [
+        // The list marker is in another box. In 1001, 1052 and 1056 the new document is the one that is off: its marker is
+        // placed before the counter in `::before` has its text, so `::before` looks empty.
+        1001, 1042, 1052, 1056, //
+        1008, // A counter is one higher than in the new document.
+        1032, 1070, 1083, 1098, // White space after a block that left.
+        1036, 1084, 1092, // Anonymous table parts stay apart when what was between them leaves.
+        1062, 1077, // Anonymous table parts stay when what they were made for leaves.
+        1082, 1095, // A box that began to float or left the flow.
+    ];
+    assert_only_known_seeds_differ(1000..1100, 40, &special_boxes(&["", "b", "a", "c", "q", "m"]), &known);
 }
 
 /// WebKit keeps the box of a first letter when something other than text comes before it, and does not always find the
 /// new first letter then (the FIXME in `RenderBlock::firstLetterAndContainer`; docs/STUBS.md, "stylecompose part 2").
-/// About one in four of these long random edits ends in such a tree.
+/// Almost one in three of these long random edits ends in such a tree or in one of those above, and one (2023) with a text
+/// beside the columns of a button instead of in them.
 #[test]
 fn random_changes_with_first_letters() {
     let known = [
-        2000, 2008, 2012, 2015, 2019, 2020, 2024, 2026, 2030, 2034, 2041, 2043, 2046, 2051, 2053, 2059, 2066, 2067, 2080, 2083, 2087, 2092, 2094, 2095,
-        2098, 2099,
+        2000, 2001, 2008, 2012, 2013, 2015, 2019, 2020, 2023, 2024, 2026, 2030, 2034, 2041, 2043, 2046, 2051, 2053, 2059, 2065, 2066, 2067, 2079, 2080,
+        2083, 2087, 2092, 2094, 2095, 2098, 2099,
     ];
     assert_only_known_seeds_differ(2000..2100, 40, &special_boxes(&["", "b", "a", "l", "c", "q", "m"]), &known);
 }
@@ -381,12 +434,15 @@ fn webkits_pages_compose_and_follow_random_changes() {
         classes: &["", "a", "b"],
         tags: &["div", "span", "p"],
     };
-    let mut failures = Vec::new();
+    // A floating or absolutely positioned box beside the text before it, as in the test of a block that begins to float.
+    let known = ["fast/block/float/nested-clearance.html", "fast/css/line-height-font-order.html"];
+    let (mut differ, mut messages) = (Vec::new(), Vec::new());
     for (i, (name, html)) in pages.iter().enumerate() {
         fresh_outline(&page(html), name);
         if let Err(difference) = random_changes(html, "body", 5000 + i as u64, 12, &choices) {
-            failures.push(format!("{name}, {difference}"));
+            differ.push(name.as_str());
+            messages.push(format!("{name}, {difference}"));
         }
     }
-    assert!(failures.is_empty(), "{} pages differ:\n{}", failures.len(), failures.join("\n"));
+    assert!(differ == known, "the pages that differ are {differ:?}, the known ones {known:?}\n{}", messages.join("\n"));
 }
