@@ -2093,6 +2093,7 @@ Fixes that also change normal grids. The first four and the last were each confi
 - **The document comes first** in constructors and static functions that need one (`Range(document)`, `CSS.supports(document, ...)`), as in C. The alternative, the window made last, gives a program with two windows an object of the wrong one without a sound.
 - **Properties by name are left out,** except on `dataset`: `form.elements.namedItem('q')`, not `form.elements.q`. A name from the page would hide a member of the collection, and the type of `form.elements.q` would be unknown.
 - **The error class is `DOMException`** in Python and JavaScript, the web's name; Rust and C++ keep `DomException`.
+- **Python makes every call of a replayed web-platform-tests page, by its public API.** A trace holds what each C function received. A required dictionary member that the page left out arrived there as the empty value, and Python refuses a call without it, so the replayer passes that value by name. The alternative, a package that lets required members be left out, would hide a mistake that every browser reports. A `TypeError` that the package raises itself counts as the engine's `TypeError`: a program cannot tell them apart.
 
 **Alternatives.**
 
