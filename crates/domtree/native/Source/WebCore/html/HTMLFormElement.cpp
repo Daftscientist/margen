@@ -231,7 +231,9 @@ void HTMLFormElement::submitIfPossible(Event* event, HTMLFormControlElement* sub
             formControlElement->setInteractedWithSinceLastFormSubmitEvent(true);
     }
 
-    bool shouldValidate = (document().pageHost() || document().isTopLevelWithoutHost()) && document().settings().interactiveFormValidationEnabled() && !noValidate();
+    // The setting is for hosts that validate forms themselves. A document without a host has nobody else to do it.
+    bool validationEnabled = document().isTopLevelWithoutHost() || (document().pageHost() && document().settings().interactiveFormValidationEnabled());
+    bool shouldValidate = validationEnabled && !noValidate();
     if (shouldValidate) {
         RefPtr submitElement = submitter ? submitter : findSubmitter(event);
         if (submitElement && submitElement->formNoValidate())
