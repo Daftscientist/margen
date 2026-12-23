@@ -47,7 +47,8 @@ pub enum State {
     Sensitive = sys::MARGEN_AX_STATE_SENSITIVE,
     /// Is not hidden by its style.
     Visible = sys::MARGEN_AX_STATE_VISIBLE,
-    /// Is visible and inside the viewport.
+    /// Is visible and inside the viewport. This comes from layout: in a document without one, which is every document when
+    /// this crate runs without the whole engine, it does not say whether the object is on screen.
     Showing = sys::MARGEN_AX_STATE_SHOWING,
     /// Is the current item of its set (aria-current), or the active option of its list.
     Active = sys::MARGEN_AX_STATE_ACTIVE,
@@ -277,7 +278,8 @@ impl Object {
         self.read(sys::MARGEN_AX_TEXT_DESCRIPTION)
     }
 
-    /// The value as text: what a field holds, the chosen option of a menu, the marker of a list item.
+    /// The value as text: what a field holds, the chosen option of a menu, the marker of a list item. The
+    /// marker's text comes from layout and is empty without one.
     pub fn value(&self) -> String {
         self.read(sys::MARGEN_AX_TEXT_VALUE)
     }
@@ -310,7 +312,8 @@ impl Object {
         (level > 0).then_some(level)
     }
 
-    /// Where the object is, with any text that sticks out of its box. `None` while the document has no layout.
+    /// Where the object is, with any text that sticks out of its box. `None` while the document has no layout,
+    /// which is always when this crate runs without the whole engine.
     pub fn bounds(&self) -> Option<Rect> {
         let object = self.raw;
         run(move || {

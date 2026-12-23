@@ -33,7 +33,19 @@
 //! ```
 //!
 //! The document needs no page and no window. It needs a render tree ([`rendertree::RenderTree`]), which says what is
-//! displayed. [`Object::bounds`] also needs a layout, which no crate below this one makes; without one it is `None`.
+//! displayed.
+//!
+//! # What needs a layout
+//!
+//! Four things come from the sizes and places of a layout. No crate below this one lays out a render tree yet, only the whole
+//! engine does, so this crate on its own does not give them:
+//!
+//! - [`Object::bounds`] is `None`;
+//! - [`State::Showing`] does not say whether an object is on screen;
+//! - the text of a list item's marker (its bullet or number) is empty;
+//! - images and canvases of a pixel or less are in the tree, where they would be left out.
+//!
+//! # Platforms and threads
 //!
 //! Passing the tree on to a platform's accessibility API (AT-SPI, UI Automation, NSAccessibility) is the host's part.
 //!

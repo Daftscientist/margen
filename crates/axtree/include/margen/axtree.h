@@ -41,7 +41,8 @@ enum margen_ax_text {
     MARGEN_AX_TEXT_NAME = 3,
     /* What is said about it besides its name, such as a title. */
     MARGEN_AX_TEXT_DESCRIPTION = 4,
-    /* Its value as text: what a field holds, the chosen option of a menu, the marker of a list item. */
+    /* Its value as text: what a field holds, the chosen option of a menu, the marker of a list item
+       (empty while the document has no layout). */
     MARGEN_AX_TEXT_VALUE = 5,
     /* The text it shows: what a paragraph, a table cell or a field says, with that of everything inside it. */
     MARGEN_AX_TEXT_TEXT = 6,
@@ -55,7 +56,7 @@ enum margen_ax_state {
     MARGEN_AX_STATE_SENSITIVE = 1u << 1,
     /* Is not hidden by its style. */
     MARGEN_AX_STATE_VISIBLE = 1u << 2,
-    /* Is visible and inside the viewport. */
+    /* Is visible and inside the viewport. Comes from layout: in a document without one it does not say that. */
     MARGEN_AX_STATE_SHOWING = 1u << 3,
     /* Is the current item of its set (aria-current), or the active option of its list. */
     MARGEN_AX_STATE_ACTIVE = 1u << 4,
