@@ -5,6 +5,8 @@
 #include "MargenComposition.h"
 
 #include <WebCore/AXAccessibilityLayer.h>
+#include <WebCore/AXPlatformBridge.h>
+#include <WebCore/AccessibilityAtspi.h>
 #include <WebCore/AccessibilityRuntimeHostImpl.h>
 #include <WebCore/EngineDOMLayers.h>
 #include <WebCore/IntegratedCompositing.h>
@@ -39,6 +41,10 @@ void composeEngine()
     // P0A  accessibility: the layer, and pagerun's page-free operations (never null: AXR must not need a page for them)
     WebCore::registerAccessibilityLayer(WebCore::axtreeLayer());
     WebCore::registerAccessibilityPageFreeOperations(WebCore::pagerunAccessibilityPageFreeOperations());
+#if USE(ATSPI)
+    // The host adapter that shows the accessibility tree to assistive technology on Linux.
+    WebCore::installAXPlatformBridge(WebCore::atspiAccessibilityBridge());
+#endif
     // OVL  paintcompose: page-overlay layer factory
     // AN   paintcompose: accelerated-animation factory
 }
