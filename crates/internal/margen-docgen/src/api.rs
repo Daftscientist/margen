@@ -516,6 +516,7 @@ fn margen_function(iface: &str, member: &str, kind: FnKind, is_static: bool, idl
         result_field: None,
         return_value_arg: None,
         setting: None,
+        geometry: None,
         conditional: Vec::new(),
         renamed_from: None,
     }

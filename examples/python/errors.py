@@ -50,8 +50,9 @@ try:
     margen.Window(color_scheme="sepia")
 except TypeError as error:
     expect("Python's own TypeError catches it, and it is still a DomException", str(isinstance(error, margen.DomException)).lower(), "true")
+# Layout works from computed styles, so a window that lists it must list Style too.
 expect(
-    "the Layout engine, which is not built yet",
-    error_name(lambda: margen.Window(engines=[margen.Style(), margen.Layout()])),
+    "the Layout engine without the Style engine",
+    error_name(lambda: margen.Window(engines=[margen.Layout()])),
     "NotSupportedError",
 )

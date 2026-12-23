@@ -65,6 +65,25 @@ A case may name languages that cannot run it, with the reason, under `notApplica
 
 Each runner is a small interpreter: it reads `cases.json`, and has one function per operation that calls its language's API. It writes a report, one line per case (`ok ID`, `na ID reason`, `not ok ID message`), to the file named by `MARGEN_CONFORMANCE_REPORT`, and the language's `run.sh` then runs the checker on it.
 
+## Geometry
+
+[geometry.json](geometry.json) is a second, smaller list for the engine alone, because the test double has no layout: pages, and what their elements report through `getBoundingClientRect()`, `getClientRects()`, `offsetParent`, `offset*`, `client*` and `scroll*` in a window with the `Style` and `Layout` engines. The five supported languages run every case, and none can skip one. A case has
+
+| Key | Meaning |
+|---|---|
+| `html`, `width`, `height`, `engines` | what the window is made from (`engines` defaults to `Style` and `Layout`) |
+| `elements` | the values each element must report; every list of four is left, top, width, height |
+| `change`, `after` | an attribute to set, and what elements must report then |
+| `error` | the geometry members of this element must fail with this error, whose message says these things |
+
+| Language | Runner | Run by |
+|---|---|---|
+| Rust | [`crates/margen/tests/geometry.rs`](../../crates/margen/tests/geometry.rs) | `cargo test -p margen` |
+| C | [`../c/test/geometry.c`](../c/test/geometry.c) | `run-engine.sh` |
+| C++ | [`../cpp/test/geometry.cpp`](../cpp/test/geometry.cpp) | `run-engine.sh` |
+| Python | [`../python/tests/engine_geometry.py`](../python/tests/engine_geometry.py) | `run-engine.sh` |
+| Bun | [`../js/test/geometry.mjs`](../js/test/geometry.mjs) | `run-engine.sh` |
+
 ## The checker
 
 ```sh

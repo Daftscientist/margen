@@ -22,13 +22,14 @@ from ._runtime import ABI_VERSION, AbiMismatchError, LibraryNotFoundError, drain
 from .dom import *  # noqa: F401,F403  (the generated interfaces)
 from .errors import *  # noqa: F401,F403
 from .errors import DomException
+from .geometry import DOMRect, DOMRectList, HTMLElement
 from .window import Engine, Layout, Style, Window
 from . import dom as _dom
 from . import errors as _errors
 
 __all__ = (
     ["ABI_VERSION", "AbiMismatchError", "LibraryNotFoundError", "drain_release_queue", "load", "run_async", "run_on_document_thread", "DomException"]
-    + ["Window", "Engine", "Style", "Layout"]
+    + ["Window", "Engine", "Style", "Layout", "DOMRect", "DOMRectList", "HTMLElement"]
     + list(_dom.__all__)
     + [name for name in dir(_errors) if name.endswith("Error") or name.endswith("Error_")]
 )

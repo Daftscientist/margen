@@ -312,7 +312,7 @@ MARGEN_API margen_status margen_element_scroll_by_x_y(margen_element* self, doub
 /* in margen/cssom_view.h */
 /* Element.attribute long scrollTop; (getter)
  */
-MARGEN_API int32_t margen_element_scroll_top(margen_element* self);
+MARGEN_API margen_status margen_element_scroll_top(margen_element* self, int32_t* result);
 
 /* in margen/cssom_view.h */
 /* Element.attribute long scrollTop; (setter)
@@ -322,7 +322,7 @@ MARGEN_API margen_status margen_element_set_scroll_top(margen_element* self, int
 /* in margen/cssom_view.h */
 /* Element.attribute long scrollLeft; (getter)
  */
-MARGEN_API int32_t margen_element_scroll_left(margen_element* self);
+MARGEN_API margen_status margen_element_scroll_left(margen_element* self, int32_t* result);
 
 /* in margen/cssom_view.h */
 /* Element.attribute long scrollLeft; (setter)
@@ -332,32 +332,32 @@ MARGEN_API margen_status margen_element_set_scroll_left(margen_element* self, in
 /* in margen/cssom_view.h */
 /* Element.attribute long scrollWidth; (getter)
  */
-MARGEN_API int32_t margen_element_scroll_width(margen_element* self);
+MARGEN_API margen_status margen_element_scroll_width(margen_element* self, int32_t* result);
 
 /* in margen/cssom_view.h */
 /* Element.attribute long scrollHeight; (getter)
  */
-MARGEN_API int32_t margen_element_scroll_height(margen_element* self);
+MARGEN_API margen_status margen_element_scroll_height(margen_element* self, int32_t* result);
 
 /* in margen/cssom_view.h */
 /* Element.attribute long clientTop; (getter)
  */
-MARGEN_API int32_t margen_element_client_top(margen_element* self);
+MARGEN_API margen_status margen_element_client_top(margen_element* self, int32_t* result);
 
 /* in margen/cssom_view.h */
 /* Element.attribute long clientLeft; (getter)
  */
-MARGEN_API int32_t margen_element_client_left(margen_element* self);
+MARGEN_API margen_status margen_element_client_left(margen_element* self, int32_t* result);
 
 /* in margen/cssom_view.h */
 /* Element.attribute long clientWidth; (getter)
  */
-MARGEN_API int32_t margen_element_client_width(margen_element* self);
+MARGEN_API margen_status margen_element_client_width(margen_element* self, int32_t* result);
 
 /* in margen/cssom_view.h */
 /* Element.attribute long clientHeight; (getter)
  */
-MARGEN_API int32_t margen_element_client_height(margen_element* self);
+MARGEN_API margen_status margen_element_client_height(margen_element* self, int32_t* result);
 
 /* in margen/cssom_view.h */
 /* Element.attribute double currentCSSZoom; (getter)
@@ -1382,6 +1382,9 @@ MARGEN_API margen_status margen_element_get_client_rects(margen_element* self, m
     MARGEN_ON_DOCUMENT_THREAD(margen_element_get_client_rects, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
+    LayoutForCall layout { impl.document(), "Element.getClientRects"_s };
+    if (auto s = layout.status())
+        return s;
     if (!result)
         return nullArgument("result");
     return callResult<margen_dom_rect_list*>([&]() -> decltype(auto) { return impl.getClientRects(); }, result);
@@ -1392,6 +1395,9 @@ MARGEN_API margen_status margen_element_get_bounding_client_rect(margen_element*
     MARGEN_ON_DOCUMENT_THREAD(margen_element_get_bounding_client_rect, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
+    LayoutForCall layout { impl.document(), "Element.getBoundingClientRect"_s };
+    if (auto s = layout.status())
+        return s;
     if (!result)
         return nullArgument("result");
     return callResult<margen_dom_rect*>([&]() -> decltype(auto) { return impl.getBoundingClientRect(); }, result);
@@ -1402,6 +1408,8 @@ MARGEN_API margen_status margen_element_check_visibility(margen_element* self, c
     MARGEN_ON_DOCUMENT_THREAD(margen_element_check_visibility, self, options, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
+    if (auto s = needsRenderTree(impl.document(), "Element.checkVisibility"_s, "the Layout engine does not answer visibility checks"_s))
+        return s;
     WebCore::CheckVisibilityOptions v_1;
     if (auto s = dictFromC(options, v_1)) return s;
     if (!result)
@@ -1414,6 +1422,8 @@ MARGEN_API margen_status margen_element_scroll_into_view(margen_element* self, c
     MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_into_view, self, arg);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
+    if (auto s = needsRenderTree(impl.document(), "Element.scrollIntoView"_s, "the Layout engine does not scroll"_s))
+        return s;
     std::optional<WTF::Variant<bool, WebCore::ScrollIntoViewOptions>> v_1;
     if (arg) { if (auto s = unionFromC(*arg, v_1)) return s; }
     if (!v_1)
@@ -1426,6 +1436,8 @@ MARGEN_API margen_status margen_element_scroll(margen_element* self, const marge
     MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll, self, options);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
+    if (auto s = needsRenderTree(impl.document(), "Element.scroll"_s, "the Layout engine does not scroll"_s))
+        return s;
     WebCore::ScrollToOptions v_1;
     if (auto s = dictFromC(options, v_1)) return s;
     return call([&]() -> decltype(auto) { return impl.scrollTo(WTF::move(v_1)); });
@@ -1436,6 +1448,8 @@ MARGEN_API margen_status margen_element_scroll_x_y(margen_element* self, double 
     MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_x_y, self, x, y);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
+    if (auto s = needsRenderTree(impl.document(), "Element.scroll"_s, "the Layout engine does not scroll"_s))
+        return s;
     auto v_1 = x;
     auto v_2 = y;
     return call([&]() -> decltype(auto) { return impl.scrollTo(v_1, v_2); });
@@ -1446,6 +1460,8 @@ MARGEN_API margen_status margen_element_scroll_to(margen_element* self, const ma
     MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_to, self, options);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
+    if (auto s = needsRenderTree(impl.document(), "Element.scrollTo"_s, "the Layout engine does not scroll"_s))
+        return s;
     WebCore::ScrollToOptions v_1;
     if (auto s = dictFromC(options, v_1)) return s;
     return call([&]() -> decltype(auto) { return impl.scrollTo(WTF::move(v_1)); });
@@ -1456,6 +1472,8 @@ MARGEN_API margen_status margen_element_scroll_to_x_y(margen_element* self, doub
     MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_to_x_y, self, x, y);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
+    if (auto s = needsRenderTree(impl.document(), "Element.scrollTo"_s, "the Layout engine does not scroll"_s))
+        return s;
     auto v_1 = x;
     auto v_2 = y;
     return call([&]() -> decltype(auto) { return impl.scrollTo(v_1, v_2); });
@@ -1466,6 +1484,8 @@ MARGEN_API margen_status margen_element_scroll_by(margen_element* self, const ma
     MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_by, self, options);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
+    if (auto s = needsRenderTree(impl.document(), "Element.scrollBy"_s, "the Layout engine does not scroll"_s))
+        return s;
     WebCore::ScrollToOptions v_1;
     if (auto s = dictFromC(options, v_1)) return s;
     return call([&]() -> decltype(auto) { return impl.scrollBy(WTF::move(v_1)); });
@@ -1476,16 +1496,24 @@ MARGEN_API margen_status margen_element_scroll_by_x_y(margen_element* self, doub
     MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_by_x_y, self, x, y);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
+    if (auto s = needsRenderTree(impl.document(), "Element.scrollBy"_s, "the Layout engine does not scroll"_s))
+        return s;
     auto v_1 = x;
     auto v_2 = y;
     return call([&]() -> decltype(auto) { return impl.scrollBy(v_1, v_2); });
 }
 
-MARGEN_API int32_t margen_element_scroll_top(margen_element* self)
+MARGEN_API margen_status margen_element_scroll_top(margen_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_top, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_top, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.scrollTop(); });
+    LayoutForCall layout { impl.document(), "Element.scrollTop"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.scrollTop(); }, result);
 }
 
 MARGEN_API margen_status margen_element_set_scroll_top(margen_element* self, int32_t value)
@@ -1493,15 +1521,23 @@ MARGEN_API margen_status margen_element_set_scroll_top(margen_element* self, int
     MARGEN_ON_DOCUMENT_THREAD(margen_element_set_scroll_top, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
+    if (auto s = needsRenderTree(impl.document(), "Element.scrollTop"_s, "the Layout engine does not scroll"_s))
+        return s;
     auto v_1 = value;
     return call([&]() -> decltype(auto) { return impl.setScrollTop(v_1); });
 }
 
-MARGEN_API int32_t margen_element_scroll_left(margen_element* self)
+MARGEN_API margen_status margen_element_scroll_left(margen_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_left, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_left, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.scrollLeft(); });
+    LayoutForCall layout { impl.document(), "Element.scrollLeft"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.scrollLeft(); }, result);
 }
 
 MARGEN_API margen_status margen_element_set_scroll_left(margen_element* self, int32_t value)
@@ -1509,50 +1545,88 @@ MARGEN_API margen_status margen_element_set_scroll_left(margen_element* self, in
     MARGEN_ON_DOCUMENT_THREAD(margen_element_set_scroll_left, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
+    if (auto s = needsRenderTree(impl.document(), "Element.scrollLeft"_s, "the Layout engine does not scroll"_s))
+        return s;
     auto v_1 = value;
     return call([&]() -> decltype(auto) { return impl.setScrollLeft(v_1); });
 }
 
-MARGEN_API int32_t margen_element_scroll_width(margen_element* self)
+MARGEN_API margen_status margen_element_scroll_width(margen_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_width, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_width, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.scrollWidth(); });
+    LayoutForCall layout { impl.document(), "Element.scrollWidth"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.scrollWidth(); }, result);
 }
 
-MARGEN_API int32_t margen_element_scroll_height(margen_element* self)
+MARGEN_API margen_status margen_element_scroll_height(margen_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_height, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_height, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.scrollHeight(); });
+    LayoutForCall layout { impl.document(), "Element.scrollHeight"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.scrollHeight(); }, result);
 }
 
-MARGEN_API int32_t margen_element_client_top(margen_element* self)
+MARGEN_API margen_status margen_element_client_top(margen_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_element_client_top, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_client_top, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.clientTop(); });
+    LayoutForCall layout { impl.document(), "Element.clientTop"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.clientTop(); }, result);
 }
 
-MARGEN_API int32_t margen_element_client_left(margen_element* self)
+MARGEN_API margen_status margen_element_client_left(margen_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_element_client_left, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_client_left, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.clientLeft(); });
+    LayoutForCall layout { impl.document(), "Element.clientLeft"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.clientLeft(); }, result);
 }
 
-MARGEN_API int32_t margen_element_client_width(margen_element* self)
+MARGEN_API margen_status margen_element_client_width(margen_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_element_client_width, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_client_width, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.clientWidth(); });
+    LayoutForCall layout { impl.document(), "Element.clientWidth"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.clientWidth(); }, result);
 }
 
-MARGEN_API int32_t margen_element_client_height(margen_element* self)
+MARGEN_API margen_status margen_element_client_height(margen_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_element_client_height, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_client_height, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.clientHeight(); });
+    LayoutForCall layout { impl.document(), "Element.clientHeight"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.clientHeight(); }, result);
 }
 
 MARGEN_API margen_status margen_element_current_css_zoom(margen_element* self, double* result)
@@ -1562,6 +1636,8 @@ MARGEN_API margen_status margen_element_current_css_zoom(margen_element* self, d
     auto& impl = fromHandle<margen_element>(self);
     if (!(impl.document().settingsValues().enableElementCurrentCSSZoom))
         return settingOff("Element.currentCSSZoom");
+    if (auto s = needsRenderTree(impl.document(), "Element.currentCSSZoom"_s, "the Layout engine does not answer the zoom of an element"_s))
+        return s;
     if (!result)
         return nullArgument("result");
     return callResult<double>([&]() -> decltype(auto) { return impl.currentCSSZoom(); }, result);
@@ -1572,6 +1648,8 @@ MARGEN_API margen_status margen_element_scroll_into_view_if_needed(margen_elemen
     MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_into_view_if_needed, self, center_if_needed);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
+    if (auto s = needsRenderTree(impl.document(), "Element.scrollIntoViewIfNeeded"_s, "the Layout engine does not scroll"_s))
+        return s;
     auto v_1 = center_if_needed;
     return call([&]() -> decltype(auto) { return impl.scrollIntoViewIfNeeded(v_1); });
 }
@@ -3226,10 +3304,12 @@ impl ElementCssomView for Element {
 }
 
 impl ElementCssomView for Element {
-    fn scroll_top(&self) -> i32 {
+    fn scroll_top(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_element_scroll_top(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_element_scroll_top(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 
@@ -3246,10 +3326,12 @@ impl ElementCssomView for Element {
 }
 
 impl ElementCssomView for Element {
-    fn scroll_left(&self) -> i32 {
+    fn scroll_left(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_element_scroll_left(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_element_scroll_left(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 
@@ -3266,60 +3348,72 @@ impl ElementCssomView for Element {
 }
 
 impl ElementCssomView for Element {
-    fn scroll_width(&self) -> i32 {
+    fn scroll_width(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_element_scroll_width(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_element_scroll_width(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 
 }
 
 impl ElementCssomView for Element {
-    fn scroll_height(&self) -> i32 {
+    fn scroll_height(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_element_scroll_height(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_element_scroll_height(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 
 }
 
 impl ElementCssomView for Element {
-    fn client_top(&self) -> i32 {
+    fn client_top(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_element_client_top(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_element_client_top(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 
 }
 
 impl ElementCssomView for Element {
-    fn client_left(&self) -> i32 {
+    fn client_left(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_element_client_left(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_element_client_left(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 
 }
 
 impl ElementCssomView for Element {
-    fn client_width(&self) -> i32 {
+    fn client_width(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_element_client_width(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_element_client_width(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 
 }
 
 impl ElementCssomView for Element {
-    fn client_height(&self) -> i32 {
+    fn client_height(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_element_client_height(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_element_client_height(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 

@@ -39,8 +39,9 @@ fn main() -> Result<(), DomException> {
     // A setting the window refuses is refused when it is made, with the error of the web for it.
     let sepia = WindowInit { color_scheme: Some("sepia".into()), ..Default::default() };
     expect("a colour scheme of \"sepia\"", name_of(Window::new(sepia)), "TypeError");
-    let layout = WindowInit { engines: vec![Engine::Style, Engine::Layout], ..Default::default() };
-    expect("the Layout engine, which is not built yet", name_of(Window::new(layout)), "NotSupportedError");
+    // Layout works from computed styles, so a window that lists it must list Style too.
+    let layout = WindowInit { engines: vec![Engine::Layout], ..Default::default() };
+    expect("the Layout engine without the Style engine", name_of(Window::new(layout)), "NotSupportedError");
     Ok(())
 }
 

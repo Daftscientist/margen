@@ -21,6 +21,7 @@
 #include <margen/dom.h>
 #include <margen/html.h>
 #include <margen/cssom.h>
+#include <margen/cssom_view.h>
 #include <margen/window.h>
 
 #ifdef __cplusplus

@@ -43,8 +43,8 @@ class Style(Engine):
 
 
 class Layout(Engine):
-    """Geometry, from the boxlayout crate; needs `Style`. Not part of the library yet: a window refuses it with
-    `NotSupportedError`."""
+    """Geometry (`get_bounding_client_rect`, `offset_top`, `client_width`, ...), from the boxlayout crate; needs `Style`.
+    A document with content the engine cannot lay out yet makes those members raise `NotSupportedError`."""
 
     __slots__ = ()
     _value = 2

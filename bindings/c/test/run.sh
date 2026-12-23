@@ -14,7 +14,7 @@ build=$here/build
 mkdir -p "$build"
 ${CC:-cc} -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic \
     -I"$root/crates/margen/include" -I"$root/crates/domtree/webapi" -I"$root/crates/markdom/webapi" \
-    -I"$root/crates/cssstyle/webapi" -I"$root/crates/internal/margen-abi/include" \
+    -I"$root/crates/cssstyle/webapi" -I"$root/crates/boxlayout/webapi" -I"$root/crates/internal/margen-abi/include" \
     -o "$build/conformance" "$here/test/conformance.c" "$library" -lpthread -Wl,-rpath,"$(dirname "$library")"
 MARGEN_CONFORMANCE_REPORT=$build/conformance.txt "$build/conformance" "$here/../conformance/cases.json"
 python3 "$here/../conformance/check.py" c "$build/conformance.txt"
@@ -30,6 +30,6 @@ flags=
 [ "$sanitize" = none ] || flags="-fsanitize=$sanitize -fno-omit-frame-pointer -fno-sanitize-recover=all"
 ${CC:-cc} -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic $flags \
     -I"$root/crates/margen/include" -I"$root/crates/domtree/webapi" -I"$root/crates/markdom/webapi" \
-    -I"$root/crates/cssstyle/webapi" -I"$root/crates/internal/margen-abi/include" \
+    -I"$root/crates/cssstyle/webapi" -I"$root/crates/boxlayout/webapi" -I"$root/crates/internal/margen-abi/include" \
     -o "$build/semantics" "$here/test/semantics.c" "$library" -lpthread -Wl,-rpath,"$(dirname "$library")"
 "$build/semantics"

@@ -80,7 +80,7 @@ appending the card to its own heading: HierarchyRequestError
 get_computed_style without the Style engine: NotSupportedError
   the message says: getComputedStyle needs the Style engine (the cssstyle crate): add MARGEN_ENGINE_STYLE to the window's engines
 a colour scheme of "sepia": TypeError
-the Layout engine, which is not built yet: NotSupportedError
+the Layout engine without the Style engine: NotSupportedError
 ```
 
 The Python and Bun examples do the same tasks with what their packages have today, which is a sample of the API: they cannot search a document or read a computed style yet, so their parse and change examples read and build a tree with `first_child` and `create_element`, and there is no computed style example. [docs/EXAMPLES.md](../docs/EXAMPLES.md#what-the-examples-cannot-do-yet) lists what is missing and shows their output.

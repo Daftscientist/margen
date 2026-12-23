@@ -3042,9 +3042,9 @@ margen_status margen_element_scroll_by_x_y(margen_element* self, double x, doubl
  *
  * Needs the Layout engine (and Style) in the window.
  *
- * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
- * @note Returns a plain value: nothing to free. Never fails.
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return the scroll offset; 0 for an element that does not scroll.
  *
@@ -3055,7 +3055,9 @@ margen_status margen_element_scroll_by_x_y(margen_element* self, double x, doubl
  *     margen_status status = MARGEN_OK;
  *     int32_t offset = 0;
  *
- *     offset = margen_element_scroll_top(element);
+ *     status = margen_element_scroll_top(element, &offset);
+ *     if (status != MARGEN_OK)
+ *         goto done;
  *     status = margen_element_set_scroll_top(element, 0);
  *     if (status != MARGEN_OK)
  *         goto done;
@@ -3069,7 +3071,7 @@ margen_status margen_element_scroll_by_x_y(margen_element* self, double x, doubl
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrolltop
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTop
  */
-int32_t margen_element_scroll_top(margen_element* self);
+margen_status margen_element_scroll_top(margen_element* self, int32_t* result);
 
 /**
  * How far the element's content is scrolled down, in CSS pixels. Setting it scrolls the element, clamped to the
@@ -3090,7 +3092,9 @@ int32_t margen_element_scroll_top(margen_element* self);
  *     margen_status status = MARGEN_OK;
  *     int32_t offset = 0;
  *
- *     offset = margen_element_scroll_top(element);
+ *     status = margen_element_scroll_top(element, &offset);
+ *     if (status != MARGEN_OK)
+ *         goto done;
  *     status = margen_element_set_scroll_top(element, 0);
  *     if (status != MARGEN_OK)
  *         goto done;
@@ -3112,9 +3116,9 @@ margen_status margen_element_set_scroll_top(margen_element* self, int32_t value)
  *
  * Needs the Layout engine (and Style) in the window.
  *
- * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
- * @note Returns a plain value: nothing to free. Never fails.
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return the scroll offset; 0 for an element that does not scroll.
  *
@@ -3137,7 +3141,7 @@ margen_status margen_element_set_scroll_top(margen_element* self, int32_t value)
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollleft
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollLeft
  */
-int32_t margen_element_scroll_left(margen_element* self);
+margen_status margen_element_scroll_left(margen_element* self, int32_t* result);
 
 /**
  * How far the element's content is scrolled to the side, in CSS pixels. Setting it scrolls the element, clamped to the
@@ -3177,9 +3181,9 @@ margen_status margen_element_set_scroll_left(margen_element* self, int32_t value
  *
  * Needs the Layout engine (and Style) in the window.
  *
- * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
- * @note Returns a plain value: nothing to free. Never fails.
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return the width; the same as `clientWidth` when nothing overflows.
  *
@@ -3190,8 +3194,11 @@ margen_status margen_element_set_scroll_left(margen_element* self, int32_t value
  *     margen_status status = MARGEN_OK;
  *     int32_t width = 0;
  *
- *     width = margen_element_scroll_width(element);
+ *     status = margen_element_scroll_width(element, &width);
+ *     if (status != MARGEN_OK)
+ *         goto done;
  *
+ * done:
  *     return status;
  * }
  * ```
@@ -3200,16 +3207,16 @@ margen_status margen_element_set_scroll_left(margen_element* self, int32_t value
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollwidth
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollWidth
  */
-int32_t margen_element_scroll_width(margen_element* self);
+margen_status margen_element_scroll_width(margen_element* self, int32_t* result);
 
 /**
  * The height of the element's content, including the part hidden by overflow, in CSS pixels (rounded to an integer).
  *
  * Needs the Layout engine (and Style) in the window.
  *
- * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
- * @note Returns a plain value: nothing to free. Never fails.
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return the height; the same as `clientHeight` when nothing overflows.
  *
@@ -3220,8 +3227,11 @@ int32_t margen_element_scroll_width(margen_element* self);
  *     margen_status status = MARGEN_OK;
  *     int32_t height = 0;
  *
- *     height = margen_element_scroll_height(element);
+ *     status = margen_element_scroll_height(element, &height);
+ *     if (status != MARGEN_OK)
+ *         goto done;
  *
+ * done:
  *     return status;
  * }
  * ```
@@ -3230,16 +3240,16 @@ int32_t margen_element_scroll_width(margen_element* self);
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollheight
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollHeight
  */
-int32_t margen_element_scroll_height(margen_element* self);
+margen_status margen_element_scroll_height(margen_element* self, int32_t* result);
 
 /**
  * The width of the element's top border, in CSS pixels (rounded to an integer).
  *
  * Needs the Layout engine (and Style) in the window.
  *
- * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
- * @note Returns a plain value: nothing to free. Never fails.
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return the border width; 0 for inline elements.
  *
@@ -3250,8 +3260,11 @@ int32_t margen_element_scroll_height(margen_element* self);
  *     margen_status status = MARGEN_OK;
  *     int32_t border = 0;
  *
- *     border = margen_element_client_top(element);
+ *     status = margen_element_client_top(element, &border);
+ *     if (status != MARGEN_OK)
+ *         goto done;
  *
+ * done:
  *     return status;
  * }
  * ```
@@ -3260,16 +3273,16 @@ int32_t margen_element_scroll_height(margen_element* self);
  * @see https://drafts.csswg.org/cssom-view/#dom-element-clienttop
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientTop
  */
-int32_t margen_element_client_top(margen_element* self);
+margen_status margen_element_client_top(margen_element* self, int32_t* result);
 
 /**
  * The width of the element's left border (plus a scroll bar on the left, where there is one), in CSS pixels.
  *
  * Needs the Layout engine (and Style) in the window.
  *
- * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
- * @note Returns a plain value: nothing to free. Never fails.
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return the width; 0 for inline elements.
  *
@@ -3280,8 +3293,11 @@ int32_t margen_element_client_top(margen_element* self);
  *     margen_status status = MARGEN_OK;
  *     int32_t border = 0;
  *
- *     border = margen_element_client_left(element);
+ *     status = margen_element_client_left(element, &border);
+ *     if (status != MARGEN_OK)
+ *         goto done;
  *
+ * done:
  *     return status;
  * }
  * ```
@@ -3290,7 +3306,7 @@ int32_t margen_element_client_top(margen_element* self);
  * @see https://drafts.csswg.org/cssom-view/#dom-element-clientleft
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientLeft
  */
-int32_t margen_element_client_left(margen_element* self);
+margen_status margen_element_client_left(margen_element* self, int32_t* result);
 
 /**
  * The inner width of the element: its content and padding, without borders or scroll bars, in CSS pixels (rounded to an
@@ -3298,9 +3314,9 @@ int32_t margen_element_client_left(margen_element* self);
  *
  * Needs the Layout engine (and Style) in the window.
  *
- * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
- * @note Returns a plain value: nothing to free. Never fails.
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return the width; 0 for inline elements and elements with no box.
  *
@@ -3311,8 +3327,11 @@ int32_t margen_element_client_left(margen_element* self);
  *     margen_status status = MARGEN_OK;
  *     int32_t width = 0;
  *
- *     width = margen_element_client_width(element);
+ *     status = margen_element_client_width(element, &width);
+ *     if (status != MARGEN_OK)
+ *         goto done;
  *
+ * done:
  *     return status;
  * }
  * ```
@@ -3321,7 +3340,7 @@ int32_t margen_element_client_left(margen_element* self);
  * @see https://drafts.csswg.org/cssom-view/#dom-element-clientwidth
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientWidth
  */
-int32_t margen_element_client_width(margen_element* self);
+margen_status margen_element_client_width(margen_element* self, int32_t* result);
 
 /**
  * The inner height of the element: its content and padding, without borders or scroll bars, in CSS pixels (rounded to
@@ -3329,9 +3348,9 @@ int32_t margen_element_client_width(margen_element* self);
  *
  * Needs the Layout engine (and Style) in the window.
  *
- * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
- * @note Returns a plain value: nothing to free. Never fails.
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return the height; 0 for inline elements and elements with no box.
  *
@@ -3342,8 +3361,11 @@ int32_t margen_element_client_width(margen_element* self);
  *     margen_status status = MARGEN_OK;
  *     int32_t height = 0;
  *
- *     height = margen_element_client_height(element);
+ *     status = margen_element_client_height(element, &height);
+ *     if (status != MARGEN_OK)
+ *         goto done;
  *
+ * done:
  *     return status;
  * }
  * ```
@@ -3352,7 +3374,7 @@ int32_t margen_element_client_width(margen_element* self);
  * @see https://drafts.csswg.org/cssom-view/#dom-element-clientheight
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientHeight
  */
-int32_t margen_element_client_height(margen_element* self);
+margen_status margen_element_client_height(margen_element* self, int32_t* result);
 
 /**
  * The effective CSS `zoom` of the element: the product of its own `zoom` and its ancestors'.
@@ -3424,11 +3446,11 @@ margen_status margen_element_scroll_into_view_if_needed(margen_element* self, bo
  *
  * Needs the Layout engine (and Style) in the window.
  *
- * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
- * @note Returns a new reference you own: release it with margen_element_release (or the release function of any interface it inherits from) exactly once. It is NULL when the value is null; releasing NULL does nothing.
+ * @note On success *result is a new reference you own: release it with margen_element_release (or the release function of any interface it inherits from) exactly once. It is NULL when the value is null; releasing NULL does nothing.
  *
- * @note Never fails.
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return that element, or null for an element with no box, for `<body>` and `<html>`, and for fixed-position elements.
  *
@@ -3439,8 +3461,11 @@ margen_status margen_element_scroll_into_view_if_needed(margen_element* self, bo
  *     margen_status status = MARGEN_OK;
  *     margen_element* parent = NULL;
  *
- *     parent = margen_html_element_offset_parent(element);
+ *     status = margen_html_element_offset_parent(element, &parent);
+ *     if (status != MARGEN_OK)
+ *         goto done;
  *
+ * done:
  *     margen_element_release(parent);
  *     return status;
  * }
@@ -3450,7 +3475,7 @@ margen_status margen_element_scroll_into_view_if_needed(margen_element* self, bo
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetparent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetParent
  */
-margen_element* margen_html_element_offset_parent(margen_html_element* self);
+margen_status margen_html_element_offset_parent(margen_html_element* self, margen_element** result);
 
 /**
  * The distance from the top border edge of `offsetParent` to the top border edge of this element, in CSS pixels, rounded
@@ -3460,9 +3485,9 @@ margen_element* margen_html_element_offset_parent(margen_html_element* self);
  *
  * @note use `getBoundingClientRect` for fractional positions and for elements with transforms.
  *
- * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
- * @note Returns a plain value: nothing to free. Never fails.
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return a whole number of CSS pixels; 0 for an element with no box.
  *
@@ -3473,8 +3498,11 @@ margen_element* margen_html_element_offset_parent(margen_html_element* self);
  *     margen_status status = MARGEN_OK;
  *     int32_t top = 0;
  *
- *     top = margen_html_element_offset_top(element);
+ *     status = margen_html_element_offset_top(element, &top);
+ *     if (status != MARGEN_OK)
+ *         goto done;
  *
+ * done:
  *     return status;
  * }
  * ```
@@ -3483,7 +3511,7 @@ margen_element* margen_html_element_offset_parent(margen_html_element* self);
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsettop
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetTop
  */
-int32_t margen_html_element_offset_top(margen_html_element* self);
+margen_status margen_html_element_offset_top(margen_html_element* self, int32_t* result);
 
 /**
  * The distance from the left border edge of `offsetParent` to the left border edge of this element, in CSS pixels,
@@ -3491,9 +3519,9 @@ int32_t margen_html_element_offset_top(margen_html_element* self);
  *
  * Needs the Layout engine (and Style) in the window.
  *
- * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
- * @note Returns a plain value: nothing to free. Never fails.
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return a whole number of CSS pixels; 0 for an element with no box.
  *
@@ -3504,8 +3532,11 @@ int32_t margen_html_element_offset_top(margen_html_element* self);
  *     margen_status status = MARGEN_OK;
  *     int32_t left = 0;
  *
- *     left = margen_html_element_offset_left(element);
+ *     status = margen_html_element_offset_left(element, &left);
+ *     if (status != MARGEN_OK)
+ *         goto done;
  *
+ * done:
  *     return status;
  * }
  * ```
@@ -3514,7 +3545,7 @@ int32_t margen_html_element_offset_top(margen_html_element* self);
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetleft
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetLeft
  */
-int32_t margen_html_element_offset_left(margen_html_element* self);
+margen_status margen_html_element_offset_left(margen_html_element* self, int32_t* result);
 
 /**
  * The element's width including padding and borders (its border box), in CSS pixels, rounded to a whole number.
@@ -3522,9 +3553,9 @@ int32_t margen_html_element_offset_left(margen_html_element* self);
  *
  * Needs the Layout engine (and Style) in the window.
  *
- * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
- * @note Returns a plain value: nothing to free. Never fails.
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return a whole number of CSS pixels; 0 for an element with no box.
  *
@@ -3535,8 +3566,11 @@ int32_t margen_html_element_offset_left(margen_html_element* self);
  *     margen_status status = MARGEN_OK;
  *     int32_t width = 0;
  *
- *     width = margen_html_element_offset_width(element);
+ *     status = margen_html_element_offset_width(element, &width);
+ *     if (status != MARGEN_OK)
+ *         goto done;
  *
+ * done:
  *     return status;
  * }
  * ```
@@ -3545,7 +3579,7 @@ int32_t margen_html_element_offset_left(margen_html_element* self);
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetwidth
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetWidth
  */
-int32_t margen_html_element_offset_width(margen_html_element* self);
+margen_status margen_html_element_offset_width(margen_html_element* self, int32_t* result);
 
 /**
  * The element's height including padding and borders (its border box), in CSS pixels, rounded to a whole number.
@@ -3553,9 +3587,9 @@ int32_t margen_html_element_offset_width(margen_html_element* self);
  *
  * Needs the Layout engine (and Style) in the window.
  *
- * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
- * @note Returns a plain value: nothing to free. Never fails.
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return a whole number of CSS pixels; 0 for an element with no box.
  *
@@ -3566,8 +3600,11 @@ int32_t margen_html_element_offset_width(margen_html_element* self);
  *     margen_status status = MARGEN_OK;
  *     int32_t height = 0;
  *
- *     height = margen_html_element_offset_height(element);
+ *     status = margen_html_element_offset_height(element, &height);
+ *     if (status != MARGEN_OK)
+ *         goto done;
  *
+ * done:
  *     return status;
  * }
  * ```
@@ -3576,35 +3613,35 @@ int32_t margen_html_element_offset_width(margen_html_element* self);
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetheight
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetHeight
  */
-int32_t margen_html_element_offset_height(margen_html_element* self);
+margen_status margen_html_element_offset_height(margen_html_element* self, int32_t* result);
 
 /**
  * The `x` property of `HTMLImageElement`, as the specification defines it.
  *
  * Needs the Layout engine (and Style) in the window.
  *
- * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
- * @note Returns a plain value: nothing to free. Never fails.
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLImageElement.html#x
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-x
  */
-int32_t margen_html_image_element_x(margen_html_image_element* self);
+margen_status margen_html_image_element_x(margen_html_image_element* self, int32_t* result);
 
 /**
  * The `y` property of `HTMLImageElement`, as the specification defines it.
  *
  * Needs the Layout engine (and Style) in the window.
  *
- * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
- * @note Returns a plain value: nothing to free. Never fails.
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLImageElement.html#y
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-y
  */
-int32_t margen_html_image_element_y(margen_html_image_element* self);
+margen_status margen_html_image_element_y(margen_html_image_element* self, int32_t* result);
 
 /**
  * The `getClientRects` method of `Range`, as the specification defines it.

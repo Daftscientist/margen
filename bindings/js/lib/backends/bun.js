@@ -33,6 +33,7 @@
 
 const { prebuilt } = require('./prebuilt');
 const { define } = require('./dom_ffi');
+const { defineGeometry } = require('./geometry_ffi');
 const { structLayout, unionLayout, WINDOW_INIT } = require('./layout');
 
 const IS_WINDOWS = process.platform === 'win32';
@@ -74,7 +75,7 @@ const EMPTY = new Uint8Array(8);
 function load(file) {
   const ffi = require('bun:ffi');
   const state = { symbols: null, errorFactory: null, nextCallback: 1, callbacks: new Map() };
-  const wanted = [];   // [name, { args, returns }] of every C function that will be called
+  let wanted = [];   // [name, { args, returns }] of every C function that will be called
   const wantedNames = new Set();
   const want = (name, args, returns) => {
     if (!wantedNames.has(name)) {
@@ -250,6 +251,7 @@ function load(file) {
   function resultReader(kind) {
     if (kind === 'bool') return { out: (view) => view.bytes[0] !== 0 };
     if (kind === 'u32') return { out: (view) => view.words32[0] };
+    if (kind === 'i32') return { out: (view) => view.words32[0] | 0 };
     if (kind === 'string' || kind === 'nstring') {
       return {
         out: (view) => takeString(Number(view.words64[0]), Number(view.words64[1]), kind === 'nstring'),
@@ -280,6 +282,7 @@ function load(file) {
   function returnType(kind) {
     if (kind === 'bool') return 'bool';
     if (kind === 'u32') return 'u32';
+    if (kind === 'f64') return 'f64';
     return 'ptr';
   }
 
@@ -349,7 +352,7 @@ function load(file) {
     const returns = result.status ? 'i32' : result.returns ? returnType(result.returns) : 'void';
     const returnsString = !result.status && (result.returns === 'string' || result.returns === 'nstring');
     const returnsHandle = !result.status && result.returns && result.returns.startsWith('handle:');
-    const returnsPlain = !result.status && (result.returns === 'bool' || result.returns === 'u32');
+    const returnsPlain = !result.status && (result.returns === 'bool' || result.returns === 'u32' || result.returns === 'f64');
     want(name, physical.types, returns);
     const releaseOfHandle = returnsHandle ? result.returns.slice('handle:'.length) : null;
     if (releaseOfHandle) want(releaseOfHandle, [ADDRESS], 'void');
@@ -469,13 +472,18 @@ function load(file) {
   const copyAndFreeArgs = physicalParameters('margen_string_copy_and_free', ['rawstr', 'handle']);
   want('margen_string_copy_and_free', copyAndFreeArgs.types, 'void');
 
+  // Geometry is in the engine's library and not in the test double: its functions are looked up on their own, so a library
+  // without them still loads.
+  const required = wanted;
+  wanted = [];
+  const geometry = defineGeometry({ bind, downcast });
+  const optional = wanted;
+
   const filename = `libmargen.${ffi.suffix}`;
   const library = file || process.env.MARGEN_LIBRARY || prebuilt(IS_WINDOWS ? 'margen.dll' : filename) || filename;
-  const spec = {};
-  for (const [name, { args, returns }] of wanted) spec[name] = { args, returns };
   let opened;
   try {
-    opened = ffi.dlopen(library, spec);
+    opened = ffi.dlopen(library, Object.fromEntries(required));
   } catch (error) {
     throw new Error(
       `the Margen library could not be loaded from ${library}: ${error.message}. Set MARGEN_LIBRARY to its path, or call ` +
@@ -483,6 +491,14 @@ function load(file) {
     );
   }
   state.symbols = opened.symbols;
+  try {
+    const more = ffi.dlopen(library, Object.fromEntries(optional));
+    state.symbols = { ...opened.symbols, ...more.symbols };
+    state.keepAlive.push(more);
+    Object.assign(functions, geometry);
+  } catch {
+    // The test double: geometry.js says so when a program asks for geometry.
+  }
   state.lastStringLength = () => Number(state.symbols.margen_last_string_length());
   state.copyAndFree = (data, length, destination) => {
     const args = [];

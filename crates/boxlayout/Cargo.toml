@@ -13,7 +13,7 @@ default = ["std-host"]
 # Links margen-host-std, the ready-made platform host on Rust's std (Linux, macOS, Windows), through margen-wtf.
 # Turn default features off to build with no operating-system host and install one of your own
 # (margen_platform::install); every Margen crate passes the feature on to the crates it uses.
-std-host = ["margen-wtf/std-host", "domtree/std-host", "cssstyle/std-host", "cssparse/std-host", "resload/std-host", "svgdom/std-host", "fontcore/std-host"]
+std-host = ["margen-wtf/std-host", "domtree/std-host", "cssstyle/std-host", "cssparse/std-host", "resload/std-host", "svgdom/std-host", "fontcore/std-host", "markdom/std-host", "margen-abi/std-host"]
 
 [dependencies]
 margen-wtf = { path = "../internal/margen-wtf", default-features = false }
@@ -31,10 +31,13 @@ svgdom = { path = "../svgdom", default-features = false }
 # Fonts: text is measured with the font cascades of computed styles (the font classes, with no font backend: the host
 # installs one, such as textshape's).
 fontcore = { path = "../support/fontcore", default-features = false }
+# The HTML elements' web API (margen/html.h), which the geometry members' C functions use (HTMLElement.offsetTop); also
+# the HTML parser the tests use.
+markdom = { path = "../markdom", default-features = false }
+# The C ABI conventions the generated web API (webapi/, margen/cssom_view.h) follows: strings, handles, errors.
+margen-abi = { path = "../internal/margen-abi", default-features = false }
 
 [dev-dependencies]
-# The tests parse HTML documents into the DOM.
-markdom = { path = "../markdom" }
 # The tests lay text out in the Ahem test font, on the Skia font backend they install (as a host does).
 textshape = { path = "../support/textshape" }
 

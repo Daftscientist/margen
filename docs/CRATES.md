@@ -50,7 +50,7 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 
 | Crate | Takes | Gives |
 |---|---|---|
-| [`margen`](../crates/margen/README.md) | HTML, a base URL, the settings of a browser window and the engines you list | A `Window` with the web's own API (the DOM, the HTML elements, computed styles) in Rust, and `libmargen`, the one C library that C, C++, Python and Bun load. Only the `Style` engine so far; `Layout` and the output functions are planned |
+| [`margen`](../crates/margen/README.md) | HTML, a base URL, the settings of a browser window and the engines you list | A `Window` with the web's own API (the DOM, the HTML elements, computed styles, the geometry of elements) in Rust, and `libmargen`, the one C library that C, C++, Python and Bun load. The `Style` and `Layout` engines work; the output functions are planned |
 
 Several of these do only the first part of their job so far; the [Status](STATUS.md) table says which.
 
@@ -84,7 +84,7 @@ WebIDL (webkit/Source/WebCore/**/*.idl)
 C ABI (stable, handle-based)  ──►  Rust · C++ · Python · Bun · …
 ```
 
-**Documentation.** The [API documentation](https://daftscientist.github.io/margen/) has a page for every interface in each supported language, with that language's signatures, and says on every member whether it works today. The `Window` and its `Style` engine work; the `Layout` engine and the output functions are designed and documented but not implemented yet, and their pages say so. Its sources are [`docs/reference/`](reference/README.md) (descriptions, written once), [`docs/site/`](site/README.md) (guides and theme) and the WebIDL, turned into pages by [`margen-docgen`](../crates/internal/margen-docgen/README.md), which also writes the comments editors show (rustdoc, Python docstrings, TypeScript JSDoc, Doxygen) for the bindings to use.
+**Documentation.** The [API documentation](https://daftscientist.github.io/margen/) has a page for every interface in each supported language, with that language's signatures, and says on every member whether it works today. The `Window` and its `Style` and `Layout` engines work, all in the one `margen` package so far; the output functions are designed and documented but not implemented yet, and their pages say so. Its sources are [`docs/reference/`](reference/README.md) (descriptions, written once), [`docs/site/`](site/README.md) (guides and theme) and the WebIDL, turned into pages by [`margen-docgen`](../crates/internal/margen-docgen/README.md), which also writes the comments editors show (rustdoc, Python docstrings, TypeScript JSDoc, Doxygen) for the bindings to use.
 
 The API in a binding comes from the crates you link, so a program that links only the DOM crates gets only the DOM API. The table is in order of priority: the first seven are essential, the next five recommended, and Canvas optional.
 

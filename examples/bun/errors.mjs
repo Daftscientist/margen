@@ -10,7 +10,7 @@
 //
 // Run it with `sh examples/bun/run.sh LIBRARY`.
 
-import { DomException, InvalidCharacterError, Layout, Style, Window } from "margen";
+import { DomException, InvalidCharacterError, Layout, Window } from "margen";
 import { expect } from "./common.mjs";
 
 // The name of the error a call throws; a call that does not fail is a mistake in this example.
@@ -46,8 +46,9 @@ try {
 
 // A setting the window refuses is refused when it is made, with the error of the web for it.
 expect('a colour scheme of "sepia"', errorName(() => new Window({ colorScheme: "sepia" })), "TypeError");
+// Layout works from computed styles, so a window that lists it must list Style too.
 expect(
-  "the Layout engine, which is not built yet",
-  errorName(() => new Window({ engines: [new Style(), new Layout()] })),
+  "the Layout engine without the Style engine",
+  errorName(() => new Window({ engines: [new Layout()] })),
   "NotSupportedError",
 );

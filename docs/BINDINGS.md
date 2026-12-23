@@ -619,7 +619,7 @@ DOMRect getBoundingClientRect();
 readonly attribute unrestricted double x; /* ... y, width, height, top, right, bottom, left */
 ```
 
-The operation is declared in `Element+CSSOMView.idl`, so it is in the `cssom_view` group, exported by `boxlayout`.
+The operation is declared in `Element+CSSOMView.idl`, so it is in the `cssom_view` group, exported by `boxlayout`. It works in a window whose engines are `Style` and `Layout`; without `Layout`, or for a document the engine cannot lay out yet, it fails with `NotSupportedError` and says why. Every member that reads geometry can fail this way, so its C function returns a `margen_status`, attributes (`offsetTop`, `clientWidth`) included.
 
 ```c
 #include <margen/cssom_view.h>

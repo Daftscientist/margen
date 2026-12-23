@@ -194,6 +194,7 @@ void DocumentScope::discardStaleRendererFreeComputedStyles()
 void DocumentScope::discardRendererFreeComputedStyles()
 {
     m_rendererFreeComputedStyleVersion = m_document->domTreeVersion();
+    ++m_rendererFreeComputedStyleGeneration;
     if (RefPtr root = m_document->documentElement())
         root->resetComputedStyle();
 }

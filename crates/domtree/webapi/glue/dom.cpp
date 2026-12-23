@@ -1918,6 +1918,8 @@ MARGEN_API margen_status margen_document_element_from_point(margen_document* sel
     MARGEN_ON_DOCUMENT_THREAD(margen_document_element_from_point, self, x, y, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_document>(self);
+    if (auto s = needsRenderTree(impl, "Document.elementFromPoint"_s, "the Layout engine does not find what is at a point"_s))
+        return s;
     auto v_1 = x;
     if (!std::isfinite(v_1)) return typeError("x is not a finite number");
     auto v_2 = y;
@@ -1932,6 +1934,8 @@ MARGEN_API margen_status margen_document_elements_from_point(margen_document* se
     MARGEN_ON_DOCUMENT_THREAD(margen_document_elements_from_point, self, x, y, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_document>(self);
+    if (auto s = needsRenderTree(impl, "Document.elementsFromPoint"_s, "the Layout engine does not find what is at a point"_s))
+        return s;
     auto v_1 = x;
     if (!std::isfinite(v_1)) return typeError("x is not a finite number");
     auto v_2 = y;
@@ -4628,6 +4632,8 @@ MARGEN_API margen_status margen_shadow_root_element_from_point(margen_shadow_roo
     MARGEN_ON_DOCUMENT_THREAD(margen_shadow_root_element_from_point, self, x, y, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_shadow_root>(self);
+    if (auto s = needsRenderTree(impl.document(), "ShadowRoot.elementFromPoint"_s, "the Layout engine does not find what is at a point"_s))
+        return s;
     auto v_1 = x;
     if (!std::isfinite(v_1)) return typeError("x is not a finite number");
     auto v_2 = y;
@@ -4642,6 +4648,8 @@ MARGEN_API margen_status margen_shadow_root_elements_from_point(margen_shadow_ro
     MARGEN_ON_DOCUMENT_THREAD(margen_shadow_root_elements_from_point, self, x, y, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_shadow_root>(self);
+    if (auto s = needsRenderTree(impl.document(), "ShadowRoot.elementsFromPoint"_s, "the Layout engine does not find what is at a point"_s))
+        return s;
     auto v_1 = x;
     if (!std::isfinite(v_1)) return typeError("x is not a finite number");
     auto v_2 = y;

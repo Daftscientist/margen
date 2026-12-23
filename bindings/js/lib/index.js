@@ -26,6 +26,7 @@ const runtime = require('./runtime');
 const errors = require('./errors');
 const dom = require('./dom');
 const window = require('./window');
+const geometry = require('./geometry');
 
 const { errorFor, ...errorClasses } = errors;
 
@@ -38,5 +39,6 @@ module.exports = {
   setCallbackErrorHandler: runtime.setCallbackErrorHandler,
   ...dom,
   ...window,
+  ...geometry,
   ...errorClasses,
 };

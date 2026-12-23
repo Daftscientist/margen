@@ -31,7 +31,8 @@ BINDINGS = HERE.parent
 ROOT = BINDINGS.parent
 
 REAL_INCLUDES = [ROOT / "crates" / part for part in (
-    "margen/include", "domtree/webapi", "markdom/webapi", "cssstyle/webapi", "internal/margen-abi/include")]
+    "margen/include", "domtree/webapi", "markdom/webapi", "cssstyle/webapi", "boxlayout/webapi",
+    "internal/margen-abi/include")]
 DOUBLE_INCLUDES = [BINDINGS / "testdouble" / "include"]
 
 # Structs that are not in the spec. The Python class that declares each, and the members of the C struct to compare.

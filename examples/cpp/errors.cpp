@@ -51,8 +51,9 @@ try {
 
     // A setting the window refuses is refused when it is made, with the error of the web for it.
     expect("a colour scheme of \"sepia\"", error_name([] { margen::Window refused({ .color_scheme = "sepia" }); }), "TypeError");
-    expect("the Layout engine, which is not built yet",
-        error_name([] { margen::Window refused({ .engines = { margen::Engine::Style, margen::Engine::Layout } }); }), "NotSupportedError");
+    // Layout works from computed styles, so a window that lists it must list Style too.
+    expect("the Layout engine without the Style engine",
+        error_name([] { margen::Window refused({ .engines = { margen::Engine::Layout } }); }), "NotSupportedError");
     return 0;
 } catch (const std::exception& error) {
     std::cerr << "failed: " << error.what() << '\n';

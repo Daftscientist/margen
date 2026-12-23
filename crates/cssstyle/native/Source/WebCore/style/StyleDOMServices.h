@@ -73,6 +73,7 @@ public:
     const Style::ComputedStyle& initialStyle(const Document&) final;
     void invalidateCachedInitialStyle(Document&) final;
     void evaluateMediaQueries(Document&) final;
+    uint64_t computedStyleGeneration(Document&) final;
     MediaQueryMatcher& mediaQueryMatcher(Document&) final;
     DocumentUpdateDriver& updateDriver(Document&) final;
     DOMSVGStyleLayer& svg() final;

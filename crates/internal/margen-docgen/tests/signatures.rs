@@ -110,7 +110,8 @@ fn squash(s: &str) -> String {
 
 /// Where margen-bindgen writes the groups: the `webapi/` directory of the crate that compiles each, or its own
 /// `generated/` for the groups no crate compiles yet (its `groups::output_path`).
-const BINDGEN_OUTPUT: [&str; 4] = ["crates/domtree/webapi", "crates/markdom/webapi", "crates/cssstyle/webapi", "crates/internal/margen-bindgen/generated"];
+const BINDGEN_OUTPUT: [&str; 5] =
+    ["crates/domtree/webapi", "crates/markdom/webapi", "crates/cssstyle/webapi", "crates/boxlayout/webapi", "crates/internal/margen-bindgen/generated"];
 
 /// The text of every file with extension `ext` in the subdirectory `sub` of each of margen-bindgen's output directories.
 fn bindgen_output(sub: &str, ext: &str) -> String {

@@ -219,7 +219,7 @@ data-words, written on the main thread: 2
 
 A call that can fail reports the web's own error: its **name** (`SyntaxError`, `InvalidCharacterError`, `HierarchyRequestError`, `NotSupportedError`, `TypeError`), a legacy **code** and a **message** that says what went wrong. How it arrives is the language's habit: `Result<T, DomException>` in Rust, a `margen_status` and the last error of the thread in C, `margen::DomException` thrown in C++, `margen.DomException` raised in Python (a subclass per name, and the web's `TypeError` is also Python's), `DomException` thrown in Bun (a subclass per name, and `TypeError` is JavaScript's own).
 
-What is merely absent is not an error: a selector with no match, an attribute that is not there. What the example makes fail: a selector that is not valid, a tag name that is not a name, a node appended into its own child, a computed style asked of a window that has no `Style` engine (the message says what to add), a colour scheme the window does not know and an engine that is not built yet.
+What is merely absent is not an error: a selector with no match, an attribute that is not there. What the example makes fail: a selector that is not valid, a tag name that is not a name, a node appended into its own child, a computed style asked of a window that has no `Style` engine (the message says what to add), a colour scheme the window does not know, and a `Layout` engine without the `Style` engine it needs.
 
 <!-- output: rust c cpp / errors -->
 ```text
@@ -230,7 +230,7 @@ appending the card to its own heading: HierarchyRequestError
 get_computed_style without the Style engine: NotSupportedError
   the message says: getComputedStyle needs the Style engine (the cssstyle crate): add MARGEN_ENGINE_STYLE to the window's engines
 a colour scheme of "sepia": TypeError
-the Layout engine, which is not built yet: NotSupportedError
+the Layout engine without the Style engine: NotSupportedError
 ```
 
 <!-- output: python / errors -->
@@ -241,7 +241,7 @@ appending the card to its own heading: HierarchyRequestError
 an InvalidCharacterError has the legacy code: 5
 a colour scheme of "sepia": TypeError
 Python's own TypeError catches it, and it is still a DomException: true
-the Layout engine, which is not built yet: NotSupportedError
+the Layout engine without the Style engine: NotSupportedError
 ```
 
 <!-- output: bun / errors -->
@@ -252,7 +252,7 @@ appending the card to its own heading: HierarchyRequestError
 an InvalidCharacterError is a DomException: true true
 and has the legacy code: 5
 a colour scheme of "sepia": TypeError
-the Layout engine, which is not built yet: NotSupportedError
+the Layout engine without the Style engine: NotSupportedError
 ```
 
 ## What the examples cannot do yet
@@ -262,7 +262,7 @@ The examples use only the public API. Where a package does not have a member of 
 | Gap | What the examples do about it |
 |---|---|
 | **Python and Bun bind a sample of the API**: about 20 members of 7 interfaces (the window, `create_element`, `append_child`, `first_child`, attributes, `class_list`, events). They have no `query_selector`, `text_content`, `style`, `get_computed_style` or `children` | Parse and Change are shortened as described above, and there is no Computed style example. When the packages are generated from the full API, these examples become the Rust, C and C++ ones in Python and Bun |
-| **No `Layout` engine on the window**: no `getBoundingClientRect()`, boxes, display list or pictures from a `Window`. `Engine::Layout` is refused | There are no examples of geometry or pictures from a window. [`html-to-png`](../examples/html-to-png/README.md) goes from HTML to a PNG through the crates directly |
+| **No boxes, display list or pictures from a `Window`**. The geometry of elements works: with the `Style` and `Layout` engines, `getBoundingClientRect()`, `offsetTop` and the other members answer ([what they do not answer yet](STUBS.md#the-layout-engine-on-the-window-2026-12-22)) | There is no example of geometry yet, and none of pictures from a window. [`html-to-png`](../examples/html-to-png/README.md) goes from HTML to a PNG through the crates directly |
 | **Nothing is loaded** (the loader is planned) and **fonts** are not set on the window | The page carries its style sheet, and no example reads a value that needs font metrics (`ex`, `ch`) |
 
 ## How the examples are checked
