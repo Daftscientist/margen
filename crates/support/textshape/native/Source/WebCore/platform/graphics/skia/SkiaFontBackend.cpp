@@ -13,6 +13,11 @@
 
 #include <wtf/Threading.h>
 
+#if USE(SKIA_OPENTYPE_SVG)
+#include <skia/core/SkGraphics.h>
+#include <skia/modules/svg/SkSVGOpenTypeSVGDecoder.h>
+#endif
+
 namespace WebCore {
 
 namespace {
@@ -56,6 +61,10 @@ void installSkiaFontBackend()
         auto backend = std::make_unique<SkiaFontBackend>();
         installedSkiaBackend = backend.get();
         installFontBackend(WTF::move(backend));
+#if USE(SKIA_OPENTYPE_SVG)
+        // Without it, glyphs that a font draws with SVG are blank. WebKitGTK does this in main() of its web process.
+        SkGraphics::SetOpenTypeSVGDecoderFactory(SkSVGOpenTypeSVGDecoder::Make);
+#endif
     });
 }
 
