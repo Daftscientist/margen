@@ -21,14 +21,14 @@
   <br>
   <!-- wpt-badge:begin -->
   <a href="#web-platform-tests-results"><img alt="WPT conformance 89.9%: 31,711 of 35,268 reftests and value tests pass on the engine" src="https://img.shields.io/badge/WPT%20conformance-89.9%25-536F0A?labelColor=181B17"></a>
-  <a href="#web-platform-tests-results"><img alt="WPT script tests 64.0%: 206,498 of 322,804 tests written in JavaScript pass under Bun" src="https://img.shields.io/badge/WPT%20script%20tests-64.0%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT script tests 64.0%: 206,482 of 322,804 tests written in JavaScript pass under Bun" src="https://img.shields.io/badge/WPT%20script%20tests-64.0%25-536F0A?labelColor=181B17"></a>
   <a href="#web-platform-tests-results"><img alt="WPT coverage 78.4%: 32,525 of 41,488 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-78.4%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
 
 Margen is the part of WebKit that understands HTML and CSS, made into a library. Your program opens a page, changes it, reacts to it and draws it, using the same DOM you know from the web. There is no JavaScript engine inside and no browser to ship.
 
-> **Early days.** Margen isn't released yet and its API can still change. The DOM and computed styles work today from Rust, C and C++, a first part of the DOM works from Python and Bun, and simple pages already become PNGs. [See what works](#status).
+> **Early days.** Margen isn't released yet and its API can still change. The DOM and computed styles work today from Rust, C, C++, Python and Bun, and simple pages already become PNGs. [See what works](#status).
 
 ## What will you make?
 
@@ -66,7 +66,7 @@ assert_eq!(style.get_property_value("color").unwrap(), "rgb(102, 51, 153)");
 
 If you know the web, you already know the API: it is generated from the same definitions browsers use, and each language spells it its own way (`query_selector` in Python and Rust, `querySelector` in Bun).
 
-**Try it in your language:** [the examples](examples/README.md) show small jobs in Rust, C, C++, Python and Bun. The rest of the API is on its way to Python and Bun.
+**Try it in your language:** [the examples](examples/README.md) show the same small jobs in Rust, C, C++, Python and Bun. All five have the same API, and a check compares them member by member.
 
 ## Use all of it, or one part
 
@@ -98,7 +98,7 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 | Style | Works: selectors, the cascade and computed styles. Animations have a first part |
 | Layout | Blocks, text, floats, positioning and tables work on their own. Flexbox and grid work in the whole engine, not yet as a separate crate |
 | Paint | Simple pages work on their own. Images, gradients, shadows, rounded corners, transforms and filters work in the whole engine, not yet in a crate that builds on its own |
-| Languages | The DOM and styles from Rust, C and C++, and a first part of the DOM from Python and Bun, all callable from any thread. Layout and drawing from a `Window` are next |
+| Languages | The DOM and styles from Rust, C, C++, Python and Bun: the same API in all five, callable from any thread. Layout and drawing from a `Window` are next |
 | Packages | Ready and rehearsed, not published |
 
 [The full status](docs/STATUS.md) covers every crate, and the [roadmap](docs/ROADMAP.md) says what comes next.
@@ -116,7 +116,7 @@ The engine tests take every page comparison and crash test in Margen's scope tha
 Two results, which test different things and are not added together:
 
 - **Engine tests: 31,711 of 35,268 pass (89.9%).** Reftests, which compare how two pages render, and tests of parsing and of computed values, whose data is read without running a script. They run on the whole engine, layout and painting included. **Conformance** is the share of them that pass.
-- **Script tests: 206,498 of 322,804 pass (64.0%).** Pages of JavaScript, run as written in Bun on Margen's `window` and `document`. They test the web API that programs call through `libmargen`, which does not reach all of the engine yet. Of the 116,306 that do not pass, grouped by their messages: animations and transitions do not run in the window (40%); the window has no layout, so no positions and sizes (19%); the engine gave another answer than the test expects (18%); an interface or member is not in the C interface yet (18%); the rest are smaller groups ([all of them](docs/TESTING.md#running-a-page-under-bun)).
+- **Script tests: 206,482 of 322,804 pass (64.0%).** Pages of JavaScript, run as written in Bun on Margen's `window` and `document`. They test the web API that programs call through `libmargen`, which does not reach all of the engine yet. Of the 116,322 that do not pass, grouped by their messages: animations and transitions do not run in the window (40%); the window has no layout, so no positions and sizes (19%); the engine gave another answer than the test expects (18%); an interface or member is not in the C interface yet (18%); the rest are smaller groups ([all of them](docs/TESTING.md#running-a-page-under-bun)).
 
 **Coverage** is one figure for both: the share of the applicable test files that are enrolled in either. The applicable files are those of web-platform-tests in the directories Margen implements or will implement ([tests/wpt/scope.tsv](tests/wpt/scope.tsv)). All three are defined in [docs/TESTING.md](docs/TESTING.md#web-platform-tests-conformance-and-coverage).
 
@@ -129,14 +129,14 @@ Two results, which test different things and are not added together:
 | CSS cascade, values and syntax | 627 of 675 | 92.9% | 10,644 of 17,491 | 60.9% | 1,535 of 1,860 | 82.5% |
 | CSS block and inline layout | 10,045 of 10,914 | 92.0% | 18,804 of 33,851 | 55.5% | 9,853 of 11,569 | 85.2% |
 | CSS flexbox, grid, tables and columns | 5,068 of 6,198 | 81.8% | 4,169 of 23,859 | 17.5% | 6,454 of 7,149 | 90.3% |
-| CSS text and fonts | 4,274 of 5,044 | 84.7% | 6,191 of 13,334 | 46.4% | 4,146 of 4,526 | 91.6% |
-| CSS painting and effects | 4,274 of 4,650 | 91.9% | 27,703 of 52,803 | 52.5% | 4,179 of 5,934 | 70.4% |
+| CSS text and fonts | 4,274 of 5,044 | 84.7% | 6,173 of 13,334 | 46.3% | 4,146 of 4,526 | 91.6% |
+| CSS painting and effects | 4,274 of 4,650 | 91.9% | 27,705 of 52,803 | 52.5% | 4,179 of 5,934 | 70.4% |
 | Animations and transitions | 2,690 of 2,741 | 98.1% | 2,436 of 8,652 | 28.2% | 915 of 1,754 | 52.2% |
 | CSSOM and CSSOM View | none | n/a | 2,124 of 4,250 | 50.0% | 478 of 968 | 49.4% |
 | SVG | 927 of 1,075 | 86.2% | 480 of 3,470 | 13.8% | 986 of 1,221 | 80.8% |
 | Events, selection and observers | none | n/a | 334 of 1,584 | 21.1% | 351 of 835 | 42.0% |
 | Images | 1 of 32 | 3.1% | 1 of 1 | 100.0% | 33 of 68 | 48.5% |
-| **All** | **31,711 of 35,268** | **89.9%** | **206,498 of 322,804** | **64.0%** | **32,525 of 41,488** | **78.4%** |
+| **All** | **31,711 of 35,268** | **89.9%** | **206,482 of 322,804** | **64.0%** | **32,525 of 41,488** | **78.4%** |
 
 Measured on 2026-12-23 at commit [`2bdc9913`](https://github.com/Daftscientist/margen/commit/2bdc9913736fd25c88018755b31836f8a2c9a16a), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
@@ -145,7 +145,7 @@ Measured on 2026-12-23 at commit [`2bdc9913`](https://github.com/Daftscientist/m
 
 ### One test suite, five languages
 
-Most of those tests are JavaScript. [Bun](https://bun.sh) runs them once, on Margen's own `window` and `document`, and every call they make is written down with its answer. Bun reaches the engine through a layer made for these tests, not through the `margen` package for Bun, so that package is not tested here. Then the same calls are made again from Rust, C and C++ through the API you would use. Python makes only the few its package has so far; its full API is planned. Each language must get the same strings, the same errors, the same callbacks in the same order, and the same object when the same node comes back.
+Most of those tests are JavaScript. [Bun](https://bun.sh) runs them once, on Margen's own `window` and `document`, and every call they make is written down with its answer. Bun reaches the engine through a layer made for these tests, not through the `margen` package for Bun, so that package is not tested here. Then the same calls are made again from Rust, C, C++ and Python through the API you would use. Each language must get the same strings, the same errors, the same callbacks in the same order, and the same object when the same node comes back.
 
 <p align="center">
   <picture>
@@ -159,13 +159,12 @@ Most of those tests are JavaScript. [Bun](https://bun.sh) runs them once, on Mar
 <!-- replay-results:begin -->
 | Language | Test pages replayed | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Mismatches |
 |---|---:|---:|---:|---:|---:|---:|
-| Python | 9,591 | 47,343 | 33 | 917,692 | 9,036,830 | 0 |
-| Rust | 9,591 | 9,084,173 | 1,517 | 917,692 | 0 | 0 |
-| C | 9,591 | 9,084,173 | 1,517 | 917,692 | 0 | 0 |
-| C++ | 9,591 | 9,084,173 | 1,517 | 917,692 | 0 | 0 |
+| Python | 9,591 | 9,084,403 | 1,517 | 917,816 | 0 | 0 |
+| Rust | 9,591 | 9,084,403 | 1,517 | 917,816 | 0 | 0 |
+| C | 9,591 | 9,084,403 | 1,517 | 917,816 | 0 | 0 |
+| C++ | 9,591 | 9,084,403 | 1,517 | 917,816 | 0 | 0 |
 
-Replayed on 2026-12-23 at commit [`682e9d6b`](https://github.com/Daftscientist/margen/commit/682e9d6b46e4ec4b3a69fd6ed86d0ad916f152d6) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,842 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
-**Python is only sampled.** Its package holds a small part of the API, so it can make 0.5% of the calls, and none of its replays reach the end of their page; its mismatches count only the calls it made. The full API is planned.
+Replayed on 2026-12-23 at commit [`b4f782bf`](https://github.com/Daftscientist/margen/commit/b4f782bf0) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,746 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
 <!-- replay-results:end -->
 
 [How it works, and what a replay cannot test](docs/TESTING.md#one-test-suite-five-languages).
@@ -173,8 +172,8 @@ Replayed on 2026-12-23 at commit [`682e9d6b`](https://github.com/Daftscientist/m
 <p align="center">
   <!-- readme-stats:begin -->
   <img alt="39 crates" src="https://img.shields.io/badge/crates-39-536F0A?labelColor=181B17">
-  <img alt="943 test functions in the crates" src="https://img.shields.io/badge/tests-943-536F0A?labelColor=181B17">
-  <img alt="1,227,442 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C227%2C442-536F0A?labelColor=181B17">
+  <img alt="948 test functions in the crates" src="https://img.shields.io/badge/tests-948-536F0A?labelColor=181B17">
+  <img alt="1,229,515 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C229%2C515-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-23" src="https://img.shields.io/badge/counted-2026--12--23-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>

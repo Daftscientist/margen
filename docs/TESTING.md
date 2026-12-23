@@ -44,7 +44,7 @@ Measured on 2026-12-22 by the engine job (the web-platform-tests on 2026-12-23),
 | Plumbing | 18 of 18 programs pass |
 | Feature tests | 29 of 29 pass |
 | Web-platform-tests, engine tests | 31,711 of 35,268 pass (89.9%). It was 96.2% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
-| Web-platform-tests, script tests under Bun | 206,498 of 322,804 pass (64.0%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
+| Web-platform-tests, script tests under Bun | 206,482 of 322,804 pass (64.0%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
 | Web-platform-tests, coverage | 32,525 of 41,488 applicable test files are enrolled (78.4%): 22,934 by the engine tests, and 9,591 more by the script tests |
 | LayoutTests reftests | 1,902 of 2,133 tests pass (89.2%) |
 | LayoutTests render tree dumps | 1,990 of 2,070 tests are exact (96.1%). 64 more have the same tree with a different position, size or line of text, which is not a pass, and 16 fail |
@@ -131,7 +131,7 @@ Two are results. An *enrolled* test is one Margen runs and has an expected resul
 | What they are | Reftests, and testharness.js tests of parsing, computed values, selectors and timing whose data is read without running a script | Every other testharness.js page of the scope that runs in Margen's window, as written, under Bun |
 | What they run on | The whole engine, with layout and painting | `libmargen`, through the C interface that all languages use. Its `Window` has no layout and no running animations yet |
 | What the result says | How much of the CSS, HTML and SVG that Margen implements renders and computes as the tests expect | How much of the web API works for a program that uses Margen today |
-| Result | 21,595 of 22,821 (94.6%) | 206,498 of 322,804 (64.0%) |
+| Result | 31,711 of 35,268 (89.9%) | 206,482 of 322,804 (64.0%) |
 | Expected results | [`tests/wpt/baseline.tsv`](../tests/wpt/baseline.tsv) | [`tests/wpt/script/`](../tests/wpt/script) |
 | Run by | [The engine job](#the-engine-job) | [Jobs of their own](#one-test-suite-five-languages) |
 
@@ -275,19 +275,18 @@ What must be the same:
 - **Identity.** A node that comes back a second time is the same object in the language, and two different nodes never are. In Python the wrappers' own equality and hash decide that, and in C the address, which is the C interface's rule. In Rust and C++ objects are found by address, and `==` must agree: equal to the object kept from before, and not equal to the last other one.
 - **Callbacks.** The same calls, in the same order, with the same arguments.
 
-A step the language's API does not have cannot be made. If it might have changed the document, the rest of that test cannot be compared either, so the replay of the test stops there. The table counts both as steps beyond the API. **Python is the open item.** The `margen` package for Python holds only a sample of the API, 7 interfaces, so it can make 0.5% of the calls. No page has been replayed to its end in Python, and its "0 mismatches" speaks only for the few calls it could make: it does not say that Python passes these tests. The full API for Python is planned ([STUBS.md](STUBS.md#bindings-on-the-real-engine-2026-12-22)), and the replay covers more of it by itself as the package grows.
+A step the language's API does not have cannot be made. If it might have changed the document, the rest of that test cannot be compared either, so the replay of the test stops there. The table counts both as steps beyond the API.
 
 <!-- replay-results:begin -->
 | Language | Test pages replayed | Replayed to the end | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Known differences | Mismatches |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Python | 9,591 | 0 | 47,343 | 33 | 917,692 | 9,036,830 | 0 | 0 |
-| Rust | 9,591 | 9,591 | 9,084,173 | 1,517 | 917,692 | 0 | 1,682 | 0 |
-| C | 9,591 | 9,591 | 9,084,173 | 1,517 | 917,692 | 0 | 1,422 | 0 |
-| C++ | 9,591 | 9,591 | 9,084,173 | 1,517 | 917,692 | 0 | 1,842 | 0 |
+| Python | 9,591 | 9,591 | 9,084,403 | 1,517 | 917,816 | 0 | 1,388 | 0 |
+| Rust | 9,591 | 9,591 | 9,084,403 | 1,517 | 917,816 | 0 | 1,544 | 0 |
+| C | 9,591 | 9,591 | 9,084,403 | 1,517 | 917,816 | 0 | 1,635 | 0 |
+| C++ | 9,591 | 9,591 | 9,084,403 | 1,517 | 917,816 | 0 | 1,746 | 0 |
 
-Replayed on 2026-12-23 at commit [`682e9d6b`](https://github.com/Daftscientist/margen/commit/682e9d6b46e4ec4b3a69fd6ed86d0ad916f152d6) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,842 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
+Replayed on 2026-12-23 at commit [`b4f782bf`](https://github.com/Daftscientist/margen/commit/b4f782bf0) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,746 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
 Not in the callbacks column: up to 145 deliveries of mutation records per language, where the replay called the function itself, as a host's event loop does.
-**Python is only sampled.** Its package holds a small part of the API, so it can make 0.5% of the calls, and none of its replays reach the end of their page; its mismatches count only the calls it made. The full API is planned.
 <!-- replay-results:end -->
 
 The table is written by [`replay-readme.py`](../scripts/verify/wpt-bun/replay-readme.py) from [`tests/wpt/replay-summary.json`](../tests/wpt/replay-summary.json), the totals of the last recorded run, and its `--check-committed` fails when the two differ. The counts for each test are in the run's `replay/replay.tsv`, and the functions each language lacks in `replay/not-in-api.tsv`. To record a run:

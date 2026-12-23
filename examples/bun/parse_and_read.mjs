@@ -4,42 +4,34 @@
 // Parse HTML and read the document with the web's DOM.
 //
 // A Window is the one object you create: it parses the page you give it, as a browser would, and from there on
-// everything is the standard DOM with exactly the web's names (firstChild, classList).
-//
-// The Bun package binds a first part of the DOM so far (docs/EXAMPLES.md, "What the examples cannot do yet"): there is
-// no querySelector or textContent in it yet, so this example reads the parsed tree by walking firstChild from the
-// document down, instead of searching it as the Rust, C and C++ examples do.
+// everything is the standard DOM with exactly the web's names (querySelector, textContent).
 //
 // Run it with `sh examples/bun/run.sh LIBRARY`.
 
-import { Element, Window } from "margen";
-import { expect } from "./common.mjs";
-
-// A page whose first node is the <html> element, so that the walk below starts on an element.
-const PAGE =
-  '<html id="root" lang="en" class="page dark">' +
-  "<head><title>Ada Lovelace</title></head>" +
-  '<body><article class="card" id="profile"><h1>Ada Lovelace</h1></article></body>' +
-  "</html>";
+import { childTags, expect, openPage } from "./common.mjs";
 
 // The content, the settings of a browser window and, here, no engines: the document is only parsed.
-const window = new Window({ html: PAGE, baseURL: "https://example.com/users/", width: 800, height: 600 });
-const document = window.document;
+const window = openPage();
+const { document } = window;
 expect("viewport", `${window.innerWidth} x ${window.innerHeight}`, "800 x 600");
 
-// Every node has a nodeName; an element has more. downcast views a node as an element, and gives null for any other
-// kind of node.
-const root = Element.downcast(document.firstChild);
-expect("the document's first node", `<${root.tagName}> id=${root.id} lang=${root.getAttribute("lang")}`, "<HTML> id=root lang=en");
+// querySelector gives null when nothing matches, and throws only for a selector that is not valid.
+expect("title", document.querySelector("title").textContent, "Ada Lovelace");
 
-// An attribute that is not there is null, not an error.
-expect("an attribute the page does not have", root.getAttribute("dir"), null);
+const card = document.querySelector(".card");
+expect("card", `<${card.tagName}> id=${card.id} class=${card.className}`, "<ARTICLE> id=profile class=card");
 
-// classList is a live DOMTokenList.
-expect("classes of the root", `${root.classList.value} (${root.classList.length})`, "page dark (2)");
+// Elements are searched like documents are, and textContent joins the text of everything inside.
+expect("heading", card.querySelector("h1").textContent, "Ada Lovelace");
+expect("paragraph", card.querySelector("p").textContent, "Mathematician and first programmer.");
 
-// Walk down the first child of each node: html, its <head>, the <title>, and the text inside it.
-const names = [];
-for (let node = root; node !== null; node = node.firstChild) names.push(node.nodeName);
-expect("first-child chain", names.join(" > "), "HTML > HEAD > TITLE > #text");
-expect("the text node has no children", root.firstChild.firstChild.firstChild.hasChildNodes(), false);
+// An attribute is what the page says; the href property is what the page means, resolved against the base URL. href
+// belongs to the <a> element's own interface, and as in a browser the object is already of that class
+// (HTMLAnchorElement).
+const link = card.querySelector("a");
+expect("link text", link.textContent, "Profile");
+expect("link attribute href", link.getAttribute("href"), "ada");
+expect("link property href", link.href, "https://example.com/users/ada");
+
+// The DOM's lists are iterable: childTags (common.mjs) spreads card.children.
+expect("children of the card", childTags(card), "H1, P, A");

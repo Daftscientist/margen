@@ -446,6 +446,31 @@ fn variadic_objects_are_passed_as_references() {
     assert!(adopt.cpp.contains("WTF::FixedVector<std::reference_wrapper<WebCore::Node>> variadic_3 { WTF::move(variadic_3_items) };"), "{}", adopt.cpp);
 }
 
+/// The generated file `name` of a language's package.
+fn package_file(files: Vec<(String, String)>, name: &str) -> String {
+    files.into_iter().find(|(path, _)| path.ends_with(name)).unwrap_or_else(|| panic!("no {name}")).1
+}
+
+#[test]
+fn an_assignment_to_a_forwarding_attribute_reaches_its_target() {
+    let b = bind(
+        "interface Label { readonly attribute long size; }; interface Text : Label { attribute DOMString cssText; };
+         interface Widget { [PutForwards=cssText] readonly attribute Text styleText; [PutForwards=size] readonly attribute Text fixed; };",
+    );
+    let python = crate::emit_python::all(&b.model, &b.plan, &b.decls);
+    let module = package_file(python.clone(), "web.py");
+    assert!(module.contains("    @style_text.setter\n    def style_text(self, value):\n        self.style_text.css_text = value\n"), "{module}");
+    assert!(!module.contains("@fixed.setter"), "the attribute it forwards to is read-only\n{module}");
+    let stubs = package_file(python, "web.pyi");
+    assert!(stubs.contains("    @style_text.setter\n    def style_text(self, value: str) -> None: ...\n"), "{stubs}");
+    let js = crate::emit_js::all(&crate::scope::Scope::new(&b.model, &b.plan, &b.decls), &b.decls);
+    let module = package_file(js.clone(), "web.js");
+    assert!(module.contains("  set styleText(value) {\n    this.styleText.cssText = value;\n  }\n"), "{module}");
+    let types = package_file(js, "web.d.ts");
+    assert!(types.contains("  get styleText(): Text;\n  set styleText(value: string);\n"), "{types}");
+    assert!(types.contains("  readonly fixed: Text;\n"), "{types}");
+}
+
 #[test]
 fn escaped_identifiers_and_custom_constructors() {
     let b = bind("interface Widget { [Custom] constructor(); static Widget _any(sequence<Widget> widgets); };");
