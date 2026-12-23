@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+<!-- A grid lanes container that changes after it was laid out gets the layout it would have had from the start: the number of
+     repeated tracks, the places of the items and the direction are worked out again. -->
+<style>
+body { margin: 0 }
+.g { display: grid-lanes; width: 300px; margin-bottom: 10px }
+.g > * { background: #9cf }
+.g div { height: 10px }
+</style>
+
+<!-- An item is added before the others. -->
+<div class="g" id="added" style="grid-template-columns:1fr 1fr 1fr;grid-lanes-pack:dense"><div></div><div style="grid-column:span 2"></div></div>
+
+<!-- The last item is removed, and the repeated tracks have no item. -->
+<div class="g" id="removed" style="grid-template-columns:repeat(auto-fit, 50px)"><div></div></div>
+
+<!-- An item gets narrower, so more tracks fit: with automatic tracks, beside an item with a percentage, and in a subgrid. -->
+<div class="g" style="grid-template-columns:repeat(auto-fill, auto)"><div class="narrower" style="width:120px"></div><div style="width:10px"></div><div style="width:20px"></div></div>
+<div class="g" style="grid-template-columns:repeat(auto-fill, minmax(auto, max-content))"><div style="width:50%"></div><div class="narrower" style="width:120px"></div></div>
+<div class="g" style="grid-template-columns:repeat(auto-fill, auto)"><div style="display:grid;grid-template-columns:subgrid;grid-column:span 2"><div class="narrower" style="width:120px"></div><div style="width:10px"></div></div><div style="width:20px"></div></div>
+
+<!-- The container gets wider. -->
+<div class="g" id="wider" style="width:50px;grid-template-columns:repeat(auto-fit, minmax(30px, auto))"><div></div><div></div><div></div></div>
+
+<!-- The lanes become rows that are filled from the end. -->
+<div class="g" id="turned" style="grid-template-columns:50px 50px;grid-template-rows:20px 20px;height:100px"><div style="width:10px"></div><div style="width:20px"></div><div style="width:30px"></div></div>
+
+<!-- The container becomes a normal grid. -->
+<div class="g" id="grid" style="grid-template-columns:1fr 1fr;height:100px"><div></div><div style="height:30px"></div><div></div></div>
+
+<script>
+document.body.offsetHeight;
+added.insertAdjacentHTML("afterbegin", '<div style="height:40px"></div>');
+removed.firstChild.remove();
+for (const item of document.querySelectorAll(".narrower")) item.style.width = "10px";
+wider.style.width = "300px";
+turned.style.gridLanesDirection = "row fill-reverse";
+grid.style.display = "grid";
+</script>

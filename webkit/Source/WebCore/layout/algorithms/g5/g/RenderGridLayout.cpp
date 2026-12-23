@@ -697,6 +697,35 @@ LayoutUnit RenderGrid::guttersSize(Style::GridTrackSizingDirection direction, un
     return gapAccumulator;
 }
 
+// Takes the heights that a parent's layout gave to its orthogonal items away from them, and puts them back at the end.
+class OrthogonalItemsNaturalHeightScope {
+    WTF_MAKE_NONCOPYABLE(OrthogonalItemsNaturalHeightScope);
+public:
+    explicit OrthogonalItemsNaturalHeightScope(const RenderGrid& grid)
+    {
+        for (auto& gridItem : childrenOfType<RenderBox>(const_cast<RenderGrid&>(grid))) {
+            if (gridItem.isOutOfFlowPositioned() || !GridLayoutFunctions::isOrthogonalGridItem(grid, gridItem))
+                continue;
+            if (auto stretchedHeight = gridItem.overridingBorderBoxLogicalHeight()) {
+                m_stretchedHeights.append({ gridItem, *stretchedHeight });
+                gridItem.clearOverridingBorderBoxLogicalHeight();
+            }
+        }
+    }
+
+    ~OrthogonalItemsNaturalHeightScope()
+    {
+        for (auto& [gridItem, stretchedHeight] : m_stretchedHeights) {
+            gridItem->setOverridingBorderBoxLogicalHeight(stretchedHeight);
+            gridItem->setNeedsLayout(MarkingBehavior::MarkOnlyThis);
+            gridItem->layoutIfNeeded();
+        }
+    }
+
+private:
+    Vector<std::pair<CheckedRef<RenderBox>, LayoutUnit>> m_stretchedHeights;
+};
+
 std::pair<LayoutUnit, LayoutUnit> RenderGrid::computeIntrinsicLogicalWidthsImplementation() const
 {
     if (LayoutIntegration::canUseForGridLayout(*this)) {
@@ -753,6 +782,9 @@ std::pair<LayoutUnit, LayoutUnit> RenderGrid::computeIntrinsicLogicalWidthsImple
         std::tie(minLogicalWidth, maxLogicalWidth) = computeTrackSizesForIndefiniteSize(algorithm, Style::GridTrackSizingDirection::Rows, gridLayoutState);
 
         auto gridAxisTracksCountBeforeAutoPlacement = currentGrid().numTracks(Style::GridTrackSizingDirection::Rows);
+
+        // An earlier layout stretched the items to the width the container had then. That width must not decide the new one.
+        OrthogonalItemsNaturalHeightScope naturalHeightScope(*this);
 
         // To determine the width of the grid when we have a masonry layout in the column direction we need to perform a layout with the min and max
         // content sizes. We will override the grid items widths to accomplish this and then calculate the final grid content size after placement.
