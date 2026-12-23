@@ -355,6 +355,7 @@ void RenderBoxModelObject::computeStickyPositionConstraints(StickyPositionViewpo
         containerContentRect = containingBlock->computedCSSContentBoxRect();
     } else {
         containerContentRect = containingBlock->layoutOverflowRect();
+        containingBlock->flipForWritingMode(containerContentRect);
         containerContentRect.contract(LayoutBoxExtent {
             containingBlock->computedCSSPaddingTop(), containingBlock->computedCSSPaddingRight(),
             containingBlock->computedCSSPaddingBottom(), containingBlock->computedCSSPaddingLeft() });
@@ -383,9 +384,10 @@ void RenderBoxModelObject::computeStickyPositionConstraints(StickyPositionViewpo
         FloatPoint containerLocationRelativeToScrollingAncestor = containerRectRelativeToScrollingAncestor.location() -
             FloatSize(enclosingClippingBox.borderLeft() + enclosingClippingBox.paddingLeft(),
             enclosingClippingBox.borderTop() + enclosingClippingBox.paddingTop());
-        if (&enclosingClippingBox != containingBlock) {
-            if (auto* scrollableArea = enclosingClippingLayer->scrollableArea())
-                containerLocationRelativeToScrollingAncestor += scrollableArea->scrollOffset();
+        if (auto* scrollableArea = enclosingClippingLayer->scrollableArea()) {
+            // The position in the scroll container's own coordinates does not depend on how far it is scrolled, but it
+            // is negative for content that overflows to the left or the top (right-to-left text, for example).
+            containerLocationRelativeToScrollingAncestor += &enclosingClippingBox != containingBlock ? scrollableArea->scrollOffset() : scrollableArea->scrollOrigin();
         }
         containerRectRelativeToScrollingAncestor.setLocation(containerLocationRelativeToScrollingAncestor);
     }
@@ -412,10 +414,8 @@ void RenderBoxModelObject::computeStickyPositionConstraints(StickyPositionViewpo
         stickyBoxRelativeToScrollingAncestor.move(-FloatSize(enclosingClippingBox.borderLeft() + enclosingClippingBox.paddingLeft(),
             enclosingClippingBox.borderTop() + enclosingClippingBox.paddingTop()));
 
-        if (&enclosingClippingBox != parent()) {
-            if (auto* scrollableArea = enclosingClippingLayer->scrollableArea())
-                stickyBoxRelativeToScrollingAncestor.moveBy(scrollableArea->scrollOffset());
-        }
+        if (auto* scrollableArea = enclosingClippingLayer->scrollableArea())
+            stickyBoxRelativeToScrollingAncestor.moveBy(&enclosingClippingBox != parent() ? scrollableArea->scrollOffset() : scrollableArea->scrollOrigin());
     }
     constraints.setStickyBoxRect(stickyBoxRelativeToScrollingAncestor);
 
