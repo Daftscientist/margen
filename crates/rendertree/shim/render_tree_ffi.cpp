@@ -19,8 +19,8 @@
 #include "RenderText.h"
 #include "RenderView.h"
 #include "RenderViewOf.h"
+#include "StandaloneFrameView.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "standalone_frame_view.h"
 #include "standalone_render_tree.h"
 #include <cstdlib>
 #include <cstring>
