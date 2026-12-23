@@ -34,7 +34,7 @@ css/compositing	no-result	4
 css/compositing	script	11
 css/css-align	script	1
 css/css-anchor-position	canvas	1
-css/css-anchor-position	no-result	16
+css/css-anchor-position	no-result	15
 css/css-anchor-position	print	1
 css/css-anchor-position	script	141
 css/css-animations	no-result	15
@@ -108,7 +108,7 @@ css/css-grid	no-result	34
 css/css-grid	reference	1
 css/css-grid	script	162
 css/css-highlight-api	frame	1
-css/css-highlight-api	no-result	12
+css/css-highlight-api	no-result	11
 css/css-highlight-api	script	115
 css/css-image-animation	no-result	1
 css/css-image-animation	script	21
@@ -139,7 +139,7 @@ css/css-multicol	script	131
 css/css-nesting	script	7
 css/css-overflow	canvas	1
 css/css-overflow	frame	4
-css/css-overflow	no-result	68
+css/css-overflow	no-result	67
 css/css-overflow	remote	1
 css/css-overflow	script	202
 css/css-position	canvas	1
@@ -170,7 +170,7 @@ css/css-sizing	server	3
 css/css-syntax	script	2
 css/css-tables	canvas	3
 css/css-tables	frame	1
-css/css-tables	no-result	4
+css/css-tables	no-result	3
 css/css-tables	print	6
 css/css-tables	script	48
 css/css-text	no-result	7
@@ -217,7 +217,7 @@ css/geometry	no-result	27
 css/mediaqueries	no-result	28
 css/mediaqueries	script	10
 css/motion	script	10
-css/selectors	no-result	18
+css/selectors	no-result	13
 css/selectors	remote	4
 css/selectors	script	117
 css/selectors	server	3
@@ -225,10 +225,10 @@ cssom	script	2
 custom-elements	no-result	143
 custom-elements	print	2
 custom-elements	script	10
-dom	no-result	98
+dom	no-result	97
 dom	script	50
 dom	server	1
-dom/events	no-result	68
+dom/events	no-result	25
 dom/events	script	2
 dom/events	server	3
 domparsing	no-result	40
@@ -237,7 +237,7 @@ domparsing	server	1
 domxpath	no-result	12
 domxpath	script	2
 gif	script	1
-html/dom	no-result	28
+html/dom	no-result	27
 html/dom	script	64
 html/dom	server	6
 html/infrastructure	no-result	1
@@ -254,7 +254,7 @@ html/rendering	script	78
 html/rendering	server	3
 html/semantics	frame	1
 html/semantics	media	1
-html/semantics	no-result	298
+html/semantics	no-result	297
 html/semantics	print	2
 html/semantics	script	298
 html/semantics	server	8
@@ -273,7 +273,7 @@ intersection-observer	script	2
 intersection-observer	server	10
 png	no-result	4
 png	script	29
-pointerevents	no-result	121
+pointerevents	no-result	114
 pointerevents	script	1
 quirks	canvas	1
 quirks	no-result	12
@@ -284,7 +284,7 @@ resize-observer	server	1
 scroll-animations	no-result	56
 scroll-animations	print	2
 scroll-animations	script	50
-selection	no-result	69
+selection	no-result	67
 selection	print	1
 selection	script	56
 shadow-dom	no-result	48
@@ -298,7 +298,7 @@ svg	script	149
 svg	server	9
 svg/animations	no-result	40
 svg/animations	script	26
-uievents	no-result	44
+uievents	no-result	41
 uievents	script	1
 web-animations	no-result	15
 web-animations	script	64
