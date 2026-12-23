@@ -130,7 +130,7 @@ A curated subset of [web-platform-tests](https://web-platform-tests.org/), run a
 | Images | 0 | 0 | n/a | 0 | 68 | 0.0% |
 | **All** | **21,760** | **22,820** | **95.4%** | **10,486** | **41,030** | **25.6%** |
 
-Measured on 2026-12-23 at commit [`b796c1a7`](https://github.com/Daftscientist/margen/commit/b796c1a710d7d2aae56e46c2d9fc1c21d0476214), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
+Measured on 2026-12-23 at commit [`52d3d457`](https://github.com/Daftscientist/margen/commit/52d3d45738de3e5cc4d7fa5c81feba0b9156119e), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 </details>
